@@ -1031,8 +1031,11 @@ what one did on what ground and what the other said to it.
 `--max-tokens` (32,000) counted draft and answer together. In s045 and s046, 5 of 11 answers were empty with
 `finish_reason=length`: the draft alone had used all 32,000 tokens, six minutes each, and no answer was written.
 The length of the answer was not the cause (a whole answer is about 6,000 characters). `ask()` now sends
-`thinking_token_budget = draft_tokens(max_tokens)`, half of the limit (16,000 for the researcher, 4,500 for the
-supervisor): the model server (vLLM 0.32, `--reasoning-parser qwen3`) ends the draft there and the model writes
+`thinking_token_budget = draft_tokens(max_tokens)`, half of the limit (16,000 for the researcher; for the supervisor
+4,500 until 2026-11-29, since then 55 % of that, rounded to hundreds: 2,500 for a single request, 3,000 for a batched
+review of two items, its follow-up question still 1,000; the operator's choice after every request of s067 was asked
+again at three limits, `v2work/think_exp_s067.json`: the same decision 49, 50 and 42 times of 64 at the whole half,
+55 % and a third, 91, 55 and 36 seconds a call): the model server (vLLM 0.32, `--reasoning-parser qwen3`) ends the draft there and the model writes
 its answer. Measured on the server with a puzzle and a limit of 6,000: without the budget 6,000 draft tokens and
 no answer; with a budget of 300 or 1,500 the draft stops at 299 or 1,499 tokens and a valid answer follows. A
 server that refuses the field is asked once more without it, and not again. `session.json` states `draft_tokens`.

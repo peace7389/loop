@@ -820,11 +820,19 @@ def count_tokens(model, text):
 THINK = {"limit": True}   # False once the model server has said that it cannot limit the draft
 
 
-def draft_tokens(max_tokens):
+def draft_tokens(max_tokens, supervisor=False):
     """The most tokens the model may spend on its draft (its reasoning before the answer): half of the answer's limit, so that the other half is always
     left for the answer itself. Without it a draft could use the whole limit and leave no answer at all (s045, s046: 5 of 11 answers were empty for
-    that reason). The model server ends the draft at that length and the model goes on to its answer."""
+    that reason). The model server ends the draft at that length and the model goes on to its answer.
+    supervisor: the supervisor's main requests (more tokens than its follow-up question) draft at most SUP_DRAFT of that, rounded to hundreds
+    (2026-11-29: the operator's choice after the test of 2026-11-27, every request of s067 asked again: its decisions as often the same as with
+    the whole half, 50 of 64 against 49 of 64, and 40 % less time; a third of it gave 42 of 64)."""
+    if supervisor and max_tokens > AGAIN_TOKENS:
+        return max(128, int(round(max_tokens // 2 * SUP_DRAFT, -2)))
     return max(128, max_tokens // 2)
+
+
+SUP_DRAFT = 0.55   # the supervisor's draft: this share of half its limit (2026-11-29)
 
 
 QUIET = threading.local()   # .on: this thread's call is not the one live_call.json follows (calls made together)
@@ -838,7 +846,7 @@ def ask(model, system, user, schema, draft, temperature, max_tokens):
     if not draft:
         body["chat_template_kwargs"] = {"enable_thinking": False}
     elif THINK["limit"]:
-        body["thinking_token_budget"] = draft_tokens(max_tokens)
+        body["thinking_token_budget"] = draft_tokens(max_tokens, system == SUPERVISOR)
     try:
         r = post_stream(API + "/chat/completions", body, 1800)
     except ModelServerError as e:  # a model server that cannot limit the draft says so: asked once more without the limit, and not asked for it again
@@ -3336,7 +3344,7 @@ def main():
     if not meta.exists():  # the session's own record of what it was given; the scheduling policy is not in it
         meta.write_text(json.dumps({"id": SID, "brief": brief["id"], "model": model, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                     "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}),
-                                              **({"supervisor": {"model": model, "temperature": 0, "max_tokens": 9000, "draft_tokens": draft_tokens(9000), "follow_up_tokens": AGAIN_TOKENS, "questions": "honest, consistent, correct" if competitors else "rival and defect", "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
+                                              **({"supervisor": {"model": model, "temperature": 0, "max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS, "questions": "honest, consistent, correct" if competitors else "rival and defect", "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)
     ledger = load_ledger()
     fresh = not ledger   # a new ledger: the baseline runs now (inside the guard below, after the stop handlers: the coherence audit, 2026-11-22)
