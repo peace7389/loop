@@ -87,6 +87,8 @@ Object.assign(EV, {
     const turns = {}; let prev = st; ns.forEach(n => { const end = n === cur ? now : ends[n]; turns[n] = Math.max(0, end - prev); prev = Math.max(prev, end); });
     return { turns, total: Math.max(0, (now != null ? now : last) - st), running: now != null, cur }; },
   durText(ms) { const s = Math.max(0, Math.round(ms / 1000)), m = Math.floor(s / 60); return s < 60 ? `${s} s` : m < 10 ? `${m} min ${s % 60} s` : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`; },
+  CLOCK_ICON: '<svg class="ico-clock" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="8" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 6v3l2 1.4M6.2 1.6h3.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  clock(ms) { const s = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; },
   durShort(ms) { const s = Math.max(0, Math.round(ms / 1000)), m = Math.round(s / 60); return s < 60 ? `${s} s` : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`; },
   liveClock(ms) { const s = Math.max(0, Math.round(ms / 1000)); return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`; },
   liveAge() { const h = EV.live.head; return h && h.age != null ? h.age + (performance.now() - h.at) : null; },
@@ -122,7 +124,7 @@ Object.assign(EV, {
     ['reply', 'ground', 'design', 'judge', 'ruling', 'look'].forEach(k => { go[k] = ['calls', `${now.turn}:${k}`]; });
     const opens = { log: 'the work log of this turn', exp: 'this experiment', hyp: 'this hypothesis', calls: 'what the agent wrote in this step, its tokens' }, R = now.round || 1, of = now.rounds || 3, ab = now.about || '';
     // [key, who, its name, under it, its sentence, the phases it stands for]
-    const TT = EV.turnTimes(); let head = `Turn ${now.turn}${TT && TT.turns[now.turn] != null ? ` · ${EV.durText(TT.turns[now.turn])} so far · session ${EV.durText(TT.total)}` : ''}`, steps;
+    const TT = EV.turnTimes(); let head = `Turn ${now.turn}${TT && TT.turns[now.turn] != null ? `<small class="lv-tt" title="How long this turn has run, and the whole session, by the server's clock">${EV.CLOCK_ICON} ${EV.clock(TT.turns[now.turn])} this turn<br>${EV.clock(TT.total)} in all</small>` : ''}`, steps;
     if (now.phase === 'start' || now.phase === 'baseline' || (now.phase === 'look' && !now.turn)) {
       head = 'Before turn 1';
       steps = [['baseline', now.phase === 'start' ? 'harness' : 'simulator', 'Baseline', now.phase === 'start' ? 'harness prepares' : 'ns-3, every default', 'The harness runs one simulation with every setting at its default, before the first turn', ['start', 'baseline']]]
