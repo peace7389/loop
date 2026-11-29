@@ -43,7 +43,7 @@ Object.assign(EV, {
   async liveGet(url) {
     if (EV.off) return EV.get(url);
     try { const r = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return null; const text = await r.text(), H = k => r.headers.get(k);
-      EV.live.head = { url, len: H('Content-Length'), age: H('Date') && H('Last-Modified') ? Math.max(0, new Date(H('Date')) - new Date(H('Last-Modified'))) : null, at: performance.now() }; return text; } catch (x) { return null; }
+      EV.live.head = { url, len: H('Content-Length'), age: H('Date') && H('Last-Modified') ? Math.max(0, new Date(H('Date')) - new Date(H('Last-Modified'))) : null, at: performance.now(), lastTs: (/"ts":\s*"([^"]+)"/.exec(text.trimEnd().split('\n').pop() || '') || [])[1] || null }; return text; } catch (x) { return null; }
   },
   // after a session is read: which records are new since the last reading, and whether its newest turn was asked twice
   liveLoaded(text) {
@@ -81,7 +81,7 @@ Object.assign(EV, {
   turnTimes(m) { const M = m || EV.M; if (!M || !Array.isArray(M.recs)) return null;
     const t = x => Date.parse(x), recs = M.recs.filter(r => r && r.ts && Number.isFinite(t(r.ts))); if (!recs.length) return null;
     const st = M.meta && M.meta.started && Number.isFinite(t(M.meta.started)) ? t(M.meta.started) : t(recs[0].ts), last = Math.max(...recs.map(r => t(r.ts)));
-    const lv = EV.liveNow ? EV.liveNow() : null, age = lv && EV.liveAge ? EV.liveAge() : null, now = lv && age != null ? last + age : null, cur = now != null && lv.turn ? lv.turn : null;
+    const lv = EV.liveNow ? EV.liveNow() : null, age = lv && EV.liveAge ? EV.liveAge() : null, lt = EV.live && EV.live.head && EV.live.head.lastTs ? t(EV.live.head.lastTs) : NaN, now = lv && age != null ? (Number.isFinite(lt) ? Math.max(last, lt) : last) + age : null, cur = now != null && lv.turn ? lv.turn : null;
     const ends = {}; recs.forEach(r => { const n = r.turn || 0; ends[n] = Math.max(ends[n] || 0, t(r.ts)); });
     const ns = Object.keys(ends).map(Number).sort((a, b) => a - b); if (cur != null && !(cur in ends)) ns.push(cur);
     const turns = {}; let prev = st; ns.forEach(n => { const end = n === cur ? now : ends[n]; turns[n] = Math.max(0, end - prev); prev = Math.max(prev, end); });
