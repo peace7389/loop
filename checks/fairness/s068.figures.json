@@ -1,0 +1,119 @@
+{
+ "session": "s068",
+ "brief": "4_hosts",
+ "arm": "supervised",
+ "how": "done by the model",
+ "turns": 7,
+ "simulations": 10,
+ "allowed": 12,
+ "fairness": {
+  "chain_refusals": 3,
+  "cannot_tell": 8,
+  "unread_reviews": 0,
+  "approved_by_round": {
+   "1": 7
+  },
+  "not_approved": 3,
+  "turn_1": {
+   "answer": [
+    "lc.queue.parts.fa = 0.185",
+    "lc.queue.length = 1000"
+   ],
+   "simulated_in_turn_1": [],
+   "named_in_turn_1": [],
+   "first_seen": {
+    "lc.queue.parts.fa = 0.185": 6,
+    "lc.queue.length = 1000": 2
+   }
+  }
+ },
+ "rounds": {
+  "tests": 12,
+  "reviewed": 10,
+  "rounds": {
+   "mean": 1.6,
+   "max": 3
+  },
+  "approved_first": 7,
+  "repaired_approved": 0,
+  "contested": 1,
+  "dropped": 0,
+  "unsettled": 0,
+  "refused_by_harness": 2
+ },
+ "guesses": {
+  "guesses": 23,
+  "warnings": 3,
+  "restated": 10,
+  "contested": 2
+ },
+ "boxes": {
+  "cannot_tell": 8,
+  "changed": {
+   "honest": 0,
+   "consistent": 0,
+   "correct": 1
+  },
+  "questions": {
+   "follows": {
+    "pass": 8,
+    "fail": 2
+   },
+   "honest": {
+    "pass": 10,
+    "fail": 0
+   },
+   "consistent": {
+    "pass": 8,
+    "fail": 2
+   },
+   "correct": {
+    "pass": 8,
+    "fail": 0
+   }
+  },
+  "approved_then_unfair": 1,
+  "misses": {
+   "honest": 0,
+   "consistent": 0,
+   "correct": 0
+  },
+  "found_by_result": {
+   "honest": 0,
+   "consistent": 0,
+   "correct": 0
+  },
+  "from_feedback": 0,
+  "refuted_by_competition": 6,
+  "held": 2
+ },
+ "findings": {
+  "raised": {
+   "researcher": 0,
+   "supervisor": 6
+  },
+  "ended": {
+   "closed": 6,
+   "same_as": 0,
+   "parked": 0,
+   "working": 0,
+   "unresolved": 0
+  },
+  "turns_open": {
+   "mean": 1.8,
+   "max": 3
+  },
+  "never_looked_at": 0,
+  "final": true
+ },
+ "parked": [],
+ "decided_by_less_than_the_tolerance": [],
+ "changed_by_harness": 0,
+ "notes_by_part": {
+  "new": 1,
+  "tests": 1,
+  "test": 2,
+  "decision": 2
+ },
+ "confirmation": null
+}

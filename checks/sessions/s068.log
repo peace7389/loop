@@ -1,2 +1,3 @@
 /home/chunguck.kim/miniforge3/bin/python3 /home/chunguck.kim/project/harness/loop.py --session s068 --brief 4_hosts --draft on --policy share --baseline on --arm supervised
 session s068 (brief 4_hosts): /home/chunguck.kim/project/sessions/s068
+stopped: session s068, done by the model, 10 simulations, 7 turns, ledger /home/chunguck.kim/project/sessions/s068/ledger.jsonl

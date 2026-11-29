@@ -1,0 +1,67 @@
+{
+ "goal": "Maximize fa_goodput_bps subject to fb_loss_frac <= 0.1.",
+ "recommendation": {
+  "lc.queue.parts.fa": 0.185,
+  "lc.queue.length": 1000,
+  "fa.type": "TcpCubic"
+ },
+ "limit": "p=0.185 len1000 is feasible only by 0.000095 below the fb_loss limit, and p=0.186-0.189 were not tested; p=0.19 violates the condition. Other TCP types were not tested at p=0.185, but TcpBbr and TcpCubic are identical at p=0.18 because fa is scheduler-limited. Evidence: E6, E5, V7.",
+ "explanation": "fa_goodput is set by the smaller of TCP cwnd/RTT and scheduler-available capacity. At low p, fb fits its demand and fa is TCP-limited at about 17.6 Mbps. At higher p, both queues are backlogged and the scheduler's proportional share sets fa's rate; TCP type no longer matters if it can fill that share. Increasing p raises fa_goodput but lowers fb's share, increasing fb_loss; length=1000 buffers the persistent fb backlog and shifts the feasible boundary upward. The best tested feasible point is p=0.185 with length=1000.",
+ "claims": [
+  {
+   "text": "The scheduler is work-conserving: fa can use capacity that fb does not take.",
+   "evidence": [
+    "C1",
+    "V1",
+    "E1",
+    "E2"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "At low p (<=0.1), fa_goodput is TCP cwnd/RTT-limited at about 17.6 Mbps.",
+   "evidence": [
+    "E1",
+    "E2",
+    "T6",
+    "T7"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "At p>=0.17, fa_goodput is scheduler-limited; TCP type does not change it when it can fill the share.",
+   "evidence": [
+    "E4",
+    "E5",
+    "E6",
+    "C7",
+    "V7"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "lc.queue.length=1000 lowers fb_loss_frac without changing fa_goodput at p=0.18, enabling higher p.",
+   "evidence": [
+    "E4",
+    "C5",
+    "V5"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "The best tested feasible setting is p=0.185, length=1000, TcpCubic: fa_goodput_bps=26036198 and fb_loss_frac=0.099905; p=0.19 is infeasible.",
+   "evidence": [
+    "E6",
+    "C8",
+    "V8",
+    "E5"
+   ],
+   "role": "supports"
+  }
+ ],
+ "open_questions": [],
+ "expected": {},
+ "no_difference": [],
+ "holds_when": "",
+ "breaks_when": ""
+}

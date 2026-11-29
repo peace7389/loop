@@ -1,0 +1,19 @@
+{
+  "fa_goodput_bps": 24463091,
+  "fa_retrans": 2,
+  "fb_goodput_bps": 73059840,
+  "fb_loss_frac": 0.086745,
+  "la_util": 0.025385,
+  "la_util_back": 0.000468,
+  "la_drops": 0,
+  "la_drops_back": 0,
+  "lb_util": 0.081714,
+  "lb_util_back": 0.000000,
+  "lb_drops": 0,
+  "lb_drops_back": 0,
+  "lc_util": 1.000007,
+  "lc_util_back": 0.004684,
+  "lc_drops_fa": 2,
+  "lc_drops_fb": 3098,
+  "lc_drops_back": 0
+}
