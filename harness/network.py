@@ -1,5 +1,5 @@
-"""A network described as data: hosts joined by point-to-point links, UDP and TCP flows between them, and on one
-sending side of a link a plain queue or the scheduler. A brief with "topology" is run by the program `net`
+"""A network described as data: hosts joined by point-to-point links, UDP and TCP flows between them, and in a
+host, in front of its device on a link, a plain queue or the scheduler. A brief with "topology" is run by the program `net`
 (ns-3.49/scratch/net), which builds what the description says; a brief without it is run by `two-hosts`, as before.
 
     {"hosts": [{"id": "sender"}, {"id": "receiver"}],
@@ -9,7 +9,7 @@ sending side of a link a plain queue or the scheduler. A brief with "topology" i
                {"id": "tcp", "kind": "tcp", "from": "sender", "to": "receiver", "type": "TcpCubic"}]}
 
 A link is a channel and two devices, one on each of its hosts (as in ns-3). Its line gives what the two devices have in
-common; where an end differs, or to put a queue on either or both of its sending sides, the link carries "ends":
+common; where an end differs, or to put a queue in front of either device or both (in the device's host), the link carries "ends":
     "ends": {"a": {"rate": "200Mbps", "device_queue": 20, "queue": {"kind": "scheduler", "length": 100, "parts": {...}}},
              "b": {"queue": {"kind": "fifo", "length": 50}}}
 (the older form, "queue" with "on", describes the queue of one side and is read as before; a link may have it and, in "ends", the other side's).
@@ -270,14 +270,14 @@ def problems(t, limits=None):
     for l in t["links"]:   # the older form names the side of its queue
         q = l.get("queue")
         if q is not None and not (isinstance(q, dict) and q.get("on") in l["between"]):
-            bad.append(f"the queue of link {l['id']} needs on (one of its two hosts), kind ({', '.join(QUEUE_KINDS[:-1])} or scheduler) and length (packets, at least 1)")
+            bad.append(f"the queue for link {l['id']} needs on (the host it stands in, one of the link's two), kind ({', '.join(QUEUE_KINDS[:-1])} or scheduler) and length (packets, at least 1)")
     if bad:
         return bad
     waits, named = through(t), {}
     for l, h, q, a in queues(t):
-        of = f"the queue of link {l['id']}" + (f" on the side of {h}" if a.count(".") == 2 else "")
+        of = f"the queue in {h} for link {l['id']}"
         if not isinstance(q, dict) or q.get("kind") not in QUEUE_KINDS or type(q.get("length")) is not int or q["length"] < 1:
-            bad.append(f"{of} needs " + ("on (one of its two hosts), " if a.count(".") == 1 else "") + f"kind ({', '.join(QUEUE_KINDS[:-1])} or scheduler) and length (packets, at least 1)")
+            bad.append(f"{of} needs " + ("on (the host it stands in, one of the link's two), " if a.count(".") == 1 else "") + f"kind ({', '.join(QUEUE_KINDS[:-1])} or scheduler) and length (packets, at least 1)")
             continue
         if q["kind"] != "scheduler":
             continue
@@ -299,7 +299,7 @@ def problems(t, limits=None):
         if twice:
             bad.append(f"{sch}: {', '.join(twice)} would wait in two of its queues")
         if not flows:
-            bad.append(f"no flow passes {sch}: a scheduler divides its link between the flows that pass it on that side")
+            bad.append(f"no flow passes {sch}: a scheduler divides the rate of its host's device between the flows that host sends on the link")
         if not isinstance(largest, dict) or set(largest) - set(parts) or not all(ok(f"{a}.largest_rate.{f}", v) for f, v in largest.items()):
             bad.append(f"{sch}: largest_rate gives a rate above 0 for some of the parts")
         again = sorted(set(parts) & named.setdefault(l["id"], set()))   # the measures of a link are named by its parts: a name stands once on a link
@@ -381,14 +381,14 @@ def outputs(t):
             if q and q["kind"] == "scheduler":
                 for name in q["parts"]:
                     who = members(q, name)
-                    front[f"{l['id']}_drops_{name}"] = (f"packets of flow {name} dropped from its queue in the scheduler of link {l['id']}" if who == [name]
-                                                       else f"packets of the flows {', '.join(who)} dropped from the queue they share (class {name}) in the scheduler of link {l['id']} on the side of {h}")
+                    front[f"{l['id']}_drops_{name}"] = (f"packets of flow {name} dropped from its queue in the scheduler in {h} for link {l['id']}" if who == [name]
+                                                       else f"packets of the flows {', '.join(who)} dropped from the queue they share (class {name}) in the scheduler in {h} for link {l['id']}")
             elif q:
-                (back if all(given) and side == 1 else front)[f"{l['id']}_drops" + ("_back" if all(given) and side == 1 else "")] = f"packets dropped from the queue in front of link {l['id']} on the side of {h}"
+                (back if all(given) and side == 1 else front)[f"{l['id']}_drops" + ("_back" if all(given) and side == 1 else "")] = f"packets dropped from the queue in {h} in front of its device on link {l['id']}"
             elif any(given) or side == 1:
-                back[f"{l['id']}_drops_back"] = f"packets dropped from the plain queue in front of link {l['id']} on the side of {h}"
+                back[f"{l['id']}_drops_back"] = f"packets dropped from the plain queue in {h} in front of its device on link {l['id']}"
             else:
-                front[f"{l['id']}_drops"] = f"packets dropped from the queue in front of link {l['id']} on the side of {h}"
+                front[f"{l['id']}_drops"] = f"packets dropped from the queue in {h} in front of its device on link {l['id']}"
         out.update(front)
         out.update(back)
     return out
@@ -465,9 +465,9 @@ def apply(t, edits, new_link=None):
                  and the delay is the brief's. Its two hosts stand in the order of the network's hosts, so that a link written from b
                  to c and the same written from c to b are one network (and its measures name the same direction)
       add_flow   id, kind (udp or tcp), from, to, and rate for udp (empty: 100Mbps) or type for tcp (empty: TcpCubic)
-      add_queue  id (the link), on (the host whose sending side it is), kind (scheduler or fifo; empty: scheduler); 100 packets.
-                 A link may have one on each of its two sides.
-      remove     kind (host, link, flow or queue) and id (a queue's id is its link's; on: its side, where the link has two).
+      add_queue  id (the link), on (the host it stands in, in front of its device on the link), kind (stated); 100 packets.
+                 Each of a link's two hosts may have one.
+      remove     kind (host, link, flow or queue) and id (of a queue: the link of its device; on: its host, where both have one).
                  A host goes with its links and with the flows that start or end at it.
     ValueError with the reason if a change cannot be made. Whether the result can be built is for problems()."""
     t = copy.deepcopy(t)
@@ -501,7 +501,7 @@ def apply(t, edits, new_link=None):
         elif do == "add_queue":
             link = next((l for l in t["links"] if l["id"] == oid), None)
             if link is None or e.get("on") not in link["between"] or ends(link)[e["on"]]["queue"] is not None:
-                raise ValueError(f"{n}: a queue is put on a side of a link that has none there (id: the link; on: one of its two hosts)")
+                raise ValueError(f"{n}: a queue is put only where none stands, in front of a host's device on a link (id: the link; on: the host, one of the link's two)")
             if e.get("kind") not in QUEUE_KINDS:   # v2: stated, never filled in (an empty or unknown kind became a scheduler)
                 raise ValueError(f"{n}: a new queue states its kind: one of {', '.join(sorted(QUEUE_KINDS))}")
             new = {"kind": e["kind"], "length": 100, "parts": {}, "largest_rate": {}}
@@ -524,7 +524,7 @@ def apply(t, edits, new_link=None):
                 sides = [h for h, x in ends(link).items() if x["queue"] is not None]
                 side = e.get("on") if e.get("on") in sides else sides[0] if len(sides) == 1 else None
                 if side is None:
-                    raise ValueError(f"{n}: link {oid} has a queue on each side: say which one (on: {sides[0]} or {sides[1]})")
+                    raise ValueError(f"{n}: both hosts of link {oid} have a queue in front of their device on it: say which one (on: {sides[0]} or {sides[1]})")
                 if "queue" in ((link.get("ends") or {}).get(side) or {}):
                     link["ends"][side].pop("queue")
                     link["ends"] = {h: x for h, x in link["ends"].items() if x}
@@ -533,7 +533,7 @@ def apply(t, edits, new_link=None):
                 else:
                     link.pop("queue")
             else:
-                raise ValueError(f"{n}: there is no {kind} {oid!r} to remove (kind: host, link, flow or queue; a queue's id is its link's)")
+                raise ValueError(f"{n}: there is no {kind} {oid!r} to remove (kind: host, link, flow or queue; a queue is named by the link of its device)")
     return sync(t)
 
 
