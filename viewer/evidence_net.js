@@ -94,22 +94,22 @@ Object.assign(EV, {
   netApply(b) {
     const t = EV.net(b); if (!t || EV.NET_SEEN[b.id + '|' + JSON.stringify(t).length]) return; EV.NET_SEEN[b.id + '|' + JSON.stringify(t).length] = 1;
     const K = {}, P = {}, U = {}, W = {};
-    for (const l of t.links || []) { const [a, c] = l.between || [], E = EV.netEnds(l), own = h => E[h] && E[h].rate !== l.rate, both = E[a] && E[c] && E[a].queue && E[c].queue;
+    for (const l of t.links || []) { const [a, c] = l.between || [], E = EV.netEnds(l), own = h => E[h] && E[h].rate !== l.rate, both = E[a] && E[c] && E[a].queue && E[c].queue, hq = (E[a] && E[a].queue) || !(E[c] && E[c].queue) ? a : c, hb = hq === a ? c : a;   // hq: the host of the queue whose drops are <link>_drops, hb: of <link>_drops_back (network.measures)
       K[`${l.id}.rate`] = `rate of link ${l.id}`; K[`${l.id}.delay`] = `delay of link ${l.id}`; K[`${l.id}.mtu`] = `largest packet on ${l.id}`; U[`${l.id}.mtu`] = 'bytes';
       K[`${l.id}.device_queue`] = `device queue of ${l.id}`; U[`${l.id}.device_queue`] = 'packets';
       P[`${l.id}_util`] = `use of link ${l.id}`; W[`${l.id}_util`] = `Bits sent on link ${l.id} from ${a} to ${c}, divided by ${own(a) ? `the rate of ${a}'s device` : "the link's rate"}.`;
       P[`${l.id}_util_back`] = `use of link ${l.id}, back`; W[`${l.id}_util_back`] = `Bits sent on link ${l.id} from ${c} to ${a}, divided by ${own(c) ? `the rate of ${c}'s device` : "the link's rate"}.`;
-      P[`${l.id}_drops`] = `drops at ${l.id}`; W[`${l.id}_drops`] = `Packets thrown away at the queue in front of link ${l.id}${both ? ` on ${a}'s side` : ''} because it was full.`;
-      P[`${l.id}_drops_back`] = `drops at ${l.id}, other side`; W[`${l.id}_drops_back`] = `Packets thrown away at the plain queue on ${both ? `${c}'s side` : 'the other side'} of link ${l.id}.`;
+      P[`${l.id}_drops`] = `drops at ${l.id}`; W[`${l.id}_drops`] = `Packets thrown away at the queue in ${hq}, in front of its device on link ${l.id}, because it was full.`;
+      P[`${l.id}_drops_back`] = `drops at ${l.id}, in ${hb}`; W[`${l.id}_drops_back`] = `Packets thrown away at the plain queue in ${hb}, in front of its device on link ${l.id}.`;
       // what an end states of its own device (a link is a channel and two devices)
       for (const h of Object.keys(l.ends || {})) { K[`${l.id}.${h}.rate`] = `rate of ${h}'s device on ${l.id}`; K[`${l.id}.${h}.device_queue`] = `device queue of ${h} on ${l.id}`; U[`${l.id}.${h}.device_queue`] = 'packets';
         K[`${l.id}.${h}.mtu`] = `largest packet of ${h}'s device on ${l.id}`; U[`${l.id}.${h}.mtu`] = 'bytes'; K[`${l.id}.${h}.loss`] = `loss at ${h}'s device on ${l.id}`;
         P[`${l.id}_lost_${h}`] = `lost at ${h}'s device on ${l.id}`; W[`${l.id}_lost_${h}`] = `Packets the device of ${h} on link ${l.id} received in error and dropped: its loss, a part of the packets arriving there.`; }
-      for (const { h, q, a, id } of EV.netQueues(t).filter(x => x.l === l)) { const at = id === l.id ? l.id : `${l.id}, ${h}'s side`;
-        K[`${a}.length`] = `queue length at ${at}`; U[`${a}.length`] = 'packets';
+      for (const { h, q, a, id } of EV.netQueues(t).filter(x => x.l === l)) { const at = `${h}'s ${q.kind === 'scheduler' ? 'scheduler' : 'queue'} for ${l.id}`;
+        K[`${a}.length`] = q.kind === 'scheduler' ? `queue length in ${at}` : `length of ${at}`; U[`${a}.length`] = 'packets';
         for (const f of Object.keys(q.parts || {})) { const who = EV.netMembers(q, f), cls = !(who.length === 1 && who[0] === f);
-          K[`${a}.parts.${f}`] = `part of ${f} at ${at}`; K[`${a}.largest_rate.${f}`] = `largest rate of ${f} at ${at}`;
-          P[`${l.id}_drops_${f}`] = `drops of ${f} at ${l.id}`; W[`${l.id}_drops_${f}`] = cls ? `Packets of the flows ${who.join(', ')} thrown away at the queue they share (${f}) in the scheduler of link ${l.id} on ${h}'s side because the queue was full.` : `Packets of flow ${f} thrown away at its queue in the scheduler of link ${l.id} because the queue was full.`; } } }
+          K[`${a}.parts.${f}`] = `part of ${f} in ${at}`; K[`${a}.largest_rate.${f}`] = `largest rate of ${f} in ${at}`;
+          P[`${l.id}_drops_${f}`] = `drops of ${f} at ${l.id}`; W[`${l.id}_drops_${f}`] = cls ? `Packets of the flows ${who.join(', ')} thrown away at the queue they share (${f}) in the scheduler in ${h} for link ${l.id} because the queue was full.` : `Packets of flow ${f} thrown away at its queue in the scheduler in ${h} for link ${l.id} because the queue was full.`; } } }
     for (const f of t.flows || []) {
       P[`${f.id}_goodput_bps`] = `goodput of ${f.id}`; W[`${f.id}_goodput_bps`] = `What flow ${f.id} delivered to its receiver (${f.to}): payload bits per second over the measured time.`;
       if (EV.netApp(f) === 'onoff') { K[`${f.id}.rate`] = `rate of ${f.id}`; K[`${f.id}.packet_bytes`] = `packet size of ${f.id}`; U[`${f.id}.packet_bytes`] = 'bytes'; }
@@ -155,7 +155,7 @@ Object.assign(EV, {
   // each end of a link the device (ns-3 PointToPointNetDevice), between the two devices the channel (PointToPointChannel); each flow in its colour
   // from its application to the other end. A network too wide to read that way draws each host as its sign and its marks (NETC.hostSimple).
   // Under it, EV.netKinds names each kind of ns-3 object the network has, with how many.
-  NET_DW: 52, NET_DH: 24, NET_GAP: 184,
+  NET_DW: 52, NET_DH: 24, NET_GAP: 280,   // 184 until 2026-11-29; the frames now take in their devices (60 more on each side), and a link's words stand between them
   netPassing(t) { const qs = EV.netQueues(t), out = {}; qs.forEach(x => { out[x.id] = []; }); (t.flows || []).forEach(f => (EV.netPath(t, f) || []).forEach(([l, from]) => { const x = qs.find(y => y.l.id === l && y.h === from); if (x) out[x.id].push(f.id); })); return out; },
   netSvg(b, o) {
     const t = EV.net(b); if (!t) return ''; if (typeof NETC === 'undefined' || !NETC.hostSvg) return EV.netSvgPlain(b, o);
@@ -184,9 +184,10 @@ Object.assign(EV, {
       x += cw + GAP; });
     const y0 = Math.min(...Object.values(pos).map(p => p.y)) - 34; Object.values(pos).forEach(p => { p.y -= y0; });
     const pol = o2.pol ? 1 : 0, W = Math.max(...Object.values(pos).map(p => p.x + p.w)) + 12 + links.some(l => l.between.some(h => side(h, l) === 'right' && colOf[other(l, h)] === colOf[h])) * DW, H = Math.max(...Object.values(pos).map(p => p.y + p.h)) + 22 + pol * 22;
-    // a device: a box on the outside of its host, at the height of its link; what it is and what it does in its hover box
+    // a device: a box at the edge of its host, inside the host's frame (the frame is widened to take it in: hostSvg), at the height of its link;
+    // what it is and what it does in its hover box (2026-11-29: it stood outside its host, on the cable, and read as part of the link)
     const dev = (h, l) => { const p = pos[h], sd = side(h, l), y = p.y + devY[h + '|' + l.id], x0 = sd === 'right' ? p.x + p.w : p.x - DW, own = (l.ends || {})[h] || {};
-      const says = `device of ${h} on link ${l.id}: ns-3 PointToPointNetDevice, the network card at ${h}'s end of the link. It sends at ${R(own.rate || l.rate)}${own.device_queue ? `; its own transmit queue holds ${own.device_queue} packets` : ''}${own.loss ? `; it loses ${own.loss} of what it receives` : ''}.`;
+      const says = `device of ${h} on link ${l.id}: ns-3 PointToPointNetDevice, ${h}'s network card for this link. It sends at ${R(own.rate || l.rate)}${own.device_queue ? `; its own transmit queue holds ${own.device_queue} packets` : ''}${own.loss ? `; it loses ${own.loss} of what it receives` : ''}.`;
       return { x0, x1: x0 + DW, y, sd, svg: `<g class="nd" data-nk="device" data-dev="${e(h)}" data-act="sysobj" data-id="dev:${e(h)}|${e(l.id)}"${o2.on === `dev:${h}|${l.id}` ? ' data-on="1"' : ''}><title>${e(says)}</title><rect x="${x0}" y="${y - DH / 2}" width="${DW}" height="${DH}" rx="5"/><text x="${x0 + DW / 2}" y="${y + 4}" text-anchor="middle" class="nd-t">device</text></g>` }; };
     // the flows' lines: inside the host from where they leave (its traffic control or its IPv4) to its edge, then along the channel, side by side
     const seg = (x1, y1, x2, y2, f) => `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${EV.netColor(t, f)}" stroke-width="2.2" data-flow="${e(f)}"/>`;
@@ -205,13 +206,14 @@ Object.assign(EV, {
           return `<g data-nk="channel"><rect class="nl-lab" x="${(mx - lw / 2).toFixed(1)}" y="${my - 47}" width="${lw.toFixed(1)}" height="33" rx="6"/><text x="${mx}" y="${my - 33}" text-anchor="middle" class="sv"><tspan class="sn2">${e(l.id)}</tspan> · ${star(`${l.id}.rate`)}${e(R(l.rate))}${e(ends)} · ${star(`${l.id}.delay`)}${e(R(l.delay))}</text><text x="${mx}" y="${my - 19}" text-anchor="middle" class="sv nl-k">point-to-point channel</text></g>`; })()}</g>`; };
     // a host: its frame and the builder's picture of it; on this page nothing in it is clicked, so the builder's words about clicking go, and each queue says what it is
     const qSays = Object.fromEntries(EV.netQueues(t).map(({ h, q, l, id, a }) => { const name = f => { const who = EV.netMembers(q, f); return who.length === 1 && who[0] === f ? f : `${f} (${who.join(' + ')})`; };
-      return [id, `${EV.netDisc(q.kind)[0]} (ns-3 ${EV.netDisc(q.kind)[1]}) on ${h}'s side of link ${l.id}: ${star(`${a}.length`)}${q.length} packets${q.kind === 'scheduler' ? '; its parts ' + Object.entries(q.parts || {}).map(([f, v]) => `${name(f)} ${v}`).join(' : ') : ''}`]; }));
+      return [id, `${EV.netDisc(q.kind)[0]} (ns-3 ${EV.netDisc(q.kind)[1]}) in ${h}, in front of its device on link ${l.id}: ${star(`${a}.length`)}${q.length} packets${q.kind === 'scheduler' ? '; its parts ' + Object.entries(q.parts || {}).map(([f, v]) => `${name(f)} ${v}`).join(' : ') : ''}`]; }));
+    const devSide = (h, sd) => links.some(l => l.between.includes(h) && side(h, l) === sd), padL = h => (devSide(h, 'left') ? DW + 8 : 0), padR = h => (devSide(h, 'right') ? DW + 8 : 0);   // the room a host's frame takes for its devices
     const hostSvg = h => { const p = pos[h], q = P[h], nth = (t.hosts || []).findIndex(x => x.id === h);
       let s = q.svg.replace(/( · |: )click to set (it|its application)/g, '').replace(/<text[^>]*>policy not told to the AI<\/text>/g, '').replace(/class="nc-queue"/g, 'class="nc-queue nq"')
         .replace(/(<g data-queue="([^"]+)"[^>]*>)<title>[^<]*<\/title>/g, (m, g0, id) => `${g0}<title>${e(qSays[id] || id)}</title>`)
         .replace(/ data-obj="/g, ' data-act="sysobj" data-id="').replace(/data-sink="([^"]+)" class="nc-flow"/g, 'data-sink="$1" class="nc-flow" data-act="sysobj" data-id="sink:$1"').replace(new RegExp(`data-id="${(o2.on || '#').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`, 'g'), m => `${m} data-on="1"`);
       if (!simple && !q.geo.rows && !q.geo.qs) s = s.replace(/(<text x="[\d.]+" y=")[\d.]+("[^>]*>(forwards only|no flow yet)<\/text>)/, '$152$2');   // a host that only forwards: its words above, clear of the lines through it
-      return `<g class="nh" data-host="${e(h)}" data-act="sysobj" data-id="host:${e(h)}"${o2.on === 'host:' + h ? ' data-on="1"' : ''} transform="translate(${p.x},${p.y})"><title>${e(`${h}: ns-3 Node ${nth}, a computer${q.geo && q.geo.rows ? ': its applications, its sockets, its internet stack (IPv4)' : ': its internet stack (IPv4)'}${q.geo && q.geo.qs ? ' and its traffic control' : ''}`)}</title><rect class="nh-f" data-nk="node" x="0" y="0" width="${p.w}" height="${p.h}" rx="12"/>${s}</g>`; };
+      return `<g class="nh" data-host="${e(h)}" data-act="sysobj" data-id="host:${e(h)}"${o2.on === 'host:' + h ? ' data-on="1"' : ''} transform="translate(${p.x},${p.y})"><title>${e(`${h}: ns-3 Node ${nth}, a computer${q.geo && q.geo.rows ? ': its applications, its sockets, its internet stack (IPv4)' : ': its internet stack (IPv4)'}${q.geo && q.geo.qs ? ' and its traffic control' : ''}`)}</title><rect class="nh-f" data-nk="node" x="${-padL(h)}" y="0" width="${p.w + padL(h) + padR(h)}" height="${p.h}" rx="12"/>${s}</g>`; };
     const polT = pol ? `<text x="${W / 2}" y="${H - 8}" text-anchor="middle" class="sv" id="sy-pol"${o2.op ? ' data-by="operator"' : ''}>${e(o2.pol)}</text>` : '';
     return `<svg class="sy net net-schema${simple ? ' net-simple' : ''}" id="net-pic" viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" role="img" aria-label="The network: ${e((t.hosts || []).length)} hosts, ${e(links.length)} links, ${e(flows.length)} flows">${Object.keys(pos).map(hostSvg).join('')}${links.map(linkSvg).join('')}${polT}</svg>`;
   },
@@ -267,7 +269,7 @@ Object.assign(EV, {
         + measured([`${a}_goodput_bps`, f.kind === 'udp' ? `${a}_loss_frac` : `${a}_retrans`]) + '</tbody></table>'; }
     else if (kind === 'queue') { const x = EV.netQueues(t).find(q => q.id === rest); if (!x) return ''; const { q, h, l, a } = x, [plain, cls, does] = EV.netDisc(q.kind), passing = EV.netPassing(t)[x.id] || [];
       const name = p => { const who = EV.netMembers(q, p); return who.length === 1 && who[0] === p ? p : `${p} (${who.join(' + ')})`; };
-      body = head(plain, cls, `on ${e(h)}'s side of ${e(l.id)}, before its device · ${e(does)}`) + `<table class="oc-t" data-exact="1"><tbody>`
+      body = head(plain, cls, `in ${e(h)}, before its device on ${e(l.id)} · ${e(does)}`) + `<table class="oc-t" data-exact="1"><tbody>`
         + row('Length', `${a}.length`, q.length, 'QueueDisc · MaxSize')
         + Object.entries(q.parts || {}).map(([p, v]) => row(`Part of ${name(p)}`, `${a}.parts.${p}`, v, 'FlowQueueDisc · part')).join('')
         + Object.entries(q.largest_rate || {}).map(([p, v]) => row(`Largest rate of ${p}`, `${a}.largest_rate.${p}`, v, 'FlowQueueDisc · largest rate')).join('')
@@ -381,14 +383,14 @@ Object.assign(EV, {
   // a simulation's changes to the network, in words (the harness's own short form is in its evidence line)
   // a recommendation's changes to the network, in words, one phrase for each (2026-11-23, the operator: a report's network changes stand before its
   // settings); a queue removed and put back on the same side of the same link reads as one replacement
-  editsAdvise(edits) { const out = [], es = (edits || []).filter(x => x && typeof x === 'object'), disc = k => (k === 'fifo' ? 'plain queue' : EV.netDisc(k || 'scheduler')[0]);
+  editsAdvise(edits) { const out = [], es = (edits || []).filter(x => x && typeof x === 'object'), disc = k => `${k === 'fifo' ? 'plain queue' : EV.netDisc(k || 'scheduler')[0]} (${EV.netDisc(k || 'scheduler')[1]})`;
     for (let i = 0; i < es.length; i++) { const x = es[i], n = es[i + 1];
-      if (x.do === 'remove' && x.kind === 'queue' && n && n.do === 'add_queue' && n.id === x.id && (!x.on || x.on === n.on)) { out.push(`replace the queue on ${n.on}'s side of link ${x.id} with a ${disc(n.kind)}`); i++; continue; }
+      if (x.do === 'remove' && x.kind === 'queue' && n && n.do === 'add_queue' && n.id === x.id && (!x.on || x.on === n.on)) { out.push(`replace the queue in ${n.on} for link ${x.id} with a ${disc(n.kind)}`); i++; continue; }
       out.push(x.do === 'add_host' ? `add host ${x.id}` : x.do === 'add_link' ? `add link ${x.id} between ${x.from} and ${x.to}${x.rate ? ' (' + TASK_VIEW._rate(x.rate) + ')' : ''}` : x.do === 'add_flow' ? `add ${String(x.kind).toUpperCase()} flow ${x.id} from ${x.from} to ${x.to}`
-        : x.do === 'add_queue' ? `put a ${disc(x.kind)} on ${x.on}'s side of link ${x.id}` : `remove ${x.kind === 'queue' ? 'the queue of link' : x.kind} ${x.id}${x.kind === 'queue' && x.on ? ` on ${x.on}'s side` : ''}`); }
+        : x.do === 'add_queue' ? `put a ${disc(x.kind)} in ${x.on}, in front of its device on link ${x.id}` : `remove ${x.kind === 'queue' ? 'the queue for link' : x.kind} ${x.id}${x.kind === 'queue' && x.on ? ` in ${x.on}` : ''}`); }
     return out; },
   editsSay(edits) { return (edits || []).map(e => (e.do === 'add_host' ? `added host ${e.id}` : e.do === 'add_link' ? `added link ${e.id} between ${e.from} and ${e.to}${e.rate ? ' (' + TASK_VIEW._rate(e.rate) + ')' : ''}` : e.do === 'add_flow' ? `added ${String(e.kind).toUpperCase()} flow ${e.id} from ${e.from} to ${e.to}`
-    : e.do === 'add_queue' ? `put a ${e.kind === 'fifo' ? 'plain queue' : EV.netDisc(e.kind || 'scheduler')[0]} on ${e.on}'s side of link ${e.id}` : `removed ${e.kind === 'queue' ? 'the queue of link' : e.kind} ${e.id}${e.kind === 'queue' && e.on ? ` on ${e.on}'s side` : ''}`)).join('; ') || 'nothing'; },
+    : e.do === 'add_queue' ? `put a ${e.kind === 'fifo' ? 'plain queue' : EV.netDisc(e.kind || 'scheduler')[0]} in ${e.on}, in front of its device on link ${e.id}` : `removed ${e.kind === 'queue' ? 'the queue for link' : e.kind} ${e.id}${e.kind === 'queue' && e.on ? ` in ${e.on}` : ''}`)).join('; ') || 'nothing'; },
 });
 // a click on a blank place of the network's part (not on a part of the schema, not in a part's card, not in the words under it, not on a button or
 // link) closes the card that is open, and "Made of" stands there again (2026-11-22, the operator)

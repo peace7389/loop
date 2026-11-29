@@ -457,9 +457,17 @@ the file describes. One line per object:
 
 A **link is a channel and two devices**, as in ns-3. The `link` line gives
 what the two devices have in common; a `dev` line gives one device a rate or a
-transmit queue of its own (second build, 2026-11-17). A **queue** stands on
-one sending side of a link, and a link may have one on each side. Where none
-is described, packets wait in a plain queue of 100 packets. A **scheduler**
+transmit queue of its own (second build, 2026-11-17). A device is a network
+card and belongs to its host (ns-3: a NetDevice of a Node); the channel is the
+cable, with its delay. A **queue** stands in a host, in front of that host's
+device on a link (ns-3: the root queue disc of the device, installed by
+`TrafficControlHelper::Install(device)`); each of a link's two hosts may have
+one. Where none is described, packets wait in a plain queue of 100 packets.
+The description keeps a queue under its link (`l1.queue`, `l1.ends.<host>.queue`,
+the measures `l1_drops`, `l1_q_<flow>`), but every text an agent or the page
+reads says where it is: "the queue in sender, in front of its device on link
+l1", "sender's queue for l1" (stage 21, 2026-11-29, after the operator's
+professor read "the scheduler of link l1" as a scheduler inside the cable). A **scheduler**
 has one queue for each of its parts. A part is named after one flow, which
 then has the queue to itself, or after a class: `classes=udp:u1+u2` puts the
 flows u1 and u2 into one queue, and they share its part of the link. How a
@@ -703,11 +711,11 @@ the fixed two-host system a brief can carry the network as data:
 At most 8 hosts, 12 links and 8 flows; one link between two hosts; a flow
 takes the shortest way in links, and a network in which a flow has two
 equally short ways is refused. A link's line gives what its two devices have
-in common. `"queue"` with `"on"` describes the queue of one sending side (the
-form of every brief before 2026-11-17, read as before). `"ends"` says, by
+in common. `"queue"` with `"on"` describes the queue in front of the device of
+the host `on` (the form of every brief before 2026-11-17, read as before). `"ends"` says, by
 host, what one end has of its own: `rate`, `device_queue`, and `queue` (the
-queue of that side, so that a link can have one on each side; a side has at
-most one). A scheduler's `classes` name groups of flows that share one of
+queue in that host in front of its device, so that both hosts of a link can
+have one; a device has at most one). A scheduler's `classes` name groups of flows that share one of
 its queues: a name of its own (not a flow's, not used on the link's other
 side) that has a part, and the flows in it; every flow that passes the
 scheduler waits in exactly one of its queues.

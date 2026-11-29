@@ -77,6 +77,17 @@ Object.assign(EV, {
   // (the harness reads its simulations in the order it started them, so this is how many are in, not how many have ended)
   liveDone() { const M = EV.M, have = new Set(M.sims.map(s => s.run)); return (EV.files.index || []).filter(q => q && q.id && !have.has(q.id)).length; },
   liveDoneHtml(now) { return now && (now.phase === 'sims' || now.phase === 'baseline') ? ` <span class="sm" id="live-done" data-n="${EV.liveDone()}" data-of="${now.n}">· the harness has collected ${EV.liveDone()} of them so far</span>` : ''; },
+  // the time of each turn and of the whole session (2026-11-29, the operator: "I also want to see accumulated time per turn, and total")
+  turnTimes(m) { const M = m || EV.M; if (!M || !Array.isArray(M.recs)) return null;
+    const t = x => Date.parse(x), recs = M.recs.filter(r => r && r.ts && Number.isFinite(t(r.ts))); if (!recs.length) return null;
+    const st = M.meta && M.meta.started && Number.isFinite(t(M.meta.started)) ? t(M.meta.started) : t(recs[0].ts), last = Math.max(...recs.map(r => t(r.ts)));
+    const lv = EV.liveNow ? EV.liveNow() : null, age = lv && EV.liveAge ? EV.liveAge() : null, now = lv && age != null ? last + age : null, cur = now != null && lv.turn ? lv.turn : null;
+    const ends = {}; recs.forEach(r => { const n = r.turn || 0; ends[n] = Math.max(ends[n] || 0, t(r.ts)); });
+    const ns = Object.keys(ends).map(Number).sort((a, b) => a - b); if (cur != null && !(cur in ends)) ns.push(cur);
+    const turns = {}; let prev = st; ns.forEach(n => { const end = n === cur ? now : ends[n]; turns[n] = Math.max(0, end - prev); prev = Math.max(prev, end); });
+    return { turns, total: Math.max(0, (now != null ? now : last) - st), running: now != null, cur }; },
+  durText(ms) { const s = Math.max(0, Math.round(ms / 1000)), m = Math.floor(s / 60); return s < 60 ? `${s} s` : m < 10 ? `${m} min ${s % 60} s` : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`; },
+  durShort(ms) { const s = Math.max(0, Math.round(ms / 1000)), m = Math.round(s / 60); return s < 60 ? `${s} s` : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`; },
   liveClock(ms) { const s = Math.max(0, Math.round(ms / 1000)); return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`; },
   liveAge() { const h = EV.live.head; return h && h.age != null ? h.age + (performance.now() - h.at) : null; },
   liveTimer() { const a = EV.liveAge(); return a == null ? '' : ` <span class="lv-t" data-live-t="1" title="How long the newest record has been the newest, by the server's clock">${EV.liveClock(a)}</span>`; },
@@ -111,7 +122,7 @@ Object.assign(EV, {
     ['reply', 'ground', 'design', 'judge', 'ruling', 'look'].forEach(k => { go[k] = ['calls', `${now.turn}:${k}`]; });
     const opens = { log: 'the work log of this turn', exp: 'this experiment', hyp: 'this hypothesis', calls: 'what the agent wrote in this step, its tokens' }, R = now.round || 1, of = now.rounds || 3, ab = now.about || '';
     // [key, who, its name, under it, its sentence, the phases it stands for]
-    let head = `Turn ${now.turn}`, steps;
+    const TT = EV.turnTimes(); let head = `Turn ${now.turn}${TT && TT.turns[now.turn] != null ? ` · ${EV.durText(TT.turns[now.turn])} so far · session ${EV.durText(TT.total)}` : ''}`, steps;
     if (now.phase === 'start' || now.phase === 'baseline' || (now.phase === 'look' && !now.turn)) {
       head = 'Before turn 1';
       steps = [['baseline', now.phase === 'start' ? 'harness' : 'simulator', 'Baseline', now.phase === 'start' ? 'harness prepares' : 'ns-3, every default', 'The harness runs one simulation with every setting at its default, before the first turn', ['start', 'baseline']]]
