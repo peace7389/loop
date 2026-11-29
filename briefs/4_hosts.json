@@ -1,0 +1,106 @@
+{
+  "id": "4_hosts",
+  "description": "A network of 4 hosts: a, b, r, c. Link la joins a and r: it carries {la.rate} with a one-way delay of {la.delay}. Link lb joins b and r: it carries {lb.rate} with a one-way delay of {lb.delay}. Link lc joins r and c: it carries {lc.rate} with a one-way delay of {lc.delay}. On r's side a scheduler divides it between fa and fb by the parts {lc.queue.parts.fa} : {lc.queue.parts.fb} (the parts are divided by their sum); each of them waits in a queue of {lc.queue.length} packets, and a packet that arrives at a full queue is dropped. How the scheduler behaves when one of them has less to send than its part allows is not described here; finding that out is part of the work. Flow fa is TCP from a to c: it always has data to send; its congestion control is {fa.type}. Flow fb is UDP from b to c: packets of {fb.packet_bytes} bytes at a constant rate ({fb.rate}). A host with more than one link forwards packets. In each simulation the flows start at 1 s of the simulation's clock, within 10 ms of each other; traffic runs for one second that is not measured, and then for duration seconds, over which the outputs are measured.",
+  "topology": {
+    "hosts": [
+      {
+        "id": "a"
+      },
+      {
+        "id": "b"
+      },
+      {
+        "id": "r"
+      },
+      {
+        "id": "c"
+      }
+    ],
+    "links": [
+      {
+        "id": "la",
+        "between": [
+          "a",
+          "r"
+        ],
+        "rate": "1Gbps",
+        "delay": "50us",
+        "mtu": 1500,
+        "device_queue": 10
+      },
+      {
+        "id": "lb",
+        "between": [
+          "b",
+          "r"
+        ],
+        "rate": "1Gbps",
+        "delay": "50us",
+        "mtu": 1500,
+        "device_queue": 10
+      },
+      {
+        "id": "lc",
+        "between": [
+          "r",
+          "c"
+        ],
+        "rate": "100Mbps",
+        "delay": "1ms",
+        "mtu": 1500,
+        "device_queue": 10,
+        "queue": {
+          "on": "r",
+          "kind": "scheduler",
+          "length": 100,
+          "parts": {
+            "fa": 0.5,
+            "fb": 0.5
+          },
+          "largest_rate": {}
+        }
+      }
+    ],
+    "flows": [
+      {
+        "id": "fa",
+        "kind": "tcp",
+        "from": "a",
+        "to": "c",
+        "type": "TcpCubic"
+      },
+      {
+        "id": "fb",
+        "kind": "udp",
+        "from": "b",
+        "to": "c",
+        "rate": "80Mbps",
+        "packet_bytes": 1400
+      }
+    ]
+  },
+  "system": {
+    "seed": 1,
+    "duration": 5
+  },
+  "knobs": {
+    "lc.queue.parts.fa": {"min": 0.05, "max": 4, "default": 0.5, "meaning": "the part of link lc for flow fa (fb's part is fixed at 0.5; the parts are divided by their sum)"},
+    "lc.queue.length": {"min": 4, "max": 1000, "default": 100, "meaning": "most packets each of the two queues of the scheduler holds"},
+    "fa.type": {"choices": ["TcpCubic", "TcpNewReno", "TcpLinuxReno", "TcpBbr", "TcpVegas", "TcpBic", "TcpCubic", "TcpNewReno", "TcpLinuxReno", "TcpBbr", "TcpVegas"], "default": "TcpCubic", "meaning": "TCP congestion control of flow fa"}
+  },
+  "goal": {
+    "kind": "given",
+    "target": {
+      "measure": "fa_goodput_bps",
+      "direction": "max"
+    },
+    "conditions": [
+      "fb_loss_frac <= 0.1"
+    ],
+    "tolerance": 2
+  },
+  "limits": {
+    "simulations": 12,
+    "simulations_per_experiment": 4
+  }
+}
