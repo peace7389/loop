@@ -1,0 +1,37 @@
+{
+  "name": "r009",
+  "settings": {"name": "r009", "topology": "/home/chunguck.kim/project/sessions/s069/runs/r009/topology.txt", "flows": "/home/chunguck.kim/project/sessions/s069/runs/r009/flows.txt", "out": "/home/chunguck.kim/project/sessions/s069/runs/r009", "simTimeMs": 100, "sampleUs": 100, "measureFromMs": 40, "seriesUs": 1000, "spines": 4, "leaves": 4, "hostsPerLeaf": 4, "hostGbps": 25, "fabricGbps": 25, "leafSites": "AABB", "spineSites": "AABB", "sameSiteKm": 1, "crossSiteKm": 1000, "cableKm": "", "hostCableM": 10, "fiberUsPerKm": 5, "traffic": "permutation", "trafficScope": "any", "avoidSameLeaf": true, "flowSizeMb": 2000, "startSpreadUs": 0, "trafficSeed": 1, "longCableUs": 100, "routing": "adaptive", "ccMode": 8, "window": "auto", "mtu": 1000, "pg": 3, "ackHighPrio": true, "rtxMode": 0, "reorderPkts": 8192, "rtoUs": 2000, "nackIntervalUs": 500, "l2Chunk": 4000, "l2AckInterval": 1, "bufferMb": 128, "headroom": "per_cable_capped", "headroomCapKb": 2048, "headroomFixedKb": 512, "pfcShift": 3, "ecn": "auto", "kminKb": 400, "kmaxKb": 1600, "pmax": 0.2, "rateAiMbps": 5, "rateHaiMbps": 50, "minRateMbps": 100, "rpTimerUs": 1500, "alphaResumeUs": 55, "ewmaGain": 0.0625, "rateDecreaseUs": 4, "fastRecoveryTimes": 5, "clampTargetRate": false, "rateOnFirstCnp": 1, "targetUtil": 0.95, "miThresh": 5, "fastReact": true, "multiRate": true, "sampleFeedback": false, "seed": 1, "printMmuDrops": false},
+  "topology": "/home/chunguck.kim/project/sessions/s069/runs/r009/topology.txt", "flows_file": "/home/chunguck.kim/project/sessions/s069/runs/r009/flows.txt",
+  "servers": 16, "switches": 8, "links": 32, "flows": 16,
+  "max_rtt_us": 20001.7, "wall_seconds": 34.5571,
+  "window_ms": [40, 100],
+  "goodput_gbps": 125.302, "ideal_gbps": 380.228, "goodput_pct_of_ideal": 32.9545,
+  "by_class": {"cross_site": {"flows": 8, "goodput_gbps": 117.4, "ideal_gbps": 190.114, "pct_of_ideal": 61.7523}, "local": {"flows": 8, "goodput_gbps": 7.90253, "ideal_gbps": 190.114, "pct_of_ideal": 4.15673}},
+  "cables": {
+    "long_cables": {"port_ends": 16, "pauses": 0, "paused_frac_avg": 0, "paused_frac_worst_port": 0, "drop_pkts": 0, "drop_bytes": 0, "headroom_kb_max": 2048, "headroom_needed_kb_max": 45780.6}, 
+    "server_cables": {"port_ends": 32, "pauses": 0, "paused_frac_avg": 0, "paused_frac_worst_port": 0, "drop_pkts": 0, "drop_bytes": 0, "headroom_kb_max": 4.67578, "headroom_needed_kb_max": 4.67578}, 
+    "short_cables": {"port_ends": 16, "pauses": 0, "paused_frac_avg": 0, "paused_frac_worst_port": 0, "drop_pkts": 0, "drop_bytes": 0, "headroom_kb_max": 49.9951, "headroom_needed_kb_max": 49.9951}},
+  "drops_pkts": 0, "drops_bytes": 0,
+  "data_pkts_sent": 2150999, "resent_pkts": 418954, "resent_frac": 0.194772, "wasted_bytes": 440739608,
+  "delivered_bytes": 1501764000, "pending_bytes_at_end": 230281000,
+  "flows_out_of_data": [],
+  "timeline_gbps": [[0, 9.9, 84.9842], [9.9, 19.8, 180.193], [19.8, 29.7, 90.2836], [29.7, 39.6, 94.7952], [39.6, 49.5, 106.316], [49.5, 59.4, 108.952], [59.4, 69.3, 119.118], [69.3, 79.2, 130.531], [79.2, 89.1, 140.659], [89.1, 99, 142.701]],
+  "per_flow": [
+    {"flow": 0, "src": 0, "dst": 10, "class": "cross_site", "paths": 4, "path_delay_us": [5005.1, 5005.1], "goodput_gbps": 15.4475, "ideal_gbps": 23.7643, "pkts_sent": 189517, "resent_pkts": 0, "max_reorder_pkts": 6930},
+    {"flow": 1, "src": 1, "dst": 8, "class": "cross_site", "paths": 4, "path_delay_us": [5005.1, 5005.1], "goodput_gbps": 15.4421, "ideal_gbps": 23.7643, "pkts_sent": 189360, "resent_pkts": 0, "max_reorder_pkts": 7036},
+    {"flow": 2, "src": 2, "dst": 12, "class": "cross_site", "paths": 4, "path_delay_us": [5005.1, 5005.1], "goodput_gbps": 15.5523, "ideal_gbps": 23.7643, "pkts_sent": 188902, "resent_pkts": 0, "max_reorder_pkts": 3561},
+    {"flow": 3, "src": 3, "dst": 6, "class": "local", "paths": 4, "path_delay_us": [10.1, 10000.1], "goodput_gbps": 0.0890667, "ideal_gbps": 23.7643, "pkts_sent": 54018, "resent_pkts": 16145, "max_reorder_pkts": 8192},
+    {"flow": 4, "src": 4, "dst": 0, "class": "local", "paths": 4, "path_delay_us": [10.1, 10000.1], "goodput_gbps": 3.28253, "ideal_gbps": 23.7643, "pkts_sent": 274335, "resent_pkts": 205596, "max_reorder_pkts": 8192},
+    {"flow": 5, "src": 5, "dst": 9, "class": "cross_site", "paths": 4, "path_delay_us": [5005.1, 5005.1], "goodput_gbps": 15.4516, "ideal_gbps": 23.7643, "pkts_sent": 189524, "resent_pkts": 0, "max_reorder_pkts": 7128},
+    {"flow": 6, "src": 6, "dst": 2, "class": "local", "paths": 4, "path_delay_us": [10.1, 10000.1], "goodput_gbps": 0, "ideal_gbps": 23.7643, "pkts_sent": 52802, "resent_pkts": 36308, "max_reorder_pkts": 8192},
+    {"flow": 7, "src": 7, "dst": 3, "class": "local", "paths": 4, "path_delay_us": [10.1, 10000.1], "goodput_gbps": 0, "ideal_gbps": 23.7643, "pkts_sent": 56667, "resent_pkts": 39620, "max_reorder_pkts": 8192},
+    {"flow": 8, "src": 8, "dst": 7, "class": "cross_site", "paths": 4, "path_delay_us": [5005.1, 5005.1], "goodput_gbps": 15.4877, "ideal_gbps": 23.7643, "pkts_sent": 186151, "resent_pkts": 0, "max_reorder_pkts": 5445},
+    {"flow": 9, "src": 9, "dst": 15, "class": "local", "paths": 4, "path_delay_us": [10.1, 10000.1], "goodput_gbps": 0.0874667, "ideal_gbps": 23.7643, "pkts_sent": 55792, "resent_pkts": 18203, "max_reorder_pkts": 8192},
+    {"flow": 10, "src": 10, "dst": 13, "class": "local", "paths": 4, "path_delay_us": [10.1, 10000.1], "goodput_gbps": 0.0865333, "ideal_gbps": 23.7643, "pkts_sent": 56275, "resent_pkts": 18803, "max_reorder_pkts": 8192},
+    {"flow": 11, "src": 11, "dst": 14, "class": "local", "paths": 4, "path_delay_us": [10.1, 10000.1], "goodput_gbps": 1.7164, "ideal_gbps": 23.7643, "pkts_sent": 73821, "resent_pkts": 36061, "max_reorder_pkts": 8192},
+    {"flow": 12, "src": 12, "dst": 4, "class": "cross_site", "paths": 4, "path_delay_us": [5005.1, 5005.1], "goodput_gbps": 15.4907, "ideal_gbps": 23.7643, "pkts_sent": 186134, "resent_pkts": 0, "max_reorder_pkts": 5440},
+    {"flow": 13, "src": 13, "dst": 1, "class": "cross_site", "paths": 4, "path_delay_us": [5005.1, 5005.1], "goodput_gbps": 9.03213, "ideal_gbps": 23.7643, "pkts_sent": 125358, "resent_pkts": 0, "max_reorder_pkts": 1052},
+    {"flow": 14, "src": 14, "dst": 5, "class": "cross_site", "paths": 4, "path_delay_us": [5005.1, 5005.1], "goodput_gbps": 15.4959, "ideal_gbps": 23.7643, "pkts_sent": 186393, "resent_pkts": 0, "max_reorder_pkts": 5522},
+    {"flow": 15, "src": 15, "dst": 11, "class": "local", "paths": 4, "path_delay_us": [10.1, 10000.1], "goodput_gbps": 2.64053, "ideal_gbps": 23.7643, "pkts_sent": 85950, "resent_pkts": 48218, "max_reorder_pkts": 8192}
+  ]
+}

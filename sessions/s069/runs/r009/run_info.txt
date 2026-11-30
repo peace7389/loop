@@ -1,0 +1,16 @@
+sim_time_ms 100
+wall_seconds 34.5571
+max_rtt_us 20001.7
+nic_gbps 25
+data_packet_wire_bytes 1052
+window bdp
+ecn on
+no_route_drops 0
+switch 16: buffer 128 MB = headroom 4.11591 MB + reserve 0.03125 MB + shared 123.853 MB
+switch 17: buffer 128 MB = headroom 4.11591 MB + reserve 0.03125 MB + shared 123.853 MB
+switch 18: buffer 128 MB = headroom 4.11591 MB + reserve 0.03125 MB + shared 123.853 MB
+switch 19: buffer 128 MB = headroom 4.11591 MB + reserve 0.03125 MB + shared 123.853 MB
+switch 20: buffer 128 MB = headroom 4.09765 MB + reserve 0.015625 MB + shared 123.887 MB
+switch 21: buffer 128 MB = headroom 4.09765 MB + reserve 0.015625 MB + shared 123.887 MB
+switch 22: buffer 128 MB = headroom 4.09765 MB + reserve 0.015625 MB + shared 123.887 MB
+switch 23: buffer 128 MB = headroom 4.09765 MB + reserve 0.015625 MB + shared 123.887 MB

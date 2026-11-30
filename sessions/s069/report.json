@@ -1,0 +1,110 @@
+{
+ "goal": "Maximize goodput_frac.",
+ "recommendation": {
+  "routing": "adaptive",
+  "rtxMode": "go_back_n",
+  "reorderPkts": 8192,
+  "ccMode": "dcqcn",
+  "bufferMb": 128,
+  "headroomCapKb": 2048
+ },
+ "limit": "At the recommendation, goodput_frac is 0.455430788, local_frac is 0.1587727493, slowest_flow_frac is 0.1326473813, and resent_frac is 0.3982486296; local-flow fairness and residual retransmission overhead still limit the result. The internal mechanism of local starvation under adaptive routing with selective_repeat is not identified (F4), and only one seed and a coarse knob grid were tested.",
+ "explanation": "Adaptive routing load-balances but sends packets of a flow over different uplinks, creating reordering. With reorderPkts=0 this reordering is treated as loss, causing near-total retransmission and very low goodput. A large reorder buffer, 8192 packets, absorbs most reordering and is the main reason goodput rises. ecmp avoids most reordering but fixed per-flow uplinks create persistent hotspots, drops, and PFC pauses, so its best measured goodput is lower than adaptive's. At the best adaptive setting, bufferMb=128 raises goodput by absorbing queues, while headroomCapKb has no effect because no pauses or drops occur. Among congestion controls, dcqcn is best: timely collapses sender rate under long RTT and reordering, dctcp is lower, and hpcc causes drops and pauses. Finally, selective_repeat removes almost all resends but starves local flows under adaptive routing and lowers total goodput; go_back_n wastes bandwidth on resends but keeps local flows progressing, so it is the better rtxMode for maximizing goodput_frac.",
+ "claims": [
+  {
+   "text": "Large reorderPkts is required under adaptive routing: default reorderPkts=0 gives resent_frac=0.9997033353 and goodput_frac=0.005038729333, while reorderPkts=8192 gives goodput_frac=0.410605068.",
+   "evidence": [
+    "E0",
+    "E1",
+    "C3",
+    "V3"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "Adaptive routing outperforms ecmp in the tested best configurations because ecmp creates persistent hotspots with drops and pauses: adaptive bufferMb=128 gives goodput_frac=0.455430788 and drops=0, while ecmp bufferMb=128 gives goodput_frac=0.3346149 and drops=6476.",
+   "evidence": [
+    "E4",
+    "E6",
+    "E8",
+    "T7",
+    "T8",
+    "T11"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "bufferMb=128 improves the best adaptive run by 0.04482572 over bufferMb=32.",
+   "evidence": [
+    "E4",
+    "C7",
+    "V7"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "headroomCapKb does not improve the best run: headroomCapKb=16384 and 2048 both give goodput_frac=0.455430788, max_queue_kb=866.051, and paused_long max 0.",
+   "evidence": [
+    "E5",
+    "C10",
+    "V10",
+    "T18",
+    "T19"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "dcqcn is the best tested ccMode at the best adaptive/reorder/buffer setting: timely gives 0.03044496667, dctcp 0.329545312, hpcc 0.3238126953, and dcqcn 0.455430788.",
+   "evidence": [
+    "E4",
+    "E5",
+    "C5",
+    "C8",
+    "C9",
+    "V5",
+    "V8",
+    "V9"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "Timely's failure is sender-rate collapse: sent_gbps mean is 63.4964, min is 6.568, max_queue_kb is 4267.95, drops and pauses are zero, and resent_frac is 0.7892646932.",
+   "evidence": [
+    "E5",
+    "T16",
+    "T20",
+    "T22",
+    "T23"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "go_back_n is better than selective_repeat at the best adaptive setting: go_back_n gives goodput_frac=0.455430788 and local_frac=0.1587727493, while selective_repeat gives goodput_frac=0.394517884 and local_frac=0.000395552.",
+   "evidence": [
+    "E4",
+    "E7",
+    "C12",
+    "V12",
+    "T13",
+    "T14"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "selective_repeat local starvation is specific to adaptive routing: ecmp with selective_repeat has local_frac=0.3587937173, while adaptive with selective_repeat has local_frac=0.000395552.",
+   "evidence": [
+    "E7",
+    "E8"
+   ],
+   "role": "supports"
+  }
+ ],
+ "open_questions": [
+  "F4: the internal mechanism of local-flow starvation under adaptive routing with selective_repeat is not identified; the evidence only localizes it to that interaction.",
+  "F7: In R12_ecmp_sr_b128, slowest_flow_frac is 5.0496e-05 while in R10_ecmp_b128 it is 0.2047051733, a difference not explained by any guess or existing finding. (not resolved; added by the harness: the report did not name it)"
+ ],
+ "expected": {},
+ "no_difference": [],
+ "holds_when": "",
+ "breaks_when": ""
+}
