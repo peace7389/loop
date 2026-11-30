@@ -1152,6 +1152,15 @@ once an hour; routers and batch-only variants left out; whether this server has 
 `harness_checks/test_models.py` (scripted: each agent's record, every call's model, a continued session keeps its researcher) and one real
 request of s069's first turn to DeepSeek V4 Flash (answered in 69 s through DeepInfra, in the answer format; s069's local replies took
 132 to 218 s).
+After s071 and s072 (the same evening, the operator's first sessions with other models): the list had offered an alias
+(`~moonshotai/kimi-pro-latest`, which follows the newest version and has no providers of its own): aliases are left out and refused at the start.
+None of Claude Opus 5.5's providers takes a temperature, the requests asked for one, and OpenRouter found no provider after the baseline: the
+start check now covers every parameter sent (the answer format with `structured_outputs`, a draft, `max_tokens`); a model none of whose allowed
+providers takes a temperature is asked without one (`session.json`: `takes_temperature` false, its own temperature; the page says so); a request
+no provider can take is not sent again. The key's credit is checked too: OpenRouter refuses a request whose most tokens it cannot pay (the key
+had a limit of $1 with $0.61 left; one request of Claude Opus 5.5, 32,000 tokens at $20 a million, $0.64), so a new session in which one request
+of an agent on OpenRouter may cost more than what is left does not start, with the reason; the session's log says what one request may cost and
+what is left; the New session page shows what is left to an account that can start a session (never to a visitor who only looks).
 
 ### 8.2 A turn
 

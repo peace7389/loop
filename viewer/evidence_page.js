@@ -80,9 +80,10 @@ Object.assign(EV, {
   agentModels(m) {
     const f = (m && m.flags) || {}, sv = f.supervisor && typeof f.supervisor === 'object' ? f.supervisor : null, k = (m && m.models) || {}, here = 'the model server on this machine', out = [];
     const res = k.researcher || (m && m.model ? { model: m.model, server: here } : null);
-    if (res) out.push(['researcher', res, f.temperature, f.draft_tokens]);
+    const own = 'its own (the model takes none)', rt = f.researcher && f.researcher.takes_temperature === false ? own : f.temperature;
+    if (res) out.push(['researcher', res, rt, f.draft_tokens]);
     if (k.judge || (f.judge === 'on' && m.model)) out.push(['judge', k.judge || { model: m.model, server: here }, 0, null]);
-    if (k.supervisor || sv) out.push(['supervisor', k.supervisor || { model: sv.model || m.model, server: sv.server_id === 'openrouter' ? 'OpenRouter' : here }, sv ? sv.temperature : null, sv ? sv.draft_tokens : null]);
+    if (k.supervisor || sv) out.push(['supervisor', k.supervisor || { model: sv.model || m.model, server: sv.server_id === 'openrouter' ? 'OpenRouter' : here }, sv ? (sv.takes_temperature === false ? own : sv.temperature) : null, sv ? sv.draft_tokens : null]);
     return out;
   },
   agentModelsField(m) {

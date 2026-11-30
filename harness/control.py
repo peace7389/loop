@@ -631,11 +631,15 @@ MODEL_ID = r"local|~?[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._:-]*"
 MODELS = {"at": 0.0, "list": None, "error": None}   # OpenRouter's list, asked at most once an hour (a failed asking: again after five minutes)
 
 
-def model_choices():
+KEYINFO = {"at": 0.0, "data": None}   # the OpenRouter key's limit and what is left, asked at most once a minute
+
+
+def model_choices(credit=False):
     """For the set-up page: the model server's own model (local; whether it answers now) and the models on OpenRouter that keep an answer format
     and can be asked for a draft, as loop.py asks every agent (OpenRouter's public list; no key is needed for it), each with its price in dollars
     per million tokens given (in) and written (out). Routers (openrouter/...) and batch-only variants are left out. "key": whether this server
-    has the OpenRouter key in its environment (only yes or no)."""
+    has the OpenRouter key in its environment (only yes or no). credit (to an account that can start a session, never to a visitor who only
+    looks): the key's limit and what is left of it, in dollars (2026-11-30 evening: a limit of $1 stopped a session on Claude Opus 5.5)."""
     local = None
     try:
         with urllib.request.urlopen(MODEL_SERVER + "/models", timeout=3) as r:
@@ -648,16 +652,28 @@ def model_choices():
                 data = json.load(r)["data"]
             keep = []
             for m in data:
-                if not {"response_format", "reasoning"} <= set(m.get("supported_parameters") or []) or m["id"].startswith("openrouter/") or m["id"].endswith(":batch"):
+                sp = set(m.get("supported_parameters") or [])   # an alias (~maker/...-latest) follows the newest version and has no providers of its own (s071)
+                if not {"response_format", "structured_outputs", "reasoning"} <= sp or m["id"].startswith(("openrouter/", "~")) or m["id"].endswith(":batch"):
                     continue
                 pr = m.get("pricing") or {}
                 cost = lambda x: round(float(x or 0) * 1e6, 3) if float(x or 0) >= 0 else None
-                keep.append({"id": m["id"], "name": m.get("name") or m["id"], "in": cost(pr.get("prompt")), "out": cost(pr.get("completion")), "context": m.get("context_length")})
+                keep.append({"id": m["id"], "name": m.get("name") or m["id"], "in": cost(pr.get("prompt")), "out": cost(pr.get("completion")), "context": m.get("context_length"), "temp": "temperature" in sp})
             MODELS.update(at=time.time(), list=sorted(keep, key=lambda x: x["name"].lower()), error=None)
         except Exception as e:
             MODELS.update(at=time.time(), error=f"OpenRouter's list of models could not be read ({type(e).__name__})")
+    left = None
+    if credit and os.environ.get("OPENROUTER_API_KEY"):
+        if time.time() - KEYINFO["at"] > 60:
+            try:
+                req = urllib.request.Request(OPENROUTER + "/key", headers={"Authorization": "Bearer " + os.environ["OPENROUTER_API_KEY"]})
+                with urllib.request.urlopen(req, timeout=10) as r:
+                    d = json.load(r).get("data") or {}
+                KEYINFO.update(at=time.time(), data={"limit": d.get("limit"), "left": d.get("limit_remaining"), "used": d.get("usage")})
+            except Exception:
+                KEYINFO.update(at=time.time(), data=None)
+        left = KEYINFO["data"]
     return {"local": {"model": local, "up": local is not None}, "openrouter": MODELS["list"] or [], "error": MODELS["error"],
-            "defaults": {"researcher": "local", "supervisor": SUP_MODEL}, "key": bool(os.environ.get("OPENROUTER_API_KEY"))}
+            "defaults": {"researcher": "local", "supervisor": SUP_MODEL}, "key": bool(os.environ.get("OPENROUTER_API_KEY")), **({"credit": left} if left else {})}
 
 
 def start_session(body, who=None):
@@ -834,7 +850,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             except Refused as e:
                 return self.answer(e.code, {"error": e.text})
         if self.path.split("?")[0] == "/api/models":   # the AI models an agent may be given (2026-12-01)
-            return self.answer(200, model_choices())
+            return self.answer(200, model_choices(credit=self.local() or trusted))
         if self.path.split("?")[0] == "/api/rdma":   # the settings of the RDMA program, for its set-up form (2026-11-30): rdma.py is the one list
             return self.answer(200, {"settings": {k: dict(zip(("group", "kind", "label", "ns3", "says", "default", "rule"), v)) for k, v in rdma.SETTINGS.items()},
                                      "groups": rdma.GROUPS, "fixed_only": list(rdma.FIXED_ONLY), "columns": rdma.COLUMNS, "long_us": rdma.LONG_US,
