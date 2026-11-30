@@ -22,12 +22,14 @@ Object.assign(EV, {
     const listed = v === 'local' || list.some(x => x.id === v) || (!list.length && v === EV.MODEL_DEFAULT.sup);
     const opt = (id, text) => `<option value="${e(id)}"${id === v ? ' selected' : ''}>${e(text)}${id === dflt ? ' · the default' : ''}</option>`;
     const local = opt('local', `local: ${L.model ? L.model.split('/').pop() : 'the model server'}${L.up === false ? ' (not answering now)' : ''}`);
-    const or = list.length ? list.map(x => opt(x.id, `${x.name}${cost(x)}`)).join('') : opt(EV.MODEL_DEFAULT.sup, M.openrouter ? 'DeepSeek: DeepSeek V4 Flash' : 'DeepSeek: DeepSeek V4 Flash (loading the list of OpenRouter…)');
+    const or = list.length ? list.map(x => opt(x.id, `${x.name}${cost(x)}${x.temp === false ? ' · its own temperature (it takes none)' : ''}`)).join('') : opt(EV.MODEL_DEFAULT.sup, M.openrouter ? 'DeepSeek: DeepSeek V4 Flash' : 'DeepSeek: DeepSeek V4 Flash (loading the list of OpenRouter…)');
     const says = who === 'res' ? 'The model that writes every reply of the researcher (and, with one AI that judges its own tests, judges each hypothesis)' : 'The model that reads, reviews and rules as the supervisor; used only with a supervisor';
     return `<div class="nw-model" data-who="${who}"><select data-ch="nw" data-k="${k}" data-pick="1" id="nw-${k}" title="${e(says)}. local: the model server on this machine. On OpenRouter: through this server's key${M.key === false ? ' (this server has none now: only local can run)' : ''}">`
       + `<optgroup label="on this machine">${local}</optgroup><optgroup label="on OpenRouter${M.error ? ' (' + e(M.error) + ')' : ''}">${or}</optgroup>`
       + `<option value="~other"${listed ? '' : ' selected'}>another model on OpenRouter: type its id…</option></select>`
-      + `<input type="text" data-ch="nw" data-k="${k}" value="${listed ? '' : e(v)}" placeholder="maker/model, as on openrouter.ai/models" title="A model id on OpenRouter; checked when the session starts"${listed ? ' hidden' : ''}></div>`;
+      + `<input type="text" data-ch="nw" data-k="${k}" value="${listed ? '' : e(v)}" placeholder="maker/model, as on openrouter.ai/models" title="A model id on OpenRouter; checked when the session starts"${listed ? ' hidden' : ''}>`
+      + (who === 'res' && M.credit && M.credit.left != null ? `<small class="nw-credit" title="What the OpenRouter key of this server may still spend: a session does not start when one request of an agent on OpenRouter could cost more">OpenRouter key: $${Number(M.credit.left).toFixed(2)} left of $${e(M.credit.limit)}</small>` : '')
+      + `</div>`;
   },
   supModelField() { return EV.modelField('sup'); },
   // what the researcher's model field holds for a session's flags: empty for local, the default (every session before 2026-12-01), else the model's id
