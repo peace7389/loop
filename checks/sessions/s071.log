@@ -1,0 +1,11 @@
+/home/chunguck.kim/miniforge3/bin/python3 /home/chunguck.kim/project/harness/loop.py --session s071 --brief long-cable --draft on --policy share --baseline on --arm supervised --researcher-model anthropic/claude-opus-5.5 --supervisor-model ~moonshotai/kimi-pro-latest
+usage: loop.py [-h] [--session SESSION] [--brief BRIEF] [--budget BUDGET]
+               [--draft {on,off}] [--max-tokens MAX_TOKENS]
+               [--policy {share,cap,prio}] [--temperature TEMPERATURE]
+               [--judge {on,off}] [--arm {hypotheses,plain,supervised}]
+               [--researcher-model RESEARCHER_MODEL]
+               [--researcher-providers RESEARCHER_PROVIDERS]
+               [--supervisor-model SUPERVISOR_MODEL]
+               [--supervisor-providers SUPERVISOR_PROVIDERS]
+               [--baseline {on,off}]
+loop.py: error: the supervisor's model: no provider of ~moonshotai/kimi-pro-latest on OpenRouter is allowed by 'any' and keeps the answer format and a draft; its providers: 

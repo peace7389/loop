@@ -1,0 +1,3 @@
+/home/chunguck.kim/miniforge3/bin/python3 /home/chunguck.kim/project/harness/loop.py --session s072 --brief long-cable --draft on --policy share --baseline on --arm supervised --researcher-model anthropic/claude-opus-5.5 --supervisor-model moonshotai/kimi-k3.1-pro
+session s072 (brief long-cable): /home/chunguck.kim/project/sessions/s072
+stopped: session s072, model server error, 0 simulations, 1 turns, ledger /home/chunguck.kim/project/sessions/s072/ledger.jsonl
