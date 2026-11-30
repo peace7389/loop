@@ -80,7 +80,9 @@ const AG = {
       : [['what the researcher wrote before its answers', `${(D.drafts || []).length}`, AG.n((D.counts || []).reduce((a, c) => a + (c.tokens || 0), 0)) + ' tokens'], ['accepted answers', `${(D.answers || []).length}`, ''], ['supervisor records', `${(D.supervisor || []).length}`, '']];
     const sv = f.supervisor && typeof f.supervisor === 'object' ? f.supervisor : null, here = 'on the model server of this machine';
     // each agent's model (2026-11-30, the operator: "show all ai models for each agent"): the researcher's, the judge's when on, the supervisor's in the arm supervised
-    const models = [['the researcher’s model', D.model || '–', here], ...(f.judge === 'on' ? [['the judge’s model', D.model || '–', here]] : []),
+    const K = D.models || null, where = x => /^OpenRouter/.test(x.server || '') ? `on OpenRouter${x.providers ? ', providers ' + x.providers : ''}` : here;
+    const models = K ? Object.entries(K).map(([who, x]) => [`the ${who}’s model`, x.model || '–', where(x)])   // session.json's models (since 2026-11-30): every agent, where it ran
+      : [['the researcher’s model', D.model || '–', here], ...(f.judge === 'on' ? [['the judge’s model', D.model || '–', here]] : []),
       ...(sv ? [['the supervisor’s model', sv.model || D.model || '–', sv.server_id === 'openrouter' ? `on OpenRouter${sv.providers ? ', providers ' + sv.providers : ''}` : here]] : [])];
     return [...models, ['limits', `${AG.n(f.max_tokens)} tokens a reply`, f.draft === 'on' ? `of which at most ${AG.n(f.draft_tokens)} before the answer` : 'nothing written before the answer'], ['temperature', f.temperature ?? '–', ''], ...items]
       .map(([k, v, s]) => `<span><i>${AG.e(k)}</i><b>${AG.e(v)}</b>${s ? ` <span class="sm">${AG.e(s)}</span>` : ''}</span>`).join('');

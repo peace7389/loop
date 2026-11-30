@@ -521,9 +521,29 @@ paused_long, paused_short, paused_server, max_queue_kb; and `summary.json` with 
 at the same time with an hour for all of them (`rdma.RUN_TIMEOUT`): one simulation of 16 servers takes minutes. There is no scheduler, so
 the scheduling policy is not used. The ready brief `long-cable`: two sites, 4 spines and 4 leaves (two of each per site), 4 servers a leaf,
 25 Gb/s (the same effect as 100 Gb/s, a quarter of the work), cables 1 km within a site and 1000 km between; the AI may change routing,
-the card's resending and its reorder buffer (up to 8192 packets), congestion control, the switch buffer and the headroom cap; aim: the
+the card's resending and its reorder buffer (up to 65536 packets since 2026-12-01; 8192 before), congestion control, the switch buffer and the headroom cap (up to 32768 KB; 16384 before); aim: the
 largest goodput_frac. The page: a third card "An RDMA data-center network" on New session (`viewer/brief_rdma.js`, the settings from
 `GET /api/rdma`), and on a session's page the fat tree (`EV.rdmaSvg`) with every setting by group (`EV.rdmaPic`).
+
+**The plan's options (2026-12-01, the operator: "Build the plan in plans/2026-11-30-rdma-next-improvements.md as options I choose on the
+New session page, not as new briefs").** (1) A third routing choice `adaptive_short` (`SwitchNode` scheme 9) and a setting `shortSlackUs`
+(default 100 us): each data packet takes the least-queued uplink among the next hops whose path to the destination (that cable plus the
+next node's shortest path) is at most `shortSlackUs` longer, one-way, than the switch's shortest path; acknowledgements and pause signals
+hash per flow over the same list. It is described to the AI by what it does only, never by its effect (`rdma.ROUTING_SAYS`, the
+description's sentence when it can be used); offered on the form, not ticked in `long-cable` (off by default). A brief written before
+`shortSlackUs` existed has it fixed at its default (`rdma.LATER`). (2) The true gaps, among the measures of every brief of this kind:
+`max_gap_local_pkts` and, with two sites, `max_gap_cross_pkts`: the largest gap, in packets, between the packet a receiving card expected
+next and a later one that arrived, over the measured part, whatever the reorder buffer holds (`max_reorder_pkts` stops at the buffer's
+size); packets still on their way after a loss count too. Per flow it is only in `flows.csv` and `summary.json`. (3) `long-cable` now
+simulates 300 ms, measures from 100 ms, and starts each flow at a random time within the first 10 ms (`startSpreadUs` 10000; these are
+also `rdma.py`'s defaults); a spread beyond the measured part's start is refused. (4) Its knobs reach further: the reorder buffer up to
+65536 packets, the headroom cap up to 32768 KB. (5) The files for a person (`flows.csv`, `ports.csv`, `summary.json`: every flow's paths
+and their delays) are given to no agent; the agents read `metrics.json` and `series.csv` (checked by `test_rdma.py`: no text given to an
+agent names them). The program now refuses settings whose headroom does not fit: each switch port keeps `3 x rate x one-way cable delay
++ 4 packets` (per_cable; at most `headroomCapKb` where capped; `headroomFixedKb` where fixed); a switch's ports' headroom, 4 KB a port and
+1 MB to share must fit its buffer (before, `SwitchMmu`'s 32-bit threshold wrapped silently and the port never paused; no run of s069 or
+s070 met that case). `rdma.problems` applies the same rule, so `experiment_problem` refuses such a design before any simulation, with the
+reason (in `long-cable`, a cap of 32768 KB needs `bufferMb` 66 or more).
 
 ## 7. Briefs
 
@@ -1112,6 +1132,26 @@ allowed provider that keeps the answer format, and does not start otherwise. A r
 provider down, the connection) is sent again after 20 and 60 s: a failed request of the supervisor ends the session. The New session page
 has a field for the supervisor's model (empty: the default; `local`: the researcher's model on this machine; a session started from an
 older one takes its model), and a session's settings show the supervisor's model and providers.
+
+**The researcher's model is chosen the same way** (2026-12-01, the operator: "allow users to choose AI for researcher and supervisor,
+including local one"). `--researcher-model`: `local` (the default: the model server on this machine, as before) or a model id on
+OpenRouter; `--researcher-providers` as the supervisor's. The judge of the arm hypotheses is the researcher's model. Every request is the
+one the model server gets (the researcher's instructions, request, answer format, temperature 0.3, most tokens); on OpenRouter the harness
+ends the draft at `draft_tokens` (half the most tokens, as the model server does) and asks for the answer, as for the supervisor. A
+session keeps both agents' models (`flags.researcher`, `flags.supervisor`: model, `server_id`, providers); sessions before 2026-12-01 had
+the researcher on the model server. The default providers of a model other than DeepSeek V4 Flash: fp8 where its providers say their
+precision, `any` where none does (a model only its maker serves, such as Anthropic's, OpenAI's or Google's: OpenRouter lists its
+precision as unknown). A new real session first checks, for each agent on OpenRouter, that an allowed provider keeps the answer format,
+can be asked for a draft and writes as many tokens as the agent may ask for, and does not start otherwise (the page then shows why: the
+server waits up to 20 s for the loop's `session.json`). The model server is needed only when an agent is on it; the ledger's size is
+counted by its tokenizer (a third of the characters when it does not answer). `session.json`: the top-level `model` is the researcher's;
+`models.researcher` states where it ran and its providers, and `served_by` at the end. The New session page (all three forms): one list
+per agent, "the researcher's AI model" and "the supervisor's AI model": local (the model server's own model, named) and every model on
+OpenRouter that keeps an answer format and can write a draft, with its price (`GET /api/models`: OpenRouter's public list, read at most
+once an hour; routers and batch-only variants left out; whether this server has the key, yes or no only), or another id typed in. Checked:
+`harness_checks/test_models.py` (scripted: each agent's record, every call's model, a continued session keeps its researcher) and one real
+request of s069's first turn to DeepSeek V4 Flash (answered in 69 s through DeepInfra, in the answer format; s069's local replies took
+132 to 218 s).
 
 ### 8.2 A turn
 

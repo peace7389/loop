@@ -12,7 +12,9 @@ It replaces the plain file server. Start it with:  python3 harness/control.py   
                        page may read it (2026-11-22, the operator: "everyone who sees the page"), view-only visitors from the network included.
   POST /api/run        {params, policy, brief}: one operator simulation -> checks/op-<timestamp>/, returns its metrics.
                        The brief (default two-hosts-open) gives the fixed settings and the ranges.
-  POST /api/session    {brief, budget, draft, max_tokens, temperature, policy, baseline, session, arm, supervisor_model}: starts loop.py with those flags,
+  GET  /api/models     the AI models an agent may be given (2026-12-01): the model server's own (local) and OpenRouter's that keep an answer
+                       format and can be asked for a draft, each with its price; whether this server has the OpenRouter key (yes or no only)
+  POST /api/session    {brief, budget, draft, max_tokens, temperature, policy, baseline, session, arm, researcher_model, supervisor_model}: starts loop.py with those flags,
                        returns the session id (budget = simulations). Up to six loops run side by side. policy "random": the
                        server chooses share or cap and lists the session in checks/random.json; its policy is then left out
                        of the session list until the session is scored.
@@ -86,6 +88,7 @@ Briefs (briefs/<id>.json) are the operator's: written by hand or saved from the 
 Python standard library only."""
 import argparse, csv, http.server, itertools, json, os, pwd, random, re, shutil, signal, socket, subprocess, sys, threading, time, urllib.parse
 from pathlib import Path
+import urllib.request
 import export_session, rdma, session_figures, tools
 
 ROOT, H, CHECKS = tools.ROOT, tools.HARNESS, tools.ROOT / "checks"
@@ -219,7 +222,7 @@ def agent_view(sid):
         meta = {}
     counts = [{"id": r.get("id"), "turn": r.get("turn"), **{k: (r.get("body") or {}).get(k) for k in ("chars", "tokens", "finish_reason", "model")}}
               for r in lines("ledger.jsonl") if r.get("type") in ("draft", "scratch")]
-    return {"session": sid, "model": meta.get("model"), "flags": meta.get("flags"), "started": meta.get("started"), "brief": meta.get("brief"),
+    return {"session": sid, "model": meta.get("model"), "models": meta.get("models"), "flags": meta.get("flags"), "started": meta.get("started"), "brief": meta.get("brief"),
             "running": any(i == sid for i, _ in running_now()), "calls": lines("calls.jsonl"), "drafts": lines("drafts.jsonl"),
             "answers": lines("answers.jsonl"), "supervisor": lines("supervisor.jsonl"), "counts": counts}
 
@@ -620,6 +623,43 @@ def export(body):
         return export_session.make(sid, body.get("operator", False), row)
 
 
+# ---- the AI models an agent may be given (2026-12-01, the operator: "allow users to choose AI for researcher and supervisor, including local one"):
+# the model server's own model on this machine, or a model on OpenRouter (loop.py's --researcher-model and --supervisor-model). The same addresses
+# and default as loop.py's API, OPENROUTER and SUP_MODEL.
+MODEL_SERVER, OPENROUTER, SUP_MODEL = "http://127.0.0.1:18000/v1", "https://openrouter.ai/api/v1", "deepseek/deepseek-v4-flash"
+MODEL_ID = r"local|~?[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._:-]*"
+MODELS = {"at": 0.0, "list": None, "error": None}   # OpenRouter's list, asked at most once an hour (a failed asking: again after five minutes)
+
+
+def model_choices():
+    """For the set-up page: the model server's own model (local; whether it answers now) and the models on OpenRouter that keep an answer format
+    and can be asked for a draft, as loop.py asks every agent (OpenRouter's public list; no key is needed for it), each with its price in dollars
+    per million tokens given (in) and written (out). Routers (openrouter/...) and batch-only variants are left out. "key": whether this server
+    has the OpenRouter key in its environment (only yes or no)."""
+    local = None
+    try:
+        with urllib.request.urlopen(MODEL_SERVER + "/models", timeout=3) as r:
+            local = json.load(r)["data"][0]["id"]
+    except Exception:
+        pass
+    if MODELS["list"] is None and time.time() - MODELS["at"] > 300 or MODELS["list"] is not None and time.time() - MODELS["at"] > 3600:
+        try:
+            with urllib.request.urlopen(OPENROUTER + "/models", timeout=20) as r:
+                data = json.load(r)["data"]
+            keep = []
+            for m in data:
+                if not {"response_format", "reasoning"} <= set(m.get("supported_parameters") or []) or m["id"].startswith("openrouter/") or m["id"].endswith(":batch"):
+                    continue
+                pr = m.get("pricing") or {}
+                cost = lambda x: round(float(x or 0) * 1e6, 3) if float(x or 0) >= 0 else None
+                keep.append({"id": m["id"], "name": m.get("name") or m["id"], "in": cost(pr.get("prompt")), "out": cost(pr.get("completion")), "context": m.get("context_length")})
+            MODELS.update(at=time.time(), list=sorted(keep, key=lambda x: x["name"].lower()), error=None)
+        except Exception as e:
+            MODELS.update(at=time.time(), error=f"OpenRouter's list of models could not be read ({type(e).__name__})")
+    return {"local": {"model": local, "up": local is not None}, "openrouter": MODELS["list"] or [], "error": MODELS["error"],
+            "defaults": {"researcher": "local", "supervisor": SUP_MODEL}, "key": bool(os.environ.get("OPENROUTER_API_KEY"))}
+
+
 def start_session(body, who=None):
     """loop.py as a child process with the chosen flags; it then runs exactly as it does from a terminal. One session runs
     at a time (MAX_LOOPS): while one is running, wherever it was started, a new one is refused, and the refusal says which
@@ -628,8 +668,10 @@ def start_session(body, who=None):
     budget, draft, policy, base = body.get("budget"), body.get("draft", "on"), body.get("policy", body.get("mode", "share")), body.get("baseline", True)
     tokens, temp, arm = body.get("max_tokens"), body.get("temperature"), body.get("arm")
     sup_model = body.get("supervisor_model")   # the supervisor's model (2026-11-30): an id on OpenRouter, or local; left out: the loop's default
-    if sup_model is not None and not (isinstance(sup_model, str) and len(sup_model) <= 100 and re.fullmatch(r"local|~?[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._:-]*", sup_model)):
-        raise Refused(400, "supervisor_model is a model id on OpenRouter (such as deepseek/deepseek-v4-flash) or local (the researcher's model on this machine)")
+    res_model = body.get("researcher_model")   # the researcher's model (2026-12-01): local, or an id on OpenRouter; left out: the loop's default (local)
+    for name, v in (("researcher_model", res_model), ("supervisor_model", sup_model)):
+        if v is not None and not (isinstance(v, str) and len(v) <= 100 and re.fullmatch(MODEL_ID, v)):
+            raise Refused(400, f"{name} is a model id on OpenRouter (such as deepseek/deepseek-v4-flash) or local (the model server on this machine)")
     if arm not in (None, "hypotheses", "supervised", "plain"):
         raise Refused(400, "arm is supervised (a researcher and a supervisor, a second AI that reviews each test and rules on its checks), hypotheses (one AI that judges its own tests) or plain (no hypothesis format); left out: hypotheses")
     if (budget is not None and (type(budget) is not int or budget < 1)) or draft not in ("on", "off") or policy not in ("share", "cap", "prio", "random") or type(base) is not bool:
@@ -666,7 +708,7 @@ def start_session(body, who=None):
             path.write_text(json.dumps(sorted(set(json.loads(path.read_text()) if path.is_file() else []) | {sid})) + "\n")
         (CHECKS / "sessions").mkdir(parents=True, exist_ok=True)
         log = CHECKS / "sessions" / f"{sid}.log"
-        flags = {"session": sid, "brief": brief, "budget": budget, "draft": draft, "max-tokens": tokens, "temperature": temp, "policy": chosen, "baseline": "on" if base else "off", "arm": arm if sid_given is None and arm not in (None, "hypotheses") else None, "supervisor-model": sup_model if sid_given is None and arm == "supervised" else None}   # an existing session keeps its own arm
+        flags = {"session": sid, "brief": brief, "budget": budget, "draft": draft, "max-tokens": tokens, "temperature": temp, "policy": chosen, "baseline": "on" if base else "off", "arm": arm if sid_given is None and arm not in (None, "hypotheses") else None, "researcher-model": res_model if sid_given is None else None, "supervisor-model": sup_model if sid_given is None and arm == "supervised" else None}   # an existing session keeps its own arm
         cmd = LOOP + [x for k, v in flags.items() if v is not None for x in (f"--{k}", str(v))]
         with log.open("a") as f:
             f.write(" ".join(cmd) + "\n")
@@ -676,7 +718,11 @@ def start_session(body, who=None):
         STARTED[sid] = {"id": sid, "proc": proc, "flags": shown, "started": time.strftime("%Y-%m-%dT%H:%M:%S"), "log": log, "by": who or OWNER}
         SESSION.clear()
         SESSION.update(STARTED[sid])
-    time.sleep(1.5)  # a refused flag (a budget over the loop's ceiling, say) ends the loop at once: report it now
+    # a refused flag (a budget over the loop's ceiling, say) ends the loop at once: report it now. A new session: until the loop has written its
+    # session.json, which it does after it has asked OpenRouter about each agent's model there (2026-12-01), at most 20 s
+    t0, meta = time.time(), tools.SESSIONS / sid / "session.json"
+    while proc.poll() is None and time.time() - t0 < (20 if sid_given is None else 1.5) and not (sid_given is None and meta.is_file()):
+        time.sleep(0.25)
     if proc.poll() not in (None, 0):
         raise Refused(400, "the loop did not start: " + tail(log, 400).strip().splitlines()[-1])
     return {"id": sid, "pid": proc.pid, "flags": shown}
@@ -787,9 +833,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 return self.answer(200, agent_view((urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("session") or [""])[0]))
             except Refused as e:
                 return self.answer(e.code, {"error": e.text})
+        if self.path.split("?")[0] == "/api/models":   # the AI models an agent may be given (2026-12-01)
+            return self.answer(200, model_choices())
         if self.path.split("?")[0] == "/api/rdma":   # the settings of the RDMA program, for its set-up form (2026-11-30): rdma.py is the one list
             return self.answer(200, {"settings": {k: dict(zip(("group", "kind", "label", "ns3", "says", "default", "rule"), v)) for k, v in rdma.SETTINGS.items()},
-                                     "groups": rdma.GROUPS, "fixed_only": list(rdma.FIXED_ONLY), "columns": rdma.COLUMNS, "long_us": rdma.LONG_US})
+                                     "groups": rdma.GROUPS, "fixed_only": list(rdma.FIXED_ONLY), "columns": rdma.COLUMNS, "long_us": rdma.LONG_US,
+                                     "choice_says": rdma.CHOICE_SAYS, "outputs": list(rdma.outputs({"system": {"leafSites": "AB", "sameSiteKm": 1, "crossSiteKm": 1000, "fiberUsPerKm": 5}}))})   # each choice's line (2026-12-01); every measure a brief of two sites has
         if self.path.split("?")[0].startswith("/api/sweep/"):
             try:
                 return self.answer(200, sweep_status(self.path.split("?")[0].split("/")[3]))

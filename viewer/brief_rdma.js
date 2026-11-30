@@ -64,7 +64,7 @@ const BRIEF_RDMA = {
   // the description the AI reads, written from the form until the operator writes their own; {name} is filled by the harness with the value,
   // or reads "the knob name" for a setting the AI may change (harness/tools.py, check_brief)
   descText(s) {
-    const two = new Set(String(s.vals.leafSites || '')).size > 1;
+    const R = BRIEF_RDMA, two = new Set(String(s.vals.leafSites || '')).size > 1;
     return 'A lossless RDMA data-center network, a two-level fat tree: {spines} spine switches and {leaves} leaf switches, every leaf joined to every spine by one cable, '
       + 'and {hostsPerLeaf} servers under each leaf. A server\'s link carries {hostGbps} Gb/s, a leaf-spine link {fabricGbps} Gb/s. '
       + (two ? 'The switches stand in more than one site: the leaves\' sites are {leafSites} and the spines\' sites {spineSites}, one letter each, the same letter the same site. '
@@ -74,10 +74,14 @@ const BRIEF_RDMA = {
       + 'light takes {fiberUsPerKm} us per km of fibre. The switches do not drop packets while they have room: a port whose queue grows too long tells the sender at '
       + 'the other end of its cable to pause (PFC) and keeps headroom for what is still on its way (headroom {headroom}, at most {headroomCapKb} KB a port where it is capped, '
       + '{headroomFixedKb} KB where it is fixed); each switch has {bufferMb} MB of buffer. Routing: {routing}. '
-      + 'The servers send long RDMA flows (traffic {traffic}, pairs {trafficScope}, never to a server under its own leaf: {avoidSameLeaf}). '
+      + (R.mayBe(s, 'routing', 'adaptive_short') ? 'With adaptive_short, each packet takes, of the uplinks on paths at most {shortSlackUs} us longer (one-way delay) than the shortest path from that switch to the destination, the one with the fewest bytes queued. ' : '')
+      + 'The servers send long RDMA flows (traffic {traffic}, pairs {trafficScope}, never to a server under its own leaf: {avoidSameLeaf})'
+      + (!(s.ai.startSpreadUs && s.ai.startSpreadUs.on) && Number(s.vals.startSpreadUs) === 0 ? ', all starting at time 0. ' : ', each starting at a random time within the first {startSpreadUs} us. ')
       + 'A receiving card that finds a gap: {rtxMode}, with a reorder buffer of {reorderPkts} packets. Each sender sets its rate by {ccMode}. '
       + 'The network is simulated for {simTimeMs} ms; the measures count from {measureFromMs} ms to the end.';
   },
+  // whether a choice can be used in a simulation of the form: the fixed value, or one of the choices left to the AI
+  mayBe(s, k, c) { const a = s.ai[k]; return a && a.on ? (a.choices || []).includes(c) : String(s.vals[k]) === c; },
   toBrief(id) {
     const R = BRIEF_RDMA, s = R.s, system = {}, knobs = {};
     Object.entries(R.S.settings).forEach(([k, d]) => {
@@ -116,7 +120,7 @@ const BRIEF_RDMA = {
     const saved = (R.ctx.st || {}).rdma_briefs || [], G = R.S.groups;
     const opts = `<option value="">a new brief</option>${saved.map(id => `<option${id === s.base ? ' selected' : ''}>${e(id)}</option>`).join('')}`;
     const blk = (n, title, body, cls) => `<div class="st-b${cls ? ' ' + cls : ''}"><h3>${n} · ${title}</h3>${body}</div>`;
-    const outs = ['goodput_frac', 'goodput_gbps', 'local_frac', 'cross_site_frac', 'slowest_flow_frac', 'drops', 'resent_frac', 'paused_long_frac', 'paused_short_frac', 'paused_server_frac', 'max_reorder_pkts'];
+    const outs = (R.S.outputs || ['goodput_frac', 'goodput_gbps', 'local_frac', 'cross_site_frac', 'slowest_flow_frac', 'drops', 'resent_frac', 'paused_long_frac', 'paused_short_frac', 'paused_server_frac', 'max_reorder_pkts']).filter(x => x !== 'ideal_gbps');
     const aim = `<div class="rd-aim"><label><input type="radio" name="rd-goal" data-rd="goal" value="given"${s.goal === 'given' ? ' checked' : ''}> a given aim:</label>
         <select data-rd="dir">${['max', 'min'].map(x => `<option value="${x}"${s.dir === x ? ' selected' : ''}>${x === 'max' ? 'the largest' : 'the smallest'}</option>`).join('')}</select>
         <select data-rd="measure">${outs.map(x => `<option${s.measure === x ? ' selected' : ''}>${x}</option>`).join('')}</select>
@@ -129,7 +133,8 @@ const BRIEF_RDMA = {
     const runs = `<div class="kv" id="rd-flags">${fl('draft before the answer', `<select data-ch="nw" data-k="draft"><option${nw.draft === 'on' ? ' selected' : ''}>on</option><option${nw.draft === 'off' ? ' selected' : ''}>off</option></select>`, 'default: on')}
         ${fl('baseline simulation first', `<label style="font-weight:400"><input type="checkbox" data-ch="nw" data-k="baseline"${nw.baseline ? ' checked' : ''}> run it</label>`, 'default: on')}
         ${fl('who rules on the tests', EV.armField(), 'default: a researcher and a supervisor')}
-        ${fl('the supervisor’s model', EV.supModelField(), 'default: DeepSeek V4 Flash on OpenRouter · local: the researcher’s model on this machine')}</div>`;
+        ${fl('the researcher’s AI model', EV.modelField('res'), 'default: local, the model on this machine · or a model on OpenRouter')}
+        ${fl('the supervisor’s AI model', EV.modelField('sup'), 'default: DeepSeek V4 Flash on OpenRouter · or local, the model on this machine · only with a supervisor')}</div>`;
     const desc = `<label>The description the AI reads<small>written from the form until you change it; a setting's name in braces is filled with its value, or reads “the knob …” where the AI may change it</small>
         <textarea data-rd="description" rows="5">${e(s.descAuto ? R.descText(s) : s.description)}</textarea></label>${s.descAuto ? '' : ' <button class="cl" data-rd="redesc">write it from the form again</button>'}`;
     const unchanged = s.base && !R.changed();
@@ -176,7 +181,11 @@ const BRIEF_RDMA = {
       if (!t.checked && s.ai[k]) { delete s.ai[k]; }
       return R.draw(); }
     else if (['min', 'max', 'def', 'meaning'].includes(f)) { s.ai[k][f] = t.value; if (f === 'def') s.vals[k] = t.value; }
-    else if (f === 'choice') { const a = s.ai[k], set = new Set(a.choices || []); if (t.checked) set.add(t.value); else set.delete(t.value); a.choices = R.S.settings[k].rule.filter(c => set.has(c)); }
+    else if (f === 'choice') { const a = s.ai[k], set = new Set(a.choices || []); if (t.checked) set.add(t.value); else set.delete(t.value); a.choices = R.S.settings[k].rule.filter(c => set.has(c));
+      const say = ((R.S.choice_says || {})[k] || {})[t.value], line = say ? `${t.value}: ${say}` : '';
+      if (line && t.checked && !new RegExp('(^|; )' + t.value + ':').test(a.meaning)) a.meaning = a.meaning.trim() ? `${a.meaning.trim()}; ${line}` : line;
+      if (line && !t.checked) a.meaning = a.meaning.split('; ').filter(x => x !== line).join('; ');
+      const m = R.node.querySelector(`input[data-rd=meaning][data-k="${k}"]`); if (m) m.value = a.meaning; }
     else if (f === 'goal') { s.goal = t.value; }
     else if (['measure', 'dir', 'conds', 'tol', 'sims', 'per', 'id'].includes(f)) { s[f] = t.value; }
     else if (f === 'description') { s.description = t.value; s.descAuto = false; }
