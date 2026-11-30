@@ -123,11 +123,14 @@ Object.assign(EV, {
     EV.json('../api/rdma').then(r => {
       if (!r || !r.settings) return;
       EV.RDMA = r;
-      Object.entries(r.settings).forEach(([k, s]) => {
-        if (!(k in EV.LABEL)) EV.LABEL[k] = s.label;
-        if (EV.SET_SAYS && !(k in EV.SET_SAYS)) EV.SET_SAYS[k] = s.says + (s.ns3 ? ` (ns-3: ${s.ns3})` : '');
-      });
-      if (EV.M && EV.M.brief && EV.M.brief.program === 'rdma') EV.draw();
+      // the page's own table of labels (evidence_setting.js) is made after this file: the RDMA labels join it once it exists
+      const join = () => { if (!EV.LABEL) return setTimeout(join, 200);
+        Object.entries(r.settings).forEach(([k, s]) => {
+          if (!(k in EV.LABEL)) EV.LABEL[k] = s.label;
+          if (EV.SET_SAYS && !(k in EV.SET_SAYS)) EV.SET_SAYS[k] = s.says + (s.ns3 ? ` (ns-3: ${s.ns3})` : '');
+        });
+        if (EV.M && EV.M.brief && EV.M.brief.program === 'rdma' && EV.draw) EV.draw(); };
+      join();
     });
   },
   isRdma(b) { return !!(b && b.program === 'rdma'); },
@@ -139,7 +142,7 @@ Object.assign(EV, {
     const ls = String(v.leafSites || ''), ss = String(v.spineSites || ''), perKm = n(v.fiberUsPerKm) || 5, longUs = (EV.RDMA && EV.RDMA.long_us) || 100;
     const over = {}; String(v.cableKm || '').split(',').forEach(x => { const m = /^L(\d+)-S(\d+)=([\d.]+)$/.exec(x.trim()); if (m) over[`${m[1]}-${m[2]}`] = Number(m[3]); });
     const km = (l, s) => over[`${l}-${s}`] != null ? over[`${l}-${s}`] : (ls[l] && ss[s] && ls[l] !== ss[s] ? n(v.crossSiteKm) : n(v.sameSiteKm));
-    const W = Math.max(520, 78 * Math.max(S, L) + 80), xs = (i, k) => 40 + (W - 80) * (k === 1 ? 0.5 : i / (k - 1)), yS = 34, yL = 128, yH = 196;
+    const W = Math.max(660, 78 * Math.max(S, L) + 80), xs = (i, k) => 40 + (W - 80) * (k === 1 ? 0.5 : i / (k - 1)), yS = 34, yL = 128, yH = 196;
     let g = '';
     for (let l = 0; l < L; l++) for (let s = 0; s < S; s++) {
       const k = km(l, s), us = k * perKm, long = us > longUs;
@@ -169,8 +172,10 @@ Object.assign(EV, {
         const who = q ? `<td data-own="model">the AI may change it: ${q.choices ? e(q.choices.join(', ')) : `${e(q.min)} to ${e(q.max)}`} (default ${e(q.default)})</td>` : '<td class="sm">fixed</td>';
         return `<tr title="${e(d.says)}"><td>${e(d.label)}</td><td><b>${e(v[k])}</b></td>${who}<td class="sm">${e(d.ns3 || '')}</td></tr>`; }).join('');
       const open = ks.some(k => kn[k]) || !['dcqcn', 'hpcc'].includes(g);
-      return `<details${open ? ' open' : ''}><summary>${e(R.groups[g])}</summary><table class="st-flags">${rows}</table></details>`; }).join('');
-    return `<div class="sy-row"><div><div class="ev-scroll">${EV.rdmaSvg(v)}</div><p class="sm">An RDMA data-center network on Jakob's simulator (ns-3.43: RdmaHw, QbbNetDevice, SwitchNode, SwitchMmu)${sim ? `, at the values of ${EV.e(sim.id)}` : ', at the brief’s defaults'}. Hover a cable for its length.</p></div><div class="sy-side">${groups}</div></div>`;
+      return `<details class="rd-g"${open ? ' open' : ''}><summary>${e(R.groups[g])}</summary><table class="st-flags" style="width:100%">${rows}</table></details>`; }).join('');
+    // the drawing first, then every setting in cards of their group side by side under it (a narrow side column made the table unreadable)
+    return `<div class="rd-sess"><div class="ev-scroll">${EV.rdmaSvg(v)}</div><p class="sm">An RDMA data-center network on Jakob's simulator (ns-3.43: RdmaHw, QbbNetDevice, SwitchNode, SwitchMmu)${sim ? `, at the values of ${EV.e(sim.id)}` : ', at the brief’s defaults'}. Hover a cable for its length.</p>
+      <div class="rd-groups" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:8px 14px;align-items:start">${groups}</div></div>`;
   },
 });
 setTimeout(() => { if (typeof EV !== 'undefined' && EV.rdmaLoad) EV.rdmaLoad(); }, 0);

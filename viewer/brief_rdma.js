@@ -182,6 +182,13 @@ const BRIEF_RDMA = {
     else if (f === 'description') { s.description = t.value; s.descAuto = false; }
     if (R.S.settings[k] && R.S.settings[k].group === 'network') { const p = R.node.querySelector('#rd-pic'); if (p) p.innerHTML = EV.rdmaSvg(R.vals()); }
     if (s.descAuto && f !== 'description') { const d = R.node.querySelector('textarea[data-rd=description]'); if (d) d.value = R.descText(s); }
+    R.paintGo();
+  },
+  // the two buttons as the form now stands, without drawing the form again (a field keeps its cursor)
+  paintGo() {
+    const R = BRIEF_RDMA, s = R.s, e = EV.e, unchanged = s.base && !R.changed(), sv = R.node.querySelector('button[data-rd=save]'), st = R.node.querySelector('button[data-rd=start]');
+    if (sv) { sv.disabled = !!s.busy || !!unchanged; sv.title = unchanged ? 'the form is the saved brief: start it as it is' : ''; }
+    if (st) st.textContent = unchanged ? `Start a session on ${s.base}` : 'Save the brief and start a session';
   },
   click(ev) {
     const R = BRIEF_RDMA, t = ev.target.closest('button[data-rd]'); if (!t) return; const f = t.dataset.rd, s = R.s;

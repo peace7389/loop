@@ -171,7 +171,9 @@ def measured_from_s(params):
 def command(opts, out):
     """The command that runs one simulation with these settings into folder out; it first writes out/params.json (the settings used)."""
     (Path(out) / "params.json").write_text(json.dumps(opts) + "\n")
-    flags = [f"--{k}={CHOICE_FLAG[k][v] if k in CHOICE_FLAG else v}" for k, v in opts.items() if k in SETTINGS]
+    # an empty text (no single cables of their own length) is left out: ns-3's CommandLine refuses an option with an empty value, and the
+    # program's default is the same empty text
+    flags = [f"--{k}={CHOICE_FLAG[k][v] if k in CHOICE_FLAG else v}" for k, v in opts.items() if k in SETTINGS and v != ""]
     return [str(BIN)] + flags + [f"--seriesUs={series_step_us(opts)}", f"--longCableUs={LONG_US}", f"--name={Path(out).name}", f"--out={out}"]
 
 
