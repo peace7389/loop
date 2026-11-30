@@ -1051,6 +1051,23 @@ Not changed, and to be decided by the operator: the model's card advises tempera
 when it reasons (the harness uses 0.3, and 0 for the supervisor), and the model reasons at its highest effort
 (`reasoning_effort` xhigh, the template's default; medium and low exist).
 
+**The supervisor's model is on OpenRouter** (the arm supervised, 2026-11-30, the operator: "the supervisor uses a model on OpenRouter;
+the researcher stays on the local server"). A new supervised session asks `qwen/qwen3.8-27b` at `https://openrouter.ai/api/v1`
+(`--supervisor-model` names another; `local` keeps the supervisor on the model server, as the researcher). The key is read from the
+environment variable `OPENROUTER_API_KEY` at each request and written nowhere; a real session without it does not start. The request
+is the one the model server gets: the same instructions, request, answer format (`response_format` json_schema; only providers that
+keep every parameter answer: `provider.require_parameters`), temperature 0 and most tokens. The draft's limit is kept by the harness
+itself: no provider of the model keeps a limit it is sent (tested 2026-11-30 on 21 providers: told 200 tokens, they drafted 1,000 to
+4,000 and most gave no answer; vLLM's `thinking_token_budget` passed along changed nothing). So `ask_remote()` counts the draft as it
+comes in (the model server's tokenizer, every 200 characters); at `draft_tokens(...)` it ends the request and asks again at once: the
+draft so far as the model's own message, the line "The draft has reached its length limit. Write the answer now, in the answer
+format.", no new draft, the rest of the tokens. Measured: 11 of 11 such answers in the answer format; through the harness, a draft
+ended at 2,580 of 2,500 tokens and a valid answer followed. A session keeps the supervisor it started with (sessions before
+2026-11-30: the model server's). `session.json` says which model each agent used and where (`models`: researcher, judge when on,
+supervisor; `flags.supervisor.model` and `server_id`) and, at its end, which providers answered the supervisor (`served_by`);
+each call's line in `calls.jsonl` names its model and, in `usage`, its provider and where a draft was ended (`draft_ended_at`).
+OpenRouter chooses the provider of each request; they differ in quantization (fp4, fp8, fp16), which is not fixed yet.
+
 ### 8.2 A turn
 
 1. The ledger is rendered as text (8.7). If it is over 100,000 tokens, counted
