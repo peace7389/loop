@@ -12,7 +12,7 @@ It replaces the plain file server. Start it with:  python3 harness/control.py   
                        page may read it (2026-11-22, the operator: "everyone who sees the page"), view-only visitors from the network included.
   POST /api/run        {params, policy, brief}: one operator simulation -> checks/op-<timestamp>/, returns its metrics.
                        The brief (default two-hosts-open) gives the fixed settings and the ranges.
-  POST /api/session    {brief, budget, draft, max_tokens, temperature, policy, baseline, session}: starts loop.py with those flags,
+  POST /api/session    {brief, budget, draft, max_tokens, temperature, policy, baseline, session, arm, supervisor_model}: starts loop.py with those flags,
                        returns the session id (budget = simulations). Up to six loops run side by side. policy "random": the
                        server chooses share or cap and lists the session in checks/random.json; its policy is then left out
                        of the session list until the session is scored.
@@ -624,6 +624,9 @@ def start_session(body, who=None):
     checks/random.json: the session list then withholds its policy until the session has a score."""
     budget, draft, policy, base = body.get("budget"), body.get("draft", "on"), body.get("policy", body.get("mode", "share")), body.get("baseline", True)
     tokens, temp, arm = body.get("max_tokens"), body.get("temperature"), body.get("arm")
+    sup_model = body.get("supervisor_model")   # the supervisor's model (2026-11-30): an id on OpenRouter, or local; left out: the loop's default
+    if sup_model is not None and not (isinstance(sup_model, str) and len(sup_model) <= 100 and re.fullmatch(r"local|~?[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._:-]*", sup_model)):
+        raise Refused(400, "supervisor_model is a model id on OpenRouter (such as deepseek/deepseek-v4-flash) or local (the researcher's model on this machine)")
     if arm not in (None, "hypotheses", "supervised", "plain"):
         raise Refused(400, "arm is supervised (a researcher and a supervisor, a second AI that reviews each test and rules on its checks), hypotheses (one AI that judges its own tests) or plain (no hypothesis format); left out: hypotheses")
     if (budget is not None and (type(budget) is not int or budget < 1)) or draft not in ("on", "off") or policy not in ("share", "cap", "prio", "random") or type(base) is not bool:
@@ -660,7 +663,7 @@ def start_session(body, who=None):
             path.write_text(json.dumps(sorted(set(json.loads(path.read_text()) if path.is_file() else []) | {sid})) + "\n")
         (CHECKS / "sessions").mkdir(parents=True, exist_ok=True)
         log = CHECKS / "sessions" / f"{sid}.log"
-        flags = {"session": sid, "brief": brief, "budget": budget, "draft": draft, "max-tokens": tokens, "temperature": temp, "policy": chosen, "baseline": "on" if base else "off", "arm": arm if sid_given is None and arm not in (None, "hypotheses") else None}   # an existing session keeps its own arm
+        flags = {"session": sid, "brief": brief, "budget": budget, "draft": draft, "max-tokens": tokens, "temperature": temp, "policy": chosen, "baseline": "on" if base else "off", "arm": arm if sid_given is None and arm not in (None, "hypotheses") else None, "supervisor-model": sup_model if sid_given is None and arm == "supervised" else None}   # an existing session keeps its own arm
         cmd = LOOP + [x for k, v in flags.items() if v is not None for x in (f"--{k}", str(v))]
         with log.open("a") as f:
             f.write(" ".join(cmd) + "\n")
