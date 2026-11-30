@@ -20,7 +20,7 @@ import argparse, json, os, re, signal, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import requests
-import decision_rules, network, tools
+import decision_rules, network, rdma, tools
 
 ROOT = Path.home() / "project"
 H, OPERATOR, API = ROOT / "harness", ROOT / "checks/operator.jsonl", "http://127.0.0.1:18000/v1"
@@ -135,6 +135,8 @@ def measurement_problem(ex, brief):
     if not isinstance(ms, list) or not all(isinstance(m, dict) for m in ms) or len(ms) > 8:
         return "measurements is a list of at most 8, each with name, of, stat, t_from, t_to, level and with"
     def cols_of(r):   # what one design records, on its own network (the coherence audit, 2026-11-22: the brief's network was used)
+        if tools.is_rdma(brief):   # an RDMA network records its own columns (rdma.py)
+            return rdma.record_columns(brief)
         if not brief.get("topology"):
             return TWO_HOSTS_COLUMNS
         e = edits_of(r, brief) if isinstance(r, dict) else []
@@ -145,7 +147,7 @@ def measurement_problem(ex, brief):
         except (ValueError, KeyError, TypeError):
             return None
     designs = [(r.get("label"), cols_of(r)) for r in ex.get("runs") or [] if isinstance(r, dict)]
-    designs = [(l, c) for l, c in designs if c] or [("the brief's network", network.record_columns(brief["topology"]) if brief.get("topology") else TWO_HOSTS_COLUMNS)]
+    designs = [(l, c) for l, c in designs if c] or [("the brief's network", rdma.record_columns(brief) if tools.is_rdma(brief) else network.record_columns(brief["topology"]) if brief.get("topology") else TWO_HOSTS_COLUMNS)]
     series, fine = designs[0][1]
     outs, seen = tools.outputs(brief), set()
     for r in ex.get("runs") or []:   # the names of the outputs of every design's network, which a measurement may not take
@@ -328,8 +330,8 @@ def needs_problem(ex, brief, planned, full=True):
 
 
 def evidence_measures():
-    """The measures of an evidence line: the session's, without the two of two-hosts that only repeat a setting."""
-    return [k for k in tools.outputs() if k not in ("link_rate_bps", "weight_udp")]
+    """The measures of an evidence line: the session's, without those that only repeat settings (two of two-hosts; ideal_gbps of an RDMA network)."""
+    return [k for k in tools.outputs() if k not in ("link_rate_bps", "weight_udp", "ideal_gbps")]
 
 def load_ledger():
     return [json.loads(l) for l in LEDGER.read_text().splitlines() if l.strip()] if LEDGER.exists() else []
@@ -2541,7 +2543,7 @@ def answer_format(schema, brief):
                 ordered["structure"] = {"type": "array", "items": edit, "description": "the changes to the network of the brief that you recommend, in order; an empty list: the network as given"}
         rep["properties"] = ordered
         rep["required"] = [x for k in rep["required"] for x in ((k, "structure") if k == "recommendation" else (k,))]
-    if brief.get("topology"):  # a network has measures of its own: the expected values of the report are by their names
+    if brief.get("topology") or tools.is_rdma(brief):  # a network has measures of its own: the expected values of the report are by their names
         schema["properties"]["report"]["anyOf"][0]["properties"]["expected"]["properties"] = {k: {"type": "number"} for k in tools.outputs(brief)}
     schema["properties"]["report"]["anyOf"][0]["properties"]["recommendation"] = {"type": "object", "properties": dict(props), "required": list(props), "additionalProperties": False,
         "description": "the settings you recommend: a value for every knob of the brief, each within its range (a knob you leave as it was is stated with the value it has)"}

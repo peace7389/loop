@@ -86,7 +86,7 @@ Briefs (briefs/<id>.json) are the operator's: written by hand or saved from the 
 Python standard library only."""
 import argparse, csv, http.server, itertools, json, os, pwd, random, re, shutil, signal, socket, subprocess, sys, threading, time, urllib.parse
 from pathlib import Path
-import export_session, session_figures, tools
+import export_session, rdma, session_figures, tools
 
 ROOT, H, CHECKS = tools.ROOT, tools.HARNESS, tools.ROOT / "checks"
 BIN = tools.NS3 / "build/scratch/two-hosts/ns3.49-two-hosts-optimized"
@@ -315,20 +315,21 @@ def sessions(you=None, trusted=False):
     return out
 
 
-NET_BRIEFS = {}  # brief id -> (file time, whether it has a network)
+NET_BRIEFS = {}  # brief id -> (file time, its kind: "net" a network, "rdma" an RDMA network, "" the two-host system)
 
 
-def network_briefs():
-    """The ids of the saved briefs that have a network ("topology"), read once per change of a file."""
+def network_briefs(kind="net"):
+    """The ids of the saved briefs that have a network ("topology"), read once per change of a file; kind "rdma": those of an RDMA network."""
     out = []
     for p in sorted(tools.BRIEFS.glob("*.json")):
         t = p.stat().st_mtime
         if NET_BRIEFS.get(p.stem, (None,))[0] != t:
             try:
-                NET_BRIEFS[p.stem] = (t, isinstance(json.loads(p.read_text()).get("topology"), dict))
+                d = json.loads(p.read_text())
+                NET_BRIEFS[p.stem] = (t, "net" if isinstance(d.get("topology"), dict) else "rdma" if d.get("program") == "rdma" else "")
             except (OSError, ValueError, AttributeError):
-                NET_BRIEFS[p.stem] = (t, False)
-        if NET_BRIEFS[p.stem][1]:
+                NET_BRIEFS[p.stem] = (t, "")
+        if NET_BRIEFS[p.stem][1] == kind:
             out.append(p.stem)
     return out
 
@@ -355,6 +356,7 @@ def status(you=None, local=True, trusted=False):
             "by_link": bool(trusted and not local),  # the one who asks came through a personal link (harness/invite.py)
             "sessions": sessions(you, trusted), "briefs": sorted(p.stem for p in tools.BRIEFS.glob("*.json")),
             "network_briefs": network_briefs(),  # those of the briefs that have a network: the set-up page offers them to its builder, the others to the two-host form
+            "rdma_briefs": network_briefs("rdma"),  # those of an RDMA network (2026-11-30): offered to its own form
             "operator_runs": count(CHECKS / "control.jsonl"),
             "sweeps": sorted(p.name for p in (CHECKS / "sweeps").iterdir() if (p / "status.json").is_file()) if (CHECKS / "sweeps").is_dir() else []}
 
@@ -410,7 +412,8 @@ def save_brief(body):
         raise Refused(409, f"a brief named {bid} already exists. A brief is never overwritten: choose another id")
     knobs = b.get("knobs") if isinstance(b.get("knobs"), dict) else {}
     net = {k: b[k] for k in ("topology", "structure") if isinstance(b.get(k), dict)}   # a brief with a network (network.py): the network, and whether the AI may change its structure
-    b = {**{k: b.get(k) for k in ("id", "task", "description")}, **({"topology": net["topology"]} if "topology" in net else {}), "system": b.get("system"),   # only the fields a brief has, in the usual order
+    b = {**{k: b.get(k) for k in ("id", "task", "description")}, **({"program": "rdma"} if b.get("program") == "rdma" else {}),   # an RDMA network (rdma.py, 2026-11-30)
+         **({"topology": net["topology"]} if "topology" in net else {}), "system": b.get("system"),   # only the fields a brief has, in the usual order
          "knobs": {k: {x: s[x] for x in ("min", "max", "choices", "default", "step", "meaning") if x in s} if isinstance(s, dict) else s for k, s in knobs.items()},
          "goal": b.get("goal"), "limits": b.get("limits"), **({"structure": net["structure"]} if "structure" in net else {})}
     if not (isinstance(b["task"], str) and b["task"].strip()):  # no task of its own: the harness writes it from the aim and the settings (tools.task_text), each time the brief is read
@@ -784,6 +787,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 return self.answer(200, agent_view((urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("session") or [""])[0]))
             except Refused as e:
                 return self.answer(e.code, {"error": e.text})
+        if self.path.split("?")[0] == "/api/rdma":   # the settings of the RDMA program, for its set-up form (2026-11-30): rdma.py is the one list
+            return self.answer(200, {"settings": {k: dict(zip(("group", "kind", "label", "ns3", "says", "default", "rule"), v)) for k, v in rdma.SETTINGS.items()},
+                                     "groups": rdma.GROUPS, "fixed_only": list(rdma.FIXED_ONLY), "columns": rdma.COLUMNS, "long_us": rdma.LONG_US})
         if self.path.split("?")[0].startswith("/api/sweep/"):
             try:
                 return self.answer(200, sweep_status(self.path.split("?")[0].split("/")[3]))

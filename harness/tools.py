@@ -4,7 +4,7 @@ A session works on one brief (briefs/<id>.json): the task, the fixed settings (s
 change (knobs), the goal and the limits. The brief is read once, when the session is created."""
 import json, os, re, shutil, subprocess, time
 from pathlib import Path
-import network
+import network, rdma
 
 ROOT = Path.home() / "project"
 NS3, HARNESS, SESSIONS, BRIEFS = ROOT / "ns-3.49", ROOT / "harness", ROOT / "sessions", ROOT / "briefs"
@@ -24,7 +24,14 @@ DEFAULT_BRIEF = "two-hosts-open"
 def policies(brief=None):
     """The scheduling policies a brief's program has: share and cap; and prio (the first flow of a scheduler's list is served first, the parts unused)
     for a brief with a network, whose program `net` has it."""
+    if is_rdma(brief or BRIEF):   # an RDMA network has no scheduler to divide a link: the policy is not used
+        return ("share",)
     return ("share", "cap", "prio") if (brief or BRIEF or {}).get("topology") else ("share", "cap")
+
+
+def is_rdma(b):
+    """A brief of the third kind: an RDMA data-center network on Jakob's simulator (rdma.py, 2026-11-30)."""
+    return isinstance(b, dict) and b.get("program") == "rdma"
 
 
 POLICY = "share"        # the scheduling policy (how the scheduler divides the link: share or cap): the operator's choice, set by loop.py. It goes to
@@ -32,18 +39,22 @@ POLICY = "share"        # the scheduling policy (how the scheduler divides the l
 RUN_TIMEOUT = 600
 BIN = NS3 / "build/scratch/two-hosts/ns3.49-two-hosts-optimized"  # the built program, started directly (several at once)
 NET_BIN = NS3 / "build/scratch/net/ns3.49-net-optimized"          # the program that builds a network from a description: for a brief that has "topology" (network.py)
-KIND_TYPES = {"rate": "string", "time": "string", "choice": "string", "int": "integer", "number": "number"}  # a network setting's kind -> its type in the answer format
+KIND_TYPES = {"rate": "string", "time": "string", "choice": "string", "int": "integer", "number": "number", "text": "string"}  # a network setting's kind -> its type in the answer format
 
 
 def outputs(brief=None):
     """The measures of a simulation with what each is: a brief with a network has its own (made from the network), every other brief the manifest's."""
     b = brief or BRIEF or {}
+    if is_rdma(b):
+        return rdma.outputs(b)
     return network.outputs(b["topology"]) if b.get("topology") else MANIFEST["outputs"]
 
 
 def kind(k, brief=None):
     """What kind of value setting k holds: rate, time, choice, int or number."""
     b = brief or BRIEF or {}
+    if is_rdma(b):
+        return rdma.kind(k)
     if b.get("topology"):
         return "choice" if "choices" in (b.get("knobs") or {}).get(k, {}) else network.kind(k)
     return "rate" if k in RATES else "time" if k == "linkDelay" else "choice" if k == "tcpVariant" else "number" if k in ("weightUdp", "duration") else "int"
@@ -52,7 +63,7 @@ def kind(k, brief=None):
 def knob_type(k, brief=None):
     """The type of knob k in the answer format."""
     b = brief or BRIEF or {}
-    return KIND_TYPES[kind(k, b)] if b.get("topology") else KNOB_TYPES[k]
+    return KIND_TYPES[kind(k, b)] if b.get("topology") or is_rdma(b) else KNOB_TYPES[k]
 
 
 def command(opts, out, brief=None, topology=None):
@@ -60,6 +71,8 @@ def command(opts, out, brief=None, topology=None):
     writes out/network.txt (the network with the settings at their values) and out/params.json (the settings used:
     `net` writes none); two-hosts takes its settings as options and writes its own params.json."""
     b = brief or BRIEF or {}
+    if is_rdma(b):
+        return rdma.command(opts, out)
     if not b.get("topology"):
         return [str(BIN)] + [f"--{k}={v}" for k, v in opts.items()] + [f"--out={out}"]
     run = {k: v for k, v in opts.items() if k in network.RUN}
@@ -119,6 +132,8 @@ def check_brief(b, brief_id):
         raise ValueError(f"brief {brief_id}: the AI may change nothing in it: leave at least one setting to the AI (a knob), or let it change the structure of the network")
     if "topology" in b:
         return _check_network_brief(b, brief_id)
+    if is_rdma(b):
+        return rdma.check(b, brief_id, task_text)
     knobs, system, goal, limits = (b.get(k) if isinstance(b.get(k), dict) else {} for k in ("knobs", "system", "goal", "limits"))
     num = lambda k, v: _rate_bps(v) if k in RATES else _seconds(v) if k == "linkDelay" else v
     bad = [] if b.get("id") == brief_id and re.fullmatch(r"[A-Za-z0-9_-]{1,60}", str(brief_id)) else ["id must equal the file name (letters, digits, - and _)"]
@@ -263,7 +278,10 @@ def open_session(sid=None, brief=None):
         raise ValueError(f"session {sid} was made before briefs existed and cannot be continued")
     else:
         given = {**load_brief(brief or DEFAULT_BRIEF), **MANIFEST}
-        if given.get("topology"):  # a brief with a network has measures of its own, and its series has other columns
+        if is_rdma(given):  # an RDMA network: its own measures, its own record, no probe and no packet trace
+            given["outputs"] = rdma.outputs(given)
+            given["tools"] = rdma.tools_told(given["tools"])
+        elif given.get("topology"):  # a brief with a network has measures of its own, and its series has other columns
             given["outputs"] = network.outputs(given["topology"])
             given["tools"] = network.tools_told(given["tools"])
     (SESSIONS / sid / "runs").mkdir(parents=True, exist_ok=True)
@@ -324,7 +342,7 @@ def clamp(params, brief=None, design=None):
                     n -= 1
                 nv = round(spec["min"] + n * spec["step"], 10)
             # a whole number where the setting is one: in a network by the setting's kind (a loss or a time whose lowest value is written 0 is not), else by how the brief writes its range
-            nv = int(round(nv)) if (kind(k, b) == "int" if b.get("topology") else isinstance(spec["min"], int)) else nv
+            nv = int(round(nv)) if (kind(k, b) == "int" if b.get("topology") or is_rdma(b) else isinstance(spec["min"], int)) else nv
         if nv != v:
             clamps[k] = [v, nv]
         clean[k] = nv
@@ -340,6 +358,8 @@ def _seconds(s):
 def options(clean, brief=None):
     """Every option the program is started with: the brief's fixed settings, its knobs' defaults, then the chosen values."""
     b = brief or BRIEF
+    if is_rdma(b):  # an RDMA network: every setting of its program, fixed or the knob's default, then the chosen values
+        return {**b["system"], **{k: s["default"] for k, s in b["knobs"].items()}, **clean}
     if b.get("topology"):  # a network: its fixed settings stand in the network itself; here the simulation's own, the knobs' defaults, the chosen values
         return {**{k: v for k, v in b["system"].items() if k in network.RUN}, **{k: s["default"] for k, s in b["knobs"].items()}, **clean}
     return {**{k: v for k, v in b["system"].items() if k in OPTIONS + EXTRA}, **{k: s["default"] for k, s in b["knobs"].items()}, **clean}
@@ -347,6 +367,8 @@ def options(clean, brief=None):
 def same(opts):
     """The settings and the seed of a simulation in a form that is equal exactly when the simulation would be the same
     (an option of EXTRA that was not given counts as not given: within one brief it is given always or never)."""
+    if "simTimeMs" in opts:  # an RDMA network: every setting of its program, a number as a number
+        return tuple((k, float(v) if type(v) in (int, float) else str(v)) for k in sorted(opts) for v in [opts[k]])
     if "linkRate" not in opts:  # the settings of a network, by address: every one of them, each as a number where it is one
         val = lambda k, v: network.rate_bps(v) if network.kind(k) == "rate" else network.seconds(v) if network.kind(k) == "time" else float(v) if type(v) in (int, float) else str(v)
         return tuple((k, val(k, opts[k])) for k in sorted(opts))
@@ -360,8 +382,11 @@ def run_many(param_sets, structures=None, probe=None):
     probe: seconds between the samples of a finer record that only listens (probe.csv), or None. The first simulation is then also run without
     it, beside it, and each result says whether the two gave the same measures ("probe_same"): the probe must not change what a simulation gives."""
     RUNS = _runs()
+    if is_rdma(BRIEF):   # an RDMA network: no probe (its program has none), more time (a simulation takes minutes)
+        probe = None
     first = max([int(p.name[1:]) for p in RUNS.iterdir() if re.fullmatch(r"r\d{3}", p.name)], default=0) + 1
-    jobs, results, deadline = [], [], time.time() + RUN_TIMEOUT
+    jobs, results, deadline = [], [], time.time() + (rdma.RUN_TIMEOUT if is_rdma(BRIEF) else RUN_TIMEOUT)
+    env = {"LD_LIBRARY_PATH": str(rdma.LIB)} if is_rdma(BRIEF) else {"LD_LIBRARY_PATH": str(NS3 / "build/lib"), "TWOHOSTS_SCHED": POLICY}
     nets, twin, same = {}, None, None
     for i, params in enumerate(param_sets):
         clean, clamps = clamp(params)
@@ -371,7 +396,7 @@ def run_many(param_sets, structures=None, probe=None):
         if structures and structures[i]:
             nets[rid] = network.apply(BRIEF["topology"], structures[i], (BRIEF.get("structure") or {}).get("new_link"))
         cmd = command(options(clean), out, topology=nets.get(rid))
-        proc = subprocess.Popen(cmd + ([f"--probe={probe}"] if probe else []), cwd=out, env={"LD_LIBRARY_PATH": str(NS3 / "build/lib"), "TWOHOSTS_SCHED": POLICY}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        proc = subprocess.Popen(cmd + ([f"--probe={probe}"] if probe else []), cwd=out, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         jobs.append((rid, clean, clamps, out, time.time(), proc))
         if probe and twin is None:   # the same simulation without the probe, into a folder of its own that is not kept
             plain = out / "_plain"
@@ -383,7 +408,7 @@ def run_many(param_sets, structures=None, probe=None):
         except subprocess.TimeoutExpired:
             proc.kill()
             proc.communicate()
-            said = f"no result after {RUN_TIMEOUT} s"
+            said = f"no result after {rdma.RUN_TIMEOUT if is_rdma(BRIEF) else RUN_TIMEOUT} s"
         if twin and twin[0] == rid:   # the probe changed nothing if the simulation without it wrote the same measures and the same series
             try:
                 twin[2].communicate(timeout=max(1, deadline - time.time()))
@@ -442,6 +467,8 @@ def probe(run_id, every=PROBE_EVERY):
     slow-start threshold and the receiver's window; the longest wait in each queue; the device's transmit queue), sampled every `every` seconds.
     It keeps probe.csv only if metrics.json and series.csv of that second run are byte for byte those of the first. Costs no simulation."""
     d = _dir(run_id)
+    if is_rdma(BRIEF):
+        return "error: this system has no probe (its simulator records no finer look); series and measure read what each simulation recorded"
     every = min(max(float(every), 0.001), 1.0)
     tmp = d / "_probe"
     shutil.rmtree(tmp, ignore_errors=True)
@@ -495,7 +522,7 @@ def measure(run_id, of, stat="mean", t_from=None, t_to=None, level=None):
     source = "series.csv" if used <= set(coarse) else "probe.csv" if fine and used <= set(fine) else None
     if source is None:
         return (f"error: {', '.join(sorted(used - set(coarse) - set(fine))) or of} is not recorded for this simulation. The series has: {', '.join(coarse)}. "
-                + (f"The probe has: {', '.join(fine)}" if fine else "A finer record with TCP's round-trip time, its retransmission timeout, bytes in flight, the receiver's window and the waiting times in the queues is made by probe(run_id): ask for it first"))
+                + (f"The probe has: {', '.join(fine)}" if fine else "" if is_rdma(BRIEF) else "A finer record with TCP's round-trip time, its retransmission timeout, bytes in flight, the receiver's window and the waiting times in the queues is made by probe(run_id): ask for it first"))
     rows = (_dir(run_id) / source).read_text().splitlines()
     cols = rows[0].split(",")
     data = [dict(zip(cols, map(float, r.split(",")))) for r in rows[1:] if r.strip()]
@@ -515,7 +542,8 @@ def measure(run_id, of, stat="mean", t_from=None, t_to=None, level=None):
         if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in funcs and not n.keywords:
             return funcs[n.func.id](*[val(a, row) for a in n.args])
         raise ValueError(ast.unparse(n) if hasattr(ast, "unparse") else "that")
-    lo, hi = (2.0 if t_from is None else float(t_from)), (data[-1]["t"] if t_to is None else float(t_to))
+    start = rdma.measured_from_s(json.loads((_dir(run_id) / "params.json").read_text())) if is_rdma(BRIEF) else 2.0   # the measured part: an RDMA simulation's from measureFromMs
+    lo, hi = (start if t_from is None else float(t_from)), (data[-1]["t"] if t_to is None else float(t_to))
     # a sample at time t stands for the step that ends at t (a rate is counted over it), so a window from lo to hi holds the samples after lo, up to hi
     # (2026-11-24: the sample at lo was taken too; in the default window that is the last step of the second that is not measured, s059 H12)
     # rate, the change of a column that counts up, starts from the count at lo: for it the sample at lo is kept
@@ -552,7 +580,7 @@ def measure(run_id, of, stat="mean", t_from=None, t_to=None, level=None):
 def grep_trace(run_id, pattern, limit=50):
     rx, hits = re.compile(str(pattern)[:200]), []
     if not (_dir(run_id) / "flowmon.xml").is_file():
-        return "this simulation has no packet trace (the program that builds a network writes none)"
+        return "this simulation has no packet trace (" + ("its simulator writes none" if is_rdma(BRIEF) else "the program that builds a network writes none") + ")"
     for line in (_dir(run_id) / "flowmon.xml").open():
         if rx.search(line):
             hits.append(line.strip()[:300])
