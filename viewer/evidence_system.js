@@ -112,3 +112,70 @@ EV.act = Object.assign(EV.act || {}, {
   sysobj(id) { EV.s.sysObj = EV.s.sysObj === id ? '' : id; EV.draw(); },  // a second click on the same part closes its card
   sysfold() { EV.store('ev-sys', EV.store('ev-sys') === '1' ? '0' : '1'); EV.draw(); },
 });
+
+// ---- the third kind of system (2026-11-30, the operator): an RDMA data-center network on Jakob's simulator (harness/rdma.py).
+// Its settings (labels, what each is, the ns-3 object it sets) come from GET ../api/rdma once; the labels join EV.LABEL where that has no
+// label of its own, so that every view names an RDMA setting in words. EV.rdmaSvg draws the fat tree from a brief's or a simulation's values,
+// for the set-up form (brief_rdma.js) and for a session's page (EV.rdmaPic).
+Object.assign(EV, {
+  rdmaLoad() {
+    if (EV.RDMA !== undefined) return; EV.RDMA = null;
+    EV.json('../api/rdma').then(r => {
+      if (!r || !r.settings) return;
+      EV.RDMA = r;
+      // the page's own table of labels (evidence_setting.js) is made after this file: the RDMA labels join it once it exists
+      const join = () => { if (!EV.LABEL) return setTimeout(join, 200);
+        Object.entries(r.settings).forEach(([k, s]) => {
+          if (!(k in EV.LABEL)) EV.LABEL[k] = s.label;
+          if (EV.SET_SAYS && !(k in EV.SET_SAYS)) EV.SET_SAYS[k] = s.says + (s.ns3 ? ` (ns-3: ${s.ns3})` : '');
+        });
+        if (EV.M && EV.M.brief && EV.M.brief.program === 'rdma' && EV.draw) EV.draw(); };
+      join();
+    });
+  },
+  isRdma(b) { return !!(b && b.program === 'rdma'); },
+  // the two measures a list of simulations shows for an RDMA network: its aim's (or goodput_frac), and the share resent
+  rdmaTwo(b) { const g = (b && b.goal) || {}, t = g.kind === 'given' && g.target ? g.target.measure : 'goodput_frac'; return t === 'resent_frac' ? ['goodput_frac', t] : [t, 'resent_frac']; },
+  rdmaSvg(v) {
+    const e = EV.e, n = x => { const y = Number(x); return isFinite(y) ? y : 0; };
+    const S = Math.max(1, Math.min(16, Math.round(n(v.spines)))), L = Math.max(1, Math.min(16, Math.round(n(v.leaves)))), H = Math.max(0, Math.round(n(v.hostsPerLeaf)));
+    const ls = String(v.leafSites || ''), ss = String(v.spineSites || ''), perKm = n(v.fiberUsPerKm) || 5, longUs = (EV.RDMA && EV.RDMA.long_us) || 100;
+    const over = {}; String(v.cableKm || '').split(',').forEach(x => { const m = /^L(\d+)-S(\d+)=([\d.]+)$/.exec(x.trim()); if (m) over[`${m[1]}-${m[2]}`] = Number(m[3]); });
+    const km = (l, s) => over[`${l}-${s}`] != null ? over[`${l}-${s}`] : (ls[l] && ss[s] && ls[l] !== ss[s] ? n(v.crossSiteKm) : n(v.sameSiteKm));
+    const W = Math.max(660, 78 * Math.max(S, L) + 80), xs = (i, k) => 40 + (W - 80) * (k === 1 ? 0.5 : i / (k - 1)), yS = 34, yL = 128, yH = 196;
+    let g = '';
+    for (let l = 0; l < L; l++) for (let s = 0; s < S; s++) {
+      const k = km(l, s), us = k * perKm, long = us > longUs;
+      g += `<line x1="${xs(l, L)}" y1="${yL - 12}" x2="${xs(s, S)}" y2="${yS + 12}" stroke="${long ? 'var(--series-2,#c0392b)' : 'var(--muted,#888)'}" stroke-width="${long ? 2.2 : 1.1}"${long ? ' stroke-dasharray="6 4"' : ''}><title>leaf L${l} to spine S${s}: ${e(k)} km, ${e(Math.round(us * 10) / 10)} us one way (${long ? 'long' : 'short'})</title></line>`;
+    }
+    const box = (x, y, name, site, what) => `<g><rect x="${x - 24}" y="${y - 12}" width="48" height="24" rx="5" fill="var(--card,#fff)" stroke="currentColor" stroke-width="1.3"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11">${e(name)}</text>${site ? `<text x="${x + 27}" y="${y - 6}" font-size="10" fill="var(--muted,#777)">${e(site)}</text>` : ''}<title>${e(what)}</title></g>`;
+    for (let s = 0; s < S; s++) g += box(xs(s, S), yS, `S${s}`, ss[s] || '', `spine switch S${s}${ss[s] ? `, site ${ss[s]}` : ''}`);
+    for (let l = 0; l < L; l++) {
+      const x = xs(l, L);
+      g += box(x, yL, `L${l}`, ls[l] || '', `leaf switch L${l}${ls[l] ? `, site ${ls[l]}` : ''}, ${H} servers`);
+      if (H <= 6) for (let h = 0; h < H; h++) { const hx = x + (h - (H - 1) / 2) * 12; g += `<line x1="${x}" y1="${yL + 12}" x2="${hx}" y2="${yH - 5}" stroke="var(--muted,#999)" stroke-width="0.8"/><circle cx="${hx}" cy="${yH}" r="4.5" fill="var(--card,#fff)" stroke="currentColor"><title>a server under L${l}: ${e(v.hostGbps)} Gb/s</title></circle>`; }
+      else g += `<line x1="${x}" y1="${yL + 12}" x2="${x}" y2="${yH - 8}" stroke="var(--muted,#999)"/><text x="${x}" y="${yH + 4}" text-anchor="middle" font-size="11">${H} servers</text>`;
+    }
+    const kinds = new Set(); for (let l = 0; l < L; l++) for (let s = 0; s < S; s++) kinds.add(km(l, s) * perKm > longUs ? `long:${km(l, s)}` : `short:${km(l, s)}`);
+    const say = [...kinds].sort().map(x => { const [w, k] = x.split(':'); return `${w === 'long' ? '- - -' : '———'} ${w} cable, ${k} km`; }).join(' · ');
+    return `<svg viewBox="0 0 ${W} 222" width="${W}" height="222" role="img" aria-label="the fat tree: ${S} spines, ${L} leaves, ${H} servers per leaf"><g>${g}</g><text x="8" y="218" font-size="11" fill="var(--muted,#666)">${e(say)} · servers ${e(v.hostGbps)} Gb/s, leaf-spine ${e(v.fabricGbps)} Gb/s</text></svg>`;
+  },
+  // a session's picture of its RDMA network: the fat tree at the brief's defaults or at the open simulation's values, and every setting by group,
+  // fixed (its value) or left to the AI (its range or choices), with the ns-3 object it sets
+  rdmaPic(b, sim) {
+    const e = EV.e, R = EV.RDMA; EV.rdmaLoad();
+    const kn = b.knobs || {}, v = { ...(b.system || {}), ...Object.fromEntries(Object.entries(kn).map(([k, q]) => [k, q.default])), ...((sim && sim.params) || {}) };
+    if (!R) return `<div class="ev-scroll">${EV.rdmaSvg(v)}</div><p class="sm">Loading the settings of the RDMA simulator…</p>`;
+    const groups = Object.keys(R.groups).map(g => {
+      const ks = Object.keys(R.settings).filter(k => R.settings[k].group === g); if (!ks.length) return '';
+      const rows = ks.map(k => { const d = R.settings[k], q = kn[k];
+        const who = q ? `<td data-own="model">the AI may change it: ${q.choices ? e(q.choices.join(', ')) : `${e(q.min)} to ${e(q.max)}`} (default ${e(q.default)})</td>` : '<td class="sm">fixed</td>';
+        return `<tr title="${e(d.says)}"><td>${e(d.label)}</td><td><b>${e(v[k])}</b></td>${who}<td class="sm">${e(d.ns3 || '')}</td></tr>`; }).join('');
+      const open = ks.some(k => kn[k]) || !['dcqcn', 'hpcc'].includes(g);
+      return `<details class="rd-g"${open ? ' open' : ''}><summary>${e(R.groups[g])}</summary><table class="st-flags" style="width:100%">${rows}</table></details>`; }).join('');
+    // the drawing first, then every setting in cards of their group side by side under it (a narrow side column made the table unreadable)
+    return `<div class="rd-sess"><div class="ev-scroll">${EV.rdmaSvg(v)}</div><p class="sm">An RDMA data-center network on Jakob's simulator (ns-3.43: RdmaHw, QbbNetDevice, SwitchNode, SwitchMmu)${sim ? `, at the values of ${EV.e(sim.id)}` : ', at the brief’s defaults'}. Hover a cable for its length.</p>
+      <div class="rd-groups" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:8px 14px;align-items:start">${groups}</div></div>`;
+  },
+});
+setTimeout(() => { if (typeof EV !== 'undefined' && EV.rdmaLoad) EV.rdmaLoad(); }, 0);

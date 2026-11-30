@@ -496,6 +496,35 @@ flows in one queue with the part 0.25 get together what one had alone, 24.1
 Mbps, and the third flow 72.3 Mbps). All met. The ten networks of `net1` give
 byte-identical output on the second build.
 
+### 6.6 An RDMA data-center network: Jakob's simulator and `rdma.py` (2026-11-30)
+
+The operator's request ("Go for 2"): the long-cable problem of the lab (a lossless two-level fat tree with adaptive routing whose leaf-spine
+cables are 1 km and 1000 km on the same spine) as a third kind of system on the New session page, so that the researcher and the supervisor
+can work on it in a session like any other brief. The simulator is Jakob's ns-3.43 fork (ns3-rdma-ooo: `RdmaHw`, `QbbNetDevice`,
+`SwitchNode`, `SwitchMmu`, from HPCC and SimAI), at `/research/silbmark/chunguck.kim/rdma/ns3-rdma`, outside this repository (his code;
+its own git, no remote). Our additions there: the setup program `scratch/longcable/longcable.cc` (builds the fat tree and the traffic from
+its options, runs, writes the files below), a per-packet adaptive routing for a fat tree in `SwitchNode` (each packet takes the uplink with
+the fewest bytes queued; his adaptive schemes were for a torus only), drop counters, and a fix of his `Node` (its type was never set).
+The harness starts the optimized build `build/scratch/longcable/ns3.43-longcable-optimized`.
+
+A brief of this kind says `"program": "rdma"`. Its settings are the program's options, listed once in `harness/rdma.py` (`SETTINGS`: group,
+kind, label, the ns-3 object and attribute each sets, what it is, default, allowed values); each is fixed (`system`) or a knob, as in a brief
+of the two-host system, and every one must be stated. The shape of the network (spines, leaves, the sites of each, single cables of their
+own length, the server cables, the delay of fibre) can only be fixed: the measures depend on it. A choice reaches the program as the value
+its object takes (go_back_n -> `RetransmitMode` 0, dcqcn -> `CcMode` 1). One simulation writes `metrics.json`: goodput_gbps, ideal_gbps
+(the most the servers' links could deliver, each shared fairly), goodput_frac, local_frac and cross_site_frac (where the brief has more than
+one site), slowest_flow_frac, drops, resent_frac, paused_long_frac (where a cable can be long: a one-way delay over 100 us),
+paused_short_frac, paused_server_frac (each over the measured part, `measureFromMs` to the end) and max_reorder_pkts (the whole run);
+`series.csv`, a row every millisecond (or so that a run has at most 500): goodput_gbps, local_gbps, cross_site_gbps, sent_gbps, drops,
+paused_long, paused_short, paused_server, max_queue_kb; and `summary.json` with every flow and every kind of cable, for a person.
+`measure` takes the measured part from `measureFromMs`; `probe` and `grep_trace` say that this system has none. A turn's simulations run
+at the same time with an hour for all of them (`rdma.RUN_TIMEOUT`): one simulation of 16 servers takes minutes. There is no scheduler, so
+the scheduling policy is not used. The ready brief `long-cable`: two sites, 4 spines and 4 leaves (two of each per site), 4 servers a leaf,
+25 Gb/s (the same effect as 100 Gb/s, a quarter of the work), cables 1 km within a site and 1000 km between; the AI may change routing,
+the card's resending and its reorder buffer (up to 8192 packets), congestion control, the switch buffer and the headroom cap; aim: the
+largest goodput_frac. The page: a third card "An RDMA data-center network" on New session (`viewer/brief_rdma.js`, the settings from
+`GET /api/rdma`), and on a session's page the fat tree (`EV.rdmaSvg`) with every setting by group (`EV.rdmaPic`).
+
 ## 7. Briefs
 
 A session is started with a brief, `briefs/<id>.json`. It is the model's only

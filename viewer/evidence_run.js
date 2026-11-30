@@ -29,13 +29,28 @@ Object.assign(EV, {
           <span><b>The two-host system</b><span class="sm">ready-made: two hosts, one link, a UDP and a TCP flow</span></span></label>
         <label class="kind-card${EV.setupKind() === 'net' ? ' on' : ''}"><input type="radio" name="ev-kind" data-ch="kind" value="net"${EV.setupKind() === 'net' ? ' checked' : ''}>
           <svg viewBox="0 0 64 28" width="64" height="28" aria-hidden="true"><rect x="1" y="1" width="14" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="1" y="16" width="14" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="25" y="8.5" width="14" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="49" y="8.5" width="14" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2"/><line x1="15" y1="6.5" x2="25" y2="12" stroke="var(--series-1)" stroke-width="2"/><line x1="15" y1="21.5" x2="25" y2="16" stroke="var(--series-2)" stroke-width="2"/><line x1="39" y1="14" x2="49" y2="14" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2"/><path d="M56 11.2v5.6M53.2 14h5.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-          <span><b>A network I build</b><span class="sm">drag and drop: add or remove hosts, links, applications, queues</span></span></label></div>
+          <span><b>A network I build</b><span class="sm">drag and drop: add or remove hosts, links, applications, queues</span></span></label>
+        <label class="kind-card${EV.setupKind() === 'rdma' ? ' on' : ''}"><input type="radio" name="ev-kind" data-ch="kind" value="rdma"${EV.setupKind() === 'rdma' ? ' checked' : ''}>
+          <svg viewBox="0 0 64 28" width="64" height="28" aria-hidden="true"><rect x="10" y="1" width="12" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="42" y="1" width="12" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="4" y="19" width="12" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="48" y="19" width="12" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="10" y1="19" x2="16" y2="9" stroke="currentColor" stroke-width="1.2"/><line x1="54" y1="19" x2="48" y2="9" stroke="currentColor" stroke-width="1.2"/><line x1="12" y1="19" x2="46" y2="9" stroke="var(--series-2)" stroke-width="1.8" stroke-dasharray="4 3"/><line x1="52" y1="19" x2="18" y2="9" stroke="var(--series-2)" stroke-width="1.8" stroke-dasharray="4 3"/></svg>
+          <span><b>An RDMA data-center network</b><span class="sm">Jakob's simulator: a lossless fat tree, cables of any length, the network card and the switches as settings</span></span></label></div>
       <div id="be-host" data-kind="${EV.setupKind()}"></div></div>`;
   },
   // which set-up page is shown: the two-host system's (brief_editor.js) or the builder of a network (brief_net.js); remembered
-  setupKind() { let v = null; try { v = localStorage.getItem('ev-kind'); } catch (x) { /* no storage */ } return v === 'net' ? 'net' : 'two'; },
+  setupKind() { let v = null; try { v = localStorage.getItem('ev-kind'); } catch (x) { /* no storage */ } return v === 'net' ? 'net' : v === 'rdma' ? 'rdma' : 'two'; },
   async afterNew() {
     if (!document.getElementById('be-host')) return;
+    // "Start a new session from this setup" of a session on an RDMA network opens the RDMA form (2026-11-30)
+    if (EV.s.from && EV.rdmaFrom !== EV.s.from) { EV.rdmaFrom = EV.s.from; const m = await EV.json(`../sessions/${encodeURIComponent(EV.s.from)}/session.json`);
+      if (m && m.given && m.given.program === 'rdma' && EV.setupKind() !== 'rdma') { try { localStorage.setItem('ev-kind', 'rdma'); } catch (x) { /* no storage */ } return EV.draw(); } }
+    if (EV.setupKind() === 'rdma') {
+      if (typeof BRIEF_RDMA === 'undefined') { if (EV.brBusy) return; EV.brBusy = true;
+        if (typeof BRIEF_EDITOR === 'undefined') await new Promise(ok => { const s = document.createElement('script'); s.src = 'brief_editor.js?t=' + Date.now(); s.onload = s.onerror = ok; document.head.appendChild(s); });
+        await new Promise(ok => { const s = document.createElement('script'); s.src = 'brief_rdma.js?t=' + Date.now(); s.onload = s.onerror = ok; document.head.appendChild(s); }); }
+      if (typeof BRIEF_EDITOR !== 'undefined' && !document.getElementById('be-css')) { const st = document.createElement('style'); st.id = 'be-css'; st.textContent = BRIEF_EDITOR.CSS; document.head.appendChild(st); }
+      const h = document.getElementById('be-host'); if (!h || typeof BRIEF_RDMA === 'undefined') return;
+      return BRIEF_RDMA.mount(h, { get st() { return EV.st; }, post: EV.post, flags: EV.flags, from: EV.s.from || null, after: async () => { EV.sig = ''; EV.briefs = {}; await EV.load(); },
+        started: async id => { for (let i = 0; i < 40; i++) { const st = await EV.json('../api/status'); if (st && st.sessions.some(x => x.id === id)) break; await new Promise(ok => setTimeout(ok, 500)); } return EV.go({ view: 'session', sid: id, from: null }); } });
+    }
     if (EV.setupKind() === 'net') {
       if (typeof BRIEF_NET === 'undefined') { if (EV.bnBusy) return; EV.bnBusy = true;
         // the builder draws on JointJS (vendor/joint.min.js, open source): the library first, then the drawing surface, then the builder
@@ -50,7 +65,7 @@ Object.assign(EV, {
       await new Promise(ok => { const s = document.createElement('script'); s.src = 'brief_editor.js?t=' + Date.now(); s.onload = s.onerror = ok; document.head.appendChild(s); }); }
     const host = document.getElementById('be-host'); if (!host || typeof BRIEF_EDITOR === 'undefined') return;
     // the two-host form is offered the briefs without a network; one that has a network belongs to the builder (brief_net.js)
-    BRIEF_EDITOR.mount(host, { get st() { const st = EV.st, net = new Set((st && st.network_briefs) || []); return net.size ? { ...st, briefs: st.briefs.filter(b => !net.has(b)) } : st; }, post: EV.post, e: EV.e, from: EV.s.from || null, flags: EV.flags,
+    BRIEF_EDITOR.mount(host, { get st() { const st = EV.st, net = new Set([...((st && st.network_briefs) || []), ...((st && st.rdma_briefs) || [])]); return net.size ? { ...st, briefs: st.briefs.filter(b => !net.has(b)) } : st; }, post: EV.post, e: EV.e, from: EV.s.from || null, flags: EV.flags,
       go: o => { Object.assign(EV.s, o); history.replaceState(null, '', EV.address()); },
       after: async () => { EV.sig = ''; await EV.load(); },
       started: async id => { for (let i = 0; i < 40; i++) { const st = await EV.json('../api/status'); if (st && st.sessions.some(x => x.id === id)) break; await new Promise(ok => setTimeout(ok, 500)); }  // until the loop has made its folder
@@ -61,7 +76,7 @@ Object.assign(EV, {
   banner() { return EV.liveBanner(); },
 });
 EV.chg = Object.assign(EV.chg || {}, {
-  kind(t) { try { localStorage.setItem('ev-kind', t.value === 'net' ? 'net' : 'two'); } catch (x) { /* no storage */ } EV.draw(); },
+  kind(t) { try { localStorage.setItem('ev-kind', t.value === 'net' ? 'net' : t.value === 'rdma' ? 'rdma' : 'two'); } catch (x) { /* no storage */ } EV.draw(); },
   nw(t) { const n = EV.nw, k = t.dataset.k; n[k] = t.type === 'checkbox' ? t.checked : t.value;  // a field never draws the page again: it would lose the cursor to its neighbour
     if (k === 'draft') { const el = document.querySelector('#new-setup input[data-k=tokens]'); if (el) el.placeholder = n.draft === 'on' ? 32000 : 3000; } },
 });

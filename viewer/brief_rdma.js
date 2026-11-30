@@ -1,0 +1,211 @@
+// The set-up form of the third kind of system (2026-11-30, the operator: "Go for 2"): an RDMA data-center network, a two-level fat tree,
+// simulated by Jakob's ns-3 (RdmaHw, QbbNetDevice, SwitchNode, SwitchMmu). The settings and what each is come from the server
+// (GET ../api/rdma, which reads harness/rdma.py: the one list); each setting is fixed or left to the AI, with its range or its choices and the
+// line the AI reads. A brief is saved through POST ../api/brief and started through POST ../api/session, as the other two forms do.
+// The drawing of the network is EV.rdmaSvg (evidence_system.js), the same one a session's page shows.
+const BRIEF_RDMA = {
+  ctx: null, node: null, S: null, s: null, was: null,
+  async mount(host, ctx) {
+    const R = BRIEF_RDMA; R.ctx = ctx;
+    if (!R.node) {
+      R.node = document.createElement('div'); R.node.className = 'be rd';
+      R.node.addEventListener('input', R.input); R.node.addEventListener('change', R.input); R.node.addEventListener('click', R.click);
+    }
+    if (R.node.parentNode !== host) host.appendChild(R.node);
+    if (!R.S) { R.node.innerHTML = '<p class="sm">Loading the settings of the RDMA simulator…</p>'; R.S = await EV.json('../api/rdma'); if (!R.S || !R.S.settings) { R.node.innerHTML = '<p class="sm">The settings of the RDMA simulator could not be read (GET ../api/rdma).</p>'; R.S = null; return; } }
+    const from = ctx.from || null;
+    if (!R.s || from !== R.was) {
+      R.was = from;
+      if (from) return R.openFrom(from);
+      const saved = (ctx.st || {}).rdma_briefs || [];
+      if (saved.length) return R.open(saved.includes('long-cable') ? 'long-cable' : saved[0]);
+      R.s = R.fresh(); R.s.ai = {}; return R.draw();
+    }
+    R.draw();
+  },
+  // a form with every setting at the simulator's default, nothing left to the AI
+  fresh() {
+    const R = BRIEF_RDMA, vals = {};
+    Object.entries(R.S.settings).forEach(([k, d]) => { vals[k] = String(d.default); });
+    return { base: '', orig: '', from: '', id: '', vals, ai: {}, description: '', descAuto: true, goal: 'given', measure: 'goodput_frac', dir: 'max', conds: '', tol: '', sims: '12', per: '4', more: false, msg: null, busy: '' };
+  },
+  fromBrief(b) {
+    const R = BRIEF_RDMA, s = R.fresh(), kn = b.knobs || {};
+    Object.entries(b.system || {}).forEach(([k, v]) => { if (k in s.vals) s.vals[k] = String(v); });
+    Object.entries(kn).forEach(([k, q]) => {
+      if (!(k in s.vals) || !q || typeof q !== 'object') return;
+      s.vals[k] = String(q.default);
+      s.ai[k] = { on: true, min: q.min == null ? '' : String(q.min), max: q.max == null ? '' : String(q.max), def: String(q.default), choices: Array.isArray(q.choices) ? q.choices.map(String) : null, meaning: q.meaning || '' };
+    });
+    const g = b.goal || {};
+    s.goal = g.kind === 'given' ? 'given' : 'open';
+    if (g.target) { s.measure = g.target.measure || s.measure; s.dir = g.target.direction || 'max'; }
+    s.conds = (g.conditions || []).join('\n'); s.tol = g.tolerance == null ? '' : String(g.tolerance);
+    s.sims = String((b.limits || {}).simulations || 12); s.per = String((b.limits || {}).simulations_per_experiment || 4);
+    s.description = b.description || ''; s.descAuto = !b.description || b.description === R.descText(s);
+    s.more = Object.keys(kn).some(k => ['dcqcn', 'hpcc'].includes((R.S.settings[k] || {}).group));
+    return s;
+  },
+  async open(id) {
+    const R = BRIEF_RDMA, b = await EV.json(`../briefs/${encodeURIComponent(id)}.json?t=${Date.now()}`);
+    if (!b || b.program !== 'rdma') { R.s = R.fresh(); R.s.msg = { bad: true, text: `briefs/${id}.json could not be read as a brief of an RDMA network.` }; return R.draw(); }
+    R.s = R.fromBrief(b); R.s.base = id; R.s.orig = JSON.stringify(R.toBrief(id)); R.draw();
+  },
+  async openFrom(sid) {
+    const R = BRIEF_RDMA, m = await EV.json(`../sessions/${encodeURIComponent(sid)}/session.json`), g = m && m.given;
+    if (!g || g.program !== 'rdma') { R.s = R.fresh(); R.s.msg = { bad: true, text: `Session ${sid} is not on an RDMA network: it cannot fill this form.` }; return R.draw(); }
+    const saved = new Set((R.ctx.st || {}).rdma_briefs || []);
+    let id = `${g.id}-again`.slice(0, 56), n = 1; while (saved.has(id)) id = `${g.id}-again`.slice(0, 54) + '-' + (++n);
+    R.s = R.fromBrief({ ...g, description: g.description }); R.s.from = sid; R.s.id = id; R.s.description = ''; R.s.descAuto = true;
+    R.s.msg = { text: `Filled in from session ${sid} (its brief ${g.id}); it is saved under a new name.` }; R.draw();
+  },
+  // a value as the brief holds it: a whole number, a number, or a text
+  num(k, v) { const d = BRIEF_RDMA.S.settings[k]; if (!d) return v; const t = String(v).trim(); if (d.kind === 'int') return /^-?\d+$/.test(t) ? parseInt(t, 10) : t; if (d.kind === 'number') return t !== '' && !isNaN(Number(t)) ? Number(t) : t; return t; },
+  // the description the AI reads, written from the form until the operator writes their own; {name} is filled by the harness with the value,
+  // or reads "the knob name" for a setting the AI may change (harness/tools.py, check_brief)
+  descText(s) {
+    const two = new Set(String(s.vals.leafSites || '')).size > 1;
+    return 'A lossless RDMA data-center network, a two-level fat tree: {spines} spine switches and {leaves} leaf switches, every leaf joined to every spine by one cable, '
+      + 'and {hostsPerLeaf} servers under each leaf. A server\'s link carries {hostGbps} Gb/s, a leaf-spine link {fabricGbps} Gb/s. '
+      + (two ? 'The switches stand in more than one site: the leaves\' sites are {leafSites} and the spines\' sites {spineSites}, one letter each, the same letter the same site. '
+        + 'A leaf-spine cable within a site is {sameSiteKm} km long and one between sites {crossSiteKm} km, so a spine can have both short and long cables; '
+        : 'Every leaf-spine cable is {sameSiteKm} km long; ')
+      + (String(s.vals.cableKm || '').trim() ? 'some cables have lengths of their own ({cableKm}, in km); ' : '')
+      + 'light takes {fiberUsPerKm} us per km of fibre. The switches do not drop packets while they have room: a port whose queue grows too long tells the sender at '
+      + 'the other end of its cable to pause (PFC) and keeps headroom for what is still on its way (headroom {headroom}, at most {headroomCapKb} KB a port where it is capped, '
+      + '{headroomFixedKb} KB where it is fixed); each switch has {bufferMb} MB of buffer. Routing: {routing}. '
+      + 'The servers send long RDMA flows (traffic {traffic}, pairs {trafficScope}, never to a server under its own leaf: {avoidSameLeaf}). '
+      + 'A receiving card that finds a gap: {rtxMode}, with a reorder buffer of {reorderPkts} packets. Each sender sets its rate by {ccMode}. '
+      + 'The network is simulated for {simTimeMs} ms; the measures count from {measureFromMs} ms to the end.';
+  },
+  toBrief(id) {
+    const R = BRIEF_RDMA, s = R.s, system = {}, knobs = {};
+    Object.entries(R.S.settings).forEach(([k, d]) => {
+      const a = s.ai[k];
+      if (a && a.on) knobs[k] = d.kind === 'choice' ? { choices: (a.choices || []).slice(), default: a.def, meaning: a.meaning.trim() }
+        : { min: R.num(k, a.min), max: R.num(k, a.max), default: R.num(k, a.def), meaning: a.meaning.trim() };
+      else system[k] = R.num(k, s.vals[k]);
+    });
+    const conds = s.conds.split('\n').map(x => x.trim()).filter(Boolean);
+    const goal = s.goal === 'given' ? { kind: 'given', target: { measure: s.measure, direction: s.dir }, conditions: conds, ...(s.tol.trim() ? { tolerance: Number(s.tol) } : {}) } : { kind: 'open' };
+    return { id: id == null ? s.id.trim() : id, program: 'rdma', description: s.descAuto ? R.descText(s) : s.description, system, knobs, goal,
+      limits: { simulations: parseInt(s.sims, 10), simulations_per_experiment: parseInt(s.per, 10) } };
+  },
+  changed() { const R = BRIEF_RDMA, s = R.s; return !s.base || JSON.stringify(R.toBrief(s.base)) !== s.orig; },
+  vals() { const R = BRIEF_RDMA, out = {}; Object.keys(R.S.settings).forEach(k => { const a = R.s.ai[k]; out[k] = R.num(k, a && a.on ? a.def : R.s.vals[k]); }); return out; },
+
+  // ---- drawing
+  row(k) {
+    const R = BRIEF_RDMA, e = EV.e, d = R.S.settings[k], s = R.s, a = s.ai[k] || { on: false }, only = R.S.fixed_only.includes(k);
+    const tip = `${d.says}${d.ns3 ? ` · ns-3: ${d.ns3}` : ''}`;
+    const input = (f, v, kind) => d.kind === 'choice' && kind !== 'meaning'
+      ? `<select data-rd="${f}" data-k="${k}">${d.rule.map(c => `<option${String(v) === c ? ' selected' : ''}>${e(c)}</option>`).join('')}</select>`
+      : `<input type="${(d.kind === 'int' || d.kind === 'number') && kind !== 'meaning' ? 'number' : 'text'}"${d.kind === 'number' ? ' step="any"' : ''} data-rd="${f}" data-k="${k}" value="${e(v)}"${kind === 'meaning' ? ' placeholder="the line the AI reads about it"' : ''}>`;
+    const fixed = `<span class="rd-v">${input('val', s.vals[k])}</span>`;
+    const free = d.kind === 'choice'
+      ? `<span class="rd-v rd-ai">choices: ${d.rule.map(c => `<label><input type="checkbox" data-rd="choice" data-k="${k}" value="${e(c)}"${(a.choices || []).includes(c) ? ' checked' : ''}> ${e(c)}</label>`).join(' ')} · default ${input('def', a.def)}</span>`
+      : `<span class="rd-v rd-ai">from ${input('min', a.min)} to ${input('max', a.max)} · default ${input('def', a.def)}</span>`;
+    return `<div class="rd-row${a.on ? ' rd-on' : ''}" data-k="${k}"><span class="rd-l" title="${e(tip)}"><b>${e(d.label)}</b><small>${e(d.ns3 || k)}</small></span>
+      ${a.on ? free : fixed}
+      <label class="rd-who" title="${only ? 'the shape of the network: it stays fixed (the measures depend on it)' : 'left to the AI: it chooses a value in each simulation'}"><input type="checkbox" data-rd="ai" data-k="${k}"${a.on ? ' checked' : ''}${only ? ' disabled' : ''}> the AI may change it</label>
+      ${a.on ? `<span class="rd-mean">${input('meaning', a.meaning, 'meaning')}</span>` : ''}</div>`;
+  },
+  group(g) { const R = BRIEF_RDMA; return Object.keys(R.S.settings).filter(k => R.S.settings[k].group === g).map(k => R.row(k)).join(''); },
+  draw() {
+    const R = BRIEF_RDMA, s = R.s, e = EV.e; if (!R.node || !s) return;
+    const saved = (R.ctx.st || {}).rdma_briefs || [], G = R.S.groups;
+    const opts = `<option value="">a new brief</option>${saved.map(id => `<option${id === s.base ? ' selected' : ''}>${e(id)}</option>`).join('')}`;
+    const blk = (n, title, body, cls) => `<div class="st-b${cls ? ' ' + cls : ''}"><h3>${n} · ${title}</h3>${body}</div>`;
+    const outs = ['goodput_frac', 'goodput_gbps', 'local_frac', 'cross_site_frac', 'slowest_flow_frac', 'drops', 'resent_frac', 'paused_long_frac', 'paused_short_frac', 'paused_server_frac', 'max_reorder_pkts'];
+    const aim = `<div class="rd-aim"><label><input type="radio" name="rd-goal" data-rd="goal" value="given"${s.goal === 'given' ? ' checked' : ''}> a given aim:</label>
+        <select data-rd="dir">${['max', 'min'].map(x => `<option value="${x}"${s.dir === x ? ' selected' : ''}>${x === 'max' ? 'the largest' : 'the smallest'}</option>`).join('')}</select>
+        <select data-rd="measure">${outs.map(x => `<option${s.measure === x ? ' selected' : ''}>${x}</option>`).join('')}</select>
+        <label><input type="radio" name="rd-goal" data-rd="goal" value="open"${s.goal === 'open' ? ' checked' : ''}> open: the AI chooses its own aim</label>
+        <label class="rd-wide">conditions, one a line (may be empty)<textarea data-rd="conds" rows="2">${e(s.conds)}</textarea></label>
+        <label>tolerance (%)<input type="number" step="any" data-rd="tol" value="${e(s.tol)}" placeholder="1"></label></div>`;
+    const lim = `<div class="be-two"><label>Simulations in all<input type="number" min="1" data-rd="sims" value="${e(s.sims)}"></label><label>In one turn<input type="number" min="1" data-rd="per" value="${e(s.per)}"></label></div>
+      <p class="sm">The simulations of one turn run at the same time; one simulation of this network takes minutes, not seconds.</p>`;
+    const nw = EV.nw, fl = (label, html, note) => `<div><span>${label}</span>${html}<span>${note}</span></div>`;
+    const runs = `<div class="kv" id="rd-flags">${fl('draft before the answer', `<select data-ch="nw" data-k="draft"><option${nw.draft === 'on' ? ' selected' : ''}>on</option><option${nw.draft === 'off' ? ' selected' : ''}>off</option></select>`, 'default: on')}
+        ${fl('baseline simulation first', `<label style="font-weight:400"><input type="checkbox" data-ch="nw" data-k="baseline"${nw.baseline ? ' checked' : ''}> run it</label>`, 'default: on')}
+        ${fl('who rules on the tests', EV.armField(), 'default: a researcher and a supervisor')}
+        ${fl('the supervisor’s model', EV.supModelField(), 'default: DeepSeek V4 Flash on OpenRouter · local: the researcher’s model on this machine')}</div>`;
+    const desc = `<label>The description the AI reads<small>written from the form until you change it; a setting's name in braces is filled with its value, or reads “the knob …” where the AI may change it</small>
+        <textarea data-rd="description" rows="5">${e(s.descAuto ? R.descText(s) : s.description)}</textarea></label>${s.descAuto ? '' : ' <button class="cl" data-rd="redesc">write it from the form again</button>'}`;
+    const unchanged = s.base && !R.changed();
+    R.node.innerHTML = `<div class="be-top"><div><label>Start from a saved brief of an RDMA network<small>its content fills the form</small><select data-rd="open">${opts}</select></label></div>
+        <label>Name of the new brief<small>needed once the form differs from the saved brief · lower-case letters, digits, - and _</small><input type="text" data-rd="id" value="${e(s.id)}" placeholder="e.g. long-cable-hpcc"></label></div>
+      <div class="st rd-st">
+        ${blk(1, 'the network', `<div id="rd-pic" class="ev-scroll">${EV.rdmaSvg(R.vals())}</div>${R.group('network')}`, 'st-wide')}
+        ${blk(2, 'the traffic', R.group('traffic'))}
+        ${blk(3, 'routing and the network card', R.group('routing') + R.group('card'))}
+        ${blk(4, 'the switches', R.group('switch'))}
+        ${blk(5, 'the simulation', R.group('run'))}
+        ${blk(6, 'more settings: DCQCN and HPCC', s.more ? R.group('dcqcn') + R.group('hpcc') : `<p class="sm">${Object.keys(R.S.settings).filter(k => ['dcqcn', 'hpcc'].includes(R.S.settings[k].group)).length} settings of the two congestion controls, at the simulator's defaults.</p>`
+          + `<button class="cl" data-rd="more">${s.more ? 'hide them' : 'show them'}</button>`)}
+        ${blk(7, 'the aim', aim)}
+        ${blk(8, 'the limits', lim)}
+        ${blk(9, 'how the AI runs', runs)}
+        ${blk(10, 'what the AI is told', desc, 'st-wide')}
+      </div>
+      <p class="rd-go"><button data-rd="save"${s.busy ? ' disabled' : ''}${unchanged ? ' disabled title="the form is the saved brief: start it as it is"' : ''}>Save the brief</button>
+        <button data-rd="start"${s.busy ? ' disabled' : ''}>${unchanged ? `Start a session on ${e(s.base)}` : 'Save the brief and start a session'}</button>
+        ${s.busy ? `<span class="sm">${s.busy === 'start' ? 'starting…' : 'saving…'}</span>` : ''}</p>
+      ${s.msg ? `<p class="${s.msg.bad ? 'rd-bad' : 'sm'}">${e(s.msg.text)}</p>` : ''}`;
+    R.css();
+  },
+  css() {
+    if (document.getElementById('rd-css')) return;
+    const st = document.createElement('style'); st.id = 'rd-css';
+    st.textContent = `.rd .rd-st{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rd .st-wide{grid-column:1/-1}.rd .st-b{border:1px solid var(--line,#ddd);border-radius:8px;padding:8px 10px}
+      .rd .st-b h3{margin:0 0 6px;font-size:var(--fs-card,15px)}.rd .rd-row{display:grid;grid-template-columns:minmax(150px,1fr) minmax(150px,1.4fr) auto;gap:4px 8px;align-items:center;padding:3px 0;border-bottom:1px dotted var(--line,#e4e4e4)}
+      .rd .rd-row small{display:block;color:var(--muted,#777);font-size:var(--fs-note,12px)}.rd .rd-on{background:var(--hl,#f6f3ff)}.rd .rd-mean{grid-column:1/-1}.rd .rd-mean input{width:100%}
+      .rd .rd-v input[type=number]{width:7em}.rd .rd-ai input[type=number]{width:6em}.rd .rd-who{font-weight:400;white-space:nowrap}.rd .rd-aim{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+      .rd .rd-wide{flex-basis:100%}.rd .rd-wide textarea{width:100%}.rd textarea{width:100%}.rd .rd-bad{color:var(--bad,#b00020)}.rd .rd-go{margin-top:10px}.rd .rd-go button{margin-right:8px}
+      @media (max-width:700px){.rd .rd-st{grid-template-columns:1fr}.rd .rd-row{grid-template-columns:1fr}}`;
+    document.head.appendChild(st);
+  },
+
+  // ---- what the reader does
+  input(ev) {
+    const R = BRIEF_RDMA, t = ev.target, s = R.s, f = t.dataset && t.dataset.rd, k = t.dataset && t.dataset.k; if (!f || !s) return;
+    if (f === 'open') { if (ev.type !== 'change') return; return t.value ? R.open(t.value) : (R.s = { ...R.fresh(), ai: {}, msg: null }, R.draw()); }
+    if (f === 'val') { s.vals[k] = t.value; }
+    else if (f === 'ai') { if (ev.type !== 'change') return; const d = R.S.settings[k];
+      s.ai[k] = t.checked ? { on: true, min: d.kind === 'choice' ? '' : String(d.rule[0] <= Number(s.vals[k]) ? d.rule[0] : s.vals[k]), max: d.kind === 'choice' ? '' : String(d.rule[1]), def: s.vals[k], choices: d.kind === 'choice' ? d.rule.slice() : null, meaning: d.says } : { on: false };
+      if (!t.checked && s.ai[k]) { delete s.ai[k]; }
+      return R.draw(); }
+    else if (['min', 'max', 'def', 'meaning'].includes(f)) { s.ai[k][f] = t.value; if (f === 'def') s.vals[k] = t.value; }
+    else if (f === 'choice') { const a = s.ai[k], set = new Set(a.choices || []); if (t.checked) set.add(t.value); else set.delete(t.value); a.choices = R.S.settings[k].rule.filter(c => set.has(c)); }
+    else if (f === 'goal') { s.goal = t.value; }
+    else if (['measure', 'dir', 'conds', 'tol', 'sims', 'per', 'id'].includes(f)) { s[f] = t.value; }
+    else if (f === 'description') { s.description = t.value; s.descAuto = false; }
+    if (R.S.settings[k] && R.S.settings[k].group === 'network') { const p = R.node.querySelector('#rd-pic'); if (p) p.innerHTML = EV.rdmaSvg(R.vals()); }
+    if (s.descAuto && f !== 'description') { const d = R.node.querySelector('textarea[data-rd=description]'); if (d) d.value = R.descText(s); }
+    R.paintGo();
+  },
+  // the two buttons as the form now stands, without drawing the form again (a field keeps its cursor)
+  paintGo() {
+    const R = BRIEF_RDMA, s = R.s, e = EV.e, unchanged = s.base && !R.changed(), sv = R.node.querySelector('button[data-rd=save]'), st = R.node.querySelector('button[data-rd=start]');
+    if (sv) { sv.disabled = !!s.busy || !!unchanged; sv.title = unchanged ? 'the form is the saved brief: start it as it is' : ''; }
+    if (st) st.textContent = unchanged ? `Start a session on ${s.base}` : 'Save the brief and start a session';
+  },
+  click(ev) {
+    const R = BRIEF_RDMA, t = ev.target.closest('button[data-rd]'); if (!t) return; const f = t.dataset.rd, s = R.s;
+    if (f === 'more') { s.more = !s.more; return R.draw(); }
+    if (f === 'redesc') { s.descAuto = true; s.description = ''; return R.draw(); }
+    if (f === 'save' || f === 'start') return R.save(f === 'start');
+  },
+  async save(start) {
+    const R = BRIEF_RDMA, s = R.s, unchanged = s.base && !R.changed();
+    s.busy = start ? 'start' : 'save'; s.msg = null; R.draw();
+    try {
+      let id = s.base;
+      if (!unchanged) { const b = R.toBrief(); if (!b.id) throw new Error('give the new brief a name (lower-case letters, digits, - and _)'); await R.ctx.post('../api/brief', { brief: b }); id = b.id; s.base = id; s.orig = JSON.stringify(R.toBrief(id)); s.id = ''; if (R.ctx.after) await R.ctx.after(); }
+      if (!start) { s.busy = ''; s.msg = { text: `Saved as briefs/${id}.json.` }; return R.draw(); }
+      // no scheduler in this network: the scheduling policy is not used, and share is the one the loop accepts for it
+      const r = await R.ctx.post('../api/session', { brief: id, ...R.ctx.flags(), policy: 'share' }); s.busy = ''; s.msg = { text: `Session ${r.id} started on ${id}.` }; R.draw();
+      return R.ctx.started ? R.ctx.started(r.id) : null;
+    } catch (x) { s.busy = ''; s.msg = { bad: true, text: `${start ? 'Not started' : 'Not saved'}: ${x.message}` }; R.draw(); }
+  },
+};
