@@ -868,6 +868,17 @@ DRAFT_ENDED = "The draft has reached its length limit. Write the answer now, in 
 SUP_PROVIDERS = "deepinfra/fp8,parasail/fp8"
 FP8_UP = ["fp8", "fp16", "bf16", "fp32"]
 REMOTE_TRIES = (20, 60)   # a request that fails for a passing reason (rate limit, a provider down, the connection) is sent again after these seconds
+# the supervisor on OpenRouter (2026-11-30, the operator: the tight draft limit was made for the local model): its draft may run to REMOTE_DRAFT
+# tokens, a safety net that still leaves room for an answer, not a limit it meets (s069: 2 of 10 of its requests were cut at 2,500 and 5,200);
+# the room for its answer stays what it was (one request 6,500, a batched review 13,800, a follow-up question 1,000). The local model's are unchanged
+REMOTE_DRAFT = 20000
+
+
+def remote_room(max_tokens):
+    """(most tokens, most draft tokens) of a request to the supervisor on OpenRouter: the draft may run to REMOTE_DRAFT, the answer keeps its room."""
+    d0 = draft_tokens(max_tokens, True)
+    d = max(d0, REMOTE_DRAFT)
+    return max_tokens + d - d0, d
 
 
 def provider_prefs(spec):
@@ -937,12 +948,15 @@ def ask_remote(model, system, user, schema, draft, temperature, max_tokens):
             "response_format": {"type": "json_schema", "json_schema": {"name": "turn", "schema": schema}},
             "provider": provider_prefs(SUP["providers"]), "reasoning": {"enabled": bool(draft)}}
     limit = draft_tokens(max_tokens, system == SUPERVISOR) if draft else 0
+    if draft and system == SUPERVISOR:   # the supervisor on OpenRouter: a safety net, not a tight limit (REMOTE_DRAFT)
+        max_tokens, limit = remote_room(max_tokens)
+        body["max_tokens"] = max_tokens
     r = remote_post(url, body, head, limit)
     with SUP_LOCK:
         SUP["served_by"][r["provider"]] = SUP["served_by"].get(r["provider"], 0) + 1
     if not r["cut"]:
         ch = r["choices"][0]
-        return ch["message"].get("content") or "", ch["message"].get("reasoning") or "", ch.get("finish_reason"), {**(r.get("usage") or {}), "provider": r["provider"]}
+        return ch["message"].get("content") or "", ch["message"].get("reasoning") or "", ch.get("finish_reason"), {**(r.get("usage") or {}), "provider": r["provider"], "max_tokens_sent": max_tokens, "draft_limit": limit}
     drafted = r["choices"][0]["message"]["reasoning"]
     r2 = remote_post(url, {**body, "messages": msgs + [{"role": "assistant", "content": drafted}, {"role": "user", "content": DRAFT_ENDED}],
                            "max_tokens": max(256, max_tokens - r["cut"]), "reasoning": {"enabled": False}}, head, 0, drafted)
@@ -951,7 +965,7 @@ def ask_remote(model, system, user, schema, draft, temperature, max_tokens):
     u = r2.get("usage") or {}
     ch = r2["choices"][0]
     return ch["message"].get("content") or "", drafted, ch.get("finish_reason"), {"prompt_tokens": u.get("prompt_tokens"), "completion_tokens": r["cut"] + (u.get("completion_tokens") or 0),
-                                                                                  "draft_ended_at": r["cut"], "provider": [r["provider"], r2["provider"]], "answer_usage": u}
+                                                                                  "draft_ended_at": r["cut"], "provider": [r["provider"], r2["provider"]], "answer_usage": u, "max_tokens_sent": max_tokens, "draft_limit": limit}
 
 
 def ask(model, system, user, schema, draft, temperature, max_tokens):
@@ -3489,7 +3503,7 @@ def main():
                                     "models": {"researcher": {"model": model, "server": SERVERS["local"]}, **({"judge": {"model": model, "server": SERVERS["local"]}} if arm == "hypotheses" and a.judge == "on" else {}),
                                                **({"supervisor": {"model": SUP["model"], "server": SERVERS[SUP["server"]], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {})}} if arm == "supervised" else {})},
                                     "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}),
-                                              **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0, "max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS, "questions": "honest, consistent, correct" if competitors else "rival and defect", "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
+                                              **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0, **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": "honest, consistent, correct" if competitors else "rival and defect", "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)
     ledger = load_ledger()
     fresh = not ledger   # a new ledger: the baseline runs now (inside the guard below, after the stop handlers: the coherence audit, 2026-11-22)

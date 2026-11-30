@@ -1098,6 +1098,13 @@ ended at 2,580 of 2,500 tokens and a valid answer followed. A session keeps the 
 supervisor; `flags.supervisor.model` and `server_id`) and, at its end, which providers answered the supervisor (`served_by`);
 each call's line in `calls.jsonl` names its model and, in `usage`, its provider and where a draft was ended (`draft_ended_at`).
 The draft is counted by the model server's tokenizer (Qwen's): for DeepSeek the count is close, not exact.
+Since the evening of 2026-11-30 (the operator: the tight limit was made for the local model) the supervisor's draft on OpenRouter may run to
+20,000 tokens (`REMOTE_DRAFT`, a safety net that still leaves room for an answer), its answer keeping the room it had: one request 6,500 of
+26,500 tokens, a batched review 13,800 of 33,800, a follow-up question 1,000 of 21,000 (`remote_room`); in s069, the first real session on
+OpenRouter, 2 of its first 10 requests had been cut at 2,500 and 5,200. `session.json` states it (`flags.supervisor.draft_rule`), each call's
+usage states what was sent (`max_tokens_sent`, `draft_limit`). The model server's limits are unchanged. Every session's page names each
+agent's AI model in its header strip ("AI models": researcher, judge where on, supervisor; on hover where each runs, its providers, its
+temperature and its thinking limit), from `session.json`'s `models` or, for an older session, its flags; `agents.html` lists them too.
 The providers are pinned (the same day, the operator), since they run a model at different precisions (fp4, fp8, fp16): for the default
 model DeepInfra (fp8), and Parasail (fp8) only when DeepInfra cannot answer (`--supervisor-providers`: any, fp8 = any provider that runs the
 model at fp8 or finer, or provider tags in order; another model: fp8). A new session first checks that OpenRouter serves the model through an
