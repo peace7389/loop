@@ -853,7 +853,7 @@ TOGETHER = True   # the supervisor's requests of the same kind in one step are s
 # The key is read from the environment variable OPENROUTER_API_KEY at each request and never written anywhere. --supervisor-model changes the model;
 # "local" keeps the supervisor on the model server. A session keeps the supervisor it started with (an older session: the model server's).
 OPENROUTER = "https://openrouter.ai/api/v1"
-SUP_MODEL = "qwen/qwen3.8-27b"   # the default
+SUP_MODEL = "deepseek/deepseek-v4-flash"   # the default: DeepSeek V4 Flash (0423), a fixed version (2026-11-30, the operator; the first choice that day was qwen/qwen3.8-27b)
 SERVERS = {"local": f"the model server on this machine ({API})", "openrouter": f"OpenRouter ({OPENROUTER})"}
 REMOTE = {}   # model id -> the API it is asked at, for a model that is not on the model server; set in main()
 SUP = {"model": None, "server": "local", "served_by": {}}   # this session's supervisor: its model, where, and which providers answered (OpenRouter)
@@ -873,7 +873,8 @@ def draft_count(text):
 def ask_remote(model, system, user, schema, draft, temperature, max_tokens):
     """One request to a model on OpenRouter: the same request the model server gets (instructions, request, answer format, temperature, most tokens);
     only providers that keep to every one of them answer (require_parameters). The draft's limit (draft_tokens) is kept by the harness: no provider
-    of qwen/qwen3.8-27b keeps a limit it is sent (2026-11-30, 21 providers: told 200 tokens, they drafted 1,000 to 4,000 and most gave no answer).
+    of qwen/qwen3.8-27b kept a limit it was sent (2026-11-30, 21 providers: told 200 tokens, they drafted 1,000 to 4,000 and most gave no answer).
+    The draft is counted by the model server's tokenizer: for another family of model (DeepSeek) the count is close, not exact.
     So the draft is counted as it comes in; at its limit the request is ended and a second one asks for the answer at once, the draft so far given
     back as the model's own message and no new draft, as the model server ends a draft at its limit and the model goes on to its answer
     (2026-11-30: 11 of 11 such answers in the answer format)."""

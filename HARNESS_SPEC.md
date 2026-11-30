@@ -1052,7 +1052,9 @@ when it reasons (the harness uses 0.3, and 0 for the supervisor), and the model 
 (`reasoning_effort` xhigh, the template's default; medium and low exist).
 
 **The supervisor's model is on OpenRouter** (the arm supervised, 2026-11-30, the operator: "the supervisor uses a model on OpenRouter;
-the researcher stays on the local server"). A new supervised session asks `qwen/qwen3.8-27b` at `https://openrouter.ai/api/v1`
+the researcher stays on the local server"; the same day, the model: "DeepSeek V4 Flash"). A new supervised session asks
+`deepseek/deepseek-v4-flash` (OpenRouter's "DeepSeek V4 Flash 0423", a fixed version; `-0731` is a later one, `~deepseek/deepseek-v4-flash-latest`
+follows the newest, V4.1 Flash is another model; `qwen/qwen3.8-27b` was the first choice that day) at `https://openrouter.ai/api/v1`
 (`--supervisor-model` names another; `local` keeps the supervisor on the model server, as the researcher). The key is read from the
 environment variable `OPENROUTER_API_KEY` at each request and written nowhere; a real session without it does not start. The request
 is the one the model server gets: the same instructions, request, answer format (`response_format` json_schema; only providers that
@@ -1066,6 +1068,7 @@ ended at 2,580 of 2,500 tokens and a valid answer followed. A session keeps the 
 2026-11-30: the model server's). `session.json` says which model each agent used and where (`models`: researcher, judge when on,
 supervisor; `flags.supervisor.model` and `server_id`) and, at its end, which providers answered the supervisor (`served_by`);
 each call's line in `calls.jsonl` names its model and, in `usage`, its provider and where a draft was ended (`draft_ended_at`).
+The draft is counted by the model server's tokenizer (Qwen's): for DeepSeek the count is close, not exact.
 OpenRouter chooses the provider of each request; they differ in quantization (fp4, fp8, fp16), which is not fixed yet.
 
 ### 8.2 A turn
