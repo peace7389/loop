@@ -78,7 +78,11 @@ const AG = {
     const sum = k => C.reduce((a, c) => a + ((c.usage || {})[k] || 0), 0), cut = C.filter(c => c.finish_reason === 'length').length, f = D.flags || {};
     const items = C.length ? [['calls', `${C.length}`, Object.entries(by).map(([a, n]) => `${n} ${(AG.AGENT[a] || [a])[0].toLowerCase()}`).join(', ')], ['tokens given', AG.n(sum('prompt_tokens')), 'all calls together'], ['tokens written', AG.n(sum('completion_tokens')), 'before the answers and the answers'], ['cut by the length limit', `${cut}`, cut ? 'their answer could not be used' : 'none']]
       : [['what the researcher wrote before its answers', `${(D.drafts || []).length}`, AG.n((D.counts || []).reduce((a, c) => a + (c.tokens || 0), 0)) + ' tokens'], ['accepted answers', `${(D.answers || []).length}`, ''], ['supervisor records', `${(D.supervisor || []).length}`, '']];
-    return [['model', D.model || '–', ''], ['limits', `${AG.n(f.max_tokens)} tokens a reply`, f.draft === 'on' ? `of which at most ${AG.n(f.draft_tokens)} before the answer` : 'nothing written before the answer'], ['temperature', f.temperature ?? '–', ''], ...items]
+    const sv = f.supervisor && typeof f.supervisor === 'object' ? f.supervisor : null, here = 'on the model server of this machine';
+    // each agent's model (2026-11-30, the operator: "show all ai models for each agent"): the researcher's, the judge's when on, the supervisor's in the arm supervised
+    const models = [['the researcher’s model', D.model || '–', here], ...(f.judge === 'on' ? [['the judge’s model', D.model || '–', here]] : []),
+      ...(sv ? [['the supervisor’s model', sv.model || D.model || '–', sv.server_id === 'openrouter' ? `on OpenRouter${sv.providers ? ', providers ' + sv.providers : ''}` : here]] : [])];
+    return [...models, ['limits', `${AG.n(f.max_tokens)} tokens a reply`, f.draft === 'on' ? `of which at most ${AG.n(f.draft_tokens)} before the answer` : 'nothing written before the answer'], ['temperature', f.temperature ?? '–', ''], ...items]
       .map(([k, v, s]) => `<span><i>${AG.e(k)}</i><b>${AG.e(v)}</b>${s ? ` <span class="sm">${AG.e(s)}</span>` : ''}</span>`).join('');
   },
   pretty(t) { try { return JSON.stringify(typeof t === 'string' ? JSON.parse(t) : t, null, 1); } catch (x) { return String(t ?? ''); } },

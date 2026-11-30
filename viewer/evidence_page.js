@@ -75,6 +75,22 @@ Object.assign(EV, {
   // ---- the header strip: labelled fields on one line, each a small label above its value; only what is recorded by the replay's step
   stripField: (id, label, value, title) => `<div class="hf" data-f="${id}"${title ? ` title="${EV.e(title)}"` : ''}><span>${label}</span><b>${value}</b></div>`,
   strip: (fields, id) => `<div class="ev-head" id="${id}">${fields.map(q => EV.stripField(...q)).join('')}</div>`,  // the same strip, from a list of [field, label, value, hover]: the set-up page shows the one its session will have
+  // every agent of a session and its AI model (2026-11-30, the operator: "show all ai models for each agent"): from session.json's models where it
+  // has them (since 2026-11-30), else from its flags (the researcher's model; the judge's when on; the supervisor's in the arm supervised)
+  agentModels(m) {
+    const f = (m && m.flags) || {}, sv = f.supervisor && typeof f.supervisor === 'object' ? f.supervisor : null, k = (m && m.models) || {}, here = 'the model server on this machine', out = [];
+    const res = k.researcher || (m && m.model ? { model: m.model, server: here } : null);
+    if (res) out.push(['researcher', res, f.temperature, f.draft_tokens]);
+    if (k.judge || (f.judge === 'on' && m.model)) out.push(['judge', k.judge || { model: m.model, server: here }, 0, null]);
+    if (k.supervisor || sv) out.push(['supervisor', k.supervisor || { model: sv.model || m.model, server: sv.server_id === 'openrouter' ? 'OpenRouter' : here }, sv ? sv.temperature : null, sv ? sv.draft_tokens : null]);
+    return out;
+  },
+  agentModelsField(m) {
+    const e = EV.e, A = EV.agentModels(m); if (!A.length) return EV.nr;
+    const short = x => String(x || 'not recorded').split('/').pop();
+    const say = A.map(([who, x, t, d]) => `${who}: ${x.model || 'not recorded'}, ${x.server || 'where it ran: not recorded'}${x.providers ? ` (providers ${x.providers})` : ''}${t != null ? `, temperature ${t}` : ''}${d != null ? `, thinking up to ${d} tokens` : ''}`).join('. ');
+    return [A.map(([who, x]) => `<span class="sm">${e(who)}</span> ${e(short(x.model))}`).join(' · '), say];
+  },
   headStrip() {
     const M = EV.M, S = EV.s, row = EV.files.row || {}, m = M.meta || {}, e = EV.e, seen = EV.seen, live = S.step == null || S.step >= M.steps.length - 1, R = EV.recParts();
     const used = M.sims.filter(q => !q.same_as && q.exp !== 'X0' && seen(q.id)).length;  // the model stands in the session's summary
@@ -82,7 +98,7 @@ Object.assign(EV, {
     const N = R ? EV.recNet() : null, recAll = rec == null || !N || !(N.may || N.edits.length) ? rec : `${N.edits.length ? e(N.words.join('; ')) : 'the network as given'} · ${rec}`;
     const f = EV.stripField;
     const ended = row.running ? '<span class="pill live">running</span>' : !live ? `<span class="mut">at step ${S.step + 1} of ${M.steps.length}</span>` : m.how ? e(m.how) : `ending ${EV.nr}`;
-    return `<div class="ev-head" id="ev-head">${f('brief', EV.term('Brief', 'Brief'), M.brief ? EV.briefName(M.brief.id) : EV.nr)}${f('session', EV.term('Session', 'Session'), e(M.id))}${f('how', 'How it ended', ended, live ? m.how : '')}
+    return `<div class="ev-head" id="ev-head">${f('brief', EV.term('Brief', 'Brief'), M.brief ? EV.briefName(M.brief.id) : EV.nr)}${f('session', EV.term('Session', 'Session'), e(M.id))}${(() => { const am = EV.agentModelsField(m); return Array.isArray(am) ? f('models', 'AI models', am[0], am[1]) : f('models', 'AI models', am); })()}${f('how', 'How it ended', ended, live ? m.how : '')}
       ${f('sims', EV.term('Simulation', 'Simulations'), `${live ? m.simulations ?? (M.old ? M.sims.length : row.simulations ?? used) : used}${row.allowed ? ' of ' + row.allowed : ''}`)}
       ${f('rec', 'Recommends', recAll == null ? `<span class="mut">no recommendation${M.ended && live ? '' : ' yet'}</span>` : recAll, N && N.edits.length ? `Network changes: ${N.words.join('; ')}. Settings: the knobs that differ from the brief's defaults, or all at the defaults` : R && R.known && R.differ.length ? "The knobs of the recommendation that differ from the brief's defaults" : '')}
       ${S.op ? `<span data-by="operator" class="hf-op">${f('policy', '<i class="sw"></i>' + EV.term('Scheduling policy', 'Scheduling policy'), EV.policyText(row))}${f('gap', 'Gap to the best', EV.gapText(row) || '<span class="mut">not scored</span>')}</span>` : ''}
