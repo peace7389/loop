@@ -1,0 +1,94 @@
+{
+ "goal": "maximize goodput_frac",
+ "recommendation": {
+  "routing": "adaptive",
+  "rtxMode": "go_back_n",
+  "reorderPkts": 8192,
+  "ccMode": "dcqcn",
+  "bufferMb": 128,
+  "headroomCapKb": 2048
+ },
+ "limit": "Best measured goodput_frac=0.4554; local_frac=0.1588 and slowest_flow_frac=0.1326 remain low, and ccMode effects with go_back_n and reorderPkts values below 8192 were not swept. Evidence E3,E5,E6,C8,C11,V8,V11.",
+ "explanation": "Default adaptive routing with reorderPkts=0 and go_back_n treats path-length reordering as loss, causing a retransmission storm and goodput_frac=0.0050. A large reorder buffer is the decisive fix; adaptive routing then beats ECMP because ECMP's fixed uplinks create hot links, drops and pauses unless buffer is enlarged. BufferMb=128 raises the best adaptive/go_back_n/reorder8192/dcqcn run to 0.4554 by reducing queue-induced backoff and reordering losses, while headroomCapKb has no effect when PFC pauses are zero. Selective_repeat removes retransmissions but starves local flows under adaptive routing and gives lower goodput than go_back_n at bufferMb=128.",
+ "claims": [
+  {
+   "text": "reorderPkts=8192 under adaptive/go_back_n cuts resent_frac from 0.9997 to 0.4187 and raises goodput_frac from 0.0050 to 0.4106.",
+   "evidence": [
+    "E1",
+    "C1",
+    "V1"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "adaptive/go_back_n/reorderPkts=8192/dcqcn/bufferMb=128 is the best measured setting, goodput_frac=0.4554.",
+   "evidence": [
+    "E3",
+    "E5",
+    "E6",
+    "C8",
+    "C11",
+    "V8",
+    "V11"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "bufferMb=128 improves adaptive/go_back_n/reorder8192 by more than 10%, while headroomCapKb=256 does not and headroomCapKb=16384 gives no gain.",
+   "evidence": [
+    "E3",
+    "C7",
+    "C8",
+    "V7",
+    "V8",
+    "E6",
+    "C11",
+    "V11"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "selective_repeat with reorderPkts=8192 has near-zero resent_frac but lower goodput than go_back_n at bufferMb=128 and starves local flows under adaptive routing.",
+   "evidence": [
+    "E1",
+    "E2",
+    "E5",
+    "C10",
+    "V10",
+    "T9",
+    "T10",
+    "V5",
+    "V6"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "ECMP avoids the default retransmission storm but fixed paths cause drops/pauses at bufferMb=32; bufferMb=128 removes drops but goodput_frac=0.3365 remains below adaptive bufferMb=128.",
+   "evidence": [
+    "E1",
+    "E4",
+    "C9",
+    "V9"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "Among tested ccModes, dcqcn is best; timely causes large drops/pauses, and hpcc/dctcp lower goodput with adaptive/selective_repeat.",
+   "evidence": [
+    "E2",
+    "C5",
+    "C6",
+    "V5",
+    "V6",
+    "T11",
+    "T12"
+   ],
+   "role": "supports"
+  }
+ ],
+ "open_questions": [],
+ "expected": {},
+ "no_difference": [],
+ "holds_when": "",
+ "breaks_when": ""
+}
