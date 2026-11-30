@@ -263,7 +263,7 @@
 .ev .primary { background: var(--text-primary); color: var(--surface-1); border-color: var(--text-primary); white-space: nowrap; } .ev .big { font-size: var(--f-text); padding: 8px 16px; font-weight: 600; max-width: 100%; }
 .ev th a { cursor: pointer; } .ev .pill.live { border-color: var(--text-primary); } .ev tr.run td { background: color-mix(in srgb, var(--text-primary) 5%, transparent); }
 .ev .nw { display: grid; grid-template-columns: 1.2fr 1fr 1.5fr .8fr; gap: 10px 26px; align-items: start; } @media (max-width: 1100px) { .ev .nw { grid-template-columns: 1fr; } }
-.ev .kv input, .ev .kv select { width: 100%; } .ev .kv input[type=checkbox] { width: auto; } .ev-run { border-color: var(--text-primary); }
+.ev .kv input, .ev .kv select { width: 100%; } .ev .kv input[type=checkbox] { width: auto; } .ev .kv div:has(> .nw-model) { grid-column: span 2; } .ev .nw-model input { margin-top: 3px; } .ev-run { border-color: var(--text-primary); }
 .ev .qlist { max-height: 300px; overflow: auto; border: 1px solid var(--grid); border-radius: 8px; } .ev .qi.review { display: grid; grid-template-columns: 18px minmax(0, 1fr) 150px; gap: 6px; margin: 0; padding: 5px 7px; border-bottom: 1px solid var(--grid); align-items: start; }
 .ev .qi a { text-decoration: none; } .ev .qi a:hover { text-decoration: underline; } .ev .qi.on { background: color-mix(in srgb, var(--text-primary) 8%, transparent); } .ev td.dif { font-weight: 700; background: color-mix(in srgb, var(--warning) 16%, transparent); }
 .ev i.sw[style] { vertical-align: -1px; }

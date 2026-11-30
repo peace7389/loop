@@ -3,18 +3,43 @@
 // The operator's own simulation and sweep, on the Operator tab, are in evidence_oprun.js.
 // ======================================================================================================
 Object.assign(EV, {
-  nw: { policy: 'share', budget: '', draft: 'on', tokens: '', temp: '', baseline: true, arm: 'supervised', supmodel: '' },  // blocks 6 and 7 of the set-up page; a researcher and a supervisor is what the form starts with (2026-11-25, the operator)
+  nw: { policy: 'share', budget: '', draft: 'on', tokens: '', temp: '', baseline: true, arm: 'supervised', resmodel: '', supmodel: '' },  // blocks 6 and 7 of the set-up page; a researcher and a supervisor is what the form starts with (2026-11-25, the operator)
   briefs: {},  // brief id -> its file (null: it cannot be read), fetched once
   briefOf(id) { if (id && !(id in EV.briefs)) { EV.briefs[id] = undefined; EV.json(`../briefs/${id}.json`).then(b => { EV.briefs[id] = b; EV.draw(); }); } return EV.briefs[id]; },
   // who rules on a test (block 7 of the set-up page): one AI that judges its own tests, or a researcher and a supervisor, a second AI asked apart from it
   armField() { const a = EV.nw.arm || 'supervised'; return `<select data-ch="nw" data-k="arm" id="nw-arm" title="With a supervisor: the researcher proposes and does not rule on its own tests. A second AI, asked apart from it and never shown its reasons, reads each new guess against the records it cites, reviews each test before any simulation is run, and rules on what the checks mean"><option value="supervised"${a === 'supervised' ? ' selected' : ''}>a researcher and a supervisor</option><option value="hypotheses"${a === 'hypotheses' ? ' selected' : ''}>one AI, which judges its own tests</option></select>`; },
-  // the supervisor's model (2026-11-30, the operator): a model id on OpenRouter, or local (the researcher's model on this machine); empty: the harness's default
-  supModelField() { const v = EV.nw.supmodel || ''; return `<input type="text" list="nw-supmodels" data-ch="nw" data-k="supmodel" id="nw-supmodel" value="${EV.e(v)}" placeholder="deepseek/deepseek-v4-flash" title="The model that reads, reviews and rules as the supervisor. Empty: DeepSeek V4 Flash on OpenRouter. Any model id on OpenRouter (openrouter.ai/models), or local: the researcher’s own model on this machine. Used only with a supervisor"><datalist id="nw-supmodels"><option value="deepseek/deepseek-v4-flash">DeepSeek V4 Flash, the default</option><option value="deepseek/deepseek-v4-flash-0731">DeepSeek V4 Flash, the later version 0731</option><option value="qwen/qwen3.8-27b">Qwen3.8 27B</option><option value="local">the researcher’s model, on this machine</option></datalist>`; },
+  // each agent's AI model (2026-12-01, the operator: "allow users to choose AI for researcher and supervisor, including local one"; the supervisor's
+  // since 2026-11-30): the model server's own model on this machine (local) or a model on OpenRouter. The list is the server's (GET ../api/models:
+  // OpenRouter's models that keep an answer format and can write a draft, each with its price), fetched once; any other id on OpenRouter can be
+  // typed. nw.resmodel / nw.supmodel: empty for the agent's default (the researcher: local; the supervisor: DeepSeek V4 Flash), else the id or local
+  MODEL_DEFAULT: { res: 'local', sup: 'deepseek/deepseek-v4-flash' },
+  aiModels: null,   // GET ../api/models (EV.models is evidence_compare.js's: the sessions read)
+  modelsOf() { if (EV.aiModels === null) { EV.aiModels = undefined; EV.json('../api/models').then(m => { EV.aiModels = m && Array.isArray(m.openrouter) ? m : { local: {}, openrouter: [], error: 'the list of models could not be read' }; EV.paintModels(); }); } return EV.aiModels; },
+  paintModels() { document.querySelectorAll('#new-setup .nw-model').forEach(el => { el.outerHTML = EV.modelField(el.dataset.who); }); },
+  modelField(who) {
+    const e = EV.e, k = who + 'model', dflt = EV.MODEL_DEFAULT[who], v = String(EV.nw[k] || '').trim() || dflt, M = EV.modelsOf() || {}, L = M.local || {}, list = M.openrouter || [];
+    const cost = x => x.in != null && x.out != null ? ` · $${x.in} / $${x.out} per million tokens in / out` : '';
+    const listed = v === 'local' || list.some(x => x.id === v) || (!list.length && v === EV.MODEL_DEFAULT.sup);
+    const opt = (id, text) => `<option value="${e(id)}"${id === v ? ' selected' : ''}>${e(text)}${id === dflt ? ' · the default' : ''}</option>`;
+    const local = opt('local', `local: ${L.model ? L.model.split('/').pop() : 'the model server'}${L.up === false ? ' (not answering now)' : ''}`);
+    const or = list.length ? list.map(x => opt(x.id, `${x.name}${cost(x)}`)).join('') : opt(EV.MODEL_DEFAULT.sup, M.openrouter ? 'DeepSeek: DeepSeek V4 Flash' : 'DeepSeek: DeepSeek V4 Flash (loading the list of OpenRouter…)');
+    const says = who === 'res' ? 'The model that writes every reply of the researcher (and, with one AI that judges its own tests, judges each hypothesis)' : 'The model that reads, reviews and rules as the supervisor; used only with a supervisor';
+    return `<div class="nw-model" data-who="${who}"><select data-ch="nw" data-k="${k}" data-pick="1" id="nw-${k}" title="${e(says)}. local: the model server on this machine. On OpenRouter: through this server's key${M.key === false ? ' (this server has none now: only local can run)' : ''}">`
+      + `<optgroup label="on this machine">${local}</optgroup><optgroup label="on OpenRouter${M.error ? ' (' + e(M.error) + ')' : ''}">${or}</optgroup>`
+      + `<option value="~other"${listed ? '' : ' selected'}>another model on OpenRouter: type its id…</option></select>`
+      + `<input type="text" data-ch="nw" data-k="${k}" value="${listed ? '' : e(v)}" placeholder="maker/model, as on openrouter.ai/models" title="A model id on OpenRouter; checked when the session starts"${listed ? ' hidden' : ''}></div>`;
+  },
+  supModelField() { return EV.modelField('sup'); },
+  // what the researcher's model field holds for a session's flags: empty for local, the default (every session before 2026-12-01), else the model's id
+  resModelOf(f) { const v = (f || {}).researcher; return v && typeof v === 'object' && v.server_id === 'openrouter' ? v.model || '' : ''; },
   // what the supervisor's model field holds for a session's flags: empty for the default, local for a supervisor on this machine (every session before 2026-11-30)
   supModelOf(f) { const v = (f || {}).supervisor; if (!v || typeof v !== 'object' || f.arm !== 'supervised') return ''; return v.server_id === 'openrouter' ? (v.model === 'deepseek/deepseek-v4-flash' ? '' : v.model || '') : 'local'; },
   flags() {  // the choices of the panel as control.py takes them; a field left empty keeps the loop's default
     const n = EV.nw, o = { policy: n.policy, draft: n.draft, baseline: !!n.baseline, ...(n.arm && n.arm !== 'hypotheses' ? { arm: n.arm } : {}) }, num = (k, to) => { if (String(n[k]).trim()) o[to] = Number(n[k]); };
-    num('budget', 'budget'); num('tokens', 'max_tokens'); num('temp', 'temperature'); if (n.arm === 'supervised' && String(n.supmodel || '').trim()) o.supervisor_model = String(n.supmodel).trim(); return o;
+    num('budget', 'budget'); num('tokens', 'max_tokens'); num('temp', 'temperature');
+    if (String(n.resmodel || '').trim()) o.researcher_model = String(n.resmodel).trim();
+    if (n.arm === 'supervised' && String(n.supmodel || '').trim()) o.supervisor_model = String(n.supmodel).trim();
+    return o;
   },
 
   // ---- "New session": the set-up page. Its seven blocks, the strip above Start and the two buttons are drawn by
@@ -77,7 +102,12 @@ Object.assign(EV, {
 });
 EV.chg = Object.assign(EV.chg || {}, {
   kind(t) { try { localStorage.setItem('ev-kind', t.value === 'net' ? 'net' : t.value === 'rdma' ? 'rdma' : 'two'); } catch (x) { /* no storage */ } EV.draw(); },
-  nw(t) { const n = EV.nw, k = t.dataset.k; n[k] = t.type === 'checkbox' ? t.checked : t.value;  // a field never draws the page again: it would lose the cursor to its neighbour
+  nw(t) { const n = EV.nw, k = t.dataset.k;
+    if (t.dataset.pick) {  // an agent's model chosen from the list: the agent's default is kept as empty; "another model" opens the box for its id
+      const box = t.parentNode.querySelector('input[data-k="' + k + '"]'), other = t.value === '~other';
+      if (box) { box.hidden = !other; if (other) box.focus(); }
+      n[k] = other ? (box ? box.value.trim() : '') : t.value === EV.MODEL_DEFAULT[k.slice(0, 3)] ? '' : t.value; return; }
+    n[k] = t.type === 'checkbox' ? t.checked : t.value;  // a field never draws the page again: it would lose the cursor to its neighbour
     if (k === 'draft') { const el = document.querySelector('#new-setup input[data-k=tokens]'); if (el) el.placeholder = n.draft === 'on' ? 32000 : 3000; } },
 });
 EV.inp = Object.assign(EV.inp || {}, { nw(t) { EV.chg.nw(t); } });  // as it is typed, so that a value that cannot be used is refused at once

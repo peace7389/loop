@@ -854,12 +854,17 @@ TOGETHER = True   # the supervisor's requests of the same kind in one step are s
 # ---- the supervisor's model on OpenRouter (2026-11-30, the operator: "the supervisor uses a model on OpenRouter; the researcher stays on the local server").
 # The key is read from the environment variable OPENROUTER_API_KEY at each request and never written anywhere. --supervisor-model changes the model;
 # "local" keeps the supervisor on the model server. A session keeps the supervisor it started with (an older session: the model server's).
+# Since 2026-12-01 (the operator: "allow users to choose AI for researcher and supervisor, including local one") the researcher's model is chosen the
+# same way (--researcher-model: local, the default, or a model on OpenRouter); the judge of the arm hypotheses is the researcher's model. Every
+# request is the one the model server gets (instructions, request, answer format, temperature, most tokens, the draft's limit).
 OPENROUTER = "https://openrouter.ai/api/v1"
 SUP_MODEL = "deepseek/deepseek-v4-flash"   # the default: DeepSeek V4 Flash (0423), a fixed version (2026-11-30, the operator; the first choice that day was qwen/qwen3.8-27b)
 SERVERS = {"local": f"the model server on this machine ({API})", "openrouter": f"OpenRouter ({OPENROUTER})"}
 REMOTE = {}   # model id -> the API it is asked at, for a model that is not on the model server; set in main()
 SUP = {"model": None, "server": "local", "providers": "any", "served_by": {}}   # this session's supervisor: its model, where, and which providers answered (OpenRouter)
-LOCAL = {"model": None}   # the model server's model (its tokenizer counts a draft on OpenRouter)
+RES = {"model": None, "server": "local", "providers": "any", "served_by": {}}   # this session's researcher (and judge): its model, where, which providers answered
+LOCAL = {"model": None}   # the model server's model (its tokenizer counts a draft on OpenRouter, and the ledger); None when it does not answer and no agent is on it
+PROVIDERS_RE = r"any|fp8|[a-z0-9-]+(/[a-z0-9.-]+)*(,[a-z0-9-]+(/[a-z0-9.-]+)*)*"
 SUP_LOCK = threading.Lock()   # requests sent together count their providers one at a time
 DRAFT_ENDED = "The draft has reached its length limit. Write the answer now, in the answer format."
 # the providers that may answer the supervisor (2026-11-30, the operator: pinned, so that its precision does not change from request to request):
@@ -890,24 +895,38 @@ def provider_prefs(spec):
     return {"require_parameters": True, "order": [x.strip() for x in spec.split(",") if x.strip()], "allow_fallbacks": False}
 
 
-def check_remote(model, spec):
-    """Before a real session starts: OpenRouter serves the model, and among the providers the setting allows at least one keeps the answer format.
-    None, or what is wrong in words for the operator."""
+def default_providers(model, eps=None):
+    """The providers setting of a model on OpenRouter when none is given: SUP_PROVIDERS for SUP_MODEL; for another model fp8 (any provider at fp8 or
+    finer) where its providers say their precision, any where none does (a model served only by its maker, such as anthropic/..., openai/...,
+    google/...: OpenRouter lists its precision as unknown, and fp8 would leave no provider). eps: its providers (OpenRouter's endpoints), if known."""
+    if model == SUP_MODEL:
+        return SUP_PROVIDERS
+    return "any" if eps is not None and not any(e.get("quantization") in FP8_UP for e in eps) else "fp8"
+
+
+def check_remote(model, spec, most):
+    """Before a real session starts: OpenRouter serves the model, and among the providers the setting allows (spec; None: default_providers) at least
+    one keeps the answer format, can be asked for a draft and writes as many tokens as one request of this agent may ask for (most).
+    Returns (the providers setting, None), or (it, what is wrong in words for the operator)."""
     try:
         data = requests.get(f"{OPENROUTER}/models/{model}/endpoints", timeout=20).json().get("data")
     except Exception as e:
-        return f"OpenRouter could not be asked about {model} ({type(e).__name__})"
+        return spec, f"OpenRouter could not be asked about {model} ({type(e).__name__})"
     if not data:
-        return f"OpenRouter has no model {model}"
+        return spec, f"OpenRouter has no model {model}"
     eps = data.get("endpoints") or []
-    ok = [e for e in eps if "response_format" in (e.get("supported_parameters") or [])]
+    ok = [e for e in eps if {"response_format", "reasoning"} <= set(e.get("supported_parameters") or [])]
+    spec = spec or default_providers(model, ok)
     if spec == "fp8":
         ok = [e for e in ok if e.get("quantization") in FP8_UP]
     elif spec != "any":
         ok = [e for e in ok if e.get("tag") in [x.strip() for x in spec.split(",")]]
     if not ok:
-        return f"no provider of {model} on OpenRouter is allowed by {spec!r} and keeps the answer format; its providers: " + ", ".join(f"{e.get('tag')} ({e.get('quantization')})" for e in eps)
-    return None
+        return spec, f"no provider of {model} on OpenRouter is allowed by {spec!r} and keeps the answer format and a draft; its providers: " + ", ".join(f"{e.get('tag')} ({e.get('quantization')})" for e in eps)
+    if not [e for e in ok if not e.get("max_completion_tokens") or e["max_completion_tokens"] >= most]:
+        return spec, (f"the providers of {model} allowed by {spec!r} write at most {max(e['max_completion_tokens'] for e in ok)} tokens in one answer, and this agent asks for up to {most}: "
+                      "lower the most tokens of one answer, or choose another model")
+    return spec, None
 
 
 def remote_post(url, body, head, limit=0, before=""):
@@ -939,21 +958,22 @@ def ask_remote(model, system, user, schema, draft, temperature, max_tokens):
     So the draft is counted as it comes in; at its limit the request is ended and a second one asks for the answer at once, the draft so far given
     back as the model's own message and no new draft, as the model server ends a draft at its limit and the model goes on to its answer
     (2026-11-30: 11 of 11 such answers in the answer format)."""
+    who = SUP if system == SUPERVISOR else RES   # the supervisor, or the researcher (and the judge of the arm hypotheses: the researcher's model)
     key = os.environ.get("OPENROUTER_API_KEY")
     if not key:
-        raise ModelServerError("OPENROUTER_API_KEY is not set: the supervisor's model is on OpenRouter")
+        raise ModelServerError(f"OPENROUTER_API_KEY is not set: the {'supervisor' if who is SUP else 'researcher'}'s model is on OpenRouter")
     head, url = {"Authorization": f"Bearer {key}"}, REMOTE[model] + "/chat/completions"
     msgs = [{"role": "system", "content": system}, {"role": "user", "content": user}]
     body = {"model": model, "messages": msgs, "temperature": temperature, "max_tokens": max_tokens,
             "response_format": {"type": "json_schema", "json_schema": {"name": "turn", "schema": schema}},
-            "provider": provider_prefs(SUP["providers"]), "reasoning": {"enabled": bool(draft)}}
+            "provider": provider_prefs(who["providers"]), "reasoning": {"enabled": bool(draft)}}
     limit = draft_tokens(max_tokens, system == SUPERVISOR) if draft else 0
     if draft and system == SUPERVISOR:   # the supervisor on OpenRouter: a safety net, not a tight limit (REMOTE_DRAFT)
         max_tokens, limit = remote_room(max_tokens)
         body["max_tokens"] = max_tokens
     r = remote_post(url, body, head, limit)
     with SUP_LOCK:
-        SUP["served_by"][r["provider"]] = SUP["served_by"].get(r["provider"], 0) + 1
+        who["served_by"][r["provider"]] = who["served_by"].get(r["provider"], 0) + 1
     if not r["cut"]:
         ch = r["choices"][0]
         return ch["message"].get("content") or "", ch["message"].get("reasoning") or "", ch.get("finish_reason"), {**(r.get("usage") or {}), "provider": r["provider"], "max_tokens_sent": max_tokens, "draft_limit": limit}
@@ -961,7 +981,7 @@ def ask_remote(model, system, user, schema, draft, temperature, max_tokens):
     r2 = remote_post(url, {**body, "messages": msgs + [{"role": "assistant", "content": drafted}, {"role": "user", "content": DRAFT_ENDED}],
                            "max_tokens": max(256, max_tokens - r["cut"]), "reasoning": {"enabled": False}}, head, 0, drafted)
     with SUP_LOCK:
-        SUP["served_by"][r2["provider"]] = SUP["served_by"].get(r2["provider"], 0) + 1
+        who["served_by"][r2["provider"]] = who["served_by"].get(r2["provider"], 0) + 1
     u = r2.get("usage") or {}
     ch = r2["choices"][0]
     return ch["message"].get("content") or "", drafted, ch.get("finish_reason"), {"prompt_tokens": u.get("prompt_tokens"), "completion_tokens": r["cut"] + (u.get("completion_tokens") or 0),
@@ -969,7 +989,7 @@ def ask_remote(model, system, user, schema, draft, temperature, max_tokens):
 
 
 def ask(model, system, user, schema, draft, temperature, max_tokens):
-    if model in REMOTE:   # the supervisor's model on OpenRouter (2026-11-30)
+    if model in REMOTE:   # a model on OpenRouter: the supervisor's (2026-11-30), the researcher's (2026-12-01)
         return ask_remote(model, system, user, schema, draft, temperature, max_tokens)
     body = {"model": model, "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
             "temperature": temperature, "max_tokens": max_tokens,
@@ -1988,6 +2008,15 @@ def experiment_problem(ex, brief, ledger, left, st, lean=False):
         why = structure_problem(edits_of(r, brief), brief)
         if why:
             return f"simulation `{r['label']}`: its structure cannot be used: {why}"
+    if tools.is_rdma(brief):   # an RDMA network (2026-12-01): settings its program refuses together (a switch's headroom against its buffer, the start spread against the measured part) are refused here, before any simulation
+        for r in runs:
+            try:
+                clean = tools.clamp(r.get("params") or {}, brief)[0]
+            except (ValueError, TypeError):
+                continue   # the plan below says what is wrong with it
+            bad = rdma.problems({**rdma.values(brief), **clean})
+            if bad:
+                return f"simulation `{r['label']}` cannot be run with these settings: " + "; ".join(bad)
     has = {r["label"]: outputs_of(edits_of(r, brief), brief) for r in runs}   # the measures each simulation will have
     every = {k: v for o in has.values() for k, v in o.items()}
     try:
@@ -3300,6 +3329,16 @@ def built_texts(schema, system, brief, arm, competitors, short):
     return schema, system
 
 
+def needs_local(a):
+    """Whether an agent of this run is on the model server: a continued session's agents as it recorded them (before 2026-12-01 its researcher always
+    was), a new session's as chosen."""
+    p = tools.SESSIONS / a.session / "session.json" if a.session else None
+    if p is not None and p.is_file():
+        f = json.loads(p.read_text()).get("flags", {})
+        return (f.get("researcher") or {}).get("server_id", "local") == "local" or (f.get("arm") == "supervised" and (f.get("supervisor") or {}).get("server_id", "local") == "local")
+    return a.researcher_model == "local" or (a.arm == "supervised" and a.supervisor_model == "local")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--session", help="session id: its folder is sessions/<id>/ (ledger.jsonl and runs/). Default: a new id sNNN. An existing id continues that session")
@@ -3313,16 +3352,24 @@ def main():
     ap.add_argument("--arm", choices=["hypotheses", "plain", "supervised"], help="supervised: two agents. The researcher proposes and does not rule on its own tests; a supervisor, asked apart from it, reviews each test before "
                     "its simulations are run and rules on what its checks mean (no judge, no rethink, no verdicts by the researcher). hypotheses (the default): the loop as it is. plain: the same loop, model, brief, budget and final report without the hypothesis format "
                     "(no hypotheses, decision rules or verdicts; experiments only explore), for the comparison that asks whether the format helps. An existing session keeps its own")
+    ap.add_argument("--researcher-model", default="local", help="the researcher's model, the judge's too (the arm hypotheses): local (the default): the model server's own model on this machine; "
+                    "or a model id on OpenRouter (the key from the environment variable OPENROUTER_API_KEY). A session that is continued keeps the researcher it started with")
+    ap.add_argument("--researcher-providers", help="the providers on OpenRouter that may answer the researcher, as --supervisor-providers")
     ap.add_argument("--supervisor-model", default=SUP_MODEL, help=f"the arm supervised: the supervisor's model on OpenRouter (default {SUP_MODEL}; the key from the environment variable OPENROUTER_API_KEY); "
-                    "local: the model server's own model, as the researcher. A session that is continued keeps the supervisor it started with")
+                    "local: the model server's own model on this machine. A session that is continued keeps the supervisor it started with")
     ap.add_argument("--supervisor-providers", help=f"the providers on OpenRouter that may answer the supervisor: any (OpenRouter's choice), fp8 (any provider that runs the model at fp8 or finer), or provider tags "
-                    f"in order, comma-separated, no others. Default: {SUP_PROVIDERS} for {SUP_MODEL}, fp8 for another model")
+                    f"in order, comma-separated, no others. Default: {SUP_PROVIDERS} for {SUP_MODEL}; for another model fp8, or any where none of its providers says its precision (a model only its maker serves)")
     ap.add_argument("--baseline", choices=["on", "off"], default="on", help="on an empty ledger, first run the harness's own default experiment X0")
     a = ap.parse_args()
     global LEDGER, SID, TOLERANCE
     tools.POLICY = a.policy
     schema, system = json.loads((H / "schema.json").read_text()), (H / "prompt.txt").read_text()
-    model = requests.get(API + "/models", timeout=30).json()["data"][0]["id"]
+    try:   # the model server's own model: an agent's model where it is chosen, and the tokenizer that counts drafts and the ledger
+        model = requests.get(API + "/models", timeout=30).json()["data"][0]["id"]
+    except Exception as e:   # needed only when an agent is on it (2026-12-01: both agents may be on OpenRouter)
+        model = None
+        if needs_local(a):
+            ap.error(f"the model server ({API}) does not answer ({type(e).__name__}), and an agent's model is the model server's")
     LOCAL["model"] = model
     try:
         SID = tools.open_session(a.session, a.brief)  # after the model server answered, so a failed start leaves no empty session folder
@@ -3477,32 +3524,42 @@ def main():
             (tools.SESSION / "runs").rmdir()
             tools.SESSION.rmdir()
         ap.error(f"the starting budget is at most the brief's limit of {limit} simulations")
-    if arm == "supervised":   # the supervisor's model (2026-11-30): a new session takes --supervisor-model; a continued one keeps its own (before 2026-11-30: the model server's)
-        kept = json.loads(meta.read_text()).get("flags", {}).get("supervisor") if meta.exists() else None
+    def refuse(text):   # a new session that cannot start leaves no empty folder behind
+        if not meta.exists():
+            (tools.SESSION / "runs").rmdir()
+            tools.SESSION.rmdir()
+        ap.error(text)
+    # each agent's model (the supervisor's since 2026-11-30, the researcher's since 2026-12-01): a new session takes --researcher-model and
+    # --supervisor-model; a continued one keeps its own (a session started before its agent's model could be chosen: the model server's)
+    was_flags = json.loads(meta.read_text()).get("flags", {}) if meta.exists() else {}
+    for who, D, chosen, spec, most in [("researcher", RES, a.researcher_model, a.researcher_providers, a.max_tokens)] + ([("supervisor", SUP, a.supervisor_model, a.supervisor_providers, remote_room(9000)[0])] if arm == "supervised" else []):
+        kept = was_flags.get(who) if isinstance(was_flags.get(who), dict) else None
         if kept:
-            SUP.update(model=kept.get("model") or model, server=kept.get("server_id", "local"), providers=kept.get("providers", "any"))
+            D.update(model=kept.get("model") or model, server=kept.get("server_id", "local"), providers=kept.get("providers", "any"))
+        elif meta.exists() or chosen == "local":
+            D.update(model=model, server="local")
         else:
-            SUP.update(model=model, server="local") if a.supervisor_model == "local" else SUP.update(model=a.supervisor_model, server="openrouter")
-            SUP["providers"] = a.supervisor_providers or (SUP_PROVIDERS if SUP["model"] == SUP_MODEL else "fp8")
-        if not re.fullmatch(r"any|fp8|[a-z0-9-]+(/[a-z0-9.-]+)*(,[a-z0-9-]+(/[a-z0-9.-]+)*)*", SUP["providers"]):
-            ap.error(f"--supervisor-providers is any, fp8 or provider tags separated by commas, not {SUP['providers']!r}")
-        if SUP["server"] == "openrouter":
-            REMOTE[SUP["model"]] = OPENROUTER
-            if globals()["ask"] is ASK0 and not os.environ.get("OPENROUTER_API_KEY"):   # a real session: it would fail at the supervisor's first request
-                if not meta.exists():
-                    (tools.SESSION / "runs").rmdir()
-                    tools.SESSION.rmdir()
-                ap.error(f"the supervisor's model {SUP['model']} is on OpenRouter and OPENROUTER_API_KEY is not set in this process's environment")
-            wrong = check_remote(SUP["model"], SUP["providers"]) if globals()["ask"] is ASK0 and not meta.exists() else None   # a new real session only
-            if wrong:
-                (tools.SESSION / "runs").rmdir()
-                tools.SESSION.rmdir()
-                ap.error(wrong)
+            D.update(model=chosen, server="openrouter", providers=spec or default_providers(chosen))
+        if not re.fullmatch(PROVIDERS_RE, D["providers"]):
+            refuse(f"--{who}-providers is any, fp8 or provider tags separated by commas, not {D['providers']!r}")
+        if D["server"] == "local" and not D["model"]:
+            refuse(f"the {who}'s model is the model server's, and the model server ({API}) does not answer")
+        if D["server"] == "openrouter":
+            REMOTE[D["model"]] = OPENROUTER
+            if globals()["ask"] is ASK0 and not os.environ.get("OPENROUTER_API_KEY"):   # a real session: it would fail at the agent's first request
+                refuse(f"the {who}'s model {D['model']} is on OpenRouter and OPENROUTER_API_KEY is not set in this process's environment")
+            if globals()["ask"] is ASK0 and not meta.exists():   # a new real session: the model, its providers, the answer format, a draft, the most tokens
+                D["providers"], wrong = check_remote(D["model"], spec, most)
+                if wrong:
+                    refuse(f"the {who}'s model: {wrong}")
+    model = RES["model"]   # the researcher's (and the judge's) model from here on; the supervisor's is SUP["model"]
     if not meta.exists():  # the session's own record of what it was given; the scheduling policy is not in it
+        res_rec = {"model": RES["model"], "server": SERVERS[RES["server"]], **({"providers": RES["providers"]} if RES["server"] == "openrouter" else {})}
         meta.write_text(json.dumps({"id": SID, "brief": brief["id"], "model": model, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
-                                    "models": {"researcher": {"model": model, "server": SERVERS["local"]}, **({"judge": {"model": model, "server": SERVERS["local"]}} if arm == "hypotheses" and a.judge == "on" else {}),
+                                    "models": {"researcher": res_rec, **({"judge": dict(res_rec)} if arm == "hypotheses" and a.judge == "on" else {}),
                                                **({"supervisor": {"model": SUP["model"], "server": SERVERS[SUP["server"]], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {})}} if arm == "supervised" else {})},
                                     "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}),
+                                              "researcher": {"model": RES["model"], "server_id": RES["server"], **({"providers": RES["providers"], "draft_rule": "on OpenRouter the harness ends the draft at draft_tokens, as the model server does"} if RES["server"] == "openrouter" else {})},
                                               **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0, **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": "honest, consistent, correct" if competitors else "rival and defect", "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)
     ledger = load_ledger()
@@ -3828,10 +3885,11 @@ def main():
         st = states(ledger)[0]
         m.update(ended=time.strftime("%Y-%m-%dT%H:%M:%S"), how=how or "stopped from outside", report=next((r["id"] for r in reversed(ledger) if r["type"] == "report"), None),
                  left_open=[h for h, v in st.items() if v == "open"], without_verdict=[h for h in sorted(states(ledger)[1], key=lambda h: int(h[1:])) if st.get(h) == "open"], turns=turn, simulations=sims, calls=count["calls"], calls_by_agent=dict(CALLS.get("by") or {}), cut_off=count["length"])
-        sv = (m.get("models") or {}).get("supervisor")
-        if sv is not None and SUP["served_by"]:   # the providers that answered the supervisor on OpenRouter: requests by provider, an earlier run's included
-            sv["served_by"] = {k: sv.get("served_by", {}).get(k, 0) + SUP["served_by"].get(k, 0) for k in {**sv.get("served_by", {}), **SUP["served_by"]}}
-            SUP["served_by"] = {}
+        for who, D in (("supervisor", SUP), ("researcher", RES)):   # the providers that answered each agent on OpenRouter: requests by provider, an earlier run's included
+            sv = (m.get("models") or {}).get(who)
+            if sv is not None and D["served_by"]:
+                sv["served_by"] = {k: sv.get("served_by", {}).get(k, 0) + D["served_by"].get(k, 0) for k in {**sv.get("served_by", {}), **D["served_by"]}}
+                D["served_by"] = {}
         meta.write_text(json.dumps(m, indent=1) + "\n")
 
     if meta.exists() and json.loads(meta.read_text()).get("report"):
@@ -3862,7 +3920,7 @@ def main():
                 mode, need_now = "report" if giving_up else ("free" if free_left > 0 else "budget") if sims >= budget else None, False
                 free_left -= mode == "free"
             text = render(ledger, readings=arm == "supervised", rethinks=arm == "hypotheses", supervised=arm == "supervised")
-            size = count_tokens(model, text)
+            size = draft_count(text)   # the model server's tokenizer (a third of the characters when it does not answer), whatever the researcher's model
             if size > LEDGER_TOKENS:
                 append(ledger, turn, "note", ledger[-1]["id"] if ledger else None, {"text": f"loop stopped by the harness: the rendered ledger is {size} tokens, over the limit of {LEDGER_TOKENS}"})
                 how = "ledger too large"

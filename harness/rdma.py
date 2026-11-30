@@ -5,8 +5,9 @@ SwitchMmu) through the setup program scratch/longcable/longcable.cc. That simula
 A brief of this kind says "program": "rdma". Its settings are the program's own options (SETTINGS), each fixed (system) or left to the
 AI (knobs), as in a brief of the two-host system. One simulation = one run of the program: it writes metrics.json (the measures, each over
 the measured part of the simulation, from measureFromMs to the end), series.csv (the record over time) and summary.json and the files
-beside it (for a person)."""
-import json, re
+beside it (for a person). flows.csv, ports.csv and summary.json (every flow's paths and their delays, every port's pauses) are for a person only:
+no tool gives them to the AI (2026-12-01, the operator: "Don't show the AI per-flow path delays"); the AI reads metrics.json and series.csv."""
+import json, math, re
 from pathlib import Path
 
 HOME = Path("/research/silbmark/chunguck.kim/rdma/ns3-rdma")   # Jakob's simulator with the setup program (its own git; no remote)
@@ -15,6 +16,13 @@ LIB = HOME / "build/lib"
 RUN_TIMEOUT = 3600   # seconds for all the simulations of one experiment (they run at once): one run of a 16-server network takes minutes
 SITE = r"[A-Z]{1,16}"
 
+# what each routing choice does, the line the AI reads about it (adaptive_short, 2026-12-01, the operator: "Describe adaptive_short to the AI by what it
+# does only, not by its effect"); the set-up form adds a choice's line to the knob's meaning when the choice is ticked
+ROUTING_SAYS = {"ecmp": "a switch sends every packet of a flow on the same uplink (a hash of the flow)",
+                "adaptive": "each packet takes the uplink with the fewest bytes queued, so packets of one flow may take different paths",
+                "adaptive_short": "each packet takes, of the uplinks on paths at most shortSlackUs longer (one-way delay) than the shortest path from that switch to the destination, the one with the fewest bytes queued"}
+CHOICE_SAYS = {"routing": ROUTING_SAYS}
+LATER = ("shortSlackUs",)   # settings added after the first briefs of this kind (2026-12-01): a brief that leaves one out has it fixed at its default
 # name -> (group, kind, label, the ns-3 object and attribute it sets, what it is, default, rule)
 # kind: int, number, choice, text. rule: (min, max) for a number, the choices for a choice, a pattern for a text.
 # FIXED_ONLY: settings the AI may never be given (the shape of the network and where its parts are; the measures depend on them).
@@ -37,10 +45,11 @@ SETTINGS = {
     "trafficScope": ("traffic", "choice", "which pairs send", "", "any pair, only pairs within a site, or only pairs between sites", "any", ("any", "same_site", "cross_site")),
     "avoidSameLeaf": ("traffic", "choice", "never to a server under the same leaf", "", "yes: no flow stays inside one leaf switch", "yes", ("yes", "no")),
     "flowSizeMb": ("traffic", "number", "size of each flow (MB)", "RdmaHw AddQueuePair", "bytes each flow has to send; larger than a simulation can deliver keeps every flow busy to the end", 2000, (0.001, 3999)),
-    "startSpreadUs": ("traffic", "number", "start spread (us)", "", "each flow starts at a random time between 0 and this", 0, (0, 1000000)),
+    "startSpreadUs": ("traffic", "number", "start spread (us)", "", "each flow starts at a random time between 0 and this (at most measureFromMs)", 10000, (0, 1000000)),
     "trafficSeed": ("traffic", "int", "seed of the traffic", "", "chooses who sends to whom (and the start times)", 1, (1, 1000000)),
     # routing
-    "routing": ("routing", "choice", "routing", "SwitchNode", "ecmp: a switch sends every packet of a flow on the same uplink (a hash of the flow); adaptive: each packet takes the uplink with the fewest bytes queued, so packets of one flow may take different paths", "adaptive", ("ecmp", "adaptive")),
+    "routing": ("routing", "choice", "routing", "SwitchNode", "; ".join(f"{c}: {t}" for c, t in ROUTING_SAYS.items()), "adaptive", tuple(ROUTING_SAYS)),
+    "shortSlackUs": ("routing", "number", "slack of adaptive_short (us)", "SwitchNode", "with adaptive_short: how much longer than the shortest path from a switch to the destination (one-way delay) a path may be and still be taken", 100, (0, 1000000)),
     # the network card
     "rtxMode": ("card", "choice", "resending after a gap", "RdmaHw RetransmitMode", "go_back_n: a gap at the receiver sends the sender back to the missing packet and everything after it is sent again; selective_repeat: only the missing packets are sent again", "go_back_n", ("go_back_n", "selective_repeat")),
     "reorderPkts": ("card", "int", "reorder buffer (packets)", "RdmaHw ReorderBufferPackets", "how many packets the receiving card may hold that arrived ahead of a missing one (0: none: any gap counts as a loss)", 0, (0, 1000000)),
@@ -77,8 +86,8 @@ SETTINGS = {
     "multiRate": ("hpcc", "choice", "a rate per hop", "RdmaHw MultiRate", "hpcc: whether a sender keeps a rate for each hop", "yes", ("yes", "no")),
     "sampleFeedback": ("hpcc", "choice", "react only to some feedback", "RdmaHw SampleFeedback", "hpcc: whether it reacts only once a round trip or when a queue is not empty", "no", ("yes", "no")),
     # the simulation
-    "simTimeMs": ("run", "number", "simulated time (ms)", "Simulator::Stop", "how long the network is simulated", 100, (2, 5000)),
-    "measureFromMs": ("run", "number", "measured from (ms)", "", "the measures count from this time to the end; what comes before is the start-up", 40, (0, 4999)),
+    "simTimeMs": ("run", "number", "simulated time (ms)", "Simulator::Stop", "how long the network is simulated", 300, (2, 5000)),
+    "measureFromMs": ("run", "number", "measured from (ms)", "", "the measures count from this time to the end; what comes before is the start-up", 100, (0, 4999)),
     "seed": ("run", "int", "seed", "RngSeedManager", "the seed of the simulator's random numbers", 1, (1, 1000000)),
 }
 FIXED_ONLY = ("spines", "leaves", "leafSites", "spineSites", "cableKm", "hostCableM", "fiberUsPerKm")
@@ -150,6 +159,12 @@ def outputs(b):
     out["paused_short_frac"] = "the same for the ends of the short leaf-spine cables"
     out["paused_server_frac"] = "the same for the ends of the servers' cables"
     out["max_reorder_pkts"] = "the most packets any receiving card held that had arrived ahead of a missing one, over the whole simulation (0 where the card keeps no reorder buffer)"
+    # the true size of the gaps (2026-12-01, the plan's 4.2): max_reorder_pkts stops at the reorder buffer's size; these do not
+    gap = ("the largest gap, in packets, a receiving card saw between the packet it expected next and a later one that arrived, {who}, {w}; counted "
+           "whatever its reorder buffer holds, also beyond it (after a loss, packets still on their way count too)")
+    out["max_gap_local_pkts"] = gap.format(who="over the flows within a site" if sites(b) else "over all flows (all are within one site)", w=w)
+    if sites(b):
+        out["max_gap_cross_pkts"] = gap.format(who="over the flows between sites", w=w)
     return out
 
 
@@ -190,6 +205,47 @@ def problems(v):
         m = re.fullmatch(r"L(\d+)-S(\d+)=.*", x)
         if m and (int(m.group(1)) >= (v.get("leaves") or 0) or int(m.group(2)) >= (v.get("spines") or 0)):
             bad.append(f"cableKm names {x.split('=')[0]}, which this network does not have")
+    if all(type(v.get(k)) in (int, float) for k in ("startSpreadUs", "measureFromMs")) and v["startSpreadUs"] > v["measureFromMs"] * 1000:
+        bad.append(f"startSpreadUs ({v['startSpreadUs']} us) must not exceed measureFromMs ({v['measureFromMs']} ms): every flow has started before the measured part")
+    if not bad:
+        bad += headroom_problems(v)
+    return bad
+
+
+def _llround(x):
+    return int(math.floor(x + 0.5))   # C's llround for a value of at least 0 (Python's round goes to even at .5)
+
+
+def headroom_problems(v):
+    """The program's own rule (longcable.cc, 2026-12-01), so that a simulation it would refuse is refused before it is run. Each switch port keeps
+    headroom for what can still arrive after it says pause: needed = 3 x its rate x its cable's one-way delay + 4 packets (mtu + 80 bytes each);
+    per_cable gives what it needs, per_cable_capped at most headroomCapKb, fixed headroomFixedKb. One port's headroom stays below 2 GB; a switch's
+    ports' headroom, a reserve of 4 KB a port and 1 MB to share must fit in its buffer (bufferMb). A leaf's ports: its servers' and one to each
+    spine; a spine's: one to each leaf."""
+    try:
+        L, S, H, per_km, wire = v["leaves"], v["spines"], v["hostsPerLeaf"], v["fiberUsPerKm"], v["mtu"] + 80
+        host, fab = _llround(v["hostGbps"] * 1e9), _llround(v["fabricGbps"] * 1e9)
+        km = [[v["sameSiteKm"] if v["leafSites"][l] == v["spineSites"][sp] else v["crossSiteKm"] for sp in range(S)] for l in range(L)]
+        for x in str(v.get("cableKm") or "").split(","):
+            m = re.fullmatch(r"L(\d+)-S(\d+)=(.+)", x.strip())
+            if m:
+                km[int(m.group(1))][int(m.group(2))] = float(m.group(3))
+        policy, cap, fixed, buf = v["headroom"], int(v["headroomCapKb"] * 1024), int(v["headroomFixedKb"] * 1024), _llround(v["bufferMb"] * 1048576)
+    except (KeyError, TypeError, ValueError, IndexError):
+        return []   # what is missing or wrong is said by the other checks
+    def given(rate, delay_ns):
+        need = rate * delay_ns * 3 // (8 * 10 ** 9) + 4 * wire
+        return min(need, cap) if policy == "per_cable_capped" else fixed if policy == "fixed" else need
+    long_ns = lambda k: _llround(k * per_km * 1000)
+    switches = [(f"leaf L{l}", [given(host, _llround(v["hostCableM"] / 1000 * per_km * 1000))] * H + [given(fab, long_ns(km[l][sp])) for sp in range(S)]) for l in range(L)]
+    switches += [(f"spine S{sp}", [given(fab, long_ns(km[l][sp])) for l in range(L)]) for sp in range(S)]
+    bad = []
+    for name, ports in switches:
+        if max(ports) >= 2 ** 31:
+            bad.append(f"{name}: a port's headroom of {max(ports) >> 20} MB is more than the switch can count (below 2048 MB)")
+        elif sum(ports) + 4096 * len(ports) + 1048576 > buf:
+            bad.append(f"{name}: its ports' headroom ({sum(ports) / 1048576:.4g} MB) and reserve ({4096 * len(ports) / 1048576:.4g} MB) leave less than 1 MB of its "
+                       f"{v['bufferMb']} MB buffer to share; bufferMb must be at least {(sum(ports) + 4096 * len(ports) + 1048576 + 1048575) // 1048576} with these headroom settings, or the headroom lower")
     return bad
 
 
@@ -203,6 +259,8 @@ def check(b, brief_id, task_text):
     bad += [f"'{k}' is not a setting of the RDMA program" for k in list(knobs) + list(system) if k not in SETTINGS]
     bad += [f"'{k}' is both fixed (system) and adjustable (knobs)" for k in knobs if k in system]
     bad += [f"'{k}' can only be fixed: it is the shape of the network, which the measures depend on" for k in knobs if k in FIXED_ONLY]
+    system = {**{k: SETTINGS[k][5] for k in LATER if k not in knobs and k not in system}, **system}   # a brief written before a setting existed: its default
+    b = {**b, "system": system}
     bad += [f"'{k}' is missing: give it a fixed value (system) or make it a knob" for k in SETTINGS if k not in knobs and k not in system]
     bad += [f"fixed setting '{k}': {v!r} is not a value the program accepts" for k, v in system.items() if k in SETTINGS and not ok(k, v)]
     for k, s in knobs.items():
