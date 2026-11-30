@@ -3,14 +3,18 @@
 // The operator's own simulation and sweep, on the Operator tab, are in evidence_oprun.js.
 // ======================================================================================================
 Object.assign(EV, {
-  nw: { policy: 'share', budget: '', draft: 'on', tokens: '', temp: '', baseline: true, arm: 'supervised' },  // blocks 6 and 7 of the set-up page; a researcher and a supervisor is what the form starts with (2026-11-25, the operator)
+  nw: { policy: 'share', budget: '', draft: 'on', tokens: '', temp: '', baseline: true, arm: 'supervised', supmodel: '' },  // blocks 6 and 7 of the set-up page; a researcher and a supervisor is what the form starts with (2026-11-25, the operator)
   briefs: {},  // brief id -> its file (null: it cannot be read), fetched once
   briefOf(id) { if (id && !(id in EV.briefs)) { EV.briefs[id] = undefined; EV.json(`../briefs/${id}.json`).then(b => { EV.briefs[id] = b; EV.draw(); }); } return EV.briefs[id]; },
   // who rules on a test (block 7 of the set-up page): one AI that judges its own tests, or a researcher and a supervisor, a second AI asked apart from it
   armField() { const a = EV.nw.arm || 'supervised'; return `<select data-ch="nw" data-k="arm" id="nw-arm" title="With a supervisor: the researcher proposes and does not rule on its own tests. A second AI, asked apart from it and never shown its reasons, reads each new guess against the records it cites, reviews each test before any simulation is run, and rules on what the checks mean"><option value="supervised"${a === 'supervised' ? ' selected' : ''}>a researcher and a supervisor</option><option value="hypotheses"${a === 'hypotheses' ? ' selected' : ''}>one AI, which judges its own tests</option></select>`; },
+  // the supervisor's model (2026-11-30, the operator): a model id on OpenRouter, or local (the researcher's model on this machine); empty: the harness's default
+  supModelField() { const v = EV.nw.supmodel || ''; return `<input type="text" list="nw-supmodels" data-ch="nw" data-k="supmodel" id="nw-supmodel" value="${EV.e(v)}" placeholder="deepseek/deepseek-v4-flash" title="The model that reads, reviews and rules as the supervisor. Empty: DeepSeek V4 Flash on OpenRouter. Any model id on OpenRouter (openrouter.ai/models), or local: the researcher’s own model on this machine. Used only with a supervisor"><datalist id="nw-supmodels"><option value="deepseek/deepseek-v4-flash">DeepSeek V4 Flash, the default</option><option value="deepseek/deepseek-v4-flash-0731">DeepSeek V4 Flash, the later version 0731</option><option value="qwen/qwen3.8-27b">Qwen3.8 27B</option><option value="local">the researcher’s model, on this machine</option></datalist>`; },
+  // what the supervisor's model field holds for a session's flags: empty for the default, local for a supervisor on this machine (every session before 2026-11-30)
+  supModelOf(f) { const v = (f || {}).supervisor; if (!v || typeof v !== 'object' || f.arm !== 'supervised') return ''; return v.server_id === 'openrouter' ? (v.model === 'deepseek/deepseek-v4-flash' ? '' : v.model || '') : 'local'; },
   flags() {  // the choices of the panel as control.py takes them; a field left empty keeps the loop's default
     const n = EV.nw, o = { policy: n.policy, draft: n.draft, baseline: !!n.baseline, ...(n.arm && n.arm !== 'hypotheses' ? { arm: n.arm } : {}) }, num = (k, to) => { if (String(n[k]).trim()) o[to] = Number(n[k]); };
-    num('budget', 'budget'); num('tokens', 'max_tokens'); num('temp', 'temperature'); return o;
+    num('budget', 'budget'); num('tokens', 'max_tokens'); num('temp', 'temperature'); if (n.arm === 'supervised' && String(n.supmodel || '').trim()) o.supervisor_model = String(n.supmodel).trim(); return o;
   },
 
   // ---- "New session": the set-up page. Its seven blocks, the strip above Start and the two buttons are drawn by

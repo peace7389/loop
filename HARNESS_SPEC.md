@@ -1069,7 +1069,13 @@ ended at 2,580 of 2,500 tokens and a valid answer followed. A session keeps the 
 supervisor; `flags.supervisor.model` and `server_id`) and, at its end, which providers answered the supervisor (`served_by`);
 each call's line in `calls.jsonl` names its model and, in `usage`, its provider and where a draft was ended (`draft_ended_at`).
 The draft is counted by the model server's tokenizer (Qwen's): for DeepSeek the count is close, not exact.
-OpenRouter chooses the provider of each request; they differ in quantization (fp4, fp8, fp16), which is not fixed yet.
+The providers are pinned (the same day, the operator), since they run a model at different precisions (fp4, fp8, fp16): for the default
+model DeepInfra (fp8), and Parasail (fp8) only when DeepInfra cannot answer (`--supervisor-providers`: any, fp8 = any provider that runs the
+model at fp8 or finer, or provider tags in order; another model: fp8). A new session first checks that OpenRouter serves the model through an
+allowed provider that keeps the answer format, and does not start otherwise. A request that fails for a passing reason (a rate limit, a
+provider down, the connection) is sent again after 20 and 60 s: a failed request of the supervisor ends the session. The New session page
+has a field for the supervisor's model (empty: the default; `local`: the researcher's model on this machine; a session started from an
+older one takes its model), and a session's settings show the supervisor's model and providers.
 
 ### 8.2 A turn
 
