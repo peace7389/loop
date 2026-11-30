@@ -103,12 +103,24 @@
 /* a phone: a card that holds something wider than the screen (a table, a picture) scrolls sideways inside itself, so the page as a whole does not */
 @media (max-width: 700px) { .ev .ev-card, .ev .ev-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; } .ev .ev-foot code { word-break: break-all; } }
 .ev-scroll { overflow: auto; } .ev-lanes { max-height: 1100px; } .ev-map { max-height: 300px; }
+/* a drawing at full size over the page (2026-11-30): the small one opens it; the layer covers the window, the page under it keeps its place */
+.ev .rec-small { cursor: zoom-in; } .ev .big-open { margin-left: 10px; font: inherit; font-size: var(--f-sm, 13px); font-weight: 400; display: inline-flex; align-items: center; gap: 5px; vertical-align: 1px; }
+.ev .big-ic { flex: none; }
+.ev.ev-big { position: fixed; inset: 0; z-index: 40; min-height: 0; padding: 16px; background: rgb(0 0 0 / .42); display: flex; align-items: center; justify-content: center; }
+.ev.ev-big .big-panel { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 30px rgb(0 0 0 / .25); padding: 10px 16px 12px; width: 100%; max-height: 100%; display: flex; flex-direction: column; min-height: 0; }
+.ev.ev-big .big-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; } .ev.ev-big .big-head h4 { margin: 0; } .ev.ev-big .big-x { margin-left: auto; font-size: 16px; line-height: 1; padding: 4px 9px; }
+.ev.ev-big .big-body { overflow: auto; overscroll-behavior: contain; min-height: 0; flex: 1 1 auto; text-align: center; }
+.ev.ev-big .big-body > svg { width: 100%; min-width: calc(var(--big-w, 0px) * .7); max-width: calc(var(--big-w, 1200px) * 1.6) !important; height: auto; max-height: calc(100vh - 150px); }   /* the whole drawing in the window: as wide as the window, up to 1.6 times its drawn size; down to .7 of it (then it scrolls inside); a tall one as high as the window */
+@media (max-width: 700px) { .ev.ev-big { padding: 6px; } .ev.ev-big .big-body > svg { min-width: var(--big-w, 0px); max-height: none; } }   /* a phone: at its drawn size, scrolling inside the layer */
+.ev.ev-big .big-under { margin: 6px 0 0; } .ev.ev-big .big-more { margin: 0 0 4px; }
+@media print { .ev.ev-big { display: none; } }
 .ev-side { position: sticky; top: calc(var(--head-h, 44px) + 8px); max-height: calc(100vh - var(--head-h, 44px) - 16px); overflow: auto; } .ev-side .ev-card { margin-bottom: 8px; }
 .ev-head { position: sticky; top: 0; z-index: 5; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 6px 14px; margin-bottom: 10px; font-size: var(--f-text); box-shadow: 0 2px 8px rgb(0 0 0 / .07); display: flex; flex-wrap: wrap; gap: 4px 26px; align-items: flex-start; }
 .ev-head:has(.hf[data-f=policy]) { column-gap: 8px; } .ev-head:has(.hf[data-f=policy]) .hf[data-f=brief] > b { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }   /* with the operator's two fields the strip stays one row at 1440 px (2026-11-23: "Walk" wrapped to a second row); a long brief name is cut with "…" (its box on hover gives it whole) */
 /* a field of the header strip: a small label above its value */
 .ev .hf { display: grid; min-width: 0; } .ev .hf > span { font-size: var(--f-note); color: var(--text-muted); white-space: nowrap; } .ev .hf > b { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; } .ev .hf[data-f=rec] { flex: 0 1 auto; } .ev .hf[data-f=rec] > b { white-space: normal; }
 .ev .hf-op { display: flex; gap: 26px; } .ev .hf .pill { font-size: var(--f-sec); }
+@media (max-width: 700px) { .ev .hf > b { white-space: normal; overflow-wrap: anywhere; } }   /* a phone (2026-11-30): a long value of the header strip (s057's "How it ended") made the page 424 px wide at 390 px; it wraps there */
 /* the Overview is one band of four columns (two by two in a narrow window): the goal, the recommended settings, the expected result in short, the claims in numbers */
 .ev .ov-band { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: 8px 32px; align-items: start; } .ev #ov-claims { font-size: var(--f-sec); line-height: 1.3; margin-bottom: 4px; } .ev #ov-exp-more { margin-top: 2px; }
 @media (max-width: 900px) { .ev .ov-band { grid-template-columns: 1fr 1fr; } }

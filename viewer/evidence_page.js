@@ -55,12 +55,17 @@ Object.assign(EV, {
       if (x.do === 'remove' && x.kind === 'queue') { const h = x.on || hostOf(T0, x.id); out.push(`Where: ${where(x.id, h)}\nTake out: ${qWords(qAt(T0, x.id, h))}\nIn its place: the plain queue of 100 packets (ns-3 FifoQueueDisc)`); continue; }
       out.push(...EV.editsAdvise([x]).map(w => w.charAt(0).toUpperCase() + w.slice(1) + '.')); }
     return out; },
-  recNetPic(m) { const M = m || EV.M, N = EV.recNet(M); if (!N.edits.length || !EV.netSvg) return '';
-    const F = EV.recNetFull(M); if (!F) return '<p class="sm mut" id="rec-net-none">No simulation of the session had exactly these changes, so the recommended network is not drawn.</p>';
+  // the drawing of the recommended network, and the line under it; id: the drawing's id (the small one in the page, the large one over it)
+  recNetSvg(id, m) { const M = m || EV.M, F = EV.recNetFull(M); if (!F || !EV.netSvg) return null;
     const row = EV.files && EV.files.row, sched = EV.netQueues(F.topo).some(x => x.q.kind === 'scheduler');
     const says = !sched ? '' : EV.s.op && row && row.policy && !row.policy_hidden ? `scheduling policy: ${row.policy} · not told to the AI` : 'how a scheduler divides its device’s rate is not told to the AI';
-    const svg = EV.netSvg({ ...M.brief, topology: F.topo }, { pol: says }).replace('id="net-pic"', 'id="rec-net-pic"').replace(/ data-act="sysobj"/g, '');
-    return `<div class="rec-pic" data-part="picture"><h4>The recommended network</h4><div class="ev-scroll">${svg}</div><p class="sm">drawn as the top of the page draws the brief’s network: the network ${EV.e(F.sim.id)} (${EV.e(F.sim.label)}) ran on, which had exactly these changes, with every value as recommended</p></div>`; },
+    const svg = EV.netSvg({ ...M.brief, topology: F.topo }, { pol: says }).replace('id="net-pic"', `id="${id}"`).replace(/ data-act="sysobj"/g, '');
+    return { F, svg, says: `drawn as the top of the page draws the brief’s network: the network ${EV.e(F.sim.id)} (${EV.e(F.sim.label)}) ran on, which had exactly these changes, with every value as recommended` }; },
+  // in the page the drawing is as wide as its column; a click on it, or on "full size", shows it at full size over the page (2026-11-30, the operator:
+  // "we can't just show big new recommended network on small sized frame, but allow user to see the whole big one when they click to see detail")
+  recNetPic(m) { const M = m || EV.M, N = EV.recNet(M); if (!N.edits.length || !EV.netSvg) return '';
+    const P = EV.recNetSvg('rec-net-pic', M); if (!P) return '<p class="sm mut" id="rec-net-none">No simulation of the session had exactly these changes, so the recommended network is not drawn.</p>';
+    return `<div class="rec-pic" data-part="picture"><h4>The recommended network <button class="big-open" data-act="recbig" title="Show the recommended network at full size, over the page; Esc, ✕ or a click beside it closes it">${EV.BIG_ICON}full size</button></h4><div class="ev-scroll rec-small" data-act="recbig" title="Click to see the recommended network at full size">${P.svg}</div><p class="sm">${P.says}</p></div>`; },
   recParts() {
     const M = EV.M, rec = M.report && M.repRec && EV.seen(M.repRec.id) ? M.report.recommendation : M.report && !M.repRec && EV.s.step == null ? M.report.recommendation : null, kn = M.brief && M.brief.knobs;
     if (rec == null) return null; if (typeof rec !== 'object') return { text: String(rec) };
@@ -196,3 +201,21 @@ Object.assign(EV, {
   },
 });
 EV.act = Object.assign(EV.act || {}, { more() { EV.s.more = !EV.s.more; EV.draw(); } });
+// ---- a drawing at full size, over the page (2026-11-30): a layer of its own outside #ev, so the page's redrawing every few seconds leaves it open; the page
+// under it keeps its place (nothing scrolls it, the scroll bar stays); Esc, the ✕ or a click beside the drawing closes it, and the key or button that opened
+// it has the focus again. While it is open the page's keys (the replay's arrows) do nothing
+EV.BIG_ICON = '<svg class="big-ic" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+EV.bigShow = (title, svg, under, from) => {
+  EV.bigHide(); const L = document.createElement('div'), w = (svg.match(/viewBox="0 0 ([\d.]+) /) || [])[1];
+  L.className = 'ev ev-big'; L.id = 'ev-big'; L.setAttribute('role', 'dialog'); L.setAttribute('aria-modal', 'true'); L.setAttribute('aria-label', title);
+  L.innerHTML = `<div class="big-panel"><div class="big-head"><h4>${title}</h4><span class="sm mut">full size · Esc, ✕ or a click beside it closes it</span><button class="big-x" data-big="close" title="Close (Esc)" aria-label="Close">✕</button></div>`
+    + `<div class="big-body"${w ? ` style="--big-w:${w}px"` : ''}>${svg}</div>${under ? `<p class="sm big-under">${under}</p>` : ''}</div>`;
+  L.addEventListener('click', ev => { if (ev.target === L || ev.target.closest('[data-big=close]')) EV.bigHide(); });
+  L.addEventListener('wheel', ev => { const b = L.querySelector('.big-body'); if (!b || !b.contains(ev.target) || (b.scrollHeight <= b.clientHeight && b.scrollWidth <= b.clientWidth)) ev.preventDefault(); }, { passive: false });
+  document.body.appendChild(L); EV.bigFrom = from || null; L.querySelector('.big-x').focus({ preventScroll: true });
+  const B = L.querySelector('.big-body'); if (B.scrollWidth > B.clientWidth + 1) B.insertAdjacentHTML('beforebegin', '<p class="sm mut big-more">wider than the screen: it scrolls sideways</p>');   // as the board says when it is wider than its card
+};
+EV.bigHide = () => { const L = document.getElementById('ev-big'); if (!L) return; L.remove(); const f = EV.bigFrom; EV.bigFrom = null;
+  if (f && document.contains(f) && f.focus) f.focus({ preventScroll: true }); };
+window.addEventListener('keydown', ev => { if (!document.getElementById('ev-big')) return; if (ev.key === 'Escape') { EV.bigHide(); ev.preventDefault(); } if (ev.key !== 'Tab') ev.stopImmediatePropagation(); }, true);
+EV.act = Object.assign(EV.act || {}, { recbig(id, t) { const P = EV.recNetSvg('rec-net-big'); if (P) EV.bigShow('The recommended network', P.svg, P.says, t); } });

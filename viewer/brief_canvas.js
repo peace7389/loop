@@ -13,7 +13,7 @@ const NETC = {
   hostSvg(t, h, knobs, passing) {
     const e = EV.e, col = id => EV.netColor(t, id), k = a => (knobs[a] ? '✦ ' : ''), plain = v => TASK_VIEW._rate(String(v)).replace(/^Tcp/, '');
     const rows = [...t.flows.filter(f => f.from === h.id).map(f => [f, 'source']), ...t.flows.filter(f => f.to === h.id).map(f => [f, 'sink'])], qs = EV.netQueues(t).filter(x => x.h === h.id);
-    const mirror = rows.length > 0 && rows.every(([, role]) => role === 'sink') && !qs.length, RH = 50, top = 66, wa = 108, ws = 92, wi = 44, xi = mirror || !rows.length ? 14 : 14 + wa + 16 + ws + 12, xs = mirror ? xi + wi + 12 : 14 + wa + 16, xa = mirror ? xs + ws + 16 : 14, xt = xi + wi + 20, wt = 204;   // a host that only forwards has no applications and no sockets: its IPv4 stands first
+    const mirror = rows.length > 0 && rows.every(([, role]) => role === 'sink') && !qs.length, RH = 50, top = 66, wa = 108, ws = 92, wi = 44, xi = mirror || !rows.length ? 14 : 14 + wa + 16 + ws + 12, xs = mirror ? xi + wi + 12 : 14 + wa + 16, xa = mirror ? xs + ws + 16 : 14, xt = xi + wi + 20, wt = 224;   // wt 204 -> 224 and a queue's box 112 -> 132 (2026-11-30): its length ("✦ 100 packets") ran under its three slots; a host that only forwards has no applications and no sockets: its IPv4 stands first
     // the queues of a described queue's block: of a scheduler one for each part (a part holds one flow, or the flows of a class, which share its queue); of a plain queue the flows that pass
     const partsOf = x => (x.q.kind === 'scheduler' ? Object.keys(x.q.parts || {}).map(name => ({ name, who: EV.netMembers(x.q, name).filter(id => (passing[x.id] || []).includes(id)) })).filter(p => p.who.length) : (passing[x.id] || []).map(id => ({ name: id, who: [id] })));
     const nq = x => Math.max(1, partsOf(x).length), aligned = qs.length === 1 && (passing[qs[0].id] || []).length > 0 && (passing[qs[0].id] || []).every(id => rows.some(([f, role]) => f.id === id && role === 'source'));
@@ -39,7 +39,7 @@ const NETC = {
     // parts below; the flows run into it and leave it side by side. How it divides the link (the policy) is not told to the AI.
     let y0 = top - 6; const ex = [];   // ex: where the flows of each described queue leave the host's traffic control (the schema of a session's page joins its link there)
     qs.forEach(x => { const l = x.l, q = x.q, A = x.a, fl = passing[x.id] || [], ps = partsOf(x), other = l.between.find(y => y !== h.id), hq = qH(x), capH = qs.length > 1 ? 16 : 0, sched = q.kind === 'scheduler', r = 22;
-      const rowOf = id => rows.findIndex(([f, role]) => f.id === id && role === 'source'), onRows = qs.length === 1 && fl.length > 0 && fl.every(id => rowOf(id) >= 0), wq = 112, mean = a => a.reduce((u, v) => u + v, 0) / a.length;
+      const rowOf = id => rows.findIndex(([f, role]) => f.id === id && role === 'source'), onRows = qs.length === 1 && fl.length > 0 && fl.every(id => rowOf(id) >= 0), wq = 132, mean = a => a.reduce((u, v) => u + v, 0) / a.length;
       // where the queue of part i stands: on the row of its flow (between the rows of its flows, where several share it), else under one another
       const yq = i => (onRows ? top + mean(ps[i].who.map(rowOf)) * RH - 3 : y0 + capH + 22 + i * 44 + 7), cy = ps.length ? (yq(0) + yq(ps.length - 1)) / 2 + 15 : y0 + capH + 22 + 7 + 15, cx = xt + wq + 36 + r, part = p => Number((q.parts || {})[p.name]) || 1, tot = ps.reduce((a, p) => a + part(p), 0) || 1;
       ex.push({ l: l.id, x: xt + wt - 4, y: cy });
