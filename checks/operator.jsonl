@@ -1567,3 +1567,16 @@
 {"session": "s073", "id": "r009", "policy": "share", "seconds": 86.4}
 {"session": "s073", "id": "r010", "policy": "share", "seconds": 184.9}
 {"session": "s073", "id": "r011", "policy": "share", "seconds": 183.6}
+{"session": "s074", "id": "r001", "policy": "share", "seconds": 133.0}
+{"session": "s074", "id": "r002", "policy": "share", "seconds": 172.5}
+{"session": "s074", "id": "r003", "policy": "share", "seconds": 136.4}
+{"session": "s074", "id": "r004", "policy": "share", "seconds": 101.1}
+{"session": "s074", "id": "r005", "policy": "share", "seconds": 133.8}
+{"session": "s074", "id": "r006", "policy": "share", "seconds": 144.8}
+{"session": "s074", "id": "r007", "policy": "share", "seconds": 86.2}
+{"session": "s074", "id": "r008", "policy": "share", "seconds": 86.2}
+{"session": "s074", "id": "r009", "policy": "share", "seconds": 184.8}
+{"session": "s074", "id": "r010", "policy": "share", "seconds": 198.5}
+{"session": "s074", "id": "r011", "policy": "share", "seconds": 198.5}
+{"session": "s074", "id": "r012", "policy": "share", "seconds": 53.0}
+{"session": "s074", "id": "r013", "policy": "share", "seconds": 184.2}

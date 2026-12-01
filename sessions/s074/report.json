@@ -1,0 +1,92 @@
+{
+ "goal": "maximize goodput_frac",
+ "recommendation": {
+  "routing": "adaptive",
+  "rtxMode": "go_back_n",
+  "reorderPkts": 65536,
+  "ccMode": "dctcp",
+  "bufferMb": 32.0,
+  "headroomCapKb": 2048.0
+ },
+ "limit": "headroomCapKb was not varied; all runs used 2048, and the best runs had drops=0 and paused_frac=0 (E5, E7), so its effect is unresolved. adaptive_short with dctcp was not simulated. bufferMb=128 versus 32 for dctcp was numerically within 1% (C12) but the ruling was inconclusive (V12); 32 is chosen as the lower tested buffer with no measured loss.",
+ "explanation": "goodput_frac is first decided by whether reorder gaps are treated as losses: with reorderPkts=0, adaptive routing gaps trigger go_back_n resends and goodput collapses; with reorderPkts=65536, resends vanish. It is then decided by routing/load balancing: adaptive uses all spines and beats ecmp and adaptive_short, which suffer fixed-path hotspots or short-path concentration/PFC. Finally, congestion control decides the remaining gap: DCTCP's ECN-window control keeps queues near the ECN band, equalizes flows, and avoids DCQCN oscillation, HPCC path-delay misreads, and Timely timeout/resend collapse. Buffer size matters through feedback queue levels, not exhaustion: 8 MB is too small, while 32 MB and 128 MB are equivalent for dctcp; rtxMode is irrelevant once no real losses occur and the reorder buffer covers gaps.",
+ "claims": [
+  {
+   "text": "A large reorder buffer is necessary: reorderPkts=65536 raises goodput_frac from 0.0022429692 to 0.7265135144 and removes resends.",
+   "evidence": [
+    "E0",
+    "E1",
+    "C1",
+    "V1"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "adaptive routing gives higher goodput_frac than ecmp and adaptive_short under the tested settings.",
+   "evidence": [
+    "E2",
+    "E3",
+    "C3",
+    "V3",
+    "E4",
+    "C6",
+    "V6"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "ccMode=dctcp is the best tested congestion control under adaptive routing, giving goodput_frac=0.848372776 versus dcqcn=0.7265135144, hpcc=0.4803483782, and timely=0.024206584.",
+   "evidence": [
+    "E3",
+    "E4",
+    "E5",
+    "C4",
+    "V4",
+    "C7",
+    "V7",
+    "C8",
+    "V8"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "rtxMode makes no measured difference when reorderPkts=65536 and there are no drops/resends: selective_repeat equals go_back_n at goodput_frac=0.7265135144.",
+   "evidence": [
+    "E5",
+    "C9",
+    "V9"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "bufferMb=32 is the recommended buffer: bufferMb=8 collapses dctcp to 0.2010941132, bufferMb=128 is within 1% of 32 for dctcp, and bufferMb=128 is slightly below 32 for dcqcn.",
+   "evidence": [
+    "E5",
+    "E6",
+    "E7",
+    "C10",
+    "V10",
+    "C11",
+    "V11",
+    "C12"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "headroomCapKb=2048 is retained as default because it was not varied and the best runs show no drops or PFC pauses.",
+   "evidence": [
+    "E5",
+    "E7"
+   ],
+   "role": "supports"
+  }
+ ],
+ "open_questions": [
+  "F9: In dctcp32 r009, sent_gbps mean=324.0418 exceeds goodput_gbps=322.5752 by 1.4666 Gb/s while drops=0, resent_frac=0, and all paused_frac=0. (not resolved; added by the harness: the report did not name it)",
+  "F10: In dctcp32 r009, cross_site_frac=0.906709332 is higher than local_frac=0.79003622 even though max_gap_cross_pkts=1283 and max_gap_local_pkts=29908. (not resolved; added by the harness: the report did not name it)"
+ ],
+ "expected": {},
+ "no_difference": [],
+ "holds_when": "",
+ "breaks_when": ""
+}
