@@ -57,7 +57,12 @@ const BRIEF_RDMA = {
     const saved = new Set((R.ctx.st || {}).rdma_briefs || []);
     let id = `${g.id}-again`.slice(0, 56), n = 1; while (saved.has(id)) id = `${g.id}-again`.slice(0, 54) + '-' + (++n);
     R.s = R.fromBrief({ ...g, description: g.description }); R.s.from = sid; R.s.id = id; R.s.description = ''; R.s.descAuto = true;
-    R.s.msg = { text: `Filled in from session ${sid} (its brief ${g.id}); it is saved under a new name.` }; R.draw();
+    // the session's run settings too, as the two-host form does (brief_editor.js openFrom): its agents' models, who rules, draft, baseline
+    // (2026-12-01: a copy of s073, both agents local, came up with the supervisor's default, DeepSeek V4 Flash)
+    const f = m.flags || {}, nw = EV.nw;
+    nw.budget = ''; nw.draft = f.draft || 'on'; nw.tokens = f.max_tokens == null ? '' : String(f.max_tokens); nw.temp = f.temperature == null ? '' : String(f.temperature);
+    nw.baseline = f.baseline !== false && f.baseline !== 'off'; nw.arm = f.arm === 'supervised' ? 'supervised' : 'hypotheses'; nw.resmodel = EV.resModelOf(f); nw.supmodel = EV.supModelOf(f);
+    R.s.msg = { text: `Filled in from session ${sid} (its brief ${g.id}); it is saved under a new name, with the session's settings of its agents.` }; R.draw();
   },
   // a value as the brief holds it: a whole number, a number, or a text
   num(k, v) { const d = BRIEF_RDMA.S.settings[k]; if (!d) return v; const t = String(v).trim(); if (d.kind === 'int') return /^-?\d+$/.test(t) ? parseInt(t, 10) : t; if (d.kind === 'number') return t !== '' && !isNaN(Number(t)) ? Number(t) : t; return t; },
