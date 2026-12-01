@@ -1,0 +1,17 @@
+sim_time_ms 300
+wall_seconds 182.997
+max_rtt_us 20001.7
+nic_gbps 25
+data_packet_wire_bytes 1052
+window bdp
+ecn on
+no_route_drops 0
+routing adaptive
+leaf L0 (node 16): buffer 32 MB = headroom 4.11591 MB + reserve 0.03125 MB + shared 27.8528 MB
+leaf L1 (node 17): buffer 32 MB = headroom 4.11591 MB + reserve 0.03125 MB + shared 27.8528 MB
+leaf L2 (node 18): buffer 32 MB = headroom 4.11591 MB + reserve 0.03125 MB + shared 27.8528 MB
+leaf L3 (node 19): buffer 32 MB = headroom 4.11591 MB + reserve 0.03125 MB + shared 27.8528 MB
+spine S0 (node 20): buffer 32 MB = headroom 4.09765 MB + reserve 0.015625 MB + shared 27.8867 MB
+spine S1 (node 21): buffer 32 MB = headroom 4.09765 MB + reserve 0.015625 MB + shared 27.8867 MB
+spine S2 (node 22): buffer 32 MB = headroom 4.09765 MB + reserve 0.015625 MB + shared 27.8867 MB
+spine S3 (node 23): buffer 32 MB = headroom 4.09765 MB + reserve 0.015625 MB + shared 27.8867 MB

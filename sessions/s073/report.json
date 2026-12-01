@@ -1,0 +1,94 @@
+{
+ "goal": "Maximize goodput_frac, the delivered-in-order fraction of ideal server-link capacity.",
+ "recommendation": {
+  "routing": "adaptive",
+  "rtxMode": "go_back_n",
+  "reorderPkts": 65536,
+  "ccMode": "dctcp",
+  "bufferMb": 32,
+  "headroomCapKb": 2048
+ },
+ "limit": "The best measured value is goodput_frac=0.848372776 (E2 r007). The residual gap is not drops, PFC, resends, or buffer/headroom exhaustion: r007 has drops=0, all paused_frac=0, resent_frac=0, max_queue_kb max=1271.85 KB and mean=127.976177 KB (T4/T5), bufferMb=128 changes goodput by only 0.0008270824 (E5/C9), and headroomCapKb=3072 lowers goodput by 0.0133711304 (E6/C10/V10). The remaining loss is tied to adaptive-routing path asymmetry and congestion-control rate control: local_frac=0.79003622, cross_site_frac=0.906709332, slowest_flow_frac=0.745724928, and max_gap_local_pkts=29908 (E2). Untested: smaller reorderPkts values and other ccMode/routing/buffer combinations.",
+ "explanation": "Goodput_frac is decided first by whether the receiver treats reordering as loss. Adaptive routing sends packets of a flow over short and long cables, creating gaps of tens of thousands of packets; with reorderPkts=0 and go_back_n, the default run resends almost everything (resent_frac=0.9995093683) and goodput_frac collapses to 0.0022429692. A large reorder buffer absorbs those gaps, removes resends, and raises dcqcn goodput to 0.7265135144. Once false-loss resends are removed, routing and congestion control decide the rest: adaptive routing load-balances better than ECMP, and dctcp outperforms dcqcn, hpcc, and timely. ECMP avoids reorder gaps but suffers static uplink imbalance/queueing, giving only 0.4665140288 with dctcp. At the recommended dctcp/adaptive/reorder-buffer setting, queues stay below buffer and headroom caps, so bufferMb and headroomCapKb are not the limiting knobs.",
+ "claims": [
+  {
+   "text": "The default collapse is caused by reorder gaps being treated as loss, not by drops or PFC.",
+   "evidence": [
+    "E0",
+    "E1",
+    "V1",
+    "V2",
+    "V3"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "A large reorder buffer is necessary to remove the resend storm: reorderPkts=65536 with adaptive routing gives resent_frac=0 and goodput_frac=0.7265135144 under dcqcn.",
+   "evidence": [
+    "E1",
+    "C2",
+    "V2"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "Adaptive routing is better than ECMP once reorder gaps are absorbed: adaptive dctcp reaches 0.848372776 while ecmp dctcp reaches 0.4665140288, both with resent_frac=0 and paused_frac=0.",
+   "evidence": [
+    "E2",
+    "E3",
+    "C7",
+    "V7"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "DCTCP is the best tested ccMode in the adaptive reorder-buffer regime: dctcp 0.848372776 exceeds dcqcn 0.7265135144, hpcc 0.4803483782, and timely 0.024206584.",
+   "evidence": [
+    "E2",
+    "C4",
+    "C5",
+    "C6",
+    "V4",
+    "V5",
+    "V6"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "BufferMb and headroomCapKb are not limiting at the recommendation: r007 queue max is 1271.85 KB and mean is 127.976177 KB, bufferMb=128 changes goodput by 0.0008270824, and headroomCapKb=3072 lowers goodput by 0.0133711304.",
+   "evidence": [
+    "T4",
+    "T5",
+    "E5",
+    "C9",
+    "E6",
+    "C10",
+    "V10"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "rtxMode makes no measured difference when reorderPkts absorbs the adaptive-routing gaps: go_back_n and selective_repeat with adaptive dcqcn reorderPkts=65536 are identical.",
+   "evidence": [
+    "E1",
+    "V2",
+    "V3"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "ECMP's penalty is not reorder gaps or PFC at the dctcp setting: ecmp dctcp has max_gap_local_pkts=0, max_gap_cross_pkts=0, resent_frac=0, and paused_frac=0, but max_queue_kb max=2646.44 KB and goodput_frac=0.4665140288.",
+   "evidence": [
+    "E3",
+    "T15",
+    "T16"
+   ],
+   "role": "supports"
+  }
+ ],
+ "open_questions": [],
+ "expected": {},
+ "no_difference": [],
+ "holds_when": "",
+ "breaks_when": ""
+}
