@@ -524,6 +524,9 @@ the scheduling policy is not used. The ready brief `long-cable`: two sites, 4 sp
 the card's resending and its reorder buffer (up to 65536 packets since 2026-12-01; 8192 before), congestion control, the switch buffer and the headroom cap (up to 32768 KB; 16384 before); aim: the
 largest goodput_frac. The page: a third card "An RDMA data-center network" on New session (`viewer/brief_rdma.js`, the settings from
 `GET /api/rdma`), and on a session's page the fat tree (`EV.rdmaSvg`) with every setting by group (`EV.rdmaPic`).
+"Start a new session from this setup" of a session on an RDMA network fills this form with its brief (saved under a new name) and, since
+2026-12-01 as the two-host form always did, with its run settings: each agent's AI model, who rules on the tests, draft, baseline, `max_tokens`,
+temperature (before, a copy of s073, both agents local, came up with the supervisor's default, DeepSeek V4 Flash).
 
 **The plan's options (2026-12-01, the operator: "Build the plan in plans/2026-11-30-rdma-next-improvements.md as options I choose on the
 New session page, not as new briefs").** (1) A third routing choice `adaptive_short` (`SwitchNode` scheme 9) and a setting `shortSlackUs`
