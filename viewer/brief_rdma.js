@@ -79,20 +79,28 @@ const BRIEF_RDMA = {
   // or reads "the knob name" for a setting the AI may change (harness/tools.py, check_brief)
   descText(s) {
     const R = BRIEF_RDMA, two = new Set(String(s.vals.leafSites || '')).size > 1;
-    return 'A lossless RDMA data-center network, a two-level fat tree: {spines} spine switches and {leaves} leaf switches, every leaf joined to every spine by one cable, '
+    return (R.pauseOf(s) === 'on' ? 'A lossless RDMA' : 'An RDMA') + ' data-center network, a two-level fat tree: {spines} spine switches and {leaves} leaf switches, every leaf joined to every spine by one cable, '
       + 'and {hostsPerLeaf} servers under each leaf. A server\'s link carries {hostGbps} Gb/s, a leaf-spine link {fabricGbps} Gb/s. '
       + (two ? 'The switches stand in more than one site: the leaves\' sites are {leafSites} and the spines\' sites {spineSites}, one letter each, the same letter the same site. '
         + 'A leaf-spine cable within a site is {sameSiteKm} km long and one between sites {crossSiteKm} km, so a spine can have both short and long cables; '
         : 'Every leaf-spine cable is {sameSiteKm} km long; ')
       + (String(s.vals.cableKm || '').trim() ? 'some cables have lengths of their own ({cableKm}, in km); ' : '')
-      + 'light takes {fiberUsPerKm} us per km of fibre. The switches do not drop packets while they have room: a port whose queue grows too long tells the sender at '
-      + 'the other end of its cable to pause (PFC) and keeps headroom for what is still on its way (headroom {headroom}, at most {headroomCapKb} KB a port where it is capped, '
-      + '{headroomFixedKb} KB where it is fixed); each switch has {bufferMb} MB of buffer. Routing: {routing}. '
+      + 'light takes {fiberUsPerKm} us per km of fibre. ' + R.pauseText(s) + 'each switch has {bufferMb} MB of buffer. Routing: {routing}. '
       + (R.mayBe(s, 'routing', 'adaptive_short') ? 'With adaptive_short, each packet takes, of the uplinks on paths at most {shortSlackUs} us longer (one-way delay) than the shortest path from that switch to the destination, the one with the fewest bytes queued. ' : '')
       + 'The servers send long RDMA flows (traffic {traffic}, pairs {trafficScope}, never to a server under its own leaf: {avoidSameLeaf})'
       + (!(s.ai.startSpreadUs && s.ai.startSpreadUs.on) && Number(s.vals.startSpreadUs) === 0 ? ', all starting at time 0. ' : ', each starting at a random time within the first {startSpreadUs} us. ')
       + 'A receiving card that finds a gap: {rtxMode}, with a reorder buffer of {reorderPkts} packets. Each sender sets its rate by {ccMode}. '
       + 'The network is simulated for {simTimeMs} ms; the measures count from {measureFromMs} ms to the end.';
+  },
+  // pause frames (2026-12-03, Mark's and Jakob's feedback, item 1): on (as every brief before), off (lossy), off_long, or 'knob' where the AI chooses
+  pauseOf(s) { const a = s.ai.pfc; return a && a.on ? 'knob' : String(s.vals.pfc || 'on'); },
+  pauseText(s) {
+    const p = BRIEF_RDMA.pauseOf(s), hr = 'keeps headroom for what is still on its way (headroom {headroom}, at most {headroomCapKb} KB a port where it is capped, {headroomFixedKb} KB where it is fixed)';
+    if (p === 'on') return 'The switches do not drop packets while they have room: a port whose queue grows too long tells the sender at the other end of its cable to pause (PFC) and ' + hr + '; ';
+    if (p === 'off') return 'No port sends pause frames (PFC is off): a port keeps no headroom, the whole buffer is shared, and a port whose share of it is full drops packets; ';
+    const lossy = 'keep no headroom and drop packets when their share of the buffer is full';
+    if (p === 'off_long') return `The ports at both ends of a long leaf-spine cable send no pause frames, ${lossy}; every other port tells the sender at the other end of its cable to pause (PFC) when its queue grows too long and ${hr}; `;
+    return `Pause frames (PFC): {pfc}. A port with pause frames tells the sender at the other end of its cable to pause when its queue grows too long and ${hr}; ports without them ${lossy}; `;
   },
   // whether a choice can be used in a simulation of the form: the fixed value, or one of the choices left to the AI
   mayBe(s, k, c) { const a = s.ai[k]; return a && a.on ? (a.choices || []).includes(c) : String(s.vals[k]) === c; },
@@ -128,6 +136,30 @@ const BRIEF_RDMA = {
     }
     return { diffMs: diff / 1000, rttMs: 2 * longest / 1000 };
   },
+  // what the switches' buffer and headroom give (2026-12-03, Mark's and Jakob's feedback, item 3), from the form's values (a setting left to the
+  // AI at its default): the headroom each port gets (the program's rule, as rdma.headroom_problems), the switch with the least buffer left to
+  // share, the share one congested port may fill before it pauses (or drops), (buffer - headroom - 4 KB a port) / (2^pfcShift + 1), and how
+  // long that lasts at a server's link speed; what a long cable's port needs to be lossless against what it gets
+  switchFigures() {
+    const R = BRIEF_RDMA, v = R.vals(), n = Number, us = n(v.fiberUsPerKm), L = n(v.leaves), S = n(v.spines), H = n(v.hostsPerLeaf), wire = n(v.mtu) + 80;
+    const ls = String(v.leafSites || ''), ss = String(v.spineSites || ''), own = {}, longNs = n(R.S.long_us) * 1000;
+    String(v.cableKm || '').split(',').forEach(t => { const m = t.trim().match(/^L(\d+)-S(\d+)=([\d.]+)$/); if (m) own[`${m[1]}-${m[2]}`] = n(m[3]); });
+    const km = (l, sp) => own[`${l}-${sp}`] ?? (ls[l] && ls[l] === ss[sp] ? n(v.sameSiteKm) : n(v.crossSiteKm));
+    const pfc = String(v.pfc || 'on'), pol = String(v.headroom), cap = n(v.headroomCapKb) * 1024, fixed = n(v.headroomFixedKb) * 1024;
+    const need = (gbps, ns) => gbps * ns * 3 / 8 + 4 * wire;   // bytes: 3 x rate x one-way delay, and 4 packets
+    const give = (gbps, ns) => (pfc === 'off' || (pfc === 'off_long' && ns > longNs)) ? 0 : pol === 'per_cable_capped' ? Math.min(need(gbps, ns), cap) : pol === 'fixed' ? fixed : need(gbps, ns);
+    const hostNs = n(v.hostCableM) / 1000 * us * 1000, fab = n(v.fabricGbps), sw = [];
+    let longNeed = 0, longGot = Infinity, hasLong = false, tight = null;
+    for (let l = 0; l < L; l++) { const p = Array(H).fill(give(n(v.hostGbps), hostNs)); for (let sp = 0; sp < S; sp++) p.push(give(fab, km(l, sp) * us * 1000)); sw.push([`leaf L${l}`, p]); }
+    for (let sp = 0; sp < S; sp++) { const p = []; for (let l = 0; l < L; l++) p.push(give(fab, km(l, sp) * us * 1000)); sw.push([`spine S${sp}`, p]); }
+    for (let l = 0; l < L; l++) for (let sp = 0; sp < S; sp++) { const ns = km(l, sp) * us * 1000; if (ns > longNs) { hasLong = true; longNeed = Math.max(longNeed, need(fab, ns)); longGot = Math.min(longGot, give(fab, ns)); } }
+    const buf = n(v.bufferMb) * 1048576;
+    sw.forEach(([name, p]) => { const shared = buf - p.reduce((a, b) => a + b, 0) - 4096 * p.length; if (!tight || shared < tight.shared) tight = { name, shared }; });
+    const share = tight ? Math.max(0, tight.shared) / (2 ** n(v.pfcShift) + 1) : NaN, gbps = n(v.hostGbps);
+    return { pfc, tight: tight ? tight.name : '', shareKb: share / 1024, absorbUs: share * 8 / (gbps * 1e3), gbps, hasLong, longNeedKb: longNeed / 1024, longGotKb: hasLong ? longGot / 1024 : NaN,
+      kminKb: n(v.kminKb) * gbps / 100, kmaxKb: n(v.kmaxKb) * gbps / 100 };
+  },
+  size(kb) { return !isFinite(kb) ? '?' : kb >= 10240 ? `${Math.round(kb / 1024).toLocaleString('en-US')} MB` : `${Math.round(kb).toLocaleString('en-US')} KB`; },   // KB as the settings are, up to 10 MB
   // a short note inside a setting's value: the cables' figures, or what a saved brief had
   note(k) {
     const R = BRIEF_RDMA, s = R.s, old = R.S.later_old || {};
@@ -137,6 +169,13 @@ const BRIEF_RDMA = {
     }
     if ((s.olds || []).includes(k) && String(s.vals[k]) !== String(old[k])) return ` <small class="sm">as saved: ${EV.e(old[k])}</small>`;
     if ((k === 'rtoUs' || k === 'nackIntervalUs') && R.mayBe(s, 'lossRecovery', 'ours')) return ` <small class="sm">not used with loss recovery ours (${k === 'rtoUs' ? 'sender resend timer' : 'repeat of a report'} instead)</small>`;
+    if (!['bufferMb', 'headroom', 'headroomCapKb', 'headroomFixedKb', 'kmaxKb'].includes(k)) return '';
+    const f = R.switchFigures(), z = R.size, us = x => isFinite(x) ? `${Math.round(x).toLocaleString('en-US')} µs` : '?', act = f.pfc === 'off' ? 'drops' : 'pauses';
+    if (f.pfc === 'off' && k !== 'bufferMb' && k !== 'kmaxKb') return ' <small class="sm">not used: no pause frames</small>';
+    if (k === 'bufferMb') return ` <small class="sm" title="(buffer − every port's headroom − 4 KB a port) / (2^pfcShift + 1): the share of the free buffer one congested port may fill before it ${act}, at ${EV.e(f.tight)}, the switch with the least buffer left to share; how long that lasts at a server's ${f.gbps} Gb/s. With several congested ports each gets less.">one congested port ${act} after about ${z(f.shareKb)}: ${us(f.absorbUs)} at ${f.gbps} Gb/s</small>`;
+    if (k === 'kmaxKb') return ` <small class="sm" title="kminKb and kmaxKb are given at 100 Gb/s and scaled by a port's speed. Marking slows the senders (ECN, for dcqcn and dctcp); ${f.pfc === 'off' ? 'dropping' : 'pausing'} stops a port. With several congested ports ${f.pfc === 'off' ? 'dropping' : 'pausing'} comes sooner.">at a ${f.gbps} Gb/s port: marking from ${z(f.kminKb)}, every packet from ${z(f.kmaxKb)}; one congested port ${act} at about ${z(f.shareKb)}</small>`;
+    if (k === 'headroom' && f.hasLong) return f.pfc === 'off_long' ? ' <small class="sm">the long cables have no pause frames and no headroom</small>'
+      : ` <small class="sm" title="to lose nothing, a port must hold what still arrives after it says pause: 3 × its rate × its cable's one-way delay, and 4 packets">a long cable's port needs ${z(f.longNeedKb)} and gets ${z(f.longGotKb)}: ${f.longGotKb >= f.longNeedKb ? 'enough, lossless' : 'not lossless on the long cables'}</small>`;
     return '';
   },
   // a warning beside the reorder buffer: selective repeat with a buffer of 0 under adaptive routing (plans/2026-12-02-simulator-fix-plan.md, check 4)
@@ -156,14 +195,29 @@ const BRIEF_RDMA = {
     const input = (f, v, kind) => d.kind === 'choice' && kind !== 'meaning'
       ? `<select data-rd="${f}" data-k="${k}">${d.rule.map(c => `<option${String(v) === c ? ' selected' : ''}>${e(c)}</option>`).join('')}</select>`
       : `<input type="${(d.kind === 'int' || d.kind === 'number') && kind !== 'meaning' ? 'number' : 'text'}"${d.kind === 'number' ? ' step="any"' : ''} data-rd="${f}" data-k="${k}" value="${e(v)}"${kind === 'meaning' ? ' placeholder="the line the AI reads about it"' : ''}>`;
-    const fixed = `<span class="rd-v">${input('val', s.vals[k])}${R.note(k)}${R.warn(k)}</span>`;
+    const mk = (R.S.mark_of || {})[k], M = mk && (R.S.marks || {})[mk];
+    const mark = M ? ` <span class="rd-mark" title="${e(M[1])}">${e(M[0])}</span>` : '';
+    const told = a.on && M ? `<small class="sm" title="${e(M[1])}">⚠ ${e(M[2])}</small>` : '';
+    const fixed = `<span class="rd-v">${input('val', s.vals[k])}<span data-rdnote="${k}">${R.note(k)}</span>${R.warn(k)}</span>`;
     const free = d.kind === 'choice'
-      ? `<span class="rd-v rd-ai">choices: ${d.rule.map(c => `<label><input type="checkbox" data-rd="choice" data-k="${k}" value="${e(c)}"${(a.choices || []).includes(c) ? ' checked' : ''}> ${e(c)}</label>`).join(' ')} · default ${input('def', a.def)}</span>`
-      : `<span class="rd-v rd-ai">from ${input('min', a.min)} to ${input('max', a.max)} · default ${input('def', a.def)}${R.warn(k)}</span>`;
-    return `<div class="rd-row${a.on ? ' rd-on' : ''}" data-k="${k}"><span class="rd-l" title="${e(tip)}"><b>${e(d.label)}</b><small>${e(d.ns3 || k)}</small></span>
+      ? `<span class="rd-v rd-ai">choices: ${d.rule.map(c => `<label><input type="checkbox" data-rd="choice" data-k="${k}" value="${e(c)}"${(a.choices || []).includes(c) ? ' checked' : ''}> ${e(c)}</label>`).join(' ')} · default ${input('def', a.def)}<span data-rdnote="${k}">${R.note(k)}</span>${told}</span>`
+      : `<span class="rd-v rd-ai">from ${input('min', a.min)} to ${input('max', a.max)} · default ${input('def', a.def)}<span data-rdnote="${k}">${R.note(k)}</span>${R.warn(k)}${told}</span>`;
+    return `<div class="rd-row${a.on ? ' rd-on' : ''}" data-k="${k}"><span class="rd-l" title="${e(tip)}"><b>${e(d.label)}</b>${mark}<small>${e(d.ns3 || k)}</small></span>
       ${a.on ? free : fixed}
       <label class="rd-who" title="${only ? 'the shape of the network: it stays fixed (the measures depend on it)' : 'left to the AI: it chooses a value in each simulation'}"><input type="checkbox" data-rd="ai" data-k="${k}"${a.on ? ' checked' : ''}${only ? ' disabled' : ''}> the AI may change it</label>
       ${a.on ? `<span class="rd-mean">${input('meaning', a.meaning, 'meaning')}</span>` : ''}</div>`;
+  },
+  // cable presets (2026-12-03, Mark's and Jakob's feedback, item 2): every leaf-spine cable at the within-site length, at the between-site length,
+  // or back to the two (mixed); the site letters stay; single cables of their own length are cleared, and come back with mixed
+  lens() { const s = BRIEF_RDMA.s, v = s.vals; if (!s.lens || String(v.sameSiteKm) !== String(v.crossSiteKm)) s.lens = { same: v.sameSiteKm, cross: v.crossSiteKm, cableKm: v.cableKm || '' }; return s.lens; },
+  presets() {
+    const R = BRIEF_RDMA, s = R.s, e = EV.e, v = s.vals, L = R.lens(), ai = ['sameSiteKm', 'crossSiteKm'].some(k => s.ai[k] && s.ai[k].on);
+    if (String(L.same) === String(L.cross)) return '';
+    const now = String(v.sameSiteKm) !== String(v.crossSiteKm) ? 'mixed' : String(v.sameSiteKm) === String(L.same) ? 'all short' : String(v.sameSiteKm) === String(L.cross) ? 'all long' : '';
+    const b = (val, label, tip) => `<button class="cl" data-rd="preset" value="${val}" title="${e(ai ? 'the AI may change a cable length: untick it to use a preset' : tip)}"${ai ? ' disabled' : ''}>${label}</button>`;
+    return `<p class="sm">Cables: ${b('short', 'all short', `every leaf-spine cable ${L.same} km (the length within a site); the sites stay; single cables of their own length are cleared`)}
+      ${b('mixed', 'mixed', `${L.same} km within a site, ${L.cross} km between sites${L.cableKm ? `, single cables ${L.cableKm}` : ''}`)}
+      ${b('long', 'all long', `every leaf-spine cable ${L.cross} km (the length between sites); the sites stay; single cables of their own length are cleared`)}${now ? ` · now: ${now}` : ''}</p>`;
   },
   group(g) { const R = BRIEF_RDMA; return Object.keys(R.S.settings).filter(k => R.S.settings[k].group === g).map(k => R.row(k)).join(''); },
   draw() {
@@ -191,8 +245,9 @@ const BRIEF_RDMA = {
     const unchanged = s.base && !R.changed();
     R.node.innerHTML = `<div class="be-top"><div><label>Start from a saved brief of an RDMA network<small>its content fills the form</small><select data-rd="open">${opts}</select></label></div>
         <label>Name of the new brief<small>needed once the form differs from the saved brief · lower-case letters, digits, - and _</small><input type="text" data-rd="id" value="${e(s.id)}" placeholder="e.g. long-cable-hpcc"></label></div>
+      <p class="sm">${Object.values(R.S.marks || {}).map(m => `<span title="${e(m[1])}">${e(m[0])} ${e(m[1].split(':')[0])}</span>`).join(' · ')}: what a marked setting is; a warning shows where the AI may change one.</p>
       <div class="st rd-st">
-        ${blk(1, 'the network', `<div id="rd-pic" class="ev-scroll">${EV.rdmaSvg(R.vals())}</div>${R.group('network')}`, 'st-wide')}
+        ${blk(1, 'the network', `<div id="rd-pic" class="ev-scroll">${EV.rdmaSvg(R.vals())}</div>${R.presets()}${R.group('network')}`, 'st-wide')}
         ${blk(2, 'the traffic', R.group('traffic'))}
         ${blk(3, 'routing and the network card', R.group('routing') + R.group('card'))}
         ${blk(4, 'the switches', R.group('switch'))}
@@ -243,6 +298,7 @@ const BRIEF_RDMA = {
     if (R.S.settings[k] && R.S.settings[k].group === 'network') { const p = R.node.querySelector('#rd-pic'); if (p) p.innerHTML = EV.rdmaSvg(R.vals()); }
     if (s.descAuto && f !== 'description') { const d = R.node.querySelector('textarea[data-rd=description]'); if (d) d.value = R.descText(s); }
     const w = R.node.querySelector('[data-rdwarn]'); if (w) w.innerHTML = R.warnText();
+    R.node.querySelectorAll('[data-rdnote]').forEach(x => { x.innerHTML = R.note(x.dataset.rdnote); });
     R.paintGo();
   },
   // the two buttons as the form now stands, without drawing the form again (a field keeps its cursor)
@@ -254,6 +310,7 @@ const BRIEF_RDMA = {
   click(ev) {
     const R = BRIEF_RDMA, t = ev.target.closest('button[data-rd]'); if (!t) return; const f = t.dataset.rd, s = R.s;
     if (f === 'more') { s.more = !s.more; return R.draw(); }
+    if (f === 'preset') { const L = R.lens(), v = s.vals; if (t.value === 'mixed') { v.sameSiteKm = L.same; v.crossSiteKm = L.cross; v.cableKm = L.cableKm; } else { v.sameSiteKm = v.crossSiteKm = t.value === 'short' ? L.same : L.cross; v.cableKm = ''; } return R.draw(); }
     if (f === 'redesc') { s.descAuto = true; s.description = ''; return R.draw(); }
     if (f === 'save' || f === 'start') return R.save(f === 'start');
   },

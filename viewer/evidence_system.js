@@ -236,11 +236,17 @@ Object.assign(EV, {
     const e = EV.e, R = EV.RDMA; EV.rdmaLoad();
     const kn = b.knobs || {}, v = { ...(b.system || {}), ...Object.fromEntries(Object.entries(kn).map(([k, q]) => [k, q.default])), ...((sim && sim.params) || {}) };
     if (!R) return `<div class="ev-scroll">${EV.rdmaSvg(v)}</div><p class="sm">Loading the settings of the RDMA simulator…</p>`;
+    // a brief written before a setting existed ran with its old value (LATER_OLD) or its default (2026-12-03: these rows were empty)
+    const before = new Set((R.later || []).filter(k => !(k in (b.system || {})) && !kn[k] && !(sim && sim.params && k in sim.params) && R.settings[k]));
+    before.forEach(k => { v[k] = k in (R.later_old || {}) ? R.later_old[k] : R.settings[k].default; });
     const groups = Object.keys(R.groups).map(g => {
       const ks = Object.keys(R.settings).filter(k => R.settings[k].group === g); if (!ks.length) return '';
       const rows = ks.map(k => { const d = R.settings[k], q = kn[k];
-        const who = q ? `<td data-own="model">the AI may change it: ${q.choices ? e(q.choices.join(', ')) : `${e(q.min)} to ${e(q.max)}`} (default ${e(q.default)})</td>` : '<td class="sm">fixed</td>';
-        return `<tr title="${e(d.says)}"><td>${e(d.label)}</td><td><b>${e(v[k])}</b></td>${who}<td class="sm">${e(d.ns3 || '')}</td></tr>`; }).join('');
+        // the four kinds of marks (2026-12-03, as on the set-up form): what the setting is, and a warning where the AI could change it
+        const M = (R.marks || {})[(R.mark_of || {})[k]], mark = M ? ` <span title="${e(M[1])}">${e(M[0])}</span>` : '';
+        const who = q ? `<td data-own="model">the AI may change it: ${q.choices ? e(q.choices.join(', ')) : `${e(q.min)} to ${e(q.max)}`} (default ${e(q.default)})${M ? `<br><span class="sm" title="${e(M[2])}">⚠ ${e(M[2].split(':')[0])}</span>` : ''}</td>` : '<td class="sm">fixed</td>';
+        const val = before.has(k) ? `<b title="${e(`this brief was written before “${d.label}” was a setting: it ran with ${v[k]}`)}">${e(v[k])}</b>` : `<b>${e(v[k])}</b>`;
+        return `<tr title="${e(d.says)}"><td>${e(d.label)}${mark}</td><td>${val}</td>${who}<td class="sm">${e(d.ns3 || '')}</td></tr>`; }).join('');
       const open = ks.some(k => kn[k]) || !['dcqcn', 'hpcc'].includes(g);
       return `<details class="rd-g"${open ? ' open' : ''}><summary>${e(R.groups[g])}</summary><table class="st-flags" style="width:100%">${rows}</table></details>`; }).join('');
     // the drawing first, then every setting in cards of their group side by side under it (a narrow side column made the table unreadable)
