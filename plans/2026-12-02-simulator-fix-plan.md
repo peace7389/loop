@@ -1,9 +1,10 @@
-# Plan: fix the RDMA simulator (for review, second version)
+# Plan: fix the RDMA simulator (third version: being built)
 
 **To the reviewer:** please review this plan critically and reply in plain language. Is each fix right and realistic? Are the
 checks enough? What would you change? Is it ready to act on? Say how sure you are. The faults and their evidence are in
 `plans/2026-12-02-rdma-feedback-controls-review.md`; the simulator's code is private, described in our words in
-`plans/2026-12-02-ns3-rdma-code-summary.md`. This version takes in your review of the first one (what changed: at the end).
+`plans/2026-12-02-ns3-rdma-code-summary.md`. This version takes in your reviews of the first two (what changed: at the end).
+Claude chat's verdict on the second: ready to build, with six additions (now in). Building started 2026-12-02, evening.
 
 ## Where we are
 
@@ -20,6 +21,12 @@ checks enough? What would you change? Is it ready to act on? Say how sure you ar
 | **B** selective repeat | The sender sends more than the receiver can hold, the excess is thrown away, and each report repairs only one packet: flows crawl. | A report names the whole gap, and the sender resends it at once. Optionally (a setting) the sender never has more in flight than the receiver's buffer holds. |
 | **C** our routing | Under plain adaptive routing, data is routed by queue length but acknowledgements by a fixed route per flow; for about half the flows inside a site it crosses two 1000 km cables. | Acknowledgements routed like data (the default). "Short routes" is an option, as a candidate solution; "as before" too. |
 
+**The sender timer's action**: go-back-N goes back to the oldest unconfirmed packet; selective repeat resends that packet. It
+restarts whenever the in-order point advances and runs only while something is unconfirmed.
+
+**Reorder buffer 0**: the receiver keeps nothing out of order, so holding the sender to it would allow nothing in flight. The
+hold applies only above 0; at 0 selective repeat resends whole gaps, much like go-back-N.
+
 ## Settings (on the form, one default each)
 
 | setting | default | note |
@@ -31,6 +38,8 @@ checks enough? What would you change? Is it ready to act on? Say how sure you ar
 | report repeat interval | 20 ms | the longest round trip here; today 0.5 ms |
 | hold the sender to the receiver's buffer | yes | selective repeat only; with "no", whole-gap repair still applies |
 
+- Beside the loss threshold and the repeat interval the form shows what the cables give: the largest difference in route
+  delay and the longest round trip (10 ms and 20 ms for the long-cable brief).
 - Saved briefs and past sessions run exactly as before (as before / as received).
 - The AI may change none of these unless the operator opens them, as with other settings.
 
@@ -42,6 +51,7 @@ checks enough? What would you change? Is it ready to act on? Say how sure you ar
 2. The loss threshold: too short gives needless resends (costly in go-back-N), too long slows repair. Under adaptive_short or
    ECMP a lower value repairs faster: the operator's choice.
 3. Routed like data, acknowledgements reach the sender out of order; hence the stale-report rule in A.
+4. TIMELY and HPCC read their signals from acknowledgements, so their results will change with feedback routed like data.
 
 ## Checks (short simulations, not sessions; the same seed before and after)
 
@@ -52,10 +62,12 @@ checks enough? What would you change? Is it ready to act on? Say how sure you ar
 3. A: the run where 8 flows stopped: none stops (s074 r005). One lost packet: repaired within the loss threshold plus a round
    trip, with exactly one go-back. A lost last packet: repaired by the sender timer.
 4. B: selective repeat with an 8,192 buffer (s074 r010's settings): no crawl, nothing thrown away, flows between sites at about
-   6.5 Gb/s; then with "hold" off, for comparison.
+   6.5 Gb/s and about a quarter overall (flows within a site are held too: their in-order point waits for the packets that took
+   the long way); then with "hold" off, for comparison. And with a reorder buffer of 0 and "hold" on: flows move.
 5. No change: s074 r003 with every fix on but feedback "as before": the same numbers.
 6. No needless resends: s074 r002's settings (plain adaptive, reordering up to 32,000 packets, no drops) with the new timers:
-   zero resends. The hardest case for the loss threshold.
+   zero resends. The hardest case for the loss threshold: 2 ms of margin is tight at 32 MB (about 1 ms of queue per switch);
+   if needless resends appear, the threshold is raised (tuning, not a failed fix).
 7. All cables short, with a reorder buffer of 0 and of 8,192: close to full speed at 8,192; 0 recorded as it comes.
 
 ## Records
@@ -81,5 +93,14 @@ Not included: DCQCN's timers for long round trips, a lossless/lossy switch, bit 
 5. Records say "modified by us".
 6. Added by us: the stale-report rule. In the code a go-back-N sender goes back on every NACK, even one older than what it
    already knows arrived; with acknowledgements routed like data such late reports become common.
+
+## What changed after the review of the second version (verdict: ready to build)
+
+1. Reorder buffer 0: the hold applies only above 0; a check.
+2. The sender timer's action stated.
+3. Check 4 expects about a quarter overall at 8,192 under plain adaptive.
+4. Check 6: a tight margin is tuned, not a failed fix.
+5. The form shows the route-delay difference and the longest round trip beside the two settings.
+6. TIMELY and HPCC expected to change with feedback routed like data.
 
 A longer first version with code line numbers: commit 1874147 of this file.
