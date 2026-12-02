@@ -22,9 +22,14 @@ SITE = r"[A-Z]{1,16}"
 ROUTING_SAYS = {"ecmp": "a switch sends every packet of a flow on the same uplink (a hash of the flow)",
                 "adaptive": "each packet takes the uplink with the fewest bytes queued, so packets of one flow may take different paths",
                 "adaptive_short": "each packet takes, of the uplinks on paths at most shortSlackUs longer (one-way delay) than the shortest path from that switch to the destination, the one with the fewest bytes queued"}
-CHOICE_SAYS = {"routing": ROUTING_SAYS}
-LATER = ("shortSlackUs", "feedbackRouting", "lossRecovery", "senderTimerMs", "lossThresholdMs", "repeatMs", "holdSender")   # settings added after the
-# first briefs of this kind (2026-12-01, 2026-12-02): a brief that leaves one out has it fixed at its default, or at LATER_OLD's value
+# pause frames (2026-12-03, Mark's and Jakob's feedback, item 1; the program's --pfc): what each choice does
+PFC_SAYS = {"on": "every port tells the sender at the other end of its cable to pause when its queue grows too long, and keeps headroom for what is still on its way (no loss while the headroom suffices)",
+            "off": "no port pauses or keeps headroom: the whole buffer is shared, and a port whose share of it is full drops packets (lossy)",
+            "off_long": "the ports at both ends of a long leaf-spine cable neither pause nor keep headroom and drop packets when their share of the buffer is full; every other port pauses"}
+CHOICE_SAYS = {"routing": ROUTING_SAYS, "pfc": PFC_SAYS}
+LATER = ("shortSlackUs", "feedbackRouting", "lossRecovery", "senderTimerMs", "lossThresholdMs", "repeatMs", "holdSender", "pfc")   # settings added after the
+# first briefs of this kind (2026-12-01, 2026-12-02, 2026-12-03): a brief that leaves one out has it fixed at its default, or at LATER_OLD's value
+# (pfc's default, on, is how every earlier brief ran)
 # fixes of the simulator (2026-12-02, plans/2026-12-02-simulator-fix-plan.md): a brief written before them runs as it did (these values);
 # the form gives a new session the defaults (the fixes on) and says so
 LATER_OLD = {"feedbackRouting": "hash", "lossRecovery": "as_received"}
@@ -70,6 +75,7 @@ SETTINGS = {
     "ccMode": ("card", "choice", "congestion control", "RdmaHw CcMode", "how a sender sets its rate: dcqcn (marks on queues), hpcc (precise load per hop), timely (delay), dctcp (marks, a window), none (line rate)", "dcqcn", ("dcqcn", "hpcc", "timely", "dctcp", "none")),
     "window": ("card", "choice", "sending window", "RdmaQueuePair m_win", "auto: a window of the path's bandwidth x round trip for hpcc and dctcp, none otherwise; off; bdp: always that window", "auto", ("auto", "off", "bdp")),
     # the switches
+    "pfc": ("switch", "choice", "pause frames (PFC)", "QbbNetDevice QbbEnabled", "; ".join(f"{c}: {t}" for c, t in PFC_SAYS.items()), "on", tuple(PFC_SAYS)),
     "bufferMb": ("switch", "number", "buffer of each switch (MB)", "SwitchMmu buffer_size", "the packet memory of one switch, shared by its ports", 32, (1, 4000)),
     "headroom": ("switch", "choice", "headroom per port", "SwitchMmu headroom", "the room a port keeps for what still arrives after it says pause: per_cable (what its cable needs, any size), per_cable_capped (what it needs, at most headroomCapKb), fixed (headroomFixedKb on every port)", "per_cable_capped", ("per_cable", "per_cable_capped", "fixed")),
     "headroomCapKb": ("switch", "number", "most headroom per port (KB)", "SwitchMmu headroom", "with per_cable_capped: the most headroom one port gets", 2048, (1, 2000000)),
@@ -102,6 +108,20 @@ SETTINGS = {
     "seed": ("run", "int", "seed", "RngSeedManager", "the seed of the simulator's random numbers", 1, (1, 1000000)),
 }
 FIXED_ONLY = ("spines", "leaves", "leafSites", "spineSites", "cableKm", "hostCableM", "fiberUsPerKm")
+# the four kinds of marks (2026-12-03, Mark's and Jakob's feedback, item 5), on the set-up form and on a session's settings: kind -> (icon, what the
+# kind is, the warning shown while such a setting is left to the AI)
+MARKS = {"resource": ("▤", "a resource: how much memory the hardware has",
+                      "the AI may change a resource: its answer may rest on more memory than a real switch or card has"),
+         "physics": ("∿", "physics: the cables, their lengths and speeds, and light in fibre",
+                     "the AI may change the physics: its answer may be another network, not a way to run this one"),
+         "question": ("⇄", "the question: how many servers send what, to whom and when",
+                      "the AI may change the question: its answer may be to another workload"),
+         "measurement": ("⏱", "the measurement: how long it is simulated, from when it is measured, and the random seeds",
+                         "the AI may change the measurement: its answer may come from measuring otherwise, or from one lucky seed")}
+MARK_OF = {**{k: "resource" for k in ("bufferMb", "reorderPkts", "headroom", "headroomCapKb", "headroomFixedKb")},
+           **{k: "physics" for k in ("sameSiteKm", "crossSiteKm", "cableKm", "hostCableM", "hostGbps", "fabricGbps", "fiberUsPerKm")},
+           **{k: "question" for k in ("hostsPerLeaf", "traffic", "trafficScope", "avoidSameLeaf", "flowSizeMb", "startSpreadUs")},
+           **{k: "measurement" for k in ("simTimeMs", "measureFromMs", "seed", "trafficSeed")}}
 GROUPS = {"network": "the network", "traffic": "the traffic", "routing": "routing", "card": "the network card (RdmaHw)", "switch": "the switches (SwitchMmu, SwitchNode)",
           "dcqcn": "DCQCN, the default congestion control (RdmaHw)", "hpcc": "HPCC (RdmaHw)", "run": "the simulation"}
 CHOICE_FLAG = {"rtxMode": {"go_back_n": 0, "selective_repeat": 1}, "ccMode": {"none": 0, "dcqcn": 1, "hpcc": 3, "timely": 7, "dctcp": 8},
@@ -165,10 +185,14 @@ def outputs(b):
     out["slowest_flow_frac"] = "the lowest fraction any one flow got of its own fair share"
     out["drops"] = f"packets the switches dropped because no buffer was left, {w}"
     out["resent_frac"] = f"the share of the data packets the servers sent {w} that were sent again (resent)"
-    if has_long(b):
+    # pause frames switched off (2026-12-03): no pause to measure where none can be sent; a brief that leaves pfc to the AI keeps them all
+    pfc = None if "pfc" in (b.get("knobs") or {}) else values(b).get("pfc", "on")
+    if has_long(b) and pfc not in ("off", "off_long"):
         out["paused_long_frac"] = f"the average share of the measured time an end of a long leaf-spine cable was told to pause (PFC)"
-    out["paused_short_frac"] = "the same for the ends of the short leaf-spine cables"
-    out["paused_server_frac"] = "the same for the ends of the servers' cables"
+    if pfc != "off":
+        out["paused_short_frac"] = ("the same for the ends of the short leaf-spine cables" if "paused_long_frac" in out   # as before (2026-11-30)
+                                    else "the average share of the measured time an end of a short leaf-spine cable was told to pause (PFC)")
+        out["paused_server_frac"] = "the same for the ends of the servers' cables"
     out["max_reorder_pkts"] = "the most packets any receiving card held that had arrived ahead of a missing one, over the whole simulation (0 where the card keeps no reorder buffer)"
     # the true size of the gaps (2026-12-01, the plan's 4.2): max_reorder_pkts stops at the reorder buffer's size; these do not
     gap = ("the largest gap, in packets, a receiving card saw between the packet it expected next and a later one that arrived, {who}, {w}; counted "
@@ -242,9 +266,12 @@ def headroom_problems(v):
             if m:
                 km[int(m.group(1))][int(m.group(2))] = float(m.group(3))
         policy, cap, fixed, buf = v["headroom"], int(v["headroomCapKb"] * 1024), int(v["headroomFixedKb"] * 1024), _llround(v["bufferMb"] * 1048576)
+        pfc = v.get("pfc", "on")
     except (KeyError, TypeError, ValueError, IndexError):
         return []   # what is missing or wrong is said by the other checks
     def given(rate, delay_ns):
+        if pfc == "off" or (pfc == "off_long" and delay_ns > LONG_US * 1000):
+            return 0   # a port without pause frames keeps no headroom (the program's --pfc, 2026-12-03)
         need = rate * delay_ns * 3 // (8 * 10 ** 9) + 4 * wire
         return min(need, cap) if policy == "per_cable_capped" else fixed if policy == "fixed" else need
     long_ns = lambda k: _llround(k * per_km * 1000)
