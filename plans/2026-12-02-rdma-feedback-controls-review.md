@@ -3,7 +3,8 @@
 2026-12-02. Status: reviewed four times (mine; Claude chat's first, second and third reviews, prompts `...-prompt.md`, `-2`, `-3`),
 each weighed against the code and the records of s069–s074 (reading only; no session run). Claude chat's third verdict: ready to
 act on; build the page flags and prepare the questions; the simulator fixes wait for Jakob's answers. The questions, ready to
-send: `2026-12-02-questions-for-mark-and-jakob.md`. Earlier versions of this file: 3323d2d, 9dab8e9, d22bd8f.
+send: `2026-12-02-questions-for-mark-and-jakob.md`. Earlier versions of this file: 3323d2d, 9dab8e9, d22bd8f. Since then, one note
+of Claude chat's on adaptive_short, weighed below. A map of the simulator in our words: `2026-12-02-ns3-rdma-code-summary.md`.
 
 Jakob's simulator with our 8 changes is in the **private** repository github.com/peace7389/ns3-rdma-ooo (2026-12-02, for Claude
 chat to read; not public without Jakob's consent). Its commit ids differ from the ones named here (the author's address was
@@ -29,6 +30,30 @@ changed before the upload; the files are the same): c442eee here is c39f74c ther
 >
 > Don't run any sessions. Note it in HISTORY.md.
 
+## What changed after Claude chat's note on adaptive_short
+
+Claude chat asked to move 0.596 (adaptive_short, DCQCN) from "stand" to "repeat after fault C is fixed": adaptive_short keeps
+data on short routes, but about half its within-site flows would still send all feedback over two 1000 km cables, which would
+likely explain why it scored below plain adaptive. And to label 0.848 and 0.727 "stand, but affected by fault C".
+
+1. **Fault C does not touch adaptive_short (the code).** adaptive_short narrows the next hops of every packet, data and feedback,
+   to its short-route table, before the data-only branch (`switch-node.cc:855–861`, then `865–869`). At a leaf, toward a server of
+   its own site, that table holds only the two spines of its site (`longcable.cc:807–822`; s074 r003's `run_info.txt`: 240 of 272
+   next-hop entries kept; the 32 dropped are the two remote spines of each leaf toward the 4 servers of its sister leaf). So the
+   feedback of a within-site flow is hashed over the two short routes: it stays short. Fault C touches plain adaptive routing only.
+2. **Why adaptive_short lost (the records, s074 r003 against r002: both DCQCN, go-back-N, 65,536, no drops).** All eight
+   within-site flows fell, from 76.6 % to 49.6 % of their fair share (each 0.34–0.57); the cross-site flows did not change (68.7 %,
+   69.5 %). In this traffic leaves 1 and 2 each send three of their four flows to the sister leaf of their site (flows 4, 6, 7 and
+   9, 10, 11). adaptive_short keeps them on the two short uplinks and, at the far leaf, the two short downlinks: 50 Gb/s for 75 Gb/s
+   of demand, at most 2/3 of the fair share each before congestion control; they got 0.49–0.57. Plain adaptive spreads them over
+   all four spines and pays with reordering of up to 32,252 packets, which the 65,536 buffer absorbs (under adaptive_short at most
+   86). So the loss is the capacity adaptive_short gives up in this permutation, not fault C.
+3. **So**: 0.596 stands, and it is the one of the three that fault C does not touch. 0.848 and 0.727: "stand, but affected by fault
+   C" (agreed). The comparison of the two routings is repeated after fault C is fixed, because the plain-adaptive side changes, and
+   with the reorder buffer Jakob gives: at 8,192 plain adaptive overruns the buffer of every within-site flow, adaptive_short does
+   not. One permutation says nothing yet about other traffic.
+4. Corrected below: fault C's section, the past results, and my "it touches every run" in the third review's list.
+
 ## What changed after Claude chat's third review
 
 1. **Fault A, counted with the lost packets**: a stopped flow has sent past its in-order point what its reorder buffer holds plus
@@ -40,7 +65,8 @@ changed before the upload; the files are the same): c442eee here is c39f74c ther
    random, but only data packets are routed adaptively: ACKs, NACKs and congestion notifications follow the per-flow hash over all
    four spines. So for about half of the flows within a site, all feedback crosses two long cables (10 ms one way) for the whole
    run. This explains the 10.5 ms rhythm and slows every feedback loop of those flows. It is our own code (commit c442eee, which
-   we added to Jakob's tree), and it touches every run, including those that stand.
+   we added to Jakob's tree), and it touches every run under plain adaptive routing, including two of the three that stand
+   (corrected after the note on adaptive_short: not adaptive_short, whose feedback takes the short routes).
 4. **The 67.1 ms timer is a safety net, not the recovery**: with a window not larger than the reorder buffer it would be the only
    recovery (67 ms per loss, a third of the measured part). The fix needs a faster way to call a gap a loss (see fault A).
 5. **The baseline for Jakob**: say plainly that long cables are not lossless with it; offer pause off on the long ports; marking
@@ -82,7 +108,7 @@ changed before the upload; the files are the same): c442eee here is c39f74c ther
 - Prediction to test after the fix: a flow moves at most one buffer-full per long-route delay: 8,192 × 1,000 bytes per 10 ms is
   about 6.5 Gb/s, a quarter of its link.
 
-### C. Feedback (ACKs, NACKs, congestion notifications) follows the per-flow hash
+### C. Under plain adaptive routing, feedback (ACKs, NACKs, congestion notifications) follows the per-flow hash
 
 - `SwitchNode` (our fat-tree routing, commit c442eee): "data packets only (UDP = RDMA data); everything else falls through to the
   per-flow hash". Ties among data uplinks are broken at random.
@@ -90,6 +116,9 @@ changed before the upload; the files are the same): c442eee here is c39f74c ther
   long cables). So the hash puts the feedback of about half the flows within a site on a 10 ms route, for the whole run (expected from
   the hash, not counted per flow); between
   sites every route has one long cable anyway.
+- **Not under adaptive_short** (commit 01a9ff9): it narrows the next hops of every packet, feedback too, to the short routes
+  before the data-only branch (`switch-node.cc:855–861`); toward a server of its own site a leaf keeps only the two spines of its
+  site (`longcable.cc:807–822`). Its feedback stays short.
 - It slows those flows' congestion control, ACK clock and loss repair (fault B's rhythm). Whether a real fabric routes feedback
   adaptively is a question for Mark; the fix (route feedback like data, or keep the hash on purpose) is ours to make.
 
@@ -113,12 +142,18 @@ changed before the upload; the files are the same): c442eee here is c39f74c ther
 **Withdraw for now**: HPCC against DCTCP; "ECMP is worse" under DCTCP or HPCC; "adaptive_short loses with HPCC"; "8 MB is much
 worse"; "TIMELY collapses"; every selective-repeat result at 8,192.
 
-**Stand, with fault C as a caveat** (no drops in the whole run, no reorder buffer full): 0.848 (adaptive, go-back-N, 65536, DCTCP),
-0.727 (DCQCN), 0.596 (adaptive_short, DCQCN). They are results of this simulator with a reorder buffer of 65,536 (maybe not
-realistic) and with feedback routed by the hash.
+**Stand, but affected by fault C** (no drops in the whole run, no reorder buffer full; plain adaptive, so about half the
+within-site flows get their feedback over two long cables): 0.848 (adaptive, go-back-N, 65536, DCTCP), 0.727 (adaptive, go-back-N,
+65536, DCQCN).
+
+**Stands, not affected by fault C**: 0.596 (adaptive_short, go-back-N, 65536, DCQCN; no drops): its feedback takes the short
+routes. It lost to 0.727 by capacity, in this permutation (three within-site flows on two short uplinks, at leaves 1 and 2).
+
+All three are results of this simulator with a reorder buffer of 65,536 (maybe not realistic).
 
 **Repeat after the fixes**: HPCC with adaptive and adaptive_short; adaptive_short with DCTCP (never run); ECMP with DCTCP; the 8 MB
-run; both resend modes at 8,192; and, after fault C, the three that stand.
+run; both resend modes at 8,192; and, after fault C, the two plain-adaptive results that stand, with adaptive_short run beside
+them as the comparison.
 
 ## The six items now
 

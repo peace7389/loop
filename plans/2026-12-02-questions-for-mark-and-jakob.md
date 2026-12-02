@@ -25,8 +25,8 @@ loss recovery that we would like to check with you before changing anything:
 4. What reorder capacity is realistic for the card you model, in packets of 1,000 bytes? Is 8,192 a plausible upper end?
 5. Is `QbbEnabled = false` the right way to model a lossy network (switches still send PAUSE frames)? We would also like pause off
    on the long cables only.
-6. In our fat-tree routing only data packets are routed adaptively; ACKs, NACKs and congestion notifications follow the per-flow
-   hash, so for about half the flows within a site (two of the four spines are in the other site; we have not counted it per flow) all feedback crosses two 1000 km cables. Does your model route feedback
+6. In our fat-tree adaptive routing only data packets are routed adaptively; ACKs, NACKs and congestion notifications follow the
+   per-flow hash over all four spines, so for about half the flows within a site (two of the four spines are in the other site; we have not counted it per flow) all feedback crosses two 1000 km cables. Does your model route feedback
    adaptively in the torus, and would you do so here?
 7. Would you approve this as a realistic baseline for the problem: switch buffer 6 MB; headroom cap 1,024 KB a port (so the long
    cables are not lossless; or pause off on them); reorder buffer 8,192 packets; resend timer 67.1 ms in both modes; one NACK per

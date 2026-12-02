@@ -39,7 +39,9 @@ describes it **in our words, with no code from it**, so that a reviewer who cann
 2. **Each switch.** `SwitchReceiveFromDevice` (switch-node.cc:1051) and `GetOutDev` (switch-node.cc:842) choose the outgoing
    port: normally a hash of the flow over the routing table's next hops. With our fat-tree adaptive routing
    (`GetOutDevFatTreeAdaptive`, switch-node.cc:130), **data packets only** (switch-node.cc:865–869) take the uplink with the fewest
-   bytes queued, at random among ties; ACKs, NACKs and congestion notifications keep the hash.
+   bytes queued, at random among ties; ACKs, NACKs and congestion notifications keep the hash. Under `adaptive_short` every
+   packet's choice, feedback too, is first narrowed to the next hops on short routes (switch-node.cc:855–861; the table is built
+   in longcable.cc:807–822: toward a server of its own site a leaf keeps only the two spines of its site).
    Memory (switch-mmu.cc): a packet is dropped only when its port's headroom is used up and the port's use of the shared buffer is
    above the threshold (`CheckIngressAdmission`, :44); the threshold is the free shared buffer divided by 2^pfcShift (:148); a port
    asks for a pause when it reaches the threshold or uses headroom (:119); ECN marking between kmin and kmax (:161).
@@ -66,8 +68,9 @@ describes it **in our words, with no code from it**, so that a reviewer who cann
 - **B** (selective repeat; steps 1, 3, 4): the sender is not held back by the receiver's buffer, packets beyond it are thrown away,
   each NACK repairs one packet, and the receive timer cannot fire while packets keep arriving. With a buffer smaller than the
   reordering, a flow crawls (repairs every ~10.5 ms).
-- **C** (step 2, our code): feedback follows the per-flow hash, so for about half the flows within a site it crosses two
-  1000 km cables, for the whole run.
+- **C** (step 2, our code): under plain adaptive, feedback follows the per-flow hash over all four spines, so for about half the
+  flows within a site it crosses two 1000 km cables, for the whole run. Not under `adaptive_short`: its feedback is hashed over the
+  short routes only.
 - Evidence, counts and the proposed fixes: `2026-12-02-rdma-feedback-controls-review.md`.
 
 ## 5. Our program, `scratch/longcable/longcable.cc`
