@@ -41,7 +41,7 @@ under 1 % of their fair share. Runs: `~/rdma/repro/2026-12-03/` (simulator 80775
    about half a million packets resent per flow, with no drops at all). Flows between sites cross one long cable on every route,
    so their gaps stay at a few hundred packets and they never go back. Pause on or off barely matters (0.475 / 0.507, 0.666 / 0.629).
    The two seeds differ mainly in how many flows stay within a site (8 against 4).
-3. **All long: pausing with too little headroom makes it worse.** With pause on, 0.16-0.19: a 1000 km port needs about 47 MB of
+3. **All long: pausing with too little headroom makes it worse.** With pause on, 0.16-0.19: a 1000 km port needs about 45 MB (MB of 1,024 x 1,024 bytes, as the simulator counts; 47 million bytes) of
    headroom to be lossless and has 1 MB, so 0.5-1 million packets are dropped anyway, and the long ports are paused 19-24 % of the
    time. With pause off, 0.49-0.54 and far fewer drops (the whole 6 MB is shared instead of 4 MB held back as headroom). Even then
    half the bandwidth is lost: DCQCN's timers are tuned for microseconds, not 20 ms round trips, and every loss costs a go-back
