@@ -136,6 +136,76 @@ Object.assign(EV, {
   isRdma(b) { return !!(b && b.program === 'rdma'); },
   // the two measures a list of simulations shows for an RDMA network: its aim's (or goodput_frac), and the share resent
   rdmaTwo(b) { const g = (b && b.goal) || {}, t = g.kind === 'given' && g.target ? g.target.measure : 'goodput_frac'; return t === 'resent_frac' ? ['goodput_frac', t] : [t, 'resent_frac']; },
+  // ---- signs that a simulation of the RDMA network needs a second look before its result is trusted (2026-12-02, plans/2026-12-02-rdma-
+  // feedback-controls-review.md, item 6): read from the run's summary.json (each flow's goodput against its own fair share, the drops of
+  // the whole run, the settings it ran with) and its measures. For a person only: no agent reads summary.json.
+  RDMA_CAP: 8192,   // packets a receiving card is likely to hold out of order: a placeholder until Jakob confirms a figure
+  rdmaChk: {},      // "session/run" -> 'loading', null (no summary.json) or the list of signs
+  rdmaSigns(s) {
+    const M = EV.M; if (!M || !EV.isRdma(M.brief) || !s || !s.run || s.src || s.error) return null;
+    const key = `${M.id}/${s.run}`; if (!(key in EV.rdmaChk)) EV.rdmaChkLoad(M);
+    return EV.rdmaChk[key];
+  },
+  // the summaries of every run of the session not read yet, at once, and the page drawn again when they are in
+  rdmaChkLoad(M) {
+    const want = [...new Set(M.sims.filter(q => q.run && !q.src && !q.error).map(q => q.run))].filter(r => !(`${M.id}/${r}` in EV.rdmaChk));
+    if (!want.length) return;
+    want.forEach(r => { EV.rdmaChk[`${M.id}/${r}`] = 'loading'; });
+    Promise.all(want.map(r => EV.json(`../sessions/${encodeURIComponent(M.id)}/runs/${encodeURIComponent(r)}/summary.json`).then(sum => [r, sum], () => [r, null]))).then(all => {
+      all.forEach(([r, sum]) => { const q = M.sims.find(x => x.run === r) || {}; EV.rdmaChk[`${M.id}/${r}`] = sum && Array.isArray(sum.per_flow) ? EV.rdmaSignsOf(sum, q.metrics || {}) : null; });
+      if (EV.M && EV.M.id === M.id) EV.draw();
+    });
+  },
+  // the signs of one run: some flows starved (the slowest flow got under 1 % of what the median flow got), the whole run collapsed (the median
+  // flow got under 10 % of its fair share), the reorder buffer full, more packets held out of order than a card is likely to hold, drops
+  // before the measured part (the measure drops counts the measured part only)
+  rdmaSignsOf(sum, m) {
+    const fr = sum.per_flow.filter(f => Number(f.ideal_gbps) > 0).map(f => Number(f.goodput_gbps) / Number(f.ideal_gbps)).sort((a, b) => a - b);
+    const mid = !fr.length ? null : fr.length % 2 ? fr[(fr.length - 1) / 2] : (fr[fr.length / 2 - 1] + fr[fr.length / 2]) / 2, lo = fr.length ? fr[0] : null;
+    const set = Number((sum.settings || {}).reorderPkts) || 0, held = typeof m.max_reorder_pkts === 'number' ? m.max_reorder_pkts : Math.max(0, ...sum.per_flow.map(f => Number(f.max_reorder_pkts) || 0));
+    const whole = Number(sum.drops_pkts) || 0, meas = Number(m.drops) || 0, pc = v => `${+(100 * v).toPrecision(2)} %`, n = v => Number(v).toLocaleString('en-US'), out = [];
+    if (mid != null && mid < 0.1) out.push({ k: 'collapsed', word: 'run collapsed', says: `the median flow got ${pc(mid)} of its fair share (under 10 %): nearly the whole network stopped` });
+    if (mid != null && mid > 0 && lo < 0.01 * mid) out.push({ k: 'starved', word: 'flows starved', says: `the slowest flow got ${pc(lo / mid)} of what the median flow got (under 1 %): some flows nearly stopped, which a fault of the simulator can cause` });
+    if (set > 0 && held >= set) out.push({ k: 'full', word: 'reorder buffer full', says: `a receiving card held ${n(held)} packets out of order: all of its reorder buffer (${n(set)} packets)` });
+    if (held > EV.RDMA_CAP) out.push({ k: 'big', word: `held over ${n(EV.RDMA_CAP)}`, says: `a receiving card held up to ${n(held)} packets out of order, more than a card is likely to hold (${n(EV.RDMA_CAP)} packets: a placeholder until Jakob confirms a figure)` });
+    if (whole > meas) out.push({ k: 'drops', word: 'drops before measuring', says: `the switches dropped ${n(whole)} packets in the whole run, ${n(meas)} of them in the measured part: the measure drops does not show the rest` });
+    return out;
+  },
+  // the signs as one mark, the warning sign and their words; its box (kind w) says each in full. plain: the words only, for a place that is a box itself
+  rdmaSignsHtml(s, plain) {
+    const g = EV.rdmaSigns(s), e = EV.e; if (g == null) return plain ? '' : '<span class="sm mut">–</span>';
+    if (g === 'loading') return '<span class="sm mut">…</span>';
+    if (!g.length) return '<span class="sm mut">no sign</span>';
+    return `<span class="warnc"${plain ? '' : ` data-wd="w:${e(s.id)}"`}>${EV.gkey('warn')}${e(g.map(x => x.word).join(' · '))}</span>`;
+  },
+  // a row of its own under a simulation's row of an experiment's table, across the table, so that the table is no wider than before; only
+  // where the simulation has a sign (a click on it opens the simulation, as its row does)
+  rdmaSignsRow(s, cols, step) {
+    const g = EV.rdmaSigns(s); if (!Array.isArray(g) || !g.length) return '';
+    return `<tr class="pick" data-act="open" data-t="sim" data-id="${EV.e(s.id)}" data-step="${step}"><td colspan="${cols}" class="sm" style="padding-top:0">check realism: ${EV.rdmaSignsHtml(s)}</td></tr>`;
+  },
+  rdmaSignsPop(id) {
+    const M = EV.M, e = EV.e, s = M && M.simById[id], g = s ? EV.rdmaSigns(s) : null; if (!Array.isArray(g) || !g.length) return '';
+    return `<p class="wd-h"><b>Check realism: ${e(id)}</b><span class="wd-kind">run ${e(s.run)}</span></p><p class="wd-lead">Signs that this result may come from a fault of the simulator or from something a real network may not have. Look before trusting it.</p>
+      <dl class="wd-kv">${g.map(x => `<dt>${e(x.word)}</dt><dd>${e(x.says)}</dd>`).join('')}</dl><p class="wd-foot">read from the run's <code>summary.json</code> and its measures</p>`;
+  },
+  // a simulation's own panel: the signs in full, or that there is none
+  rdmaSignsBlock(s) {
+    const g = EV.rdmaSigns(s), e = EV.e; if (g == null) return '';
+    return `<h3>Check realism</h3>${g === 'loading' ? '<p class="sm mut">reading the run’s summary…</p>' : !g.length ? `<p class="sm">No sign: no flow starved, the run did not collapse, the reorder buffer was not full and held at most ${Number(EV.RDMA_CAP).toLocaleString('en-US')} packets, no drop before the measured part.</p>`
+      : g.map(x => `<p class="sm" style="margin:2px 0">${EV.gkey('warn')}<b>${e(x.word)}</b>: ${e(x.says)}</p>`).join('')}<p class="sm mut">Read from the run's <a href="../sessions/${e(EV.M.id)}/runs/${e(s.run)}/summary.json" target="_blank" rel="noopener">summary.json</a> (each flow's goodput against its own fair share) and its measures; no agent reads it.</p>`;
+  },
+  // a dot of "Best so far": the share resent and the signs, in its title
+  rdmaDotSays(s) {
+    if (!EV.M || !EV.isRdma(EV.M.brief)) return ''; const g = EV.rdmaSigns(s), r = (s.metrics || {}).resent_frac;
+    return ` · resent_frac ${typeof r === 'number' ? +r.toPrecision(3) : '–'}${Array.isArray(g) && g.length ? ` · check realism: ${g.map(x => x.word).join(', ')}` : ''}`;
+  },
+  // the answer: what was measured at the settings it recommends, with the signs
+  rdmaAnswerMeasured() {
+    const M = EV.M, d = EV.bestData(M), p = d && d.rec; if (!p) return '';
+    const s = p.s, m = s.metrics || {};
+    return `<div class="ap-stats">${EV.rdmaTwo(M.brief).map(k => `<span class="ap-stat"><span class="ap-sn">${EV.e(TH_DATA.PLAIN[k] || k)}</span><b>${EV.v4(k, m[k])}</b></span>`).join('')}</div><span class="sm">${EV.e(s.id)}, the simulation at these settings · check realism: ${EV.rdmaSignsHtml(s, true)}</span>`;
+  },
   rdmaSvg(v) {
     const e = EV.e, n = x => { const y = Number(x); return isFinite(y) ? y : 0; };
     const S = Math.max(1, Math.min(16, Math.round(n(v.spines)))), L = Math.max(1, Math.min(16, Math.round(n(v.leaves)))), H = Math.max(0, Math.round(n(v.hostsPerLeaf)));
