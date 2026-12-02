@@ -83,7 +83,8 @@ send: `2026-12-02-questions-for-mark-and-jakob.md`. Earlier versions of this fil
 - `SwitchNode` (our fat-tree routing, commit c442eee): "data packets only (UDP = RDMA data); everything else falls through to the
   per-flow hash". Ties among data uplinks are broken at random.
 - A leaf has four uplinks toward a leaf of its own site: two to spines of its site (short) and two to spines of the other site (two
-  long cables). So the hash puts the feedback of about half the flows within a site on a 10 ms route, for the whole run; between
+  long cables). So the hash puts the feedback of about half the flows within a site on a 10 ms route, for the whole run (expected from
+  the hash, not counted per flow); between
   sites every route has one long cable anyway.
 - It slows those flows' congestion control, ACK clock and loss repair (fault B's rhythm). Whether a real fabric routes feedback
   adaptively is a question for Mark; the fix (route feedback like data, or keep the hash on purpose) is ours to make.
