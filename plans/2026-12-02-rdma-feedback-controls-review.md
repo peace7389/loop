@@ -5,6 +5,8 @@ each weighed against the code and the records of s069–s074 (reading only; no s
 act on; build the page flags and prepare the questions; the simulator fixes wait for Jakob's answers. The questions, ready to
 send: `2026-12-02-questions-for-mark-and-jakob.md`. Earlier versions of this file: 3323d2d, 9dab8e9, d22bd8f. Since then, one note
 of Claude chat's on adaptive_short, weighed below. A map of the simulator in our words: `2026-12-02-ns3-rdma-code-summary.md`.
+**2026-12-02, evening: the operator sends no questions to Jakob.** Where this file says "Jakob's choice", "until Jakob confirms"
+or "after Jakob's answers", the choice is now the operator's.
 
 Jakob's simulator with our 8 changes is in the **private** repository github.com/peace7389/ns3-rdma-ooo (2026-12-02, for Claude
 chat to read; not public without Jakob's consent). Its commit ids differ from the ones named here (the author's address was

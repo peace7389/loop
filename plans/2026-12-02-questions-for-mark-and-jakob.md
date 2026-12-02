@@ -4,7 +4,7 @@ From the review of the long-cable simulations (`2026-12-02-rdma-feedback-control
 
 ---
 
-**To Jakob**
+**To Jakob** (not to be sent: the operator's decision, 2026-12-02 evening)
 
 Hi Jakob, thanks again for the simulator. We ran the long-cable problem on it (two sites, leaf-spine cables of 1 km and 1000 km,
 25 Gb/s, our fat-tree driver and per-packet adaptive routing on top of your tree) and found a few things in the network card's
