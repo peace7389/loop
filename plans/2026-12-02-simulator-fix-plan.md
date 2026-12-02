@@ -1,9 +1,9 @@
-# Plan: fix the RDMA simulator (for review)
+# Plan: fix the RDMA simulator (for review, second version)
 
 **To the reviewer:** please review this plan critically and reply in plain language. Is each fix right and realistic? Are the
 checks enough? What would you change? Is it ready to act on? Say how sure you are. The faults and their evidence are in
 `plans/2026-12-02-rdma-feedback-controls-review.md`; the simulator's code is private, described in our words in
-`plans/2026-12-02-ns3-rdma-code-summary.md`.
+`plans/2026-12-02-ns3-rdma-code-summary.md`. This version takes in your review of the first one (what changed: at the end).
 
 ## Where we are
 
@@ -16,38 +16,70 @@ checks enough? What would you change? Is it ready to act on? Say how sure you ar
 
 | fault | what goes wrong | fix |
 |---|---|---|
-| **A** go-back-N | One lost packet can stop a flow for good: the receiver reports a gap only when a packet arrives more than a reorder buffer past it, and the sender has no timer. | A sender timer (67.1 ms) as a safety net. The receiver reports a gap once it is older than the loss threshold: 12 ms under plain adaptive routing (its routes differ by 10 ms), 2 ms otherwise. |
-| **B** selective repeat | The sender sends more than the receiver can hold, the excess is thrown away, and each report repairs only one packet: flows crawl. | The sender never has more in flight than the receiver's buffer holds. A report names the whole gap, and the sender resends it at once. |
-| **C** our routing | Under plain adaptive routing, acknowledgements follow a fixed route per flow; for about half the flows inside a site it crosses two 1000 km cables. | Acknowledgements take the short routes. A setting: short (new default) / as before / like data. |
+| **A** go-back-N | One lost packet can stop a flow for good: the receiver reports a gap only when a packet arrives more than a reorder buffer past it, and the sender has no timer. | A sender timer (67.1 ms) as a safety net. The receiver reports a gap once it is older than the loss threshold, in both resend modes; a report for the same gap repeats no sooner than the repeat interval. The sender ignores a stale report (today every NACK sends a go-back-N sender back, even one older than what it already knows arrived). |
+| **B** selective repeat | The sender sends more than the receiver can hold, the excess is thrown away, and each report repairs only one packet: flows crawl. | A report names the whole gap, and the sender resends it at once. Optionally (a setting) the sender never has more in flight than the receiver's buffer holds. |
+| **C** our routing | Under plain adaptive routing, data is routed by queue length but acknowledgements by a fixed route per flow; for about half the flows inside a site it crosses two 1000 km cables. | Acknowledgements routed like data (the default). "Short routes" is an option, as a candidate solution; "as before" too. |
+
+## Settings (on the form, one default each)
+
+| setting | default | note |
+|---|---|---|
+| feedback routing | like data | like data / short routes / as before (per-flow hash) |
+| loss recovery | ours (modified) | ours / as received (Jakob's, unchanged) |
+| sender timer | 67.1 ms | 4.096 µs × 2^14, a card's timeout setting at 14 |
+| loss threshold | 12 ms | this network's routes differ by up to 10 ms, plus 2 ms for queues; not switched by routing (a card does not know the routing) |
+| report repeat interval | 20 ms | the longest round trip here; today 0.5 ms |
+| hold the sender to the receiver's buffer | yes | selective repeat only; with "no", whole-gap repair still applies |
+
+- Saved briefs and past sessions run exactly as before (as before / as received).
+- The AI may change none of these unless the operator opens them, as with other settings.
 
 ## To weigh
 
-1. Fix B limits a flow to one buffer-full per round trip, even with no loss. At 8,192 packets that is about 6.5 Gb/s between
-   sites, a quarter of the link. IRN-style designs limit what is in flight the same way, so the buffer size becomes the key
-   number for selective repeat over 1000 km.
-2. A report for the same gap repeats no sooner than one round trip (20 ms), not every 0.5 ms as now.
-3. The loss threshold: too short gives needless resends (costly in go-back-N), too long slows repair.
-
-## Settings
-
-- Two new settings: feedback routing, and the card's loss recovery (as before / fixed).
-- Past sessions and saved briefs run exactly as before; new sessions start with the fixes on.
-- The AI cannot change these two.
+1. Holding the sender to the receiver's buffer limits a flow to one buffer per round trip, even with no loss, as with credits:
+   8,192 packets give about 6.5 Gb/s between sites, a quarter of the link; full speed needs about 31,000. A note for Mark:
+   speed ≤ buffer / round trip, the same law as PFC headroom over 1000 km.
+2. The loss threshold: too short gives needless resends (costly in go-back-N), too long slows repair. Under adaptive_short or
+   ECMP a lower value repairs faster: the operator's choice.
+3. Routed like data, acknowledgements reach the sender out of order; hence the stale-report rule in A.
 
 ## Checks (short simulations, not sessions; the same seed before and after)
 
 1. After the move, a past run gives the same numbers (s074 r003).
-2. C: no within-site flow's acknowledgements cross a long cable (s074 r002's settings).
-3. A: the run where 8 flows stopped: none stops (s074 r005). One lost packet: repaired within the loss threshold plus a
-   round trip. A lost last packet: repaired by the timer.
-4. B: selective repeat with an 8,192 buffer: no crawl, nothing thrown away (s074 r010's settings).
-5. A run that lost nothing gives the same numbers with every fix on (s074 r003).
-6. All cables short: close to full speed.
+2. C: a new record counts, per flow, the acknowledgements that crossed a long cable. As before: all or none per flow (the exact
+   count for past runs, instead of "about half"); like data: spread per packet; short routes: none inside a site
+   (s074 r002's settings, all three).
+3. A: the run where 8 flows stopped: none stops (s074 r005). One lost packet: repaired within the loss threshold plus a round
+   trip, with exactly one go-back. A lost last packet: repaired by the sender timer.
+4. B: selective repeat with an 8,192 buffer (s074 r010's settings): no crawl, nothing thrown away, flows between sites at about
+   6.5 Gb/s; then with "hold" off, for comparison.
+5. No change: s074 r003 with every fix on but feedback "as before": the same numbers.
+6. No needless resends: s074 r002's settings (plain adaptive, reordering up to 32,000 packets, no drops) with the new timers:
+   zero resends. The hardest case for the loss threshold.
+7. All cables short, with a reorder buffer of 0 and of 8,192: close to full speed at 8,192; 0 recorded as it comes.
+
+## Records
+
+Every record says the simulator's loss recovery was modified by us: HISTORY.md, reports, and each simulation's settings.
 
 ## Order and time
 
-Move (about 30 min), then C, A, B, each with its check, then the settings and the form; deploy when the operator says. About
-3–4 hours. After that: the six form items from the review; repeat runs only when the operator says.
+Move (about 30 min), then C, A, B, each with its checks, then the settings and the form; deploy when the operator says. About
+4 hours. After that: the six form items from the review; repeat runs only when the operator says.
 
 Not included: DCQCN's timers for long round trips, a lossless/lossy switch, bit errors on long fibre, more than one seed.
-A longer version with code line numbers: commit 1874147 of this file.
+
+## What changed after the review of the first version
+
+1. Feedback routed like data by default: under plain adaptive the switches do not know which routes are short, so "short
+   routes" would hide part of the problem; it stays as an option (a candidate solution).
+2. Loss threshold and repeat interval: plain settings, one default each, not switched by the routing mode.
+3. Holding the sender to the receiver's buffer: its own setting. The gap-age report applies to selective repeat too. The
+   credit note for Mark.
+4. Checks: 5 runs with feedback "as before"; 4 adds 6.5 Gb/s; 7 runs at 0 and 8,192; 6 is new (on plain adaptive's heavy
+   reordering, where needless resends would show first).
+5. Records say "modified by us".
+6. Added by us: the stale-report rule. In the code a go-back-N sender goes back on every NACK, even one older than what it
+   already knows arrived; with acknowledgements routed like data such late reports become common.
+
+A longer first version with code line numbers: commit 1874147 of this file.
