@@ -10,7 +10,8 @@ no tool gives them to the AI (2026-12-01, the operator: "Don't show the AI per-f
 import json, math, re
 from pathlib import Path
 
-HOME = Path("/research/silbmark/chunguck.kim/rdma/ns3-rdma")   # Jakob's simulator with the setup program (its own git; no remote)
+HOME = Path("/home/chunguck.kim/rdma/ns3-rdma")   # Jakob's simulator with our changes and the setup program (its own git: the private GitHub
+# repository peace7389/ns3-rdma-ooo; moved from /research on 2026-12-02, that storage being over its quota)
 BIN = HOME / "build/scratch/longcable/ns3.43-longcable-optimized"
 LIB = HOME / "build/lib"
 RUN_TIMEOUT = 3600   # seconds for all the simulations of one experiment (they run at once): one run of a 16-server network takes minutes
@@ -22,7 +23,11 @@ ROUTING_SAYS = {"ecmp": "a switch sends every packet of a flow on the same uplin
                 "adaptive": "each packet takes the uplink with the fewest bytes queued, so packets of one flow may take different paths",
                 "adaptive_short": "each packet takes, of the uplinks on paths at most shortSlackUs longer (one-way delay) than the shortest path from that switch to the destination, the one with the fewest bytes queued"}
 CHOICE_SAYS = {"routing": ROUTING_SAYS}
-LATER = ("shortSlackUs",)   # settings added after the first briefs of this kind (2026-12-01): a brief that leaves one out has it fixed at its default
+LATER = ("shortSlackUs", "feedbackRouting", "lossRecovery", "senderTimerMs", "lossThresholdMs", "repeatMs", "holdSender")   # settings added after the
+# first briefs of this kind (2026-12-01, 2026-12-02): a brief that leaves one out has it fixed at its default, or at LATER_OLD's value
+# fixes of the simulator (2026-12-02, plans/2026-12-02-simulator-fix-plan.md): a brief written before them runs as it did (these values);
+# the form gives a new session the defaults (the fixes on) and says so
+LATER_OLD = {"feedbackRouting": "hash", "lossRecovery": "as_received"}
 # name -> (group, kind, label, the ns-3 object and attribute it sets, what it is, default, rule)
 # kind: int, number, choice, text. rule: (min, max) for a number, the choices for a choice, a pattern for a text.
 # FIXED_ONLY: settings the AI may never be given (the shape of the network and where its parts are; the measures depend on them).
@@ -49,12 +54,18 @@ SETTINGS = {
     "trafficSeed": ("traffic", "int", "seed of the traffic", "", "chooses who sends to whom (and the start times)", 1, (1, 1000000)),
     # routing
     "routing": ("routing", "choice", "routing", "SwitchNode", "; ".join(f"{c}: {t}" for c, t in ROUTING_SAYS.items()), "adaptive", tuple(ROUTING_SAYS)),
+    "feedbackRouting": ("routing", "choice", "routing of acknowledgements", "SwitchNode", "with adaptive or adaptive_short: data: each acknowledgement is routed as data is; short: acknowledgements take only the shortest routes; hash: all acknowledgements of a flow take one route, chosen by a hash of the flow (the simulator before 2026-12-02)", "data", ("data", "short", "hash")),
     "shortSlackUs": ("routing", "number", "slack of adaptive_short (us)", "SwitchNode", "with adaptive_short: how much longer than the shortest path from a switch to the destination (one-way delay) a path may be and still be taken", 100, (0, 1000000)),
     # the network card
     "rtxMode": ("card", "choice", "resending after a gap", "RdmaHw RetransmitMode", "go_back_n: a gap at the receiver sends the sender back to the missing packet and everything after it is sent again; selective_repeat: only the missing packets are sent again", "go_back_n", ("go_back_n", "selective_repeat")),
     "reorderPkts": ("card", "int", "reorder buffer (packets)", "RdmaHw ReorderBufferPackets", "how many packets the receiving card may hold that arrived ahead of a missing one (0: none: any gap counts as a loss)", 0, (0, 1000000)),
     "rtoUs": ("card", "number", "receiver timeout (us)", "RdmaHw RtoNs", "with selective_repeat: after this long with nothing arriving, the receiver asks again for what is missing", 2000, (1, 1000000)),
     "nackIntervalUs": ("card", "number", "gap between two requests for the same packet (us)", "RdmaHw NACKGenerationInterval", "the least time between two requests to resend the same missing packet", 500, (1, 1000000)),
+    "lossRecovery": ("card", "choice", "loss recovery", "RdmaHw LossFix", "ours (the simulator modified by us, 2026-12-02): a sender resend timer, a receiver that reports a gap once it is older than the loss threshold, stale reports ignored, a whole gap resent at once; with ours, senderTimerMs and repeatMs take the place of rtoUs and nackIntervalUs; as_received: the simulator's original loss recovery", "ours", ("ours", "as_received")),
+    "senderTimerMs": ("card", "number", "sender resend timer (ms)", "RdmaHw SenderRtoNs", "with ours: when nothing has been confirmed for this long, the sender resends from its oldest unconfirmed packet (also the selective_repeat receiver's timeout); 67.1 ms is 4.096 us x 2^14", 67.1, (0.001, 100000)),
+    "lossThresholdMs": ("card", "number", "loss threshold (ms)", "RdmaHw LossThresholdNs", "with ours: a gap at the receiver older than this is reported as a loss", 20, (0.001, 100000)),
+    "repeatMs": ("card", "number", "repeat of a report (ms)", "RdmaHw NACKGenerationInterval", "with ours: the least time between two reports of the same gap", 20, (0.001, 100000)),
+    "holdSender": ("card", "choice", "sender held to the receiver's buffer", "RdmaQueuePair", "with ours, selective_repeat and a reorder buffer above 0: yes: the sender never has more packets in flight than the receiver's reorder buffer holds", "yes", ("yes", "no")),
     "mtu": ("card", "int", "payload per packet (bytes)", "RdmaHw Mtu", "the data each packet carries", 1000, (256, 9000)),
     "ccMode": ("card", "choice", "congestion control", "RdmaHw CcMode", "how a sender sets its rate: dcqcn (marks on queues), hpcc (precise load per hop), timely (delay), dctcp (marks, a window), none (line rate)", "dcqcn", ("dcqcn", "hpcc", "timely", "dctcp", "none")),
     "window": ("card", "choice", "sending window", "RdmaQueuePair m_win", "auto: a window of the path's bandwidth x round trip for hpcc and dctcp, none otherwise; off; bdp: always that window", "auto", ("auto", "off", "bdp")),
@@ -259,7 +270,7 @@ def check(b, brief_id, task_text):
     bad += [f"'{k}' is not a setting of the RDMA program" for k in list(knobs) + list(system) if k not in SETTINGS]
     bad += [f"'{k}' is both fixed (system) and adjustable (knobs)" for k in knobs if k in system]
     bad += [f"'{k}' can only be fixed: it is the shape of the network, which the measures depend on" for k in knobs if k in FIXED_ONLY]
-    system = {**{k: SETTINGS[k][5] for k in LATER if k not in knobs and k not in system}, **system}   # a brief written before a setting existed: its default
+    system = {**{k: LATER_OLD.get(k, SETTINGS[k][5]) for k in LATER if k not in knobs and k not in system}, **system}   # a brief written before a setting existed: as it ran
     b = {**b, "system": system}
     bad += [f"'{k}' is missing: give it a fixed value (system) or make it a knob" for k in SETTINGS if k not in knobs and k not in system]
     bad += [f"fixed setting '{k}': {v!r} is not a value the program accepts" for k, v in system.items() if k in SETTINGS and not ok(k, v)]

@@ -32,6 +32,9 @@ const BRIEF_RDMA = {
   fromBrief(b) {
     const R = BRIEF_RDMA, s = R.fresh(), kn = b.knobs || {};
     Object.entries(b.system || {}).forEach(([k, v]) => { if (k in s.vals) s.vals[k] = String(v); });
+    // a brief saved before the simulator's fixes (2026-12-02) runs as it did (later_old); open() then sets the fixes for a new session
+    s.olds = Object.keys(R.S.later_old || {}).filter(k => k in s.vals && !(k in (b.system || {})) && !(k in kn));
+    s.olds.forEach(k => { s.vals[k] = String(R.S.later_old[k]); });
     Object.entries(kn).forEach(([k, q]) => {
       if (!(k in s.vals) || !q || typeof q !== 'object') return;
       s.vals[k] = String(q.default);
@@ -49,7 +52,13 @@ const BRIEF_RDMA = {
   async open(id) {
     const R = BRIEF_RDMA, b = await EV.json(`../briefs/${encodeURIComponent(id)}.json?t=${Date.now()}`);
     if (!b || b.program !== 'rdma') { R.s = R.fresh(); R.s.msg = { bad: true, text: `briefs/${id}.json could not be read as a brief of an RDMA network.` }; return R.draw(); }
-    R.s = R.fromBrief(b); R.s.base = id; R.s.orig = JSON.stringify(R.toBrief(id)); R.draw();
+    R.s = R.fromBrief(b); R.s.base = id; R.s.orig = JSON.stringify(R.toBrief(id));
+    if (R.s.olds.length) {
+      const was = R.s.olds.map(k => `${k} ${R.S.later_old[k]}`).join(' and '), now = R.s.olds.map(k => `${k} ${R.S.settings[k].default}`).join(' and ');
+      R.s.olds.forEach(k => { R.s.vals[k] = String(R.S.settings[k].default); });
+      R.s.msg = { text: `${id} was saved before the simulator's fixes (2026-12-02): as saved it runs with ${was}. For a new session the form sets ${now} (a new brief: give it a name); set them back to run ${id} as it was.` };
+    }
+    R.draw();
   },
   async openFrom(sid) {
     const R = BRIEF_RDMA, m = await EV.json(`../sessions/${encodeURIComponent(sid)}/session.json`), g = m && m.given;
@@ -103,6 +112,34 @@ const BRIEF_RDMA = {
   changed() { const R = BRIEF_RDMA, s = R.s; return !s.base || JSON.stringify(R.toBrief(s.base)) !== s.orig; },
   vals() { const R = BRIEF_RDMA, out = {}; Object.keys(R.S.settings).forEach(k => { const a = R.s.ai[k]; out[k] = R.num(k, a && a.on ? a.def : R.s.vals[k]); }); return out; },
 
+  // what the cables give (2026-12-02): the largest difference in one-way delay between two routes of a pair of leaves, and the longest
+  // round trip, from the cable settings; shown beside the loss threshold and the repeat of a report
+  cableFigures() {
+    const R = BRIEF_RDMA, v = R.s.vals, n = x => Number(x), us = n(v.fiberUsPerKm), ls = String(v.leafSites || ''), ss = String(v.spineSites || '');
+    const leaves = parseInt(v.leaves, 10) || 0, spines = parseInt(v.spines, 10) || 0, own = {};
+    String(v.cableKm || '').split(',').forEach(t => { const m = t.trim().match(/^L(\d+)-S(\d+)=([\d.]+)$/); if (m) own[`${m[1]}-${m[2]}`] = n(m[3]); });
+    const km = (l, sp) => own[`${l}-${sp}`] ?? (ls[l] && ls[l] === ss[sp] ? n(v.sameSiteKm) : n(v.crossSiteKm));
+    const host = 2 * n(v.hostCableM) / 1000 * us;
+    let diff = 0, longest = 0;
+    for (let a = 0; a < leaves; a++) for (let b = 0; b < leaves; b++) {
+      if (a === b || !spines) continue;
+      const d = []; for (let sp = 0; sp < spines; sp++) d.push((km(a, sp) + km(b, sp)) * us + host);
+      diff = Math.max(diff, Math.max(...d) - Math.min(...d)); longest = Math.max(longest, Math.max(...d));
+    }
+    return { diffMs: diff / 1000, rttMs: 2 * longest / 1000 };
+  },
+  // a short note inside a setting's value: the cables' figures, or what a saved brief had
+  note(k) {
+    const R = BRIEF_RDMA, s = R.s, old = R.S.later_old || {};
+    if (k === 'lossThresholdMs' || k === 'repeatMs') {
+      const c = R.cableFigures(), f = x => isFinite(x) ? x.toFixed(1) : '?';
+      return ` <small class="sm">${k === 'lossThresholdMs' ? `the routes of a pair differ by up to ${f(c.diffMs)} ms` : `the longest round trip is ${f(c.rttMs)} ms`} (from the cables)</small>`;
+    }
+    if ((s.olds || []).includes(k) && String(s.vals[k]) !== String(old[k])) return ` <small class="sm">as saved: ${EV.e(old[k])}</small>`;
+    if ((k === 'rtoUs' || k === 'nackIntervalUs') && R.mayBe(s, 'lossRecovery', 'ours')) return ` <small class="sm">not used with loss recovery ours (${k === 'rtoUs' ? 'sender resend timer' : 'repeat of a report'} instead)</small>`;
+    return '';
+  },
+
   // ---- drawing
   row(k) {
     const R = BRIEF_RDMA, e = EV.e, d = R.S.settings[k], s = R.s, a = s.ai[k] || { on: false }, only = R.S.fixed_only.includes(k);
@@ -110,7 +147,7 @@ const BRIEF_RDMA = {
     const input = (f, v, kind) => d.kind === 'choice' && kind !== 'meaning'
       ? `<select data-rd="${f}" data-k="${k}">${d.rule.map(c => `<option${String(v) === c ? ' selected' : ''}>${e(c)}</option>`).join('')}</select>`
       : `<input type="${(d.kind === 'int' || d.kind === 'number') && kind !== 'meaning' ? 'number' : 'text'}"${d.kind === 'number' ? ' step="any"' : ''} data-rd="${f}" data-k="${k}" value="${e(v)}"${kind === 'meaning' ? ' placeholder="the line the AI reads about it"' : ''}>`;
-    const fixed = `<span class="rd-v">${input('val', s.vals[k])}</span>`;
+    const fixed = `<span class="rd-v">${input('val', s.vals[k])}${R.note(k)}</span>`;
     const free = d.kind === 'choice'
       ? `<span class="rd-v rd-ai">choices: ${d.rule.map(c => `<label><input type="checkbox" data-rd="choice" data-k="${k}" value="${e(c)}"${(a.choices || []).includes(c) ? ' checked' : ''}> ${e(c)}</label>`).join(' ')} · default ${input('def', a.def)}</span>`
       : `<span class="rd-v rd-ai">from ${input('min', a.min)} to ${input('max', a.max)} · default ${input('def', a.def)}</span>`;

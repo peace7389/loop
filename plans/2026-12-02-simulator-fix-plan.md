@@ -1,4 +1,4 @@
-# Plan: fix the RDMA simulator (third version: being built)
+# Plan: fix the RDMA simulator (third version: built, checks pass, not deployed)
 
 **To the reviewer:** please review this plan critically and reply in plain language. Is each fix right and realistic? Are the
 checks enough? What would you change? Is it ready to act on? Say how sure you are. The faults and their evidence are in
@@ -11,7 +11,8 @@ Claude chat's verdict on the second: ready to build, with six additions (now in)
 - The simulator the long-cable sessions use (Jakob's, with our changes) has three faults that distort results.
 - No questions go to Jakob, so the choices below are ours.
 - It cannot be rebuilt where it is (the lab's storage is over its quota), so it first moves to the home folder.
-- Nothing is built yet; no session has been run.
+- Built 2026-12-02 evening (simulator branch `fixes`, page branch `rdma-fix`); every check passes after Claude chat's review
+  of the build (results at the end). Not deployed; no session has been run on it.
 
 ## The faults and the fixes
 
@@ -63,7 +64,8 @@ hold applies only above 0; at 0 selective repeat resends whole gaps, much like g
    trip, with exactly one go-back. A lost last packet: repaired by the sender timer.
 4. B: selective repeat with an 8,192 buffer (s074 r010's settings): no crawl, nothing thrown away, flows between sites at about
    6.5 Gb/s and about a quarter overall (flows within a site are held too: their in-order point waits for the packets that took
-   the long way); then with "hold" off, for comparison. And with a reorder buffer of 0 and "hold" on: flows move.
+   the long way); then with "hold" off, for comparison. And with a reorder buffer of 0 and "hold" on: recorded as it comes, near 0 (changed after the build: the honest
+   behaviour of that setting under per-packet adaptive routing; the old simulator gave 0.01 % in s069 r003).
 5. No change: s074 r003 with every fix on but feedback "as before": the same numbers.
 6. No needless resends: s074 r002's settings (plain adaptive, reordering up to 32,000 packets, no drops) with the new timers:
    zero resends. The hardest case for the loss threshold: 2 ms of margin is tight at 32 MB (about 1 ms of queue per switch);
@@ -104,3 +106,28 @@ Not included: DCQCN's timers for long round trips, a lossless/lossy switch, bit 
 6. TIMELY and HPCC expected to change with feedback routed like data.
 
 A longer first version with code line numbers: commit 1874147 of this file.
+
+## Built: results (2026-12-02, after Claude chat's review of the build)
+
+The review prompt: `plans/2026-12-02-simulator-fix-build-review-prompt.md`. Each check is an s074 run's settings and seed with
+only the named changes (simulator `scratch/longcable/fix_checks.py`, commit 484f2c3).
+
+- **Problem 1 found and fixed** (Claude chat's diagnosis, confirmed in the code): after a go-back, one cumulative acknowledgement
+  could confirm beyond the sender's next packet; "packets in flight" (unsigned) wrapped, the window looked full for good and the
+  sender timer saw nothing unconfirmed. Now the sender resumes from the confirmed point. Counted per flow (`go_backs`,
+  `ack_past_next`). Not the cause of the old s074 r005 stops: as received that run counts 0 of both (fault A).
+- r005 (go-back-N, HPCC), feedback as before: **63.0 %, none stopped** (before the stall fix 25.5 %, 11; old simulator 48.0 %, 8).
+- r005, sender timer only: 58.1 %, none stopped (the 2 flows stuck before had `ack_past_next` 2).
+- r005 with the page's defaults (feedback like data, 20 ms): **97.5 %**, no drops, no resends; with congestion control
+  **none: 98.1 %**: this traffic needs no control once feedback stays off the long cables, so 97.5 % is not a win for HPCC.
+- One lost packet under HPCC and under DCTCP (feedback like data): exactly one go-back, repaired 35 ms after the drop (20 ms
+  threshold + 5 ms until the next packet arrives + 10 ms round trip); 28,005 and 14,875 packets resent (DCQCN: 75,188).
+  For Mark: under go-back-N one lost packet costs a whole round trip of packets.
+- As received (r005) and every fix on with feedback as before (r003): identical to s074.
+- The loss threshold 20 ms (not 12): agreed by the review. The sender timer (67.1 ms) stays above threshold + longest round trip
+  (20 + 20 ms).
+- The form at 20 ms: page check passes (scratch copy).
+
+Open, for the operator: Claude chat proposes (a) the long-cable brief's default reorder buffer 8,192 instead of 0, since at 0
+the collapse happens with all cables short too (selective repeat: 5.9 % all short), so it is not about cable length; then
+compare all short vs mixed at 8,192 for the reproduction; (b) a warning on the form for selective repeat with buffer 0.
