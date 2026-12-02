@@ -68,8 +68,8 @@ describes it **in our words, with no code from it**, so that a reviewer who cann
 - **B** (selective repeat; steps 1, 3, 4): the sender is not held back by the receiver's buffer, packets beyond it are thrown away,
   each NACK repairs one packet, and the receive timer cannot fire while packets keep arriving. With a buffer smaller than the
   reordering, a flow crawls (repairs every ~10.5 ms).
-- **C** (step 2, our code): under plain adaptive, feedback follows the per-flow hash over all four spines, so for about half the
-  flows within a site it crosses two 1000 km cables, for the whole run. Not under `adaptive_short`: its feedback is hashed over the
+- **C** (step 2, our code): under plain adaptive, feedback follows the per-flow hash over all four spines, so for 6 of the 8
+  flows within a site (counted 2026-12-02) it crosses two 1000 km cables, for the whole run. Not under `adaptive_short`: its feedback is hashed over the
   short routes only.
 - Evidence, counts and the proposed fixes: `2026-12-02-rdma-feedback-controls-review.md`.
 

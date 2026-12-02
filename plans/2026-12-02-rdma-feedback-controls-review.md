@@ -115,9 +115,9 @@ likely explain why it scored below plain adaptive. And to label 0.848 and 0.727 
 - `SwitchNode` (our fat-tree routing, commit c442eee): "data packets only (UDP = RDMA data); everything else falls through to the
   per-flow hash". Ties among data uplinks are broken at random.
 - A leaf has four uplinks toward a leaf of its own site: two to spines of its site (short) and two to spines of the other site (two
-  long cables). So the hash puts the feedback of about half the flows within a site on a 10 ms route, for the whole run (expected from
-  the hash, not counted per flow); between
-  sites every route has one long cable anyway.
+  long cables). So the hash puts the feedback of some flows within a site on a 10 ms route, for the whole run; between sites every
+  route has one long cable anyway. **Counted 2026-12-02** (the program's new per-flow record, `feedback_long_per_pkt`): **6 of the 8
+  flows within a site** (flows 3, 4, 9, 10, 11, 15; not 6 and 7), in both traffic sets (s069–s070 and s073–s074).
 - **Not under adaptive_short** (commit 01a9ff9): it narrows the next hops of every packet, feedback too, to the short routes
   before the data-only branch (`switch-node.cc:855–861`); toward a server of its own site a leaf keeps only the two spines of its
   site (`longcable.cc:807–822`). Its feedback stays short.
@@ -144,7 +144,7 @@ likely explain why it scored below plain adaptive. And to label 0.848 and 0.727 
 **Withdraw for now**: HPCC against DCTCP; "ECMP is worse" under DCTCP or HPCC; "adaptive_short loses with HPCC"; "8 MB is much
 worse"; "TIMELY collapses"; every selective-repeat result at 8,192.
 
-**Stand, but affected by fault C** (no drops in the whole run, no reorder buffer full; plain adaptive, so about half the
+**Stand, but affected by fault C** (no drops in the whole run, no reorder buffer full; plain adaptive, so 6 of the 8
 within-site flows get their feedback over two long cables): 0.848 (adaptive, go-back-N, 65536, DCTCP), 0.727 (adaptive, go-back-N,
 65536, DCQCN).
 
