@@ -139,6 +139,15 @@ const BRIEF_RDMA = {
     if ((k === 'rtoUs' || k === 'nackIntervalUs') && R.mayBe(s, 'lossRecovery', 'ours')) return ` <small class="sm">not used with loss recovery ours (${k === 'rtoUs' ? 'sender resend timer' : 'repeat of a report'} instead)</small>`;
     return '';
   },
+  // a warning beside the reorder buffer: selective repeat with a buffer of 0 under adaptive routing (plans/2026-12-02-simulator-fix-plan.md, check 4)
+  // (always a holder in the reorder buffer's row, so input() can refresh it without drawing the form again)
+  warn(k) { return k === 'reorderPkts' ? `<span data-rdwarn>${BRIEF_RDMA.warnText()}</span>` : ''; },
+  warnText() {
+    const R = BRIEF_RDMA, s = R.s, a = s.ai.reorderPkts;
+    if (!R.mayBe(s, 'rtxMode', 'selective_repeat') || !(R.mayBe(s, 'routing', 'adaptive') || R.mayBe(s, 'routing', 'adaptive_short'))) return '';
+    const zero = a && a.on ? Number(a.min) === 0 : Number(s.vals.reorderPkts) === 0;
+    return zero ? ` <small class="sm" title="With selective repeat and a reorder buffer of 0 the receiving card keeps nothing that arrives ahead of a missing packet. Under adaptive routing almost every packet arrives out of order, so almost all are thrown away and resent: 5.9 % of the ideal goodput with all cables short, every flow stopped on long-cable (checks of 2026-12-02). The honest behaviour of that setting, not a fault of the simulator.">⚠ selective repeat with a reorder buffer of 0: under adaptive routing almost every packet is thrown away and resent</small>` : '';
+  },
 
   // ---- drawing
   row(k) {
@@ -147,10 +156,10 @@ const BRIEF_RDMA = {
     const input = (f, v, kind) => d.kind === 'choice' && kind !== 'meaning'
       ? `<select data-rd="${f}" data-k="${k}">${d.rule.map(c => `<option${String(v) === c ? ' selected' : ''}>${e(c)}</option>`).join('')}</select>`
       : `<input type="${(d.kind === 'int' || d.kind === 'number') && kind !== 'meaning' ? 'number' : 'text'}"${d.kind === 'number' ? ' step="any"' : ''} data-rd="${f}" data-k="${k}" value="${e(v)}"${kind === 'meaning' ? ' placeholder="the line the AI reads about it"' : ''}>`;
-    const fixed = `<span class="rd-v">${input('val', s.vals[k])}${R.note(k)}</span>`;
+    const fixed = `<span class="rd-v">${input('val', s.vals[k])}${R.note(k)}${R.warn(k)}</span>`;
     const free = d.kind === 'choice'
       ? `<span class="rd-v rd-ai">choices: ${d.rule.map(c => `<label><input type="checkbox" data-rd="choice" data-k="${k}" value="${e(c)}"${(a.choices || []).includes(c) ? ' checked' : ''}> ${e(c)}</label>`).join(' ')} · default ${input('def', a.def)}</span>`
-      : `<span class="rd-v rd-ai">from ${input('min', a.min)} to ${input('max', a.max)} · default ${input('def', a.def)}</span>`;
+      : `<span class="rd-v rd-ai">from ${input('min', a.min)} to ${input('max', a.max)} · default ${input('def', a.def)}${R.warn(k)}</span>`;
     return `<div class="rd-row${a.on ? ' rd-on' : ''}" data-k="${k}"><span class="rd-l" title="${e(tip)}"><b>${e(d.label)}</b><small>${e(d.ns3 || k)}</small></span>
       ${a.on ? free : fixed}
       <label class="rd-who" title="${only ? 'the shape of the network: it stays fixed (the measures depend on it)' : 'left to the AI: it chooses a value in each simulation'}"><input type="checkbox" data-rd="ai" data-k="${k}"${a.on ? ' checked' : ''}${only ? ' disabled' : ''}> the AI may change it</label>
@@ -233,6 +242,7 @@ const BRIEF_RDMA = {
     else if (f === 'description') { s.description = t.value; s.descAuto = false; }
     if (R.S.settings[k] && R.S.settings[k].group === 'network') { const p = R.node.querySelector('#rd-pic'); if (p) p.innerHTML = EV.rdmaSvg(R.vals()); }
     if (s.descAuto && f !== 'description') { const d = R.node.querySelector('textarea[data-rd=description]'); if (d) d.value = R.descText(s); }
+    const w = R.node.querySelector('[data-rdwarn]'); if (w) w.innerHTML = R.warnText();
     R.paintGo();
   },
   // the two buttons as the form now stands, without drawing the form again (a field keeps its cursor)

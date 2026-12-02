@@ -1,0 +1,119 @@
+{
+ "id": "long-cable-realistic",
+ "program": "rdma",
+ "description": "A lossless RDMA data-center network, a two-level fat tree: {spines} spine switches and {leaves} leaf switches, every leaf joined to every spine by one cable, and {hostsPerLeaf} servers under each leaf. A server's link carries {hostGbps} Gb/s, a leaf-spine link {fabricGbps} Gb/s. The switches stand in more than one site: the leaves' sites are {leafSites} and the spines' sites {spineSites}, one letter each, the same letter the same site. A leaf-spine cable within a site is {sameSiteKm} km long and one between sites {crossSiteKm} km, so a spine can have both short and long cables; light takes {fiberUsPerKm} us per km of fibre. The switches do not drop packets while they have room: a port whose queue grows too long tells the sender at the other end of its cable to pause (PFC) and keeps headroom for what is still on its way (headroom {headroom}, at most {headroomCapKb} KB a port where it is capped, {headroomFixedKb} KB where it is fixed); each switch has {bufferMb} MB of buffer. Routing: {routing}. The servers send long RDMA flows (traffic {traffic}, pairs {trafficScope}, never to a server under its own leaf: {avoidSameLeaf}), each starting at a random time within the first {startSpreadUs} us. A receiving card that finds a gap: {rtxMode}, with a reorder buffer of {reorderPkts} packets. Each sender sets its rate by {ccMode}. The network is simulated for {simTimeMs} ms; the measures count from {measureFromMs} ms to the end.",
+ "system": {
+  "spines": 4,
+  "leaves": 4,
+  "hostsPerLeaf": 4,
+  "hostGbps": 25,
+  "fabricGbps": 25,
+  "leafSites": "AABB",
+  "spineSites": "AABB",
+  "sameSiteKm": 1,
+  "crossSiteKm": 1000,
+  "cableKm": "",
+  "hostCableM": 10,
+  "fiberUsPerKm": 5,
+  "traffic": "permutation",
+  "trafficScope": "any",
+  "avoidSameLeaf": "yes",
+  "flowSizeMb": 2000,
+  "startSpreadUs": 10000,
+  "trafficSeed": 1,
+  "shortSlackUs": 100,
+  "rtoUs": 2000,
+  "nackIntervalUs": 500,
+  "mtu": 1000,
+  "window": "auto",
+  "headroom": "per_cable_capped",
+  "headroomFixedKb": 512,
+  "pfcShift": 3,
+  "ecn": "auto",
+  "kminKb": 400,
+  "kmaxKb": 1600,
+  "pmax": 0.2,
+  "rateAiMbps": 5,
+  "rateHaiMbps": 50,
+  "minRateMbps": 100,
+  "rpTimerUs": 1500,
+  "alphaResumeUs": 55,
+  "ewmaGain": 0.0625,
+  "rateDecreaseUs": 4,
+  "fastRecoveryTimes": 5,
+  "clampTargetRate": "no",
+  "rateOnFirstCnp": 1.0,
+  "targetUtil": 0.95,
+  "miThresh": 5,
+  "fastReact": "yes",
+  "multiRate": "yes",
+  "sampleFeedback": "no",
+  "simTimeMs": 300,
+  "measureFromMs": 100,
+  "seed": 1,
+  "feedbackRouting": "data",
+  "lossRecovery": "ours",
+  "senderTimerMs": 67.1,
+  "lossThresholdMs": 20,
+  "repeatMs": 20,
+  "holdSender": "yes"
+ },
+ "knobs": {
+  "routing": {
+   "choices": [
+    "ecmp",
+    "adaptive"
+   ],
+   "default": "adaptive",
+   "meaning": "ecmp: every packet of a flow takes the same uplink; adaptive: each packet takes the uplink with the fewest bytes queued"
+  },
+  "rtxMode": {
+   "choices": [
+    "go_back_n",
+    "selective_repeat"
+   ],
+   "default": "go_back_n",
+   "meaning": "go_back_n: a gap at the receiver makes the sender resend from the missing packet on; selective_repeat: only missing packets are resent"
+  },
+  "reorderPkts": {
+   "min": 0,
+   "max": 8192,
+   "default": 8192,
+   "meaning": "packets the receiving card may hold that arrived ahead of a missing one (0: any gap counts as a loss; at most 8,192, about what a card holds)"
+  },
+  "ccMode": {
+   "choices": [
+    "dcqcn",
+    "hpcc",
+    "timely",
+    "dctcp"
+   ],
+   "default": "dcqcn",
+   "meaning": "how each sender sets its rate"
+  },
+  "bufferMb": {
+   "min": 2,
+   "max": 128,
+   "default": 6,
+   "meaning": "the packet memory of each switch, shared by its ports"
+  },
+  "headroomCapKb": {
+   "min": 256,
+   "max": 32768,
+   "default": 1024,
+   "meaning": "the most headroom one switch port keeps for what still arrives after it says pause"
+  }
+ },
+ "goal": {
+  "kind": "given",
+  "target": {
+   "measure": "goodput_frac",
+   "direction": "max"
+  },
+  "conditions": []
+ },
+ "limits": {
+  "simulations": 12,
+  "simulations_per_experiment": 4
+ }
+}
