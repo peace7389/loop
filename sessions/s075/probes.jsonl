@@ -1,1 +1,4 @@
 {"run": "r001", "every": 0.001, "same_result": true, "ts": "2026-12-04T00:38:17"}
+{"run": "r002", "every": 0.001, "same_result": true, "ts": "2026-12-04T00:41:49"}
+{"run": "r003", "every": 0.001, "same_result": true, "ts": "2026-12-04T00:51:41"}
+{"run": "r004", "every": 0.001, "same_result": true, "ts": "2026-12-04T00:53:26"}
