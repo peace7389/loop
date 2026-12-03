@@ -1,0 +1,4 @@
+# one 10 MB flow from server 0 to server 1, starting at t = 0
+1
+# src dst size_bytes start_us
+0 1 10000000 0

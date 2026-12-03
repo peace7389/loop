@@ -4,6 +4,7 @@
 #   scratch/two-hosts/  <- ns-3.49/scratch/two-hosts/   (the simulation scenario; the ns-3 tree itself is not in the repo)
 #   scratch/net/        <- ns-3.49/scratch/net/         (the program that builds a network from a description)
 #   HARNESS_SPEC.md     <- ~/ADRS/openevolve/HARNESS_SPEC.md   (the build specification)
+#   rdma-sim/           <- ~/rdma/ns3-rdma (the RDMA simulator: only the files that differ from stock ns-3.43; rdma-sim/sync.sh)
 set -euo pipefail
 cd "$(dirname "$0")"
 rm -rf scratch/two-hosts   # an exact copy: a file renamed or removed in the ns-3 tree must not stay behind here
@@ -13,5 +14,6 @@ rm -rf scratch/net             # the program that builds a network from a descri
 mkdir -p scratch/net
 cp -p ns-3.49/scratch/net/* scratch/net/
 cp -p "$HOME/ADRS/openevolve/HARNESS_SPEC.md" HARNESS_SPEC.md
+./rdma-sim/sync.sh
 git add -A
 git status --short

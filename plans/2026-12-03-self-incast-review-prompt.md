@@ -17,11 +17,13 @@ and checked plans A to C against the code. Review only: nothing was built or run
 
 ## Where the code is
 
-- **This repository** (public), github.com/peace7389/loop, main 35eb10a: `HISTORY.md` (v2.9 to v2.10),
+- **This repository** (public), github.com/peace7389/loop, main: `HISTORY.md` (v2.9 to v2.10),
   `plans/2026-12-03-reproduction.md`, `harness/rdma.py`, `briefs/long-cable-realistic.json`.
-- **Simulator** (private), github.com/peace7389/ns3-rdma-ooo, branch `fixes`, commit 80775f4.
-  `src/point-to-point/model/` (`switch-node.cc`, `switch-mmu.cc`, `rdma-hw.cc`, `qbb-net-device.cc`,
-  `point-to-point-net-device.cc`) and `scratch/longcable/longcable.cc`. All line numbers below are at this commit.
+- **Simulator:** also in this repository, folder `rdma-sim/` (the files that differ from stock ns-3.43, at the same paths;
+  see `rdma-sim/README.md`), copied from the simulator's commit abba25f, whose code is identical to 80775f4 (only its notes
+  changed). The files cited below are `rdma-sim/src/point-to-point/model/` (`switch-node.cc`, `switch-mmu.cc`, `rdma-hw.cc`,
+  `qbb-net-device.cc`, `point-to-point-net-device.cc`) and `rdma-sim/scratch/longcable/longcable.cc`; all line numbers below
+  hold for them.
 
 ## Corrections made after the reply was first given (the operator saw the first version)
 

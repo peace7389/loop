@@ -1,0 +1,10 @@
+# Ignore everything on scratch by default, except the provided examples
+/*
+!.gitignore
+
+!nested-subdir/
+!subdir/
+!scratch-simulator.cc
+# the long-cable experiment (setup program, settings files, runner)
+!longcable/
+!CMakeLists.txt
