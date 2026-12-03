@@ -35,6 +35,8 @@ const BRIEF_RDMA = {
     // a brief saved before the simulator's fixes (2026-12-02) runs as it did (later_old); open() then sets the fixes for a new session
     s.olds = Object.keys(R.S.later_old || {}).filter(k => k in s.vals && !(k in (b.system || {})) && !(k in kn));
     s.olds.forEach(k => { s.vals[k] = String(R.S.later_old[k]); });
+    // settings added later that a saved brief keeps as it ran (later_keep, 2026-12-03): no message, the brief opens unchanged
+    Object.keys(R.S.later_keep || {}).forEach(k => { if (k in s.vals && !(k in (b.system || {})) && !(k in kn)) s.vals[k] = String(R.S.later_keep[k]); });
     Object.entries(kn).forEach(([k, q]) => {
       if (!(k in s.vals) || !q || typeof q !== 'object') return;
       s.vals[k] = String(q.default);
@@ -90,7 +92,14 @@ const BRIEF_RDMA = {
       + (R.mayBe(s, 'routing', 'adaptive_short') ? 'With adaptive_short, each packet takes, of the uplinks on paths at most {shortSlackUs} us longer (one-way delay) than the shortest path from that switch to the destination, the one with the fewest bytes queued. ' : '')
       + 'The servers send long RDMA flows (traffic {traffic}, pairs {trafficScope}, never to a server under its own leaf: {avoidSameLeaf})'
       + (!(s.ai.startSpreadUs && s.ai.startSpreadUs.on) && Number(s.vals.startSpreadUs) === 0 ? ', all starting at time 0. ' : ', each starting at a random time within the first {startSpreadUs} us. ')
-      + 'A receiving card that finds a gap: {rtxMode}, with a reorder buffer of {reorderPkts} packets. Each sender sets its rate by {ccMode}. '
+      + 'A receiving card that finds a gap: {rtxMode}, with a reorder buffer of {reorderPkts} packets'
+      // the loss threshold in use (2026-12-03): where it is written from the routing (lossThresholdEcmpMs above 0: new briefs, long-cable-pairs);
+      // a brief saved before keeps its description as it was
+      + (String(s.vals.lossRecovery) === 'ours' && Number(s.vals.lossThresholdEcmpMs) > 0 ? ('; it reports a gap as a loss once the gap is {lossThresholdMs} ms old'
+        + (R.mayBe(s, 'routing', 'ecmp') ? ', {lossThresholdEcmpMs} ms with ecmp, where a flow\'s packets keep one path' : '')) : '')
+      + '. Each sender sets its rate by {ccMode}'
+      + (String(s.vals.ownNotice) === 'yes' && R.mayBe(s, 'ccMode', 'dcqcn') ? '; with dcqcn a receiving card sends a congestion notice for a marked packet even when it sends no acknowledgement for it (at most one per 50 us a flow)' : '')
+      + '. '
       + 'The network is simulated for {simTimeMs} ms; the measures count from {measureFromMs} ms to the end.';
   },
   // pause frames (2026-12-03, Mark's and Jakob's feedback, item 1): on (as every brief before), off (lossy), off_long, or 'knob' where the AI chooses

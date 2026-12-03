@@ -28,12 +28,15 @@ PFC_SAYS = {"off": "no port pauses or keeps headroom: the whole buffer is shared
             "off_long": "the ports at both ends of a long leaf-spine cable neither pause nor keep headroom and drop packets when their share of the buffer is full; every other port pauses",
             "on": "every port tells the sender at the other end of its cable to pause when its queue grows too long, and keeps headroom for what is still on its way (no loss while the headroom suffices)"}
 CHOICE_SAYS = {"routing": ROUTING_SAYS, "pfc": PFC_SAYS}
-LATER = ("shortSlackUs", "feedbackRouting", "lossRecovery", "senderTimerMs", "lossThresholdMs", "repeatMs", "holdSender", "pfc")   # settings added after the
+LATER = ("shortSlackUs", "feedbackRouting", "lossRecovery", "senderTimerMs", "lossThresholdMs", "repeatMs", "holdSender", "pfc", "ownNotice", "lossThresholdEcmpMs")   # settings added after the
 # first briefs of this kind (2026-12-01, 2026-12-02, 2026-12-03): a brief that leaves one out has it fixed at its default, or at LATER_OLD's value
 # (pfc's default, on, is how every earlier brief ran)
 # fixes of the simulator (2026-12-02, plans/2026-12-02-simulator-fix-plan.md): a brief written before them runs as it did (these values);
 # the form gives a new session the defaults (the fixes on) and says so
 LATER_OLD = {"feedbackRouting": "hash", "lossRecovery": "as_received"}
+# settings added later that a saved brief keeps as it ran, with no message: the form opens it unchanged (2026-12-03, the operator: "On for new
+# briefs, saved briefs as before"; plans/2026-12-03-plan-c.md); unlike LATER_OLD, the form does not set them to the defaults for a new session
+LATER_KEEP = {"ownNotice": "no", "lossThresholdEcmpMs": 0}
 # name -> (group, kind, label, the ns-3 object and attribute it sets, what it is, default, rule)
 # kind: int, number, choice, text. rule: (min, max) for a number, the choices for a choice, a pattern for a text.
 # FIXED_ONLY: settings the AI may never be given (the shape of the network and where its parts are; the measures depend on them).
@@ -70,10 +73,12 @@ SETTINGS = {
     "lossRecovery": ("card", "choice", "loss recovery", "RdmaHw LossFix", "as_received: the simulator's original loss recovery; ours (the simulator modified by us, 2026-12-02): a sender resend timer, a receiver that reports a gap once it is older than the loss threshold, stale reports ignored, a whole gap resent at once; with ours, senderTimerMs and repeatMs take the place of rtoUs and nackIntervalUs", "ours", ("as_received", "ours")),
     "senderTimerMs": ("card", "number", "sender resend timer (ms)", "RdmaHw SenderRtoNs", "with ours: when nothing has been confirmed for this long, the sender resends from its oldest unconfirmed packet (also the selective_repeat receiver's timeout); 67.1 ms is 4.096 us x 2^14", 67.1, (0.001, 100000)),
     "lossThresholdMs": ("card", "number", "loss threshold (ms)", "RdmaHw LossThresholdNs", "with ours: a gap at the receiver older than this is reported as a loss", 20, (0.001, 100000)),
+    "lossThresholdEcmpMs": ("card", "number", "loss threshold under ecmp (ms)", "RdmaHw LossThresholdNs", "with ours and ecmp routing: a gap at the receiver older than this is reported as a loss (under ecmp a flow's packets keep one path, so a gap is a loss at once); 0: lossThresholdMs, as before 2026-12-03", 0.001, (0, 100000)),
     "repeatMs": ("card", "number", "repeat of a report (ms)", "RdmaHw NACKGenerationInterval", "with ours: the least time between two reports of the same gap", 20, (0.001, 100000)),
     "holdSender": ("card", "choice", "sender held to the receiver's buffer", "RdmaQueuePair", "with ours, selective_repeat and a reorder buffer above 0: yes: the sender never has more packets in flight than the receiver's reorder buffer holds", "yes", ("no", "yes")),
     "mtu": ("card", "int", "payload per packet (bytes)", "RdmaHw Mtu", "the data each packet carries", 1000, (256, 9000)),
     "ccMode": ("card", "choice", "congestion control", "RdmaHw CcMode", "how a sender sets its rate: dcqcn (marks on queues), dctcp (marks, a window), hpcc (precise load per hop), none (line rate), timely (delay)", "dcqcn", ("dcqcn", "dctcp", "hpcc", "none", "timely")),
+    "ownNotice": ("card", "choice", "a notice for a marked packet that sends nothing back", "RdmaHw OwnNotice", "with dcqcn: yes: a marked packet the receiver holds in its reorder buffer, a duplicate, or one whose loss report is held back still sends the sender a congestion notice, as a packet of its own (at most one per 50 us a flow), as a real card does; no: a notice travels only on the acknowledgement a packet triggers (the simulator as received). dctcp, hpcc and timely take their feedback from acknowledgements either way", "yes", ("no", "yes")),
     "window": ("card", "choice", "sending window", "RdmaQueuePair m_win", "auto: a window of the path's bandwidth x round trip for dctcp and hpcc, none otherwise; bdp: always that window; off", "auto", ("auto", "bdp", "off")),
     # the switches
     "pfc": ("switch", "choice", "pause frames (PFC)", "QbbNetDevice QbbEnabled", "; ".join(f"{c}: {t}" for c, t in PFC_SAYS.items()), "on", tuple(PFC_SAYS)),
@@ -368,7 +373,7 @@ def check(b, brief_id, task_text):
     bad += [f"'{k}' is not a setting of the RDMA program" for k in list(knobs) + list(system) if k not in SETTINGS]
     bad += [f"'{k}' is both fixed (system) and adjustable (knobs)" for k in knobs if k in system]
     bad += [f"'{k}' can only be fixed: it is the shape of the network, which the measures depend on" for k in knobs if k in FIXED_ONLY]
-    system = {**{k: LATER_OLD.get(k, SETTINGS[k][5]) for k in LATER if k not in knobs and k not in system}, **system}   # a brief written before a setting existed: as it ran
+    system = {**{k: {**LATER_OLD, **LATER_KEEP}.get(k, SETTINGS[k][5]) for k in LATER if k not in knobs and k not in system}, **system}   # a brief written before a setting existed: as it ran
     b = {**b, "system": system}
     bad += [f"'{k}' is missing: give it a fixed value (system) or make it a knob" for k in SETTINGS if k not in knobs and k not in system]
     bad += [f"fixed setting '{k}': {v!r} is not a value the program accepts" for k, v in system.items() if k in SETTINGS and not ok(k, v)]

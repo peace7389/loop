@@ -853,7 +853,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.answer(200, model_choices(credit=self.local() or trusted))
         if self.path.split("?")[0] == "/api/rdma":   # the settings of the RDMA program, for its set-up form (2026-11-30): rdma.py is the one list
             return self.answer(200, {"settings": {k: dict(zip(("group", "kind", "label", "ns3", "says", "default", "rule"), v)) for k, v in rdma.SETTINGS.items()},
-                                     "groups": rdma.GROUPS, "fixed_only": list(rdma.FIXED_ONLY), "columns": rdma.COLUMNS, "long_us": rdma.LONG_US, "later": list(rdma.LATER), "later_old": rdma.LATER_OLD,
+                                     "groups": rdma.GROUPS, "fixed_only": list(rdma.FIXED_ONLY), "columns": rdma.COLUMNS, "long_us": rdma.LONG_US, "later": list(rdma.LATER), "later_old": rdma.LATER_OLD, "later_keep": rdma.LATER_KEEP,
                                      "choice_says": rdma.CHOICE_SAYS, "marks": rdma.MARKS, "mark_of": rdma.MARK_OF, "outputs": list(rdma.outputs({"system": {"leafSites": "AB", "sameSiteKm": 1, "crossSiteKm": 1000, "fiberUsPerKm": 5}}))})   # each choice's line (2026-12-01); every measure a brief of two sites has
         if self.path.split("?")[0].startswith("/api/sweep/"):
             try:
