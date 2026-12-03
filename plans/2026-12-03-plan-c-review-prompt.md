@@ -165,3 +165,19 @@ speed (25 Gb/s).
 Two small precisions to the reply: in its item 6, "acknowledgements" are all the bytes the cards send that are not data (in rows 3 and
 10 nothing is marked and nothing is paused, so these are acknowledgements and loss reports); in its item 2, the 1.5 holds for both
 seeds (1.48 to 1.55, rows 1, 3, 4, 5).
+
+## Added after the request was written: question 5 looked into
+
+The terminal session has since looked into TIMELY (row 11) and ECMP (row 6) from the code and the runs' own files, without new runs:
+`plans/2026-12-03-plan-c.md`, section "Looked into afterwards". In short:
+- TIMELY's thresholds (TLow 50 µs, THigh 500 µs) are data-center values. Over 1,000 km every round-trip sample is about 40 times
+  THigh, so each update cuts the rate to about a fifth; the flows fall to the 100 Mb/s floor by about 60 ms and stay there.
+- Under ECMP the pair 0-1's data took long routes and its acknowledgements short ones. That pair goes through a 50 ms cycle:
+  10 ms of overflow at the leaf-to-server port (the data sent 10 ms ago plus the acknowledgements sent now; DCQCN is told in
+  microseconds but its effect arrives 10 ms later), 100 to 200 drops at a leaf's long-cable port, then 20 ms before the receiver
+  reports the gap (the loss threshold), 10 ms for the resend, 10 ms of go-back-N copies.
+- Most of seed 1's drops (23,470 of 24,427) are one burst at a spine: one flow had a gap open, so its receiver acknowledged
+  nothing and its sender got no notice while its packets were marked; only a pause frame, 5 ms late over the cable, stopped it.
+  This adds to finding f: a packet held behind a gap brings back no notice at all.
+
+Question 5 becomes: are these readings right, and does the last one change what step 5 should offer?
