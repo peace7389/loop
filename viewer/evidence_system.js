@@ -218,17 +218,17 @@ Object.assign(EV, {
       const k = km(l, s), us = k * perKm, long = us > longUs;
       g += `<line x1="${xs(l, L)}" y1="${yL - 12}" x2="${xs(s, S)}" y2="${yS + 12}" stroke="${long ? 'var(--series-2,#c0392b)' : 'var(--muted,#888)'}" stroke-width="${long ? 2.2 : 1.1}"${long ? ' stroke-dasharray="6 4"' : ''}><title>leaf L${l} to spine S${s}: ${e(k)} km, ${e(Math.round(us * 10) / 10)} us one way (${long ? 'long' : 'short'})</title></line>`;
     }
-    const box = (x, y, name, site, what) => `<g><rect x="${x - 24}" y="${y - 12}" width="48" height="24" rx="5" fill="var(--card,#fff)" stroke="currentColor" stroke-width="1.3"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11">${e(name)}</text>${site ? `<text x="${x + 27}" y="${y - 6}" font-size="10" fill="var(--muted,#777)">${e(site)}</text>` : ''}<title>${e(what)}</title></g>`;
+    const box = (x, y, name, site, what) => `<g><rect x="${x - 24}" y="${y - 12}" width="48" height="24" rx="5" fill="var(--card,#fff)" stroke="currentColor" stroke-width="1.3"/><text x="${x}" y="${y + 4}" text-anchor="middle">${e(name)}</text>${site ? `<text x="${x + 27}" y="${y - 6}" fill="var(--muted,#777)">${e(site)}</text>` : ''}<title>${e(what)}</title></g>`;
     for (let s = 0; s < S; s++) g += box(xs(s, S), yS, `S${s}`, ss[s] || '', `spine switch S${s}${ss[s] ? `, site ${ss[s]}` : ''}`);
     for (let l = 0; l < L; l++) {
       const x = xs(l, L);
       g += box(x, yL, `L${l}`, ls[l] || '', `leaf switch L${l}${ls[l] ? `, site ${ls[l]}` : ''}, ${H} servers`);
       if (H <= 6) for (let h = 0; h < H; h++) { const hx = x + (h - (H - 1) / 2) * 12; g += `<line x1="${x}" y1="${yL + 12}" x2="${hx}" y2="${yH - 5}" stroke="var(--muted,#999)" stroke-width="0.8"/><circle cx="${hx}" cy="${yH}" r="4.5" fill="var(--card,#fff)" stroke="currentColor"><title>a server under L${l}: ${e(v.hostGbps)} Gb/s</title></circle>`; }
-      else g += `<line x1="${x}" y1="${yL + 12}" x2="${x}" y2="${yH - 8}" stroke="var(--muted,#999)"/><text x="${x}" y="${yH + 4}" text-anchor="middle" font-size="11">${H} servers</text>`;
+      else g += `<line x1="${x}" y1="${yL + 12}" x2="${x}" y2="${yH - 8}" stroke="var(--muted,#999)"/><text x="${x}" y="${yH + 4}" text-anchor="middle">${H} servers</text>`;
     }
     const kinds = new Set(); for (let l = 0; l < L; l++) for (let s = 0; s < S; s++) kinds.add(km(l, s) * perKm > longUs ? `long:${km(l, s)}` : `short:${km(l, s)}`);
     const say = [...kinds].sort().map(x => { const [w, k] = x.split(':'); return `${w === 'long' ? '- - -' : '———'} ${w} cable, ${k} km`; }).join(' · ');
-    return `<svg viewBox="0 0 ${W} 222" width="${W}" height="222" role="img" aria-label="the fat tree: ${S} spines, ${L} leaves, ${H} servers per leaf"><g>${g}</g><text x="8" y="218" font-size="11" fill="var(--muted,#666)">${e(say)} · servers ${e(v.hostGbps)} Gb/s, leaf-spine ${e(v.fabricGbps)} Gb/s</text></svg>`;
+    return `<svg viewBox="0 0 ${W} 222" width="${W}" height="222" role="img" aria-label="the fat tree: ${S} spines, ${L} leaves, ${H} servers per leaf"><g>${g}</g><text x="8" y="218" fill="var(--muted,#666)">${e(say)} · servers ${e(v.hostGbps)} Gb/s, leaf-spine ${e(v.fabricGbps)} Gb/s</text></svg>`;
   },
   // a session's picture of its RDMA network: the fat tree at the brief's defaults or at the open simulation's values, and every setting by group,
   // fixed (its value) or left to the AI (its range or choices), with the ns-3 object it sets
