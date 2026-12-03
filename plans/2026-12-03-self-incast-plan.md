@@ -2,10 +2,15 @@
 
 **For Claude chat and the operator.** Claude chat reviewed `plans/2026-12-03-self-incast-review-prompt.md` (agreeing on questions
 1 to 3, the pause estimate and plan B's goal) and asked for checks of five findings (a to e), answers to the questions that were cut
-off (8 to 11), and one plan. Review only: nothing was built or run. Line numbers are those of this repository (main) and of
-`rdma-sim/` (the simulator's commit abba25f, whose code is that of 80775f4). Numbers marked "measured" were read from the
-reproduction's existing output files (`~/rdma/repro/2026-12-03`, all short, pause on, seeds 1 and 2), not from new runs. Numbers
-marked "estimate" are arithmetic. The text audit (`harness/text_audit.py`) was run once on `long-cable-realistic`: it only reads texts.
+off (8 to 11), and one plan (sections 1 to 5, commit d8b8e1a). Its **second review**, the same evening, agreed with the plan in this
+build order, conceded findings a and b, found one more (f, checked here: agree), changed the probe and plan C (marked "second
+review"), and gave the operator's decisions (section 4). Steps 1 to 3 are now built and checked, on branches, not deployed (section 6).
+Nothing of step 4 was run and no AI session was started.
+
+Line numbers in sections 1 to 5 are those of this repository's main and of `rdma-sim/` (the simulator's commit abba25f, whose code is
+that of 80775f4); in section 6 those of the branch `self-incast` and of the simulator's branch `probe`. Numbers marked "measured" in
+sections 1 and 2 were read from the reproduction's existing output files (`~/rdma/repro/2026-12-03`, all short, pause on, seeds 1 and
+2), but for finding f's, which come from the probe's checks (section 6). Numbers marked "estimate" are arithmetic.
 
 ## 1. The five findings
 
@@ -69,6 +74,19 @@ marked "estimate" are arithmetic. The text audit (`harness/text_audit.py`) was r
   under none the drift reaches about 0.5 MB in 300 ms (d). So in plan B drops need more than the drift: a shift of the split, or
   longer runs. Likelier with none than with dcqcn: agree.
 
+**f. (second review) A congestion notice rides only on the acknowledgement that the current packet triggers. Agree.**
+- The receiver ORs each arriving packet's ECN bits into `m_ecn_source` (`rdma-hw.cc:605-610`), and nothing reads it for an
+  acknowledgement (`m_ecn_source` appears only at `rdma-hw.cc:522`, `607-610` and `653`). An acknowledgement or NACK is sent only for a
+  packet that arrives in order or reports a gap (`x == 1 || x == 2`, `rdma-hw.cc:626-628`), with that packet's own `ecnbits != 0` and
+  its own INT header (`ch.udp.ih`); the notice flag is set from it (`rdma-hw.cc:657-658`). A packet held ahead of a missing one returns
+  5 and sends nothing (`rdma-hw.cc:991-999`; Claude chat's 997 is in that block). So a held packet's mark is never reported.
+- In the mixed layout the short-route packets arrive about 10 ms early and are held; the long-route packets fill the gaps and trigger
+  the acknowledgements. The marks reported are the long routes', and hpcc's INT and timely's timestamps describe the long routes only.
+- Measured by the probe's checks (section 6; four servers a leaf, pairs any, dcqcn, seed 1; not plan C): of the marked data packets
+  that reached a receiver over the measured part, those that brought a notice back to their sender were, all short, 885 of 910
+  (97 %); mixed, 63,615 of 268,699 (24 %); mixed with pause frames off, 65,734 of 216,925 (30 %). By sending server in the mixed run,
+  from about 1 % to about 70 %. In that run about three quarters of the marks were lost, more than "about half".
+
 ## 2. The questions that were cut off
 
 **8. Can the new measures leave today's metrics.json and series.csv byte for byte the same? Yes, if three things hold.**
@@ -130,27 +148,34 @@ names a value, an object or an order that a researcher who only reads it would t
 
 ## 3. The plan, in build order
 
-**Step 1. Harness and texts only** (no simulator change; past results and sessions unchanged).
-1. `rdma.outputs`: a kind of flow's measures only where such flows can exist (c).
+**Step 1. Harness and texts only** (no simulator change; past results and sessions unchanged). Built (section 6).
+1. `rdma.outputs`: a kind of flow's measures only where such flows can exist (c); of a simulation's measures the AI gets only the
+   brief's outputs.
 2. ideal_gbps's description: header bytes taken out, acknowledgements not (b).
-3. The RDMA form: a task box (11); ccMode `none` offered; choices in alphabetical order.
-4. The brief of plan B (step 5), as a file.
+3. The RDMA form: a task box (11), with a check that a typed task agrees with its brief; ccMode `none` (the form offered it already);
+   every list of choices in alphabetical order.
+4. The brief of plan B (step 5), as a file: `briefs/long-cable-pairs.json`.
 Checks: the text audit on the new brief (0 marked); `ev_rdmaform.py`, `ev_rdmabrief.py`; `harness_checks/test_rdma.py`.
 
-**Step 2. The simulator's probe** (listen only; a branch from abba25f).
-- `--probe=<s>`, default 10 µs. `probe.csv`, for each kind of port (leaf to server; leaf to spine, short and long; spine to leaf,
-  short and long): the largest and the mean data queue over the step, the share of data packets marked, the share of the step
-  paused. For each leaf: the share of its servers' data packets sent on short uplinks. `probe.json`: the same over the measured part.
-- Checks: metrics.json and series.csv (and summary.json, flows.csv, ports.csv) byte for byte with and without `--probe`, on the
-  runs named in question 8. The marked share is 0 with marking off, the paused share 0 with pause off, and the short share about
+**Step 2. The simulator's probe** (listen only; a branch from abba25f). Built (section 6).
+- `--probe=<s>` (the harness asks for 10 µs). `probe.csv`, for each kind of port (leaf to server; leaf to spine, short and long; spine
+  to leaf, short and long): the largest and the mean data queue over the step, the share of data packets marked, the share of the step
+  paused. For each leaf: the data it put on its short and on its long uplinks, and (second review) the data arriving for its servers
+  over short and over long cables, in Gb/s. For each server (second review): the notices it received; and the data packets it sent
+  that reached their receiver marked (not asked for: added so that the two can be set side by side for each sender; to be dropped
+  if it says too much). `probe.json`: the same over the measured part.
+- Checks: metrics.json, series.csv, flows.csv, ports.csv and goodput.csv byte for byte with and without `--probe` (summary.json and
+  run_info.txt but for the wall time and the run's own folder), on the runs named in question 8. The marked share is 0 with marking off, the paused share 0 with pause off, and the short share about
   0.5 in plan B's mixed layout (a: every pick a fair draw).
 
-**Step 3. The harness's probe for RDMA** (question 9). The RDMA branch in `tools.probe`, `run_many` and the loop; a step down to
-10 µs; a time window for `series(probe=True)`; the tools' and the columns' descriptions (neutral, question 10).
+**Step 3. The harness's probe for RDMA** (question 9). Built (section 6). The RDMA branch in `tools.probe`, `run_many` and the loop;
+a step down to 10 µs; a time window for `series(probe=True)` and, because a tool's answer is cut at 6,000 characters (`loop.py:28`), a
+choice of columns; the tools' and the columns' descriptions (neutral, question 10).
 Checks: `test_rdma.py` with a probe call; the text audit.
 
-**Step 4. Plan C: runs without AI, with the probe; one table to the operator before any AI session.**
-At plan B's settings (one server a leaf, same site, reorderPkts 65,536, 6 MB, 1,024 KB, pause on, go-back-N), two seeds each:
+**Step 4. Plan C: runs without AI, with the probe; one table to the operator before any AI session.** Not started: it waits for the
+operator's word. At plan B's settings (one server a leaf, same site, reorderPkts 65,536, 6 MB, 1,024 KB, pause on, go-back-N), two
+seeds each:
 
 | | cables | congestion control | change from plan B | from |
 |---|---|---|---|---|
@@ -160,12 +185,14 @@ At plan B's settings (one server a leaf, same site, reorderPkts 65,536, 6 MB, 1,
 | 4 | mixed | dcqcn | switch buffer 32 MB | Claude chat |
 | 5 | mixed | dcqcn | reorder buffer 8,192 | terminal |
 | 6 | mixed | dcqcn | routing ecmp | terminal |
-| 7 | mixed | dcqcn | four servers a leaf (uplinks shared: the split can shift) | Claude chat |
-| 8 | all short | dcqcn | four servers a leaf | Claude chat |
-| 9 | all short | none | four servers a leaf (finding b's check) | terminal |
+| 7 | mixed | dcqcn | four servers a leaf, pairs any, as in the reproduction (uplinks shared: the split can shift) | Claude chat; pairs any: second review |
+| 8 | all short | dcqcn | four servers a leaf, pairs any | Claude chat; pairs any: second review |
+| 9 | all short | none | four servers a leaf, pairs any (finding b's check) | terminal; pairs any: second review |
+| 10 | all short | none | — | second review |
 
-18 runs. The reproduction's runs took 106 to 205 s and about 0.5 MB each; a 10 µs probe adds 30,000 rows a run. Side by side on
-the server's CPUs (no GPU): well under an hour.
+20 runs. The reproduction's runs took 106 to 205 s and about 0.5 MB each; the probe adds 4 to 10 % to the time and about 9 MB a run
+(300 ms at 10 µs, section 6). Side by side on the server's CPUs (no GPU): well under an hour. Row 3's seed 1 has already run, as a
+check of the probe (section 6).
 
 **Step 5. Plan B: the session, only at the operator's word.** From `long-cable-realistic`. Fixed: hostsPerLeaf 1, trafficScope
 same_site, reorderPkts 65,536, bufferMb 6, headroomCapKb 1,024, pfc on, rtxMode go_back_n. The AI may change routing (adaptive,
@@ -177,17 +204,85 @@ With one server a leaf and avoidSameLeaf, the traffic is the pairs 0↔1 and 2�
 - A3 (a single-flow traffic choice): not needed, plan B's traffic already gives one flow per destination.
 - A4 (the AI reads the code): not before deciding what to leave out (question 10).
 
-## 4. Decisions for the operator
+## 4. Decisions (the operator's, given in Claude chat's second review)
 
-1. **The answer at 1,000 km** (question 11): check the recommended length by hand (recommended for the first session), or a harness
-   change that refuses a report recommending another length.
-2. **Older texts** call the base simulator faulty (HISTORY.md's v2.9 row, `rdma-sim/NOTES-longcable.md`, the plans of 2026-12-02).
-   Reword them to "the base lacked loss recovery for long links, and we added it"? `rdma-sim/` is not to change while the operator
-   asks Jakob, so not done.
-3. **Plan C's cost** (step 4) before it runs.
+1. **The answer at 1,000 km** (question 11): checked by hand for the first session; no harness change.
+2. **Older texts** that call the base simulator faulty (HISTORY.md's v2.9 row, `rdma-sim/NOTES-longcable.md`, the plans of 2026-12-02)
+   stay as written; HISTORY.md has one line on how to read them, at the head of its timeline.
+3. **Plan C's cost** (step 4): approved. It runs at the operator's word.
 
 ## 5. Jakob, 2026-12-03, 16:39
 
 Asked by the operator whether a timer may be added: "sure do whatever you need with it. I gave it to you as a base to start with
 because it already implements a few of the things you need". Noted in HISTORY.md. In reports: the base lacked loss recovery for long
 links, and we added it. Publishing `rdma-sim/`: the operator is asking Jakob; nothing there changes meanwhile.
+
+## 6. Built: steps 1 to 3 (2026-12-03, evening), checked, not deployed
+
+Nothing here is live: the page on port 8600 and the simulator in `~/rdma/ns3-rdma` are as they were. The harness's part is on this
+repository's branch `self-incast`; the simulator's on the branch `probe` of its private repository (30a1745, from abba25f). `rdma-sim/`
+is not updated while the operator asks Jakob, so the probe's code is not in this repository yet.
+
+**Step 1** (branch `self-incast`).
+- `harness/rdma.py:210` `flow_kinds`, `221` `outputs`: local_frac and cross_site_frac only when flows of both kinds can occur (with one
+  kind only, its fraction would be goodput_frac again); max_gap_local_pkts and max_gap_cross_pkts only for a kind that can occur
+  (trafficScope fixed, or the choices the AI has). `long-cable-realistic`'s outputs are unchanged (its pairs are any).
+- `harness/tools.py:440` `shown`: an RDMA simulation's measures as the AI gets them (results, `metrics`, `list_runs`), the brief's
+  outputs only. metrics.json itself is unchanged; the program still writes 0 for a kind of flow that has none.
+- ideal_gbps's description (`rdma.py:226`): "with the bytes of each data packet's headers taken out (the acknowledgements that share the
+  same links are not)".
+- Every list of choices in alphabetical order, with the descriptions that name them (`rdma.py:23` routing, `27` pause frames, `76`
+  ccMode, and the others); the form shows and writes them in that order (`viewer/brief_rdma.js:112`). Saved briefs keep their order
+  (`long-cable-realistic` is still marked twice by the audit, as before).
+- The RDMA form: "The task the AI reads", above the description (`brief_rdma.js:247`): the harness's sentence until it is changed;
+  typed in, the brief's own task; "write it from the form again" brings the sentence back (`303`, `306`, `322`). The harness refuses a
+  typed task that does not name the aim's measure and its direction, or names a measure the brief does not have (`rdma.py:341`,
+  used at `414`).
+- `briefs/long-cable-pairs.json`: plan B. From `long-cable-realistic`, fixed: hostsPerLeaf 1, trafficScope same_site, reorderPkts
+  65,536, bufferMb 6, headroomCapKb 1,024, pfc on, rtxMode go_back_n; the AI chooses ccMode (dcqcn, dctcp, hpcc, none, timely), crossSiteKm
+  (1 to 1,000, default 1,000) and routing (adaptive, ecmp); aim: the largest goodput_frac; 12 simulations, 4 a turn; the task is
+  question 11's sentence; the description is `long-cable-realistic`'s, and says nothing of why the reorder buffer is 65,536.
+- `harness/text_audit.py:92`, `119-120`: the audit builds an RDMA brief's texts as a session gets them, and now audits the tools'
+  texts too (they reach the AI in its first turn).
+
+**Step 2** (the simulator's branch `probe`, 30a1745).
+- `switch-node.h:249`, `switch-node.cc:125`, `1098-1099`: `SwitchNode::s_markHook`, empty by default, told of a mark after it is set.
+- `scratch/longcable/longcable.cc`: `225` the probe's state; `659-902` its sinks on QbbEnqueue and QbbDequeue, the cards' own counters
+  read (`RdmaHw::qp_cnp`, the receiver's `m_ecn_source.qfb`, every 50 µs at least, as it counts in 16 bits), a row per step; `903`
+  probe.json; `1557` the flag, outside summary.json's list of settings. No random number is drawn, nothing is changed.
+- `probe_checks.py`: six configurations, each run with and without `--probe=1e-05`: the reproduction's all short and mixed (pause on)
+  and mixed with pause off (dcqcn, four servers a leaf, pairs any, seed 1), s074's r005 (hpcc), and plan B's layout with none and with
+  timely. **29 of 29 pass**: metrics.json, series.csv, flows.csv, ports.csv and goodput.csv byte for byte, summary.json and
+  run_info.txt but for the wall time and the run's own folder; the same against the reproduction's runs and r005 (what both hold:
+  r005 was written by an older program); nothing marked under hpcc, none and timely; nothing paused with pause frames off; each leaf's
+  short share 0.500 to 0.501 in plan B's layout with none (0.495 to 0.513 with timely); the data the leaves send up equals what they
+  hand down to their servers, which is the goodput times 1.052 (the headers) with all cables short; the probe's largest queue is at
+  least series.csv's at every one of its rows. Cost: 4 to 10 % more time; probe.csv about 9 MB for 300 ms at 10 µs.
+
+**Step 3** (branch `self-incast`).
+- `harness/tools.py:488` `probe`: for an RDMA network (`509`) the simulation's own command, its name kept, with `--probe`, the RDMA
+  library and time limit; probe.csv kept only if metrics.json and series.csv are byte for byte the first run's; probe.json kept and
+  given in the answer ("measured_part"). `476` `probe_every`: 10 µs for an RDMA network, 0.01 s otherwise. `402`: `run_many`'s run
+  without the probe in the system's own environment. `449` `series`: t_from, t_to (the rows after t_from, up to t_to) and columns.
+- `harness/rdma.py:144-160` the probe's step and texts (each kind of port, each column, by place and count, no cause), `163`
+  `probe_columns`, `257` `record_columns` (measurements may name the probe's columns), `424` `tools_told`. `loop.py:181`, `534`: the
+  system's probe step.
+- `~/research/tools/harness_checks/test_rdma.py` (a scripted session on a tiny fat tree, with the probe's build): **16 of 16**. The
+  test's experiment measures a probe column, so its simulations ran with the probe and the first also without it (the same result);
+  probe of the baseline gave 1,500 rows of 35 columns and the measured part; series gave 100 rows in the window asked for with the
+  columns asked for; measure read a probe column; the probe's text names no cause. (The test used to check that the probe said there
+  was none.)
+- The text audit on `long-cable-pairs`, with the tools' texts: **0 marked** (46 examples, 32 words of preference and 2 lists of choices
+  found, none marked; the words of preference are all in the instructions and answer formats that every brief shares).
+- On a scratch copy of the page (port 8614, served from this branch): `ev_rdmaform.py` 38 of 38 (its expected order of the pause
+  choices updated to the alphabetical one), `ev_rdmabrief.py`, `ev_rdmaflags.py`, `ev_rdmafix.py` pass, and a new `ev_rdmatask.py`
+  (the task box, the agreement check through the page, the order of choices) 17 of 17.
+
+**Two runs that touch step 4.** Step 2's check of the short share ran plan B's layout (seed 1, with the probe) with none: goodput_frac
+0.971, no pause, no drop, the data queued for a server 217 KB on average and 490 KB at most (the drift of finding d, below the pause
+point). That is row 3's seed 1. With timely: goodput_frac 0.004 (the four senders at about their lowest rate, 100 Mb/s each; not
+looked into; plan C has no timely row). Nothing else of step 4 was run.
+
+**To deploy, at the operator's word:** merge `probe` into the simulator's `fixes` and rebuild `~/rdma/ns3-rdma` (the binary the page
+runs), then merge `self-incast` into main; before that the page's short set (home, page, lean) with the RDMA form's checks. `rdma-sim/`
+follows when the operator says (Jakob).

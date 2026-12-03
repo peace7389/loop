@@ -27,7 +27,7 @@ const BRIEF_RDMA = {
   fresh() {
     const R = BRIEF_RDMA, vals = {};
     Object.entries(R.S.settings).forEach(([k, d]) => { vals[k] = String(d.default); });
-    return { base: '', orig: '', from: '', id: '', vals, ai: {}, description: '', descAuto: true, goal: 'given', measure: 'goodput_frac', dir: 'max', conds: '', tol: '', sims: '12', per: '4', more: false, msg: null, busy: '' };
+    return { base: '', orig: '', from: '', id: '', vals, ai: {}, task: '', taskAuto: true, description: '', descAuto: true, goal: 'given', measure: 'goodput_frac', dir: 'max', conds: '', tol: '', sims: '12', per: '4', more: false, msg: null, busy: '' };
   },
   fromBrief(b) {
     const R = BRIEF_RDMA, s = R.fresh(), kn = b.knobs || {};
@@ -46,6 +46,7 @@ const BRIEF_RDMA = {
     s.conds = (g.conditions || []).join('\n'); s.tol = g.tolerance == null ? '' : String(g.tolerance);
     s.sims = String((b.limits || {}).simulations || 12); s.per = String((b.limits || {}).simulations_per_experiment || 4);
     s.description = b.description || ''; s.descAuto = !b.description || b.description === R.descText(s);
+    s.task = b.task || ''; s.taskAuto = !b.task || b.task === EV.taskText(b);
     s.more = Object.keys(kn).some(k => ['dcqcn', 'hpcc'].includes((R.S.settings[k] || {}).group));
     return s;
   },
@@ -108,13 +109,14 @@ const BRIEF_RDMA = {
     const R = BRIEF_RDMA, s = R.s, system = {}, knobs = {};
     Object.entries(R.S.settings).forEach(([k, d]) => {
       const a = s.ai[k];
-      if (a && a.on) knobs[k] = d.kind === 'choice' ? { choices: (a.choices || []).slice(), default: a.def, meaning: a.meaning.trim() }
+      if (a && a.on) knobs[k] = d.kind === 'choice' ? { choices: (a.choices || []).slice().sort(), default: a.def, meaning: a.meaning.trim() }
         : { min: R.num(k, a.min), max: R.num(k, a.max), default: R.num(k, a.def), meaning: a.meaning.trim() };
       else system[k] = R.num(k, s.vals[k]);
     });
     const conds = s.conds.split('\n').map(x => x.trim()).filter(Boolean);
     const goal = s.goal === 'given' ? { kind: 'given', target: { measure: s.measure, direction: s.dir }, conditions: conds, ...(s.tol.trim() ? { tolerance: Number(s.tol) } : {}) } : { kind: 'open' };
-    return { id: id == null ? s.id.trim() : id, program: 'rdma', description: s.descAuto ? R.descText(s) : s.description, system, knobs, goal,
+    const own = !s.taskAuto && s.task.trim() ? { task: s.task.trim() } : {};
+    return { id: id == null ? s.id.trim() : id, program: 'rdma', ...own, description: s.descAuto ? R.descText(s) : s.description, system, knobs, goal,
       limits: { simulations: parseInt(s.sims, 10), simulations_per_experiment: parseInt(s.per, 10) } };
   },
   changed() { const R = BRIEF_RDMA, s = R.s; return !s.base || JSON.stringify(R.toBrief(s.base)) !== s.orig; },
@@ -240,6 +242,9 @@ const BRIEF_RDMA = {
         ${fl('who rules on the tests', EV.armField(), 'default: a researcher and a supervisor')}
         ${fl('the researcher’s AI model', EV.modelField('res'), 'default: local, the model on this machine · or a model on OpenRouter')}
         ${fl('the supervisor’s AI model', EV.modelField('sup'), 'default: DeepSeek V4 Flash on OpenRouter · or local, the model on this machine · only with a supervisor')}</div>`;
+    const taskNow = s.taskAuto ? EV.taskText(R.toBrief('')) : s.task;
+    const task = `<label>The task the AI reads<small>written by the harness from the aim and the settings the AI may change, until you change it · a task of your own must name the aim's measure and, for a given aim, the largest or the smallest; any measure it names must be one of this brief's</small>
+        <textarea data-rd="task" rows="3">${e(taskNow)}</textarea></label>${s.taskAuto ? '' : ' <button class="cl" data-rd="retask">write it from the form again</button>'}`;
     const desc = `<label>The description the AI reads<small>written from the form until you change it; a setting's name in braces is filled with its value, or reads “the knob …” where the AI may change it</small>
         <textarea data-rd="description" rows="5">${e(s.descAuto ? R.descText(s) : s.description)}</textarea></label>${s.descAuto ? '' : ' <button class="cl" data-rd="redesc">write it from the form again</button>'}`;
     const unchanged = s.base && !R.changed();
@@ -257,7 +262,7 @@ const BRIEF_RDMA = {
         ${blk(7, 'the aim', aim)}
         ${blk(8, 'the limits', lim)}
         ${blk(9, 'how the AI runs', runs)}
-        ${blk(10, 'what the AI is told', desc, 'st-wide')}
+        ${blk(10, 'what the AI is told', task + desc, 'st-wide')}
       </div>
       <p class="rd-go"><button data-rd="save"${s.busy ? ' disabled' : ''}${unchanged ? ' disabled title="the form is the saved brief: start it as it is"' : ''}>Save the brief</button>
         <button data-rd="start"${s.busy ? ' disabled' : ''}>${unchanged ? `Start a session on ${e(s.base)}` : 'Save the brief and start a session'}</button>
@@ -295,8 +300,10 @@ const BRIEF_RDMA = {
     else if (f === 'goal') { s.goal = t.value; }
     else if (['measure', 'dir', 'conds', 'tol', 'sims', 'per', 'id'].includes(f)) { s[f] = t.value; }
     else if (f === 'description') { s.description = t.value; s.descAuto = false; }
+    else if (f === 'task') { s.task = t.value; s.taskAuto = false; }
     if (R.S.settings[k] && R.S.settings[k].group === 'network') { const p = R.node.querySelector('#rd-pic'); if (p) p.innerHTML = EV.rdmaSvg(R.vals()); }
     if (s.descAuto && f !== 'description') { const d = R.node.querySelector('textarea[data-rd=description]'); if (d) d.value = R.descText(s); }
+    if (s.taskAuto && f !== 'task') { const x = R.node.querySelector('textarea[data-rd=task]'); if (x) x.value = EV.taskText(R.toBrief('')); }
     const w = R.node.querySelector('[data-rdwarn]'); if (w) w.innerHTML = R.warnText();
     R.node.querySelectorAll('[data-rdnote]').forEach(x => { x.innerHTML = R.note(x.dataset.rdnote); });
     R.paintGo();
@@ -312,6 +319,7 @@ const BRIEF_RDMA = {
     if (f === 'more') { s.more = !s.more; return R.draw(); }
     if (f === 'preset') { const L = R.lens(), v = s.vals; if (t.value === 'mixed') { v.sameSiteKm = L.same; v.crossSiteKm = L.cross; v.cableKm = L.cableKm; } else { v.sameSiteKm = v.crossSiteKm = t.value === 'short' ? L.same : L.cross; v.cableKm = ''; } return R.draw(); }
     if (f === 'redesc') { s.descAuto = true; s.description = ''; return R.draw(); }
+    if (f === 'retask') { s.taskAuto = true; s.task = ''; return R.draw(); }
     if (f === 'save' || f === 'start') return R.save(f === 'start');
   },
   async save(start) {

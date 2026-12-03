@@ -177,8 +177,8 @@ def measurement_problem(ex, brief):
         if lacking:
             l, (series, fine) = lacking[0]
             return (f"measurement {n}: of must be a column a simulation records, or arithmetic over columns of one record" + (f", in every design: design {l} does not record it" if len(designs) > 1 and len(lacking) < len(designs) else "")
-                    + f". What {l if len(designs) > 1 or l != designs[0][0] else 'a simulation'} records: the series (every 0.1 s): {', '.join(series)}. "
-                    f"The probe (every {tools.PROBE_EVERY} s; it only listens): {', '.join(fine)}")
+                    + f". What {l if len(designs) > 1 or l != designs[0][0] else 'a simulation'} records: the series (every {'0.001 s or more' if tools.is_rdma(brief) else '0.1 s'}): {', '.join(series)}. "
+                    f"The probe (every {tools.probe_every():g} s; it only listens): {', '.join(fine)}")
     return None
 
 
@@ -531,7 +531,7 @@ def experiment(ledger, turn, parent, ex, zero=False):
                  rid="X0" if zero else None, by="harness" if zero else None)
     fresh = [r for r in runs if not r["prior"] and not r["twin"]]
     stage("sims", xid)
-    results = dict(zip((r["label"] for r in fresh), tools.run_many([r["params"] for r in fresh], [r["structure"] for r in fresh], probe=tools.PROBE_EVERY if own else None)))
+    results = dict(zip((r["label"] for r in fresh), tools.run_many([r["params"] for r in fresh], [r["structure"] for r in fresh], probe=tools.probe_every() if own else None)))
     def measured(run_id):
         """The experiment's own measurements of one simulation: {name: value}. A simulation that ran earlier has no finer record yet: the harness
         runs it again with the probe, and uses that record only if the result is the same."""

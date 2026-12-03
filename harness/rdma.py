@@ -19,13 +19,14 @@ SITE = r"[A-Z]{1,16}"
 
 # what each routing choice does, the line the AI reads about it (adaptive_short, 2026-12-01, the operator: "Describe adaptive_short to the AI by what it
 # does only, not by its effect"); the set-up form adds a choice's line to the knob's meaning when the choice is ticked
-ROUTING_SAYS = {"ecmp": "a switch sends every packet of a flow on the same uplink (a hash of the flow)",
-                "adaptive": "each packet takes the uplink with the fewest bytes queued, so packets of one flow may take different paths",
-                "adaptive_short": "each packet takes, of the uplinks on paths at most shortSlackUs longer (one-way delay) than the shortest path from that switch to the destination, the one with the fewest bytes queued"}
+# (choices in alphabetical order here and in every list of choices below: an order is not a hint, 2026-12-03, plans/2026-12-03-self-incast-plan.md, question 10)
+ROUTING_SAYS = {"adaptive": "each packet takes the uplink with the fewest bytes queued, so packets of one flow may take different paths",
+                "adaptive_short": "each packet takes, of the uplinks on paths at most shortSlackUs longer (one-way delay) than the shortest path from that switch to the destination, the one with the fewest bytes queued",
+                "ecmp": "a switch sends every packet of a flow on the same uplink (a hash of the flow)"}
 # pause frames (2026-12-03, Mark's and Jakob's feedback, item 1; the program's --pfc): what each choice does
-PFC_SAYS = {"on": "every port tells the sender at the other end of its cable to pause when its queue grows too long, and keeps headroom for what is still on its way (no loss while the headroom suffices)",
-            "off": "no port pauses or keeps headroom: the whole buffer is shared, and a port whose share of it is full drops packets (lossy)",
-            "off_long": "the ports at both ends of a long leaf-spine cable neither pause nor keep headroom and drop packets when their share of the buffer is full; every other port pauses"}
+PFC_SAYS = {"off": "no port pauses or keeps headroom: the whole buffer is shared, and a port whose share of it is full drops packets (lossy)",
+            "off_long": "the ports at both ends of a long leaf-spine cable neither pause nor keep headroom and drop packets when their share of the buffer is full; every other port pauses",
+            "on": "every port tells the sender at the other end of its cable to pause when its queue grows too long, and keeps headroom for what is still on its way (no loss while the headroom suffices)"}
 CHOICE_SAYS = {"routing": ROUTING_SAYS, "pfc": PFC_SAYS}
 LATER = ("shortSlackUs", "feedbackRouting", "lossRecovery", "senderTimerMs", "lossThresholdMs", "repeatMs", "holdSender", "pfc")   # settings added after the
 # first briefs of this kind (2026-12-01, 2026-12-02, 2026-12-03): a brief that leaves one out has it fixed at its default, or at LATER_OLD's value
@@ -51,37 +52,37 @@ SETTINGS = {
     "hostCableM": ("network", "number", "server cable (m)", "QbbChannel Delay", "the length of a server's cable to its leaf", 10, (0.1, 10000)),
     "fiberUsPerKm": ("network", "number", "delay of fibre (us per km)", "QbbChannel Delay", "the time light takes for one km of fibre", 5, (1, 10)),
     # the traffic
-    "traffic": ("traffic", "choice", "traffic pattern", "", "permutation: every server sends one long flow to one other server, each receiving one; all_to_all: every server sends to every other", "permutation", ("permutation", "all_to_all")),
-    "trafficScope": ("traffic", "choice", "which pairs send", "", "any pair, only pairs within a site, or only pairs between sites", "any", ("any", "same_site", "cross_site")),
-    "avoidSameLeaf": ("traffic", "choice", "never to a server under the same leaf", "", "yes: no flow stays inside one leaf switch", "yes", ("yes", "no")),
+    "traffic": ("traffic", "choice", "traffic pattern", "", "all_to_all: every server sends to every other; permutation: every server sends one long flow to one other server, each receiving one", "permutation", ("all_to_all", "permutation")),
+    "trafficScope": ("traffic", "choice", "which pairs send", "", "any: any pair; cross_site: only pairs between sites; same_site: only pairs within a site", "any", ("any", "cross_site", "same_site")),
+    "avoidSameLeaf": ("traffic", "choice", "never to a server under the same leaf", "", "yes: no flow stays inside one leaf switch", "yes", ("no", "yes")),
     "flowSizeMb": ("traffic", "number", "size of each flow (MB)", "RdmaHw AddQueuePair", "bytes each flow has to send; larger than a simulation can deliver keeps every flow busy to the end", 2000, (0.001, 3999)),
     "startSpreadUs": ("traffic", "number", "start spread (us)", "", "each flow starts at a random time between 0 and this (at most measureFromMs)", 10000, (0, 1000000)),
     "trafficSeed": ("traffic", "int", "seed of the traffic", "", "chooses who sends to whom (and the start times)", 1, (1, 1000000)),
     # routing
     "routing": ("routing", "choice", "routing", "SwitchNode", "; ".join(f"{c}: {t}" for c, t in ROUTING_SAYS.items()), "adaptive", tuple(ROUTING_SAYS)),
-    "feedbackRouting": ("routing", "choice", "routing of acknowledgements", "SwitchNode", "with adaptive or adaptive_short: data: each acknowledgement is routed as data is; short: acknowledgements take only the shortest routes; hash: all acknowledgements of a flow take one route, chosen by a hash of the flow (the simulator before 2026-12-02)", "data", ("data", "short", "hash")),
+    "feedbackRouting": ("routing", "choice", "routing of acknowledgements", "SwitchNode", "with adaptive or adaptive_short: data: each acknowledgement is routed as data is; hash: all acknowledgements of a flow take one route, chosen by a hash of the flow (the simulator before 2026-12-02); short: acknowledgements take only the shortest routes", "data", ("data", "hash", "short")),
     "shortSlackUs": ("routing", "number", "slack of adaptive_short (us)", "SwitchNode", "with adaptive_short: how much longer than the shortest path from a switch to the destination (one-way delay) a path may be and still be taken", 100, (0, 1000000)),
     # the network card
     "rtxMode": ("card", "choice", "resending after a gap", "RdmaHw RetransmitMode", "go_back_n: a gap at the receiver sends the sender back to the missing packet and everything after it is sent again; selective_repeat: only the missing packets are sent again", "go_back_n", ("go_back_n", "selective_repeat")),
     "reorderPkts": ("card", "int", "reorder buffer (packets)", "RdmaHw ReorderBufferPackets", "how many packets the receiving card may hold that arrived ahead of a missing one (0: none: any gap counts as a loss)", 0, (0, 1000000)),
     "rtoUs": ("card", "number", "receiver timeout (us)", "RdmaHw RtoNs", "with selective_repeat: after this long with nothing arriving, the receiver asks again for what is missing", 2000, (1, 1000000)),
     "nackIntervalUs": ("card", "number", "gap between two requests for the same packet (us)", "RdmaHw NACKGenerationInterval", "the least time between two requests to resend the same missing packet", 500, (1, 1000000)),
-    "lossRecovery": ("card", "choice", "loss recovery", "RdmaHw LossFix", "ours (the simulator modified by us, 2026-12-02): a sender resend timer, a receiver that reports a gap once it is older than the loss threshold, stale reports ignored, a whole gap resent at once; with ours, senderTimerMs and repeatMs take the place of rtoUs and nackIntervalUs; as_received: the simulator's original loss recovery", "ours", ("ours", "as_received")),
+    "lossRecovery": ("card", "choice", "loss recovery", "RdmaHw LossFix", "as_received: the simulator's original loss recovery; ours (the simulator modified by us, 2026-12-02): a sender resend timer, a receiver that reports a gap once it is older than the loss threshold, stale reports ignored, a whole gap resent at once; with ours, senderTimerMs and repeatMs take the place of rtoUs and nackIntervalUs", "ours", ("as_received", "ours")),
     "senderTimerMs": ("card", "number", "sender resend timer (ms)", "RdmaHw SenderRtoNs", "with ours: when nothing has been confirmed for this long, the sender resends from its oldest unconfirmed packet (also the selective_repeat receiver's timeout); 67.1 ms is 4.096 us x 2^14", 67.1, (0.001, 100000)),
     "lossThresholdMs": ("card", "number", "loss threshold (ms)", "RdmaHw LossThresholdNs", "with ours: a gap at the receiver older than this is reported as a loss", 20, (0.001, 100000)),
     "repeatMs": ("card", "number", "repeat of a report (ms)", "RdmaHw NACKGenerationInterval", "with ours: the least time between two reports of the same gap", 20, (0.001, 100000)),
-    "holdSender": ("card", "choice", "sender held to the receiver's buffer", "RdmaQueuePair", "with ours, selective_repeat and a reorder buffer above 0: yes: the sender never has more packets in flight than the receiver's reorder buffer holds", "yes", ("yes", "no")),
+    "holdSender": ("card", "choice", "sender held to the receiver's buffer", "RdmaQueuePair", "with ours, selective_repeat and a reorder buffer above 0: yes: the sender never has more packets in flight than the receiver's reorder buffer holds", "yes", ("no", "yes")),
     "mtu": ("card", "int", "payload per packet (bytes)", "RdmaHw Mtu", "the data each packet carries", 1000, (256, 9000)),
-    "ccMode": ("card", "choice", "congestion control", "RdmaHw CcMode", "how a sender sets its rate: dcqcn (marks on queues), hpcc (precise load per hop), timely (delay), dctcp (marks, a window), none (line rate)", "dcqcn", ("dcqcn", "hpcc", "timely", "dctcp", "none")),
-    "window": ("card", "choice", "sending window", "RdmaQueuePair m_win", "auto: a window of the path's bandwidth x round trip for hpcc and dctcp, none otherwise; off; bdp: always that window", "auto", ("auto", "off", "bdp")),
+    "ccMode": ("card", "choice", "congestion control", "RdmaHw CcMode", "how a sender sets its rate: dcqcn (marks on queues), dctcp (marks, a window), hpcc (precise load per hop), none (line rate), timely (delay)", "dcqcn", ("dcqcn", "dctcp", "hpcc", "none", "timely")),
+    "window": ("card", "choice", "sending window", "RdmaQueuePair m_win", "auto: a window of the path's bandwidth x round trip for dctcp and hpcc, none otherwise; bdp: always that window; off", "auto", ("auto", "bdp", "off")),
     # the switches
     "pfc": ("switch", "choice", "pause frames (PFC)", "QbbNetDevice QbbEnabled", "; ".join(f"{c}: {t}" for c, t in PFC_SAYS.items()), "on", tuple(PFC_SAYS)),
     "bufferMb": ("switch", "number", "buffer of each switch (MB)", "SwitchMmu buffer_size", "the packet memory of one switch, shared by its ports", 32, (1, 4000)),
-    "headroom": ("switch", "choice", "headroom per port", "SwitchMmu headroom", "the room a port keeps for what still arrives after it says pause: per_cable (what its cable needs, any size), per_cable_capped (what it needs, at most headroomCapKb), fixed (headroomFixedKb on every port)", "per_cable_capped", ("per_cable", "per_cable_capped", "fixed")),
+    "headroom": ("switch", "choice", "headroom per port", "SwitchMmu headroom", "the room a port keeps for what still arrives after it says pause: fixed (headroomFixedKb on every port), per_cable (what its cable needs, any size), per_cable_capped (what it needs, at most headroomCapKb)", "per_cable_capped", ("fixed", "per_cable", "per_cable_capped")),
     "headroomCapKb": ("switch", "number", "most headroom per port (KB)", "SwitchMmu headroom", "with per_cable_capped: the most headroom one port gets", 2048, (1, 2000000)),
     "headroomFixedKb": ("switch", "number", "headroom per port when fixed (KB)", "SwitchMmu headroom", "with fixed: the headroom of every port", 512, (1, 2000000)),
     "pfcShift": ("switch", "int", "share of the free buffer a port may use before it pauses", "SwitchMmu pfc_a_shift", "a port says pause when its queue exceeds the free shared buffer divided by 2 to this power", 3, (0, 10)),
-    "ecn": ("switch", "choice", "ECN marking", "SwitchNode EcnEnabled", "auto: on for dcqcn and dctcp; on; off", "auto", ("auto", "on", "off")),
+    "ecn": ("switch", "choice", "ECN marking", "SwitchNode EcnEnabled", "auto: on for dcqcn and dctcp; off; on", "auto", ("auto", "off", "on")),
     "kminKb": ("switch", "number", "queue where marking starts (KB at 100 Gb/s)", "SwitchMmu kmin", "below this queue no packet is marked; scaled by the port's speed", 400, (1, 1000000)),
     "kmaxKb": ("switch", "number", "queue where marking is certain (KB at 100 Gb/s)", "SwitchMmu kmax", "above this queue every packet is marked; scaled by the port's speed", 1600, (1, 1000000)),
     "pmax": ("switch", "number", "marking chance at kmax", "SwitchMmu pmax", "the chance a packet is marked just below kmax", 0.2, (0, 1)),
@@ -94,14 +95,14 @@ SETTINGS = {
     "ewmaGain": ("dcqcn", "number", "alpha gain", "RdmaHw EwmaGain", "dcqcn: how strongly a new mark moves alpha", 0.0625, (0.0001, 1)),
     "rateDecreaseUs": ("dcqcn", "number", "rate decrease interval (us)", "RdmaHw RateDecreaseInterval", "dcqcn: the least time between two rate cuts", 4, (1, 10000000)),
     "fastRecoveryTimes": ("dcqcn", "int", "fast recovery steps", "RdmaHw FastRecoveryTimes", "dcqcn: steps of fast recovery before the rate increases", 5, (0, 100)),
-    "clampTargetRate": ("dcqcn", "choice", "clamp the target rate", "RdmaHw ClampTargetRate", "dcqcn: whether a cut also lowers the rate it recovers towards", "no", ("yes", "no")),
+    "clampTargetRate": ("dcqcn", "choice", "clamp the target rate", "RdmaHw ClampTargetRate", "dcqcn: whether a cut also lowers the rate it recovers towards", "no", ("no", "yes")),
     "rateOnFirstCnp": ("dcqcn", "number", "rate kept at the first mark", "RdmaHw RateOnFirstCnp", "dcqcn: the share of its rate a sender keeps at its first mark", 1.0, (0.01, 1)),
     # HPCC, in RdmaHw
     "targetUtil": ("hpcc", "number", "target load of a link", "RdmaHw TargetUtil", "hpcc: the share of a link's speed senders aim to fill", 0.95, (0.1, 1)),
     "miThresh": ("hpcc", "int", "steps before a larger increase", "RdmaHw MiThresh", "hpcc: additive steps before it increases faster", 5, (0, 100)),
-    "fastReact": ("hpcc", "choice", "react to every acknowledgement", "RdmaHw FastReact", "hpcc: whether a sender reacts to every acknowledgement, not once a round trip", "yes", ("yes", "no")),
-    "multiRate": ("hpcc", "choice", "a rate per hop", "RdmaHw MultiRate", "hpcc: whether a sender keeps a rate for each hop", "yes", ("yes", "no")),
-    "sampleFeedback": ("hpcc", "choice", "react only to some feedback", "RdmaHw SampleFeedback", "hpcc: whether it reacts only once a round trip or when a queue is not empty", "no", ("yes", "no")),
+    "fastReact": ("hpcc", "choice", "react to every acknowledgement", "RdmaHw FastReact", "hpcc: whether a sender reacts to every acknowledgement, not once a round trip", "yes", ("no", "yes")),
+    "multiRate": ("hpcc", "choice", "a rate per hop", "RdmaHw MultiRate", "hpcc: whether a sender keeps a rate for each hop", "yes", ("no", "yes")),
+    "sampleFeedback": ("hpcc", "choice", "react only to some feedback", "RdmaHw SampleFeedback", "hpcc: whether it reacts only once a round trip or when a queue is not empty", "no", ("no", "yes")),
     # the simulation
     "simTimeMs": ("run", "number", "simulated time (ms)", "Simulator::Stop", "how long the network is simulated", 300, (2, 5000)),
     "measureFromMs": ("run", "number", "measured from (ms)", "", "the measures count from this time to the end; what comes before is the start-up", 100, (0, 4999)),
@@ -135,6 +136,39 @@ COLUMNS = {"goodput_gbps": "data delivered in order to the receivers, all flows,
            "paused_long": "the share of the long leaf-spine cables' ends told to pause (PFC) at t",
            "paused_short": "the same for the short leaf-spine cables", "paused_server": "the same for the servers' cables",
            "max_queue_kb": "the longest data queue in any switch port at t, in KB"}
+
+
+# the probe (2026-12-03, plans/2026-12-03-self-incast-plan.md, steps 2 and 3): the program's --probe, a finer record that only listens
+# (probe.csv, probe.json); the harness runs a simulation again with it and keeps it only if metrics.json and series.csv come out the same.
+# Named by place and by what is counted, never by a cause (question 10).
+PROBE_EVERY = 1e-5   # seconds between two rows when none is asked for: 10 us
+PROBE_MIN = 1e-5     # the finest step the harness runs (300 ms at 10 us: 30,000 rows, about 9 MB)
+PROBE_KINDS = {"down_long": "a spine's port to a leaf over a long cable", "down_short": "a spine's port to a leaf over a short cable",
+               "to_server": "a leaf's port to one of its servers", "up_long": "a leaf's port to a spine over a long cable",
+               "up_short": "a leaf's port to a spine over a short cable"}
+PROBE_COLUMNS = {"<kind>_qmax_kb": "the most data bytes queued in any port of that kind during the step, in KB",
+                 "<kind>_qmean_kb": "the data bytes queued in a port of that kind, averaged over the step and over those ports, in KB",
+                 "<kind>_marked": "the share of the data packets that left ports of that kind during the step and were marked there (ECN); 0 when none left",
+                 "<kind>_paused": "the share of the step those ports were told to pause (PFC), averaged over them (none for to_server: a server sends no pause)",
+                 "leaf<j>_up_short_gbps": "the data leaf j put on its uplinks over short cables during the step, in Gb/s",
+                 "leaf<j>_up_long_gbps": "the same over long cables",
+                 "leaf<j>_in_short_gbps": "the data that arrived at leaf j from the spines over short cables for its servers during the step, in Gb/s",
+                 "leaf<j>_in_long_gbps": "the same over long cables",
+                 "server<i>_marked": "the data packets server i sent that reached their receiver marked, during the step",
+                 "server<i>_notices": "the acknowledgements carrying a congestion notice that server i received during the step"}
+PROBE_ASK = ("A finer record (for each kind of switch port its data queue, marks and pauses; for each leaf its data by uplink and by incoming cable; "
+             "for each server its marked packets and the congestion notices it received) is made by probe(run_id): ask for it first")
+
+
+def probe_columns(b):
+    """The columns of the probe's record (probe.csv) for a simulation of this brief, in the program's order: each kind of switch port (all five,
+    0 where the network has none), each leaf, each server (servers 0 to leaves x hostsPerLeaf - 1, at the most the AI may choose)."""
+    v, kn = values(b), b.get("knobs") or {}
+    leaves = v.get("leaves") or 0
+    per = kn["hostsPerLeaf"]["max"] if isinstance(kn.get("hostsPerLeaf"), dict) and "max" in kn["hostsPerLeaf"] else v.get("hostsPerLeaf") or 0
+    cols = [f"{k}_{m}" for k in ("to_server", "up_short", "up_long", "down_short", "down_long") for m in ("qmax_kb", "qmean_kb", "marked", "paused") if k != "to_server" or m != "paused"]
+    cols += [f"leaf{j}_{m}" for j in range(leaves) for m in ("up_short_gbps", "up_long_gbps", "in_short_gbps", "in_long_gbps")]
+    return cols + [f"server{i}_{m}" for i in range(leaves * per) for m in ("marked", "notices")]
 
 
 def kind(name):
@@ -173,13 +207,27 @@ def has_long(b):
     return any(isinstance(x, (int, float)) and x * per_km > LONG_US for x in km[:1] + (km[1:] if sites(b) else []) + over)
 
 
+def flow_kinds(b):
+    """The kinds of flow a simulation of this brief can have: "local" (within a site), "cross" (between sites). One site: only local; two
+    or more: as trafficScope allows, fixed or at any of the choices the AI has (2026-12-03, Claude chat's finding c: the program writes 0 for
+    a kind of flow that has none, which reads as a collapse)."""
+    if not sites(b):
+        return {"local"}
+    kn = (b.get("knobs") or {}).get("trafficScope")
+    can = set(kn["choices"]) if isinstance(kn, dict) and isinstance(kn.get("choices"), list) else {values(b).get("trafficScope") or "any"}
+    return {k for k, scopes in (("local", {"any", "same_site"}), ("cross", {"any", "cross_site"})) if can & scopes}
+
+
 def outputs(b):
-    """The measures of a simulation, each with what it is ({name: meaning}); the ones between sites and of long cables only where the brief has them."""
+    """The measures of a simulation, each with what it is ({name: meaning}); the ones of a kind of flow only where the brief can have such flows
+    (flow_kinds), the ones of long cables only where the brief has them."""
     w = "over the measured part of the simulation (from measureFromMs to the end)"
     out = {"goodput_gbps": f"data delivered in order to the receiving servers, all flows together, in Gb/s, {w}",
-           "ideal_gbps": "the most the servers' links could deliver to these flows (each server's link shared fairly between its flows), in Gb/s: what the fractions are of",
+           "ideal_gbps": ("the most the servers' links could deliver to these flows (each server's link shared fairly between its flows), in Gb/s, with the "
+                          "bytes of each data packet's headers taken out (the acknowledgements that share the same links are not): what the fractions are of"),
            "goodput_frac": "goodput_gbps divided by ideal_gbps"}
-    if sites(b):
+    kinds = flow_kinds(b)
+    if kinds == {"local", "cross"}:   # with flows of one kind only, its fraction would be goodput_frac again
         out["local_frac"] = "the same fraction for the flows within one site"
         out["cross_site_frac"] = "the same fraction for the flows between sites"
     out["slowest_flow_frac"] = "the lowest fraction any one flow got of its own fair share"
@@ -197,16 +245,19 @@ def outputs(b):
     # the true size of the gaps (2026-12-01, the plan's 4.2): max_reorder_pkts stops at the reorder buffer's size; these do not
     gap = ("the largest gap, in packets, a receiving card saw between the packet it expected next and a later one that arrived, {who}, {w}; counted "
            "whatever its reorder buffer holds, also beyond it (after a loss, packets still on their way count too)")
-    out["max_gap_local_pkts"] = gap.format(who="over the flows within a site" if sites(b) else "over all flows (all are within one site)", w=w)
-    if sites(b):
-        out["max_gap_cross_pkts"] = gap.format(who="over the flows between sites", w=w)
+    if "local" in kinds:
+        who = ("over all flows (all are within one site)" if not sites(b) else "over all flows (all are within a site)" if kinds == {"local"}
+               else "over the flows within a site")
+        out["max_gap_local_pkts"] = gap.format(who=who, w=w)
+    if "cross" in kinds:
+        out["max_gap_cross_pkts"] = gap.format(who="over all flows (all are between sites)" if kinds == {"cross"} else "over the flows between sites", w=w)
     return out
 
 
 def record_columns(b):
-    """The columns of a simulation's record over time (series.csv), and of its finer record (this system has none)."""
+    """The columns of a simulation's record over time (series.csv), and of its finer record (the probe's, probe.csv)."""
     cols = [c for c in COLUMNS if (c not in ("local_gbps", "cross_site_gbps") or sites(b)) and (c != "paused_long" or has_long(b))]
-    return cols, []
+    return cols, probe_columns(b)
 
 
 def series_step_us(v):
@@ -287,6 +338,25 @@ def headroom_problems(v):
     return bad
 
 
+def task_problems(task, goal, outs):
+    """What makes a task written by hand disagree with its brief (2026-12-03: the RDMA form has a box for it; on 2026-11-17 a typed task had
+    contradicted its brief, session s031). With a given aim the task names the aim's measure and its direction (largest, highest or most for
+    max; smallest, lowest or least for min); every measure it names is one of this brief's outputs. Whatever else it says, the operator checks."""
+    words = set(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", task))
+    low, bad = {w.lower() for w in words}, []
+    t = goal.get("target") if goal.get("kind") == "given" and isinstance(goal.get("target"), dict) else None
+    if t:
+        if t.get("measure") not in words:
+            bad.append(f"the task must name the aim's measure, {t.get('measure')}")
+        if not low & ({"largest", "highest", "most"} if t.get("direction") == "max" else {"smallest", "lowest", "least"}):
+            bad.append(f"the task must ask for the {'largest' if t.get('direction') == 'max' else 'smallest'} {t.get('measure')}, as the aim does")
+    every = set(outputs({"system": {"leafSites": "AB", "sameSiteKm": 1, "crossSiteKm": 1000, "fiberUsPerKm": 5}}))   # every measure there is
+    other = sorted(w for w in words if w in every and w not in outs)
+    if other:
+        bad.append(f"the task names {', '.join(other)}, which this brief does not measure")
+    return bad
+
+
 def check(b, brief_id, task_text):
     """check_brief for a brief of this kind. Returns it with its description's {placeholders} filled and its task written."""
     knobs, system, goal, limits = (b.get(k) if isinstance(b.get(k), dict) else {} for k in ("knobs", "system", "goal", "limits"))
@@ -340,6 +410,8 @@ def check(b, brief_id, task_text):
             bad.append("goal.tolerance is a number of per cent above 0 and below 100: two results closer than this count as equal")
     elif goal.get("kind") != "open":
         bad.append("goal.kind must be open or given")
+    if isinstance(b.get("task"), str) and b["task"].strip() and outs:   # a task of the brief's own must agree with it
+        bad += task_problems(b["task"], goal, outs)
     bad += [f"limits.{k} must be a whole number of at least 1" for k in ("simulations", "simulations_per_experiment") if type(limits.get(k)) is not int or limits[k] < 1]
     used = set(re.findall(r"\{(\w+)\}", b["description"])) if isinstance(b.get("description"), str) else set()
     bad += [f"the description uses {{{k}}}, which is not one of the brief's settings" for k in sorted(used - set(system) - set(knobs))]
@@ -351,14 +423,22 @@ def check(b, brief_id, task_text):
 
 def tools_told(tools):
     """The manifest's lines about the tools, as they are true for this system: its record has a row every millisecond or so, the measured part
-    is set by measureFromMs, and it has no probe and no packet trace."""
+    is set by measureFromMs, its probe is its program's (2026-12-03), and it has no packet trace."""
     t = dict(tools)
-    t["series"] = ("series(run_id, every_n): the simulation's record over time, a row every series step (1 ms, or longer for a simulation over 500 ms), "
-                   "times in seconds of the simulation; columns: " + "; ".join(f"{c}: {m}" for c, m in COLUMNS.items()))
+    t["series"] = ("series(run_id, every_n, probe, t_from, t_to, columns): the simulation's record over time, a row every series step (1 ms, or longer for a simulation over 500 ms), "
+                   "times in seconds of the simulation; at most 100 rows (every every_n-th, or further apart when there are more). probe=true: the probe's record instead (see probe). "
+                   "t_from, t_to: only the rows after t_from, up to t_to (a row at time t stands for the step that ends at t). columns: only these columns (a list of names, or names "
+                   "separated by commas), t first; an answer is cut at 6,000 characters. The series' columns: " + "; ".join(f"{c}: {m}" for c, m in COLUMNS.items()))
     if "measure" in t:
         t["measure"] = re.sub(r"from 2 s to the end", "from measureFromMs to the end", str(t["measure"]))
     if "probe" in t:
-        t["probe"] = "probe: not available for this system (its simulator has no probe); series and measure read what each simulation recorded"
+        t["probe"] = ("probe(run_id, every): a finer look at a simulation you already ran. The harness runs the same simulation again (same settings, same seeds) with a probe "
+                      "that only listens, and keeps its record only if the measures and the series come out byte for byte those of the first run: no result can change by "
+                      f"it, and it costs no simulation (it takes as long as one). A row every `every` seconds (left out: {PROBE_EVERY:g}; at least {PROBE_MIN:g}), each over "
+                      "the step that ends at its time t. The kinds of switch port: " + "; ".join(f"{k}: {m}" for k, m in PROBE_KINDS.items()) + ". Its columns: "
+                      + "; ".join(f"{c}: {m}" for c, m in PROBE_COLUMNS.items()) + ". A kind of port the network does not have has 0 in its columns. It answers with "
+                      "the columns it recorded and the same measures over the measured part; read the record with measure (of: any of its columns) or "
+                      "series(run_id, every_n, probe=true, t_from, t_to, columns)")
     if "grep_trace" in t:
         t["grep_trace"] = "grep_trace: not available for this system (its simulator writes no packet trace)"
     return t

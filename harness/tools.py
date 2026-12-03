@@ -381,9 +381,7 @@ def run_many(param_sets, structures=None, probe=None):
     (network.apply), or None; a simulation that has some is run on the changed network, which its result names.
     probe: seconds between the samples of a finer record that only listens (probe.csv), or None. The first simulation is then also run without
     it, beside it, and each result says whether the two gave the same measures ("probe_same"): the probe must not change what a simulation gives."""
-    RUNS = _runs()
-    if is_rdma(BRIEF):   # an RDMA network: no probe (its program has none), more time (a simulation takes minutes)
-        probe = None
+    RUNS = _runs()   # an RDMA network: more time (a simulation takes minutes); its program has a probe too (2026-12-03, rdma.py)
     first = max([int(p.name[1:]) for p in RUNS.iterdir() if re.fullmatch(r"r\d{3}", p.name)], default=0) + 1
     jobs, results, deadline = [], [], time.time() + (rdma.RUN_TIMEOUT if is_rdma(BRIEF) else RUN_TIMEOUT)
     env = {"LD_LIBRARY_PATH": str(rdma.LIB)} if is_rdma(BRIEF) else {"LD_LIBRARY_PATH": str(NS3 / "build/lib"), "TWOHOSTS_SCHED": POLICY}
@@ -401,7 +399,7 @@ def run_many(param_sets, structures=None, probe=None):
         if probe and twin is None:   # the same simulation without the probe, into a folder of its own that is not kept
             plain = out / "_plain"
             plain.mkdir()
-            twin = (rid, plain, subprocess.Popen([c.replace(str(out), str(plain)) if c.startswith("--out=") else c for c in cmd], cwd=plain, env={"LD_LIBRARY_PATH": str(NS3 / "build/lib"), "TWOHOSTS_SCHED": POLICY}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+            twin = (rid, plain, subprocess.Popen([c.replace(str(out), str(plain)) if c.startswith("--out=") else c for c in cmd], cwd=plain, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
     for rid, clean, clamps, out, t0, proc in jobs:
         try:
             said = proc.communicate(timeout=max(1, deadline - time.time()))[0]
@@ -420,7 +418,7 @@ def run_many(param_sets, structures=None, probe=None):
         if proc.returncode or not (out / "metrics.json").exists():
             results.append({**res, "error": (said or f"exit {proc.returncode}")[-800:]})
             continue
-        res.update(metrics=json.loads((out / "metrics.json").read_text()), used=json.loads((out / "params.json").read_text()))
+        res.update(metrics=shown(json.loads((out / "metrics.json").read_text())), used=json.loads((out / "params.json").read_text()))
         with (RUNS / "index.json").open("a") as f:
             f.write(json.dumps({"id": rid, "params": res["used"], "metrics": res["metrics"]}) + "\n")
         results.append(res)
@@ -439,18 +437,45 @@ def _dir(run_id):
         raise ValueError(f"unknown run {run_id!r}")
     return _runs() / run_id
 
-def metrics(run_id):
-    return json.loads((_dir(run_id) / "metrics.json").read_text())
+def shown(m):
+    """A simulation's measures as the researcher is told of them. An RDMA network's program writes every measure it has, 0 for a kind of flow the
+    traffic cannot have or a pause that cannot happen; the AI gets the brief's outputs only (rdma.outputs; 2026-12-03, Claude chat's finding c)."""
+    out = BRIEF.get("outputs") if BRIEF and is_rdma(BRIEF) else None
+    return {k: v for k, v in m.items() if k in out} if isinstance(out, dict) else m
 
-def series(run_id, every_n=1, probe=False):
+def metrics(run_id):
+    return shown(json.loads((_dir(run_id) / "metrics.json").read_text()))
+
+def series(run_id, every_n=1, probe=False, t_from=None, t_to=None, columns=None):
+    """A simulation's record over time (series.csv), or the probe's (probe.csv, probe=True): at most 100 rows, every every_n-th or further apart.
+    t_from, t_to: only the rows after t_from, up to t_to (a row at time t stands for the step that ends at t, as in measure). columns: only these
+    (a list, or names separated by commas), t first. (2026-12-03: an RDMA network's probe has some forty columns and a row every 10 us, and
+    what a tool answers is cut at 6,000 characters.)"""
     if probe and not (_dir(run_id) / "probe.csv").is_file():
         return "this simulation has no probe record yet: ask for probe(run_id) first"
     rows = (_dir(run_id) / ("probe.csv" if probe else "series.csv")).read_text().splitlines()
-    step = max(int(every_n), 1, -(-(len(rows) - 1) // 100))
-    return "\n".join([rows[0]] + rows[1::step][:100])
+    head, body = rows[0].split(","), [r for r in rows[1:] if r.strip()]
+    if t_from is not None or t_to is not None:
+        lo, hi = (float("-inf") if t_from is None else float(t_from)), (float("inf") if t_to is None else float(t_to))
+        body = [r for r in body if lo < float(r.split(",", 1)[0]) <= hi]
+    if columns:
+        want = [str(x).strip() for x in (columns.split(",") if isinstance(columns, str) else columns) if str(x).strip()]
+        unknown = [x for x in want if x not in head]
+        if unknown:
+            return f"error: {', '.join(unknown)}: not recorded here. The columns: {', '.join(head[1:])}"
+        idx = [0] + [head.index(x) for x in want if x != head[0]]
+        rows = [",".join(head[i] for i in idx)]
+        body = [",".join(r.split(",")[i] for i in idx) for r in body]
+    step = max(int(every_n), 1, -(-len(body) // 100))
+    return "\n".join([rows[0]] + body[::step][:100]) + ("" if body else "\n(no row in this window)")
 
-PROBE_EVERY = 0.01   # seconds between the probe's samples when none is asked for
+PROBE_EVERY = 0.01   # seconds between the probe's samples when none is asked for (two hosts, a network; an RDMA network: rdma.PROBE_EVERY)
 PROBE_LOG = "probes.jsonl"   # in the session's folder: each probe the harness ran on a simulation that existed, and whether the result was the same
+
+
+def probe_every():
+    """The probe's step when none is asked for, for this session's kind of system."""
+    return rdma.PROBE_EVERY if is_rdma(BRIEF) else PROBE_EVERY
 
 
 def _columns(run_id):
@@ -460,36 +485,55 @@ def _columns(run_id):
     return head("series.csv"), head("probe.csv")
 
 
-def probe(run_id, every=PROBE_EVERY):
+def probe(run_id, every=None):
     """A finer look at a simulation that has already run (2026-11-18, the operator: the researcher may ask for measurements the simulator did
     not record, and may not change what a simulation gives). The harness runs the same simulation again, same settings, same seed, same
     scheduling policy, with the program's probe: trace sinks that only listen (TCP's round-trip time, retransmission timeout, bytes in flight,
     slow-start threshold and the receiver's window; the longest wait in each queue; the device's transmit queue), sampled every `every` seconds.
-    It keeps probe.csv only if metrics.json and series.csv of that second run are byte for byte those of the first. Costs no simulation."""
+    It keeps probe.csv only if metrics.json and series.csv of that second run are byte for byte those of the first. Costs no simulation.
+    An RDMA network (2026-12-03, plans/2026-12-03-self-incast-plan.md, step 3): its program's probe (rdma.PROBE_COLUMNS), every rdma.PROBE_EVERY
+    unless asked otherwise, and probe.json, the same measures over the measured part, which the answer gives too."""
     d = _dir(run_id)
-    if is_rdma(BRIEF):
-        return "error: this system has no probe (its simulator records no finer look); series and measure read what each simulation recorded"
-    every = min(max(float(every), 0.001), 1.0)
+    R = is_rdma(BRIEF)
+    every = probe_every() if every is None else float(every)
+    if R:
+        params = json.loads((d / "params.json").read_text())
+        every = min(max(every, rdma.PROBE_MIN), float(params.get("simTimeMs", rdma.SETTINGS["simTimeMs"][5])) / 1000.0)
+    else:
+        every = min(max(every, 0.001), 1.0)
     tmp = d / "_probe"
     shutil.rmtree(tmp, ignore_errors=True)
     tmp.mkdir()
     try:
-        if (d / "network.txt").is_file():
+        env, limit = {"LD_LIBRARY_PATH": str(NS3 / "build/lib"), "TWOHOSTS_SCHED": POLICY}, RUN_TIMEOUT
+        if R:   # the same command as the simulation's own, its name included (rdma.command writes params.json into tmp)
+            cmd = [f"--name={run_id}" if c.startswith("--name=") else c for c in rdma.command(params, tmp)]
+            env, limit = {"LD_LIBRARY_PATH": str(rdma.LIB)}, rdma.RUN_TIMEOUT
+        elif (d / "network.txt").is_file():
             cmd = [str(NET_BIN), f"--net={d / 'network.txt'}", f"--out={tmp}"]
         else:
             cmd = [str(BIN)] + [f"--{k}={v}" for k, v in json.loads((d / "params.json").read_text()).items()] + [f"--out={tmp}"]
-        r = subprocess.run(cmd + [f"--probe={every}"], cwd=tmp, env={"LD_LIBRARY_PATH": str(NS3 / "build/lib"), "TWOHOSTS_SCHED": POLICY}, capture_output=True, text=True, timeout=RUN_TIMEOUT)
+        r = subprocess.run(cmd + [f"--probe={every}"], cwd=tmp, env=env, capture_output=True, text=True, timeout=limit)
         same = r.returncode == 0 and all((tmp / f).is_file() and (tmp / f).read_bytes() == (d / f).read_bytes() for f in ("metrics.json", "series.csv"))
         with (SESSION / PROBE_LOG).open("a") as f:
             f.write(json.dumps({"run": run_id, "every": every, "same_result": same, "ts": time.strftime("%Y-%m-%dT%H:%M:%S")}) + "\n")
         if not same:
             return f"error: the simulation run again with the probe did not give the same result as before ({(r.stderr or '')[-200:] or 'its measures or its series differ'}): the probe's record is not kept"
         shutil.move(str(tmp / "probe.csv"), str(d / "probe.csv"))
+        if R and (tmp / "probe.json").is_file():
+            shutil.move(str(tmp / "probe.json"), str(d / "probe.json"))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     rows = (d / "probe.csv").read_text().splitlines()
+    over = json.loads((d / "probe.json").read_text()) if R and (d / "probe.json").is_file() else None
     return json.dumps({"run": run_id, "every_s": every, "samples": len(rows) - 1, "columns": rows[0].split(",")[1:], "same_result": True,
-                       "note": "the same simulation run again with trace sinks that only listen; its measures and its series are byte for byte those of the first run. Read it with measure (of: any of these columns) or series(run_id, every_n, probe=true)"})
+                       **({"measured_part": over} if over else {}),
+                       "note": ("the same simulation run again with a probe that only listens; its measures and its series are byte for byte those of the first run. "
+                                + ("measured_part: the same measures over the measured part (ports: for each kind of port, its number, the largest and the mean data queue in KB, the data packets that left, "
+                                   "those marked there and their share, the share of the time paused; leaves: for each leaf its data by uplink and by incoming cable in Gb/s, and the share it put on short uplinks; "
+                                   "servers: for each server its data packets that reached their receiver marked, and the notices it received). " if over else "")
+                                + ("Read it with measure (of: any of these columns) or series(run_id, every_n, probe=true, t_from, t_to, columns)" if R else
+                                   "Read it with measure (of: any of these columns) or series(run_id, every_n, probe=true)"))})
 
 
 MEASURE_STATS = {"mean": "the average", "min": "the lowest sample", "max": "the highest sample", "std": "the standard deviation", "first": "the first sample", "last": "the last sample",
@@ -522,7 +566,7 @@ def measure(run_id, of, stat="mean", t_from=None, t_to=None, level=None):
     source = "series.csv" if used <= set(coarse) else "probe.csv" if fine and used <= set(fine) else None
     if source is None:
         return (f"error: {', '.join(sorted(used - set(coarse) - set(fine))) or of} is not recorded for this simulation. The series has: {', '.join(coarse)}. "
-                + (f"The probe has: {', '.join(fine)}" if fine else "" if is_rdma(BRIEF) else "A finer record with TCP's round-trip time, its retransmission timeout, bytes in flight, the receiver's window and the waiting times in the queues is made by probe(run_id): ask for it first"))
+                + (f"The probe has: {', '.join(fine)}" if fine else rdma.PROBE_ASK if is_rdma(BRIEF) else "A finer record with TCP's round-trip time, its retransmission timeout, bytes in flight, the receiver's window and the waiting times in the queues is made by probe(run_id): ask for it first"))
     rows = (_dir(run_id) / source).read_text().splitlines()
     cols = rows[0].split(",")
     data = [dict(zip(cols, map(float, r.split(",")))) for r in rows[1:] if r.strip()]

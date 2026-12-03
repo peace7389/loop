@@ -18,7 +18,7 @@ not records of the ledger. What the model wrote (its reasoning, its answers) is 
 Operator only: it prints a report (Markdown) or writes it to --out; no agent is shown it."""
 import argparse, json, re, statistics, sys
 from pathlib import Path
-import network, tools
+import network, rdma, tools
 
 EXAMPLE = re.compile(r"\bfor example\b|\be\.g\.|\bsuch as\b", re.I)
 PREFER = re.compile(r"\b(usually|typically|often|best|better|prefer(?:s|red|ably)?|most likely|start with|first try|try first|recommended)\b", re.I)
@@ -88,7 +88,9 @@ def built(brief_id):
     texts = {}
     for arm, competitors in (("supervised", True), ("hypotheses", False), ("plain", False)):
         brief = {**tools.load_brief(brief_id), **tools.MANIFEST}
-        if brief.get("topology"):
+        if tools.is_rdma(brief):   # an RDMA network: its own outputs and the tools as told for it, as tools.open_session gives them (2026-12-03)
+            brief["outputs"] = rdma.outputs(brief); brief["tools"] = rdma.tools_told(brief["tools"])
+        elif brief.get("topology"):
             brief["outputs"] = network.outputs(brief["topology"]); brief["tools"] = network.tools_told(brief["tools"])
         loop.COMP["on"] = competitors
         schema = loop.answer_format(json.loads((H / "schema.json").read_text()), brief)
@@ -113,6 +115,9 @@ def built(brief_id):
     b = tools.load_brief(brief_id)
     texts["the brief: its task"] = b["task"]; texts["the brief: its description"] = b["description"]
     texts["the brief: the meaning of its settings"] = "\n".join(f"{k}: {v.get('meaning', '')}" for k, v in (b.get("knobs") or {}).items())
+    told = {**b, **tools.MANIFEST}   # the tools as a session on this brief is told of them, in the brief its first turn gives (2026-12-03: the RDMA probe's text)
+    told = rdma.tools_told(told["tools"]) if tools.is_rdma(told) else network.tools_told(told["tools"]) if told.get("topology") else told["tools"]
+    texts["the tools, as a session is told of them"] = "\n".join(f"{k}: {v}" for k, v in told.items())
     return b, texts
 
 
