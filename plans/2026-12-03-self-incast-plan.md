@@ -4,8 +4,9 @@
 1 to 3, the pause estimate and plan B's goal) and asked for checks of five findings (a to e), answers to the questions that were cut
 off (8 to 11), and one plan (sections 1 to 5, commit d8b8e1a). Its **second review**, the same evening, agreed with the plan in this
 build order, conceded findings a and b, found one more (f, checked here: agree), changed the probe and plan C (marked "second
-review"), and gave the operator's decisions (section 4). Steps 1 to 3 are now built and checked, on branches, not deployed (section 6).
-Nothing of step 4 was run and no AI session was started.
+review"), and gave the operator's decisions (section 4). Steps 1 to 3 were built and checked on branches, then, at the operator's go
+(with one more probe column and rows 11 and 12 the operator asked for), deployed as v2.11 on 2026-12-03 at 21:04 (section 6); plan C
+(step 4) ran after it: `plans/2026-12-03-plan-c.md`. No AI session was started.
 
 Line numbers in sections 1 to 5 are those of this repository's main and of `rdma-sim/` (the simulator's commit abba25f, whose code is
 that of 80775f4); in section 6 those of the branch `self-incast` and of the simulator's branch `probe`. Numbers marked "measured" in
@@ -174,8 +175,8 @@ a step down to 10 µs; a time window for `series(probe=True)` and, because a too
 choice of columns; the tools' and the columns' descriptions (neutral, question 10).
 Checks: `test_rdma.py` with a probe call; the text audit.
 
-**Step 4. Plan C: runs without AI, with the probe; one table to the operator before any AI session.** Not started: it waits for the
-operator's word. At plan B's settings (one server a leaf, same site, reorderPkts 65,536, 6 MB, 1,024 KB, pause on, go-back-N), two
+**Step 4. Plan C: runs without AI, with the probe; one table to the operator before any AI session.** Ran 2026-12-03, 20:58-21:02,
+after the simulator's deploy: `plans/2026-12-03-plan-c.md`. At plan B's settings (one server a leaf, same site, reorderPkts 65,536, 6 MB, 1,024 KB, pause on, go-back-N), two
 seeds each:
 
 | | cables | congestion control | change from plan B | from |
@@ -223,9 +224,9 @@ Asked by the operator whether a timer may be added: "sure do whatever you need w
 because it already implements a few of the things you need". Noted in HISTORY.md. In reports: the base lacked loss recovery for long
 links, and we added it. Publishing `rdma-sim/`: the operator is asking Jakob; nothing there changes meanwhile.
 
-## 6. Built: steps 1 to 3 (2026-12-03, evening), checked, not deployed
+## 6. Built: steps 1 to 3 (2026-12-03, evening), checked; deployed 21:04 as v2.11
 
-Nothing here is live: the page on port 8600 and the simulator in `~/rdma/ns3-rdma` are as they were. The harness's part is on this
+Deployed at the operator's go (the end of this section). Until then nothing here was live. The harness's part is on this
 repository's branch `self-incast`; the simulator's on the branch `probe` of its private repository (30a1745, and 9a374a3: one more column and plan C's runner; from abba25f). `rdma-sim/`
 is not updated while the operator asks Jakob, so the probe's code is not in this repository yet.
 
@@ -293,6 +294,10 @@ is not updated while the operator asks Jakob, so the probe's code is not in this
 point). That is row 3's seed 1. With timely: goodput_frac 0.004 (the four senders at about their lowest rate, 100 Mb/s each; not
 looked into; plan C has no timely row). Nothing else of step 4 was run.
 
-**To deploy, at the operator's word:** merge `probe` into the simulator's `fixes` and rebuild `~/rdma/ns3-rdma` (the binary the page
-runs), then merge `self-incast` into main; before that the page's short set (home, page, lean) with the RDMA form's checks. `rdma-sim/`
-follows when the operator says (Jakob).
+**Deployed, 2026-12-03, 21:04, tagged v2.11** (the operator's go, only while no session ran): the simulator's `fixes` fast-forwarded
+to `probe` 9a374a3 and `~/rdma/ns3-rdma` rebuilt (its output for plan B's layout with none, probe included, byte for byte the branch
+build's); on a scratch copy of this branch home, page and lean pass, and polish fails its parts 2 and 4 with the same lines as on main
+(older than this branch: the header strip's items, font sizes 10 and 11 in `evidence_system.js`; left as they are); main fast-forwarded
+to `self-incast` 7112103, the page's server restarted; on the live page home and the five RDMA form checks pass (`ev_rdmatask` without
+the part that saves briefs); `test_rdma.py` 16 of 16 on the deployed tree. `rdma-sim/` is unchanged (the operator is asking Jakob), so
+it lacks the probe (30a1745, 9a374a3).
