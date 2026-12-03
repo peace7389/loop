@@ -531,7 +531,7 @@ def probe(run_id, every=None):
                        "note": ("the same simulation run again with a probe that only listens; its measures and its series are byte for byte those of the first run. "
                                 + ("measured_part: the same measures over the measured part (ports: for each kind of port, its number, the largest and the mean data queue in KB, the data packets that left, "
                                    "those marked there and their share, the share of the time paused; leaves: for each leaf its data by uplink and by incoming cable in Gb/s, and the share it put on short uplinks; "
-                                   "servers: for each server its data packets that reached their receiver marked, and the notices it received). " if over else "")
+                                   "servers: for each server its data packets that reached their receiver marked, the notices it received, and the data that arrived at its leaf's port to it in Gb/s). " if over else "")
                                 + ("Read it with measure (of: any of these columns) or series(run_id, every_n, probe=true, t_from, t_to, columns)" if R else
                                    "Read it with measure (of: any of these columns) or series(run_id, every_n, probe=true)"))})
 

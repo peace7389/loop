@@ -163,7 +163,8 @@ Checks: the text audit on the new brief (0 marked); `ev_rdmaform.py`, `ev_rdmabr
   paused. For each leaf: the data it put on its short and on its long uplinks, and (second review) the data arriving for its servers
   over short and over long cables, in Gb/s. For each server (second review): the notices it received; and the data packets it sent
   that reached their receiver marked (not asked for: added so that the two can be set side by side for each sender; to be dropped
-  if it says too much). `probe.json`: the same over the measured part.
+  if it says too much); and (the operator, with the go for plan C) the data arriving at its leaf's port to it, in Gb/s, so that the
+  largest arrival rate at one port can be read where a leaf has more than one server. `probe.json`: the same over the measured part.
 - Checks: metrics.json, series.csv, flows.csv, ports.csv and goodput.csv byte for byte with and without `--probe` (summary.json and
   run_info.txt but for the wall time and the run's own folder), on the runs named in question 8. The marked share is 0 with marking off, the paused share 0 with pause off, and the short share about
   0.5 in plan B's mixed layout (a: every pick a fair draw).
@@ -189,8 +190,13 @@ seeds each:
 | 8 | all short | dcqcn | four servers a leaf, pairs any | Claude chat; pairs any: second review |
 | 9 | all short | none | four servers a leaf, pairs any (finding b's check) | terminal; pairs any: second review |
 | 10 | all short | none | — | second review |
+| 11 | mixed | timely | — | the operator, with the go |
+| 12 | all short | timely | — | the operator, with the go |
 
-20 runs. The reproduction's runs took 106 to 205 s and about 0.5 MB each; the probe adds 4 to 10 % to the time and about 9 MB a run
+24 runs (the runner: the simulator's `scratch/longcable/plan_c.py`). The table to the operator, one row a run: goodput (within and
+between sites for rows 7 to 9), resent share, the queue at the leaf-to-server ports (mean and largest), the largest arrival rate at one
+such port over any 1 ms as a share of its speed, marks made, notices received and their share of the marked packets that arrived,
+paused share (long cables, short cables, servers), drops (measured part, whole run), each leaf's short share, flows stopped. The reproduction's runs took 106 to 205 s and about 0.5 MB each; the probe adds 4 to 10 % to the time and about 9 MB a run
 (300 ms at 10 µs, section 6). Side by side on the server's CPUs (no GPU): well under an hour. Row 3's seed 1 has already run, as a
 check of the probe (section 6).
 
@@ -220,24 +226,24 @@ links, and we added it. Publishing `rdma-sim/`: the operator is asking Jakob; no
 ## 6. Built: steps 1 to 3 (2026-12-03, evening), checked, not deployed
 
 Nothing here is live: the page on port 8600 and the simulator in `~/rdma/ns3-rdma` are as they were. The harness's part is on this
-repository's branch `self-incast`; the simulator's on the branch `probe` of its private repository (30a1745, from abba25f). `rdma-sim/`
+repository's branch `self-incast`; the simulator's on the branch `probe` of its private repository (30a1745, and 9a374a3: one more column and plan C's runner; from abba25f). `rdma-sim/`
 is not updated while the operator asks Jakob, so the probe's code is not in this repository yet.
 
 **Step 1** (branch `self-incast`).
-- `harness/rdma.py:210` `flow_kinds`, `221` `outputs`: local_frac and cross_site_frac only when flows of both kinds can occur (with one
+- `harness/rdma.py:211` `flow_kinds`, `222` `outputs`: local_frac and cross_site_frac only when flows of both kinds can occur (with one
   kind only, its fraction would be goodput_frac again); max_gap_local_pkts and max_gap_cross_pkts only for a kind that can occur
   (trafficScope fixed, or the choices the AI has). `long-cable-realistic`'s outputs are unchanged (its pairs are any).
 - `harness/tools.py:440` `shown`: an RDMA simulation's measures as the AI gets them (results, `metrics`, `list_runs`), the brief's
   outputs only. metrics.json itself is unchanged; the program still writes 0 for a kind of flow that has none.
-- ideal_gbps's description (`rdma.py:226`): "with the bytes of each data packet's headers taken out (the acknowledgements that share the
+- ideal_gbps's description (`rdma.py:227-228`): "with the bytes of each data packet's headers taken out (the acknowledgements that share the
   same links are not)".
 - Every list of choices in alphabetical order, with the descriptions that name them (`rdma.py:23` routing, `27` pause frames, `76`
   ccMode, and the others); the form shows and writes them in that order (`viewer/brief_rdma.js:112`). Saved briefs keep their order
   (`long-cable-realistic` is still marked twice by the audit, as before).
 - The RDMA form: "The task the AI reads", above the description (`brief_rdma.js:247`): the harness's sentence until it is changed;
   typed in, the brief's own task; "write it from the form again" brings the sentence back (`303`, `306`, `322`). The harness refuses a
-  typed task that does not name the aim's measure and its direction, or names a measure the brief does not have (`rdma.py:341`,
-  used at `414`).
+  typed task that does not name the aim's measure and its direction, or names a measure the brief does not have (`rdma.py:342`,
+  used at `415`).
 - `briefs/long-cable-pairs.json`: plan B. From `long-cable-realistic`, fixed: hostsPerLeaf 1, trafficScope same_site, reorderPkts
   65,536, bufferMb 6, headroomCapKb 1,024, pfc on, rtxMode go_back_n; the AI chooses ccMode (dcqcn, dctcp, hpcc, none, timely), crossSiteKm
   (1 to 1,000, default 1,000) and routing (adaptive, ecmp); aim: the largest goodput_frac; 12 simulations, 4 a turn; the task is
@@ -245,31 +251,35 @@ is not updated while the operator asks Jakob, so the probe's code is not in this
 - `harness/text_audit.py:92`, `119-120`: the audit builds an RDMA brief's texts as a session gets them, and now audits the tools'
   texts too (they reach the AI in its first turn).
 
-**Step 2** (the simulator's branch `probe`, 30a1745).
+**Step 2** (the simulator's branch `probe`, 30a1745 and 9a374a3).
 - `switch-node.h:249`, `switch-node.cc:125`, `1098-1099`: `SwitchNode::s_markHook`, empty by default, told of a mark after it is set.
 - `scratch/longcable/longcable.cc`: `225` the probe's state; `659-902` its sinks on QbbEnqueue and QbbDequeue, the cards' own counters
   read (`RdmaHw::qp_cnp`, the receiver's `m_ecn_source.qfb`, every 50 µs at least, as it counts in 16 bits), a row per step; `903`
   probe.json; `1557` the flag, outside summary.json's list of settings. No random number is drawn, nothing is changed.
+- 9a374a3, at the operator's request for plan C's table: per server, the data that enters the queue of its leaf's port to it
+  (`server<i>_in_gbps`, probe.json `in_gbps`); with one server a leaf it equals the leaf's arrivals, with four it splits them by port.
+  And `scratch/longcable/plan_c.py`, plan C's runner and table.
 - `probe_checks.py`: six configurations, each run with and without `--probe=1e-05`: the reproduction's all short and mixed (pause on)
   and mixed with pause off (dcqcn, four servers a leaf, pairs any, seed 1), s074's r005 (hpcc), and plan B's layout with none and with
-  timely. **29 of 29 pass**: metrics.json, series.csv, flows.csv, ports.csv and goodput.csv byte for byte, summary.json and
+  timely. **35 of 35 pass**: metrics.json, series.csv, flows.csv, ports.csv and goodput.csv byte for byte, summary.json and
   run_info.txt but for the wall time and the run's own folder; the same against the reproduction's runs and r005 (what both hold:
   r005 was written by an older program); nothing marked under hpcc, none and timely; nothing paused with pause frames off; each leaf's
   short share 0.500 to 0.501 in plan B's layout with none (0.495 to 0.513 with timely); the data the leaves send up equals what they
   hand down to their servers, which is the goodput times 1.052 (the headers) with all cables short; the probe's largest queue is at
-  least series.csv's at every one of its rows. Cost: 4 to 10 % more time; probe.csv about 9 MB for 300 ms at 10 µs.
+  least series.csv's at every one of its rows; the arrivals at the ports to the servers, added over the servers, equal the leaves'
+  arrivals for their servers at every row and over the measured part (9a374a3). Cost: 4 to 10 % more time; probe.csv about 9 MB for 300 ms at 10 µs.
 
 **Step 3** (branch `self-incast`).
 - `harness/tools.py:488` `probe`: for an RDMA network (`509`) the simulation's own command, its name kept, with `--probe`, the RDMA
   library and time limit; probe.csv kept only if metrics.json and series.csv are byte for byte the first run's; probe.json kept and
   given in the answer ("measured_part"). `476` `probe_every`: 10 µs for an RDMA network, 0.01 s otherwise. `402`: `run_many`'s run
   without the probe in the system's own environment. `449` `series`: t_from, t_to (the rows after t_from, up to t_to) and columns.
-- `harness/rdma.py:144-160` the probe's step and texts (each kind of port, each column, by place and count, no cause), `163`
-  `probe_columns`, `257` `record_columns` (measurements may name the probe's columns), `424` `tools_told`. `loop.py:181`, `534`: the
+- `harness/rdma.py:144-161` the probe's step and texts (each kind of port, each column, by place and count, no cause), `164`
+  `probe_columns`, `258` `record_columns` (measurements may name the probe's columns), `425` `tools_told`. `loop.py:181`, `534`: the
   system's probe step.
 - `~/research/tools/harness_checks/test_rdma.py` (a scripted session on a tiny fat tree, with the probe's build): **16 of 16**. The
   test's experiment measures a probe column, so its simulations ran with the probe and the first also without it (the same result);
-  probe of the baseline gave 1,500 rows of 35 columns and the measured part; series gave 100 rows in the window asked for with the
+  probe of the baseline gave 1,500 rows of 39 columns and the measured part; series gave 100 rows in the window asked for with the
   columns asked for; measure read a probe column; the probe's text names no cause. (The test used to check that the probe said there
   was none.)
 - The text audit on `long-cable-pairs`, with the tools' texts: **0 marked** (46 examples, 32 words of preference and 2 lists of choices

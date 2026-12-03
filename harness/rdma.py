@@ -155,9 +155,10 @@ PROBE_COLUMNS = {"<kind>_qmax_kb": "the most data bytes queued in any port of th
                  "leaf<j>_in_short_gbps": "the data that arrived at leaf j from the spines over short cables for its servers during the step, in Gb/s",
                  "leaf<j>_in_long_gbps": "the same over long cables",
                  "server<i>_marked": "the data packets server i sent that reached their receiver marked, during the step",
-                 "server<i>_notices": "the acknowledgements carrying a congestion notice that server i received during the step"}
+                 "server<i>_notices": "the acknowledgements carrying a congestion notice that server i received during the step",
+                 "server<i>_in_gbps": "the data that arrived at the port of server i's leaf to server i during the step, in Gb/s"}
 PROBE_ASK = ("A finer record (for each kind of switch port its data queue, marks and pauses; for each leaf its data by uplink and by incoming cable; "
-             "for each server its marked packets and the congestion notices it received) is made by probe(run_id): ask for it first")
+             "for each server its marked packets, the congestion notices it received and the data arriving at its leaf's port to it) is made by probe(run_id): ask for it first")
 
 
 def probe_columns(b):
@@ -168,7 +169,7 @@ def probe_columns(b):
     per = kn["hostsPerLeaf"]["max"] if isinstance(kn.get("hostsPerLeaf"), dict) and "max" in kn["hostsPerLeaf"] else v.get("hostsPerLeaf") or 0
     cols = [f"{k}_{m}" for k in ("to_server", "up_short", "up_long", "down_short", "down_long") for m in ("qmax_kb", "qmean_kb", "marked", "paused") if k != "to_server" or m != "paused"]
     cols += [f"leaf{j}_{m}" for j in range(leaves) for m in ("up_short_gbps", "up_long_gbps", "in_short_gbps", "in_long_gbps")]
-    return cols + [f"server{i}_{m}" for i in range(leaves * per) for m in ("marked", "notices")]
+    return cols + [f"server{i}_{m}" for i in range(leaves * per) for m in ("marked", "notices", "in_gbps")]
 
 
 def kind(name):
