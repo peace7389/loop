@@ -19,4 +19,6 @@
 
 **Added to the simulator:** a NIC's own CNP for a marked packet that triggers no ACK, at most one per 50 µs a flow. With it DCQCN hears 0.66 of the marks instead of 0.45, and goodput is unchanged (0.93). Details: `plans/2026-12-03-plan-c.md`.
 
+**An AI session on the same question** (s075, 2026-12-04; researcher and supervisor both the local model Qwen3.8-Flash-Next, 12 simulations): the same reading as the reproduction, found by the AI in turn 2: a flow within a site is split over short and long paths about 10 ms apart (gaps up to 28,482 packets against the buffer's 8,192; 0.95 at 1 km, 0.47 at 1,000 km). One claim it did not support: that its best settings share a common 0.47 ceiling, set by the senders over the long round trip; it never measured that.
+
 **Our question:** how does your switch's adaptive routing pick a port? Does it pick for every packet (as the simulator does: the uplink with the fewest bytes queued), or keep one port for a flow for a while (flowlets, or a re-pick after a time or an idle gap)? Per packet, a receiver must hold about 10 ms of data out of order. One port for a while moves whole bursts down one path, which changes both the self-incast and that need.

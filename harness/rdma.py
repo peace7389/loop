@@ -157,23 +157,26 @@ PROBE_COLUMNS = {"<kind>_qmax_kb": "the most data bytes queued in any port of th
                  "<kind>_paused": "the share of the step those ports were told to pause (PFC), averaged over them (none for to_server: a server sends no pause)",
                  "leaf<j>_up_short_gbps": "the data leaf j put on its uplinks over short cables during the step, in Gb/s",
                  "leaf<j>_up_long_gbps": "the same over long cables",
+                 "leaf<j>_up_spine<k>_gbps": "the data leaf j put on its uplink to spine k during the step, in Gb/s (one column for each of its uplinks)",
                  "leaf<j>_in_short_gbps": "the data that arrived at leaf j from the spines over short cables for its servers during the step, in Gb/s",
                  "leaf<j>_in_long_gbps": "the same over long cables",
                  "server<i>_marked": "the data packets server i sent that reached their receiver marked, during the step",
                  "server<i>_notices": "the acknowledgements carrying a congestion notice that server i received during the step",
                  "server<i>_in_gbps": "the data that arrived at the port of server i's leaf to server i during the step, in Gb/s"}
-PROBE_ASK = ("A finer record (for each kind of switch port its data queue, marks and pauses; for each leaf its data by uplink and by incoming cable; "
+PROBE_ASK = ("A finer record (for each kind of switch port its data queue, marks and pauses; for each leaf its data on each uplink, and up and in by kind of cable; "
              "for each server its marked packets, the congestion notices it received and the data arriving at its leaf's port to it) is made by probe(run_id): ask for it first")
 
 
 def probe_columns(b):
     """The columns of the probe's record (probe.csv) for a simulation of this brief, in the program's order: each kind of switch port (all five,
-    0 where the network has none), each leaf, each server (servers 0 to leaves x hostsPerLeaf - 1, at the most the AI may choose)."""
+    0 where the network has none), each leaf (its four sums, then each of its uplinks, spine 0 first), each server (servers 0 to leaves x
+    hostsPerLeaf - 1, at the most the AI may choose)."""
     v, kn = values(b), b.get("knobs") or {}
     leaves = v.get("leaves") or 0
     per = kn["hostsPerLeaf"]["max"] if isinstance(kn.get("hostsPerLeaf"), dict) and "max" in kn["hostsPerLeaf"] else v.get("hostsPerLeaf") or 0
     cols = [f"{k}_{m}" for k in ("to_server", "up_short", "up_long", "down_short", "down_long") for m in ("qmax_kb", "qmean_kb", "marked", "paused") if k != "to_server" or m != "paused"]
-    cols += [f"leaf{j}_{m}" for j in range(leaves) for m in ("up_short_gbps", "up_long_gbps", "in_short_gbps", "in_long_gbps")]
+    # each leaf's uplinks one by one, after its four sums (2026-12-04, the operator: "add each leaf's rate per uplink, not only the sums by kind")
+    cols += [f"leaf{j}_{m}" for j in range(leaves) for m in ("up_short_gbps", "up_long_gbps", "in_short_gbps", "in_long_gbps") + tuple(f"up_spine{k}_gbps" for k in range(v.get("spines") or 0))]
     return cols + [f"server{i}_{m}" for i in range(leaves * per) for m in ("marked", "notices", "in_gbps")]
 
 
