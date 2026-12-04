@@ -30,6 +30,9 @@ TOLERANCE = 1.0  # per cent: two results closer than this count as equal. The br
 DEFAULT_TOLERANCE = 1.0  # what a brief that states none gets
 # v2 (C4): what the tolerance means in a decision rule, as decision_rules.py and decided_by_little apply it; said with each turn's tolerance
 TOLERANCE_IN_A_RULE = "in a decision rule == holds for two values closer than that; <, <=, > and >= compare the numbers as measured, and a check that two measured results decide by less is marked"
+# a run id cited for its simulation: "r002", "series r001", "run: r001", or after the simulation's label, which may hold digits, dots
+# and dashes ("cross1 r002", "timely_ecmp_0.1_0.3 (r007)"; s076: a finding of the supervisor about "cross1 r002" was left out)
+RUN_REF = re.compile(r"(?:[\w.\- ]*?[\s:(]\s*)?(r\d+)\)?")
 LEDGER_TOKENS = 100_000  # the loop stops when the rendered ledger is larger than this
 WAIT = "the report cannot be accepted yet: "   # said once per session; the answer after it is taken as it comes
 NEED = WAIT + "a hypothesis that has a checked decision rule needs a verdict. Still without one: "
@@ -2263,7 +2266,7 @@ def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervi
     # run r001 (s041, 2026-11-17: three whys about a series were refused, and with them the turn's hypotheses and experiment)
     run_sim = {r["body"]["run_id"]: r["id"] for r in ledger if r["type"] == "simulation" and r["body"].get("run_id")}
     def of_run(a):
-        m = re.fullmatch(r"(?:[A-Za-z_ ]+[ :])?\s*(r\d+)", a.strip()) if isinstance(a, str) else None
+        m = RUN_REF.fullmatch(a.strip()) if isinstance(a, str) else None
         return run_sim.get(m.group(1), a) if m else a
     # what the tools returned about each run (its T records): a rethink that names a run id rests on that run's simulation and on its readings (s048, 2026-11-22)
     by_id, readings_of = {r["id"]: r for r in ledger}, {}
@@ -2272,7 +2275,7 @@ def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervi
             args = ((by_id.get(r.get("parent")) or {}).get("body") or {}).get("args") or {}
             if args.get("run_id") or args.get("run"):
                 readings_of.setdefault(args.get("run_id") or args.get("run"), []).append(r["id"])
-    run_of = lambda a: (m.group(1) if isinstance(a, str) and (m := re.fullmatch(r"(?:[A-Za-z_ ]+[ :])?\s*(r\d+)", a.strip())) else None)
+    run_of = lambda a: (m.group(1) if isinstance(a, str) and (m := RUN_REF.fullmatch(a.strip())) else None)
     # A why is not fixed by how it was first stated. Its standing now (stand) is what a rethink or a revising why last made it; it is fresh when no
     # result has come in since it was last settled, when this answer rethinks it, or when it is one of this answer's own. A hypothesis comes only from
     # a why that is worth verifying AND fresh: the early guesses are looked at again in the light of each new result before anything is built on them.
@@ -3067,7 +3070,7 @@ def _ref_kinds(ledger):
     kinds = {r["id"]: r["type"] for r in ledger}
     run_sim = {r["body"]["run_id"]: r["id"] for r in ledger if r["type"] == "simulation" and (r.get("body") or {}).get("run_id")}
     def of_run(a):   # a run id stands for its simulation, as in a why's about
-        m = re.fullmatch(r"(?:[A-Za-z_ ]+[ :])?\s*(r\d+)", a.strip()) if isinstance(a, str) else None
+        m = RUN_REF.fullmatch(a.strip()) if isinstance(a, str) else None
         return run_sim.get(m.group(1), a) if m else a
     return kinds, of_run
 
