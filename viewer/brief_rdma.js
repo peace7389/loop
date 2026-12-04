@@ -27,7 +27,7 @@ const BRIEF_RDMA = {
   fresh() {
     const R = BRIEF_RDMA, vals = {};
     Object.entries(R.S.settings).forEach(([k, d]) => { vals[k] = String(d.default); });
-    return { base: '', orig: '', from: '', id: '', vals, ai: {}, task: '', taskAuto: true, description: '', descAuto: true, holdBefore: false, goal: 'given', measure: 'goodput_frac', dir: 'max', conds: '', tol: '', sims: '12', per: '4', more: false, msg: null, busy: '' };
+    return { base: '', orig: '', from: '', id: '', vals, ai: {}, task: '', taskAuto: true, description: '', descAuto: true, holdBefore: false, sizeBefore: false, goal: 'given', measure: 'goodput_frac', dir: 'max', conds: '', tol: '', sims: '12', per: '4', more: false, msg: null, busy: '' };
   },
   fromBrief(b) {
     const R = BRIEF_RDMA, s = R.fresh(), kn = b.knobs || {};
@@ -48,9 +48,16 @@ const BRIEF_RDMA = {
     s.conds = (g.conditions || []).join('\n'); s.tol = g.tolerance == null ? '' : String(g.tolerance);
     s.sims = String((b.limits || {}).simulations || 12); s.per = String((b.limits || {}).simulations_per_experiment || 4);
     s.description = b.description || ''; s.descAuto = !b.description || b.description === R.descText(s);
-    // a brief saved before 2026-12-04 has no sentence on selective_repeat's hold (holdBefore): it opens as saved, and its description still
-    // follows the form without that sentence until the operator adds it (the button beside the description)
-    if (!s.descAuto && R.holdSays(s)) { s.holdBefore = true; s.descAuto = b.description === R.descText(s); if (!s.descAuto) s.holdBefore = false; }
+    // a brief saved before a sentence of the form existed (2026-12-04: selective_repeat's hold, holdBefore; the size of a packet, sizeBefore): it
+    // opens as saved, and its description still follows the form without those sentences until the operator adds them (the button beside it)
+    if (!s.descAuto) {
+      for (const [hb, sb] of [[false, true], [true, false], [true, true]]) {
+        if (hb && !R.holdSays(s)) continue;
+        s.holdBefore = hb; s.sizeBefore = sb;
+        if (b.description === R.descText(s)) { s.descAuto = true; break; }
+      }
+      if (!s.descAuto) { s.holdBefore = false; s.sizeBefore = false; }
+    }
     s.task = b.task || ''; s.taskAuto = !b.task || b.task === EV.taskText(b);
     s.more = Object.keys(kn).some(k => ['dcqcn', 'hpcc'].includes((R.S.settings[k] || {}).group));
     return s;
@@ -71,7 +78,7 @@ const BRIEF_RDMA = {
     if (!g || g.program !== 'rdma') { R.s = R.fresh(); R.s.msg = { bad: true, text: `Session ${sid} is not on an RDMA network: it cannot fill this form.` }; return R.draw(); }
     const saved = new Set((R.ctx.st || {}).rdma_briefs || []);
     let id = `${g.id}-again`.slice(0, 56), n = 1; while (saved.has(id)) id = `${g.id}-again`.slice(0, 54) + '-' + (++n);
-    R.s = R.fromBrief({ ...g, description: g.description }); R.s.from = sid; R.s.id = id; R.s.description = ''; R.s.descAuto = true; R.s.holdBefore = false;
+    R.s = R.fromBrief({ ...g, description: g.description }); R.s.from = sid; R.s.id = id; R.s.description = ''; R.s.descAuto = true; R.s.holdBefore = false; R.s.sizeBefore = false;
     // the session's run settings too, as the two-host form does (brief_editor.js openFrom): its agents' models, who rules, draft, baseline
     // (2026-12-01: a copy of s073, both agents local, came up with the supervisor's default, DeepSeek V4 Flash)
     const f = m.flags || {}, nw = EV.nw;
@@ -87,6 +94,8 @@ const BRIEF_RDMA = {
     const R = BRIEF_RDMA, two = new Set(String(s.vals.leafSites || '')).size > 1;
     return (R.pauseOf(s) === 'on' ? 'A lossless RDMA' : 'An RDMA') + ' data-center network, a two-level fat tree: {spines} spine switches and {leaves} leaf switches, every leaf joined to every spine by one cable, '
       + 'and {hostsPerLeaf} servers under each leaf. A server\'s link carries {hostGbps} Gb/s, a leaf-spine link {fabricGbps} Gb/s. '
+      // the size of a packet (2026-12-04, the operator: "add the packet size to the description"): the program's mtu, the data a packet carries
+      + (s.sizeBefore ? '' : 'Each packet carries {mtu} bytes of data. ')
       + (two ? 'The switches stand in more than one site: the leaves\' sites are {leafSites} and the spines\' sites {spineSites}, one letter each, the same letter the same site. '
         + 'A leaf-spine cable within a site is {sameSiteKm} km long and one between sites {crossSiteKm} km, so a spine can have both short and long cables; '
         : 'Every leaf-spine cable is {sameSiteKm} km long; ')
@@ -270,7 +279,7 @@ const BRIEF_RDMA = {
     const task = `<label>The task the AI reads<small>written by the harness from the aim and the settings the AI may change, until you change it · a task of your own must name the aim's measure and, for a given aim, the largest or the smallest; any measure it names must be one of this brief's</small>
         <textarea data-rd="task" rows="3">${e(taskNow)}</textarea></label>${s.taskAuto ? '' : ' <button class="cl" data-rd="retask">write it from the form again</button>'}`;
     const desc = `<label>The description the AI reads<small>written from the form until you change it; a setting's name in braces is filled with its value, or reads “the knob …” where the AI may change it</small>
-        <textarea data-rd="description" rows="5">${e(s.descAuto ? R.descText(s) : s.description)}</textarea></label>${s.descAuto ? '' : ' <button class="cl" data-rd="redesc">write it from the form again</button>'}${s.descAuto && s.holdBefore && R.holdSays(s) ? ' <small class="sm">as the form wrote it before 2026-12-04: without the sentence that under selective_repeat a sender is held to the receiver’s reorder buffer</small> <button class="cl" data-rd="addhold">add that sentence</button>' : ''}`;
+        <textarea data-rd="description" rows="5">${e(s.descAuto ? R.descText(s) : s.description)}</textarea></label>${s.descAuto ? '' : ' <button class="cl" data-rd="redesc">write it from the form again</button>'}${s.descAuto && ((s.holdBefore && R.holdSays(s)) || s.sizeBefore) ? ` <small class="sm">as the form wrote it before 2026-12-04: without the ${[s.sizeBefore ? 'sentence on the size of a packet' : '', s.holdBefore && R.holdSays(s) ? 'sentence that under selective_repeat a sender is held to the receiver’s reorder buffer' : ''].filter(Boolean).join(' and the ')}</small> <button class="cl" data-rd="addhold">${s.sizeBefore && s.holdBefore && R.holdSays(s) ? 'add those sentences' : 'add that sentence'}</button>` : ''}`;
     const unchanged = s.base && !R.changed();
     R.node.innerHTML = `<div class="be-top"><div><label>Start from a saved brief of an RDMA network<small>its content fills the form</small><select data-rd="open">${opts}</select></label></div>
         <label>Name of the new brief<small>needed once the form differs from the saved brief · lower-case letters, digits, - and _</small><input type="text" data-rd="id" value="${e(s.id)}" placeholder="e.g. long-cable-hpcc"></label></div>
@@ -343,7 +352,7 @@ const BRIEF_RDMA = {
     if (f === 'more') { s.more = !s.more; return R.draw(); }
     if (f === 'preset') { const L = R.lens(), v = s.vals; if (t.value === 'mixed') { v.sameSiteKm = L.same; v.crossSiteKm = L.cross; v.cableKm = L.cableKm; } else { v.sameSiteKm = v.crossSiteKm = t.value === 'short' ? L.same : L.cross; v.cableKm = ''; } return R.draw(); }
     if (f === 'redesc') { s.descAuto = true; s.description = ''; return R.draw(); }
-    if (f === 'addhold') { s.holdBefore = false; return R.draw(); }
+    if (f === 'addhold') { s.holdBefore = false; s.sizeBefore = false; return R.draw(); }
     if (f === 'retask') { s.taskAuto = true; s.task = ''; return R.draw(); }
     if (f === 'save' || f === 'start') return R.save(f === 'start');
   },
