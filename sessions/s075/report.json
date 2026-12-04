@@ -1,0 +1,109 @@
+{
+ "goal": "Maximize goodput_frac under the task's 1000 km condition; if crossSiteKm is free, 1 km is globally better.",
+ "recommendation": {
+  "ccMode": "dcqcn",
+  "crossSiteKm": 1000,
+  "reorderPkts": 8192,
+  "routing": "adaptive",
+  "rtxMode": "go_back_n"
+ },
+ "limit": "At 1000 km the best tested value is only 0.4705; dctcp+ecmp is 0.4671, within 1% tolerance, and the ceiling is sender-side long-RTT rate/window plus adaptive local path reordering, not fabric saturation (E1, E4, T20, T21, V12).",
+ "explanation": "At 1 km all leaf-spine paths are nearly equal and RTT is short, so adaptive routing causes no large reordering; r002 had resent_frac=0, max_gap<=159, and goodput_frac=0.9509. At 1000 km adaptive routing can split a local flow between short-short and long-long spine paths differing by about 10 ms, producing max_gap_local=28482 and resent_frac=0.404 in r001, while cross flows have nearly equal path lengths and cross_site_frac=0.7255. go_back_n wastes capacity on resends, selective_repeat withholds in-order delivery (0.2754 regardless of CC), and ecmp causes flow-level imbalance and drops; faster CC under ecmp reaches only 0.467. The best tested 1000 km setting remains default adaptive dcqcn go_back_n reorderPkts=8192 at 0.4705.",
+ "claims": [
+  {
+   "text": "At 1 km the 1000 km deficit disappears: r002 goodput_frac=0.9509, resent_frac=0, max_gap_local=146, max_gap_cross=159, while r001 at 1000 km has goodput_frac=0.4705, resent_frac=0.404, max_gap_local=28482.",
+   "evidence": [
+    "E0",
+    "E1"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "At 1000 km adaptive routing reorders local flows much more than cross flows (r001 max_gap_local=28482 vs max_gap_cross=187), matching short-short versus long-long spine path asymmetry; at 1 km both gaps are <=159.",
+   "evidence": [
+    "E0",
+    "E1"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "selective_repeat at 1000 km stalls in-order delivery independently of CC: r003 dcqcn=0.275446 and r012 dctcp=0.275396, both with drops=0, resent_frac=0, max_gap_local=8191.",
+   "evidence": [
+    "E1",
+    "E5"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "ecmp with dcqcn fails from flow-level imbalance/drops (r004 drops=53802, paused_server_frac=0.0880, goodput_frac=0.2660), but faster CC under ecmp removes or reduces that failure: r011 dctcp_ecmp=0.4671 drops=0, r010 hpcc_ecmp=0.4667.",
+   "evidence": [
+    "E1",
+    "E4",
+    "C9",
+    "C10",
+    "V9",
+    "V10"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "No tested 1000 km setting beats default adaptive dcqcn go_back_n reorderPkts=8192; dctcp_ecmp is within 1% but not better.",
+   "evidence": [
+    "E1",
+    "E4"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "The 0.47 ceiling is not fabric saturation: clean dctcp_ecmp r011 had zero drops, resends and gaps, sent_gbps about equal to goodput_gbps, and leaf uplinks only 40-53 Gb/s of 100 Gb/s.",
+   "evidence": [
+    "E4",
+    "T20",
+    "T21"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "timely is unusable at 1000 km: adaptive timely r006=0.00459 and ecmp timely r013=0.00844.",
+   "evidence": [
+    "E2",
+    "E6",
+    "C12",
+    "V12"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "Removing the reorder buffer collapses recovery: r008=4.01864e-05 and r009=0.0004067 with resent_frac >0.94.",
+   "evidence": [
+    "E3"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "r013's measured-window goodput exceeding sent is a measurement-window artifact: early 0-0.1 s sent exceeded goodput by 7.78864 Gb/s mean, enough to supply the later 0.24676 Gb/s mean excess.",
+   "evidence": [
+    "E6",
+    "T41",
+    "T42"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "r003's sampled sent rows 125-130 are a sampling artifact; full-window sent_gbps median is 101.176 and only 0.062 s is above 120.",
+   "evidence": [
+    "T8",
+    "T33",
+    "T34",
+    "T35",
+    "T43"
+   ],
+   "role": "supports"
+  }
+ ],
+ "open_questions": [],
+ "expected": {},
+ "no_difference": [],
+ "holds_when": "",
+ "breaks_when": ""
+}

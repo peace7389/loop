@@ -1,2 +1,3 @@
 /home/chunguck.kim/miniforge3/bin/python3 /home/chunguck.kim/project/harness/loop.py --session s075 --brief long-cable-compare --draft on --policy share --baseline on --arm supervised --supervisor-model local
 session s075 (brief long-cable-compare): /home/chunguck.kim/project/sessions/s075
+stopped: session s075, all simulations used, report given in the last turn, 12 simulations, 10 turns, ledger /home/chunguck.kim/project/sessions/s075/ledger.jsonl
