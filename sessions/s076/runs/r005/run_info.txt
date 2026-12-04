@@ -1,0 +1,20 @@
+sim_time_ms 300
+wall_seconds 114.855
+max_rtt_us 20001.7
+nic_gbps 25
+data_packet_wire_bytes 1060
+window off
+ecn off
+no_route_drops 0
+loss_recovery ours (modified by us)
+pfc on
+feedback_routing data
+routing adaptive_short (slack 100 us: 240 of 272 switch next-hop entries kept)
+leaf L0 (node 16): buffer 6 MB = headroom 2.11591 MB + reserve 0.03125 MB + shared 3.85284 MB
+leaf L1 (node 17): buffer 6 MB = headroom 2.11591 MB + reserve 0.03125 MB + shared 3.85284 MB
+leaf L2 (node 18): buffer 6 MB = headroom 2.11591 MB + reserve 0.03125 MB + shared 3.85284 MB
+leaf L3 (node 19): buffer 6 MB = headroom 2.11591 MB + reserve 0.03125 MB + shared 3.85284 MB
+spine S0 (node 20): buffer 6 MB = headroom 2.09765 MB + reserve 0.015625 MB + shared 3.88673 MB
+spine S1 (node 21): buffer 6 MB = headroom 2.09765 MB + reserve 0.015625 MB + shared 3.88673 MB
+spine S2 (node 22): buffer 6 MB = headroom 2.09765 MB + reserve 0.015625 MB + shared 3.88673 MB
+spine S3 (node 23): buffer 6 MB = headroom 2.09765 MB + reserve 0.015625 MB + shared 3.88673 MB
