@@ -1,0 +1,88 @@
+{
+ "goal": "Maximize goodput_frac, the brief's open measure.",
+ "recommendation": {
+  "crossSiteKm": 1,
+  "routing": "adaptive",
+  "reorderPkts": 8192
+ },
+ "limit": "The best observed value is at the shortest cable, crossSiteKm=1 with goodput_frac=0.9509 (E4). For fixed long cables, adaptive_short is capacity-limited above about 11 km (E2,E6,T2,T3), and the adaptive versus adaptive_short crossover between 350 km and 1000 km was not measured.",
+ "explanation": "With adaptive routing, local flows split between short 2 km paths and long 2*crossSiteKm paths; the delay difference creates local gaps of about 31.25*(crossSiteKm-1) packets. When this exceeds reorderPkts=8192, near crossSiteKm about 263 km, go-back-N retransmission begins and goodput falls. With adaptive_short, local long paths are excluded when 10*(crossSiteKm-1) us exceeds the 100 us slack, i.e. above about 11 km; local flows are then forced onto same-site short uplinks, lowering local goodput without drops, PFC, ECN, or retransmission. reorderPkts=0 makes any gap a loss and collapses goodput.",
+ "claims": [
+  {
+   "text": "Adaptive goodput falls when local path-delay gaps exceed the reorder buffer; for reorderPkts=8192 the onset is near 263 km.",
+   "evidence": [
+    "E1",
+    "E2",
+    "E3",
+    "C2",
+    "C4",
+    "C6",
+    "V4",
+    "V6"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "The adaptive onset rule is crossSiteKm greater than reorderPkts/31.25 plus 1; K250 has no retransmission while K300 has resent_frac=0.0829.",
+   "evidence": [
+    "E2",
+    "E3",
+    "C4",
+    "C6",
+    "V4",
+    "V6"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "adaptive_short's penalty begins when crossSiteKm exceeds about 11 km because the 100 us slack excludes local long paths.",
+   "evidence": [
+    "E3",
+    "E6",
+    "C7",
+    "C10",
+    "V7",
+    "V10"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "adaptive_short's low goodput above 11 km is a local uplink capacity restriction, not loss, PFC, ECN, or retransmission.",
+   "evidence": [
+    "E2",
+    "E6",
+    "T2",
+    "T3"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "The best observed settings are crossSiteKm=1, routing=adaptive, reorderPkts=8192, giving goodput_frac=0.9509.",
+   "evidence": [
+    "E4",
+    "C8",
+    "V8"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "reorderPkts=0 is catastrophic at crossSiteKm=100, giving resent_frac=0.9953 and goodput_frac=0.0046.",
+   "evidence": [
+    "E5",
+    "C9",
+    "V9"
+   ],
+   "role": "supports"
+  }
+ ],
+ "open_questions": [
+  "H1: same claim as H4/H6 about the gap/resent threshold, but its original rule was not fair.",
+  "H8: same claim as H9 for slowest_flow_frac; goodput at K1 was observed directly. (the harness: H8 never tested itself; H9, named as the same claim, was tested: supported (V8, turn 4))",
+  "H10: same claim as H11 that reorderPkts=0 causes retransmission. (the harness: H10 never tested itself; H11, named as the same claim, was tested: supported (V9, turn 5))",
+  "The crossover between adaptive and adaptive_short for 350 km < crossSiteKm < 1000 km was not measured."
+ ],
+ "expected": {},
+ "no_difference": [],
+ "holds_when": "",
+ "breaks_when": ""
+}
