@@ -1299,6 +1299,15 @@ REPAIR_SYSTEM_COMP = ("You are the researcher. The supervisor, or the harness, s
 SHORT_CALL_TOKENS = 12000   # a repair and a restatement (2026-11-22, the operator chose it after the review of s050 to s053): 6,000 of them reasoning; a whole reply keeps its own
 CONTINUES = 2   # (2026-11-22, the operator: "Turn 1 and 2 passed without any hypothesis are not what I intended. Fix it") a reply that states no hypothesis, test, drop, verdict, objection or report is followed by another call in the same turn, at most this many times: what it asked for is answered at once
 LABEL_MOST = 20   # a simulation's label: letters, digits and _, at most this many (the refusal, the answer format's maxLength, prompt.txt and LEAN_PROMPT say it)
+
+def bad_labels(runs):
+    """The labels of these simulations a decision rule cannot name. Looked at before any rule is read (2026-12-04, s075 H15: the label
+    timely_ecmp_0.1_0.3 was read in the rule as timely_ecmp_0, the simulation itself was left out as one no rule names, and the round
+    was refused with "no simulation in this experiment is labelled timely_ecmp_0")."""
+    return [str(r.get("label")) for r in runs if isinstance(r, dict) and not re.fullmatch(rf"[A-Za-z0-9_]{{1,{LABEL_MOST}}}", str(r.get("label")))]
+
+def label_refusal(bad=()):
+    return f"every simulation needs its own label: letters, digits and _ only, at most {LABEL_MOST} characters" + (f" ({', '.join(bad)} is not one)" if bad else "")
 PLAIN_WORDS = ("hypothes", "verdict", "decision rule", "decision_rule", "rethink")   # what the arm "plain" is never told about (checked on its whole system text)
 HOW_TO_RUN = {   # the brief's how_to_run as each arm is shown it (the coherence audit, 2026-11-22: "the params that differ from the defaults", though a run states every knob; the plain arm was told of decision rules)
     "plain": "An experiment is a set of simulations with one purpose, run at once. Fill the 'experiment' field of your answer: its question and the simulations (runs: a label and a value for every knob). The harness runs the simulations and appends the evidence (one line per simulation).",
@@ -2032,7 +2041,7 @@ def experiment_problem(ex, brief, ledger, left, st, lean=False):
     if not 1 <= len(runs) <= per:
         return f"an experiment has 1 to {per} simulations; this one has {len(runs)}"
     if len(set(labels)) != len(labels) or not all(re.fullmatch(rf"[A-Za-z0-9_]{{1,{LABEL_MOST}}}", str(l)) for l in labels):
-        return f"every simulation needs its own label: letters, digits and _ only, at most {LABEL_MOST} characters"
+        return label_refusal(bad_labels(runs))
     if any(set(r.get("params") or {}) - set(brief["knobs"]) - set(brief["system"]) for r in runs):
         return "a simulation's params has keys that are not settings of the brief"
     for r in runs:  # a brief that lets the structure be changed: each simulation's changes must give a network that can be built, within the brief's limits
@@ -2514,7 +2523,7 @@ def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervi
             no.append(("tests " + ", ".join(map(str, shut)), f"{', '.join(map(str, shut))}: not an open hypothesis (not accepted in this answer, or already ruled on or given up), so its test is left out. "
                                                                   "The other tests of this experiment are taken as they are"))
             ex = without_tests(ex, shut)
-    if (supervised or short) and isinstance(ex, dict) and ex.get("kind") == "test" and "needs" not in ex and mode is None:   # the short formats: needs from the rules
+    if (supervised or short) and isinstance(ex, dict) and ex.get("kind") == "test" and "needs" not in ex and mode is None and not bad_labels(ex.get("runs") or []):   # the short formats: needs from the rules (a bad label: refused below as a label, 2026-12-04)
         needs, bad, idle = lean_needs(ex, brief)
         if bad:
             no.append(("experiment", bad))
@@ -3748,13 +3757,16 @@ def main():
             if isinstance(r, dict) and r.get("label") not in {q.get("label") for q in base}:
                 base.append(r)
         runs = [dict(given.pop(r.get("label"), r)) for r in base] + [dict(r) for r in given.values()]
+        bad = bad_labels(runs)   # a label a rule cannot name is refused as a label, before the rule is read (2026-12-04, s075 H15)
         named = set(re.findall(r"@([A-Za-z0-9_]+)", str(rule.get("decision_rule") or "")))
-        if named and any(r.get("label") in named for r in runs):   # the simulations the repaired rule no longer names leave before anything is counted (s055 H7)
+        if named and not bad and any(r.get("label") in named for r in runs):   # the simulations the repaired rule no longer names leave before anything is counted (s055 H7)
             runs = [r for r in runs if r.get("label") in named]
         t2 = {"kind": "test", "tests": [hid], "question": test.get("question") or "", "measurements": list(MEASURES.values()) or test.get("measurements") or [], "runs": runs, "decision_rules": [rule],   # every measurement of the answer: a repaired rule may name one a sibling test defined
               "varied": varied_of(runs, brief), "control": None}
         if not isinstance(rule["decision_rule"], str) or not rule["decision_rule"].strip():
             return t2, "the repaired test needs a decision rule"
+        if bad:
+            return t2, label_refusal(bad)
         why = (competitor_problem(rule, ledger) if competitors else rival_problem(rule)) or rule_size_problem(rule)
         if why:
             return t2, why
