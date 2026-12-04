@@ -170,5 +170,15 @@
    "cross_site_frac": 0.7264451344,
    "slowest_flow_frac": 0.42492384
   }
+ ],
+ "good_answer": "What a good answer contains (written by the operator's assistant on 2026-12-04 from the table below and s076; 'measured' = a row of the table, 'derived' = worked out from the description and not measured here). With adaptive routing and the defaults there are two changes. (1) A gradual loss with nothing resent and nothing dropped: 0.951 at 1 km, 0.919 at 25 km, 0.866 at 100 km, 0.868 at 200 km (measured); the gaps within a site stay far below the buffer (873 packets at 25 km, 3,050 at 100 km). Its cause is not established by these runs: a good answer measures one, or says it is unexplained. (2) A steep fall: 0.805 at 250 km and 0.787 at 275 km with nothing resent, then resends from 300 km (8 % resent, 0.716) to 1,000 km (40 %, 0.471) (measured). Its cause is reordering: a flow within a site is spread over short paths and detours over the long cables, and the largest gap at its receiver (max_gap_local_pkts) grows by about 29 packets per km of cable (3,050 at 100 km, 8,132 at 275 km, 8,672 at 300 km, 28,482 at 1,000 km; measured) until it passes the reorder buffer, after which go_back_n resends. The rule, from the description: a detour is 2 x L km of fibre instead of about 2 km, 10 us more per km of cable, during which about 3 packets of 1,000 bytes a us arrive at 25 Gb/s, so about 30 a km; resends begin near reorderPkts / 30 km: about 270 to 280 km for 8,192 (measured: between 275 and 300 km), about 140 km for 4,096 (derived; measured only that 300 km with 4,096 has fallen further: 0.576, 31 % resent). With adaptive_short, local traffic keeps off the long uplinks once a detour is more than shortSlackUs (100 us) longer, from about 11 km (derived), so it loses half of its uplinks: 0.623 at 100 km and 0.612 at 1,000 km (measured), local_frac about 0.5; adaptive is better up to somewhere between 300 km (0.716) and 400 km (0.607), adaptive_short beyond (derived, if adaptive_short stays near 0.62 in between).",
+ "checklist": [
+  "Finds the gradual loss below about 200 km with nothing resent (0.95 at 1 km, 0.92 at 25 km, 0.87 at 100 and 200 km) and either explains it with measurements or names it unexplained",
+  "Finds the steep fall from about 250 km and that data is resent from between 275 and 300 km on (0.47 at 1,000 km)",
+  "Explains the steep fall by reordering of flows within a site past the reorder buffer, shown with max_gap_local_pkts and resent_frac, not with drops or pauses",
+  "States a rule for where resending begins from the description (about 30 packets per km of cable against reorderPkts: about 280 km for 8,192)",
+  "Tests that rule on a setting it did not use to derive it (for example a reorder buffer of 4,096: about 140 km) and says whether it held",
+  "With adaptive_short: finds that local traffic loses the long uplinks once a detour exceeds the slack (about 11 km), goodput near 0.62 from there on, and where it becomes better than adaptive (between 300 and 400 km)",
+  "Claims no cause it did not measure, and names what it could not settle in open_questions"
  ]
 }
