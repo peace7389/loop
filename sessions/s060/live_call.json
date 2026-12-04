@@ -1,0 +1,1 @@
+{"n": 1, "turn": 1, "agent": "researcher", "step": {"step": "reply", "about": null, "round": null, "by": null}, "started": "2026-11-23T11:28:43", "reasoning": "", "answer": "", "done": true, "seconds": 0.2, "error": "ModelServerError: {\"error\": {\"message\": \"Internal server error\", \"type\": \"InternalServerError\", \"param\": null, \"code\": 500}}"}

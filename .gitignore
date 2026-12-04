@@ -7,8 +7,6 @@ __pycache__/
 checks/exports/
 checks/people.jsonl
 checks/access.json
-# what the AI agents were given and wrote, word for word: kept on this machine only (the operator, 2026-11-22)
-sessions/*/drafts.jsonl
-sessions/*/calls.jsonl
-sessions/*/live_call.json
+# what the AI agents were given and wrote, word for word (drafts.jsonl, calls.jsonl, live_call.json): on GitHub since 2026-12-04
+# (the operator: "upload all tokens of ai agents to github"); kept on this machine only from 2026-11-22 until then
 checks/visits.jsonl
