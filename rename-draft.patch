@@ -1,0 +1,274 @@
+diff --git a/README.md b/README.md
+index f6b6f13..44e00f9 100644
+--- a/README.md
++++ b/README.md
+@@ -15,7 +15,7 @@ each run. This repository is a snapshot of the working folder (`~/project` on th
+ | `harness/tools.py` | Everything the model can reach: read-only tools and `run()` |
+ | `harness/manifest.json`, `prompt.txt`, `schema.json` | The task as the model sees it, the prompt, the answer format |
+ | `harness/control.py` | The operator's small server for the viewer (port 8600); `make_trace.py` records packet events |
+-| `ledger.jsonl` | The AI session's record: scratch (reasoning), hypothesis, experiment, evidence, verdict, note, malformed |
++| `ledger.jsonl` | The AI session's record: draft (what the model wrote before its answer), hypothesis, experiment, evidence, verdict, note, malformed |
+ | `runs/index.json` | Every run the model can see: id, params, metrics. `runs/operator.jsonl`: the scheduler mode of each (hidden from the model) |
+ | `runs/<id>/` | One simulation: `params.json`, `metrics.json`, `series.csv` (a sample every 0.1 s) |
+ | `checks/` | Operator checks of the simulator itself (no AI), with the command of each |
+diff --git a/harness/control.py b/harness/control.py
+index 06e463a..f9685c4 100644
+--- a/harness/control.py
++++ b/harness/control.py
+@@ -4,7 +4,7 @@ It replaces the plain file server. Start it with:  python3 harness/control.py
+   GET  any file        the project's files, read-only, exactly as before
+   GET  /api/status     what is running, the ledger's size, the last lines of the session's output
+   POST /api/run        {params, mode}: one operator simulation -> checks/op-<timestamp>/, returns its metrics
+-  POST /api/session    {budget, thinking, mode, baseline}: starts loop.py with those flags, returns the session id
++  POST /api/session    {budget, draft, mode, baseline}: starts loop.py with those flags, returns the session id
+   POST /api/stop       stops the session that was started here
+ 
+ Who writes what (the write-ownership rule):
+@@ -117,16 +117,16 @@ def operator_run(body):
+ 
+ def start_session(body):
+     """loop.py as a child process with the chosen flags; it then runs exactly as it does from a terminal."""
+-    budget, thinking, mode, base = body.get("budget", 30), body.get("thinking", "on"), body.get("mode", "share"), body.get("baseline", True)
+-    if type(budget) is not int or budget < 1 or thinking not in ("on", "off") or mode not in ("share", "cap") or type(base) is not bool:
+-        raise Refused(400, "budget must be a whole number of at least 1, thinking on or off, mode share or cap, baseline true or false")
++    budget, draft, mode, base = body.get("budget", 30), body.get("draft", "on"), body.get("mode", "share"), body.get("baseline", True)
++    if type(budget) is not int or budget < 1 or draft not in ("on", "off") or mode not in ("share", "cap") or type(base) is not bool:
++        raise Refused(400, "budget must be a whole number of at least 1, draft on or off, mode share or cap, baseline true or false")
+     with LOCK:
+         if (SESSION and SESSION["proc"].poll() is None) or other_loop():
+             raise Refused(409, "a session is already running")
+         sid = "s-" + time.strftime("%Y%m%d-%H%M%S")
+         (CHECKS / "sessions").mkdir(parents=True, exist_ok=True)
+         log = CHECKS / "sessions" / f"{sid}.log"
+-        flags = {"budget": budget, "thinking": thinking, "mode": mode, "baseline": "on" if base else "off"}
++        flags = {"budget": budget, "draft": draft, "mode": mode, "baseline": "on" if base else "off"}
+         cmd = LOOP + [x for k, v in flags.items() for x in (f"--{k}", str(v))]
+         with log.open("w") as f:
+             f.write(" ".join(cmd) + "\n")
+diff --git a/harness/loop.py b/harness/loop.py
+index 3884986..9b6e9cc 100644
+--- a/harness/loop.py
++++ b/harness/loop.py
+@@ -10,7 +10,8 @@ H, LEDGER, API = ROOT / "harness", ROOT / "ledger.jsonl", "http://127.0.0.1:1800
+ CAP = 6000  # characters of any tool result or ledger body shown to the model
+ CEILING = 150  # most experiments one invocation can be granted: --budget plus every budget_request grant
+ LEDGER_TOKENS = 100_000  # the loop stops when the rendered ledger is larger than this
+-PREFIX = {"hypothesis": "H", "experiment": "X", "evidence": "E", "verdict": "V", "malformed": "M", "note": "N", "scratch": "S"}
++PREFIX = {"hypothesis": "H", "experiment": "X", "evidence": "E", "verdict": "V", "malformed": "M", "note": "N", "draft": "D"}
++DRAFT_TYPES = ("draft", "scratch")  # "scratch" is the name used in ledgers written before 2026-11-11
+ 
+ def load_ledger():
+     return [json.loads(l) for l in LEDGER.read_text().splitlines() if l.strip()] if LEDGER.exists() else []
+@@ -47,20 +48,20 @@ def shown(r):
+     return json.dumps(b)
+ 
+ def render(ledger):
+-    """The ledger as text for the prompt, one line per record. Scratch records (the model's own past reasoning) are kept on disk, not replayed."""
++    """The ledger as text for the prompt, one line per record. Draft records (what the model wrote before its answer) are kept on disk, not replayed."""
+     lines = [f"[{r['id']}] turn {r['turn']} {r['type']}" + (f" (parent {r['parent']})" if r["parent"] else "") + ": " + shown(r)[:CAP]
+-             for r in ledger if r["type"] != "scratch"]
++             for r in ledger if r["type"] not in DRAFT_TYPES]
+     return "\n".join(lines) or "(empty)"
+ 
+ def count_tokens(model, text):
+     """Tokens of a text, counted by the model server's own tokenizer."""
+     return requests.post(API.removesuffix("/v1") + "/tokenize", json={"model": model, "prompt": text}, timeout=300).json()["count"]
+ 
+-def ask(model, system, user, schema, thinking, temperature):
++def ask(model, system, user, schema, draft, temperature):
+     body = {"model": model, "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+-            "temperature": temperature, "max_tokens": 8000 if thinking else 1500,
++            "temperature": temperature, "max_tokens": 8000 if draft else 1500,
+             "response_format": {"type": "json_schema", "json_schema": {"name": "turn", "schema": schema}}}
+-    if not thinking:
++    if not draft:
+         body["chat_template_kwargs"] = {"enable_thinking": False}
+     r = requests.post(API + "/chat/completions", json=body, timeout=1800).json()
+     ch = r["choices"][0]
+@@ -94,7 +95,7 @@ def call(q):
+ def main():
+     ap = argparse.ArgumentParser()
+     ap.add_argument("--budget", type=int, default=30, help=f"experiments granted at the start (at most {CEILING}; the model can ask for more, up to {CEILING} in total)")
+-    ap.add_argument("--thinking", choices=["on", "off"], default="on")
++    ap.add_argument("--draft", choices=["on", "off"], default="on", help="on: the model may write a draft before its JSON answer (max_tokens 8000) and the draft is kept in the ledger; off: answer only (max_tokens 1500)")
+     ap.add_argument("--mode", choices=["share", "cap"], default="share")
+     ap.add_argument("--temperature", type=float, default=0.3)
+     ap.add_argument("--baseline", choices=["on", "off"], default="on", help="on an empty ledger, first run the default experiment and record it as evidence E0")
+@@ -122,9 +123,9 @@ def main():
+             pending = []
+         last, parsed, err, content = (ledger[-1]["id"] if ledger else None), None, None, ""
+         for _attempt in range(2):
+-            content, reasoning, finish, usage = ask(model, system, user, schema, a.thinking == "on", a.temperature)
+-            if a.thinking == "on":
+-                last = append(ledger, turn, "scratch", last, {"reasoning": reasoning, "model": model, "finish_reason": finish, "tokens": usage.get("completion_tokens")})
++            content, draft, finish, usage = ask(model, system, user, schema, a.draft == "on", a.temperature)
++            if a.draft == "on":
++                last = append(ledger, turn, "draft", last, {"text": draft, "model": model, "finish_reason": finish, "tokens": usage.get("completion_tokens")})
+             if not content.strip() or finish == "length":
+                 err = f"empty content or finish_reason={finish}"
+                 continue
+diff --git a/viewer/adrs_view.js b/viewer/adrs_view.js
+index 6921ba0..8cef07f 100644
+--- a/viewer/adrs_view.js
++++ b/viewer/adrs_view.js
+@@ -653,8 +653,8 @@ const TH_DATA = {
+         run_id: rid, changed, settings: Object.entries(params).map(([key, val]) => [D.KNOB[key] || key, D.knob(key, val)]),
+         criteria: crit, met: checked.filter(c => c.ok).length, total: checked.length,
+         verdict: v ? { id: v.id, turn: v.turn, result: vb.result, because: vb.because, next: vb.next } : null, error: eb.error });
+-      const think = led.filter(s => s.type === 'scratch' && s.turn === ev.turn).pop();
+-      programs.push(program(n, rid, eb.error ? null : metrics, { reasoning: think ? (think.body || {}).reasoning || null : null }));
++      const think = led.filter(s => (s.type === 'draft' || s.type === 'scratch') && s.turn === ev.turn).pop();
++      programs.push(program(n, rid, eb.error ? null : metrics, { reasoning: think ? (think.body || {}).text || (think.body || {}).reasoning || null : null }));
+     });
+     const turns = [...new Set(led.map(r => r.turn))].sort((a, b) => a - b).map(t => {
+       const recs = led.filter(r => r.turn === t), ev = recs.find(r => r.type === 'evidence'), vd = recs.find(r => r.type === 'verdict'), note = recs.find(r => r.type === 'note');
+@@ -665,10 +665,10 @@ const TH_DATA = {
+       else if (recs.some(r => r.type === 'malformed')) { kind = 'wasted'; label = 'No usable answer (the reply was cut off or invalid)'; }
+       else if (note) { const b = note.body || {}, asked = (b.requests || []).map(q => q.tool).join(', ');
+         if (b.text === 'model declared done') { kind = 'done'; label = 'The AI declared it was done'; } else { kind = 'info'; label = asked ? `Asked for information (${asked})` : 'Note'; } }
+-      return { turn: t, kind, label, exp, calls: recs.filter(r => r.type === 'scratch').length };
++      return { turn: t, kind, label, exp, calls: recs.filter(r => r.type === 'draft' || r.type === 'scratch').length };
+     });
+     const count = k => turns.filter(t => t.kind === k).length, real = hyps.filter(h => !h.baseline), judged = hyps.filter(h => h.verdict);
+-    const res = r => judged.filter(h => h.verdict.result === r).length, scratch = led.filter(r => r.type === 'scratch');
++    const res = r => judged.filter(h => h.verdict.result === r).length, scratch = led.filter(r => r.type === 'draft' || r.type === 'scratch');
+     const mins = led.length ? Math.round((new Date(led[led.length - 1].ts) - new Date(led[0].ts)) / 60000) : null;
+     const latest = real[real.length - 1];
+     const page = { kind: 'loop', title: 'Two hosts, one link', kicker: 'AI hypothesis loop over a network simulation (ns-3)', question: man.task || '',
+diff --git a/viewer/adrs_view.py b/viewer/adrs_view.py
+index 3b31750..f8b4762 100644
+--- a/viewer/adrs_view.py
++++ b/viewer/adrs_view.py
+@@ -186,7 +186,7 @@ def _loop_parts():
+         if h.get("type") != "hypothesis":
+             h = {}
+         # the thinking of the call that produced this experiment: the last scratch record of the same turn
+-        think = [s for s in led if s["type"] == "scratch" and s["turn"] == r["turn"]]
++        think = [s for s in led if s["type"] in ("draft", "scratch") and s["turn"] == r["turn"]]
+         # the whole turn: from the last record before it to the evidence record
+         before = [s for s in led[:k] if s["turn"] < r["turn"]]
+         t0, t1 = _epoch(before[-1].get("ts")) if before else None, _epoch(r.get("ts"))
+@@ -228,7 +228,7 @@ def _loop_main():
+             facts.append(["Verdict", "none: a baseline has no hypothesis to judge" if eb.get("note") else "none: the loop stopped before the model judged this hypothesis"])
+         tb = (q["think"] or {}).get("body") or {}
+         p = _program(i, rid, _epoch(e.get("ts")), params, m if "udp_goodput_bps" in m else None, eb.get("error"), op.get("mode"),
+-                     reasoning=tb.get("reasoning") or None,
++                     reasoning=tb.get("text") or tb.get("reasoning") or None,
+                      headline=result or ("baseline" if eb.get("note") else "not judged"), headline_cls=result or "pending", facts=facts,
+                      changes=f"{h.get('id', 'no hypothesis')} · turn {e['turn']} · run {rid}: {_params_text(xb.get('params') or params)}")
+         if isinstance(op.get("seconds"), (int, float)):
+@@ -238,7 +238,7 @@ def _loop_main():
+         programs.append(p)
+     running = _running()
+     last = programs[-1] if programs else None
+-    scratch = [r for r in led if r["type"] == "scratch"]
++    scratch = [r for r in led if r["type"] in ("draft", "scratch")]
+     model = ((scratch[-1].get("body") or {}).get("model") if scratch else None) or "?"
+     status = {"running": running,
+               "last_completed": {"iteration": last["iteration"] if last else 0, "seconds": times.get(last["id"], 0) if last else 0,
+@@ -412,7 +412,7 @@ def list_runs_main():
+     out = []
+     if D["ledger"]:
+         led, exps = _loop_parts()
+-        scratch = [r for r in led if r["type"] == "scratch"]
++        scratch = [r for r in led if r["type"] in ("draft", "scratch")]
+         out.append({"name": LOOP, "mtime": _mtime(LEDGER), "iterations": len(exps), "running": _running(),
+                     "model": ((scratch[-1].get("body") or {}).get("model") if scratch else None) or "?", "backend": "vllm",
+                     "switches": ["thinking"] if scratch else [], "started": (led[0].get("ts") or "").replace("T", " ")[:16] or None})
+diff --git a/viewer/adrs_view_full.js b/viewer/adrs_view_full.js
+index 2912db5..5f01b77 100644
+--- a/viewer/adrs_view_full.js
++++ b/viewer/adrs_view_full.js
+@@ -743,8 +743,8 @@ const TH_DATA = {
+         run_id: rid, changed, settings: Object.entries(params).map(([key, val]) => [D.KNOB[key] || key, D.knob(key, val)]),
+         criteria: crit, met: checked.filter(c => c.ok).length, total: checked.length,
+         verdict: v ? { id: v.id, turn: v.turn, result: vb.result, because: vb.because, next: vb.next } : null, error: eb.error });
+-      const think = led.filter(s => s.type === 'scratch' && s.turn === ev.turn).pop();
+-      programs.push(program(n, rid, eb.error ? null : metrics, { reasoning: think ? (think.body || {}).reasoning || null : null }));
++      const think = led.filter(s => (s.type === 'draft' || s.type === 'scratch') && s.turn === ev.turn).pop();
++      programs.push(program(n, rid, eb.error ? null : metrics, { reasoning: think ? (think.body || {}).text || (think.body || {}).reasoning || null : null }));
+     });
+     const turns = [...new Set(led.map(r => r.turn))].sort((a, b) => a - b).map(t => {
+       const recs = led.filter(r => r.turn === t), ev = recs.find(r => r.type === 'evidence'), vd = recs.find(r => r.type === 'verdict'), note = recs.find(r => r.type === 'note');
+@@ -755,10 +755,10 @@ const TH_DATA = {
+       else if (recs.some(r => r.type === 'malformed')) { kind = 'wasted'; label = 'No usable answer (the reply was cut off or invalid)'; }
+       else if (note) { const b = note.body || {}, asked = (b.requests || []).map(q => q.tool).join(', ');
+         if (b.text === 'model declared done') { kind = 'done'; label = 'The AI declared it was done'; } else { kind = 'info'; label = asked ? `Asked for information (${asked})` : 'Note'; } }
+-      return { turn: t, kind, label, exp, calls: recs.filter(r => r.type === 'scratch').length };
++      return { turn: t, kind, label, exp, calls: recs.filter(r => r.type === 'draft' || r.type === 'scratch').length };
+     });
+     const count = k => turns.filter(t => t.kind === k).length, real = hyps.filter(h => !h.baseline), judged = hyps.filter(h => h.verdict);
+-    const res = r => judged.filter(h => h.verdict.result === r).length, scratch = led.filter(r => r.type === 'scratch');
++    const res = r => judged.filter(h => h.verdict.result === r).length, scratch = led.filter(r => r.type === 'draft' || r.type === 'scratch');
+     const mins = led.length ? Math.round((new Date(led[led.length - 1].ts) - new Date(led[0].ts)) / 60000) : null;
+     const latest = real[real.length - 1];
+     const page = { kind: 'loop', title: 'Two hosts, one link', kicker: 'AI hypothesis loop over a network simulation (ns-3)', question: man.task || '',
+diff --git a/viewer/index_full.html b/viewer/index_full.html
+index bb12428..bee2d5d 100644
+--- a/viewer/index_full.html
++++ b/viewer/index_full.html
+@@ -124,7 +124,7 @@ async function load() {
+ // ======================================================================================================
+ const CONTROL = {
+   st: null, busy: '', err: { run: '', session: '' }, last: null, el: null, raw: null,
+-  ui: { params: {}, mode: 'share', budget: 30, thinking: 'on', smode: 'share', baseline: true },
++  ui: { params: {}, mode: 'share', budget: 30, draft: 'on', smode: 'share', baseline: true },
+ 
+   async post(path, body) {
+     const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+@@ -157,13 +157,13 @@ const CONTROL = {
+         `<div class="th-wide"><div>
+            <div class="ct-form">
+              <label>Experiments<small>budget · 1 to 150 · the AI may ask for more, up to 150 in all</small><input type="number" id="ct-budget" min="1" max="150" step="1" value="${e(ui.budget)}"></label>
+-             <label>Thinking<small>thinking · whether the AI reasons before each answer</small>${pick('ct-thinking', ui.thinking, [['on', 'on'], ['off', 'off']])}</label>
++             <label>Draft<small>draft · whether the AI writes a draft before each answer</small>${pick('ct-draft', ui.draft, [['on', 'on'], ['off', 'off']])}</label>
+              <label>Scheduler mode<small>mode · never shown to the AI</small>${pick('ct-smode', ui.smode, MODES)}</label>
+              <label class="check"><input type="checkbox" id="ct-baseline"${ui.baseline ? ' checked' : ''}><span>Baseline run first (E0)<small id="ct-basenote"></small></span></label></div>
+            <button class="ct-go" id="ct-start">Start session</button><button class="ct-go plain" id="ct-stop">Stop session</button>
+          </div><div class="ct-box" id="ct-session"></div></div>`);
+     el.querySelectorAll('[data-p]').forEach(i => { i.oninput = i.onchange = () => { ui.params[i.dataset.p] = i.value; C.paint(); }; });
+-    [['ct-mode', 'mode'], ['ct-thinking', 'thinking'], ['ct-smode', 'smode']].forEach(([id, k]) => { $(id).onchange = ev => { ui[k] = ev.target.value; }; });
++    [['ct-mode', 'mode'], ['ct-draft', 'draft'], ['ct-smode', 'smode']].forEach(([id, k]) => { $(id).onchange = ev => { ui[k] = ev.target.value; }; });
+     $('ct-budget').oninput = ev => { ui.budget = ev.target.value; };
+     $('ct-baseline').onchange = ev => { ui.baseline = ev.target.checked; };
+     $('ct-reset').onclick = () => { ui.params = {}; ui.mode = 'share'; C.again(); };
+@@ -175,7 +175,7 @@ const CONTROL = {
+     };
+     $('ct-start').onclick = async () => {
+       C.busy = 'session'; C.err.session = ''; C.paint();
+-      try { await C.post('../api/session', { budget: Number(ui.budget), thinking: ui.thinking, mode: ui.smode, baseline: !!ui.baseline && !(C.st && C.st.ledger_records) }); } catch (x) { C.err.session = x.message; }
++      try { await C.post('../api/session', { budget: Number(ui.budget), draft: ui.draft, mode: ui.smode, baseline: !!ui.baseline && !(C.st && C.st.ledger_records) }); } catch (x) { C.err.session = x.message; }
+       C.busy = ''; await load(); C.paint();
+     };
+     $('ct-stop').onclick = async () => {
+@@ -190,7 +190,7 @@ const CONTROL = {
+   paint() {
+     const C = CONTROL, e = TASK_VIEW._e, st = C.st, raw = C.raw; if (!C.el || !C.el.isConnected || !st || !$('ct-status')) return;
+     const S = st.session, on = S && S.running, n = st.ledger_records, P = raw.manifest.params || {};
+-    const flags = S ? `${S.flags.budget} experiments, thinking ${S.flags.thinking}, ${S.flags.mode} mode` : '';
++    const flags = S ? `${S.flags.budget} experiments, draft ${S.flags.draft}, ${S.flags.mode} mode` : '';
+     const lastLine = S ? String(S.output || '').trim().split('\n').pop() : '';
+     $('ct-status').className = 'ct-status' + (on || st.other_loop || st.run_busy ? ' live' : '');
+     $('ct-status').innerHTML = '<i></i><span>' + (on ? `<b>An AI session is running</b> (${e(S.id)}, started ${e(S.started.slice(11, 16))}: ${e(flags)}).`
+diff --git a/viewer/index_old.html b/viewer/index_old.html
+index f660882..672b18b 100644
+--- a/viewer/index_old.html
++++ b/viewer/index_old.html
+@@ -41,7 +41,7 @@ async function load(){
+   if(!sel&&runs.length)sel=runs[runs.length-1].id;
+   trail();runTable();scatter();if(sel)detail(sel);
+ }
+-const colr={hypothesis:'--acc',experiment:'--mid',evidence:'--mut',verdict:'--acc',malformed:'--bad',note:'--mut',scratch:'--line'};
++const colr={hypothesis:'--acc',experiment:'--mid',evidence:'--mut',verdict:'--acc',malformed:'--bad',note:'--mut',scratch:'--line',draft:'--line'};
+ function trail(){
+   if(!ledger.length){$('trail').textContent='no ledger yet (stages 3-4 write it)';return}
+   const byId={};ledger.forEach(r=>byId[r.id]=r);
+@@ -52,7 +52,7 @@ function trail(){
+     else if(r.type==='experiment')txt=`${esc(JSON.stringify(b.params||{}))} <span class="muted">pass if</span> ${esc(b.pass_if||'')}`;
+     else if(r.type==='evidence')txt=`run <b>${esc(b.run_id||'')}</b> ${esc(Object.entries(b).filter(([k])=>!['run_id','pass_if'].includes(k)).map(([k,v])=>k+'='+fmt(v,k)).join(' · '))}`;
+     else if(r.type==='hypothesis')txt=esc(b.text||b.hypothesis||JSON.stringify(b))+(b.prediction?` <span class="muted">predicts</span> ${esc(b.prediction)}`:'');
+-    else if(r.type==='scratch')txt=`<details><summary>model reasoning, ${(b.reasoning||'').length} chars${b.finish_reason?' · '+esc(b.finish_reason):''}</summary><pre>${esc(b.reasoning||'')}</pre></details>`;
++    else if(r.type==='draft'||r.type==='scratch')txt=`<details><summary>model draft, ${(b.text||b.reasoning||'').length} chars${b.finish_reason?' · '+esc(b.finish_reason):''}</summary><pre>${esc(b.text||b.reasoning||'')}</pre></details>`;
+     else txt=esc(typeof b==='string'?b:JSON.stringify(b));
+     return `<div class="rec${r.type==='evidence'?' ev':''}" style="--d:${depth(r)*14}px;--c:var(${c})" data-run="${r.type==='evidence'?esc(b.run_id||''):''}"><b>${r.type}</b><span class="id">${esc(r.id)} · turn ${r.turn}</span><div>${txt}</div></div>`}).join('');
+   $('trail').querySelectorAll('.ev').forEach(e=>e.onclick=()=>{sel=e.dataset.run;detail(sel);runTable()});
