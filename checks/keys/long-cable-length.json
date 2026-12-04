@@ -1,6 +1,6 @@
 {
  "brief": "long-cable-length",
- "about": "Answer key, operator-only (the operator's plan C, 2026-12-04): the defaults of long-cable-compare-2 (adaptive routing, go_back_n, a reorder buffer of 8,192 packets, dcqcn; seed 1) at 100, 200, 250, 300, 400 and 600 km, and at 300 km with a reorder buffer of 4,096, run through the harness's own path (tools.run_many, the live program, frozen) into checks/keys/long-cable-length/runs, where no session's tools reach; the rows at 1 km and 1,000 km are s076's r002 and r001, the same settings. The brief's task calls the fall the length where goodput_frac is more than 5 % below its value at 1 km.",
+ "about": "Answer key, operator-only (the operator's plan C, 2026-12-04): the defaults of long-cable-compare-2 (adaptive routing, go_back_n, a reorder buffer of 8,192 packets, dcqcn; seed 1) at 100, 200, 250, 300, 400 and 600 km, and at 300 km with a reorder buffer of 4,096; then (the operator's second round) adaptive at 25 and 275 km and adaptive_short at 100 km; all run through the harness's own path (tools.run_many, the live program, frozen) into checks/keys/long-cable-length/runs, where no session's tools reach; the rows at 1 km and 1,000 km are s076's r002 and r001, the same settings. The brief's task asks for each change and a rule for where it begins (no single threshold: the operator, 2026-12-04).",
  "table": [
   {
    "crossSiteKm": 1.0,
@@ -15,6 +15,20 @@
    "local_frac": 0.954073528,
    "cross_site_frac": 0.947743644,
    "slowest_flow_frac": 0.9329270656
+  },
+  {
+   "crossSiteKm": 25.0,
+   "reorderPkts": 8192,
+   "routing": "adaptive",
+   "run": "checks/keys/long-cable-length/runs/r008",
+   "goodput_frac": 0.9186845636,
+   "resent_frac": 0,
+   "max_gap_local_pkts": 873,
+   "max_gap_cross_pkts": 177,
+   "drops": 0,
+   "local_frac": 0.9274560344,
+   "cross_site_frac": 0.9099130928,
+   "slowest_flow_frac": 0.8965329152
   },
   {
    "crossSiteKm": 100.0,
@@ -57,6 +71,20 @@
    "local_frac": 0.8172400984,
    "cross_site_frac": 0.7924764392,
    "slowest_flow_frac": 0.7312712896
+  },
+  {
+   "crossSiteKm": 275.0,
+   "reorderPkts": 8192,
+   "routing": "adaptive",
+   "run": "checks/keys/long-cable-length/runs/r009",
+   "goodput_frac": 0.7871244944,
+   "resent_frac": 0,
+   "max_gap_local_pkts": 8132,
+   "max_gap_cross_pkts": 110,
+   "drops": 0,
+   "local_frac": 0.8572897384,
+   "cross_site_frac": 0.7169592504,
+   "slowest_flow_frac": 0.6800245824
   },
   {
    "crossSiteKm": 300.0,
@@ -127,6 +155,20 @@
    "local_frac": 0.3339790712,
    "cross_site_frac": 0.8175235072,
    "slowest_flow_frac": 0.3233444032
+  },
+  {
+   "crossSiteKm": 100.0,
+   "reorderPkts": 8192,
+   "routing": "adaptive_short",
+   "run": "checks/keys/long-cable-length/runs/r010",
+   "goodput_frac": 0.6227653796,
+   "resent_frac": 0,
+   "max_gap_local_pkts": 90,
+   "max_gap_cross_pkts": 134,
+   "drops": 0,
+   "local_frac": 0.5190856248,
+   "cross_site_frac": 0.7264451344,
+   "slowest_flow_frac": 0.42492384
   }
  ]
 }
