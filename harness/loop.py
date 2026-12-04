@@ -2681,7 +2681,7 @@ The ledger is the complete record of the session. You have no other memory. Each
    - measurements: measurements of your own that this experiment takes of each of its simulations, beside the outputs; an empty list when the outputs are enough. Each has name (lower-case, for example <column>_max), of (a column a simulation records over time, or arithmetic over columns of one record: the columns the tools series and probe name in the brief), stat (one of the statistics the format lists), t_from and t_to (seconds; null: the measured seconds) and level (the number time_above and the like compare with; null otherwise). The harness computes them with taps that only listen: a measurement cannot change a result.
    - decision_rules: for each tested hypothesis, the comparison that decides it, fixed BEFORE the simulations: for (the hypothesis), decision_rule, rival (the strongest competing explanation, one sentence) and rival_predicts (held or failed: what the rule gives if the rival is true; held is refused). Write it exactly in this form: numbers; measure@label (an output, or a measurement this experiment defines, in this experiment's simulation with that label); + - * / and parentheses; abs(), min(), max(); exactly one of < <= > >= == in each comparison; at most <<COMPARISONS_MOST>> comparisons, joined by AND and OR. A rule the harness cannot read comes back to you as a round of that test. The harness checks it from the measured values: HELD or FAILED. A rule must be able to fail: it names at least one result you do not know yet. A rule on a measurement of your own may be about simulations you already ran (the measurement is new), and then no simulation is spent.
 7. objections: if the records show that a ruling of the supervisor is wrong, object once: to (the ruling's id, for example V2) and because (the numbers it overlooked).
-8. report: null until you can answer the task; then the final report, which ends the session: goal (the goal your answer is best for; if the brief's goal is open, the one you chose and why), recommendation (a value for every knob of the brief), limit (what limits the result at your recommendation, and the ledger ids that show it; if you did not find it, say so), explanation (why, in a few sentences), claims (the statements your answer rests on, each with text and evidence: the ids of the checks, rulings, evidence tables and readings that support it), open_questions (what you could not settle: each hypothesis never tested, by its id, for example "H4: ...").
+8. report: null until you can answer the task; then the final report, which ends the session: goal (the goal your answer is best for; if the brief's goal is open, the one you chose and why), recommendation (a value for every knob of the brief), limit (what limits the result at your recommendation, and the ledger ids that show it; if you did not find it, say so), explanation (why, in a few sentences), claims (the statements your answer rests on, each with text and evidence: the ids of the checks, rulings, evidence tables and readings that support it), open_questions (what you could not settle: each hypothesis never tested, by its id, for example "H4: ..."; when another hypothesis that was tested states the same claim, "H4: same claim as H9").
 
 The budget counts simulations. Every turn says how many are left and how many new ones its experiment may run. When they run out you get <<FREE_TURNS>> more turns to look and to test on simulations already run, then one last turn for the report.
 
@@ -3155,20 +3155,39 @@ def findings_in_report(report, ledger):
         report = {**report, "open_questions": list(report.get("open_questions") or []) + [f"{f['id']}: {_flat(f['text'])} (not resolved; added by the harness: the report did not name it)" for f in missing]}
     return report, [f["id"] for f in missing]
 
+SAME_CLAIM = re.compile(r"\bsame claim as (H\d+)\b", re.I)   # in a line of open_questions: "H10: same claim as H13" (2026-12-04, after s076)
+
 def untested_in_report(report, ledger):
     """The report names every hypothesis never tested (2026-12-04, the operator, after s075, whose report left out H13 and H15, both given up
     untested: "a hypothesis never tested must appear under open_questions"). Never tested: no check of its rule came out held or failed (given up
     in drop, its test refused by the supervisor, or still open). One the report leaves out is added to open_questions by the harness, marked so.
-    Returns (report, the ids added)."""
+    A line that names such a hypothesis may say that another one, which was tested, states the same claim ("H10: same claim as H13"; s076,
+    where H13 tested in turn 8 what H3 and H10, both given up, claimed, and the report showed H3 and H10 as open): beside that line the
+    harness writes how the one named was ruled, or that it was not tested either. Returns (report, the ids added, the ids so linked)."""
     st, checked = states(ledger)
     hyps = {r["id"]: r for r in ledger if r["type"] == "hypothesis"}
     gone = {r["body"]["for"]: r for r in ledger if r["type"] == "drop"}
+    ruling = {r["body"]["for"]: r for r in ledger if r["type"] == "verdict"}   # the last ruling of each hypothesis
     oq = [q for q in report.get("open_questions") or [] if isinstance(q, str)] if isinstance(report.get("open_questions"), list) else []
     missing = [h for h in hyps if h not in checked and not any(re.search(rf"\b{h}\b", q) for q in oq)]
     how = lambda h: ("its test refused by the supervisor" if gone[h]["by"] == "harness" else f"given up in turn {gone[h]['turn']}") if h in gone else "still open at the end"
+    linked, lines = [], []
+    for q in report.get("open_questions") if isinstance(report.get("open_questions"), list) else []:
+        m = SAME_CLAIM.search(q) if isinstance(q, str) else None
+        own = [h for h in dict.fromkeys(re.findall(r"\bH\d+\b", q[:m.start()])) if h in hyps and h not in checked] if m else []
+        k = m.group(1).upper() if m else None
+        if own and k not in own:
+            v = ruling.get(k)
+            said = (f"{k} is no hypothesis of this session" if k not in hyps else f"{k}, named as the same claim, was tested: {v['body'].get('result')} ({v['id']}, turn {v['turn']})" if v
+                    else f"{k}, named as the same claim, was tested (a check of its rule held or failed) and has no ruling" if k in checked else f"{k}, named as the same claim, was not tested either")
+            q = q.rstrip() + f" (the harness: {', '.join(own)} never tested {'itself' if len(own) == 1 else 'themselves'}; {said})"
+            linked += own
+        lines.append(q)
+    if linked:
+        report = {**report, "open_questions": lines}
     if missing:
         report = {**report, "open_questions": list(report.get("open_questions") or []) + [f"{h}: {_flat(hyps[h]['body'].get('text', ''))} (never tested: {how(h)}; added by the harness: the report did not name it)" for h in missing]}
-    return report, missing
+    return report, missing, linked
 
 def findings_end(ledger, turn):
     """At the end of a session: for each finding, who raised it, how it ended, how many turns it stayed open and what looked at it."""
@@ -3301,7 +3320,7 @@ def supervised_prompt(text, competitors=False):
 
 PLAIN = (  # prompt.txt -> the instructions of the arm "plain": (text as it stands in prompt.txt, what replaces it). Each must be found exactly once.
     ("everything you have hypothesised, run, observed and concluded", "everything you have run, observed and concluded"),
-    ("open_questions: what you could not settle; among it each hypothesis that was never tested (given up, or still open), by its id (for example \"H4: ...\").",
+    ("open_questions: what you could not settle; among it each hypothesis that was never tested (given up, or still open), by its id (for example \"H4: ...\"); when another hypothesis that was tested states the same claim, write \"H4: same claim as H9\".",
      "open_questions: what you could not settle."),   # the arm states no hypothesis (2026-12-04: the report names every hypothesis never tested)
     ("(a reply that states no hypothesis, test, verdict, drop or report is answered and you are asked again in the same turn, at most twice: a turn ends with a step)",
      "(a reply that states no experiment or report is answered and you are asked again in the same turn, at most twice: a turn ends with a step)"),   # CONTINUES (2026-11-22)
@@ -4237,9 +4256,11 @@ def main():
                 report, added = findings_in_report(report, ledger)
                 if added:
                     _note(ledger, turn, "report", f"open_questions did not name {', '.join(added)}: the harness added them there, as not resolved", refused=False)
-                report, added = untested_in_report(report, ledger)   # and every hypothesis never tested (2026-12-04)
+                report, added, linked = untested_in_report(report, ledger)   # and every hypothesis never tested (2026-12-04)
                 if added:
                     _note(ledger, turn, "report", f"open_questions did not name {', '.join(added)}, never tested: the harness added them there", refused=False)
+                if linked:
+                    _note(ledger, turn, "report", f"open_questions names a tested hypothesis as the same claim as {', '.join(linked)}, never tested: the harness wrote beside it how that one was ruled", refused=False)
             if report is None and seen and seen[0]:   # an answer none of whose parts made a record (each was refused): its observations are kept all the same
                 append(ledger, turn, "note", last, {"observations": seen.pop()}, by="model")
             if report is not None:  # accepted (sort_out): the ledger, report.json, and the session is over
