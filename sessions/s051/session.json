@@ -149,5 +149,28 @@
  "turns": 9,
  "simulations": 2,
  "calls": 8,
- "cut_off": 0
+ "cut_off": 0,
+ "thinking_cut_off": {
+  "researcher": {
+   "cut": 4,
+   "calls": 8,
+   "by_limit": {
+    "16000": [
+     4,
+     8
+    ]
+   }
+  },
+  "supervisor": {
+   "cut": 9,
+   "calls": 13,
+   "by_limit": {
+    "4500": [
+     9,
+     13
+    ]
+   }
+  }
+ },
+ "thinking_cut_off_counted": "2026-12-07, after the session, from its calls.jsonl (harness/thinking_cut.py)"
 }

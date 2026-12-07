@@ -184,6 +184,7 @@ count. `viewer/agents.html` shows them, through `GET /api/agents`; since 2026-11
 │   ├── prompt.txt                the system prompt
 │   ├── control.py                the operator's server, port 8600 (section 10)
 │   ├── session_figures.py        figures counted from a session's records, for control.py's session rows (12.1); finds the void checks
+│   ├── thinking_cut.py           each agent's calls whose thinking ran to its limit, from calls.jsonl's numbers (8.8)
 │   ├── audit.py                  operator: what a session's records are worth as tests (10.8)
 │   ├── score.py                  operator: score a session against a sweep (10.4)
 │   ├── export_session.py         operator: a session as a folder that opens offline (10.6)
@@ -1667,8 +1668,11 @@ the model stated (the others ran at the brief's default); sessions before
 what they see). Beside the ledger, one line per call of the local model, by the researcher, the judge or the
 supervisor (`loop.called`, through which the three go): `n`, `turn`, `agent`, `at`, `seconds`, `model`, `draft`,
 `temperature`, `max_tokens`, `system` and `user` (the two messages it was given), `reasoning` (what it wrote before
-its answer), `answer`, `finish_reason`, `usage` (the model server's counts). No tool and no model reads it; a
-scripted session (harness_checks) writes it too. Only the owner's page shows it (10.1, 12).
+its answer), `answer`, `finish_reason`, `usage` (the model server's counts), and since 2026-12-07 `thinking_limit` (the most
+tokens its thinking could use: the limit the model server was sent, or on OpenRouter the one the harness kept; null with thinking
+off; only recorded, nothing is sent differently). No tool and no model reads it; a scripted session (harness_checks) writes it
+too. Only the owner's page shows it (10.1, 12). One exception reads its numbers (agent, draft, max_tokens, thinking_limit, usage),
+never a text: `harness/thinking_cut.py`, below.
 
 ### 8.8 How a session ends, and `session.json`
 
@@ -1692,7 +1696,19 @@ scripted session (harness_checks) writes it too. Only the owner's page shows it 
 - added at the end: `ended`, `how`, `report` (its ledger id or null),
   `left_open` (hypotheses still open), `without_verdict` (tested but not
   judged), `turns`, `simulations`, `calls` (requests the model server
-  answered), `cut_off` (how many ended with `finish_reason` "length").
+  answered), `calls_by_agent` (every agent's calls of this run, since 2026-11-22),
+  `cut_off` (how many replies ended with `finish_reason` "length"), and since
+  2026-12-07 `thinking_cut_off`: for each agent, its calls with thinking on
+  (`calls`), how many of them had their thinking ended at its limit (`cut`),
+  the same by limit (`by_limit`: limit -> [cut, calls]), and its calls with
+  thinking off (`off`). Counted from `calls.jsonl` by `harness/thinking_cut.py`
+  (all runs of the session): on the model server a thinking it ended counts
+  one token less than the limit; on OpenRouter the harness ended it
+  (`draft_ended_at`). The ended sessions with a `calls.jsonl` (s049 to s077)
+  were counted on 2026-12-07 at the operator's word ("For old sessions too"),
+  with `thinking_cut_off_counted` saying so; nothing else in them changed.
+  Sessions before 2026-11-22 kept no record of each call and have none. The
+  page shows it in the session's summary, after "replies cut off".
 
 The scheduling policy is not in it. A session can be reported from
 `session.json` and `report.json` alone, without opening its ledger.
@@ -3861,9 +3877,11 @@ untracked until they say otherwise.
 - Do not let the model write files, run a shell, or edit the ledger.
 - Do not run an operator simulation through `tools.run`.
 - Do not test anything that starts, stops or writes against the real sessions.
-- Do not open, print or show `drafts.jsonl` or `calls.jsonl`, except on the page `viewer/agents.html`.
+- Do not open, print or show `drafts.jsonl` or `calls.jsonl`, except on the page `viewer/agents.html` (and the numbers
+  `harness/thinking_cut.py` counts in `calls.jsonl`, 8.7).
 - Do not invent a value for something that was not recorded.
-- Do not overwrite a brief, rewrite an old session, or edit a ledger line.
+- Do not overwrite a brief, rewrite an old session, or edit a ledger line. (2026-12-07, at the operator's word: the ended
+  sessions' `session.json` got `thinking_cut_off`, 8.8, and nothing else.)
 - Do not change the ns-3 scenario without the operator's word; after a change,
   run the checks of 6.4 and `check_objects.py` again, bring
   `viewer/objects.json` up to date, and make the sweeps and recordings again.
@@ -4078,6 +4096,7 @@ above all, so the counts understate the size.
 | `manifest.json` | 22 | outputs and tools, described |
 | `control.py` | 565 | the operator's server |
 | `session_figures.py` | 123 | figures counted from a session's records, for control.py's session rows; the void checks |
+| `thinking_cut.py` | 105 | each agent's calls whose thinking ran to its limit (session.json `thinking_cut_off`; the ended sessions counted once) |
 | `audit.py` | 88 | operator: the audit of a session's checks, verdicts, experiments and designs |
 | `score.py` | 137 | operator: score a session |
 | `export_session.py` | 70 | operator: export a session |

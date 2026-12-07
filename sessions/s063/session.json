@@ -158,5 +158,48 @@
   "supervisor": 25,
   "researcher": 25
  },
- "cut_off": 0
+ "cut_off": 0,
+ "thinking_cut_off": {
+  "researcher": {
+   "cut": 17,
+   "calls": 25,
+   "by_limit": {
+    "6000": [
+     11,
+     14
+    ],
+    "16000": [
+     6,
+     11
+    ]
+   }
+  },
+  "supervisor": {
+   "cut": 23,
+   "calls": 25,
+   "by_limit": {
+    "4500": [
+     15,
+     17
+    ],
+    "5500": [
+     1,
+     1
+    ],
+    "6500": [
+     4,
+     4
+    ],
+    "7500": [
+     2,
+     2
+    ],
+    "8500": [
+     1,
+     1
+    ]
+   }
+  }
+ },
+ "thinking_cut_off_counted": "2026-12-07, after the session, from its calls.jsonl (harness/thinking_cut.py)"
 }

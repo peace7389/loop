@@ -8,14 +8,25 @@ Object.assign(EV, {
     const unusable = M.steps.filter(s => s.kind === 'answer' && s.warn).length;  // the model, the simulations used and how it ended stand in the header strip, not here again
     // in the replay only what is recorded by its step: the figures written at the session's end (duration, calls, replies cut off) are absent
     // model calls: every agent's, by agent, where the session counted them so (since 2026-11-22; s056's summary said 36, the researcher's, of 75)
+    // flags: the researcher's settings are an object since v2.8 (2026-12-01), shown as "[object Object]" until 2026-12-07; any other object as JSON
     const live = EV.s.step == null, seen = EV.seen, at = live ? null : EV_DATA.stateAt(M, EV.s.step);
     const kinds = {}; M.exps.filter(x => seen(x.id)).forEach(x => { const k = x.by === 'harness' ? 'baseline' : x.kind || 'not recorded'; kinds[k] = (kinds[k] || 0) + 1; });
     const st = {}; M.hyps.filter(h => seen(h.id)).forEach(h => { const s = at ? at[h.id] || 'open' : h.state; st[s] = (st[s] || 0) + 1; });
-    const kv = [['model', m.model || EV.nr], ['flags', f ? Object.entries(f).map(([k, v]) => (k === 'supervisor' && v && typeof v === 'object' ? `supervisor: ${v.model && v.model !== m.model ? `${v.model}${v.server_id === 'openrouter' ? ' on OpenRouter' : ''}` : 'the same model'}, asked apart at temperature ${v.temperature}` : `${k} ${v}`)).join(' · ') : EV.nr], ...(EV.s.op ? [[EV.term('Scheduling policy', 'scheduling policy') + ' (operator column)', EV.policyText(EV.files.row)]] : []),
-      ['started', m.started ? m.started.replace('T', ' ') : M.recs[0] && M.recs[0].ts ? M.recs[0].ts.replace('T', ' ') : EV.nr], ...(live ? [['duration', mins], [EV.term('Turn', 'turns'), `${m.turns ?? c.turn}${unusable ? ` · ${unusable} unusable` : ''}`], ['model calls', m.calls_by_agent ? `${Object.values(m.calls_by_agent).reduce((a, b) => a + b, 0)}: ${Object.entries(m.calls_by_agent).sort(([a], [b]) => (a === 'researcher' ? -1 : b === 'researcher' ? 1 : 0)).map(([k, v]) => `${v} by the ${k}`).join(', ')}` : f && f.arm === 'supervised' && m.calls != null ? `${m.calls} by the researcher (the supervisor's were not counted yet)` : m.calls ?? EV.nr], ['replies cut off', m.cut_off ?? EV.nr]]
+    const kv = [['model', m.model || EV.nr], ['flags', f ? Object.entries(f).map(([k, v]) => (k === 'supervisor' && v && typeof v === 'object' ? `supervisor: ${v.model && v.model !== m.model ? `${v.model}${v.server_id === 'openrouter' ? ' on OpenRouter' : ''}` : 'the same model'}, asked apart at temperature ${v.temperature}` : k === 'researcher' && v && typeof v === 'object' ? `researcher: ${v.model && v.model !== m.model ? v.model : 'the model above'}${v.server_id === 'openrouter' ? ' on OpenRouter' : ''}` : v && typeof v === 'object' ? `${k} ${JSON.stringify(v)}` : `${k} ${v}`)).join(' · ') : EV.nr], ...(EV.s.op ? [[EV.term('Scheduling policy', 'scheduling policy') + ' (operator column)', EV.policyText(EV.files.row)]] : []),
+      ['started', m.started ? m.started.replace('T', ' ') : M.recs[0] && M.recs[0].ts ? M.recs[0].ts.replace('T', ' ') : EV.nr], ...(live ? [['duration', mins], [EV.term('Turn', 'turns'), `${m.turns ?? c.turn}${unusable ? ` · ${unusable} unusable` : ''}`], ['model calls', m.calls_by_agent ? `${Object.values(m.calls_by_agent).reduce((a, b) => a + b, 0)}: ${Object.entries(m.calls_by_agent).sort(([a], [b]) => (a === 'researcher' ? -1 : b === 'researcher' ? 1 : 0)).map(([k, v]) => `${v} by the ${k}`).join(', ')}` : f && f.arm === 'supervised' && m.calls != null ? `${m.calls} by the researcher (the supervisor's were not counted yet)` : m.calls ?? EV.nr], ['replies cut off', m.cut_off ?? EV.nr], [EV.term('Thinking cut off', 'thinking cut off at its limit'), EV.thinkCut(m.thinking_cut_off)]]
         : [[EV.term('Turn', 'turns') + ' by this step', String(EV.glCounts().turn)]])];
     return `<div class="kv" id="sum-kv">${kv.map(([k, v]) => `<div><span>${k}</span><b>${String(v).startsWith('<') ? v : e(v)}</b></div>`).join('')}</div>
       <p class="sm" style="margin-top:6px">${EV.term('Hypothesis', 'hypotheses')} by state: ${EV.STATES.filter(s => st[s]).map(s => `${st[s]} ${s}`).join(' · ') || 'none'} · ${EV.term('Experiment', 'experiments')} by kind: ${Object.entries(kinds).map(([k, n]) => `${n} ${k}`).join(' · ') || 'none'}</p>`;
+  },
+
+  // each agent's calls whose thinking ran to its limit (2026-12-07, the operator: per agent, beside "replies cut off"): session.json's thinking_cut_off,
+  // written at the session's end by harness/thinking_cut.py (the sessions before that day: counted afterwards from their calls.jsonl); the limits in brackets; one agent a line (a <b>: a <span> in the summary is drawn as a label)
+  thinkCut(t) {
+    if (!t || typeof t !== 'object') return EV.nr;
+    const n = x => Number(x).toLocaleString('en-US');
+    return Object.entries(t).map(([a, x]) => { const L = Object.keys((x && x.by_limit) || {}).map(Number).sort((p, q) => p - q), c = (x && x.calls) || 0, off = (x && x.off) || 0;
+      const lim = L.length ? ` (limit ${L.length > 2 ? `${n(L[0])} to ${n(L[L.length - 1])}` : L.map(n).join(' or ')} tokens)` : '';
+      return `<b>${EV.e(a)}: ${c ? `${x.cut} of ${c} call${c === 1 ? '' : 's'}${lim}` : ''}${off ? `${c ? ', ' : ''}thinking off in ${off} call${off === 1 ? '' : 's'}` : ''}</b>`; }).join('<br>');
   },
 
   testsCard() {

@@ -20,6 +20,7 @@ const EV_DEF = {  // the definitions, word for word; shown on hover wherever the
   'Final report': 'The model\'s answer: recommended settings, expected result, explanation, when it holds, when it breaks, and evidence for each claim.',
   'Operator': 'The person running the project; operator-only items are never shown to the model.',
   'Scheduling policy': 'How the sender\'s scheduler divides the link between the two flows; chosen by the operator and not told to the model.',
+  'Thinking cut off': 'A call in which an AI agent\'s thinking before its answer used all the tokens it may use for thinking (its limit, in brackets); the agent then wrote its answer without thinking further. A reply cut off is another thing: it ran past the most tokens of the whole call.',
 };
 const EV_ICON = { brief: '▤', why: '', rethink: '↺', judge: '⇝', hypothesis: '', drop: '✂', experiment: '▣', test: '⚗', simulation: '', evidence: '≡', check: '', verdict: '⚖', report: '',
                   note: '✎', malformed: '', request: '⇄', result: '↩', turn: '↻', review: '⚑', objection: '↯' };  // one fixed symbol per record type; those left empty here are drawn marks, set in evidence_marks.js
