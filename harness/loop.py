@@ -20,7 +20,7 @@ import argparse, json, os, re, signal, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import requests
-import decision_rules, network, rdma, tools
+import decision_rules, network, rdma, thinking_cut, tools
 
 ROOT = Path.home() / "project"
 H, OPERATOR, API = ROOT / "harness", ROOT / "checks/operator.jsonl", "http://127.0.0.1:18000/v1"
@@ -850,6 +850,17 @@ def draft_tokens(max_tokens, supervisor=False):
 SUP_DRAFT = 0.55   # the supervisor's draft: this share of half its limit (2026-11-29)
 
 
+def think_limit(system, draft, max_tokens, usage):
+    """The most tokens a call's thinking could use, as calls.jsonl records it (thinking_limit, 2026-12-07: harness/thinking_cut.py counts the calls whose
+    thinking ran to it): on OpenRouter the limit the harness kept, on the model server the one it was sent; None: thinking off, or a model server that
+    cannot limit it. Only recorded: nothing is asked or sent differently."""
+    if not draft:
+        return None
+    if isinstance(usage, dict) and "provider" in usage:
+        return usage.get("draft_limit") or None
+    return draft_tokens(max_tokens, system == SUPERVISOR) if THINK["limit"] else None
+
+
 QUIET = threading.local()   # .on: this thread's call is not the one live_call.json follows (calls made together)
 TOGETHER = True   # the supervisor's requests of the same kind in one step are sent together (2026-11-27)
 
@@ -1086,7 +1097,8 @@ def called(agent, model, system, user, schema, draft, temperature, max_tokens):
         with (tools.SESSION / "calls.jsonl").open("a") as f:
             f.write(json.dumps({"n": CALLS["n"], "turn": CALLS["turn"], "agent": agent, "step": CALLS.get("step"), "at": time.strftime("%Y-%m-%dT%H:%M:%S"), "seconds": round(time.time() - t0, 1),
                                 "model": model, "draft": bool(draft), "temperature": temperature, "max_tokens": max_tokens, "system": system, "user": user,
-                                "reasoning": reasoning, "answer": content, "finish_reason": finish_reason, "usage": usage}) + "\n")
+                                "reasoning": reasoning, "answer": content, "finish_reason": finish_reason, "usage": usage,
+                                "thinking_limit": think_limit(system, draft, max_tokens, usage)}) + "\n")
     except (OSError, TypeError, ValueError):
         pass   # the record of a call never stops the session
     return content, reasoning, finish_reason, usage
@@ -1127,7 +1139,8 @@ def called_together(specs):
             with (tools.SESSION / "calls.jsonl").open("a") as f:
                 f.write(json.dumps({"n": CALLS["n"], "turn": CALLS["turn"], "agent": s[0], "step": s[8], "at": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(t1)), "seconds": round(t1 - t0, 1),
                                     "model": s[1], "draft": bool(s[5]), "temperature": s[6], "max_tokens": s[7], "system": s[2], "user": s[3],
-                                    "reasoning": reasoning, "answer": content, "finish_reason": finish_reason, "usage": usage, "together": len(specs)}) + "\n")
+                                    "reasoning": reasoning, "answer": content, "finish_reason": finish_reason, "usage": usage, "together": len(specs),
+                                    "thinking_limit": think_limit(s[2], s[5], s[7], usage)}) + "\n")
         except (OSError, TypeError, ValueError):
             pass   # the record of a call never stops the session
     r0 = got[0][0]
@@ -3972,6 +3985,12 @@ def main():
         st = states(ledger)[0]
         m.update(ended=time.strftime("%Y-%m-%dT%H:%M:%S"), how=how or "stopped from outside", report=next((r["id"] for r in reversed(ledger) if r["type"] == "report"), None),
                  left_open=[h for h, v in st.items() if v == "open"], without_verdict=[h for h in sorted(states(ledger)[1], key=lambda h: int(h[1:])) if st.get(h) == "open"], turns=turn, simulations=sims, calls=count["calls"], calls_by_agent=dict(CALLS.get("by") or {}), cut_off=count["length"])
+        try:   # each agent's calls whose thinking ran to its limit, beside cut_off (2026-12-07, the operator); from calls.jsonl's numbers, every run of the session
+            think = thinking_cut.count(tools.SESSION / "calls.jsonl", m.get("started"))
+            if think is not None:
+                m["thinking_cut_off"] = think
+        except (OSError, ValueError, TypeError, KeyError):
+            pass   # a count that cannot be made never stops the session's end from being written
         for who, D in (("supervisor", SUP), ("researcher", RES)):   # the providers that answered each agent on OpenRouter: requests by provider, an earlier run's included
             sv = (m.get("models") or {}).get(who)
             if sv is not None and D["served_by"]:
