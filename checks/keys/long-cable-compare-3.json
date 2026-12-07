@@ -1,0 +1,52 @@
+{
+  "brief": "long-cable-compare-3",
+  "about": "Answer key, operator-only (the operator, 2026-12-07: \"Through the harness's own path, as for the key of long-cable-length, run the brief's defaults at 1,000 km and at 1 km. Save them as an operator-only key in checks/keys/\"): the brief's defaults (dcqcn, adaptive routing, and its fixed settings: selective_repeat, a reorder buffer of 262,144 packets; seed 1) at 1,000 km and at 1 km, run before the session through the harness's own path (tools.run_many, the live program, frozen) into checks/keys/long-cable-compare-3/runs, where no session's tools reach.",
+  "gate": {
+    "rule": "the operator, 2026-12-07: if the two goodput figures differ by less than 0.05, or max_reorder_pkts reaches 262144, stop and tell instead of starting",
+    "goodput_difference": 0.1927,
+    "reorder_buffer_reached": false,
+    "start": true
+  },
+  "table": [
+    {
+      "crossSiteKm": 1.0,
+      "routing": "adaptive",
+      "ccMode": "dcqcn",
+      "rtxMode": "selective_repeat",
+      "reorderPkts": 262144,
+      "run": "checks/keys/long-cable-compare-3/runs/r002",
+      "goodput_frac": 0.950908586,
+      "local_frac": 0.954073528,
+      "cross_site_frac": 0.947743644,
+      "slowest_flow_frac": 0.9329270656,
+      "resent_frac": 0,
+      "drops": 0,
+      "max_gap_local_pkts": 146,
+      "max_gap_cross_pkts": 159,
+      "max_reorder_pkts": 159,
+      "paused_long_frac": 0,
+      "paused_short_frac": 0,
+      "paused_server_frac": 0
+    },
+    {
+      "crossSiteKm": 1000.0,
+      "routing": "adaptive",
+      "ccMode": "dcqcn",
+      "rtxMode": "selective_repeat",
+      "reorderPkts": 262144,
+      "run": "checks/keys/long-cable-compare-3/runs/r001",
+      "goodput_frac": 0.7582313144,
+      "local_frac": 0.7839097928,
+      "cross_site_frac": 0.732552836,
+      "slowest_flow_frac": 0.631141088,
+      "resent_frac": 0,
+      "drops": 0,
+      "max_gap_local_pkts": 29609,
+      "max_gap_cross_pkts": 98,
+      "max_reorder_pkts": 29609,
+      "paused_long_frac": 0,
+      "paused_short_frac": 0,
+      "paused_server_frac": 0
+    }
+  ]
+}
