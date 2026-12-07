@@ -1,3 +1,7 @@
 {"run": "r001", "every": 0.001, "same_result": true, "ts": "2026-12-07T20:29:25"}
 {"run": "r002", "every": 0.001, "same_result": true, "ts": "2026-12-07T20:50:01"}
 {"run": "r006", "every": 0.001, "same_result": true, "ts": "2026-12-07T21:17:16"}
+{"run": "r007", "every": 0.001, "same_result": true, "ts": "2026-12-07T21:19:59"}
+{"run": "r008", "every": 1e-05, "same_result": true, "ts": "2026-12-07T21:27:58"}
+{"run": "r005", "every": 0.001, "same_result": true, "ts": "2026-12-07T21:31:34"}
+{"run": "r004", "every": 0.001, "same_result": true, "ts": "2026-12-07T21:32:12"}
