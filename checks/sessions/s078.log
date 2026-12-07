@@ -1,0 +1,3 @@
+/home/chunguck.kim/miniforge3/bin/python3 /home/chunguck.kim/project/harness/loop.py --session s078 --brief long-cable-compare-3 --draft on --policy share --baseline on --arm supervised
+OpenRouter: one request of the supervisor (deepseek/deepseek-v4-flash) may cost up to $0.01; the key has $0.53 left of its limit of $1
+session s078 (brief long-cable-compare-3): /home/chunguck.kim/project/sessions/s078
