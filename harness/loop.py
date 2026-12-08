@@ -1067,7 +1067,8 @@ def stage(step, about=None, round_no=None, by=None, again=False):
     done). step: reply (the researcher), judge, review (the supervisor's batched first review of a reply's new guesses and tests), ground (the supervisor reads a guess), restate (the researcher restates a guess; by: who did not
     accept it), design (the supervisor reviews a test; round_no of REVIEW_ROUNDS), repair (the researcher repairs a test for round_no), sims, checks,
     ruling (the supervisor rules on a test), objection (the supervisor looks again at a ruling the researcher objected to), look (the supervisor looks
-    at results with no ruling for findings). Never stops the session."""
+    at results with no ruling for findings), same_claim (the supervisor reads whether a tested hypothesis's ruling settles one the report names as the same
+    claim, A4). Never stops the session."""
     CALLS["step"] = {"step": step, "about": about, "round": round_no, "by": by}   # the step of the calls that follow (calls.jsonl, live_call.json)
     try:
         p = tools.SESSION / "now.json"
@@ -2583,6 +2584,10 @@ def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervi
     else:
         waiting = sorted((h for h in checked if st.get(h) == "open"), key=lambda h: int(h[1:]))  # tested, and not judged even by this answer
         why = check_report(report, brief, set(kinds), ledger, lean=supervised)  # the ledger's ids, and those of the verdicts accepted from this same answer
+        lacks = report_lacks(report) if supervised and not why else []   # A3 (2026-12-08)
+        if lacks and mode not in ("budget", "report"):
+            why = (f"report.{', report.'.join(lacks)} {'is' if len(lacks) == 1 else 'are'} empty: give expected (a number for at least one output at the recommendation, "
+                   "by the outputs' names), holds_when (one line: the conditions under which your answer stays valid) and breaks_when (one line: the conditions under which it would change)")
         # the guesses marked worth verifying from which no hypothesis came and which no rethink settled (s041: all 11 guesses were marked verify, none set
         # aside; two of them, one the true cause, were never taken up): choosing which guesses to verify is a link of the chain, so it is closed too
         taken = {r["body"].get("from_why") for r in ledger if r["type"] == "hypothesis"} | {h.get("from_why") for h in ok["hypotheses"]}
@@ -2603,6 +2608,8 @@ def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervi
             no.append(("report", why))
         else:
             ok["report"] = report
+            if lacks:   # a last turn: accepted all the same (A3); the loop writes the note
+                ok["report_lacks"] = lacks
     return ok, no
 
 def answer_format(schema, brief):
@@ -2694,7 +2701,7 @@ The ledger is the complete record of the session. You have no other memory. Each
    - measurements: measurements of your own that this experiment takes of each of its simulations, beside the outputs; an empty list when the outputs are enough. Each has name (lower-case, for example <column>_max), of (a column a simulation records over time, or arithmetic over columns of one record: the columns the tools series and probe name in the brief), stat (one of the statistics the format lists), t_from and t_to (seconds; null: the measured seconds) and level (the number time_above and the like compare with; null otherwise). The harness computes them with taps that only listen: a measurement cannot change a result.
    - decision_rules: for each tested hypothesis, the comparison that decides it, fixed BEFORE the simulations: for (the hypothesis), decision_rule, rival (the strongest competing explanation, one sentence) and rival_predicts (held or failed: what the rule gives if the rival is true; held is refused). Write it exactly in this form: numbers; measure@label (an output, or a measurement this experiment defines, in this experiment's simulation with that label); + - * / and parentheses; abs(), min(), max(); exactly one of < <= > >= == in each comparison; at most <<COMPARISONS_MOST>> comparisons, joined by AND and OR. A rule the harness cannot read comes back to you as a round of that test. The harness checks it from the measured values: HELD or FAILED. A rule must be able to fail: it names at least one result you do not know yet. A rule on a measurement of your own may be about simulations you already ran (the measurement is new), and then no simulation is spent.
 7. objections: if the records show that a ruling of the supervisor is wrong, object once: to (the ruling's id, for example V2) and because (the numbers it overlooked).
-8. report: null until you can answer the task; then the final report, which ends the session: goal (the goal your answer is best for; if the brief's goal is open, the one you chose and why), recommendation (a value for every knob of the brief), limit (what limits the result at your recommendation, and the ledger ids that show it; if you did not find it, say so), explanation (why, in a few sentences), claims (the statements your answer rests on, each with text and evidence: the ids of the checks, rulings, evidence tables and readings that support it), open_questions (what you could not settle: each hypothesis never tested, by its id, for example "H4: ..."; when another hypothesis that was tested states the same claim, "H4: same claim as H9").
+8. report: null until you can answer the task; then the final report, which ends the session: goal (the goal your answer is best for; if the brief's goal is open, the one you chose and why), recommendation (a value for every knob of the brief), expected (the output values you expect at the recommendation, by the outputs' names), limit (what limits the result at your recommendation, and the ledger ids that show it; if you did not find it, say so), explanation (why, in a few sentences), holds_when (one line: the conditions under which your answer stays valid), breaks_when (one line: the conditions under which it would change), claims (the statements your answer rests on, each with text and evidence: the ids of the checks, rulings, evidence tables and readings that support it), open_questions (what you could not settle: each hypothesis never tested, by its id, for example "H4: ..."; when another hypothesis that was tested states the same claim, "H4: same claim as H9").
 
 The budget counts simulations. Every turn says how many are left and how many new ones its experiment may run. When they run out you get <<FREE_TURNS>> more turns to look and to test on simulations already run, then one last turn for the report.
 
@@ -2724,10 +2731,26 @@ def supervised_format(schema, competitors=False):
                                "to": {"type": "string", "description": "the id of the supervisor's ruling, for example V2"}, "because": {"type": "string", "description": "what in the records shows that the ruling is wrong"}}}}
     rp = P["report"]["anyOf"][0]
     rp["properties"]["claims"]["items"] = keep(rp["properties"]["claims"]["items"], ["text", "evidence"])
-    keep(rp, [k for k in ("goal", "recommendation", "structure", "limit", "explanation", "claims", "open_questions") if k in rp["properties"]])   # open_questions: the findings text asks for it (the coherence audit, 2026-11-22)
+    keep(rp, [k for k in ("goal", "recommendation", "structure", "expected", "limit", "explanation", "holds_when", "breaks_when", "claims", "open_questions") if k in rp["properties"]])   # open_questions: the findings text asks for it (the coherence audit, 2026-11-22); expected, holds_when, breaks_when: back since 2026-12-08 (A3)
+    for k, d in REPORT_WHEN_TEXT.items():   # A3: one line each
+        rp["properties"][k] = {**rp["properties"][k], "description": d}
     props["report"] = P["report"]
     schema["properties"], schema["required"] = props, list(props)
     return schema
+
+
+# A3 (2026-12-08; the operator's decision of 2026-12-04: "bring expected, holds_when and breaks_when back into the supervised arm, one line each; on the
+# last turn accept the report with a note"): the three parts of the report the arm "supervised" had not asked for since 2026-11-18 (the short reply).
+# A report without them is refused, except in a last turn (modes budget and report), where a refusal would leave the session without a report: there
+# it is accepted, and a note says what it lacks.
+REPORT_WHEN = ("expected", "holds_when", "breaks_when")
+REPORT_WHEN_TEXT = {"expected": "the output values you expect at the recommendation, by the outputs' names (at least one)",
+                    "holds_when": "one line: the conditions under which your answer stays valid", "breaks_when": "one line: the conditions under which it would change"}
+
+
+def report_lacks(rep):
+    """The parts of REPORT_WHEN a report leaves empty (A3): expected without a value, holds_when or breaks_when without text."""
+    return [k for k in REPORT_WHEN if not (rep.get(k) if k == "expected" else isinstance(rep.get(k), str) and rep.get(k).strip())]
 
 
 OPEN_MOST = 3   # the arm "supervised": the most new hypotheses in one answer
@@ -3201,6 +3224,76 @@ def untested_in_report(report, ledger):
     if missing:
         report = {**report, "open_questions": list(report.get("open_questions") or []) + [f"{h}: {_flat(hyps[h]['body'].get('text', ''))} (never tested: {how(h)}; added by the harness: the report did not name it)" for h in missing]}
     return report, missing, linked
+
+# A4 (2026-12-08; the operator's decision of 2026-12-04: "a list 'settled by another test', the supervisor confirms each pair"): a line of open_questions
+# that names hypotheses never tested as the same claim as one a ruling settled (supported or refuted) leaves open_questions for the report's list
+# settled_by_another_test once the supervisor has confirmed each pair; a pair it does not confirm keeps the line in open_questions, with its reading.
+# So the AI cannot take an untested hypothesis out of the open questions by naming the wrong one. The arm "supervised" only.
+SAME_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["never_tested_claims", "tested_decided", "same", "because"], "properties": {
+    "never_tested_claims": {"type": "string", "description": "one sentence: what the hypothesis never tested claims (which settings, which measure, which direction)"},
+    "tested_decided": {"type": "string", "description": "one sentence: what the test of the tested hypothesis decided (which settings, which measure, which direction)"},
+    "same": {"type": "boolean", "description": "true only if the ruling on the tested hypothesis decides the one never tested; false if they differ in a setting, the measure or the direction, or if you cannot tell"},
+    "because": {"type": "string", "description": "one or two sentences"}}}
+
+
+def same_claim_request(h, k, ledger):
+    """The supervisor's request for one pair (A4): h, never tested, written in the report as the same claim as k, which a ruling settled."""
+    rec = {r["id"]: r for r in ledger}
+    gone = {r["body"]["for"]: r for r in ledger if r["type"] == "drop"}
+    v = [r for r in ledger if r["type"] == "verdict" and r["body"].get("for") == k][-1]
+    how = (("its test was refused by the supervisor" if gone[h].get("by") == "harness" else f"given up in turn {gone[h]['turn']}: {_flat(gone[h]['body'].get('why'))}")
+           if h in gone else "still open at the end")
+    checks = [r for r in ledger if r["type"] == "check" and r["body"].get("for") == k]
+    return "\n".join([
+        "THE FINAL REPORT writes a hypothesis that was never tested as the same claim as one that was tested and ruled on. If the two state the same claim, "
+        "the ruling on the tested one settles the other as well, and the report lists it as settled by another test; if not, it stays among the open questions, never tested.",
+        "",
+        f"NEVER TESTED: {h} (turn {rec[h]['turn']}): {_flat(rec[h]['body'].get('text'))} ({how})",
+        f"TESTED: {k} (turn {rec[k]['turn']}): {_flat(rec[k]['body'].get('text'))}",
+        *[f"  its check {c['id']}: {_flat(c['body'].get('decision_rule'))}: {c['body'].get('result')} ({_flat(c['body'].get('with_numbers'))})" for c in checks],
+        f"  the ruling {v['id']} (turn {v['turn']}): {v['body'].get('result')}. {_flat(v['body'].get('because'))}",
+        "",
+        f"Does the ruling on {k} decide {h}? Only if {h} claims what the test of {k} decided: the same settings (or settings its simulations ran), the same "
+        f"measure, the same direction. A claim that is only related, broader, narrower, or about another setting or measure is not the same claim. "
+        f"When you cannot tell, answer false: {h} then stays open."])
+
+
+def settled_by_another(report, ledger, ask):
+    """A4: the report with each line of open_questions that the supervisor confirmed moved to settled_by_another_test (a list, empty when none), and
+    the pairs it was asked about: [(h, k, the request, its answer or None, an error or None)]. ask(h, k, request) -> the answer (SAME_SCHEMA).
+    A line is moved when every hypothesis it names as never tested is confirmed; otherwise it stays, with the supervisor's reading beside it."""
+    st, checked = states(ledger)
+    hyps = {r["id"] for r in ledger if r["type"] == "hypothesis"}
+    ruling = {r["body"]["for"]: r for r in ledger if r["type"] == "verdict"}   # the last ruling of each hypothesis
+    if not isinstance(report.get("open_questions"), list):
+        return report, []
+    keep, settled, asked = [], [], []
+    for q in report["open_questions"]:
+        m = SAME_CLAIM.search(q) if isinstance(q, str) else None
+        own = [h for h in dict.fromkeys(re.findall(r"\bH\d+\b", q[:m.start()])) if h in hyps and h not in checked] if m else []
+        k = m.group(1).upper() if m else None
+        v = ruling.get(k)
+        if not own or k in own or v is None or v["body"].get("result") not in ("supported", "refuted"):
+            keep.append(q)
+            continue
+        reads = []
+        for h in own:
+            user = same_claim_request(h, k, ledger)
+            try:
+                d = ask(h, k, user)
+                reads.append((h, d.get("same") is True, _flat(d.get("because")), None))
+                asked.append((h, k, user, d, None))
+            except Exception as e:   # the supervisor could not be asked: the line stays open
+                reads.append((h, False, "", f"{type(e).__name__}"))
+                asked.append((h, k, user, None, f"{type(e).__name__}: {' '.join(str(e).split())[:200]}"))
+        if all(same for _, same, _, _ in reads):
+            settled.append({"line": q, "hypotheses": own, "same_claim_as": k, "ruling": v["body"]["result"], "verdict": v["id"], "turn": v["turn"],
+                            "supervisor": [{"hypothesis": h, "because": b} for h, _, b, _ in reads]})
+        else:
+            keep.append(q.rstrip() + " (the supervisor, on the same claim: " + "; ".join(
+                f"{h}: could not be asked ({err}), kept open" if err else f"{h}: {'the same claim' if same else 'not the same claim'}, {b}" for h, same, b, err in reads) + ")")
+    return {**report, "open_questions": keep, "settled_by_another_test": settled}, asked
+
 
 def findings_end(ledger, turn):
     """At the end of a session: for each finding, who raised it, how it ended, how many turns it stayed open and what looked at it."""
@@ -4280,6 +4373,20 @@ def main():
                     _note(ledger, turn, "report", f"open_questions did not name {', '.join(added)}, never tested: the harness added them there", refused=False)
                 if linked:
                     _note(ledger, turn, "report", f"open_questions names a tested hypothesis as the same claim as {', '.join(linked)}, never tested: the harness wrote beside it how that one was ruled", refused=False)
+                if arm == "supervised":   # A4 (2026-12-08): each such pair the supervisor confirms leaves open_questions for settled_by_another_test
+                    def ask_same(h, k, user):
+                        stage("same_claim", h)
+                        return supervise(model, user, SAME_SCHEMA)
+                    report, pairs = settled_by_another(report, ledger, ask_same)
+                    for h, k, user, d, err in pairs:
+                        sup_log(h, "same_claim", user, d if d is not None else {"error": err})
+                        _note(ledger, turn, "report", (f"the supervisor could not be asked whether {k}'s ruling settles {h} ({err}): {h} stays in open_questions" if err else
+                              f"the supervisor {'confirmed' if d.get('same') is True else 'did not confirm'} that {k}'s ruling settles {h} (the same claim): {_flat(d.get('because'))}"), refused=False)
+                    moved = [x for s_ in report["settled_by_another_test"] for x in s_["hypotheses"]] if isinstance(report.get("settled_by_another_test"), list) else []
+                    if moved:
+                        _note(ledger, turn, "report", f"settled by another test, out of open_questions: {', '.join(moved)}", refused=False)
+                if ok.get("report_lacks"):   # A3 (2026-12-08): a last turn's report without them, accepted all the same
+                    _note(ledger, turn, "report", f"accepted without {' and '.join(ok['report_lacks'])}: this is the last turn, and a report refused here would leave the session without one", refused=False)
             if report is None and seen and seen[0]:   # an answer none of whose parts made a record (each was refused): its observations are kept all the same
                 append(ledger, turn, "note", last, {"observations": seen.pop()}, by="model")
             if report is not None:  # accepted (sort_out): the ledger, report.json, and the session is over

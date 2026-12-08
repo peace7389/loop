@@ -243,8 +243,8 @@ Object.assign(EV, {
   // ---- what an agent wrote in one step of a turn, its tokens (2026-11-22, the operator: "When user clicks past or ongoing stage here they should be
   // able to see tokens directly"). The calls come from /api/agents (calls.jsonl: each call's step since 2026-11-22; an earlier call is placed by what it
   // was given); the call being made from live_call.json, which the harness rewrites about once a second while the agent writes. id: "<turn>:<step key>"
-  CALL_STEPS: { reply: ['reply'], ground: ['review', 'ground', 'restate'], design: ['review', 'design', 'repair'], judge: ['judge'], ruling: ['ruling', 'objection'], look: ['look'] },
-  CALL_SAYS: { review: 'first review of the new guesses and tests, in one request', reply: 'reply', restate: 'restatement of a guess', repair: 'repair of a test', ground: 'reading of a guess', design: 'review of a test', ruling: 'ruling', objection: 'second look after an objection', look: 'look for findings', judge: 'link check' },
+  CALL_STEPS: { reply: ['reply'], ground: ['review', 'ground', 'restate'], design: ['review', 'design', 'repair'], judge: ['judge'], ruling: ['ruling', 'objection', 'same_claim'], look: ['look'] },
+  CALL_SAYS: { review: 'first review of the new guesses and tests, in one request', reply: 'reply', restate: 'restatement of a guess', repair: 'repair of a test', ground: 'reading of a guess', design: 'review of a test', ruling: 'ruling', objection: 'second look after an objection', look: 'look for findings', judge: 'link check', same_claim: 'reading of whether a tested hypothesis settles one never tested (the same claim)' },
   callStep(c) {
     if (c.step) return typeof c.step === 'string' ? c.step : c.step.step;   // calls.jsonl, and live_call.json since stage 3 (2026-11-22), keep {step, about, round, by}; the held build of 2026-11-22 spread it into the call
     const s = c.system || '', u = c.user || '';

@@ -163,7 +163,7 @@ Object.assign(EV, {
     // the short report of a supervised session (2026-11-18) states its aim, its recommendation, what limits the result, its explanation and its claims: the parts it is
     // not asked for (the expected values, the list of settings that made no difference, when it holds and breaks) have no block here
     const short = !!M.supervised && typeof rep.holds_when === 'string' && !rep.holds_when.trim() && !rep.breaks_when.trim() && !Object.keys(rep.expected || {}).length; let nth = 0; const nx = () => ++nth;
-    const nd = short ? null : Array.isArray(rep.no_difference) ? rep.no_difference : null, hasLim = typeof rep.limit === 'string' && rep.limit.trim() !== '';
+    const nd = short || M.supervised ? null : Array.isArray(rep.no_difference) ? rep.no_difference : null, hasLim = typeof rep.limit === 'string' && rep.limit.trim() !== '';
     const lim = hasLim || nd ? `${hasLim ? `<p id="pr-limit" data-own="model">${txt(rep.limit)}</p>` : ''}${nd ? `<p class="sm" id="pr-nodiff" data-exact="1">${nd.length ? `Made no meaningful difference, by its own list: ${nd.map(k => `<span class="nd-k" data-knob="${e(k)}">${lab(k)}</span>`).join(', ')}` : 'Its list of settings that made no meaningful difference is empty.'}</p>` : ''}` : '';
     const diag = roles && of('background').length ? EV.ROLES.filter(q => q[1] === 'diagnosis').map(group).join('') : '', nb = i => i + (diag ? 1 : 0) + (lim ? 1 : 0);  // the diagnosis: a part of its own, before the reasons
     // the line of the counts, and under it the print button, which is always there (greyed until a claim is chosen): choosing a claim changes no height
