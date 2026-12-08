@@ -9,5 +9,13 @@ Examples: --crossSiteKm=1 (all cables short), --routing=ecmp, --rtxMode=1 --reor
 --headroom=per_cable --bufferMb=2000 (lossless long cables), --topology=FILE --flows=FILE (hand-written; formats at top of longcable.cc).
 Results in --out: summary.json (goodput vs ideal, local vs cross-site, PFC pauses, drops, resends, every setting used),
 plus goodput.csv (delivered bytes over time), flows.csv, ports.csv, topology.txt, flows.txt, run_info.txt.
+With --probe=SECONDS (2026-12-03): probe.csv, a finer record that only listens, one row a step (each kind of switch port:
+largest and mean data queue, share of its data packets marked there, share of the step paused; each leaf: data routed onto
+its short and long uplinks, data arriving for its servers over short and long cables, and since 2026-12-04 the data on each
+of its uplinks (leaf<j>_up_spine<k>_gbps), Gb/s; each server: its data packets
+that reached their receiver marked, the notices it received, and the data arriving at its leaf's port to it, Gb/s), and
+probe.json, the same over the measured window. It
+uses trace sinks, one hook in SwitchNode told of a mark after it is set (s_markHook, empty by default) and counters the
+cards keep anyway; it changes no result. probe_checks.py runs the checks of that (same files with and without it).
 Changes to Jakob's code: `git log` (Node type init fix; fat-tree adaptive routing + drop counters in switch-node;
 optional drop print in switch-mmu). run.py + configs/ = an earlier settings-file wrapper, not maintained.

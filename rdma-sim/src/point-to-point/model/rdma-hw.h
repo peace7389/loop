@@ -250,6 +250,17 @@ class RdmaHw : public Object
     uint64_t m_cntStaleIgnored = 0;   // reports a sender ignored as stale
     // how long gaps stayed open, from first evidence to closing (ms): <5, 5-10, 10-12, 12-15, 15-20, 20-30, 30-60, >=60
     uint64_t m_gapAgeHist[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+    // Our notice of its own (2026-12-03, plans/2026-12-03-plan-c.md): with m_ownNotice and DCQCN, a marked data packet
+    // that sends nothing back (held in the reorder buffer, a duplicate, or a loss report held back by the
+    // interval) still sends the sender a congestion notice, as a packet of its own (protocol 0xFF) that only
+    // DCQCN reads, unless the flow had a notice of either kind within m_ownNoticeGapNs. Off: as received
+    // (a notice travels only on the acknowledgement a packet triggers).
+    bool m_ownNotice;
+    uint64_t m_ownNoticeGapNs;
+    uint64_t m_cntSilentMarks = 0;   // marked data packets that sent nothing back (counted with m_ownNotice)
+    uint64_t m_cntOwnNotices = 0;    // notices of their own sent
+    uint64_t m_cntOwnNoticesIn = 0;  // notices of their own received (as a sender)
+    void SendOwnNotice(Ptr<RdmaRxQueuePair> rxQp);
     void ArmSenderTimer(Ptr<RdmaQueuePair> qp, bool restart);
     void SenderTimerFired(Ptr<RdmaQueuePair> qp);
     void UpdateGapTimer(Ptr<RdmaRxQueuePair> rxQp);

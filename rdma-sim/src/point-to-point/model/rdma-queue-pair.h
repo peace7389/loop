@@ -227,6 +227,7 @@ class RdmaRxQueuePair : public Object
     Time m_gapSince;
     EventId m_gapEvent;
     uint64_t m_maxGapAgeNs = 0; // the longest a gap stayed open (from its first evidence to its closing)
+    int64_t m_lastNoticeNs = INT64_MIN / 2; // when this flow's receiver last sent a notice (either kind)
     uint64_t m_maxReorderDepthPkts; // worst-case (seq-expected) observed, in packets
     // The largest gap seen, in packets: (seq - expected) of a packet that
     // arrived ahead of the next expected byte, rounded up to whole packets,

@@ -10,6 +10,10 @@
 //   summary.json  machine-readable result + every setting used
 //   metrics.json  the measures the harness (~/project) reads: one number each, over the measured window
 //   series.csv    the harness's record over time: one row every --seriesUs
+//   probe.csv     only with --probe: a finer record that only listens, one row every --probe seconds (each kind of switch
+//                 port's data queue, marks and pauses; each leaf's data by uplink and by incoming cable; each server's
+//                 packets that arrived marked, the notices it received, and the data that arrived at its leaf's port to it)
+//   probe.json    only with --probe: the same measures over the measured window
 // Every setting is a command-line flag (--help lists them). Without
 // --topology/--flows the program builds the fat tree and the traffic itself
 // from the layout/traffic flags (and writes them out as topology.txt /
@@ -101,6 +105,8 @@ std::string g_lossRecovery = "as_received"; // as_received (Jakob's model unchan
 double g_senderTimerMs = 67.1;   // ours: the sender's resend timer (4.096 us x 2^14); also the selective-repeat silence timer
 double g_lossThresholdMs = 20;   // ours: a gap older than this is reported (route difference 10 ms + 10 ms: measured 2026-12-02)
 double g_repeatMs = 20;          // ours: a report for the same gap repeats no sooner than this
+std::string g_ownNotice = "no";   // with DCQCN: a marked packet that sends nothing back sends a notice of its own (2026-12-03)
+double g_lossThresholdEcmpMs = 0;  // ours under ecmp: a gap older than this is reported; 0: lossThresholdMs (2026-12-03)
 std::string g_holdSender = "yes"; // ours, selective repeat, reorder buffer above 0: never more in flight than it holds
 std::string g_feedbackRouting = "hash"; // adaptive routings: hash (per flow, as before) | data (like data) | short (short routes)
 double g_testDropFlow = -1;      // checks only: drop one data packet of this flow at its first switch
@@ -213,6 +219,62 @@ double g_lastSeriesUs = 0;
 uint64_t g_lastSeriesAll = 0, g_lastSeriesLocal = 0, g_lastSeriesCross = 0, g_lastSeriesSent = 0;
 std::vector<uint64_t> g_pausedNsAtWindow, g_txPktsAtWindow, g_newPktsAtWindow;
 uint64_t g_dropsAtWindow = 0;
+// ---------------------------------------------------------------- probe (--probe)
+// A finer record that only listens (2026-12-03, ~/project plans/2026-12-03-self-incast-plan.md, step 2): trace sinks on the switch
+// ports (QbbEnqueue, QbbDequeue), a hook told of each mark after it is set (SwitchNode::s_markHook), the pause times this program
+// keeps anyway (OnPfc), and counters the cards keep anyway (the sender's RdmaHw::qp_cnp, the receiver's m_ecn_source.qfb), read by
+// events that change nothing and draw no random number. Without --probe none of it exists.
+double g_probeS = 0; // --probe: seconds between two rows of probe.csv (0: no probe)
+const int PROBE_KINDS = 5;
+const char* const PROBE_KIND[PROBE_KINDS] = {"to_server", "up_short", "up_long", "down_short", "down_long"};
+const int64_t PROBE_TICK_NS = 50000; // the cards' counters are read at least this often (the receiver's counts in 16 bits)
+struct ProbePort
+{
+    int kind = -1;                 // PROBE_KIND index (-1: not counted)
+    int leaf = -1;                 // a leaf's port: that leaf's index
+    int spine = -1;                // a leaf's port to a spine: that spine's index (2026-12-04)
+    SwitchMmu* mmu = nullptr;
+    uint32_t ifIdx = 0;
+    uint64_t q = 0;                // data bytes queued now (queues 1 to 7, as series.csv's max_queue_kb)
+    int64_t tLast = 0;             // when q last changed or was read (ns)
+    double area = 0;               // queued bytes x ns over the current step
+    uint64_t qmax = 0;             // the most bytes queued during the current step
+    uint64_t pkts = 0, marked = 0; // data packets that left during the step, and of them those marked here
+    uint64_t pausedLast = 0;       // ns paused up to the last row
+};
+struct ProbeLeaf
+{
+    uint64_t upShort = 0, upLong = 0, inShort = 0, inLong = 0; // data bytes
+};
+struct ProbeServer
+{
+    uint64_t marked = 0, notices = 0;
+    uint64_t in = 0; // data bytes that entered the queue of its leaf's port to it
+};
+struct ProbeKindSum
+{
+    uint64_t qmax = 0, pkts = 0, marked = 0;
+    double area = 0, pausedNs = 0;
+};
+std::vector<ProbePort> g_probePort;          // by g_devs index
+std::vector<std::vector<int32_t>> g_probeAt; // [switch node][ifIdx] -> g_devs index (-1: none)
+std::vector<ProbeLeaf> g_probeLeaf, g_probeLeafSum;
+// each leaf's data on each of its uplinks, not only the sums by kind of cable (2026-12-04, the operator: "add each leaf's rate per
+// uplink"): [leaf][spine] data bytes that entered the queue of that leaf's port to that spine; spines numbered as the switches that are
+// not leaves, in the order of their node ids (the generated fat tree: spine0, spine1, ... as in topology.txt and --spineSites)
+uint32_t g_probeSpines = 0;
+std::vector<std::vector<uint64_t>> g_probeUp, g_probeUpSum;
+std::vector<ProbeServer> g_probeServer, g_probeServerSum; // by node id (servers only)
+std::vector<RdmaHw*> g_probeSenderHw;                     // per flow
+std::vector<uint64_t> g_probeQpKey;                       // per flow: its queue pair's key at the sender
+std::vector<uint16_t> g_probeQfbLast;                     // per flow: the receiver's count of marked arrivals at the last read
+std::vector<uint32_t> g_probeCnpLast;                     // per flow: the sender's count of notices at the last read
+ProbeKindSum g_probeKindSum[PROBE_KINDS];
+uint32_t g_probeKindPorts[PROBE_KINDS] = {0, 0, 0, 0, 0};
+int64_t g_probeLastNs = 0, g_probeFromNs = -1, g_probeToNs = -1;
+uint32_t g_probeLeaves = 0;
+std::ofstream g_probe;
+
 struct Setting
 {
     std::string name;
@@ -585,6 +647,342 @@ SeriesSample()
     Time step = NanoSeconds((uint64_t)llround(g_seriesUs * 1000));
     if (Simulator::Now() + step <= SimEnd())
         Simulator::Schedule(step, &SeriesSample);
+}
+
+// ---------------------------------------------------------------- probe (--probe): see its globals
+static void
+ProbeQueueChanged(ProbePort& pp)
+{
+    int64_t now = Simulator::Now().GetNanoSeconds();
+    pp.area += (double)pp.q * (double)(now - pp.tLast);
+    pp.tLast = now;
+    uint64_t q = 0;
+    for (uint32_t c = 1; c < SwitchMmu::qCnt; c++)
+        q += pp.mmu->egress_bytes[pp.ifIdx][c];
+    pp.q = q;
+    pp.qmax = std::max(pp.qmax, q);
+}
+
+// a data packet entered a switch port's queue (the switch has counted it already)
+static void
+OnProbeEnqueue(uint32_t d, Ptr<const Packet> p, uint32_t qIndex)
+{
+    if (qIndex == 0)
+        return;
+    ProbePort& pp = g_probePort[d];
+    ProbeQueueChanged(pp);
+    if (pp.kind == 1 || pp.kind == 2) // a leaf's uplink: what the leaf routed onto it
+    {
+        (pp.kind == 1 ? g_probeLeaf[pp.leaf].upShort : g_probeLeaf[pp.leaf].upLong) += p->GetSize();
+        if (pp.spine >= 0)
+            g_probeUp[pp.leaf][pp.spine] += p->GetSize();
+    }
+    else if (pp.kind == 0) // a leaf's port to a server: all of it for that server, and by the cable the packet came in on
+    {
+        g_probeServer[g_devs[d].peer].in += p->GetSize();
+        FlowIdTag t;
+        if (!p->PeekPacketTag(t))
+            return;
+        const auto& at = g_probeAt[g_devs[d].node];
+        uint32_t in = t.GetFlowId();
+        int k = in < at.size() && at[in] >= 0 ? CableKind(g_devs[at[in]]) : 0;
+        if (k == 1)
+            g_probeLeaf[pp.leaf].inShort += p->GetSize();
+        else if (k == 2)
+            g_probeLeaf[pp.leaf].inLong += p->GetSize();
+    }
+}
+
+// a data packet left a switch port's queue (the switch has counted it, and marked it or not, already)
+static void
+OnProbeDequeue(uint32_t d, Ptr<const Packet> p, uint32_t qIndex)
+{
+    if (qIndex == 0)
+        return;
+    ProbePort& pp = g_probePort[d];
+    ProbeQueueChanged(pp);
+    pp.pkts++;
+}
+
+static void
+OnProbeMark(uint32_t node, uint32_t ifIdx)
+{
+    const auto& at = g_probeAt[node];
+    if (ifIdx < at.size() && at[ifIdx] >= 0)
+        g_probePort[at[ifIdx]].marked++;
+}
+
+// the cards' counters: marked data packets each receiver got, notices each sender got (per flow, credited to its sender)
+static void
+ProbeReadCards()
+{
+    for (uint32_t i = 0; i < g_flows.size(); i++)
+    {
+        const Flow& f = g_flows[i];
+        if (f.rx)
+        {
+            uint16_t v = f.rx->m_ecn_source.qfb;
+            g_probeServer[f.src].marked += (uint16_t)(v - g_probeQfbLast[i]);
+            g_probeQfbLast[i] = v;
+        }
+        const auto& cnp = g_probeSenderHw[i]->qp_cnp;
+        auto it = cnp.find(g_probeQpKey[i]);
+        uint32_t v = it == cnp.end() ? 0 : it->second;
+        g_probeServer[f.src].notices += v - g_probeCnpLast[i];
+        g_probeCnpLast[i] = v;
+    }
+}
+
+static void
+ProbeTick()
+{
+    ProbeReadCards();
+    Time tick = NanoSeconds(PROBE_TICK_NS);
+    if (Simulator::Now() + tick <= SimEnd())
+        Simulator::Schedule(tick, &ProbeTick);
+}
+
+static std::string
+ProbeNum(double v)
+{
+    char b[40];
+    snprintf(b, sizeof b, "%.6g", v);
+    return b;
+}
+
+// one row of probe.csv: the step that ends now
+static void
+ProbeSample()
+{
+    int64_t now = Simulator::Now().GetNanoSeconds();
+    double stepNs = (double)(now - g_probeLastNs);
+    if (!(stepNs > 0))
+        return;
+    ProbeReadCards();
+    uint64_t qmax[PROBE_KINDS] = {}, pkts[PROBE_KINDS] = {}, marked[PROBE_KINDS] = {};
+    double area[PROBE_KINDS] = {}, paused[PROBE_KINDS] = {};
+    for (uint32_t d = 0; d < g_probePort.size(); d++)
+    {
+        ProbePort& pp = g_probePort[d];
+        if (pp.kind < 0)
+            continue;
+        int k = pp.kind;
+        pp.area += (double)pp.q * (double)(now - pp.tLast);
+        pp.tLast = now;
+        qmax[k] = std::max(qmax[k], pp.qmax);
+        area[k] += pp.area;
+        pkts[k] += pp.pkts;
+        marked[k] += pp.marked;
+        const DevInfo& di = g_devs[d];
+        uint64_t cur = di.pausedNs + (di.pausedSince >= 0 ? (uint64_t)(now - di.pausedSince) : 0);
+        paused[k] += (double)(cur - pp.pausedLast);
+        pp.pausedLast = cur;
+        pp.area = 0;
+        pp.qmax = pp.q;
+        pp.pkts = pp.marked = 0;
+    }
+    bool measured = g_probeLastNs >= (int64_t)llround(g_measureFromMs * 1e6); // the step lies in the measured window
+    if (measured)
+    {
+        if (g_probeFromNs < 0)
+            g_probeFromNs = g_probeLastNs;
+        g_probeToNs = now;
+    }
+    char t[40];
+    snprintf(t, sizeof t, "%.9g", now / 1e9);
+    std::string row = t;
+    for (int k = 0; k < PROBE_KINDS; k++)
+    {
+        uint32_t n = g_probeKindPorts[k];
+        row += "," + ProbeNum(qmax[k] / 1024.0) + "," + ProbeNum(n ? area[k] / (stepNs * n) / 1024.0 : 0) + "," +
+               ProbeNum(pkts[k] ? (double)marked[k] / pkts[k] : 0);
+        if (k > 0) // servers' cards never send pause frames: a leaf's port to a server is never paused
+            row += "," + ProbeNum(n ? paused[k] / (stepNs * n) : 0);
+        if (measured)
+        {
+            ProbeKindSum& s = g_probeKindSum[k];
+            s.qmax = std::max(s.qmax, qmax[k]);
+            s.area += area[k];
+            s.pkts += pkts[k];
+            s.marked += marked[k];
+            s.pausedNs += paused[k];
+        }
+    }
+    for (uint32_t j = 0; j < g_probeLeaves; j++)
+    {
+        ProbeLeaf& l = g_probeLeaf[j];
+        row += "," + ProbeNum(l.upShort * 8.0 / stepNs) + "," + ProbeNum(l.upLong * 8.0 / stepNs) + "," +
+               ProbeNum(l.inShort * 8.0 / stepNs) + "," + ProbeNum(l.inLong * 8.0 / stepNs); // bytes x 8 / ns = Gb/s
+        if (measured)
+        {
+            ProbeLeaf& s = g_probeLeafSum[j];
+            s.upShort += l.upShort;
+            s.upLong += l.upLong;
+            s.inShort += l.inShort;
+            s.inLong += l.inLong;
+        }
+        l = ProbeLeaf();
+        for (uint32_t k = 0; k < g_probeSpines; k++)
+        {
+            uint64_t& b = g_probeUp[j][k];
+            row += "," + ProbeNum(b * 8.0 / stepNs);
+            if (measured)
+                g_probeUpSum[j][k] += b;
+            b = 0;
+        }
+    }
+    for (uint32_t n = 0; n < g_nodes.size(); n++)
+    {
+        if (g_isSwitch[n])
+            continue;
+        ProbeServer& s = g_probeServer[n];
+        row += "," + std::to_string(s.marked) + "," + std::to_string(s.notices) + "," + ProbeNum(s.in * 8.0 / stepNs);
+        if (measured)
+        {
+            g_probeServerSum[n].marked += s.marked;
+            g_probeServerSum[n].notices += s.notices;
+            g_probeServerSum[n].in += s.in;
+        }
+        s = ProbeServer();
+    }
+    g_probe << row << "\n";
+    g_probeLastNs = now;
+    Time step = NanoSeconds((uint64_t)llround(g_probeS * 1e9));
+    if (Simulator::Now() + step <= SimEnd())
+        Simulator::Schedule(step, &ProbeSample);
+}
+
+// after the network, the flows and the routes are set up, before the simulation runs
+static void
+ProbeStart()
+{
+    std::vector<char> isLeaf(g_nodes.size(), 0); // a leaf: a switch with a server's cable
+    for (auto& di : g_devs)
+        if (!g_isSwitch[di.node] && g_isSwitch[di.peer])
+            isLeaf[di.peer] = 1;
+    std::vector<int> leafIdx(g_nodes.size(), -1);
+    for (uint32_t n = 0; n < g_nodes.size(); n++)
+        if (isLeaf[n])
+            leafIdx[n] = g_probeLeaves++;
+    std::vector<int> spineIdx(g_nodes.size(), -1); // a spine: a switch that is not a leaf
+    for (uint32_t n = 0; n < g_nodes.size(); n++)
+        if (g_isSwitch[n] && !isLeaf[n])
+            spineIdx[n] = g_probeSpines++;
+    g_probePort.assign(g_devs.size(), ProbePort());
+    g_probeAt.assign(g_nodes.size(), {});
+    for (uint32_t d = 0; d < g_devs.size(); d++)
+    {
+        const DevInfo& di = g_devs[d];
+        if (!g_isSwitch[di.node])
+            continue;
+        ProbePort& pp = g_probePort[d];
+        int ck = CableKind(di);
+        if (isLeaf[di.node])
+            pp.kind = !g_isSwitch[di.peer] ? 0 : ck == 2 ? 2 : 1;
+        else if (isLeaf[di.peer])
+            pp.kind = ck == 2 ? 4 : 3;
+        pp.leaf = leafIdx[di.node];
+        if (pp.kind == 1 || pp.kind == 2)
+            pp.spine = spineIdx[di.peer];
+        pp.mmu = PeekPointer(DynamicCast<SwitchNode>(g_nodes[di.node])->m_mmu);
+        pp.ifIdx = di.ifIdx;
+        auto& at = g_probeAt[di.node];
+        if (at.size() <= di.ifIdx)
+            at.resize(di.ifIdx + 1, -1);
+        at[di.ifIdx] = (int32_t)d;
+        if (pp.kind < 0)
+            continue;
+        g_probeKindPorts[pp.kind]++;
+        di.dev->TraceConnectWithoutContext("QbbEnqueue", MakeBoundCallback(&OnProbeEnqueue, d));
+        di.dev->TraceConnectWithoutContext("QbbDequeue", MakeBoundCallback(&OnProbeDequeue, d));
+    }
+    g_probeLeaf.assign(g_probeLeaves, ProbeLeaf());
+    g_probeLeafSum = g_probeLeaf;
+    g_probeUp.assign(g_probeLeaves, std::vector<uint64_t>(g_probeSpines, 0));
+    g_probeUpSum = g_probeUp;
+    g_probeServer.assign(g_nodes.size(), ProbeServer());
+    g_probeServerSum = g_probeServer;
+    for (const Flow& f : g_flows)
+    {
+        g_probeSenderHw.push_back(PeekPointer(g_nodes[f.src]->GetObject<RdmaDriver>()->m_rdma));
+        g_probeQpKey.push_back(RdmaHw::GetQpKey(f.dstIp, f.sport, g_pg));
+    }
+    g_probeQfbLast.assign(g_flows.size(), 0);
+    g_probeCnpLast.assign(g_flows.size(), 0);
+    SwitchNode::s_markHook = MakeCallback(&OnProbeMark);
+    g_probe.open(g_outDir + "/probe.csv");
+    if (!g_probe)
+        Fail("cannot write probe.csv into --out " + g_outDir);
+    g_probe << "t";
+    for (int k = 0; k < PROBE_KINDS; k++)
+        g_probe << "," << PROBE_KIND[k] << "_qmax_kb," << PROBE_KIND[k] << "_qmean_kb," << PROBE_KIND[k] << "_marked"
+                << (k > 0 ? std::string(",") + PROBE_KIND[k] + "_paused" : std::string());
+    for (uint32_t j = 0; j < g_probeLeaves; j++)
+    {
+        g_probe << ",leaf" << j << "_up_short_gbps,leaf" << j << "_up_long_gbps,leaf" << j << "_in_short_gbps,leaf" << j
+                << "_in_long_gbps";
+        for (uint32_t k = 0; k < g_probeSpines; k++)
+            g_probe << ",leaf" << j << "_up_spine" << k << "_gbps";
+    }
+    for (uint32_t n = 0; n < g_nodes.size(); n++)
+        if (!g_isSwitch[n])
+            g_probe << ",server" << n << "_marked,server" << n << "_notices,server" << n << "_in_gbps";
+    g_probe << "\n";
+    Simulator::Schedule(NanoSeconds((uint64_t)llround(g_probeS * 1e9)), &ProbeSample);
+    if (g_probeS * 1e9 > PROBE_TICK_NS)
+        Simulator::Schedule(NanoSeconds(PROBE_TICK_NS), &ProbeTick);
+}
+
+// after the simulation: the last row (the step that ends when it stops; an event at the stop time itself does not run), probe.json
+static void
+ProbeFinish()
+{
+    if (g_probeLastNs < SimEnd().GetNanoSeconds())
+        ProbeSample();
+    g_probe.close();
+    double durNs = g_probeFromNs >= 0 ? (double)(g_probeToNs - g_probeFromNs) : 0;
+    auto rate = [&](uint64_t bytes) { return durNs > 0 ? JsonLit(bytes * 8.0 / durNs) : std::string("null"); };
+    std::ofstream o(g_outDir + "/probe.json");
+    o << "{\n  \"step_s\": " << JsonLit(g_probeS) << ",\n  \"from_s\": "
+      << (g_probeFromNs >= 0 ? JsonLit(g_probeFromNs / 1e9) : std::string("null"))
+      << ",\n  \"to_s\": " << (g_probeFromNs >= 0 ? JsonLit(g_probeToNs / 1e9) : std::string("null")) << ",\n  \"ports\": {";
+    for (int k = 0; k < PROBE_KINDS; k++)
+    {
+        const ProbeKindSum& s = g_probeKindSum[k];
+        uint32_t n = g_probeKindPorts[k];
+        o << (k ? "," : "") << "\n    \"" << PROBE_KIND[k] << "\": {\"ports\": " << n
+          << ", \"qmax_kb\": " << JsonLit(s.qmax / 1024.0)
+          << ", \"qmean_kb\": " << (n && durNs > 0 ? JsonLit(s.area / (durNs * n) / 1024.0) : std::string("null"))
+          << ", \"data_pkts\": " << s.pkts << ", \"marked_pkts\": " << s.marked
+          << ", \"marked\": " << (s.pkts ? JsonLit((double)s.marked / s.pkts) : std::string("null"));
+        if (k > 0)
+            o << ", \"paused\": " << (n && durNs > 0 ? JsonLit(s.pausedNs / (durNs * n)) : std::string("null"));
+        o << "}";
+    }
+    o << "\n  },\n  \"leaves\": {";
+    for (uint32_t j = 0; j < g_probeLeaves; j++)
+    {
+        const ProbeLeaf& s = g_probeLeafSum[j];
+        uint64_t up = s.upShort + s.upLong;
+        o << (j ? "," : "") << "\n    \"leaf" << j << "\": {\"up_short_gbps\": " << rate(s.upShort)
+          << ", \"up_long_gbps\": " << rate(s.upLong)
+          << ", \"up_short_share\": " << (up ? JsonLit((double)s.upShort / up) : std::string("null"))
+          << ", \"in_short_gbps\": " << rate(s.inShort) << ", \"in_long_gbps\": " << rate(s.inLong);
+        for (uint32_t k = 0; k < g_probeSpines; k++)
+            o << ", \"up_spine" << k << "_gbps\": " << rate(g_probeUpSum[j][k]);
+        o << "}";
+    }
+    o << "\n  },\n  \"servers\": {";
+    bool first = true;
+    for (uint32_t n = 0; n < g_nodes.size(); n++)
+    {
+        if (g_isSwitch[n])
+            continue;
+        o << (first ? "" : ",") << "\n    \"server" << n << "\": {\"marked\": " << g_probeServerSum[n].marked
+          << ", \"notices\": " << g_probeServerSum[n].notices << ", \"in_gbps\": " << rate(g_probeServerSum[n].in) << "}";
+        first = false;
+    }
+    o << "\n  }\n}\n";
 }
 
 static void
@@ -1101,6 +1499,20 @@ WriteSummaryJson(double wall)
         for (int b = 0; b < 8; b++)
             o << (b ? ", " : "") << JsonStr(names[b]) << ": " << hist[b];
         o << "}},\n  \"feedback_routing\": " << JsonStr(g_feedbackRouting);
+        if (g_ownNotice == "yes")
+        {
+            uint64_t silent = 0, sent = 0, got = 0;
+            for (uint32_t n = 0; n < g_nodes.size(); n++)
+                if (!g_isSwitch[n])
+                {
+                    Ptr<RdmaHw> hw = g_nodes[n]->GetObject<RdmaDriver>()->m_rdma;
+                    silent += hw->m_cntSilentMarks;
+                    sent += hw->m_cntOwnNotices;
+                    got += hw->m_cntOwnNoticesIn;
+                }
+            o << ",\n  \"own_notice\": {\"marked_sending_nothing_back\": " << silent << ", \"notices_sent\": " << sent
+              << ", \"notices_received\": " << got << "}";
+        }
     }
     o << ",\n  \"per_flow\": [";
     for (size_t i = 0; i < nf; i++)
@@ -1193,6 +1605,8 @@ main(int argc, char* argv[])
     Flag(cmd, "sampleUs", "goodput sampling interval (us)", g_sampleUs);
     Flag(cmd, "measureFromMs", "summary goodput is averaged from here to the end (ms)", g_measureFromMs);
     Flag(cmd, "seriesUs", "series.csv (the harness's record): one row this often (us)", g_seriesUs);
+    // not a Flag: summary.json lists the settings of the simulation, and the probe changes none of them
+    cmd.AddValue("probe", "probe.csv and probe.json, a finer record that only listens: seconds between two rows (0: none)", g_probeS);
     Flag(cmd, "spines", "fat tree: spine switches", g_spines);
     Flag(cmd, "leaves", "fat tree: leaf switches", g_leaves);
     Flag(cmd, "hostsPerLeaf", "fat tree: servers per leaf", g_hostsPerLeaf);
@@ -1232,6 +1646,9 @@ main(int argc, char* argv[])
          g_senderTimerMs);
     Flag(cmd, "lossThresholdMs", "ours: a gap older than this is reported (ms)", g_lossThresholdMs);
     Flag(cmd, "repeatMs", "ours: a report for the same gap repeats no sooner than this (ms)", g_repeatMs);
+    Flag(cmd, "ownNotice", "with dcqcn: yes = a marked packet that sends nothing back (held, a duplicate, its loss report held "
+                           "back) sends the sender a notice of its own, at most one per 50 us a flow; no = as received", g_ownNotice);
+    Flag(cmd, "lossThresholdEcmpMs", "ours under ecmp: a gap older than this is reported (ms); 0 = lossThresholdMs", g_lossThresholdEcmpMs);
     Flag(cmd, "holdSender", "ours, selective repeat: yes = never more in flight than the receiver's reorder buffer "
                             "(above 0)", g_holdSender);
     Flag(cmd, "feedbackRouting", "adaptive routings: hash (per flow, as before) | data (like data) | short (short "
@@ -1280,6 +1697,10 @@ main(int argc, char* argv[])
         Fail("--lossRecovery must be as_received or ours");
     if (g_feedbackRouting != "hash" && g_feedbackRouting != "data" && g_feedbackRouting != "short")
         Fail("--feedbackRouting must be hash, data or short");
+    if (g_ownNotice != "yes" && g_ownNotice != "no")
+        Fail("--ownNotice must be yes or no");
+    if (!(g_lossThresholdEcmpMs >= 0))
+        Fail("--lossThresholdEcmpMs must be 0 or above");
     if (g_holdSender != "yes" && g_holdSender != "no")
         Fail("--holdSender must be yes or no");
     if (!(g_senderTimerMs > 0) || !(g_lossThresholdMs > 0) || !(g_repeatMs > 0))
@@ -1424,7 +1845,8 @@ main(int argc, char* argv[])
         hw->SetAttribute("NACKGenerationInterval", DoubleValue(ours ? g_repeatMs * 1000.0 : g_nackIntervalUs));
         hw->SetAttribute("LossFix", BooleanValue(ours));
         hw->SetAttribute("SenderRtoNs", DoubleValue(g_senderTimerMs * 1e6));
-        hw->SetAttribute("LossThresholdNs", DoubleValue(g_lossThresholdMs * 1e6));
+        hw->SetAttribute("LossThresholdNs", DoubleValue((g_routing == "ecmp" && g_lossThresholdEcmpMs > 0 ? g_lossThresholdEcmpMs : g_lossThresholdMs) * 1e6));
+        hw->SetAttribute("OwnNotice", BooleanValue(g_ownNotice == "yes"));
         hw->SetAttribute("HoldSender", BooleanValue(g_holdSender == "yes"));
         hw->SetAttribute("GPUsPerServer", UintegerValue(1));
         hw->SetAttribute("MinRate", DataRateValue(DataRate((uint64_t)(g_minRateMbps * 1e6))));
@@ -1596,6 +2018,8 @@ main(int argc, char* argv[])
     g_series << "t,goodput_gbps,local_gbps,cross_site_gbps,sent_gbps,drops,paused_long,paused_short,paused_server,max_queue_kb\n";
     if (!(g_seriesUs > 0))
         Fail("--seriesUs must be above 0");
+    if (!(g_probeS == 0 || (g_probeS >= 1e-6 && g_probeS <= g_simTimeMs / 1000.0)))
+        Fail("--probe is 0 (none) or a step in seconds of at least 1e-6 and at most the simulated time");
     Simulator::Schedule(Seconds(0), &SeriesSample);
     Simulator::Schedule(NanoSeconds((uint64_t)llround(g_measureFromMs * 1e6)), &SnapshotWindowStart);
     g_wallStart = std::chrono::steady_clock::now();
@@ -1610,6 +2034,8 @@ main(int argc, char* argv[])
     for (uint32_t i = 0; i < g_flows.size(); i++)
         g_fbFlow[((uint64_t)g_flows[i].srcIp << 32) | g_flows[i].dstIp] = i;
     SwitchNode::s_forwardHook = MakeCallback(&OnForward);
+    if (g_probeS > 0)
+        ProbeStart();
     if (g_testDropFlow >= 0 && (uint64_t)g_testDropFlow < g_flows.size())
         SwitchNode::s_dropHook = MakeCallback(&OnTestDrop);
     Simulator::Run();
@@ -1620,6 +2046,8 @@ main(int argc, char* argv[])
     if (g_lastSeriesUs < SimEnd().GetNanoSeconds() / 1000.0 - 1e-3)
         SeriesSample();
     g_series.close();
+    if (g_probeS > 0)
+        ProbeFinish();
 
     // ---- results
     int64_t endNs = SimEnd().GetNanoSeconds();

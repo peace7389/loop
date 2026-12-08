@@ -256,6 +256,17 @@ RdmaHw::GetTypeId(void)
                           DoubleValue(20000000.0),
                           MakeDoubleAccessor(&RdmaHw::m_lossThresholdNs),
                           MakeDoubleChecker<double>())
+            .AddAttribute("OwnNotice",
+                          "With DCQCN: a marked data packet that sends nothing back still sends the "
+                          "sender a congestion notice of its own (at most one per OwnNoticeGapNs a flow)",
+                          BooleanValue(false),
+                          MakeBooleanAccessor(&RdmaHw::m_ownNotice),
+                          MakeBooleanChecker())
+            .AddAttribute("OwnNoticeGapNs",
+                          "The least time between two notices to one flow for a notice of its own (ns)",
+                          UintegerValue(50000),
+                          MakeUintegerAccessor(&RdmaHw::m_ownNoticeGapNs),
+                          MakeUintegerChecker<uint64_t>())
             .AddAttribute("HoldSender",
                           "With LossFix, selective repeat, a reorder buffer above 0: never more in "
                           "flight than the receiver's reorder buffer holds",
@@ -627,6 +638,21 @@ RdmaHw::ReceiveUdp(Ptr<Packet> p, CustomHeader& ch)
     { // generate ACK or NACK
         SendAckOrNack(rxQp, x == 2, ch.udp.ih, ecnbits != 0, ch.m_tos);
     }
+    if (m_ownNotice && m_cc_mode == 1 && ecnbits != 0)
+    { // our notice of its own (see rdma-hw.h): only with the setting, so without it nothing changes
+        int64_t now = Simulator::Now().GetNanoSeconds();
+        if (x == 1 || x == 2)
+            rxQp->m_lastNoticeNs = now; // the notice went on the acknowledgement or loss report
+        else
+        {
+            m_cntSilentMarks++;
+            if (now - rxQp->m_lastNoticeNs >= (int64_t)m_ownNoticeGapNs)
+            {
+                rxQp->m_lastNoticeNs = now;
+                SendOwnNotice(rxQp);
+            }
+        }
+    }
     if (m_rtxMode == RTX_SELECTIVE_REPEAT)
     {
         // Falcon-style per-packet receive timeout: any sign of life for this
@@ -712,6 +738,35 @@ RdmaHw::SendAckOrNack(Ptr<RdmaRxQueuePair> rxQp,
 }
 
 void
+RdmaHw::SendOwnNotice(Ptr<RdmaRxQueuePair> rxQp)
+{
+    // A congestion notice of its own (protocol 0xFF). fid is the flow's port at the sender, as the
+    // acknowledgement's dport; qfb carries the acknowledgement's sport, so a switch hashes the notice
+    // exactly as it hashes the flow's acknowledgements (SwitchNode::GetOutDev) and it takes their route.
+    CnHeader cn;
+    cn.SetQindex(rxQp->m_ecn_source.qIndex);
+    cn.SetFlow(rxQp->dport);
+    cn.SetECNBits(1);
+    cn.SetQfb(rxQp->sport);
+    cn.SetTotal(0);
+    Ptr<Packet> p = Create<Packet>(std::max(60 - 14 - 20 - (int)cn.GetSerializedSize(), 0));
+    p->AddHeader(cn);
+    Ipv4Header head;
+    head.SetDestination(Ipv4Address(rxQp->dip));
+    head.SetSource(Ipv4Address(rxQp->sip));
+    head.SetProtocol(0xFF);
+    head.SetTtl(64);
+    head.SetPayloadSize(p->GetSize());
+    head.SetIdentification(0);
+    p->AddHeader(head);
+    AddHeader(p, 0x800); // Attach PPP header
+    uint32_t nic_idx = GetNicIdxOfRxQp(rxQp);
+    m_nic[nic_idx].dev->RdmaEnqueueHighPrioQ(p);
+    m_nic[nic_idx].dev->TriggerTransmit();
+    m_cntOwnNotices++;
+}
+
+void
 RdmaHw::ArmReceiveTimeout(Ptr<RdmaRxQueuePair> rxQp)
 {
     Simulator::Cancel(rxQp->m_recvTimeoutEvent);
@@ -750,6 +805,16 @@ RdmaHw::ReceiveCnp(Ptr<Packet> p, CustomHeader& ch)
     // This is a Congestion signal
     // Then, extract data from the congestion packet.
     // We assume, without verify, the packet is destinated to me
+    if (m_cc_mode == 1)
+    { // our notice of its own (SendOwnNotice): read by DCQCN only, as the acknowledgement's notice is
+        Ptr<RdmaQueuePair> own = GetQp(ch.sip, ch.cnp.fid, ch.cnp.qIndex);
+        if (own == nullptr)
+            return 0; // the flow has ended here
+        m_cntOwnNoticesIn++;
+        qp_cnp[GetQpKey(own->dip.Get(), own->sport, own->m_pg)]++;
+        cnp_received_mlx(own);
+        return 0;
+    }
     uint32_t qIndex = ch.cnp.qIndex;
     if (qIndex == 1)
     { // DCTCP

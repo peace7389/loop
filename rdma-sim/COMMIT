@@ -1,1 +1,1 @@
-abba25f 2026-12-03 NOTES: the files that differ from stock ns-3.43 are now also in the public repository peace7389/loop (rdma-sim/), at the operator's decision
+390ff53 2026-12-04 Probe: each leaf's data on each of its uplinks (leaf<j>_up_spine<k>_gbps), not only the sums by kind of cable

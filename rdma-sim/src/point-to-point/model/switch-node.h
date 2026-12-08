@@ -244,6 +244,9 @@ class SwitchNode : public Node
     static Callback<void, uint32_t, uint32_t, uint32_t, const CustomHeader&> s_forwardHook;
     // Checks only: when set and it returns true, the switch drops the packet (node id, header).
     static Callback<bool, uint32_t, const CustomHeader&> s_dropHook;
+    // scratch/longcable/ --probe: when set, told of each data packet this switch marks (node id, egress port),
+    // after the mark is set. It only listens.
+    static Callback<void, uint32_t, uint32_t> s_markHook;
 
     static TypeId GetTypeId(void);
     SwitchNode();

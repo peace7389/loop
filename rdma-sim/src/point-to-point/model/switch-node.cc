@@ -122,6 +122,7 @@ SwitchNode::SetFatTreeAdaptiveShort()
 
 Callback<void, uint32_t, uint32_t, uint32_t, const CustomHeader&> SwitchNode::s_forwardHook;
 Callback<bool, uint32_t, const CustomHeader&> SwitchNode::s_dropHook;
+Callback<void, uint32_t, uint32_t> SwitchNode::s_markHook;
 
 void
 SwitchNode::SetFeedbackRouting(uint32_t mode)
@@ -895,6 +896,8 @@ SwitchNode::GetOutDev(Ptr<const Packet> p, CustomHeader& ch)
         buf.u32[2] = ch.udp.sport | ((uint32_t)ch.udp.dport << 16);
     else if (ch.l3Prot == 0xFC || ch.l3Prot == 0xFD)
         buf.u32[2] = ch.ack.sport | ((uint32_t)ch.ack.dport << 16);
+    else if (ch.l3Prot == 0xFF) // our notice of its own: as the flow's acknowledgement (RdmaHw::SendOwnNotice)
+        buf.u32[2] = ch.cnp.qfb | ((uint32_t)ch.cnp.fid << 16);
 
     uint32_t idx = EcmpHash(buf.u8, 12, m_ecmpSeed) % nexthops.size();
     return nexthops[idx];
@@ -1094,6 +1097,8 @@ SwitchNode::SwitchNotifyDequeue(uint32_t ifIndex, uint32_t qIndex, Ptr<Packet> p
                 h.SetEcn((Ipv4Header::EcnType)0x03);
                 p->AddHeader(h);
                 p->AddHeader(ppp);
+                if (!s_markHook.IsNull())
+                    s_markHook(GetId(), ifIndex);
             }
         }
         // CheckAndSendPfc(inDev, qIndex);
