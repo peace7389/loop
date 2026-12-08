@@ -1,0 +1,25 @@
+94 requests answered of 94; errors: 0
+
+== reply (limit in the sessions 16,000; 21 requests)
+  48,000 room: thinking median 19,120, quartiles 16,926-20,524, max 24,353; still at 48,000: 0; stopped under the old limit: 5; ended by length: 0; unreadable: 0
+  old limit, again: at the limit again 13 of 21; unreadable: 0
+  seconds: 48,000 room median 395, quartiles 330-408, max 487.9; old limit again median 316, quartiles 245-327, max 344.5; in the sessions median 208, quartiles 205-211, max 222.6
+  same the move: session vs old limit again 18/21; session vs 48,000 room 18/21; old limit again vs 48,000 room 18/21
+  same the simulations asked: session vs old limit again 5/21; session vs 48,000 room 1/21; old limit again vs 48,000 room 2/21
+  same the hypotheses given up: session vs old limit again 21/21; session vs 48,000 room 19/21; old limit again vs 48,000 room 19/21
+  same the recommendation: session vs old limit again 18/21; session vs 48,000 room 18/21; old limit again vs 48,000 room 18/21
+  moves: in the sessions {'experiment': 18, 'tools': 3}; old limit again {'experiment': 18, 'report': 1, 'tools': 2}; 48,000 room {'experiment': 21}
+
+== restate (limit in the sessions 6,000; 13 requests)
+  48,000 room: thinking median 6,540, quartiles 5,972-9,263, max 13,734; still at 48,000: 0; stopped under the old limit: 4; ended by length: 0; unreadable: 0
+  old limit, again: at the limit again 8 of 13; unreadable: 0
+  seconds: 48,000 room median 121, quartiles 110-171, max 259.7; old limit again median 110, quartiles 91-112, max 116.0; in the sessions median 73, quartiles 72-74, max 76.4
+  same what it revises and competes with: session vs old limit again 12/13; session vs 48,000 room 10/13; old limit again vs 48,000 room 11/13
+  same the records it is about: session vs old limit again 6/13; session vs 48,000 room 4/13; old limit again vs 48,000 room 3/13
+
+== repair (limit in the sessions 6,000; 13 requests)
+  48,000 room: thinking median 16,313, quartiles 11,364-19,156, max 47,999; still at 48,000: 1; stopped under the old limit: 1; ended by length: 0; unreadable: 0
+  old limit, again: at the limit again 12 of 13; unreadable: 0
+  seconds: 48,000 room median 286, quartiles 204-357, max 863.4; old limit again median 109, quartiles 108-111, max 116.1; in the sessions median 72, quartiles 72-73, max 74.4
+  same the competing guess and its prediction: session vs old limit again 13/13; session vs 48,000 room 13/13; old limit again vs 48,000 room 13/13
+  same the simulations: session vs old limit again 7/13; session vs 48,000 room 6/13; old limit again vs 48,000 room 6/13
