@@ -1,8 +1,9 @@
 """How often each AI agent's thinking ran to its limit in a session (2026-12-07, the operator: "Each session's summary and its page show,
 per agent, 'thinking cut off at its limit: N of M calls', beside 'replies cut off'. For old sessions too. Change no behaviour and no limit.").
 
-A call's thinking (what the model writes before its answer) may use at most a set number of tokens. At that number the model server ends it and
-the model goes on to its answer (loop.draft_tokens); for a model on OpenRouter the harness ends it and asks for the answer (loop.ask_remote).
+A call's thinking (what the model writes before its answer) may use at most a set number of tokens. At that number the harness ends it and asks
+for the answer (loop.end_gently: on OpenRouter since 2026-11-30, on the model server since 2026-12-08); before 2026-12-08 the model server ended
+it and the model went on to its answer (loop.draft_tokens).
 Counted from the numbers of sessions/<id>/calls.jsonl only (agent, draft, max_tokens, thinking_limit, usage); no text of a call is used.
 
   * a call on OpenRouter (usage names its provider): cut when the harness ended its thinking (usage.draft_ended_at); its limit usage.draft_limit
@@ -39,6 +40,8 @@ def one(c, started):
     if not c.get("draft"):
         return None
     u = c.get("usage") or {}
+    if "draft_ended_at" in u and "provider" not in u:   # the harness ended it on the model server (2026-12-08)
+        return c.get("thinking_limit") or u.get("draft_limit"), True
     if "provider" in u:   # before usage.draft_limit (s069, 2026-11-30): the harness held it to the model server's limit
         return c.get("thinking_limit") or u.get("draft_limit") or old_limit(c.get("agent"), c.get("max_tokens") or 0, started), "draft_ended_at" in u
     lim = c["thinking_limit"] if "thinking_limit" in c else old_limit(c.get("agent"), c.get("max_tokens") or 0, started)
