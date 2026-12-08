@@ -1,0 +1,90 @@
+[
+ {
+  "n": 51,
+  "kind": "restate",
+  "limit": 6000,
+  "ended_at": null,
+  "ended_with": null,
+  "answer_tokens": null,
+  "finish": "stop",
+  "in_format": true,
+  "seconds": 103.6
+ },
+ {
+  "n": 12,
+  "kind": "repair",
+  "limit": 6000,
+  "ended_at": 6002,
+  "ended_with": "Your thinking has reached its limit of 6,000 tokens. Write the answer now, in the answer format.",
+  "answer_tokens": 131,
+  "finish": "stop",
+  "in_format": true,
+  "seconds": 117.0
+ },
+ {
+  "n": 10,
+  "kind": "repair",
+  "limit": 6000,
+  "ended_at": 6045,
+  "ended_with": "Your thinking has reached its limit of 6,000 tokens. Write the answer now, in the answer format.",
+  "answer_tokens": 186,
+  "finish": "stop",
+  "in_format": true,
+  "seconds": 118.3
+ },
+ {
+  "n": 25,
+  "kind": "repair",
+  "limit": 6000,
+  "ended_at": 6053,
+  "ended_with": "Your thinking has reached its limit of 6,000 tokens. Write the answer now, in the answer format.",
+  "answer_tokens": 251,
+  "finish": "stop",
+  "in_format": true,
+  "seconds": 119.5
+ },
+ {
+  "n": 30,
+  "kind": "restate",
+  "limit": 6000,
+  "ended_at": 6051,
+  "ended_with": "Your thinking has reached its limit of 6,000 tokens. Write the answer now, in the answer format.",
+  "answer_tokens": 243,
+  "finish": "stop",
+  "in_format": true,
+  "seconds": 119.5
+ },
+ {
+  "n": 16,
+  "kind": "reply",
+  "limit": 16000,
+  "ended_at": 16014,
+  "ended_with": "Your thinking has reached its limit of 16,000 tokens. Write the answer now, in the answer format.",
+  "answer_tokens": 1036,
+  "finish": "stop",
+  "in_format": true,
+  "seconds": 275.1
+ },
+ {
+  "n": 35,
+  "kind": "reply",
+  "limit": 16000,
+  "ended_at": 16009,
+  "ended_with": "Your thinking has reached its limit of 16,000 tokens. Write the answer now, in the answer format.",
+  "answer_tokens": 1194,
+  "finish": "stop",
+  "in_format": true,
+  "seconds": 276.8
+ },
+ {
+  "n": 49,
+  "kind": "reply",
+  "limit": 16000,
+  "ended_at": 16065,
+  "ended_with": "Your thinking has reached its limit of 16,000 tokens. Write the answer now, in the answer format.",
+  "answer_tokens": 1848,
+  "finish": "stop",
+  "in_format": true,
+  "seconds": 285.0
+ }
+]

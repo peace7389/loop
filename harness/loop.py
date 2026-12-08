@@ -850,13 +850,33 @@ def draft_tokens(max_tokens, supervisor=False):
 SUP_DRAFT = 0.55   # the supervisor's draft: this share of half its limit (2026-11-29)
 
 
+def room(model, system, draft, max_tokens):
+    """(most tokens of the request, the thinking's limit; 0: thinking off) of one call as it is sent: the supervisor on OpenRouter thinks up to
+    REMOTE_DRAFT (remote_room), every other call up to draft_tokens."""
+    if not draft:
+        return max_tokens, 0
+    if model in REMOTE and system == SUPERVISOR:
+        return remote_room(max_tokens)
+    return max_tokens, draft_tokens(max_tokens, system == SUPERVISOR)
+
+
+def room_text(model, system, draft, max_tokens):
+    """The line that ends every request of every agent (2026-12-08, the operator: "We should tell them how much tokens they are given"): its room
+    in this request, as room() gives it, and what happens at the thinking's limit (end_gently)."""
+    most, limit = room(model, system, draft, max_tokens)
+    if not limit:
+        return f"\n\nYOUR ROOM: your answer may be up to {most:,} tokens long."
+    return (f"\n\nYOUR ROOM: you may think for up to {limit:,} tokens before your answer, and your thinking and your answer together may be up to "
+            f"{most:,} tokens. Thinking that reaches {limit:,} tokens is ended there, and you are then asked to write your answer at once.")
+
+
 def think_limit(system, draft, max_tokens, usage):
     """The most tokens a call's thinking could use, as calls.jsonl records it (thinking_limit, 2026-12-07: harness/thinking_cut.py counts the calls whose
     thinking ran to it): on OpenRouter the limit the harness kept, on the model server the one it was sent; None: thinking off, or a model server that
     cannot limit it. Only recorded: nothing is asked or sent differently."""
     if not draft:
         return None
-    if isinstance(usage, dict) and "provider" in usage:
+    if isinstance(usage, dict) and ("provider" in usage or "draft_limit" in usage):   # the limit the harness kept (OpenRouter; the model server since 2026-12-08)
         return usage.get("draft_limit") or None
     return draft_tokens(max_tokens, system == SUPERVISOR) if THINK["limit"] else None
 
@@ -880,7 +900,7 @@ RES = {"model": None, "server": "local", "providers": "any", "served_by": {}, "t
 LOCAL = {"model": None}   # the model server's model (its tokenizer counts a draft on OpenRouter, and the ledger); None when it does not answer and no agent is on it
 PROVIDERS_RE = r"any|fp8|[a-z0-9-]+(/[a-z0-9.-]+)*(,[a-z0-9-]+(/[a-z0-9.-]+)*)*"
 SUP_LOCK = threading.Lock()   # requests sent together count their providers one at a time
-DRAFT_ENDED = "The draft has reached its length limit. Write the answer now, in the answer format."
+DRAFT_ENDED = "Your thinking has reached its limit of {limit:,} tokens. Write the answer now, in the answer format."   # end_gently; until 2026-12-08 "The draft has reached its length limit. Write ..." (OpenRouter only)
 # the providers that may answer the supervisor (2026-11-30, the operator: pinned, so that its precision does not change from request to request):
 # "any" (OpenRouter's choice), "fp8" (any provider that runs the model at fp8 or finer), or provider tags in order, no others. The default model's:
 # DeepInfra, and Parasail only when DeepInfra cannot answer; both fp8. Another model: "fp8" unless --supervisor-providers says otherwise.
@@ -995,14 +1015,34 @@ def draft_count(text):
         return len(text) // 3
 
 
+def end_gently(send, body, limit, off):
+    """A request whose thinking may run to limit tokens, ended without a cut in mid-thought (2026-12-08, the operator: "We should not cut off
+    abruptly AI agents when limit is reached"). send(body, limit, before) streams it (post_stream) and ends it once the thinking has limit tokens
+    (0: never); then a second request gives the thinking back as the model's own message, says DRAFT_ENDED (the limit named) and asks for the answer
+    at once, thinking off (off: the request's way to say so), with the rest of the tokens. The way of ask_remote since 2026-11-30 (11 of 11 answers
+    in the answer format); on the model server, before 2026-12-08, thinking_token_budget ended the thinking where it was and the model went on to its
+    answer with nothing said. Returns (content, reasoning, finish_reason, usage, [what each request returned]); usage says, for an ended thinking,
+    where it was ended (draft_ended_at, also as reasoning_tokens), what the model was then sent (ended_with) and the second request's own counts."""
+    r = send(body, limit, "")
+    if not r["cut"]:
+        ch = r["choices"][0]
+        return ch["message"].get("content") or "", ch["message"].get("reasoning") or "", ch.get("finish_reason"), dict(r.get("usage") or {}), [r]
+    drafted, ended = r["choices"][0]["message"]["reasoning"], DRAFT_ENDED.format(limit=limit)
+    r2 = send({**body, **off, "messages": body["messages"] + [{"role": "assistant", "content": drafted}, {"role": "user", "content": ended}],
+               "max_tokens": max(256, body["max_tokens"] - r["cut"])}, 0, drafted)
+    u, ch = r2.get("usage") or {}, r2["choices"][0]
+    return ch["message"].get("content") or "", drafted, ch.get("finish_reason"), {
+        "prompt_tokens": u.get("prompt_tokens"), "completion_tokens": r["cut"] + (u.get("completion_tokens") or 0), "completion_tokens_details": {"reasoning_tokens": r["cut"]},
+        "draft_ended_at": r["cut"], "ended_with": ended, "answer_usage": u}, [r, r2]
+
+
 def ask_remote(model, system, user, schema, draft, temperature, max_tokens):
     """One request to a model on OpenRouter: the same request the model server gets (instructions, request, answer format, temperature, most tokens);
     only providers that keep to every one of them answer (require_parameters). The draft's limit (draft_tokens) is kept by the harness: no provider
     of qwen/qwen3.8-27b kept a limit it was sent (2026-11-30, 21 providers: told 200 tokens, they drafted 1,000 to 4,000 and most gave no answer).
     The draft is counted by the model server's tokenizer: for another family of model (DeepSeek) the count is close, not exact.
     So the draft is counted as it comes in; at its limit the request is ended and a second one asks for the answer at once, the draft so far given
-    back as the model's own message and no new draft, as the model server ends a draft at its limit and the model goes on to its answer
-    (2026-11-30: 11 of 11 such answers in the answer format)."""
+    back as the model's own message and no new draft (end_gently; 2026-11-30: 11 of 11 such answers in the answer format)."""
     who = SUP if system == SUPERVISOR else RES   # the supervisor, or the researcher (and the judge of the arm hypotheses: the researcher's model)
     key = os.environ.get("OPENROUTER_API_KEY")
     if not key:
@@ -1012,25 +1052,13 @@ def ask_remote(model, system, user, schema, draft, temperature, max_tokens):
     body = {"model": model, "messages": msgs, **({"temperature": temperature} if who.get("takes_temperature", True) else {}), "max_tokens": max_tokens,
             "response_format": {"type": "json_schema", "json_schema": {"name": "turn", "schema": schema}},
             "provider": provider_prefs(who["providers"]), "reasoning": {"enabled": bool(draft)}}
-    limit = draft_tokens(max_tokens, system == SUPERVISOR) if draft else 0
-    if draft and system == SUPERVISOR:   # the supervisor on OpenRouter: a safety net, not a tight limit (REMOTE_DRAFT)
-        max_tokens, limit = remote_room(max_tokens)
-        body["max_tokens"] = max_tokens
-    r = remote_post(url, body, head, limit)
+    max_tokens, limit = room(model, system, draft, max_tokens)   # the supervisor: a safety net, not a tight limit (REMOTE_DRAFT); others draft_tokens
+    body["max_tokens"] = max_tokens
+    content, reasoning, finish, usage, rs = end_gently(lambda b, lim, before: remote_post(url, b, head, lim, before), body, limit, {"reasoning": {"enabled": False}})
     with SUP_LOCK:
-        who["served_by"][r["provider"]] = who["served_by"].get(r["provider"], 0) + 1
-    if not r["cut"]:
-        ch = r["choices"][0]
-        return ch["message"].get("content") or "", ch["message"].get("reasoning") or "", ch.get("finish_reason"), {**(r.get("usage") or {}), "provider": r["provider"], "max_tokens_sent": max_tokens, "draft_limit": limit}
-    drafted = r["choices"][0]["message"]["reasoning"]
-    r2 = remote_post(url, {**body, "messages": msgs + [{"role": "assistant", "content": drafted}, {"role": "user", "content": DRAFT_ENDED}],
-                           "max_tokens": max(256, max_tokens - r["cut"]), "reasoning": {"enabled": False}}, head, 0, drafted)
-    with SUP_LOCK:
-        who["served_by"][r2["provider"]] = who["served_by"].get(r2["provider"], 0) + 1
-    u = r2.get("usage") or {}
-    ch = r2["choices"][0]
-    return ch["message"].get("content") or "", drafted, ch.get("finish_reason"), {"prompt_tokens": u.get("prompt_tokens"), "completion_tokens": r["cut"] + (u.get("completion_tokens") or 0),
-                                                                                  "draft_ended_at": r["cut"], "provider": [r["provider"], r2["provider"]], "answer_usage": u, "max_tokens_sent": max_tokens, "draft_limit": limit}
+        for r in rs:
+            who["served_by"][r["provider"]] = who["served_by"].get(r["provider"], 0) + 1
+    return content, reasoning, finish, {**usage, "provider": rs[0]["provider"] if len(rs) == 1 else [r["provider"] for r in rs], "max_tokens_sent": max_tokens, "draft_limit": limit}
 
 
 def ask(model, system, user, schema, draft, temperature, max_tokens):
@@ -1041,18 +1069,11 @@ def ask(model, system, user, schema, draft, temperature, max_tokens):
             "response_format": {"type": "json_schema", "json_schema": {"name": "turn", "schema": schema}}}
     if not draft:
         body["chat_template_kwargs"] = {"enable_thinking": False}
-    elif THINK["limit"]:
-        body["thinking_token_budget"] = draft_tokens(max_tokens, system == SUPERVISOR)
-    try:
-        r = post_stream(API + "/chat/completions", body, 1800)
-    except ModelServerError as e:  # a model server that cannot limit the draft says so: asked once more without the limit, and not asked for it again
-        if "thinking_token_budget" not in body or "thinking_token_budget" not in str(e):
-            raise
-        THINK["limit"] = False
-        del body["thinking_token_budget"]
-        r = post_stream(API + "/chat/completions", body, 1800)
-    ch = r["choices"][0]
-    return ch["message"].get("content") or "", ch["message"].get("reasoning") or "", ch.get("finish_reason"), r.get("usage", {})
+    # the thinking's limit is kept by the harness (end_gently, 2026-12-08), no longer by the model server's thinking_token_budget
+    limit = room(model, system, draft, max_tokens)[1]
+    content, reasoning, finish, usage, _rs = end_gently(lambda b, lim, before: post_stream(API + "/chat/completions", b, 1800, None, lim, before), body, limit,
+                                                        {"chat_template_kwargs": {"enable_thinking": False}})
+    return content, reasoning, finish, {**usage, "max_tokens_sent": max_tokens, "draft_limit": limit} if draft else usage
 
 ASK0 = ask   # the call of the model server itself: a scripted model (the harness checks) puts its own in ask's place, and is then asked one request after another
 
@@ -1085,6 +1106,7 @@ def called(agent, model, system, user, schema, draft, temperature, max_tokens):
     LIVE["call"] = {"n": CALLS["n"] + 1, "turn": CALLS["turn"], "agent": agent, "step": CALLS.get("step"), "started": time.strftime("%Y-%m-%dT%H:%M:%S"), "t0": t0, "reasoning": "", "answer": ""}   # step: as calls.jsonl has it (the coherence audit, 2026-11-22: it was spread into the call)
     LIVE["last"] = 0.0
     live_write()
+    user = user + room_text(model, system, draft, max_tokens)   # every request says its room (2026-12-08); calls.jsonl keeps the request as sent
     try:
         content, reasoning, finish_reason, usage = ask(model, system, user, schema, draft, temperature, max_tokens)
     except Exception as e:
@@ -1117,6 +1139,7 @@ def called_together(specs):
             return e, t0, time.time()
     if not specs:
         return []
+    specs = [(s[0], s[1], s[2], s[3] + room_text(s[1], s[2], s[5], s[7]), *s[4:]) for s in specs]   # every request says its room (2026-12-08)
     first = specs[0]
     LIVE["call"] = {"n": CALLS["n"] + 1, "turn": CALLS["turn"], "agent": first[0], "step": first[8], "started": time.strftime("%Y-%m-%dT%H:%M:%S"), "t0": time.time(), "reasoning": "", "answer": "",
                     "together": len(specs)}
@@ -3748,7 +3771,7 @@ def main():
         meta.write_text(json.dumps({"id": SID, "brief": brief["id"], "model": model, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                     "models": {"researcher": res_rec, **({"judge": dict(res_rec)} if arm == "hypotheses" and a.judge == "on" else {}),
                                                **({"supervisor": {"model": SUP["model"], "server": SERVERS[SUP["server"]], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), **({"temperature": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {})}} if arm == "supervised" else {})},
-                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}),
+                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}),
                                               "researcher": {"model": RES["model"], "server_id": RES["server"], **({"providers": RES["providers"], "draft_rule": "on OpenRouter the harness ends the draft at draft_tokens, as the model server does"} if RES["server"] == "openrouter" else {}), **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature: the flag temperature is not sent"} if not RES["takes_temperature"] else {})},
                                               **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0 if SUP["takes_temperature"] else None, **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {}), **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": "honest, consistent, correct" if competitors else "rival and defect", "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)

@@ -1128,6 +1128,34 @@ Not changed, and to be decided by the operator: the model's card advises tempera
 when it reasons (the harness uses 0.3, and 0 for the supervisor), and the model reasons at its highest effort
 (`reasoning_effort` xhigh, the template's default; medium and low exist).
 
+**Each agent is told its room, and its thinking is not cut off in mid-thought** (all arms, all agents, 2026-12-08;
+the operator, 2026-12-07: "We should not cut off abruptly AI agents when limit is reached. We should tell them how much
+tokens they are given, and have to tell me why we cut them"; go 2026-12-08). (1) Every request of every agent ends with
+its room (`room_text`, added by `called()` and `called_together()`, so that `calls.jsonl` keeps the request as sent):
+"YOUR ROOM: you may think for up to 16,000 tokens before your answer, and your thinking and your answer together may be
+up to 32,000 tokens. Thinking that reaches 16,000 tokens is ended there, and you are then asked to write your answer at
+once." (the researcher's reply 16,000 of 32,000, its restatement and repair 6,000 of 12,000, the supervisor on the model
+server 2,500 of 9,000, on OpenRouter 20,000 of 26,500; a call with thinking off: "your answer may be up to N tokens
+long."). The instructions are not changed (their limit of 10,500 characters is untouched). (2) On the model server the
+harness keeps the limit itself (`end_gently`, the way `ask_remote()` has kept it on OpenRouter since 2026-11-30):
+`thinking_token_budget` is no longer sent (it ended the thinking where it was and the model went on to its answer with
+nothing said); the thinking is counted as it comes in (the model server's tokenizer, every 200 characters), at its limit
+the request is ended, and a second request gives the thinking back as the model's own message with "Your thinking has
+reached its limit of 16,000 tokens. Write the answer now, in the answer format.", thinking off, the rest of the tokens.
+The same line, naming the limit, on OpenRouter (before: "The draft has reached its length limit. Write the answer now,
+in the answer format."). The limits are unchanged. (3) `calls.jsonl`: `usage.draft_ended_at` (also as
+`completion_tokens_details.reasoning_tokens`), `usage.ended_with` (the line sent), `usage.answer_usage` (the second
+request's counts), `usage.draft_limit` and `max_tokens_sent` for every call with thinking on; `session.json`
+`flags.room`. `thinking_cut.py` counts a thinking the harness ended on the model server as cut. The agents page
+(`agents.html`) says at each such call "thinking ended at its limit of N tokens, then asked for the answer" (an older
+call on the model server: "thinking cut off at its limit of N tokens"), on hover who ended it, what the agent was then
+told and why there is a limit, and shows the line sent under "What it was given". Why a limit at all: without one the
+thinking can fill a request's whole room and leave no answer (s045, s046), and every turn takes longer; the replay of
+2026-12-08 (`checks/replay_cut/`) found that ending it at these limits changes the decisions no more than chance does.
+Tests: `harness_checks/test_room.py` (fakes of both servers: the texts, both requests, usage, calls.jsonl,
+thinking_cut); `checks/room_real/` (requests of s078 that reached the limit, again on the model server through the
+new path).
+
 **The supervisor's model is on OpenRouter** (the arm supervised, 2026-11-30, the operator: "the supervisor uses a model on OpenRouter;
 the researcher stays on the local server"; the same day, the model: "DeepSeek V4 Flash"). A new supervised session asks
 `deepseek/deepseek-v4-flash` (OpenRouter's "DeepSeek V4 Flash 0423", a fixed version; `-0731` is a later one, `~deepseek/deepseek-v4-flash-latest`
@@ -1727,8 +1755,8 @@ never a text: `harness/thinking_cut.py`, below.
   the same by limit (`by_limit`: limit -> [cut, calls]), and its calls with
   thinking off (`off`). Counted from `calls.jsonl` by `harness/thinking_cut.py`
   (all runs of the session): on the model server a thinking it ended counts
-  one token less than the limit; on OpenRouter the harness ended it
-  (`draft_ended_at`). The ended sessions with a `calls.jsonl` (s049 to s077)
+  one token less than the limit; on OpenRouter, and on the model server
+  since 2026-12-08, the harness ended it (`draft_ended_at`). The ended sessions with a `calls.jsonl` (s049 to s077)
   were counted on 2026-12-07 at the operator's word ("For old sessions too"),
   with `thinking_cut_off_counted` saying so; nothing else in them changed.
   Sessions before 2026-11-22 kept no record of each call and have none. The
