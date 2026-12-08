@@ -13,7 +13,7 @@ cp -p ns-3.49/scratch/two-hosts/* scratch/two-hosts/
 rm -rf scratch/net             # the program that builds a network from a description (briefs with "topology")
 mkdir -p scratch/net
 cp -p ns-3.49/scratch/net/* scratch/net/
-cp -p "$HOME/ADRS/openevolve/HARNESS_SPEC.md" HARNESS_SPEC.md
+cp -pu "$HOME/ADRS/openevolve/HARNESS_SPEC.md" HARNESS_SPEC.md   # -u: only when that copy is newer; since 2026-12-01 the spec is edited here, and the old copy had rolled it back
 ./rdma-sim/sync.sh
 git add -A
 git status --short
