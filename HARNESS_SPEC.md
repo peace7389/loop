@@ -1474,7 +1474,7 @@ whose REVIEW.md has the reasons, the checks and the results):*
 - **Guesses** (D, the arm "supervised"): the supervisor's "not_from_what_was_learned" is a warning (the guess is accepted, its review says so);
   any other refusal of a guess (the harness's chain rule among them, or the supervisor's) brings one restatement in the same turn, checked again
   (by the harness alone when the harness refused it), then the guess is accepted, contested if it still fails: its hypotheses and test go ahead.
-  `session_figures.guess_reviews`. The supervised arm's whole instructions (with the findings text) are kept under 10,000 characters.
+  `session_figures.guess_reviews`. The supervised arm's whole instructions (with the findings text) are kept under 10,000 characters; since 2026-12-08 under 10,500 (the operator, with A3: they were 10,178 with competitors before it, 10,407 with it).
 - **Not deployed** (still under review on the branch): part 2 (the statistics crossings, corr and lag, `with`, taps on trace sources,
   trace_points: the live tools.py, schema.json, manifest.json and network.py stay), part 3 (the short answer format of the single-AI arm:
   `SHORT_FORMAT = False`), and part C (follow-through on findings, shelved).
