@@ -121,12 +121,22 @@ Object.assign(EV, {
       <p class="sm rp-sum" data-exact="1">${typeof rec === 'object' && rec ? `${N.edits.length ? `<span class="rp-chip"><b>${N.words.length}</b> network change${N.words.length === 1 ? '' : 's'}</span>` : ''}<span class="rp-chip"><b>${nchg}</b> of ${keys.length} settings changed</span>` : ''}${X ? `<span class="rp-chip"><b>${X.all.length + rpt.length}</b> measures expected</span>` : ''}<span class="rp-chip"><b>${M.claims.length}</b> claim${M.claims.length === 1 ? '' : 's'}${M.claims.length ? ': ' + EV.CLAIM_KINDS.map(([k, t]) => [M.claims.filter(q => q.kind === k).length, t]).filter(q => q[0]).map(([c, t]) => `${c} ${t}`).join(', ') : ''}</span></p>`;
     // what limits the result, and the settings that made no meaningful difference (reports since 2026-11-15; none in an earlier report)
     const short = !!M.supervised && typeof rep.holds_when === 'string' && !rep.holds_when.trim() && !rep.breaks_when.trim() && !Object.keys(rep.expected || {}).length;   // the short report of a supervised session
-    const nd = short ? null : Array.isArray(rep.no_difference) ? rep.no_difference : null, hasLim = typeof rep.limit === 'string' && rep.limit.trim() !== '';
+    const nd = short || M.supervised ? null : Array.isArray(rep.no_difference) ? rep.no_difference : null, hasLim = typeof rep.limit === 'string' && rep.limit.trim() !== '';
     const limit = hasLim || nd ? [blk('limit', 'What limits the result', `${hasLim ? lines(rep.limit) : ''}${nd ? `<p class="sm" id="rp-nodiff" data-exact="1">${nd.length ? `Made no meaningful difference, by its own list: ${nd.map(k => EV.label(k, (kn[k] || {}).meaning)).join(', ')}` : 'Its list of settings that made no meaningful difference is empty.'}</p>` : ''}`, 'why it is not better, in its own words')] : [];
     const B = [blk('aim', 'The aim', aim), blk('adjust', 'Recommended configuration', cfg + EV.confirmBlock()), ...(short ? [] : [blk('expected', 'The expected result', exp)]), ...limit, ...(short ? claims.filter(q => q[0] !== 'but') : claims), blk('explanation', 'The explanation', lines(rep.explanation), 'in its own words'),
       ...(rep.open_questions ? [blk('open', 'Open questions', lines(rep.open_questions))] : []),
+      ...(Array.isArray(rep.settled_by_another_test) && rep.settled_by_another_test.length ? [blk('settled', 'Settled by another test', EV.settledList(rep.settled_by_another_test), 'each pair confirmed by the supervisor')] : []),
       blk('numbers', 'Its numbers against the measurements', EV.numCheck(all, M.sims) || '<p class="sm mut">No number in the report names or equals a measurement.</p>', 'compared by the page', 'rp-page')].map(box);
     return `<div class="rp" id="rp">${head}${B[0]}<div class="rp-two">${B[1]}${B[2]}</div>${B.slice(3).join('')}</div>`;
+  },
+
+  // the report's list "settled by another test" (A4, 2026-12-08): hypotheses never tested whose claim a tested one settled, each pair confirmed by the
+  // supervisor before the harness moved the line out of the open questions; the line as the report wrote it stays under it
+  settledList(list) {
+    const e = EV.e, ids = x => (Array.isArray(x.hypotheses) ? x.hypotheses : []);
+    return `<ul class="rp-settled">${list.map(x => `<li data-settled="${e(ids(x).join(','))}"><b>${ids(x).map(h => EV.link(h)).join(', ')}</b>: the same claim as <b>${EV.link(String(x.same_claim_as || ''))}</b>, ruled ${e(String(x.ruling || ''))} (${EV.link(String(x.verdict || ''))}, turn ${e(String(x.turn ?? ''))})`
+      + (Array.isArray(x.supervisor) ? x.supervisor : []).map(s => `<br><span class="sm">The supervisor on ${e(String(s.hypothesis || ''))}: <span data-own="supervisor">${e(String(s.because || ''))}</span></span>`).join('')
+      + `<br><span class="sm mut">As the report wrote it: <span data-own="model">${e(String(x.line || ''))}</span></span></li>`).join('')}</ul>`;
   },
 
   // the evidence sheet of one claim: everything it cites, in full, with the reviewer's marks; printed on its own

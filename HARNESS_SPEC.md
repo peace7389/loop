@@ -1074,10 +1074,11 @@ what one did on what ground and what the other said to it.
   for. The reply has: `observations` (one or two sentences), `requests`, `whys` (`about`, `result`, `guess`,
   `revises`), `hypotheses` (`from_why`, `text`), `drop`, `experiment` (`kind`, `tests`, `question`, `runs`,
   `measurements`, `decision_rules` with `for` and `decision_rule`), `objections`, `report` (`goal`,
-  `recommendation`, `limit`, `explanation`, `claims` with `text` and `evidence`). Not asked any more: a why's
+  `recommendation`, `limit`, `explanation`, `claims` with `text` and `evidence`; since 2026-11-22 `open_questions`, since
+  2026-12-08 `expected`, `holds_when` and `breaks_when` again: A3 below). Not asked any more: a why's
   `unseen`, `matters`, `worth`, `reason`; a hypothesis's `question`, `why`, `prediction`, `follows_from`; an
   experiment's `needs`, `varied`, `control`; a rule's `rival` and `rival_predicts` (the supervisor names the rival
-  at gate 1); the report's `expected`, `no_difference`, `holds_when`, `breaks_when`, `open_questions`; `verdicts`,
+  at gate 1); the report's `no_difference` (until 2026-12-08 also `expected`, `holds_when`, `breaks_when`); `verdicts`,
   `rethink`, `budget_request`, `done` (a report ends the session). `supervised_format()` makes the format,
   `LEAN_PROMPT` is the instructions (6,348 characters; `prompt.txt` is not used in this arm), `lean_fill()` puts
   the dropped fields back empty so that the ledger keeps one shape, `lean_needs()` derives each test's needs from
@@ -1087,6 +1088,29 @@ what one did on what ground and what the other said to it.
   Test: `harness_checks/test_supervised.py`. One reply of the real model to the first turn on `trap-2` (no
   session): 3,099 characters, 6 requests, 3 guesses, 3 hypotheses, every part accepted. Not yet shown: a whole
   session in this form.
+- **The report's open questions** (2026-12-04, the operator, after s075, whose report left out two hypotheses given up
+  untested: "a hypothesis never tested must appear under open_questions"). `untested_in_report` adds every hypothesis no
+  check of whose rule came out held or failed (given up, its test refused, or still open) that the report leaves out,
+  marked "added by the harness"; a line may say that a tested hypothesis states the same claim ("H4: same claim as H9"),
+  and the harness writes beside it how that one was ruled (or that it was not tested either). In every arm.
+- **A3 and A4** (2026-12-08; the operator's decisions of 2026-12-04 on the review of that day, "A3 + A4 wait for my go":
+  go 2026-12-08). The arm "supervised" only; the arms "hypotheses" and "plain" are word for word as before.
+  **A3**: the report's `expected`, `holds_when` and `breaks_when` are asked again, one line each (`REPORT_WHEN`,
+  `REPORT_WHEN_TEXT`, line 8 of `LEAN_PROMPT`). `sort_out` refuses a report that leaves any of them empty
+  (`report_lacks`: an `expected` with no value, a `holds_when` or `breaks_when` with no text), with the reason, except
+  in a last turn (modes `budget` and `report`), where a refusal would leave the session without a report: there it is
+  accepted, and a note says what it lacks. **A4**: a line of `open_questions` that names hypotheses never tested as the
+  same claim as one ruled supported or refuted is shown to the supervisor, one request for each pair
+  (`same_claim_request`, `SAME_SCHEMA`: what the one never tested claims, what the test of the other decided, whether
+  its ruling decides the first; false when it cannot tell). A line whose every pair it confirms leaves `open_questions`
+  for the report's list `settled_by_another_test` (the line as written, the hypotheses, the one tested, its ruling, the
+  verdict and its turn, the supervisor's reading of each pair); otherwise the line stays, with the supervisor's reading
+  beside it; a request that fails keeps it open (`settled_by_another`). So the AI cannot take a hypothesis out of the
+  open questions by naming the wrong one. The requests are at the step `same_claim` (calls.jsonl; supervisor.jsonl,
+  gate `same_claim`), each with a note in the ledger. The page shows the list under the open questions ("Settled by
+  another test", each pair with the ruling and the supervisor's reading), and in this arm no list of the settings that
+  made no meaningful difference (it is not asked). Test: `harness_checks/test_a3_a4.py` (the texts of every brief in
+  the three arms against the deployed harness; A4 on s078's ledger; a scripted session).
 
 **The draft has a limit of its own** (all arms, 2026-11-18). The model reasons before it answers (its draft), and
 `--max-tokens` (32,000) counted draft and answer together. In s045 and s046, 5 of 11 answers were empty with
@@ -1450,7 +1474,7 @@ whose REVIEW.md has the reasons, the checks and the results):*
 - **Guesses** (D, the arm "supervised"): the supervisor's "not_from_what_was_learned" is a warning (the guess is accepted, its review says so);
   any other refusal of a guess (the harness's chain rule among them, or the supervisor's) brings one restatement in the same turn, checked again
   (by the harness alone when the harness refused it), then the guess is accepted, contested if it still fails: its hypotheses and test go ahead.
-  `session_figures.guess_reviews`. The supervised arm's whole instructions (with the findings text) are kept under 10,000 characters.
+  `session_figures.guess_reviews`. The supervised arm's whole instructions (with the findings text) are kept under 10,000 characters; since 2026-12-08 under 10,500 (the operator, with A3: they were 10,178 with competitors before it, 10,407 with it).
 - **Not deployed** (still under review on the branch): part 2 (the statistics crossings, corr and lag, `with`, taps on trace sources,
   trace_points: the live tools.py, schema.json, manifest.json and network.py stay), part 3 (the short answer format of the single-AI arm:
   `SHORT_FORMAT = False`), and part C (follow-through on findings, shelved).
