@@ -10,3 +10,5 @@ checks/access.json
 # what the AI agents were given and wrote, word for word (drafts.jsonl, calls.jsonl, live_call.json): on GitHub since 2026-12-04
 # (the operator: "upload all tokens of ai agents to github"); kept on this machine only from 2026-11-22 until then
 checks/visits.jsonl
+# the worktrees of Claude Code's build workers (2026-12-11: snapshot.sh staged two of them as embedded repositories)
+.claude/worktrees/
