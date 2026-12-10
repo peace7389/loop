@@ -343,14 +343,24 @@ Object.assign(EV, {
     return defs.filter(d => d.cols.length);
   },
   // the charts a simulation's series gives: the four of the two-host set-up, or those of its network
-  timeDefs(series) { return series && series.cols && !series.udp ? EV.netTime(series) : EV.TIME.filter(q => !q.need || q.need(series)); },
+  timeDefs(series) { return EV.isRdma && EV.isRdma(EV.M && EV.M.brief) && series && series.cols ? EV.rdmaTime(series) : series && series.cols && !series.udp ? EV.netTime(series) : EV.TIME.filter(q => !q.need || q.need(series)); },
+  // the charts of an RDMA simulation's record over time (series.csv; its columns as harness/rdma.py COLUMNS describes them), time in ms (2026-12-10: none were drawn before)
+  rdmaTime(series) {
+    const has = n => !!(series.cols && series.cols[n]), pick = list => list.filter(([n]) => has(n)), pct = a => a.map(v => v * 100);
+    const defs = [{ id: 'rgood', file: 'delivered', title: 'Data delivered in order', unit: 'Gb/s', cols: pick([['goodput_gbps', 'all flows', 1], ['local_gbps', 'flows within a site', 2], ['cross_site_gbps', 'flows between sites', 3]]) },
+      { id: 'rsent', file: 'sent', title: 'Data the servers sent, resent packets included', unit: 'Gb/s', cols: pick([['sent_gbps', 'sent', 4]]) },
+      { id: 'rpause', file: 'paused', title: 'Share of cable ends told to pause (PFC)', unit: '%', pct: true, cols: pick([['paused_long', 'long leaf-spine cables', 1], ['paused_short', 'short leaf-spine cables', 2], ['paused_server', 'servers’ cables', 3]]) },
+      { id: 'rqueue', file: 'longest-queue', title: 'Longest data queue in any switch port', unit: 'KB', cols: pick([['max_queue_kb', 'longest queue', 5]]) },
+      { id: 'rdrops', file: 'drops', title: 'Packets the switches dropped since the start', unit: 'packets', cols: pick([['drops', 'dropped', 6]]) }];
+    return defs.filter(d => d.cols.length).map(d => ({ ...d, xUnit: 'ms', lines: S => d.cols.filter(([n]) => S.cols && S.cols[n]).map(([n, name, c]) => [name, c, d.pct ? pct(S.cols[n]) : S.cols[n]]) }));
+  },
 });
 document.getElementById('ev').addEventListener('toggle', ev => { if (ev.target.id === 'net-words' && !EV.s.full) EV.store('ev-networds', ev.target.open ? '1' : '0'); }, true);
 Object.assign(EV, {
   // the names of the measures of the open session (its brief's outputs; the seven of the two-host set-up where none is recorded)
   outNames() { const M = EV.M, g = M && M.meta && M.meta.given; return Object.keys((g && g.outputs) || (M && M.brief && M.brief.outputs) || TH_DATA.PLAIN); },
   // which colour is which flow, in words, beside a chart
-  flowsSay() { const t = EV.net(EV.M && EV.M.brief); return t ? 'each flow in its colour: ' + t.flows.map((f, i) => `<i class="sw" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--series-${(i % 8) + 1})"></i> ${EV.e(f.id)}`).join(' · ') : 'UDP blue, TCP orange'; },
+  flowsSay() { const t = EV.net(EV.M && EV.M.brief); if (EV.isRdma && EV.isRdma(EV.M && EV.M.brief)) return 'the record the simulator wrote over the whole run (series.csv), time in ms'; return t ? 'each flow in its colour: ' + t.flows.map((f, i) => `<i class="sw" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--series-${(i % 8) + 1})"></i> ${EV.e(f.id)}`).join(' · ') : 'UDP blue, TCP orange'; },
   // the network with some of its settings at other values (a session's knobs at their defaults; a simulation's own settings)
   netWith(t, values) {
     const c = JSON.parse(JSON.stringify(t)), have = EV.netSettings(c);

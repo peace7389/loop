@@ -544,21 +544,22 @@ const TASK_VIEW = {
         g.beginPath(); g.arc(c.scales.x.getPixelForValue(p.x), c.scales.y.getPixelForValue(p.y), 4.5, 0, 2 * Math.PI); g.fillStyle = d.borderColor; g.fill(); g.lineWidth = 2; g.strokeStyle = s1; g.stroke(); });
       g.restore(); } };
     const tmax = Math.max(...shown.map(r => r.series.t[r.series.t.length - 1]));
+    const xu = (defs[0] && defs[0].xUnit) || 's', xd = xu === 'ms' ? 0 : 1;   // the unit of time on the x axis: s, or ms for a record of an RDMA run
     const made = [];
     defs.forEach(d => {
       const sets = shown.flatMap(r => (d.need && !d.need(r.series) ? [] : d.lines(r.series).map(([name, c, vals]) => ({ label: two ? `${short(r)} · ${name}` : name, name, run: r.id, unit: d.unit,
         data: r.series.t.map((t, i) => ({ x: t, y: vals[i] })), borderColor: col[c] || css('--series-' + c), backgroundColor: col[c] || css('--series-' + c), borderWidth: 2, borderDash: r === B ? [6, 4] : [], pointRadius: 0, pointHoverRadius: 0, pointStyle: 'line' }))));
       const ch = new Chart(T._q('#th-c-' + d.id), { type: 'line', data: { datasets: sets }, plugins: [T._bg, mark],
-        options: T._options(`${d.title}, ${d.unit}`, 'Time since the traffic began, s', '', o => {
+        options: T._options(`${d.title}, ${d.unit}`, `Time since the traffic began, ${xu}`, '', o => {
           o.interaction = { mode: 'index', intersect: false }; o.layout = { padding: { right: 12 } };
           o.scales.x.type = 'linear'; o.scales.x.min = 0; o.scales.x.max = Math.ceil(tmax); o.scales.y.beginAtZero = true; o.scales.y.ticks.maxTicksLimit = 6;
           o.plugins.legend.display = sets.length > 1; o.plugins.legend.labels.pointStyleWidth = 30; if (sets.length < 2) o.plugins.title.padding = { bottom: 37 };
           o.scales.x.ticks.includeBounds = false;
           o.plugins.tooltip.callbacks = {
-            title: items => { const ts = [...new Set(items.map(it => it.parsed.x))]; return ts.length === 1 ? `t = ${ts[0].toFixed(1)} s` : items.map(it => `t = ${it.parsed.x.toFixed(1)} s (${it.dataset.run})`).filter((v, i, a) => a.indexOf(v) === i).join(' · '); },
+            title: items => { const ts = [...new Set(items.map(it => it.parsed.x))]; return ts.length === 1 ? `t = ${ts[0].toFixed(xd)} ${xu}` : items.map(it => `t = ${it.parsed.x.toFixed(xd)} ${xu} (${it.dataset.run})`).filter((v, i, a) => a.indexOf(v) === i).join(' · '); },
             label: c => ` ${c.dataset.label}: ${c.parsed.y.toLocaleString('en-US', { minimumFractionDigits: d.unit.startsWith('packets') ? 0 : 1, maximumFractionDigits: d.unit.startsWith('packets') ? 0 : 1 })} ${c.dataset.unit.replace(' per sample', '')}` };
         }) });
-      ch.thFile = `${d.id === 'tput' ? 'throughput' : d.id === 'cwnd' ? 'tcp-window' : d.id === 'd0' ? 'udp-queue-drops' : d.id === 'd1' ? 'tcp-queue-drops' : 'queue-occupancy'}-${ids}`; ch.thX = 't_s';
+      ch.thFile = `${d.file ? d.file : d.id === 'tput' ? 'throughput' : d.id === 'cwnd' ? 'tcp-window' : d.id === 'd0' ? 'udp-queue-drops' : d.id === 'd1' ? 'tcp-queue-drops' : 'queue-occupancy'}-${ids}`; ch.thX = 't_s';
       T._charts[d.id] = ch; made.push(ch);
       const cv = ch.canvas, all = () => made.forEach(c => { if (c.canvas && c.canvas.isConnected) c.draw(); });
       cv.addEventListener('mousemove', ev => { const a = ch.chartArea, x = ev.offsetX; if (x < a.left || x > a.right) { if (T._t != null) { T._t = null; all(); } return; }

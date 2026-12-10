@@ -2732,13 +2732,29 @@ numbers: the decision rule against the outcome (`EV.ruleBars`); (3) the
 result: the harness's check, an arrow, the ruling or the verdict with who
 gave it and its first sentence, and what it did to the guesses. The course of
 the hypothesis, step by step, is folded under it (open where there is no test).
-The pane of a simulation begins with three rows (`EV.simHead`): its setting
-(the network changed or not, the settings that are not at the brief's
-default), the hypotheses whose rule names it, each with its result and the
-measures that rule reads here, and its records: links to the run's
-`network.txt`, `params.json`, `metrics.json` and `series.csv`. Its table of
-settings has the brief's default beside each setting where the experiment has
-no control. A simulation is said by its network too wherever simulations
+The pane of a simulation begins with four rows (`EV.simHead`): why it was run
+(`EV.simWhy`, 2026-12-10, read from the records alone: the baseline; or its
+place in its experiment, the reference (the experiment's control, else its one
+simulation at the brief's default), one side against the reference, or one of
+several, with what each other simulation of the experiment sets differently,
+three at most and "and N more"; then the hypotheses the experiment was run to
+test, in the researcher's words, or its question), its setting (the network
+changed or not, the settings that are not at the brief's default), the
+hypotheses whose rule names it, each with the rule's result and the verdict
+(`EV.usedRes`; each opens its box; where the two go different ways, the
+verdict's first sentence beside them) and the measures that rule reads here,
+and its records: links to the run's `network.txt`, `params.json`,
+`metrics.json` and `series.csv`. A session on a network shows the row "Why"
+above its numbered parts. A result returned from an earlier simulation says
+that the experiment asked for that setting again. Where the experiment has no
+control, its table of settings lists first the settings the AI may change,
+beside the brief's default and up to three other simulations of the
+experiment (`EV.simPeers`), what differs marked, and folds the fixed ones. Its
+charts over time draw the experiment's other simulation dashed (the reference,
+or the first other one: `EV.cmpOf`) unless the reader chose another; the
+choice is kept per simulation (`EV.s.cmpBy`). An RDMA run's record over time
+is drawn as five charts (`EV.rdmaTime`: delivered in order, sent, the share of
+cable ends told to pause, the longest queue, drops), time in ms, one to a row. A simulation is said by its network too wherever simulations
 that differ in it are told apart (`EV.simSays`: "the changed network (added
 link lac between a and c)", "the network as given"), and the measures of an
 object a simulation added have plain names (`EV.simNames`). Stepped back,
@@ -4168,7 +4184,7 @@ above all, so the counts understate the size.
 | File | Lines | What it is |
 |---|---|---|
 | `index.html` | 387 | the shell: colours, styles, the list of scripts |
-| `evidence.js` | 188 | the address, loading, the top bar, clicks, replay, review marks |
+| `evidence.js` | 203 | the address, loading, the top bar, clicks, replay, review marks |
 | `evidence_data.js` | 179 | a session's files read into what the page draws; the definitions; derives the tests |
 | `evidence_marks.js` | 61 | the drawn marks used all over the page; a result as its sign and its word; a claim's cited checks |
 | `evidence_read.js` | 192 | decision rules and checks written for reading: plain names, the page's units, the exact text on hover |
@@ -4190,7 +4206,7 @@ above all, so the counts understate the size.
 | `evidence_flow.js` | 109 | View 3 (one test as a flow chart) and its chart |
 | `evidence_cards.js` | 126 | the trail, the work-log card, the brief; the model's numbers against the measurements |
 | `evidence_test.js` | 73 | the test panel |
-| `evidence_panels.js` | 102 | the experiment panel; the result panel of a simulation |
+| `evidence_panels.js` | 120 | the experiment panel; the result panel of a simulation |
 | `evidence_more.js` | 125 | summary, the tests list, the final report in full, the evidence sheet |
 | `evidence_top.js` | 91 | the drawings of "How to read this page" |
 | `evidence_verdicts.js` | 71 | verdicts against checks: the table of counts, in a session's summary and on Compare |
@@ -4211,7 +4227,7 @@ above all, so the counts understate the size.
 
 | File | Lines | What it is |
 |---|---|---|
-| `adrs_view.js` | 802 | the run page and the drawing of one simulation; also loaded by the evidence page and by the ADRS main viewer |
+| `adrs_view.js` | 806 | the run page and the drawing of one simulation; also loaded by the evidence page and by the ADRS main viewer |
 | `adrs_view.py` | 526 | the project as a task of the ADRS main viewer |
 | `index_runs.html` | 114 | shell of the run page |
 | `index_full.html` | 516 | the six-page viewer |

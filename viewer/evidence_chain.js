@@ -225,7 +225,7 @@ Object.assign(EV, {
     // who read what here: a measure -> the tests whose decision rule reads it at this simulation
     const by = {}; P.ts.forEach(T => P.reads(T).forEach(k => (by[k] = by[k] || []).push(T)));
     const badge = T => { const c = T.check && EV.seen(T.check.id) ? T.check : null, v = T.verdict && EV.seen(T.verdict.id) ? T.verdict : null;
-      return `${EV.link(T.hyp)}${v ? ` <span class="hp-badge ${EV.stCls(v.result)}">${EV.verdictRes(v.result)}</span>` : c ? ` <span class="hp-badge ck-${c.void ? 'void' : e(c.result)}">the rule ${EV.checkRes(c)}</span>` : ''}`; };
+      return `${EV.link(T.hyp)} ${EV.usedRes(T).badges}`; };
     const show = (k, v) => { const [u, f] = EV.unit(k); return typeof v !== 'number' ? '<span class="sf-v">–</span>' : `<span class="sf-v">${(+f(v).toPrecision(7)).toLocaleString('en-US')}</span>${u ? ` <span class="sf-u">${e(u)}</span>` : ''}`; };
     const row = k => `<tr data-m="${e(k)}"${by[k] ? ' class="so-read"' : ''}><td><span class="sf-name">${e(EV.chMeasure(k))}</span>${own.has(k) ? ' <span class="sm" title="a measurement this experiment defined itself, computed by the harness from what the simulation recorded over time">ƒx</span>' : ''}</td><td data-v="${e(String(m[k]))}">${show(k, m[k])}</td><td class="so-by">${by[k] ? by[k].map(badge).join(' ') : ''}</td></tr>`;
     // each measure under the object it is measured at: the flow or the link whose name it begins with (the longest name that fits)
@@ -330,6 +330,46 @@ Object.assign(EV, {
     return `<p class="wd-h"><b>${e(p.title)}</b>${p.what ? `<span class="wd-kind">${e(p.what)}</span>` : ''}</p>${p.lead ? `<p class="wd-lead">${e(p.lead)}</p>` : ''}${p.facts && p.facts.length ? `<dl class="wd-kv">${p.facts.map(([k, v]) => `<dt>${e(k)}</dt><dd>${e(v)}</dd>`).join('')}</dl>` : ''}`;
   },
 
+  // Why a simulation was run (2026-12-10, the operator: a card must say why the simulation is there, what differs and to test what): read from the
+  // records alone, no new words of an AI. Its peers are the other simulations of its own experiment; the reference is the experiment's control,
+  // else its one simulation with every setting at the brief's default (when another one differs from it).
+  simVal(s, k) { const kn = (EV.M.brief && EV.M.brief.knobs) || {}; return s.params && k in s.params ? s.params[k] : kn[k] && 'default' in kn[k] ? kn[k].default : undefined; },
+  simPeers(s) { const x = s && EV.M.expById[s.exp]; return x ? x.sims.filter(q => q.id !== s.id && q.run && !q.error && q.run !== s.run && EV.seen(q.id)) : []; },
+  simDiff(a, b) { const kn = (EV.M.brief && EV.M.brief.knobs) || {}, ks = [...new Set(Object.keys(kn).concat(Object.keys(a.params || {}), Object.keys(b.params || {})))];
+    return ks.filter(k => !EV.chSame(EV.simVal(a, k), EV.simVal(b, k))); },
+  simAtDefault(s) { const kn = (EV.M.brief && EV.M.brief.knobs) || {}; return !EV.simNet(s) && Object.keys(kn).every(k => !('default' in kn[k]) || EV.chSame(EV.simVal(s, k), kn[k].default)); },
+  simRef(x) { if (!x) return null; const sims = x.sims.filter(q => q.run && !q.error), c = x.control && sims.find(q => q.label === x.control); if (c) return c;
+    const at = sims.filter(EV.simAtDefault); return at.length === 1 && sims.length > 1 ? at[0] : null; },
+  // the simulation the charts over time draw dashed: the reader's own choice for this simulation, else the one its experiment compares it with
+  cmpOf(s) { const S = EV.s, M = EV.M; if (!s) return null; if (S.cmpBy && s.id in S.cmpBy) return S.cmpBy[s.id] ? M.simById[S.cmpBy[s.id]] || null : null;
+    const r = EV.simRef(M.expById[s.exp]), ps = EV.simPeers(s); return r && r !== s && ps.includes(r) ? r : ps[0] || null; },
+  simWhy(s) {
+    const M = EV.M, e = EV.e, x = M.expById[s.exp]; if (!x) return '';
+    if (s.exp === 'X0') return '<p>The baseline: every setting at the brief’s default, run by the harness before the first turn, so that later simulations have a result to be set against.</p>';
+    const val = (k, v) => (v === undefined ? 'not set' : EV.setVal ? EV.setVal(k, v) : String(v)), nm = q => `${EV.link(q.id)} “${e(q.label || '')}”`;
+    const says = (p, o) => { const ks = EV.simDiff(p, o), net = EV.simNet(p) !== EV.simNet(o);
+      return ks.length || net ? ks.map(k => `<b>${e(EV.chName(k))} ${e(val(k, EV.simVal(p, k)))}</b> <span class="sm">(${e(val(k, EV.simVal(o, k)))} ${o === s ? 'here' : 'in ' + e(o.id)})</span>`).concat(net ? [`<b>the network</b> <span class="sm">(${e(EV.simNet(p) || 'as the brief gives it')})</span>`] : []).join(' · ') : 'the same settings'; };
+    const ps = EV.simPeers(s), ref = EV.simRef(x), hyps = (x.tests || []).filter(h => M.hypById[h] && EV.seen(h));
+    const list = (qs, f) => `<ul>${qs.slice(0, 3).map(f).join('')}${qs.length > 3 ? `<li class="sm">and ${qs.length - 3} more: ${EV.link(x.id)} lists them all</li>` : ''}</ul>`;
+    let role;
+    if (!ps.length) role = `<p><b>The only simulation of ${EV.link(x.id)}</b>${x.sims.length > 1 ? ' <span class="sm">(its other simulations returned no result)</span>' : ''}.</p>`;
+    else if (ref === s) role = `<p><b>The reference of ${EV.link(x.id)}</b>: ${x.control === s.label ? 'the experiment’s control' : 'every setting at the brief’s default'}; ${x.id} sets ${ps.length === 1 ? 'its other simulation' : `its ${ps.length} other simulations`} against it:</p>${list(ps, p => `<li>${nm(p)} sets ${says(p, s)}</li>`)}`;
+    else if (ref && ps.includes(ref)) role = `<p><b>One side of ${EV.link(x.id)}</b>: against its reference ${nm(ref)}, this one sets ${says(s, ref)}.</p>${ps.length > 1 ? list(ps.filter(p => p !== ref), p => `<li>${nm(p)} sets ${says(p, ref)}</li>`) : ''}`;
+    else role = `<p><b>One of the ${ps.length + 1} simulations of ${EV.link(x.id)}</b>, set against each other:</p>${list(ps, p => `<li>${nm(p)}: ${says(p, s)}</li>`)}`;
+    const asked = String(x.question || '').trim(), hq = h => `${EV.link(h)}: <span data-own="model">“${e(M.hypById[h].text)}”</span>`, aim = hyps.length === 1 ? `<p>${e(x.id)} was run to test ${hq(hyps[0])}</p>` : hyps.length ? `<p>${e(x.id)} was run to test ${hyps.length} hypotheses:</p><ul>${hyps.map(h => `<li>${hq(h)}</li>`).join('')}</ul>`
+      : asked ? `<p>${e(x.id)} asked: <span data-own="model">“${e(asked)}”</span></p>` : `<p class="sm">${e(x.id)} names no hypothesis and no question.</p>`;
+    return role + aim;
+  },
+  // a test's result where a simulation names it: the harness's check of the rule, then the verdict, each with its box; the verdict's first sentence when it goes another way than the rule
+  usedRes(T) {
+    const e = EV.e, c = T.check && EV.seen(T.check.id) ? T.check : null, v = T.verdict && EV.seen(T.verdict.id) ? T.verdict : null, who = v && v.by === 'supervisor' ? 'supervisor' : 'model';
+    const ck = c ? `<span class="wd hp-badge ck-${c.void ? 'void' : e(c.result)}" data-wd="t:${e(T.id)}" tabindex="0">the rule ${EV.checkRes(c)}</span>` : '';
+    const vd = v ? `<span class="wd hp-badge ${EV.stCls(v.result)}" data-wd="j:${e(v.id)}" tabindex="0">${EV.verdictRes(v.result)}</span>` : '';
+    const odd = c && v && !c.void && ((c.result === 'held' && v.result !== 'supported') || (c.result === 'failed' && v.result !== 'refuted')), first = odd && v.because ? (EV.nbFirst ? EV.nbFirst(v.because) : [v.because, false]) : null;
+    return { badges: ck && vd ? `${ck} <span class="ch-arrow">→</span> ${vd}` : ck || vd,
+      odd: odd ? `<p class="sm">The rule ${e(c.result)}, yet ${who === 'supervisor' ? 'the supervisor ruled' : 'the AI judged'} the hypothesis ${e(v.result)}${first ? `: <span data-own="${who}">${e(first[0])}</span>${first[1] ? ` · in full: ${EV.link(v.id)}` : ''}` : ''}</p>` : '' };
+  },
+
   // The head of a simulation's panel: its setting, who used it, its records.
   simHead(s, parts) {
     const M = EV.M, e = EV.e; if (!s || s.src) return '';   // (an operator's run has no session records)
@@ -342,15 +382,16 @@ Object.assign(EV, {
     const ts = M.tests.filter(T => EV.seen(T.exp) && T.sims.some(q => q.id === s.id));
     const reads = T => { const out = []; for (const m of String(T.rule || '').matchAll(/([A-Za-z_][A-Za-z0-9_.]*)@([A-Za-z0-9_]+)/g)) if (m[2] === s.label && !out.includes(m[1])) out.push(m[1]); return out; };
     const used = ts.length ? `<ul>${ts.map(T => { const c = T.check && EV.seen(T.check.id) ? T.check : null, v = T.verdict && EV.seen(T.verdict.id) ? T.verdict : null, ms = reads(T).filter(k => s.metrics && k in s.metrics);
-      return `<li data-used="${e(T.id)}">${EV.link(T.hyp)}${v ? ` <span class="hp-badge ${EV.stCls(v.result)}">${EV.verdictRes(v.result)}</span>` : c ? ` <span class="hp-badge ck-${c.void ? 'void' : e(c.result)}">the rule ${EV.checkRes(c)}</span>` : ''}
-        <span class="sm">${ms.length ? 'its rule reads here: ' + ms.map(k => `${e(EV.chMeasure(k))} ${EV.v4(k, s.metrics[k])}`).join(' · ') : 'its rule names this simulation'}</span></li>`; }).join('')}</ul>`
+      const R = EV.usedRes(T);
+      return `<li data-used="${e(T.id)}">${EV.link(T.hyp)} ${R.badges}
+        <span class="sm">${ms.length ? 'its rule reads here: ' + ms.map(k => `${e(EV.chMeasure(k))} ${EV.v4(k, s.metrics[k])}`).join(' · ') : 'its rule names this simulation'}</span>${R.odd}</li>`; }).join('')}</ul>`
       : `<p class="sm">${s.exp === 'X0' ? 'The baseline: every setting at its default, run by the harness before the first turn. No decision rule names it.' : 'No decision rule names this simulation.'}</p>`;
     const base = s.run ? `../sessions/${e(M.id)}/runs/${e(s.run)}/` : null, file = (f, say) => `<a href="${base}${f}" target="_blank" rel="noopener" title="${e(say)}">${f}</a>`;
     const records = base ? `<p>run ${e(s.run)} · ${isNet ? file('network.txt', 'the network as this simulation ran it, written by the harness') + ' · ' : ''}${file('params.json', 'the settings the program was given')} · ${file('metrics.json', 'the measures over the measured seconds, as the program wrote them')} · ${file('series.csv', 'a sample every 0.1 s of the whole run')}</p>
       <p class="sm">the files ns-3 read and wrote for this run, as they are on the server; the measures and the charts below are drawn from them</p>` : `<p class="sm mut">no run id is recorded</p>`;
     if (parts) return { setting, used, ts, reads, records };
     const row = (name, body, k) => `<div class="td-l" data-sh="${k}"><span class="td-k">${name}</span><div class="td-v">${body}</div></div>`;
-    return `<div class="sh td td-top" id="sim-head">${row('Setting', setting, 'setting')}${row('Used by', used, 'used')}${row('Records', records, 'records')}</div>`;
+    return `<div class="sh td td-top" id="sim-head">${row('Why', EV.simWhy(s), 'why')}${row('Setting', setting, 'setting')}${row('Used by', used, 'used')}${row('Records', records, 'records')}</div>`;
   },
 });
 

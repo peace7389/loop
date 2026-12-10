@@ -42,7 +42,7 @@ const EV = {
   address() { const S = EV.s; return S.view === 'home' ? location.pathname : S.view === 'new' ? `?tab=new${S.from ? '&from=' + encodeURIComponent(S.from) : ''}` : S.view === 'compare' ? `?tab=compare${S.brief ? '&brief=' + encodeURIComponent(S.brief) : ''}` : `?session=${S.sid}${S.view === 'operator' ? '&tab=operator' : S.sel && EV.M && EV.M.id === S.sid && EV.itemOf(S.sel) ? '&item=' + encodeURIComponent(EV.itemOf(S.sel)) : ''}`; },
   go(o) {  // to another view or session; the browser's Back returns
     const S = EV.s, other = 'sid' in o && o.sid !== S.sid; Object.assign(S, o);
-    if (other) { S.sel = null; S.step = null; S.claim = null; S.path = false; S.collapsed = {}; S.cmp = null; S.tree = {}; S.more = false; S.qmore = {}; S.nbmore = {}; S.findAll = false; S.walk = null; }
+    if (other) { S.sel = null; S.step = null; S.claim = null; S.path = false; S.collapsed = {}; S.cmpBy = {}; S.tree = {}; S.more = false; S.qmore = {}; S.nbmore = {}; S.findAll = false; S.walk = null; }
     history.pushState(null, '', EV.address()); EV.sig = ''; return EV.load();
   },
 
@@ -167,7 +167,7 @@ const EV = {
     if (t.dataset.ch === 'op') { S.op = t.checked; EV.store('ev-op', S.op ? '1' : '0'); return EV.draw(); }
     if (t.dataset.ch === 'brief') { S.brief = t.value; history.replaceState(null, '', EV.address()); return EV.draw(); }
     if (t.dataset.ch === 'heat') { S.heat[Number(t.dataset.i)] = t.value; return EV.draw(); }
-    if (t.dataset.ch === 'cmp') { S.cmp = t.value || null; return EV.draw(); }
+    if (t.dataset.ch === 'cmp') { S.cmpBy = S.cmpBy || {}; S.cmpBy[t.dataset.sim] = t.value || ''; return EV.draw(); }
     if (t.dataset.ch === 'review') return EV.saveReview(t.closest('[data-item]'));
     if (EV.chg && EV.chg[t.dataset.ch]) return EV.chg[t.dataset.ch](t);
   },
