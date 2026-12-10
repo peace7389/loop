@@ -795,6 +795,9 @@ def post_stream(url, body, timeout, headers=None, draft_limit=0, before=""):
                 except ValueError:
                     err = r.text
                 raise ModelServerError(json.dumps(err)[:600])
+            # an event stream is UTF-8 (the SSE standard), but requests reads a text/* reply without a charset as Latin-1: every non-ASCII character of the
+            # supervisor's answers on OpenRouter came out mangled ("≈" as "â\x89\x88"; s069, s070, s077, s078; found 2026-12-10)
+            r.encoding = "utf-8"
             for line in r.iter_lines(decode_unicode=True):
                 if not line or not line.startswith("data: "):
                     continue

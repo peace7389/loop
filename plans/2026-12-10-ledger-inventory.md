@@ -259,6 +259,12 @@ The operator's text, completed:
   checked and fixed apart from this sheet.
 - **A wrong page sentence.** evidence_find.js L45 says the hypothesis's "why" was "not recorded: sessions before
   14 November 2026 were not asked for it". The supervised arm is not asked for it either.
+- **Fixed on 2026-12-10, apart from this sheet.** The supervisor's part of a turn's record drew its findings and its
+  review rounds as empty old-style test reviews. The harness read the supervisor's streamed answers on OpenRouter as
+  Latin-1, which mangled every non-ASCII character of them in s069, s070, s077 and s078. See HISTORY.md.
+- **The old pages read draft records.** By the JS reader agent's report (not opened by me): adrs_view.js 770-792,
+  adrs_view_full.js 746-767 and index_old.html 56 read the bodies of draft and scratch records, and the parsers of
+  index_runs.html 59 and index_full.html 91 keep them.
 
 ## Appendix: the body fields of every type
 
