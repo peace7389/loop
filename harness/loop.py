@@ -602,7 +602,7 @@ def experiment(ledger, turn, parent, ex, zero=False):
             close = decided_by_little(d["decision_rule"], labels, values, ledger)
         except Exception as e:  # it was readable (validate), so: a simulation it names gave no value; anything else is "not checked" with its reason (the coherence audit, 2026-11-22)
             result, numbers, close = "not checked", str(e), []
-        append(ledger, turn, "check", xid, {"for": d["for"], "experiment": xid, "decision_rule": d["decision_rule"], "rival": d.get("rival"), "rival_predicts": d.get("rival_predicts"), **({"competes_with": d["competes_with"]} if d.get("competes_with") else {}),
+        append(ledger, turn, "check", xid, {"for": d["for"], "experiment": xid, "decision_rule": d["decision_rule"], **({"rival": d.get("rival"), "rival_predicts": d.get("rival_predicts")} if COMP["rival"] else {}), **({"competes_with": d["competes_with"]} if d.get("competes_with") else {}),
                                             "with_numbers": numbers, "result": result, **({"tolerance": TOLERANCE, "within_tolerance": close} if close else {})})
     return len(fresh)
 
@@ -671,16 +671,16 @@ def shown(r, st):
         return (f"by the supervisor of the guess {b['for']}, before anything is built on it: " + ("sound: it starts from what the records show" if b["defect"] == "none" else f"accepted with a warning ({GROUNDS_COMP.get(b['defect'], b['defect'])})" if b.get("warning") else f"accepted on its second statement, but the supervisor still objects ({GROUNDS_COMP.get(b['defect'], b['defect'])})")
                 + f". The records show: {flat(b['records_show'])} {flat(b['because'])}" + (f" The nearest earlier guess: {flat(b['nearest_earlier'])}" if b.get("nearest_earlier") else ""))
     if t == "review" and b.get("round"):   # a round of the review of a test before it runs (2026-11-22, after the reviews of s047 and s050)
-        rules = "; ".join(f"{flat(d.get('decision_rule'))} (" + (f"competes with {d['competes_with']}" if d.get("competes_with") else f"your rival: {flat(d.get('rival'))}") + f"; under it: {str(d.get('rival_predicts')).upper()})" for d in (b.get("test") or {}).get("decision_rules") or [])
+        rules = "; ".join(f"{flat(d.get('decision_rule'))} (" + (f"competes with {d['competes_with']}" if d.get("competes_with") else f"your rival: {flat(d.get('rival'))}") + f"; under it: {str(d.get('rival_predicts')).upper()})" if COMP["rival"] else flat(d.get("decision_rule")) for d in (b.get("test") or {}).get("decision_rules") or [])   # the no-rival mode: the rule alone
         verdict = {"approved": "approved", "sent_back": "SENT BACK, and repaired in the same turn", "contested": "run, but the supervisor still objects after the last round", "dropped": "refused in the last round: the hypothesis is dropped",
                    "held": "HELD: not run in this turn, the hypothesis stays open (see the note)",
                    "not_run": "not run: the harness could not use the last repair, and the hypothesis stays open"}.get(b["decision"], b["decision"])
         return (f"by {'the harness' if r.get('by') == 'harness' else 'the supervisor'} of the test of {b['for']}, round {b['round']} of {REVIEW_ROUNDS}, before any simulation: {verdict}. The test: {rules}."
-                + ((f" Follows {b['follows']}," if b.get("follows") else "") + " Honest {honest}, Consistent {consistent}, Correct {correct}.".format(**b) if b.get("honest") else "")   # the questions (stage 5; Follows since v2)
+                + ((f" Follows {b['follows']}," if b.get("follows") else "") + (" Honest {honest}, Consistent {consistent}, Correct {correct}." if COMP["rival"] else " Honest {honest}, Consistent {consistent}.").format(**b) if b.get("honest") else "")   # the questions (stage 5; Follows since v2; three in the no-rival mode)
                 + (f" Feedback: {flat(b['feedback'])}" if b.get("feedback") else "") + (f" A stronger rival: {flat(b['stronger_rival'])}" if b.get("rival_is_weak") else "")
                 + (f" It would doubt the test if: {flat(b['doubt_if'])}" if b.get("doubt_if") and r.get("by") != "harness" else ""))
     if t == "repair":
-        return (f"your repair of the test of {b['for']} for round {b['round']}: {flat(b.get('decision_rule'))} (" + (f"competes with {b['competes_with']}" if b.get("competes_with") else f"rival: {flat(b.get('rival'))}") + f"; under it: {str(b.get('rival_predicts')).upper()})"
+        return (f"your repair of the test of {b['for']} for round {b['round']}: {flat(b.get('decision_rule'))}" + ((" (" + (f"competes with {b['competes_with']}" if b.get("competes_with") else f"rival: {flat(b.get('rival'))}") + f"; under it: {str(b.get('rival_predicts')).upper()})") if COMP["rival"] else "")
                 + (f"; simulations: {', '.join(str(x.get('label')) for x in b.get('runs') or [] if isinstance(x, dict))}" if b.get("runs") else ""))
     if t == "review":
         return (f"by the supervisor of the test of {b['for']}, before any simulation: " + {"approved": "approved", "sent_back": "SENT BACK, the test was not run", "contested": "run, but the supervisor still objects"}[b["decision"]]
@@ -1289,6 +1289,18 @@ REVIEW3_SCHEMA = {"type": "object", "additionalProperties": False, "required": [
     "correct": {**BOX, "description": "pass only when if_tested is held and if_competitor is failed; cannot tell when one of the two cannot be told"},
     "missing": {"type": "string", "description": "only when the competing cause this test needs is stated by none of the researcher's guesses listed in the request (a refuted one is ruled out): that cause, in one sentence; else empty. When a listed guess states it, leave this empty and name that guess's id in feedback"},
     "feedback": {"type": "string", "description": "for the researcher: which question did not pass and the one problem that matters most, the record ids and numbers it rests on, and what a repaired test must achieve (empty when all pass). Never a decision rule, a measure@label, simulations or a network change"}}}
+# the no-rival mode (2026-12-10, the operator: "Keep: Follows, Honest, the rest of Consistent (one setting changed, the measure can see it)"): the
+# review asks three questions; Correct, the competing guess and a missing competing cause are gone. Copies: the constants above stay as they are
+QUESTIONS_NR = {"follows": QUESTIONS["follows"], "honest": QUESTIONS["honest"],
+                "consistent": "does the rule test what the hypothesis claims, and only that? Pass only if the simulations it compares differ only in what the claim is about and its measure can see it; otherwise fail"}
+REVIEW_QS_NR = ("follows", "honest", "consistent")
+REVIEW3_SCHEMA_NR = json.loads(json.dumps(REVIEW3_SCHEMA))
+for _k in ("if_tested", "if_competitor", "correct_why", "correct", "missing"):
+    del REVIEW3_SCHEMA_NR["properties"][_k]
+REVIEW3_SCHEMA_NR["required"] = [k for k in REVIEW3_SCHEMA["required"] if k in REVIEW3_SCHEMA_NR["properties"]]
+REVIEW3_SCHEMA_NR["properties"]["consistent_why"]["description"] = ("one sentence, with record ids: does the rule test what the hypothesis claims and only that (its simulations differ only in what the "
+                                                                    "claim is about, and its measure can see it)?")
+REVIEW3_SCHEMA_NR["properties"]["consistent"]["description"] = "pass: it tests the claim and only it; fail: it does not; cannot tell: the sentence says what is missing"
 AGAIN3_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["because", "if_tested", "if_competitor", "correct"], "properties": {
     "because": {"type": "string", "description": "your answer to the question, with the numbers or record ids it rests on"},
     "if_tested": {**GIVES, "description": "what the rule gives if the tested guess is true and the competing guess false"},
@@ -1522,7 +1534,7 @@ def review_design(model, brief, ledger, ex, hid, ask_fn=None, round_no=1, earlie
     need = next((n for n in ex.get("needs") or [] if n.get("for") == hid), {})
     planned = plan(ledger, [r for r in ex["runs"] if r["label"] in (need.get("simulations") or [r["label"] for r in ex["runs"]])])
     sims = "\n".join(f"  {r['label']} {{{', '.join(f'{k}={v}' for k, v in r['params'].items())}}}" + (f"; network changed: {edits_say(r['structure'])}" if r.get("structure") else "") + (f"  (already run as {r['prior']['id']}: its result is in the table above and will be returned, not run again)" if r["prior"] else "  (new)") for r in planned)
-    theirs = "".join(f"THE RESEARCHER'S RIVAL for this rule: {flat(d.get('rival'))}\nWHAT THE RESEARCHER SAYS THE RULE GIVES IF THAT RIVAL IS TRUE: {str(d.get('rival_predicts')).upper()}\n" for d in rules) if not COMP["on"] else competitor_text(ledger, rules, ex)
+    theirs = "".join(f"THE RESEARCHER'S RIVAL for this rule: {flat(d.get('rival'))}\nWHAT THE RESEARCHER SAYS THE RULE GIVES IF THAT RIVAL IS TRUE: {str(d.get('rival_predicts')).upper()}\n" for d in rules) if not COMP["on"] else competitor_text(ledger, rules, ex) if COMP["rival"] else ""
     # v2 (B3, B6): each earlier round with the test as it stood then; the harness's reason without the example change it gives the researcher
     before = "".join(f"ROUND {k} of this test" + (f", as it stood then: {flat(rest[0])}" if rest and rest[0] else "") + f"\n  {who} sent it back: {flat(re.sub(r'[.] A change written correctly for this network, for example: .*$', '', str(fb)))}\n" for k, who, fb, *rest in earlier)
     item = (case if case is not None else _case(ledger, hid, rules))
@@ -1530,7 +1542,7 @@ def review_design(model, brief, ledger, ex, hid, ask_fn=None, round_no=1, earlie
             + "".join(f"A MEASUREMENT THE RESEARCHER DEFINES FOR THIS TEST: {m['name']} = {m['stat']} of {m['of']}" + (f" against the level {m['level']}" if m.get("level") is not None else "") + f", from {m.get('t_from') if m.get('t_from') is not None else 2} s to {m.get('t_to') if m.get('t_to') is not None else 'the end'} (computed by the harness from what each simulation records; the probe only listens)\n" for m in ex.get("measurements") or [])
             + (f"What the researcher says it must know to decide it: {flat(need['to_know'])}\n" if need.get("to_know") else "") + f"Between the simulations its rule compares, the one setting that differs: {need.get('varies') or 'not stated'}; the measure the rule is about: {need.get('measure') or 'not stated'}\n"
             + theirs + f"THE SIMULATIONS PLANNED FOR IT:\n{sims}\n\n")
-    ask = QUESTIONS_ASK if COMP["on"] else ("Before any of these simulations is run: can this test tell the guess from the researcher's rival? Judge the researcher's rival, do not replace it with your own. First say what "
+    ask = (QUESTIONS_ASK if COMP["rival"] else QUESTIONS_ASK_NR) if COMP["on"] else ("Before any of these simulations is run: can this test tell the guess from the researcher's rival? Judge the researcher's rival, do not replace it with your own. First say what "
             "the rule compares. Then say whether you see a clearly stronger rival (name it, or say why the researcher's is the strongest). Then reason what the decision rule would give if that "
             "rival (the researcher's, or the stronger one) were true and the guess false, and give that outcome. Then say what would make you doubt the test even if it comes out as predicted, "
             "reason to the decision, and name the defect, or none. Last, feedback for the researcher: the one problem that matters most (a clearly stronger rival is that problem), "
@@ -1539,9 +1551,10 @@ def review_design(model, brief, ledger, ex, hid, ask_fn=None, round_no=1, earlie
             + "; ".join(f"{k}: {v}" for k, v in DEFECTS.items()) + ". A test is not defective for being small or for testing only one consequence of the guess.")
     if parts:   # the pieces of this review, for the batched first review
         return {"item": item, "ask": ask}
-    user = (_system_for_supervisor(brief) + f"\nWHAT HAS BEEN MEASURED SO FAR:\n{_measured(ledger)}\n\nEVERY READING OF THE SESSION, as the researcher's ledger holds them (what the tools returned when the researcher looked: measurements too):\n{_looked(ledger)}\n\n" + (guesses_text(ledger) if COMP["on"] else "") + item + (f"THIS IS ROUND {round_no} of at most {REVIEW_ROUNDS} for this test. The test above is the researcher's answer to these rounds; it may be unchanged, so judge it as it stands and compare it with the "
-                                                                                                                 f"earlier rounds. A test sent back in round {REVIEW_ROUNDS} is run all the same, marked as contested" + (", unless Consistent does not pass or you name a competing cause that is no guess yet: then it is not run and its hypothesis stays open" if COMP["on"] else "") + f".\n{before}\n" if round_no > 1 else "") + ask)
-    d = pre if pre is not None else (ask_fn or supervise)(model, user, REVIEW3_SCHEMA if COMP["on"] else REVIEW_SCHEMA)   # pre: its answer in the batched first review
+    user = (_system_for_supervisor(brief) + f"\nWHAT HAS BEEN MEASURED SO FAR:\n{_measured(ledger)}\n\nEVERY READING OF THE SESSION, as the researcher's ledger holds them (what the tools returned when the researcher looked: measurements too):\n{_looked(ledger)}\n\n" + (guesses_text(ledger) if COMP["on"] and COMP["rival"] else "") + item + (f"THIS IS ROUND {round_no} of at most {REVIEW_ROUNDS} for this test. The test above is the researcher's answer to these rounds; it may be unchanged, so judge it as it stands and compare it with the "
+                                                                                                                 f"earlier rounds. A test sent back in round {REVIEW_ROUNDS} is run all the same, marked as contested" + ((", unless Consistent does not pass or you name a competing cause that is no guess yet: then it is not run and its hypothesis stays open" if COMP["rival"] else
+                                                                                                                 ", unless Consistent does not pass: then it is not run and its hypothesis stays open") if COMP["on"] else "") + f".\n{before}\n" if round_no > 1 else "") + ask)
+    d = pre if pre is not None else (ask_fn or supervise)(model, user, (REVIEW3_SCHEMA if COMP["rival"] else REVIEW3_SCHEMA_NR) if COMP["on"] else REVIEW_SCHEMA)   # pre: its answer in the batched first review
     if COMP["on"]:   # the three questions (stage 5)
         return _review3(model, d, user, hid, rules, round_no, ask_fn, pre, pre_saw)
     predicts = next((str(x.get("rival_predicts")) for x in rules if x.get("rival_predicts") in ("held", "failed")), "failed")
@@ -1629,6 +1642,13 @@ QUESTIONS_ASK = ("Before any of these simulations is run, answer four questions 
                  "one consequence of the guess. A test that passes runs; one that does not goes back to the researcher to repair.")
 
 
+QUESTIONS_ASK_NR = ("Before any of these simulations is run, answer three questions about this test, each with one sentence that cites record ids, then its box: pass, fail, or cannot tell "   # the no-rival mode (2026-12-10)
+                    "(then the sentence says what is missing to tell). Follows: " + QUESTIONS_NR["follows"] + ". Honest: " + QUESTIONS_NR["honest"] + ". Consistent: " + QUESTIONS_NR["consistent"]
+                    + ". Last, feedback for the researcher: which question did not pass and the one problem that matters most, the record ids and numbers it rests on, and what a repaired test must "
+                    "achieve. The feedback never contains a decision rule, a measure@label, simulations or a network change: the researcher must find the repair itself. A test is not wanting for "
+                    "being small or for testing only one consequence of the guess. A test that passes runs; one that does not goes back to the researcher to repair.")
+
+
 def guesses_text(ledger, new=None):
     """Every guess of the researcher with its standing, for the supervisor's review of a test with competitors (it judges whether a competing cause is
     missing: s055, 2026-11-23, it held a test for a cause one of the guesses stated). new: {id: its name in the batched first review} for the reply's
@@ -1679,7 +1699,8 @@ def review_or_cannot(note, model, brief, ledger, ex, hid, **k):
         return review_design(model, brief, ledger, ex, hid, **again)
     except (ValueError, KeyError, TypeError) as e:
         note(f"the supervisor's review of the test of {hid} could not be read a second time ({type(e).__name__}): it counts as \"cannot tell\" in every box, and the test is sent back")
-    d = {"reads": "", **{q + "_why": UNREAD_REVIEW for q in REVIEW_QS}, **{q: CANNOT for q in REVIEW_QS}, "if_tested": "cannot tell", "if_competitor": "cannot tell", "missing": "",
+    qs = REVIEW_QS if COMP["rival"] else REVIEW_QS_NR   # the no-rival mode: three boxes (2026-12-10)
+    d = {"reads": "", **{q + "_why": UNREAD_REVIEW for q in qs}, **{q: CANNOT for q in qs}, **({"if_tested": "cannot tell", "if_competitor": "cannot tell", "missing": ""} if COMP["rival"] else {}),
          "feedback": UNREAD_REVIEW + ", twice, so no box could be told. Send the test again, as it is or changed."}
     rev, saw = review_design(model, brief, ledger, ex, hid, **{**again, "pre": d, "pre_saw": ""})
     rev["unread"] = True
@@ -1692,9 +1713,13 @@ def _review3(model, d, user, hid, rules, round_no, ask_fn, pre, pre_saw):
     flat = lambda v: " ".join(str(v).split())
     box = lambda v: v if v in ("pass", "fail", CANNOT) else "fail"
     gives = lambda v: v if v in ("held", "failed", "cannot tell") else "cannot tell"
-    rev = {"reads": flat(d.get("reads")), **{q + "_why": flat(d.get(q + "_why") or "") for q in REVIEW_QS}, **{q: box(d.get(q)) for q in REVIEW_QS},
-           "if_tested": gives(d.get("if_tested")), "if_competitor": gives(d.get("if_competitor")), "missing": flat(d.get("missing") or ""), "feedback": flat(d.get("feedback") or ""),
-           "competes_with": next((x.get("competes_with") for x in rules if x.get("competes_with")), None), "defect": "none"}
+    QS = REVIEW_QS if COMP["rival"] else REVIEW_QS_NR
+    if COMP["rival"]:
+        rev = {"reads": flat(d.get("reads")), **{q + "_why": flat(d.get(q + "_why") or "") for q in REVIEW_QS}, **{q: box(d.get(q)) for q in REVIEW_QS},
+               "if_tested": gives(d.get("if_tested")), "if_competitor": gives(d.get("if_competitor")), "missing": flat(d.get("missing") or ""), "feedback": flat(d.get("feedback") or ""),
+               "competes_with": next((x.get("competes_with") for x in rules if x.get("competes_with")), None), "defect": "none"}
+    else:   # the no-rival mode (2026-12-10): Follows, Honest and Consistent; no competing guess, no predictions under it
+        rev = {"reads": flat(d.get("reads")), **{q + "_why": flat(d.get(q + "_why") or "") for q in QS}, **{q: box(d.get(q)) for q in QS}, "feedback": flat(d.get("feedback") or ""), "defect": "none"}
     if rev["follows"] == "fail":   # which of the two parts of Follows failed, as the supervisor said it (the operator, 2026-11-25: "Record which part failed")
         rev["follows_part"] = d.get("follows_part") if d.get("follows_part") in FOLLOWS_PARTS else "not said"
     def clash_of(r):   # what contradicts what, or None
@@ -1704,7 +1729,7 @@ def _review3(model, d, user, hid, rules, round_no, ask_fn, pre, pre_saw):
         if r["correct"] == "fail" and differs:
             return "you failed Correct, but you said the rule gives HELD if the tested guess is true and FAILED if the competing guess is true: then the two guesses give different outcomes"
         return None
-    clash = clash_of(rev)
+    clash = clash_of(rev) if COMP["rival"] else None   # Correct against the two predictions: not in the no-rival mode
     if clash:
         q = (user + f"\n\nYOUR REVIEW: Correct {rev['correct']}; if the tested guess is true the rule gives {rev['if_tested'].upper()}; if the competing guess {rev['competes_with']} is true, "
              f"{rev['if_competitor'].upper()}. These do not fit together: {clash}. One question: if {rev['competes_with']} were true and the tested guess false, what would this rule give, and if the "
@@ -1726,9 +1751,9 @@ def _review3(model, d, user, hid, rules, round_no, ask_fn, pre, pre_saw):
             else:
                 rev.update({k: again[k] for k in ("if_tested", "if_competitor", "correct")})
         user = q + "\n[the answer: " + (json.dumps(a) if a is not None else "could not be read") + "]"
-    ok = not (rev.get("again") or {}).get("still") and not (clash and "again" not in rev) and all(rev[q] == "pass" for q in REVIEW_QS)
-    failed = [q for q in REVIEW_QS if rev[q] != "pass"]   # a box that says cannot tell does not pass (v2)
-    cannot = [q for q in REVIEW_QS if rev[q] == CANNOT]
+    ok = not (rev.get("again") or {}).get("still") and not (clash and "again" not in rev) and all(rev[q] == "pass" for q in QS)
+    failed = [q for q in QS if rev[q] != "pass"]   # a box that says cannot tell does not pass (v2)
+    cannot = [q for q in QS if rev[q] == CANNOT]
     if cannot:
         rev["cannot_tell"] = cannot
     rev["defect"] = failed[0] if failed else ("contradiction" if not ok else "none")   # which question did not pass (the figures and the page read the boxes)
@@ -1740,7 +1765,8 @@ def _review3(model, d, user, hid, rules, round_no, ask_fn, pre, pre_saw):
         kept = [x for x in bits if not RULE_IN_TEXT.search(x)]
         rev["feedback"], rev["cut"] = " ".join(kept) or "(the harness cut the whole feedback: it wrote a decision rule)", len(bits) - len(kept)
     rev["approved"] = ok
-    rev["rival"] = ""
+    if COMP["rival"]:
+        rev["rival"] = ""
     if pre is not None:
         user = (pre_saw or "") + "\n\n[this test was answered in the batched first review of the turn]" + (f"\n\n[then asked alone]:\n{user}" if rev.get("again") else "")
     return rev, user
@@ -1822,7 +1848,7 @@ def batch_schema(ng, nt):
     GS = GROUND_SCHEMA_COMP if COMP["on"] else GROUND_SCHEMA
     g_item = {"type": "object", "additionalProperties": False, "required": ["guess"] + GS["required"],
               "properties": {"guess": {"type": "string", "enum": gn or ["NEW1"], "description": "the guess's name in this request, exactly as its heading writes it"}, **GS["properties"]}}
-    R = REVIEW3_SCHEMA if COMP["on"] else REVIEW_SCHEMA
+    R = (REVIEW3_SCHEMA if COMP["rival"] else REVIEW3_SCHEMA_NR) if COMP["on"] else REVIEW_SCHEMA
     t_item = {"type": "object", "additionalProperties": False, "required": ["for"] + R["required"],
               "properties": {"for": {"type": "string", "enum": tn or ["H1"], "description": "the id of the hypothesis whose test this item reviews, exactly as its heading writes it"}, **R["properties"]}}
     return {"type": "object", "additionalProperties": False, "required": ["guesses", "tests"], "properties": {
@@ -1840,11 +1866,11 @@ def first_review(model, brief, ledger, guesses, tests, ask_fn=None, tledger=None
     user = (_system_for_supervisor(brief) + f"\nWHAT HAS BEEN MEASURED SO FAR:\n{_measured(ledger)}\n\nEVERY READING OF THE SESSION, as the researcher's ledger holds them (what the tools returned "
             f"when the researcher looked: these are measurements too, and a guess may start from them):\n{_looked(ledger)}\n\n"
             + (f"THE SESSION'S EARLIER GUESSES AND HYPOTHESES:\n{gp[0]['earlier']}\n\nTHE RULINGS SO FAR:\n{gp[0]['rulings']}\n\n" if gp else "")
-            + (guesses_text(tledger or ledger, new) if COMP["on"] and tests else "")
+            + (guesses_text(tledger or ledger, new) if COMP["on"] and COMP["rival"] and tests else "")
             + f"THIS REQUEST HOLDS EVERY NEW GUESS AND EVERY NEW TEST OF THE RESEARCHER'S REPLY IN THIS TURN ({len(guesses)} guess{'es' if len(guesses) != 1 else ''}, {len(tests)} test{'s' if len(tests) != 1 else ''}). "
               "Judge each on its own, as if it were asked alone, and answer each in its own item.\n\n"
             + (f"The researcher's guesses listed above already hold this reply's new guesses ({', '.join(f'{g} is {y}' for y, g in new.items())}): the nearest earlier guess of a new guess is "
-               "one from before this reply, never the guess itself.\n\n" if new and COMP["on"] and tests else "")
+               "one from before this reply, never the guess itself.\n\n" if new and COMP["on"] and COMP["rival"] and tests else "")
             + "".join(f"== NEW GUESS NEW{i + 1} ==\nTHE RECORDS IT CITES:\n{q['cites']}\nTHE GUESS:\n{q['guess']}\n" for i, q in enumerate(gp))
             + "".join(f"== TEST OF {hid} ==\n{q['item']}" for (hid, _, _), q in zip(tests, tp))
             + (f"FOR EACH NEW GUESS (an item of guesses, named NEW1, NEW2, ... as above): {gp[0]['ask']}\n\n" if gp else "")
@@ -3868,7 +3894,7 @@ def main():
         if competitors and by == "supervisor" and not rev.get("approved") and (rev.get("missing") or (label == "contested" and rev.get("consistent") != "pass")):
             label = "held"   # stage 5: the competing cause is no guess yet (no repair this turn), or after the last round the test does not test its claim: not run, the hypothesis stays open
         gid = append(ledger, turn, "review", hid, {"for": hid, "gate": "design", "round": n, "decision": label,
-                                                  "test": {"decision_rules": [{k: d.get(k) for k in ("decision_rule", "rival", "rival_predicts") + (("competes_with",) if d.get("competes_with") else ())} for d in (test or {}).get("decision_rules") or []],
+                                                  "test": {"decision_rules": [{k: d.get(k) for k in (("decision_rule", "rival", "rival_predicts") if COMP["rival"] else ("decision_rule",)) + (("competes_with",) if d.get("competes_with") else ())} for d in (test or {}).get("decision_rules") or []],
                                                            "runs": [{"label": r.get("label"), "params": r.get("params"), **({"structure": r["structure"]} if r.get("structure") else {})} for r in (test or {}).get("runs") or [] if isinstance(r, dict)]},
                                                   "rules": [d.get("decision_rule") for d in (test or {}).get("decision_rules") or []],
                                                   "simulations": next((x.get("simulations") for x in (test or {}).get("needs") or [] if x.get("for") == hid), [r.get("label") for r in (test or {}).get("runs") or []]),
