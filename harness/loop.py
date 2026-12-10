@@ -1339,6 +1339,8 @@ REPAIR_SYSTEM = ("You are the researcher. The supervisor, or the harness, sent b
 REPAIR_SYSTEM_COMP = ("You are the researcher. The supervisor, or the harness, sent back one of your tests before any of its simulations was run. Repair that test only, from the "   # v2 (C8)
                       "feedback: a decision rule that can tell your guess from the guess it competes with (a guess already written: a cause no guess states yet cannot be named "
                       "here), what the rule would give if that guess were true, and the simulations only if they must change. Answer with one JSON object in the format you are given.")
+REPAIR_SYSTEM_NR = ("You are the researcher. The supervisor, or the harness, sent back one of your tests before any of its simulations was run. Repair that test only, from the "   # the no-rival mode (2026-12-10)
+                    "feedback: a decision rule that tests your hypothesis, and the simulations only if they must change. Answer with one JSON object in the format you are given.")
 SHORT_CALL_TOKENS = 12000   # a repair and a restatement (2026-11-22, the operator chose it after the review of s050 to s053): 6,000 of them reasoning; a whole reply keeps its own
 CONTINUES = 2   # (2026-11-22, the operator: "Turn 1 and 2 passed without any hypothesis are not what I intended. Fix it") a reply that states no hypothesis, test, drop, verdict, objection or report is followed by another call in the same turn, at most this many times: what it asked for is answered at once
 LABEL_MOST = 20   # a simulation's label: letters, digits and _, at most this many (the refusal, the answer format's maxLength, prompt.txt and LEAN_PROMPT say it)
@@ -2158,6 +2160,14 @@ def rule_size_problem(r):
             f"{COMPARISONS_MOST} comparisons is more than one claim)") if k > COMPARISONS_MOST else None
 
 
+def rival_check(d, ledger, competitors):
+    """The harness's own check of a decision rule's rival before any review: the guess it competes with (competitor_problem) in a session with
+    competitors, the free-text rival (rival_problem) otherwise; nothing in the no-rival mode, whose rules name no rival (2026-12-10)."""
+    if not COMP["rival"]:
+        return None
+    return competitor_problem(d, ledger) if competitors else rival_problem(d)
+
+
 def rival_problem(r):
     """What is wrong with the rival of one decision rule, or None: a rival (a competing explanation, one sentence) and rival_predicts (held or failed),
     and a rival under which the rule would hold too is refused. The arm "hypotheses" since 2026-11-17; the arm "supervised" since 2026-11-22 (after
@@ -2734,7 +2744,7 @@ The budget counts simulations. Every turn says how many are left and how many ne
 If a part of your answer cannot be used, the harness leaves that part out, accepts the rest, and says in a note which part and why: read the note and repair that part. A difference inside the tolerance is not a finding (every turn says how a rule treats it)."""
 
 
-def supervised_format(schema, competitors=False):
+def supervised_format(schema, competitors=False, rival=True):
     """The researcher's answer format in the arm "supervised": the six things only it can say (see LEAN_PROMPT). Made from the full format after
     answer_format() has fitted it to the brief, so that a design still states every knob and the recommendation every knob."""
     P = schema["properties"]
@@ -2743,18 +2753,20 @@ def supervised_format(schema, competitors=False):
              "whys": {**P["whys"], "items": keep(P["whys"]["items"], ["about", "result", "guess", "revises"])},
              "hypotheses": {**P["hypotheses"], "items": keep(P["hypotheses"]["items"], ["from_why", "text"])}, "drop": P["drop"]}
     ex = P["experiment"]["anyOf"][0]
-    if competitors:   # stage 5: a rule names the guess it competes with; a guess may name one
+    if competitors and rival:   # stage 5: a rule names the guess it competes with; a guess may name one (in the no-rival mode, 2026-12-10, only a guess)
         CW = {"type": "string", "pattern": "^Y[0-9]+$", "description": "the id of another live guess (for example Y3): not the hypothesis's own, nor one linked to it by revises"}
         ex["properties"]["decision_rules"]["items"]["properties"]["competes_with"] = CW
         ex["properties"]["decision_rules"]["items"]["properties"]["rival_predicts"] = {**ex["properties"]["decision_rules"]["items"]["properties"]["rival_predicts"], "description": "what this rule gives if that guess is true and the tested one false (held is refused)"}
+    if competitors:
         props["whys"]["items"]["properties"]["competes_with"] = {"anyOf": [{"type": "string", "pattern": "^Y[0-9]+$", "description": "the id of an earlier guess whose result this one explains by another cause"}, {"type": "null"}]}
         props["whys"]["items"]["required"] = list(props["whys"]["items"]["properties"])
-    ex["properties"]["decision_rules"]["items"] = keep(ex["properties"]["decision_rules"]["items"], ["for", "decision_rule", "competes_with" if competitors else "rival", "rival_predicts"])   # the rival is the researcher's since 2026-11-22 (after the reviews of s047 and s050); a guess with competitors (stage 5)
+    ex["properties"]["decision_rules"]["items"] = keep(ex["properties"]["decision_rules"]["items"], ["for", "decision_rule", "competes_with" if competitors else "rival", "rival_predicts"] if rival else ["for", "decision_rule"])   # the rival is the researcher's since 2026-11-22 (after the reviews of s047 and s050); a guess with competitors (stage 5)
     keep(ex, ["kind", "tests", "question", "runs", "measurements", "decision_rules"])
     props["experiment"] = P["experiment"]
-    props["objections"] = {"type": "array", "description": "objections to rulings of the supervisor, at most one for each ruling; empty when you have none",
-                           "items": {"type": "object", "additionalProperties": False, "required": ["to", "because"], "properties": {
-                               "to": {"type": "string", "description": "the id of the supervisor's ruling, for example V2"}, "because": {"type": "string", "description": "what in the records shows that the ruling is wrong"}}}}
+    if rival:   # the no-rival mode has no ruling of the supervisor's to object to (2026-12-10)
+        props["objections"] = {"type": "array", "description": "objections to rulings of the supervisor, at most one for each ruling; empty when you have none",
+                               "items": {"type": "object", "additionalProperties": False, "required": ["to", "because"], "properties": {
+                                   "to": {"type": "string", "description": "the id of the supervisor's ruling, for example V2"}, "because": {"type": "string", "description": "what in the records shows that the ruling is wrong"}}}}
     rp = P["report"]["anyOf"][0]
     rp["properties"]["claims"]["items"] = keep(rp["properties"]["claims"]["items"], ["text", "evidence"])
     keep(rp, [k for k in ("goal", "recommendation", "structure", "expected", "limit", "explanation", "holds_when", "breaks_when", "claims", "open_questions") if k in rp["properties"]])   # open_questions: the findings text asks for it (the coherence audit, 2026-11-22); expected, holds_when, breaks_when: back since 2026-12-08 (A3)
@@ -3421,6 +3433,28 @@ COMP_LEAN = (   # LEAN_PROMPT -> the instructions of a session with competitors 
     ("rival (the strongest competing explanation, one sentence) and rival_predicts (held or failed: what the rule gives if the rival is true; held is refused)",
      "competes_with (another live guess, not the hypothesis's own nor one linked to it by revises: write the competing explanation as a guess first) and rival_predicts (what the rule gives if that guess is true and yours false: failed; held is refused)"))
 
+NO_RIVAL_LEAN = (   # LEAN_PROMPT -> the instructions of a session in the no-rival mode (2026-12-10, the operator: "a mode with no rival at all"): no rule names a rival
+                    # or a competing guess, the supervisor reviews a test by three questions, and the harness rules from the checks. Each found once. COMP_LEAN's
+                    # shortenings and its chain sentence stand as they are there, so that the two texts differ only where a rival is concerned
+    ("It checks each step:", "It checks two steps:"),
+    ("it is shown your guess, your hypothesis, your decision rule and its rival, the planned simulations", "it is shown your guess, your hypothesis, your decision rule, the planned simulations"),
+    ("- a test, before it runs: can it tell your guess from your rival? If not, it says what is wrong and you repair that test at once (<<REVIEW_ROUNDS>> rounds at most, the first proposal counted); the other tests run afterwards;",
+     "- a test, before it runs, by three questions: does your hypothesis follow from your guess (Follows), can the test fail (Honest), does it test your claim and only it (Consistent)? "
+     "If one does not pass, it says what is wrong and you repair that test at once (<<REVIEW_ROUNDS>> rounds at most, the first proposal counted); the other tests run afterwards."),
+    ("\n- after the harness has checked your rule: what the check means. Its ruling (supported, refuted, or inconclusive because the test was not a fair one) closes the hypothesis. You do not give verdicts.",
+     "\nAfter a test has run, the harness rules on it from its checks: every rule HELD, supported; one FAILED, refuted; otherwise (a rule that could not be checked, or a test run while the supervisor "
+     "still objected after the last round) inconclusive. The ruling closes the hypothesis. A guess is refuted when every hypothesis from it was refuted: no new hypothesis comes from it, a new guess "
+     "may revise it. You do not give verdicts."),
+    *[x for x in COMP_LEAN if x[0].startswith(("The purpose of the work", "(the ids of the records it starts from", "The work is a chain"))],
+    ("and revises (the id of an earlier guess this one replaces, or states more exactly with new numbers or a narrower cause; or null).",
+     "revises (the id of an earlier guess this one replaces or states more exactly; or null), and competes_with (the id of an earlier guess whose result this one explains by another cause, or null: "
+     "only a mark that it is another explanation of the same result; it may cite that guess's records). A guess that something makes no difference names its cause."),
+    (" A hypothesis is a consequence that would come out differently if your guess were wrong and the nearest other explanation were right; a test whose outcome every explanation shares is sent back.",
+     " A hypothesis is a consequence that would come out differently if your guess were wrong."),
+    ("for (the hypothesis), decision_rule, rival (the strongest competing explanation, one sentence) and rival_predicts (held or failed: what the rule gives if the rival is true; held is refused)",
+     "for (the hypothesis) and decision_rule"),
+    ("\n7. objections: if the records show that a ruling of the supervisor is wrong, object once: to (the ruling's id, for example V2) and because (the numbers it overlooked).\n8. report:", "\n7. report:"))
+assert len(NO_RIVAL_LEAN) == 11, "three of COMP_LEAN's replacements were not found"
 
 # v2 (item 5): the limits the instructions state are written from the constants the code applies. A text above names one as <<NAME>>.
 _SAID = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten"}
@@ -3437,13 +3471,15 @@ def limits_filled(text):
 LEAN_PROMPT = limits_filled(LEAN_PROMPT)
 FINDINGS_TEXT = {k: limits_filled(v) for k, v in FINDINGS_TEXT.items()}
 COMP_LEAN = tuple((limits_filled(a_), limits_filled(b_)) for a_, b_ in COMP_LEAN)
+NO_RIVAL_LEAN = tuple((limits_filled(a_), limits_filled(b_)) for a_, b_ in NO_RIVAL_LEAN)
 
 
-def supervised_prompt(text, competitors=False):
+def supervised_prompt(text, competitors=False, rival=True):
     """The researcher's instructions in the arm "supervised": written for the short reply (LEAN_PROMPT), not made from prompt.txt. competitors: the
-    session's rules name the guess they compete with (COMP_LEAN; stage 5 of the coherence audit, 2026-11-22)."""
+    session's rules name the guess they compete with (COMP_LEAN; stage 5 of the coherence audit, 2026-11-22); rival False: the no-rival mode
+    (NO_RIVAL_LEAN, 2026-12-10)."""
     out = LEAN_PROMPT
-    for a_, b_ in COMP_LEAN if competitors else ():
+    for a_, b_ in (COMP_LEAN if rival else NO_RIVAL_LEAN) if competitors else ():
         if out.count(a_) != 1:
             raise ValueError(f"LEAN_PROMPT: {a_[:60]!r}... stands {out.count(a_)} times; the instructions with competitors expect once")
         out = out.replace(a_, b_)
@@ -3507,13 +3543,13 @@ FINDING_ABOUT = {"plain": "the ids of the records it rests on: evidence tables, 
                  "supervised": "the ids of the records it rests on: evidence tables, simulations, checks, rulings or readings (for example E2, C3, T7)"}
 
 
-def built_texts(schema, system, brief, arm, competitors, short):
+def built_texts(schema, system, brief, arm, competitors, short, rival=True):
     """The instructions and the answer format of a session as the loop sends them: main calls it, and harness/text_audit.py to write the texts out
-    without a session. schema: answer_format(schema.json, the brief); system: prompt.txt. COMP["on"] is set by the caller (competitors)."""
+    without a session. schema: answer_format(schema.json, the brief); system: prompt.txt. COMP["on"] is set by the caller (competitors), and COMP["rival"] (rival)."""
     if arm == "plain":
         schema, system = plain_format(schema), plain_prompt(system)
     if arm == "supervised":
-        schema, system = supervised_format(schema, competitors), supervised_prompt(system, competitors)
+        schema, system = supervised_format(schema, competitors, rival), supervised_prompt(system, competitors, rival)
     if short:
         schema, system = short_format(schema), short_prompt(system)
     if may_change(brief):  # only a session that may change the structure is told how
@@ -3612,12 +3648,14 @@ def main():
     # the short format of the arm "hypotheses" (2026-11-22): a new session, or one that started in it; a session started before keeps the full format
     short = SHORT_FORMAT and arm == "hypotheses" and (was is None or json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("format") == "short")
     asks_budget = arm == "plain" or (arm == "hypotheses" and not short)   # the formats that still have budget_request (the turn's text names it)
-    schema, system = built_texts(schema, system, brief, arm, competitors, short)   # the instructions and the format, as every text audit reads them too
+    schema, system = built_texts(schema, system, brief, arm, competitors, short, rival=not no_rival)   # the instructions and the format, as every text audit reads them too
     why_schema = schema["properties"]["whys"]["items"] if "whys" in schema["properties"] else None   # a restated guess (the arm "supervised", 2026-11-22)
     RV = "competes_with" if competitors else "rival"   # stage 5: the repair names an existing guess
     repair_schema = {"type": "object", "additionalProperties": False, "required": ["decision_rule", RV, "rival_predicts", "runs"], "properties": {   # a repaired test (the arm "supervised", 2026-11-22)
         "decision_rule": {"type": "string"}, RV: {"type": "string", **({"pattern": "^Y[0-9]+$", "description": "the id of an existing live guess the rule competes with (not the hypothesis's own)"} if competitors else {})}, "rival_predicts": {"type": "string", "enum": ["held", "failed"]},
         "runs": {"type": "array", "items": schema["properties"]["experiment"]["anyOf"][0]["properties"]["runs"]["items"], "description": "only if the simulations must change; empty keeps them"}}}
+    if no_rival:   # the no-rival mode (2026-12-10): a repaired test is its rule and its simulations
+        repair_schema = {**repair_schema, "required": ["decision_rule", "runs"], "properties": {k: v for k, v in repair_schema["properties"].items() if k in ("decision_rule", "runs")}}
     judged, judge_written = {}, set()   # each pair of a guess and a hypothesis is judged once in a session: a second attempt of the same turn gets the same reading
     def judge_fn(why, h):
         k = (why["guess"], h["text"])
@@ -3674,7 +3712,7 @@ def main():
             new = {ys[k]: f"NEW{i + 1}" for i, (k, _) in enumerate(found) if k in ys}   # the id each new guess will have, by its name in the request
             pseudo = ledger + [{"id": y, "type": "why", "turn": turn, "by": "model", "parent": None, "body": w} for y, w in whys.items()] + [{"id": k, "type": "hypothesis", "turn": turn, "by": "model", "parent": None, "body": h} for k, h in hyps.items()]   # the reply's own guesses and hypotheses, as they will be recorded
             for hid in ex0.get("tests") or []:
-                if any((competitor_problem(d, pseudo) if competitors else rival_problem(d)) or rule_size_problem(d) for d in ex0.get("decision_rules") or [] if d.get("for") == hid):
+                if any(rival_check(d, pseudo, competitors) or rule_size_problem(d) for d in ex0.get("decision_rules") or [] if d.get("for") == hid):
                     continue   # refused by the harness before any review
                 h = hyps.get(hid) or next((r["body"] for r in ledger if r["type"] == "hypothesis" and r["id"] == hid), None)
                 if h is None:
@@ -3858,7 +3896,7 @@ def main():
         or None; the tests sent back for repair: (hypothesis, its test, the review, the review's id, the experiment's simulations))."""
         bad = {}
         for d in ex.get("decision_rules") or []:
-            why = (competitor_problem(d, ledger) if competitors else rival_problem(d)) or rule_size_problem(d)
+            why = rival_check(d, ledger, competitors) or rule_size_problem(d)
             if why and d.get("for") not in bad:
                 bad[d.get("for")] = why
         for h, why in bad.items():
@@ -3913,7 +3951,7 @@ def main():
 
     def repaired(test, hid, rp, every, reserved=0, refused_runs=()):
         """The test as the researcher repaired it, made whole and checked by the harness as any test: (the test, what is wrong with it, or None)."""
-        rule = {"for": hid, "decision_rule": rp.get("decision_rule"), **({"competes_with": rp.get("competes_with")} if competitors else {"rival": rp.get("rival")}), "rival_predicts": rp.get("rival_predicts")}
+        rule = {"for": hid, "decision_rule": rp.get("decision_rule"), **({"competes_with": rp.get("competes_with")} if competitors else {"rival": rp.get("rival")}), "rival_predicts": rp.get("rival_predicts")} if not no_rival else {"for": hid, "decision_rule": rp.get("decision_rule")}
         # runs given replace the simulations of the same label and add new ones; the others are kept (the coherence audit, 2026-11-22: the prompt said
         # "only if they must change", while any list replaced all of them); what no rule names leaves below
         given = {r.get("label"): r for r in rp.get("runs") or [] if isinstance(r, dict)} if isinstance(rp.get("runs"), list) else {}
@@ -3933,7 +3971,7 @@ def main():
             return t2, "the repaired test needs a decision rule"
         if bad:
             return t2, label_refusal(bad)
-        why = (competitor_problem(rule, ledger) if competitors else rival_problem(rule)) or rule_size_problem(rule)
+        why = rival_check(rule, ledger, competitors) or rule_size_problem(rule)
         if why:
             return t2, why
         try:   # in the order of the normal path (s052, 2026-11-22: a repair's network change that could not be applied stopped the session)
@@ -3962,7 +4000,7 @@ def main():
         flat = lambda v: " ".join(str(v).split())
         h = next((r["body"] for r in ledger if r["type"] == "hypothesis" and r["id"] == hid), {})
         y = next((r["body"] for r in ledger if r["type"] == "why" and r["id"] == h.get("from_why")), {})
-        rules = "".join(f"  decision rule: {flat(d.get('decision_rule'))}\n" + (f"  competes_with: {d.get('competes_with')}\n" if competitors else f"  rival: {flat(d.get('rival'))}\n") + f"  rival_predicts: {d.get('rival_predicts')}\n" for d in test.get("decision_rules") or [])
+        rules = "".join(f"  decision rule: {flat(d.get('decision_rule'))}\n" + ("" if no_rival else (f"  competes_with: {d.get('competes_with')}\n" if competitors else f"  rival: {flat(d.get('rival'))}\n") + f"  rival_predicts: {d.get('rival_predicts')}\n") for d in test.get("decision_rules") or [])
         runs = "".join(f"  {r.get('label')} {{{', '.join(f'{k}={v}' for k, v in (r.get('params') or {}).items())}}}" + (f"; network changed: {edits_say(edits_of(r))}" if edits_of(r) else "") + "\n" for r in test.get("runs") or [] if isinstance(r, dict))
         knobs = "; ".join(f"{k} ({', '.join(map(str, v['choices'])) if 'choices' in v else str(v['min']) + ' to ' + str(v['max'])})" for k, v in brief["knobs"].items())
         ids = {r["id"]: r for r in ledger}
@@ -3976,13 +4014,13 @@ def main():
                    + "  simulations:\n" + "".join(f"  {r.get('label')} {{{', '.join(f'{k}={v}' for k, v in (r.get('params') or {}).items())}}}" + (f"; network changed: {edits_say(edits_of(r))}" if edits_of(r) else "") + "\n" for r in refused.get("runs") or [] if isinstance(r, dict)) if refused else "")
                 + f"WHY IT WAS SENT BACK ({who}): {flat(feedback)}\n\n"
                 + (f"THE SUPERVISOR'S OBJECTION TO THE TEST ABOVE, WHICH STILL STANDS: {flat(stands)}\n\n" if stands else "")
-                + (live_guesses_text(ledger, hid) if competitors else "")
+                + (live_guesses_text(ledger, hid) if competitors and not no_rival else "")
                 + (f"THE RECORDS THE FEEDBACK AND YOUR GUESS CITE:\n" + "\n".join(record_line(ids[i], ledger) for i in cited) + "\n\n" if cited else "")
                 + f"WHAT HAS BEEN MEASURED SO FAR:\n{_measured(ledger)}\n\n" + (f"THE MEASUREMENTS YOUR ANSWER DEFINES (a rule may name them as name@label):\n{mine}\n" if mine else "") + f"THE KNOBS: {knobs}\n\n"
-                "Repair this test only. The hypothesis's sentence and its guess stay as they are: a repair changes the rule, the guess it competes with and the simulations. If the objection is to the "
+                "Repair this test only. The hypothesis's sentence and its guess stay as they are: a repair changes the rule" + (" and the simulations" if no_rival else ", the guess it competes with and the simulations") + ". If the objection is to the "
                 "sentence itself, no repair meets it: send the test as it stands, and if it is then not run, drop the hypothesis in your next reply and state a new one. decision_rule: the comparison that decides the hypothesis, in the form of your instructions (numbers; measure@label; + - * / and parentheses; abs(), "
                 f"min(), max(); one of < <= > >= == in each comparison; at most {COMPARISONS_MOST} comparisons, joined by AND and OR). "
-                + ("competes_with: the id of an existing live guess the rule tells yours from (not your hypothesis's own guess nor one linked to it by revises); a competing cause you have not written as a guess cannot be named here: write it as a guess in your next reply. "
+                + ("" if no_rival else "competes_with: the id of an existing live guess the rule tells yours from (not your hypothesis's own guess nor one linked to it by revises); a competing cause you have not written as a guess cannot be named here: write it as a guess in your next reply. "
                    "rival_predicts: what the rule gives if that guess is true and yours false (held is refused: choose simulations where the two differ). " if competitors else
                    "rival: the strongest competing explanation you can think of, one sentence. rival_predicts: held or failed, what the rule gives if the rival is true (held is refused: choose simulations where the two differ). ")
                 + "runs: only the simulations that are new "
@@ -4006,7 +4044,7 @@ def main():
             user = repair_user(hid, test, n + 1, who, feedback, reserved, refused, stands)
             try:
                 stage("repair", hid, n + 1)
-                content, _d, _f, _u = called("researcher", model, (REPAIR_SYSTEM_COMP if COMP["on"] else REPAIR_SYSTEM) + (structure_text(brief) if may_change(brief) else ""), user, repair_schema, a.draft == "on", a.temperature, min(a.max_tokens, SHORT_CALL_TOKENS))
+                content, _d, _f, _u = called("researcher", model, (REPAIR_SYSTEM_NR if no_rival else REPAIR_SYSTEM_COMP if COMP["on"] else REPAIR_SYSTEM) + (structure_text(brief) if may_change(brief) else ""), user, repair_schema, a.draft == "on", a.temperature, min(a.max_tokens, SHORT_CALL_TOKENS))
                 count["calls"] += 1
                 rp = json.loads(content)
                 if not isinstance(rp, dict):
@@ -4015,7 +4053,7 @@ def main():
                 append(ledger, turn, "note", parent, {"text": f"your repair of the test of {hid} for round {n + 1} could not be read ({e}): the test is not run in this turn and {hid} stays open", "part": f"repair of {hid}", "reason": "could not be read"})
                 return None
             n += 1
-            rid = append(ledger, turn, "repair", parent, {"for": hid, "round": n, **{k: rp.get(k) for k in ("decision_rule", "competes_with" if competitors else "rival", "rival_predicts")}, "runs": rp.get("runs") or []})
+            rid = append(ledger, turn, "repair", parent, {"for": hid, "round": n, **{k: rp.get(k) for k in (("decision_rule",) if no_rival else ("decision_rule", "competes_with" if competitors else "rival", "rival_predicts"))}, "runs": rp.get("runs") or []})
             t2, problem = repaired(test, hid, rp, every, reserved, refused_runs)
             if problem:   # the harness's own checks: a round of its own, with its reason as the feedback
                 gid, label = record_round(hid, n, t2, {"approved": False, "feedback": problem, "because": problem, "defect": "none"}, "", by="harness", label="not_run" if n >= REVIEW_ROUNDS else None)
