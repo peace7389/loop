@@ -11,7 +11,8 @@ Object.assign(EV, {
     H: ['hypothesis', 'a statement of the AI that a test can refute', 'model'], X: ['experiment', 'one batch of simulations', 'model'], S: ['simulation', 'one run of ns-3', 'simulator'],
     E: ['result table', 'the measures of one experiment’s simulations, as the harness showed them to the AI', 'harness'], C: ['check', 'the harness’s check of one decision rule against the measurements', 'harness'],
     V: ['verdict', 'the AI’s judgement of a hypothesis', 'model'], N: ['note', 'a note the harness wrote into the record: most often which part of an answer it refused, and why', 'harness'],
-    Q: ['request', 'a question the AI put to one of the harness’s tools', 'model'], T: ['tool result', 'what a tool answered to a request of the AI', 'harness'], U: ['turn record', 'what the AI had when a turn began', 'harness'], R: ['final report', 'the AI’s answer', 'model'] },
+    Q: ['request', 'a question the AI put to one of the harness’s tools', 'model'], T: ['tool result', 'what a tool answered to a request of the AI', 'harness'], U: ['turn record', 'what the AI had when a turn began', 'harness'], R: ['final report', 'the AI’s answer', 'model'],
+    B: ['researcher’s notebook', 'notes the researcher wrote for its later turns, in its own words, as one part of an answer: never reviewed or refused, never shown to the supervisor; every later request showed it the latest one', 'model'] },
   // a record id as a link that opens it beside the charts
   link(id) {
     const M = EV.M, r = M.byId[id], e = EV.e; if (id === 'brief') return `<a data-act="open" data-t="brief" data-id="brief">${EV_ICON.brief} brief</a>`;
@@ -20,7 +21,7 @@ Object.assign(EV, {
     const to = { why: ['why', id], rethink: ['why', b.for], hypothesis: ['hyp', id], verdict: ['hyp', b.for], drop: ['hyp', b.for], experiment: ['exp', id], check: ct ? ['test', ct.id] : ['exp', r.parent], simulation: ['sim', id], report: ['report', 'report'],
       evidence: M.simById[id] ? ['sim', id] : ['exp', b.experiment || r.parent], finding: ['finding', id], decision: ['finding', b.for] }[r.type] || ['log', r.turn];
     // a note, a request, a tool's result, a turn's record, a result table: their names ("N3", "E2") say nothing by themselves, so a box says what the letter stands for and what the record holds
-    const box = ['note', 'request', 'result', 'turn', 'evidence'].includes(r.type);
+    const box = ['note', 'request', 'result', 'turn', 'evidence', 'notebook'].includes(r.type);
     return `<a data-act="open" data-t="${to[0]}" data-id="${e(to[1])}"${r.type === 'hypothesis' ? ` data-wd="h:${e(id)}"` : r.type === 'why' || r.type === 'rethink' ? ` data-wd="y:${e(to[1])}"` : box ? ` data-wd="r:${e(id)}"` : ` title="${e((EV.ID_SAYS[(/^[A-Z]+/.exec(id) || [''])[0]] || [r.type])[0])}"`}>${EV_ICON[r.type] || ''} ${e(id)}</a>`;
   },
   // where the opened item sits: Brief › Session › Turn › Experiment › Simulation, each part opens that level
@@ -118,9 +119,10 @@ Object.assign(EV, {
       ...xs.map(x => { const fixed = fixedOf(x); return `<li>${EV.term('Experiment', 'experiment')} ${EV.link(x.id)}: a batch of ${x.sims.length} simulations (${e(x.sims.map(s => s.label).join(', '))}); varied <b>${e(x.varied.join(', ') || 'not recorded')}</b>; fixed ${e(fixed.join(', ') || 'none')}; control <b>${e(x.control || 'not recorded')}</b>
           <ul>${M.tests.filter(T => T.exp === x.id).map(T => `<li>${EV.tlink(T)}: ${T.rule ? EV.ruleRead(T) : 'no decision rule'}${T.competes ? `<br><span class="sm">competes with the guess ${EV.whyLink(T.competes)} · would give: ${e(T.rival_predicts || 'not recorded')}</span>` : ''}${T.rival ? `<br><span class="sm">${EV.term('Rival', 'rival')}: ${e(T.rival)} · would give: ${e(T.rival_predicts || 'not recorded')}</span>` : ''}</li>`).join('') || `<li class="mut">no tests: it explores “${e(x.question || 'not recorded')}”</li>`}</ul></li>`; }),
       ...t.requests.map(q => `<li>? asked for ${e(q.body.tool || 'information')} (${EV.link(q.id)})</li>`), ...(t.report ? [`<li data-step="${M.recStep[t.report.id] ?? 0}">the ${EV.link(t.report.id)} ${EV.term('Final report', 'final report')}</li>`] : []), ...refused];
+    const nbs = (t.notebooks || []).filter(r => EV.seen(r.id)).map(r => `<p class="lg-nb" data-nb="${e(r.id)}" data-step="${M.recStep[r.id] ?? 0}"><b>${EV.link(r.id)} its notebook</b>${(t.notebooks || []).length > 1 ? ` <span class="sm">(${t.notebooks.indexOf(r) + 1} of ${t.notebooks.length} this turn: one in each answer it gave)</span>` : ''}${r.body && r.body.cut_from ? ` <span class="sm warnc">cut at 1,200 of its ${e(r.body.cut_from)} characters</span>` : ''}<br><span data-own="model" style="white-space:pre-wrap">${e((r.body || {}).text || '')}</span></p>`);
     const why = [t.observations ? `${(t.obsList || [t.observations]).map((o, i, all) => `<p><b>observations${all.length > 1 ? `, reply ${i + 1}` : ''}</b> ${e(o)}</p>`).join('')}${EV.numCheck(t.observations, EV.simsOfTurn(n - 1))}` : `<p class="sm">observations: ${EV.nr}</p>`,
       ...own.map(v => { const h = M.hypById[v.body.for], xs = h ? h.exps.map(id => M.expById[id]).filter(q => q.turn < n) : [], sims = xs.length ? xs[xs.length - 1].sims : [];
-        return `<p><b>${v.id} because</b> ${e(v.body.because || '')}</p>${EV.numCheck(v.body.because, sims)}<p class="sm"><b>next</b> ${e(v.body.next || EV.nr)}</p>`; })];
+        return `<p><b>${v.id} because</b> ${e(v.body.because || '')}</p>${EV.numCheck(v.body.because, sims)}<p class="sm"><b>next</b> ${e(v.body.next || EV.nr)}</p>`; }), ...nbs];
     // the turn that is being worked on: what is happening now stands first, and while its reply is being written the two parts the reply will fill say so
     const live = EV.liveNowCard ? EV.liveNowCard(n) : '', writing = !!live && EV.liveNow().phase === 'reply' && !dec.length, wait = '<span class="mut" data-wait-reply="1">not there yet: the reply is being written</span>';
     return `<h2>${EV_ICON.turn} Work log, turn ${n} <small>built from the model's recorded answer and the harness's turn record</small></h2>${live}${had}

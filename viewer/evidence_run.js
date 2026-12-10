@@ -3,7 +3,7 @@
 // The operator's own simulation and sweep, on the Operator tab, are in evidence_oprun.js.
 // ======================================================================================================
 Object.assign(EV, {
-  nw: { policy: 'share', budget: '', draft: 'on', tokens: '', temp: '', baseline: true, arm: 'supervised', resmodel: '', supmodel: '' },  // blocks 6 and 7 of the set-up page; a researcher and a supervisor is what the form starts with (2026-11-25, the operator)
+  nw: { policy: 'share', budget: '', draft: 'on', tokens: '', temp: '', baseline: true, arm: 'supervised', resmodel: '', supmodel: '', notebook: 'off' },  // blocks 6 and 7 of the set-up page; a researcher and a supervisor is what the form starts with (2026-11-25, the operator)
   briefs: {},  // brief id -> its file (null: it cannot be read), fetched once
   briefOf(id) { if (id && !(id in EV.briefs)) { EV.briefs[id] = undefined; EV.json(`../briefs/${id}.json`).then(b => { EV.briefs[id] = b; EV.draw(); }); } return EV.briefs[id]; },
   // who rules on a test (block 7 of the set-up page): one AI that judges its own tests, or a researcher and a supervisor, a second AI asked apart from it
@@ -32,6 +32,8 @@ Object.assign(EV, {
       + `</div>`;
   },
   supModelField() { return EV.modelField('sup'); },
+  // the researcher's notebook (2026-12-10, part B of the notebook sheet; loop.py --notebook): a new session's choice, off unless chosen
+  notebookField() { const v = EV.nw.notebook === 'on' ? 'on' : 'off'; return `<select data-ch="nw" data-k="notebook" id="nw-notebook" title="On: the researcher's answer has one more part, its notebook: notes of its own, in its own words, at most 1,200 characters. It is shown to the researcher again in every later request (only the latest) and never to the supervisor; it is never reviewed or refused. Each turn's notebook stands in that turn's work log. Off: the session runs as before."><option${v === 'off' ? ' selected' : ''}>off</option><option${v === 'on' ? ' selected' : ''}>on</option></select>`; },
   // what the researcher's model field holds for a session's flags: empty for local, the default (every session before 2026-12-01), else the model's id
   resModelOf(f) { const v = (f || {}).researcher; return v && typeof v === 'object' && v.server_id === 'openrouter' ? v.model || '' : ''; },
   // what the supervisor's model field holds for a session's flags: empty for the default, local for a supervisor on this machine (every session before 2026-11-30)
@@ -41,6 +43,7 @@ Object.assign(EV, {
     num('budget', 'budget'); num('tokens', 'max_tokens'); num('temp', 'temperature');
     if (String(n.resmodel || '').trim()) o.researcher_model = String(n.resmodel).trim();
     if (n.arm === 'supervised' && String(n.supmodel || '').trim()) o.supervisor_model = String(n.supmodel).trim();
+    if (n.notebook === 'on') o.notebook = 'on';
     return o;
   },
 
