@@ -38,6 +38,17 @@ const EV_DATA = {
   num(o) { return Object.fromEntries(Object.entries(o || {}).filter(([, v]) => typeof v === 'number')); },
   labels(rule) { return [...new Set([...String(rule || '').matchAll(/[A-Za-z_][A-Za-z0-9_]*@([A-Za-z0-9_]+)/g)].map(m => m[1]))]; },  // the labels a decision rule names, each once
 
+  // the supervisor's answers on OpenRouter were stored with every non-ASCII character read as Latin-1 ("≈" as "â" and two invisible characters; s069,
+  // s070, s077, s078; the harness reads them right since 2026-12-10): the page shows them as the supervisor wrote them. Only its own records and the
+  // harness's copies of its words inside a guess (its ground review, its reason for not accepting a guess); what the agents were shown stays as stored
+  UTF8_RUN: /[\u00c2-\u00df][\u0080-\u00bf]|[\u00e0-\u00ef][\u0080-\u00bf]{2}|[\u00f0-\u00f4][\u0080-\u00bf]{3}/g,
+  unmangle(s) { if (typeof s !== 'string' || !/[\u00c2-\u00f4][\u0080-\u00bf]/.test(s)) return s; const dec = new TextDecoder('utf-8', { fatal: true });
+    return s.replace(EV_DATA.UTF8_RUN, m => { try { return dec.decode(Uint8Array.from(m, c => c.charCodeAt(0))); } catch (err) { return m; } }); },
+  repairRec(r) { if (!r || !r.body || r.type === 'draft' || r.type === 'scratch') return 0; let n = 0;
+    const fix = o => { if (typeof o === 'string') { const t = EV_DATA.unmangle(o); if (t !== o) n++; return t; } if (Array.isArray(o)) return o.map(fix); if (o && typeof o === 'object') { Object.keys(o).forEach(k => { o[k] = fix(o[k]); }); } return o; };
+    if (r.by === 'supervisor') fix(r.body);
+    else if (r.type === 'why') { if (r.body.ground) fix(r.body.ground); if (r.body.restated && typeof r.body.restated === 'object') r.body.restated.reason = fix(r.body.restated.reason); }
+    return n; },
   build(f) {
     const D = EV_DATA, recs = f.ledger || [], byId = Object.fromEntries(recs.map(r => [r.id, r])), pos = Object.fromEntries(recs.map((r, i) => [r.id, i]));
     const of = t => recs.filter(r => r.type === t), meta = f.session || null, brief = meta && meta.given ? meta.given : null;
@@ -45,7 +56,8 @@ const EV_DATA = {
     // the format with experiments of several simulations: also a running session whose first experiment has no result yet, or no record at all
     const multi = recs.some(r => r.type === 'simulation' || (r.type === 'experiment' && r.body && Array.isArray(r.body.runs))) || (!!f.running && !recs.length);
     const ended = !!(meta && meta.how) || recs.some(r => r.type === 'report') || !f.running;
-    recs.forEach(r => { if (r.turn == null) r.turn = 0; });  // records of the first session that carry no turn number: drawn before the first turn
+    recs.forEach(r => { if (r.turn == null) r.turn = 0; });
+    const repaired = {}; recs.forEach(r => { const n = D.repairRec(r); if (n) repaired[r.id] = n; });   // record id -> how many of its texts were repaired (see unmangle)  // records of the first session that carry no turn number: drawn before the first turn
 
     // ---- simulations and experiments
     let sims = [], exps = [];
@@ -191,7 +203,7 @@ const EV_DATA = {
       t.steps = steps.slice(first); return t; });
 
     const count = t => of(t).length;
-    return { id: f.id, meta, brief, old: !multi, ended, recs, byId, pos, recStep, voidIds: new Set(checks.filter(c => c.void).map(c => c.id)), sims, simById, exps, expById, tests, testById, checks, hyps, hypById, whys, whyById, reviews, objections, supervised, rethinks: of('rethink').map(r => ({ id: r.id, turn: r.turn, ...r.body })), source, report, repRec, claims, turns, steps,
+    return { id: f.id, meta, brief, old: !multi, ended, recs, byId, pos, recStep, voidIds: new Set(checks.filter(c => c.void).map(c => c.id)), sims, simById, exps, expById, tests, testById, checks, hyps, hypById, whys, whyById, reviews, objections, supervised, repaired, rethinks: of('rethink').map(r => ({ id: r.id, turn: r.turn, ...r.body })), source, report, repRec, claims, turns, steps,
              counts: { hypothesis: count('hypothesis'), experiment: multi ? count('experiment') : exps.length, simulation: multi ? count('simulation') : sims.length,
                        rule: exps.reduce((a, x) => a + x.rules.length, 0), test: tests.length, check: count('check'), verdict: count('verdict'), report: count('report'), turn: turns.filter(t => t.n > 0).length,
                        drop: count('drop'), refused: count('malformed') + recs.filter(r => D.refusal(r)).length },
