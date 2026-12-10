@@ -145,10 +145,12 @@ if not STAGE3:
     say(b3.get("result") == "inconclusive" and b3.get("contested") is True, f"H3, run contested: inconclusive whatever its check ({b3.get('result')}, check {[c['body']['result'] for c in checks if c['body']['for'] == 'H3']})")
     say(all(not (RIVAL_KEYS & set(r["body"])) and not ({"fair", "questions"} & set(r["body"])) for r in v.values()) and all(r["body"].get("follows") == "pass" for r in v.values()),
         "a ruling holds no fits, no competing guess, no boxes of its own; it keeps the review's Follows (pass)")
-    say(any("Y2 was refuted" in n for n in notes(led, 2)) and len(users) >= 2 and "Y2" in users[1] and "refuted by the ruling" in users[1] and "on a hypothesis that follows from it" in users[1],
-        "Y2 is refuted through its only hypothesis (path B): turn 2's text says so, and a hypothesis from Y2 is refused")
+    texts = [u for u in users if not u.startswith("YOUR TEST OF")]   # the turns' texts (a repair's request is a short call of its own)
+    y2 = next((l for l in (texts[1] if len(texts) > 1 else "").split("\n") if l.startswith("[Y2]")), "")
+    say(any("Y2 was refuted" in n for n in notes(led, 2)) and f"refuted by the ruling {v.get('H2', {}).get('id')} on a hypothesis that follows from it" in y2,
+        f"Y2 is refuted through its only hypothesis (path B): turn 2's text says so ({y2[:160]}...), and a hypothesis from Y2 is refused")
     say(not any("does not fit the result of a fair test" in u for u in users), "no guess is refuted through a fit (path A does not exist in the mode)")
-    shown = [l for l in users[-1].split("\n") if " verdict " in l]
+    shown = [l for l in texts[-1].split("\n") if re.match(r"\[V\d+\] turn \d+ verdict ", l)]
     say(len(shown) == 3 and all("by the harness on H" in l and "from its checks" in l for l in shown), f"the rulings in the researcher's ledger text: {shown[:1]}")
     say(not any("THE HARNESS'S CHECKS (facts)" in u for u in sups), "no ruling request was sent")
 

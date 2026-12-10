@@ -377,9 +377,10 @@ def why_states(ledger):
 
 
 def standing_ruling(ledger, hid):
-    """The ruling that stands on a hypothesis: its last ruling by the supervisor. A second look after an objection that let the ruling stand keeps the
-    first ruling's boxes; one that changed it stands with its own result and no fits (the supervisor gave none)."""
-    vs = [r for r in ledger if r["type"] == "verdict" and r.get("by") == "supervisor" and r["body"].get("for") == hid]
+    """The ruling that stands on a hypothesis: its last ruling by the supervisor, or by the harness from the checks (the no-rival mode, 2026-12-10). A
+    second look after an objection that let the ruling stand keeps the first ruling's boxes; one that changed it stands with its own result and no
+    fits (the supervisor gave none). A ruling by the harness has no fits: a guess is refuted through it only when every hypothesis from it was refuted."""
+    vs = [r for r in ledger if r["type"] == "verdict" and r.get("by") in ("supervisor", "harness") and r["body"].get("for") == hid]
     if not vs:
         return None
     last = vs[-1]
@@ -660,6 +661,9 @@ def shown(r, st):
                 + (f" A fair test: {flat(b['next'])}" if b.get("next") else "") + (f" [after your objection {b['after']}: {'the ruling stands' if b.get('stands') else 'the ruling is changed'}]" if b.get("after") else "")
                 + (f" What the records show: {flat(b['shows'])}" if b.get("shows") else "") + (f" Defect named: {DEFECTS.get(b['defect'], b['defect'])}." if b.get("fair", True) and b.get("defect") not in (None, "", "none") else "")
                 + (f" It said beforehand it would doubt the test if: {flat(b['doubt_if'])}" if b.get("doubt_if") else ""))
+    if t == "verdict" and r.get("by") == "harness":   # the no-rival mode (2026-12-10): the harness rules from the checks, with no supervisor call
+        return (f"by the harness on {b['for']}, from its checks: {b['result']}. {flat(b['because'])}"
+                + (" The review had not found that the hypothesis follows from its guess: this ruling is about the hypothesis, and the guess is not refuted by it." if b.get("follows") not in (None, "pass") and b.get("result") == "refuted" else ""))
     if t == "verdict":
         return f"on {b['for']}: {b['result']}. {flat(b['because'])} Next: {flat(b['next'])}"
     if t == "review" and b.get("gate") == "ground" and b["decision"] == "sent_back":
@@ -1977,6 +1981,34 @@ def rule_on(model, brief, ledger, xid, hid, doubt_if, ask_fn=None, contested=Non
     return ruling, user
 
 
+def rule_from_checks(ledger, xid, hid, contested=None, review=None):
+    """The no-rival mode (2026-12-10, the operator: "rule held = supported, rule failed = refuted", the mechanical ruling, no supervisor call after a
+    run): the harness's ruling on one tested hypothesis from its checks in the experiment xid, as the body of its verdict record. Every rule HELD:
+    supported; one FAILED: refuted; otherwise (a rule that could not be checked) inconclusive; a test run contested (the supervisor still objected
+    after the last round): inconclusive, whatever its checks gave. A rule decided within the tolerance follows its check. The ruling keeps the
+    review's Follows, which a guess's refutation through its hypotheses reads (guess_refutations); it has no fits and no competing guess. None when
+    the experiment has no check for the hypothesis."""
+    checks = [r for r in ledger if r["type"] == "check" and r["body"]["experiment"] == xid and r["body"]["for"] == hid]
+    if not checks:
+        return None
+    res = [c["body"]["result"] for c in checks]
+    of = lambda x: ", ".join(c["id"] for c in checks if c["body"]["result"] == x)
+    if contested:
+        result = "inconclusive"
+        because = ("the test was run although the supervisor still objected after the last round of its review, so it decides nothing, whatever its checks gave ("
+                   + ", ".join(f"{c['id']} {c['body']['result'].upper()}" for c in checks) + ")")
+    elif all(x == "held" for x in res):
+        result, because = "supported", f"every rule held ({of('held')})"
+    elif "failed" in res:
+        result, because = "refuted", f"a rule failed ({of('failed')})"
+    else:
+        result = "inconclusive"
+        why = " ".join(str(next(c["body"]["with_numbers"] for c in checks if c["body"]["result"] == "not checked")).split())[:300]
+        because = f"no rule failed, and {of('not checked')} could not be checked ({why})" + (f"; {of('held')} held" if "held" in res else "")
+    return {"for": hid, "experiment": xid, "result": result, "because": because, "checks": [c["id"] for c in checks],
+            **({"contested": True} if contested else {}), **({"follows": review["follows"]} if (review or {}).get("follows") else {})}
+
+
 RULING3_ASK = ("Answer three questions with the result in hand, each with one sentence that cites record ids, then its box (pass, fail, or cannot tell: then the sentence says what is missing "
                "to tell): Honest: " + QUESTIONS_AFTER["honest"] + ". Consistent: " + QUESTIONS_AFTER["consistent"] + ". Correct: " + QUESTIONS_AFTER["correct"]
                + " Then your reasoning, the result (supported: every check HELD and all three pass; refuted: a check FAILED and all three pass; inconclusive: otherwise), and, for each of the "
@@ -2295,7 +2327,9 @@ def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervi
     objected = {r["body"]["to"] for r in ledger if r["type"] == "objection"}
     for o in (t.get("objections") or []) if supervised else []:
         to = o.get("to") if isinstance(o, dict) else None
-        if mode == "report":
+        if not COMP["rival"]:   # the no-rival mode (2026-12-10): the rulings are the harness's, from its checks
+            no.append(("objection" + (f" to {to}" if isinstance(to, str) else ""), RULED_BY_CHECKS + ": there is nothing to object to"))
+        elif mode == "report":
             no.append(("objection", only))
         elif to not in ruled:
             no.append(("objection", f"an objection names a ruling of the supervisor by its id (to: for example V2): {to!r} is not one"))
@@ -2308,7 +2342,8 @@ def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervi
     for v in t.get("verdicts") or []:
         part = f"verdict for {v.get('for')}"
         if supervised:
-            no.append((part, "in this session the verdicts are the supervisor's: it rules on each tested hypothesis after the checks. If you think a ruling is wrong, object to it (objections)"))
+            no.append((part, "in this session the verdicts are the supervisor's: it rules on each tested hypothesis after the checks. If you think a ruling is wrong, object to it (objections)"
+                       if COMP["rival"] else RULED_BY_CHECKS + ": you do not give verdicts"))
         elif mode == "report":
             no.append((part, only))
         elif st.get(v.get("for")) != "open":
@@ -2817,6 +2852,8 @@ def report_lacks(rep):
     return [k for k in REPORT_WHEN if not (rep.get(k) if k == "expected" else isinstance(rep.get(k), str) and rep.get(k).strip())]
 
 
+RULED_BY_CHECKS = ("in this session the harness rules on each tested hypothesis from its checks (every rule HELD: supported; one FAILED: refuted; "   # the no-rival mode (2026-12-10)
+                   "otherwise inconclusive)")
 OPEN_MOST = 3   # the arm "supervised": the most new hypotheses in one answer
 LEARNED = ("evidence", "check", "verdict", "result", "review")   # the kinds of record a later guess can have learned from
 
@@ -4115,7 +4152,7 @@ def main():
         """Gate 2: the harness has checked the rules; the supervisor says what each check means. Its ruling is the hypothesis's verdict."""
         xid = next(r["id"] for r in reversed(ledger) if r["type"] == "experiment")
         AHEAD.clear()
-        if TOGETHER and len(ex["tests"]) > 1:   # the rulings of this experiment's tests, sent together (2026-11-27); rule_one then takes each answer in its turn
+        if TOGETHER and len(ex["tests"]) > 1 and not no_rival:   # the rulings of this experiment's tests, sent together (2026-11-27); rule_one then takes each answer in its turn
             reqs = [(hid, asked_first(lambda take, hid=hid: rule_request(xid, hid, take))) for hid in ex["tests"]]
             reqs = [(hid, r) for hid, r in reqs if r]
             if len(reqs) > 1:
@@ -4151,7 +4188,13 @@ def main():
         return rule_on(model, brief, ledger, xid, hid, doubt, ask_fn=ask_fn, contested=objected.get(hid), review=last_rev if competitors else None)
 
     def rule_one(xid, hid):
-        """The supervisor's ruling on one checked test: the hypothesis's verdict."""
+        """The supervisor's ruling on one checked test: the hypothesis's verdict. In the no-rival mode the harness's, from the checks (rule_from_checks)."""
+        if no_rival:   # 2026-12-10: no supervisor call after a run; the last review of the test (its Follows) and whether it ran contested go with it
+            last_rev = next((r["body"] for r in reversed(ledger) if r["type"] == "review" and r.get("by") == "supervisor" and r["body"].get("gate") == "design" and r["body"].get("for") == hid), None)
+            ruling = rule_from_checks(ledger, xid, hid, contested=objected.get(hid), review=last_rev)
+            if ruling is not None:
+                append(ledger, turn, "verdict", hid, ruling, by="harness")
+            return
         if True:
             if not any(r["type"] == "check" and r["body"]["experiment"] == xid and r["body"]["for"] == hid and r["body"]["result"] in ("held", "failed") for r in ledger):
                 return   # nothing was checked for it (a simulation its rule names failed): it stays open
@@ -4242,7 +4285,8 @@ def main():
             # (s030: seventeen second verdicts, each refused)
             st_now, checked_now = states(ledger)
             waiting = sorted((h for h, v in st_now.items() if v == "open" and h in checked_now), key=lambda h: (len(h), h))
-            last_ask = "Write the final report (report). The rulings on the tested hypotheses are the supervisor's; none is owed by you." if arm == "supervised" else "Write the final report (report)." if arm == "plain" else ((f"Give a verdict on each hypothesis that is still open and has a checked decision rule ({', '.join(waiting)}), and write the final report (report). " if waiting
+            last_ask = ("Write the final report (report). The rulings on the tested hypotheses are the supervisor's; none is owed by you." if not no_rival else
+                        "Write the final report (report). The rulings on the tested hypotheses are the harness's, from its checks; none is owed by you.") if arm == "supervised" else "Write the final report (report)." if arm == "plain" else ((f"Give a verdict on each hypothesis that is still open and has a checked decision rule ({', '.join(waiting)}), and write the final report (report). " if waiting
                    else "Every hypothesis that has a checked decision rule already has its verdict: write the final report (report). ") + \
                 "A hypothesis that already has a verdict is closed: do not judge it again (a second verdict for it is refused).")
             due_before = [f["id"] for f in finding_states(ledger).values() if finding_due(f, ledger, turn)]   # the findings that need a decision in this turn
