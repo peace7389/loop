@@ -1525,7 +1525,7 @@ def review_design(model, brief, ledger, ex, hid, ask_fn=None, round_no=1, earlie
     before = "".join(f"ROUND {k} of this test" + (f", as it stood then: {flat(rest[0])}" if rest and rest[0] else "") + f"\n  {who} sent it back: {flat(re.sub(r'[.] A change written correctly for this network, for example: .*$', '', str(fb)))}\n" for k, who, fb, *rest in earlier)
     item = (case if case is not None else _case(ledger, hid, rules))
     item = (item
-            + "".join(f"A MEASUREMENT THE RESEARCHER DEFINES FOR THIS TEST: {m['name']} = {m['stat']} of {m['of']}" + (f" against the level {m['level']}" if m.get("level") is not None else "") + f", from {m.get('t_from') if m.get('t_from') is not None else 2} s to {m.get('t_to') if m.get('t_to') is not None else 'the end'} (computed by the harness from what each simulation records; the probe only listens)\n" for m in ex.get("measurements") or [])
+            + "".join(f"A MEASUREMENT THE RESEARCHER DEFINES FOR THIS TEST: {m['name']} = {m['stat']} of {m['of']}" + (f" against the level {m['level']}" if m.get("level") is not None else "") + f", from {_from_s(m)} s to {m.get('t_to') if m.get('t_to') is not None else 'the end'} (computed by the harness from what each simulation records; the probe only listens)\n" for m in ex.get("measurements") or [])
             + (f"What the researcher says it must know to decide it: {flat(need['to_know'])}\n" if need.get("to_know") else "") + f"Between the simulations its rule compares, the one setting that differs: {need.get('varies') or 'not stated'}; the measure the rule is about: {need.get('measure') or 'not stated'}\n"
             + theirs + f"THE SIMULATIONS PLANNED FOR IT:\n{sims}\n\n")
     ask = QUESTIONS_ASK if COMP["on"] else ("Before any of these simulations is run: can this test tell the guess from the researcher's rival? Judge the researcher's rival, do not replace it with your own. First say what "
@@ -1795,6 +1795,15 @@ def ground_of(model, brief, ledger, why, ask_fn=None, parts=False, pre=None, pre
     return {"records_show": flat(d["records_show"]), "nearest_earlier": flat(d["nearest_earlier"]), "defect": d["defect"] if d["defect"] in G and not (rival_w and d["defect"] == "not_from_what_was_learned") else "none", "because": flat(d["because"])}, user
 
 
+
+def _from_s(m):
+    """Where a measurement the researcher defines starts, in the words the agents read: its t_from, else where the measured part starts, as
+    tools.measure computes it (an RDMA simulation from its measureFromMs, the others from 2 s). Until 2026-12-11 the words always said 2 s: on an
+    RDMA network of 300 ms the supervisor took a window for one outside the simulation and sent a test back three times (s078, H12, turn 11)."""
+    if m.get("t_from") is not None:
+        return m["t_from"]
+    return f"{rdma.measured_from_s((tools.BRIEF or {}).get('system') or {}):g}" if tools.is_rdma(tools.BRIEF) else 2
+
 def _test_terms(ledger, xid, hid):
     """What a test was judged against before it ran, for its ruling and a second look (the coherence audit, 2026-11-22: the ruling saw neither): the
     researcher's rival of each rule and what it said the rule gives under it, a stronger rival the supervisor named in its last review, and the
@@ -1806,7 +1815,7 @@ def _test_terms(ledger, xid, hid):
     out = "".join(f"THE RESEARCHER'S RIVAL for the rule {flat(c['body']['decision_rule'])}: {flat(c['body']['rival'])}; it said the rule gives {str(c['body'].get('rival_predicts')).upper()} if that rival is true\n" for c in checks if c["body"].get("rival"))
     if rev and rev.get("rival_is_weak") and rev.get("stronger_rival"):
         out += f"THE STRONGER RIVAL YOU NAMED IN YOUR REVIEW: {flat(rev['stronger_rival'])} (you said the rule gives {str(rev.get('rival_outcome')).upper()} under it)\n"
-    out += "".join(f"A MEASUREMENT THE EXPERIMENT DEFINED: {m['name']} = {m['stat']} of {m['of']}" + (f" against the level {m['level']}" if m.get("level") is not None else "") + f", from {m.get('t_from') if m.get('t_from') is not None else 2} s to {m.get('t_to') if m.get('t_to') is not None else 'the end'}\n" for m in x.get("measurements") or [] if isinstance(m, dict))
+    out += "".join(f"A MEASUREMENT THE EXPERIMENT DEFINED: {m['name']} = {m['stat']} of {m['of']}" + (f" against the level {m['level']}" if m.get("level") is not None else "") + f", from {_from_s(m)} s to {m.get('t_to') if m.get('t_to') is not None else 'the end'}\n" for m in x.get("measurements") or [] if isinstance(m, dict))
     return out
 
 
