@@ -66,9 +66,12 @@ Object.assign(EV, {
   setupKind() { let v = null; try { v = localStorage.getItem('ev-kind'); } catch (x) { /* no storage */ } return v === 'net' ? 'net' : v === 'rdma' ? 'rdma' : 'two'; },
   async afterNew() {
     if (!document.getElementById('be-host')) return;
-    // "Start a new session from this setup" of a session on an RDMA network opens the RDMA form (2026-11-30)
+    // "Start a new session from this setup" opens the form of the session's own kind: the RDMA form (2026-11-30), the builder for a network, else the
+    // two-host form. Until 2026-12-11 only an RDMA session switched it: a two-host session opened the RDMA form or the builder when that kind had been
+    // chosen last, and the page said it was filled from that session (found by the notebook branch's checks)
     if (EV.s.from && EV.rdmaFrom !== EV.s.from) { EV.rdmaFrom = EV.s.from; const m = await EV.json(`../sessions/${encodeURIComponent(EV.s.from)}/session.json`);
-      if (m && m.given && m.given.program === 'rdma' && EV.setupKind() !== 'rdma') { try { localStorage.setItem('ev-kind', 'rdma'); } catch (x) { /* no storage */ } return EV.draw(); } }
+      EV.fromMeta = m || null; EV.fromGiven = m && m.given ? m.given : null; const kind = !EV.fromGiven ? null : EV.fromGiven.program === 'rdma' ? 'rdma' : EV.net(EV.fromGiven) ? 'net' : 'two';
+      if (kind && EV.setupKind() !== kind) { try { localStorage.setItem('ev-kind', kind); } catch (x) { /* no storage */ } return EV.draw(); } }
     if (EV.setupKind() === 'rdma') {
       if (typeof BRIEF_RDMA === 'undefined') { if (EV.brBusy) return; EV.brBusy = true;
         if (typeof BRIEF_EDITOR === 'undefined') await new Promise(ok => { const s = document.createElement('script'); s.src = 'brief_editor.js?t=' + Date.now(); s.onload = s.onerror = ok; document.head.appendChild(s); });
@@ -85,8 +88,17 @@ Object.assign(EV, {
       if (typeof BRIEF_EDITOR === 'undefined' && !EV.beCss) { EV.beCss = true; await new Promise(ok => { const s = document.createElement('script'); s.src = 'brief_editor.js?t=' + Date.now(); s.onload = s.onerror = ok; document.head.appendChild(s); }); }  // the builder uses the form styles of the two-host set-up page
       if (typeof BRIEF_EDITOR !== 'undefined' && !document.getElementById('be-css')) { const st = document.createElement('style'); st.id = 'be-css'; st.textContent = BRIEF_EDITOR.CSS; document.head.appendChild(st); }
       const h = document.getElementById('be-host'); if (!h || typeof BRIEF_NET === 'undefined') return;
-      return BRIEF_NET.mount(h, { get st() { return EV.st; }, post: EV.post, e: EV.e, flags: EV.flags, after: async () => { EV.sig = ''; EV.briefs = {}; await EV.load(); },
+      const mounted = BRIEF_NET.mount(h, { get st() { return EV.st; }, post: EV.post, e: EV.e, flags: EV.flags, after: async () => { EV.sig = ''; EV.briefs = {}; await EV.load(); },
         started: async id => { for (let i = 0; i < 40; i++) { const st = await EV.json('../api/status'); if (st && st.sessions.some(x => x.id === id)) break; await new Promise(ok => setTimeout(ok, 500)); } return EV.go({ view: 'session', sid: id, from: null }); } });
+      // filled from a network session: its brief in the builder, as a saved brief opens (BRIEF_NET.open), under a new name as in the two-host form
+      if (EV.s.from && EV.fromGiven && EV.net(EV.fromGiven) && BRIEF_NET.filledFrom !== EV.s.from) { const N = BRIEF_NET, g = EV.fromGiven, briefs = (EV.st && EV.st.briefs) || [];
+        let id = `${g.id}-again`.slice(0, 56), n = 1; while (briefs.includes(id)) id = `${g.id}-again`.slice(0, 54) + '-' + (++n);
+        N.filledFrom = EV.s.from; N.s = N.fromBrief(g); N.s.id = id; N.past = []; N.ahead = [];
+        // the session's run settings too, as the two-host and the RDMA forms do (brief_rdma.js openFrom)
+        const f = (EV.fromMeta && EV.fromMeta.flags) || {}, nw = EV.nw; nw.budget = ''; nw.draft = f.draft || 'on'; nw.tokens = f.max_tokens == null ? '' : String(f.max_tokens); nw.temp = f.temperature == null ? '' : String(f.temperature);
+        nw.baseline = f.baseline !== false && f.baseline !== 'off'; nw.arm = f.arm === 'supervised' ? 'supervised' : 'hypotheses'; nw.resmodel = EV.resModelOf(f); nw.supmodel = EV.supModelOf(f);
+        N.s.msg = { text: `Filled in from session ${EV.s.from} (its brief ${g.id}); it is saved under a new name, with the session's settings of its agents.` }; N.sync(); N.draw(); }
+      return mounted;
     }
     if (typeof BRIEF_EDITOR === 'undefined') { if (EV.beBusy) return; EV.beBusy = true;
       await new Promise(ok => { const s = document.createElement('script'); s.src = 'brief_editor.js?t=' + Date.now(); s.onload = s.onerror = ok; document.head.appendChild(s); }); }
