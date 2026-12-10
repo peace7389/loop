@@ -153,6 +153,8 @@ def findings_counts(recs):
             "turns_open": {"mean": round(sum(spans) / len(spans), 1), "max": max(spans)}, "never_looked_at": never, "final": end is not None}
 
 
+HELD = "held by the supervisor"   # the reason of the note on a test the supervisor held (loop.py, held_note): not a refusal by the harness
+
 def design_rounds(recs):
     """The review of tests before they run, in rounds (the arm "supervised", since 2026-11-22, after the reviews of s047 and s050), or None for a
     session without rounds (every session before: its row is as before). A test is one hypothesis's test proposed in one turn.
@@ -160,21 +162,22 @@ def design_rounds(recs):
      "approved_first": approved in round 1, "repaired_approved": approved after a repair, "contested": run although the supervisor still objected,
      "dropped": its hypothesis dropped after the last round, "unsettled": left sent back (its repair could not be read or used),
      "refused_by_harness": refused before any review (no rival, or one under which the rule would hold too), "not_run": the harness could not use
-     the repair of the last round, so the test did not run (present only where it occurs)}"""
+     the repair of the last round, so the test did not run (present only where it occurs), "held": held by the supervisor after its last round, not
+     run in its turn and its hypothesis left open (present only where it occurs; counted as refused by the harness until 2026-12-11)}"""
     rv = [r for r in recs if r["type"] == "review" and (r.get("body") or {}).get("gate") == "design" and (r.get("body") or {}).get("round")]
     if not rv:
         return None
     tests = {}
     for r in rv:
         tests.setdefault((r["body"].get("for"), r.get("turn")), []).append((r["body"]["round"], r["body"].get("decision")))
-    refused = sum(1 for r in recs if r["type"] == "note" and str((r.get("body") or {}).get("part") or "").startswith("test of "))
+    refused = sum(1 for r in recs if r["type"] == "note" and str((r.get("body") or {}).get("part") or "").startswith("test of ") and (r.get("body") or {}).get("reason") != HELD)
     last = {k: max(v)[1] for k, v in tests.items()}
     rounds = [max(n for n, _ in v) for v in tests.values()]
     return {"tests": len(tests) + refused, "reviewed": len(tests), "rounds": {"mean": round(sum(rounds) / len(rounds), 2), "max": max(rounds)},
             "approved_first": sum(1 for v in tests.values() if (1, "approved") in v), "repaired_approved": sum(1 for v in tests.values() if any(d == "approved" and n > 1 for n, d in v)),
             "contested": sum(d == "contested" for d in last.values()), "dropped": sum(d == "dropped" for d in last.values()),
             "unsettled": sum(d == "sent_back" for d in last.values()), "refused_by_harness": refused,
-            **({"not_run": n} if (n := sum(d == "not_run" for d in last.values())) else {})}   # not_run: the harness could not use the last repair (the coherence audit, 2026-11-22); only where it occurs
+            **({"not_run": n} if (n := sum(d == "not_run" for d in last.values())) else {}), **({"held": n} if (n := sum(d == "held" for d in last.values())) else {})}   # not_run: the harness could not use the last repair (the coherence audit, 2026-11-22); only where it occurs
 
 
 def guess_reviews(recs):

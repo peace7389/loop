@@ -102,5 +102,6 @@
  "notes_by_part": {
   "test": 1
  },
+ "held_by_supervisor": 0,
  "confirmation": null
 }

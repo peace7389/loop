@@ -28,7 +28,7 @@
   }
  },
  "rounds": {
-  "tests": 12,
+  "tests": 10,
   "reviewed": 10,
   "rounds": {
    "mean": 1.6,
@@ -39,7 +39,8 @@
   "contested": 1,
   "dropped": 0,
   "unsettled": 0,
-  "refused_by_harness": 2
+  "refused_by_harness": 0,
+  "held": 2
  },
  "guesses": {
   "guesses": 23,
@@ -112,8 +113,26 @@
  "notes_by_part": {
   "new": 1,
   "tests": 1,
-  "test": 2,
   "decision": 2
  },
- "confirmation": null
+ "held_by_supervisor": 2,
+ "confirmation": {
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "seconds": 25,
+  "conditions_hold_in": 0,
+  "of": 3,
+  "target": {
+   "smallest": 25806817,
+   "largest": 25807270,
+   "mean": 25806994.666666668
+  },
+  "the_session_measured": [
+   26036198
+  ],
+  "the_report_expects": null
+ }
 }

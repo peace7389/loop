@@ -28,7 +28,7 @@
   }
  },
  "rounds": {
-  "tests": 13,
+  "tests": 10,
   "reviewed": 10,
   "rounds": {
    "mean": 1.6,
@@ -39,7 +39,8 @@
   "contested": 1,
   "dropped": 0,
   "unsettled": 0,
-  "refused_by_harness": 3
+  "refused_by_harness": 0,
+  "held": 3
  },
  "guesses": {
   "guesses": 18,
@@ -126,9 +127,9 @@
  "decided_by_less_than_the_tolerance": [],
  "changed_by_harness": 0,
  "notes_by_part": {
-  "design": 1,
-  "test": 3
+  "design": 1
  },
+ "held_by_supervisor": 3,
  "confirmation": {
   "seeds": [
    1,

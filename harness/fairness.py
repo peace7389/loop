@@ -28,7 +28,7 @@ def figures(sid):
     little = [{"check": r.get("id"), "for": body(r).get("for"), "turn": r.get("turn"), "percent": [q.get("percent") for q in body(r).get("within_tolerance") or []]} for r in recs if r["type"] == "check" and body(r).get("within_tolerance")]
     notes = {}
     for r in recs:
-        if r["type"] == "note" and body(r).get("part"):
+        if r["type"] == "note" and body(r).get("part") and body(r).get("reason") != session_figures.HELD:   # a test held by the supervisor is not refused by the harness
             part = str(body(r)["part"]).split()[0]   # "decision for F2", "test of H3", "design q100": by their first word
             notes[part] = notes.get(part, 0) + 1
     conf = CHECKS / "confirm" / f"{sid}.json"
@@ -37,7 +37,7 @@ def figures(sid):
             "turns": meta.get("turns"), "simulations": meta.get("simulations"), "allowed": ((meta.get("given") or {}).get("limits") or {}).get("simulations"),
             "fairness": session_figures.fairness_figures(recs, meta.get("given")), "rounds": session_figures.design_rounds(recs), "guesses": session_figures.guess_reviews(recs),
             "boxes": session_figures.competitor_figures(recs), "findings": session_figures.findings_counts(recs), "parked": parked, "decided_by_less_than_the_tolerance": little,
-            "changed_by_harness": sum(1 for r in recs if r["type"] == "verdict" and body(r).get("changed_by_harness")), "notes_by_part": notes,
+            "changed_by_harness": sum(1 for r in recs if r["type"] == "verdict" and body(r).get("changed_by_harness")), "notes_by_part": notes, "held_by_supervisor": sum(1 for r in recs if r["type"] == "note" and body(r).get("reason") == session_figures.HELD),
             "confirmation": c and {"seeds": c["how"]["seeds"], "seconds": c["how"]["seconds"], "conditions_hold_in": c["conditions_hold_in"], "of": len(c["runs"]), "target": c["target"],
                                    "the_session_measured": [q["target"] for q in c["the_session_measured"] if not q["returned"]], "the_report_expects": c["the_report_expects"]}}
 
@@ -61,7 +61,8 @@ def sentences(f):
                    f"Tests approved, by round: {', '.join(f'round {k}: {v}' for k, v in fa['approved_by_round'].items()) or 'none'}; not approved in their last round: {fa['not_approved']}.")
     out.append(f"Findings parked: {len(f['parked'])}" + (": " + "; ".join(f"{p['finding']} in turn {p['turn']} (\"{p['reason']}\")" for p in f["parked"]) if f["parked"] else "") + ".")
     out.append(f"Checks decided by less than the tolerance: {len(f['decided_by_less_than_the_tolerance'])}" + (": " + ", ".join(f"{q['check']} for {q['for']}" for q in f["decided_by_less_than_the_tolerance"]) if f["decided_by_less_than_the_tolerance"] else "") + f". Rulings the harness changed: {f['changed_by_harness']}.")
-    out.append("Parts the harness refused, by part: " + (", ".join(f"{k}: {v}" for k, v in sorted(f["notes_by_part"].items())) or "none") + ".")
+    out.append("Parts the harness refused, by part: " + (", ".join(f"{k}: {v}" for k, v in sorted(f["notes_by_part"].items())) or "none") + ". "
+               f"Tests held by the supervisor (not run in their turn, their hypothesis left open): {f.get('held_by_supervisor', 0)}.")
     c = f["confirmation"]
     out.append("The answer was not measured again (harness/confirm.py)." if c is None else
                f"The answer measured again ({len(c['seeds'])} seeds, {c['seconds']} s each): the conditions hold in {c['conditions_hold_in']} of {c['of']}; the target between {c['target']['smallest']} and {c['target']['largest']}"
