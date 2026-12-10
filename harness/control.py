@@ -14,7 +14,7 @@ It replaces the plain file server. Start it with:  python3 harness/control.py   
                        The brief (default two-hosts-open) gives the fixed settings and the ranges.
   GET  /api/models     the AI models an agent may be given (2026-12-01): the model server's own (local) and OpenRouter's that keep an answer
                        format and can be asked for a draft, each with its price; whether this server has the OpenRouter key (yes or no only)
-  POST /api/session    {brief, budget, draft, max_tokens, temperature, policy, baseline, session, arm, researcher_model, supervisor_model}: starts loop.py with those flags,
+  POST /api/session    {brief, budget, draft, max_tokens, temperature, policy, baseline, session, arm, researcher_model, supervisor_model, no_rival}: starts loop.py with those flags,
                        returns the session id (budget = simulations). Up to six loops run side by side. policy "random": the
                        server chooses share or cap and lists the session in checks/random.json; its policy is then left out
                        of the session list until the session is scored.
@@ -688,6 +688,9 @@ def start_session(body, who=None):
     for name, v in (("researcher_model", res_model), ("supervisor_model", sup_model)):
         if v is not None and not (isinstance(v, str) and len(v) <= 100 and re.fullmatch(MODEL_ID, v)):
             raise Refused(400, f"{name} is a model id on OpenRouter (such as deepseek/deepseek-v4-flash) or local (the model server on this machine)")
+    no_rival = body.get("no_rival")   # the no-rival mode (2026-12-10): a new session of the arm supervised only; left out or false: off
+    if no_rival not in (None, False, True) or (no_rival and arm != "supervised"):
+        raise Refused(400, "no_rival is true or false, and true only with the arm supervised (no test names a rival; the harness rules from the checks)")
     if arm not in (None, "hypotheses", "supervised", "plain"):
         raise Refused(400, "arm is supervised (a researcher and a supervisor, a second AI that reviews each test and rules on its checks), hypotheses (one AI that judges its own tests) or plain (no hypothesis format); left out: hypotheses")
     if (budget is not None and (type(budget) is not int or budget < 1)) or draft not in ("on", "off") or policy not in ("share", "cap", "prio", "random") or type(base) is not bool:
@@ -724,7 +727,8 @@ def start_session(body, who=None):
             path.write_text(json.dumps(sorted(set(json.loads(path.read_text()) if path.is_file() else []) | {sid})) + "\n")
         (CHECKS / "sessions").mkdir(parents=True, exist_ok=True)
         log = CHECKS / "sessions" / f"{sid}.log"
-        flags = {"session": sid, "brief": brief, "budget": budget, "draft": draft, "max-tokens": tokens, "temperature": temp, "policy": chosen, "baseline": "on" if base else "off", "arm": arm if sid_given is None and arm not in (None, "hypotheses") else None, "researcher-model": res_model if sid_given is None else None, "supervisor-model": sup_model if sid_given is None and arm == "supervised" else None}   # an existing session keeps its own arm
+        flags = {"session": sid, "brief": brief, "budget": budget, "draft": draft, "max-tokens": tokens, "temperature": temp, "policy": chosen, "baseline": "on" if base else "off", "arm": arm if sid_given is None and arm not in (None, "hypotheses") else None, "researcher-model": res_model if sid_given is None else None, "supervisor-model": sup_model if sid_given is None and arm == "supervised" else None,
+                 **({"no-rival": "on"} if no_rival and sid_given is None else {})}   # an existing session keeps its own arm (and its no-rival mode)
         cmd = LOOP + [x for k, v in flags.items() if v is not None for x in (f"--{k}", str(v))]
         with log.open("a") as f:
             f.write(" ".join(cmd) + "\n")
