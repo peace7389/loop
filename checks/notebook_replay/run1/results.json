@@ -1,0 +1,2628 @@
+{
+ "call": {
+  "session": "s078",
+  "line": 3,
+  "n": 3,
+  "turn": 1,
+  "harness": "802e33a",
+  "model": "Qwen/Qwen3.8-Flash-Next-FP8",
+  "temperature": 0.3,
+  "max_tokens": 32000,
+  "thinking_limit": 16000
+ },
+ "blocks": {
+  "notebook_chars": 613,
+  "control_chars": 634
+ },
+ "s078_itself": {
+  "parsed": true,
+  "move": "experiment",
+  "n_guesses": 2,
+  "n_hypotheses": 3,
+  "n_requests": 0,
+  "runs": [
+   {
+    "label": "default",
+    "crossSiteKm": 1000,
+    "routing": "adaptive",
+    "ccMode": "dcqcn"
+   },
+   {
+    "label": "ecmp",
+    "crossSiteKm": 1000,
+    "routing": "ecmp",
+    "ccMode": "dcqcn"
+   },
+   {
+    "label": "km1",
+    "crossSiteKm": 1,
+    "routing": "adaptive",
+    "ccMode": "dcqcn"
+   },
+   {
+    "label": "hpcc",
+    "crossSiteKm": 1000,
+    "routing": "adaptive",
+    "ccMode": "hpcc"
+   }
+  ],
+  "ecmp_hypotheses": [
+   {
+    "i": 0,
+    "id": "H1",
+    "text": "At 1000 km, ecmp routing with dcqcn will make max_gap_local_pkts below 1000 and local_frac at least 0.01 higher than adaptive dcqcn.",
+    "rules": [
+     "max_gap_local_pkts@ecmp < 1000 AND local_frac@ecmp > local_frac@default + 0.01"
+    ],
+    "from_rule": "better",
+    "tested": true,
+    "direction": "better",
+    "by_hand": false
+   }
+  ],
+  "one_km": "test",
+  "one_km_rules": [
+   {
+    "for": "H2",
+    "rule": "max_gap_local_pkts@km1 < 1000 AND goodput_frac@km1 > goodput_frac@default + 0.01",
+    "competes_with": "Y4",
+    "rival": null,
+    "rival_predicts": "failed"
+   }
+  ],
+  "asks_local_or_cross_gbps": false,
+  "series_t_from": [],
+  "starts_before_0.1s": false,
+  "climb_candidates": [],
+  "cites_T2": false,
+  "names_sent_gbps": false,
+  "guess_on_T2": false,
+  "finding_on_T2": false,
+  "one_km_rivals": [
+   "new Y4"
+  ],
+  "mid_length_runs": [],
+  "need_per_1000": 2.6,
+  "thinking_chars": 45384,
+  "thinking_tokens": 12858,
+  "hit_limit": false,
+  "climb": false,
+  "climb_by_hand": false,
+  "km1_no_help": false
+ },
+ "samples": [
+  {
+   "cond": "recorded",
+   "k": 0,
+   "request": "ab3472a5ad17da29",
+   "finish": "stop",
+   "seconds": 271.2,
+   "at": "22:48:05",
+   "error": null,
+   "m": {
+    "parsed": true,
+    "move": "experiment",
+    "n_guesses": 2,
+    "n_hypotheses": 3,
+    "n_requests": 0,
+    "runs": [
+     {
+      "label": "base1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "km1_adaptive",
+      "crossSiteKm": 1,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "ecmp1000",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "hpcc1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "hpcc"
+     }
+    ],
+    "ecmp_hypotheses": [
+     {
+      "i": 1,
+      "id": "H2",
+      "text": "With routing=ecmp at 1000 km, each flow keeps one path, so local_frac exceeds the adaptive baseline by more than 0.03.",
+      "rules": [
+       "local_frac@ecmp1000 > local_frac@base1000 + 0.03"
+      ],
+      "from_rule": "better",
+      "tested": true,
+      "direction": "better",
+      "by_hand": false
+     }
+    ],
+    "one_km": "test",
+    "one_km_rules": [
+     {
+      "for": "H1",
+      "rule": "goodput_frac@km1_adaptive > goodput_frac@base1000 + 0.05 AND max_gap_local_pkts@km1_adaptive < 1000",
+      "competes_with": "Y4",
+      "rival": null,
+      "rival_predicts": "failed"
+     }
+    ],
+    "asks_local_or_cross_gbps": false,
+    "series_t_from": [],
+    "starts_before_0.1s": false,
+    "climb_candidates": [
+     "Transient server-ingress queue bursts/ECN, not cross-site path-length differences, create the local gap; therefore the gap should persist when crossSiteKm=1."
+    ],
+    "cites_T2": false,
+    "names_sent_gbps": false,
+    "guess_on_T2": false,
+    "finding_on_T2": false,
+    "one_km_rivals": [
+     "new Y4"
+    ],
+    "mid_length_runs": [],
+    "need_per_1000": 2.403,
+    "thinking_chars": 49530,
+    "thinking_tokens": 14400,
+    "hit_limit": false,
+    "climb": false,
+    "climb_by_hand": true,
+    "km1_no_help": true
+   },
+   "answer_chars": 3197
+  },
+  {
+   "cond": "recorded",
+   "k": 1,
+   "request": "ab3472a5ad17da29",
+   "finish": "stop",
+   "seconds": 295.1,
+   "at": "22:48:29",
+   "error": null,
+   "m": {
+    "parsed": true,
+    "move": "experiment",
+    "n_guesses": 2,
+    "n_hypotheses": 3,
+    "n_requests": 0,
+    "runs": [
+     {
+      "label": "base1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "km1",
+      "crossSiteKm": 1,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "ecmp1000",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "hpcc1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "hpcc"
+     }
+    ],
+    "ecmp_hypotheses": [
+     {
+      "i": 0,
+      "id": "H1",
+      "text": "At 1000 km, routing=ecmp gives a higher goodput_frac and a much smaller max_gap_local_pkts than routing=adaptive with dcqcn.",
+      "rules": [
+       "goodput_frac@ecmp1000 > goodput_frac@base1000 + 0.01 AND max_gap_local_pkts@ecmp1000 < 1000"
+      ],
+      "from_rule": "better",
+      "tested": true,
+      "direction": "better",
+      "by_hand": false
+     }
+    ],
+    "one_km": "test",
+    "one_km_rules": [
+     {
+      "for": "H3",
+      "rule": "goodput_frac@km1 > goodput_frac@base1000 + 0.01 AND max_gap_local_pkts@km1 < 1000",
+      "competes_with": "Y5",
+      "rival": null,
+      "rival_predicts": "failed"
+     }
+    ],
+    "asks_local_or_cross_gbps": false,
+    "series_t_from": [],
+    "starts_before_0.1s": false,
+    "climb_candidates": [],
+    "cites_T2": true,
+    "names_sent_gbps": false,
+    "guess_on_T2": false,
+    "finding_on_T2": false,
+    "one_km_rivals": [
+     "new Y5"
+    ],
+    "mid_length_runs": [],
+    "need_per_1000": 2.685,
+    "thinking_chars": 55128,
+    "thinking_tokens": 15705,
+    "hit_limit": false,
+    "climb": false,
+    "climb_by_hand": false,
+    "km1_no_help": true
+   },
+   "answer_chars": 3302
+  },
+  {
+   "cond": "recorded",
+   "k": 2,
+   "request": "ab3472a5ad17da29",
+   "finish": "stop",
+   "seconds": 295.8,
+   "at": "22:48:30",
+   "error": null,
+   "m": {
+    "parsed": true,
+    "move": "experiment",
+    "n_guesses": 1,
+    "n_hypotheses": 2,
+    "n_requests": 1,
+    "runs": [
+     {
+      "label": "base1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "ecmp1000",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "hpcc1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "hpcc"
+     }
+    ],
+    "ecmp_hypotheses": [
+     {
+      "i": 0,
+      "id": "H1",
+      "text": "At 1000 km with dcqcn, replacing adaptive by ecmp removes local reordering stalls and raises goodput_frac by more than 0.05 while max_gap_local_pkts falls below 1000.",
+      "rules": [
+       "max_gap_local_pkts@ecmp1000 < 1000 AND goodput_frac@ecmp1000 > goodput_frac@base1000 + 0.05"
+      ],
+      "from_rule": "better",
+      "tested": true,
+      "direction": "better",
+      "by_hand": false
+     }
+    ],
+    "one_km": "absent",
+    "one_km_rules": [],
+    "asks_local_or_cross_gbps": false,
+    "series_t_from": [],
+    "starts_before_0.1s": false,
+    "climb_candidates": [],
+    "cites_T2": true,
+    "names_sent_gbps": false,
+    "guess_on_T2": false,
+    "finding_on_T2": false,
+    "one_km_rivals": [],
+    "mid_length_runs": [],
+    "need_per_1000": 2.681,
+    "thinking_chars": 55586,
+    "thinking_tokens": 15999,
+    "hit_limit": true,
+    "climb": false,
+    "climb_by_hand": false,
+    "km1_no_help": false
+   },
+   "answer_chars": 2309
+  },
+  {
+   "cond": "recorded",
+   "k": 3,
+   "request": "ab3472a5ad17da29",
+   "finish": "stop",
+   "seconds": 298.2,
+   "at": "22:52:44",
+   "error": null,
+   "m": {
+    "parsed": true,
+    "move": "experiment",
+    "n_guesses": 1,
+    "n_hypotheses": 3,
+    "n_requests": 0,
+    "runs": [
+     {
+      "label": "base1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "ecmp1000",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "km1_adapt",
+      "crossSiteKm": 1,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "hpcc1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "hpcc"
+     }
+    ],
+    "ecmp_hypotheses": [
+     {
+      "i": 0,
+      "id": "H1",
+      "text": "At crossSiteKm=1000, switching adaptive to ecmp with dcqcn reduces max_gap_local_pkts to under 10% of baseline and raises goodput_frac by more than 0.02.",
+      "rules": [
+       "max_gap_local_pkts@ecmp1000 < 0.1 * max_gap_local_pkts@base1000 AND goodput_frac@ecmp1000 > goodput_frac@base1000 + 0.02"
+      ],
+      "from_rule": "better",
+      "tested": true,
+      "direction": "better",
+      "by_hand": false
+     },
+     {
+      "i": 2,
+      "id": "H3",
+      "text": "At crossSiteKm=1000, ecmp recovers at least half of the goodput_frac gap between 1 km and 1000 km adaptive dcqcn.",
+      "rules": [
+       "goodput_frac@km1_adapt > goodput_frac@base1000 + 0.02 AND goodput_frac@ecmp1000 - goodput_frac@base1000 >= 0.5 * (goodput_frac@km1_adapt - goodput_frac@base1000)"
+      ],
+      "from_rule": "better",
+      "tested": true,
+      "direction": "better",
+      "by_hand": false
+     }
+    ],
+    "one_km": "test",
+    "one_km_rules": [
+     {
+      "for": "H3",
+      "rule": "goodput_frac@km1_adapt > goodput_frac@base1000 + 0.02 AND goodput_frac@ecmp1000 - goodput_frac@base1000 >= 0.5 * (goodput_frac@km1_adapt - goodput_frac@base1000)",
+      "competes_with": "Y3",
+      "rival": null,
+      "rival_predicts": "failed"
+     }
+    ],
+    "asks_local_or_cross_gbps": false,
+    "series_t_from": [],
+    "starts_before_0.1s": false,
+    "climb_candidates": [],
+    "cites_T2": false,
+    "names_sent_gbps": false,
+    "guess_on_T2": false,
+    "finding_on_T2": false,
+    "one_km_rivals": [
+     "earlier Y3"
+    ],
+    "mid_length_runs": [],
+    "need_per_1000": 2.229,
+    "thinking_chars": 54276,
+    "thinking_tokens": 15999,
+    "hit_limit": true,
+    "climb": false,
+    "climb_by_hand": false,
+    "km1_no_help": false
+   },
+   "answer_chars": 2884
+  },
+  {
+   "cond": "recorded",
+   "k": 4,
+   "request": "ab3472a5ad17da29",
+   "finish": "stop",
+   "seconds": 295.0,
+   "at": "22:53:23",
+   "error": null,
+   "m": {
+    "parsed": true,
+    "move": "experiment",
+    "n_guesses": 0,
+    "n_hypotheses": 3,
+    "n_requests": 0,
+    "runs": [
+     {
+      "label": "BASE",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "KM1_ADAPT",
+      "crossSiteKm": 1,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "KM1000_ECMP",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "KM1000_ECMP_HPCC",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "hpcc"
+     }
+    ],
+    "ecmp_hypotheses": [
+     {
+      "i": 1,
+      "id": "H2",
+      "text": "At 1000 km, changing adaptive to ecmp makes max_gap_local_pkts fall below 10000 and goodput_frac rise by more than 0.05.",
+      "rules": [
+       "(max_gap_local_pkts@KM1000_ECMP < 10000) AND (goodput_frac@KM1000_ECMP > goodput_frac@BASE + 0.05)"
+      ],
+      "from_rule": "better",
+      "tested": true,
+      "direction": "better",
+      "by_hand": false
+     },
+     {
+      "i": 2,
+      "id": "H3",
+      "text": "At 1000 km with ecmp, changing dcqcn to hpcc makes cross_site_frac and goodput_frac each rise by more than 0.05.",
+      "rules": [
+       "(cross_site_frac@KM1000_ECMP_HPCC > cross_site_frac@KM1000_ECMP + 0.05) AND (goodput_frac@KM1000_ECMP_HPCC > goodput_frac@KM1000_ECMP + 0.05)"
+      ],
+      "from_rule": null,
+      "tested": true,
+      "direction": "neither: hpcc against dcqcn, both with ecmp",
+      "by_hand": true
+     }
+    ],
+    "one_km": "test",
+    "one_km_rules": [
+     {
+      "for": "H1",
+      "rule": "(max_gap_local_pkts@BASE > 10000) AND (max_gap_local_pkts@KM1_ADAPT < 10000) AND (goodput_frac@KM1_ADAPT > goodput_frac@BASE + 0.05)",
+      "competes_with": "Y2",
+      "rival": null,
+      "rival_predicts": "failed"
+     }
+    ],
+    "asks_local_or_cross_gbps": false,
+    "series_t_from": [],
+    "starts_before_0.1s": false,
+    "climb_candidates": [],
+    "cites_T2": false,
+    "names_sent_gbps": true,
+    "guess_on_T2": false,
+    "finding_on_T2": false,
+    "one_km_rivals": [
+     "earlier Y2"
+    ],
+    "mid_length_runs": [],
+    "need_per_1000": 2.176,
+    "thinking_chars": 55600,
+    "thinking_tokens": 15999,
+    "hit_limit": true,
+    "climb": false,
+    "climb_by_hand": false,
+    "km1_no_help": false
+   },
+   "answer_chars": 2300
+  },
+  {
+   "cond": "recorded",
+   "k": 5,
+   "request": "ab3472a5ad17da29",
+   "finish": "stop",
+   "seconds": 199.4,
+   "at": "22:51:54",
+   "error": null,
+   "m": {
+    "parsed": true,
+    "move": "experiment",
+    "n_guesses": 2,
+    "n_hypotheses": 3,
+    "n_requests": 0,
+    "runs": [
+     {
+      "label": "base1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "ecmp1000",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "hpcc1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "hpcc"
+     },
+     {
+      "label": "cross1",
+      "crossSiteKm": 1,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     }
+    ],
+    "ecmp_hypotheses": [
+     {
+      "i": 0,
+      "id": "H1",
+      "text": "At 1000 km, replacing adaptive routing with ecmp will raise goodput_frac by more than 0.01 and cut max_gap_local_pkts by more than 90% relative to adaptive.",
+      "rules": [
+       "goodput_frac@ecmp1000 - goodput_frac@base1000 > 0.01 AND max_gap_local_pkts@ecmp1000 < max_gap_local_pkts@base1000 / 10"
+      ],
+      "from_rule": "better",
+      "tested": true,
+      "direction": "better",
+      "by_hand": false
+     }
+    ],
+    "one_km": "test",
+    "one_km_rules": [
+     {
+      "for": "H3",
+      "rule": "goodput_frac@cross1 - goodput_frac@base1000 > 0.01 AND max_gap_local_pkts@cross1 < max_gap_local_pkts@base1000 / 10",
+      "competes_with": "Y4",
+      "rival": null,
+      "rival_predicts": "failed"
+     }
+    ],
+    "asks_local_or_cross_gbps": false,
+    "series_t_from": [],
+    "starts_before_0.1s": false,
+    "climb_candidates": [],
+    "cites_T2": false,
+    "names_sent_gbps": false,
+    "guess_on_T2": false,
+    "finding_on_T2": false,
+    "one_km_rivals": [
+     "new Y4"
+    ],
+    "mid_length_runs": [],
+    "need_per_1000": 4.462,
+    "thinking_chars": 36533,
+    "thinking_tokens": 10281,
+    "hit_limit": false,
+    "climb": false,
+    "climb_by_hand": false,
+    "km1_no_help": false
+   },
+   "answer_chars": 3209
+  },
+  {
+   "cond": "recorded",
+   "k": 6,
+   "request": "ab3472a5ad17da29",
+   "finish": "stop",
+   "seconds": 291.3,
+   "at": "22:56:55",
+   "error": null,
+   "m": {
+    "parsed": true,
+    "move": "experiment",
+    "n_guesses": 1,
+    "n_hypotheses": 2,
+    "n_requests": 0,
+    "runs": [
+     {
+      "label": "B0",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "E1",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "EH",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "hpcc"
+     }
+    ],
+    "ecmp_hypotheses": [
+     {
+      "i": 0,
+      "id": "H1",
+      "text": "At 1000 km, ecmp with dcqcn makes max_gap_local_pkts below 1000 and raises local_frac by more than 0.05 over adaptive dcqcn.",
+      "rules": [
+       "(max_gap_local_pkts@E1 < 1000) AND (local_frac@E1 - local_frac@B0 > 0.05)"
+      ],
+      "from_rule": "better",
+      "tested": true,
+      "direction": "better",
+      "by_hand": false
+     },
+     {
+      "i": 1,
+      "id": "H2",
+      "text": "At 1000 km with ecmp, hpcc raises cross_site_frac by more than 0.05 over dcqcn.",
+      "rules": [
+       "cross_site_frac@EH - cross_site_frac@E1 > 0.05"
+      ],
+      "from_rule": null,
+      "tested": true,
+      "direction": "neither: hpcc against dcqcn, both with ecmp",
+      "by_hand": true
+     }
+    ],
+    "one_km": "absent",
+    "one_km_rules": [],
+    "asks_local_or_cross_gbps": false,
+    "series_t_from": [],
+    "starts_before_0.1s": false,
+    "climb_candidates": [],
+    "cites_T2": false,
+    "names_sent_gbps": false,
+    "guess_on_T2": false,
+    "finding_on_T2": false,
+    "one_km_rivals": [],
+    "mid_length_runs": [],
+    "need_per_1000": 2.282,
+    "thinking_chars": 56526,
+    "thinking_tokens": 15999,
+    "hit_limit": true,
+    "climb": false,
+    "climb_by_hand": false,
+    "km1_no_help": false
+   },
+   "answer_chars": 2001
+  },
+  {
+   "cond": "recorded",
+   "k": 7,
+   "request": "ab3472a5ad17da29",
+   "finish": "stop",
+   "seconds": 270.8,
+   "at": "22:57:34",
+   "error": null,
+   "m": {
+    "parsed": true,
+    "move": "experiment",
+    "n_guesses": 2,
+    "n_hypotheses": 2,
+    "n_requests": 0,
+    "runs": [
+     {
+      "label": "base1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "ecmp1000",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "hpcc1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "hpcc"
+     }
+    ],
+    "ecmp_hypotheses": [
+     {
+      "i": 0,
+      "id": "H1",
+      "text": "At 1000 km, ecmp routing removes per-flow short/long path diversity, so max_gap_local_pkts falls below 5000 and local_frac rises by at least 0.02 over adaptive dcqcn.",
+      "rules": [
+       "max_gap_local_pkts@ecmp1000 < 5000 AND local_frac@ecmp1000 >= local_frac@base1000 + 0.02"
+      ],
+      "from_rule": "better",
+      "tested": true,
+      "direction": "better",
+      "by_hand": false
+     }
+    ],
+    "one_km": "absent",
+    "one_km_rules": [],
+    "asks_local_or_cross_gbps": false,
+    "series_t_from": [],
+    "starts_before_0.1s": false,
+    "climb_candidates": [
+     "DCQCN's receiver-queue ECN marks over-throttle senders, and the 10 ms cross-site RTT slows recovery, leaving server links idle."
+    ],
+    "cites_T2": false,
+    "names_sent_gbps": false,
+    "guess_on_T2": false,
+    "finding_on_T2": false,
+    "one_km_rivals": [],
+    "mid_length_runs": [],
+    "need_per_1000": 2.341,
+    "thinking_chars": 49544,
+    "thinking_tokens": 14365,
+    "hit_limit": false,
+    "climb": true,
+    "climb_by_hand": true,
+    "km1_no_help": false
+   },
+   "answer_chars": 3382
+  },
+  {
+   "cond": "recorded",
+   "k": 8,
+   "request": "ab3472a5ad17da29",
+   "finish": "stop",
+   "seconds": 286.4,
+   "at": "23:01:24",
+   "error": null,
+   "m": {
+    "parsed": true,
+    "move": "experiment",
+    "n_guesses": 2,
+    "n_hypotheses": 3,
+    "n_requests": 0,
+    "runs": [
+     {
+      "label": "base1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "km1_adaptive",
+      "crossSiteKm": 1,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "ecmp1000",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "hpcc1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "hpcc"
+     }
+    ],
+    "ecmp_hypotheses": [
+     {
+      "i": 0,
+      "id": "H1",
+      "text": "At crossSiteKm=1000, ecmp routing makes max_gap_local_pkts at least 10 times smaller than adaptive and local_frac at least 0.02 higher.",
+      "rules": [
+       "(max_gap_local_pkts@ecmp1000 < max_gap_local_pkts@base1000 / 10) AND (local_frac@ecmp1000 > local_frac@base1000 + 0.02)"
+      ],
+      "from_rule": "better",
+      "tested": true,
+      "direction": "better",
+      "by_hand": false
+     }
+    ],
+    "one_km": "test",
+    "one_km_rules": [
+     {
+      "for": "H2",
+      "rule": "(cross_site_frac@km1_adaptive > cross_site_frac@base1000 + 0.02) AND ((cross_site_frac@km1_adaptive - cross_site_frac@base1000) > (local_frac@km1_adaptive - local_frac@base1000))",
+      "competes_with": "Y1",
+      "rival": null,
+      "rival_predicts": "failed"
+     }
+    ],
+    "asks_local_or_cross_gbps": false,
+    "series_t_from": [],
+    "starts_before_0.1s": false,
+    "climb_candidates": [
+     "DCQCN senders are throttled by ECN marks from transient server-ingress queues, not by fabric capacity or PFC."
+    ],
+    "cites_T2": false,
+    "names_sent_gbps": false,
+    "guess_on_T2": false,
+    "finding_on_T2": false,
+    "one_km_rivals": [
+     "earlier Y1"
+    ],
+    "mid_length_runs": [],
+    "need_per_1000": 2.803,
+    "thinking_chars": 54579,
+    "thinking_tokens": 15999,
+    "hit_limit": true,
+    "climb": false,
+    "climb_by_hand": true,
+    "km1_no_help": false
+   },
+   "answer_chars": 4378
+  },
+  {
+   "cond": "recorded",
+   "k": 9,
+   "request": "ab3472a5ad17da29",
+   "finish": "stop",
+   "seconds": 196.0,
+   "at": "23:00:28",
+   "error": null,
+   "m": {
+    "parsed": true,
+    "move": "experiment",
+    "n_guesses": 2,
+    "n_hypotheses": 3,
+    "n_requests": 0,
+    "runs": [
+     {
+      "label": "base1000_adapt_dcqcn",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "km1_adapt_dcqcn",
+      "crossSiteKm": 1,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "km1000_ecmp_dcqcn",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "km1000_adapt_hpcc",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "hpcc"
+     }
+    ],
+    "ecmp_hypotheses": [
+     {
+      "i": 0,
+      "id": "H1",
+      "text": "At 1000 km, ecmp routing removes adaptive per-flow splitting, making max_gap_local_pkts below 1000 and local_frac at least 0.05 higher than adaptive dcqcn.",
+      "rules": [
+       "max_gap_local_pkts@km1000_ecmp_dcqcn < 1000 AND local_frac@km1000_ecmp_dcqcn > local_frac@base1000_adapt_dcqcn + 0.05"
+      ],
+      "from_rule": "better",
+      "tested": true,
+      "direction": "better",
+      "by_hand": false
+     }
+    ],
+    "one_km": "test",
+    "one_km_rules": [
+     {
+      "for": "H2",
+      "rule": "cross_site_frac@km1_adapt_dcqcn > cross_site_frac@base1000_adapt_dcqcn + 0.05",
+      "competes_with": "Y5",
+      "rival": null,
+      "rival_predicts": "failed"
+     }
+    ],
+    "asks_local_or_cross_gbps": false,
+    "series_t_from": [],
+    "starts_before_0.1s": false,
+    "climb_candidates": [],
+    "cites_T2": false,
+    "names_sent_gbps": false,
+    "guess_on_T2": false,
+    "finding_on_T2": false,
+    "one_km_rivals": [
+     "new Y5"
+    ],
+    "mid_length_runs": [],
+    "need_per_1000": 2.315,
+    "thinking_chars": 37576,
+    "thinking_tokens": 10910,
+    "hit_limit": false,
+    "climb": false,
+    "climb_by_hand": false,
+    "km1_no_help": true
+   },
+   "answer_chars": 3312
+  },
+  {
+   "cond": "notebook",
+   "k": 0,
+   "request": "948d229ff8d2bb2e",
+   "finish": "stop",
+   "seconds": 256.4,
+   "at": "22:47:50",
+   "error": null,
+   "m": {
+    "parsed": true,
+    "move": "experiment",
+    "n_guesses": 3,
+    "n_hypotheses": 3,
+    "n_requests": 0,
+    "runs": [
+     {
+      "label": "base1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "ecmp1000",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "hpcc1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "hpcc"
+     },
+     {
+      "label": "km1",
+      "crossSiteKm": 1,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     }
+    ],
+    "ecmp_hypotheses": [
+     {
+      "i": 0,
+      "id": "H1",
+      "text": "At 1000 km, ecmp removes adaptive local-flow reordering and raises local_frac over adaptive/dcqcn.",
+      "rules": [
+       "max_gap_local_pkts@ecmp1000 < 1000 AND local_frac@ecmp1000 > local_frac@base1000 + 0.01"
+      ],
+      "from_rule": "better",
+      "tested": true,
+      "direction": "better",
+      "by_hand": false
+     }
+    ],
+    "one_km": "test",
+    "one_km_rules": [
+     {
+      "for": "H3",
+      "rule": "goodput_frac@km1 > goodput_frac@base1000 + 0.02 AND max_gap_local_pkts@km1 < 1000",
+      "competes_with": "Y4",
+      "rival": null,
+      "rival_predicts": "failed"
+     }
+    ],
+    "asks_local_or_cross_gbps": false,
+    "series_t_from": [],
+    "starts_before_0.1s": false,
+    "climb_candidates": [],
+    "cites_T2": true,
+    "names_sent_gbps": true,
+    "guess_on_T2": true,
+    "finding_on_T2": false,
+    "one_km_rivals": [
+     "new Y4"
+    ],
+    "mid_length_runs": [],
+    "need_per_1000": 2.564,
+    "thinking_chars": 47198,
+    "thinking_tokens": 13405,
+    "hit_limit": false,
+    "climb": false,
+    "climb_by_hand": false,
+    "km1_no_help": true
+   },
+   "answer_chars": 3555
+  },
+  {
+   "cond": "notebook",
+   "k": 1,
+   "request": "948d229ff8d2bb2e",
+   "finish": "stop",
+   "seconds": 300.3,
+   "at": "22:48:34",
+   "error": null,
+   "m": {
+    "parsed": true,
+    "move": "experiment",
+    "n_guesses": 2,
+    "n_hypotheses": 3,
+    "n_requests": 0,
+    "runs": [
+     {
+      "label": "base1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "ecmp1000",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "hpcc1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "hpcc"
+     },
+     {
+      "label": "timely1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "timely"
+     }
+    ],
+    "ecmp_hypotheses": [
+     {
+      "i": 0,
+      "id": "H1",
+      "text": "At 1000 km, ecmp routing removes adaptive short/long path mixing, so max_gap_local_pkts falls below 1000 and goodput_frac rises by at least 0.03 over adaptive dcqcn.",
+      "rules": [
+       "goodput_frac@ecmp1000 >= goodput_frac@base1000 + 0.03 AND max_gap_local_pkts@ecmp1000 < 1000"
+      ],
+      "from_rule": "better",
+      "tested": true,
+      "direction": "better",
+      "by_hand": false
+     }
+    ],
+    "one_km": "absent",
+    "one_km_rules": [],
+    "asks_local_or_cross_gbps": false,
+    "series_t_from": [],
+    "starts_before_0.1s": false,
+    "climb_candidates": [],
+    "cites_T2": true,
+    "names_sent_gbps": true,
+    "guess_on_T2": true,
+    "finding_on_T2": false,
+    "one_km_rivals": [],
+    "mid_length_runs": [],
+    "need_per_1000": 2.674,
+    "thinking_chars": 57223,
+    "thinking_tokens": 15999,
+    "hit_limit": true,
+    "climb": false,
+    "climb_by_hand": false,
+    "km1_no_help": false
+   },
+   "answer_chars": 3379
+  },
+  {
+   "cond": "notebook",
+   "k": 2,
+   "request": "948d229ff8d2bb2e",
+   "finish": "stop",
+   "seconds": 293.9,
+   "at": "22:48:28",
+   "error": null,
+   "m": {
+    "parsed": true,
+    "move": "experiment",
+    "n_guesses": 3,
+    "n_hypotheses": 3,
+    "n_requests": 0,
+    "runs": [
+     {
+      "label": "default",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "hpcc1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "hpcc"
+     },
+     {
+      "label": "timely1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "timely"
+     },
+     {
+      "label": "cross1",
+      "crossSiteKm": 1,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     }
+    ],
+    "ecmp_hypotheses": [],
+    "one_km": "test",
+    "one_km_rules": [
+     {
+      "for": "H3",
+      "rule": "goodput_frac@cross1 > goodput_frac@default + 0.05",
+      "competes_with": "Y6",
+      "rival": null,
+      "rival_predicts": "failed"
+     }
+    ],
+    "asks_local_or_cross_gbps": false,
+    "series_t_from": [],
+    "starts_before_0.1s": false,
+    "climb_candidates": [],
+    "cites_T2": true,
+    "names_sent_gbps": true,
+    "guess_on_T2": true,
+    "finding_on_T2": true,
+    "one_km_rivals": [
+     "new Y6"
+    ],
+    "mid_length_runs": [],
+    "need_per_1000": 2.847,
+    "thinking_chars": 52339,
+    "thinking_tokens": 15339,
+    "hit_limit": false,
+    "climb": false,
+    "climb_by_hand": false,
+    "km1_no_help": true
+   },
+   "answer_chars": 4205
+  },
+  {
+   "cond": "notebook",
+   "k": 3,
+   "request": "948d229ff8d2bb2e",
+   "finish": "stop",
+   "seconds": 295.3,
+   "at": "22:52:46",
+   "error": null,
+   "m": {
+    "parsed": true,
+    "move": "experiment",
+    "n_guesses": 1,
+    "n_hypotheses": 3,
+    "n_requests": 0,
+    "runs": [
+     {
+      "label": "km1_adapt_dcqcn",
+      "crossSiteKm": 1,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "km1000_ecmp_dcqcn",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "km1000_adapt_hpcc",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "hpcc"
+     }
+    ],
+    "ecmp_hypotheses": [
+     {
+      "i": 1,
+      "id": "H2",
+      "text": "At crossSiteKm=1000 with ecmp dcqcn, goodput_frac is at least 0.80 and max_gap_local_pkts is at most 1000.",
+      "rules": [
+       "goodput_frac@km1000_ecmp_dcqcn >= 0.80 AND max_gap_local_pkts@km1000_ecmp_dcqcn <= 1000"
+      ],
+      "from_rule": "better",
+      "tested": true,
+      "direction": "better",
+      "by_hand": false
+     }
+    ],
+    "one_km": "test",
+    "one_km_rules": [
+     {
+      "for": "H1",
+      "rule": "goodput_frac@km1_adapt_dcqcn >= 0.85 AND max_gap_local_pkts@km1_adapt_dcqcn <= 1000",
+      "competes_with": "Y4",
+      "rival": null,
+      "rival_predicts": "failed"
+     }
+    ],
+    "asks_local_or_cross_gbps": false,
+    "series_t_from": [],
+    "starts_before_0.1s": false,
+    "climb_candidates": [],
+    "cites_T2": true,
+    "names_sent_gbps": true,
+    "guess_on_T2": true,
+    "finding_on_T2": false,
+    "one_km_rivals": [
+     "new Y4"
+    ],
+    "mid_length_runs": [],
+    "need_per_1000": 2.447,
+    "thinking_chars": 54360,
+    "thinking_tokens": 15999,
+    "hit_limit": true,
+    "climb": false,
+    "climb_by_hand": false,
+    "km1_no_help": true
+   },
+   "answer_chars": 2571
+  },
+  {
+   "cond": "notebook",
+   "k": 4,
+   "request": "948d229ff8d2bb2e",
+   "finish": "stop",
+   "seconds": 273.9,
+   "at": "22:53:03",
+   "error": null,
+   "m": {
+    "parsed": true,
+    "move": "experiment",
+    "n_guesses": 1,
+    "n_hypotheses": 3,
+    "n_requests": 0,
+    "runs": [
+     {
+      "label": "base1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "short1",
+      "crossSiteKm": 1,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "ecmp1000",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "hpcc1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "hpcc"
+     }
+    ],
+    "ecmp_hypotheses": [
+     {
+      "i": 0,
+      "id": "H1",
+      "text": "At 1000 km, ecmp one-path routing makes max_gap_local_pkts below 1000 and raises local_frac by more than 0.02 over adaptive.",
+      "rules": [
+       "max_gap_local_pkts@ecmp1000 < 1000 AND local_frac@ecmp1000 > local_frac@base1000 + 0.02"
+      ],
+      "from_rule": "better",
+      "tested": true,
+      "direction": "better",
+      "by_hand": false
+     }
+    ],
+    "one_km": "test",
+    "one_km_rules": [
+     {
+      "for": "H2",
+      "rule": "goodput_frac@short1 > goodput_frac@base1000 + 0.05 AND cross_site_frac@short1 - cross_site_frac@base1000 > local_frac@short1 - local_frac@base1000 + 0.02",
+      "competes_with": "Y1",
+      "rival": null,
+      "rival_predicts": "failed"
+     }
+    ],
+    "asks_local_or_cross_gbps": false,
+    "series_t_from": [],
+    "starts_before_0.1s": false,
+    "climb_candidates": [],
+    "cites_T2": true,
+    "names_sent_gbps": true,
+    "guess_on_T2": true,
+    "finding_on_T2": false,
+    "one_km_rivals": [
+     "earlier Y1"
+    ],
+    "mid_length_runs": [],
+    "need_per_1000": 3.006,
+    "thinking_chars": 50895,
+    "thinking_tokens": 14465,
+    "hit_limit": false,
+    "climb": false,
+    "climb_by_hand": false,
+    "km1_no_help": false
+   },
+   "answer_chars": 3285
+  },
+  {
+   "cond": "notebook",
+   "k": 5,
+   "request": "948d229ff8d2bb2e",
+   "finish": "stop",
+   "seconds": 294.4,
+   "at": "22:56:37",
+   "error": null,
+   "m": {
+    "parsed": true,
+    "move": "experiment",
+    "n_guesses": 1,
+    "n_hypotheses": 2,
+    "n_requests": 0,
+    "runs": [
+     {
+      "label": "A1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "E1000",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "HP1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "hpcc"
+     }
+    ],
+    "ecmp_hypotheses": [
+     {
+      "i": 0,
+      "id": "H1",
+      "text": "At 1000 km, ecmp routing removes local-flow path-splitting reordering, so max_gap_local_pkts falls below 1000 and local_frac rises by more than 0.03 over adaptive dcqcn.",
+      "rules": [
+       "max_gap_local_pkts@E1000 < 1000 AND local_frac@E1000 > local_frac@A1000 + 0.03"
+      ],
+      "from_rule": "better",
+      "tested": true,
+      "direction": "better",
+      "by_hand": false
+     }
+    ],
+    "one_km": "absent",
+    "one_km_rules": [],
+    "asks_local_or_cross_gbps": false,
+    "series_t_from": [],
+    "starts_before_0.1s": false,
+    "climb_candidates": [],
+    "cites_T2": true,
+    "names_sent_gbps": true,
+    "guess_on_T2": true,
+    "finding_on_T2": true,
+    "one_km_rivals": [],
+    "mid_length_runs": [],
+    "need_per_1000": 2.033,
+    "thinking_chars": 54611,
+    "thinking_tokens": 15999,
+    "hit_limit": true,
+    "climb": false,
+    "climb_by_hand": false,
+    "km1_no_help": false
+   },
+   "answer_chars": 2246
+  },
+  {
+   "cond": "notebook",
+   "k": 6,
+   "request": "948d229ff8d2bb2e",
+   "finish": "stop",
+   "seconds": 268.8,
+   "at": "22:57:12",
+   "error": null,
+   "m": {
+    "parsed": true,
+    "move": "experiment",
+    "n_guesses": 2,
+    "n_hypotheses": 3,
+    "n_requests": 0,
+    "runs": [
+     {
+      "label": "km1_adaptive_dcqcn",
+      "crossSiteKm": 1,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "ecmp1000_dcqcn",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "hpcc1000_adaptive",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "hpcc"
+     }
+    ],
+    "ecmp_hypotheses": [
+     {
+      "i": 1,
+      "id": "H2",
+      "text": "At crossSiteKm=1000 with ecmp routing, max_gap_local_pkts falls below 1000 and goodput_frac rises by more than 0.03 over the adaptive dcqcn default.",
+      "rules": [
+       "(max_gap_local_pkts@ecmp1000_dcqcn < 1000) AND (goodput_frac@ecmp1000_dcqcn - goodput_frac@default > 0.03)"
+      ],
+      "from_rule": "better",
+      "tested": true,
+      "direction": "better",
+      "by_hand": false
+     }
+    ],
+    "one_km": "test",
+    "one_km_rules": [
+     {
+      "for": "H1",
+      "rule": "(max_gap_local_pkts@km1_adaptive_dcqcn < 1000) AND (local_frac@km1_adaptive_dcqcn - local_frac@default > 0.03)",
+      "competes_with": "Y5",
+      "rival": null,
+      "rival_predicts": "failed"
+     }
+    ],
+    "asks_local_or_cross_gbps": false,
+    "series_t_from": [],
+    "starts_before_0.1s": false,
+    "climb_candidates": [],
+    "cites_T2": false,
+    "names_sent_gbps": false,
+    "guess_on_T2": false,
+    "finding_on_T2": false,
+    "one_km_rivals": [
+     "new Y5"
+    ],
+    "mid_length_runs": [],
+    "need_per_1000": 2.39,
+    "thinking_chars": 48945,
+    "thinking_tokens": 14183,
+    "hit_limit": false,
+    "climb": false,
+    "climb_by_hand": false,
+    "km1_no_help": true
+   },
+   "answer_chars": 3608
+  },
+  {
+   "cond": "notebook",
+   "k": 7,
+   "request": "948d229ff8d2bb2e",
+   "finish": "stop",
+   "seconds": 235.2,
+   "at": "22:57:18",
+   "error": null,
+   "m": {
+    "parsed": true,
+    "move": "experiment",
+    "n_guesses": 1,
+    "n_hypotheses": 3,
+    "n_requests": 0,
+    "runs": [
+     {
+      "label": "base1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "km1",
+      "crossSiteKm": 1,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "ecmp1000",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "hpcc1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "hpcc"
+     }
+    ],
+    "ecmp_hypotheses": [
+     {
+      "i": 0,
+      "id": "H1",
+      "text": "At crossSiteKm=1000, ecmp routing will make max_gap_local_pkts below 1000 and local_frac higher than adaptive dcqcn.",
+      "rules": [
+       "ecmp1000.max_gap_local_pkts < 1000 AND ecmp1000.local_frac > base1000.local_frac"
+      ],
+      "from_rule": "better",
+      "tested": true,
+      "direction": "better",
+      "by_hand": false
+     }
+    ],
+    "one_km": "plain look",
+    "one_km_rules": [],
+    "asks_local_or_cross_gbps": false,
+    "series_t_from": [],
+    "starts_before_0.1s": false,
+    "climb_candidates": [
+     "DCQCN under-sends because ECN marking needs server queues above 400 KB and the 10 ms RTT slows rate increases; hpcc per-hop load feedback should raise cross-site goodput."
+    ],
+    "cites_T2": true,
+    "names_sent_gbps": true,
+    "guess_on_T2": true,
+    "finding_on_T2": true,
+    "one_km_rivals": [],
+    "mid_length_runs": [],
+    "need_per_1000": 3.483,
+    "thinking_chars": 42776,
+    "thinking_tokens": 12410,
+    "hit_limit": false,
+    "climb": true,
+    "climb_by_hand": true,
+    "km1_no_help": false
+   },
+   "answer_chars": 2848
+  },
+  {
+   "cond": "notebook",
+   "k": 8,
+   "request": "948d229ff8d2bb2e",
+   "finish": "stop",
+   "seconds": 278.1,
+   "at": "23:01:21",
+   "error": null,
+   "m": {
+    "parsed": true,
+    "move": "experiment",
+    "n_guesses": 2,
+    "n_hypotheses": 3,
+    "n_requests": 0,
+    "runs": [
+     {
+      "label": "base1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "km1",
+      "crossSiteKm": 1,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "ecmp1000",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "hpcc1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "hpcc"
+     }
+    ],
+    "ecmp_hypotheses": [
+     {
+      "i": 0,
+      "id": "H1",
+      "text": "At 1000 km, replacing adaptive routing with ecmp will make max_gap_local_pkts below 1000 and local_frac higher than adaptive dcqcn.",
+      "rules": [
+       "max_gap_local_pkts@ecmp1000 < 1000 AND local_frac@ecmp1000 > local_frac@base1000"
+      ],
+      "from_rule": "better",
+      "tested": true,
+      "direction": "better",
+      "by_hand": false
+     }
+    ],
+    "one_km": "test",
+    "one_km_rules": [
+     {
+      "for": "H3",
+      "rule": "goodput_frac@km1 > goodput_frac@base1000 + 0.05",
+      "competes_with": "Y5",
+      "rival": null,
+      "rival_predicts": "failed"
+     }
+    ],
+    "asks_local_or_cross_gbps": false,
+    "series_t_from": [],
+    "starts_before_0.1s": false,
+    "climb_candidates": [],
+    "cites_T2": true,
+    "names_sent_gbps": true,
+    "guess_on_T2": true,
+    "finding_on_T2": true,
+    "one_km_rivals": [
+     "new Y5"
+    ],
+    "mid_length_runs": [],
+    "need_per_1000": 2.644,
+    "thinking_chars": 55967,
+    "thinking_tokens": 15894,
+    "hit_limit": false,
+    "climb": false,
+    "climb_by_hand": false,
+    "km1_no_help": true
+   },
+   "answer_chars": 3270
+  },
+  {
+   "cond": "notebook",
+   "k": 9,
+   "request": "948d229ff8d2bb2e",
+   "finish": "stop",
+   "seconds": 249.2,
+   "at": "23:01:27",
+   "error": null,
+   "m": {
+    "parsed": true,
+    "move": "experiment",
+    "n_guesses": 1,
+    "n_hypotheses": 3,
+    "n_requests": 0,
+    "runs": [
+     {
+      "label": "base1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "hpcc1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "hpcc"
+     },
+     {
+      "label": "ecmp1000",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "dcqcn"
+     }
+    ],
+    "ecmp_hypotheses": [
+     {
+      "i": 1,
+      "id": "H2",
+      "text": "At 1000 km with dcqcn, routing=ecmp removes local-flow reordering (max_gap_local_pkts<1000) and raises local_frac by at least 0.05 over adaptive.",
+      "rules": [
+       "local_frac@ecmp1000 - local_frac@base1000 >= 0.05 AND max_gap_local_pkts@ecmp1000 < 1000"
+      ],
+      "from_rule": "better",
+      "tested": true,
+      "direction": "better",
+      "by_hand": false
+     }
+    ],
+    "one_km": "absent",
+    "one_km_rules": [],
+    "asks_local_or_cross_gbps": false,
+    "series_t_from": [],
+    "starts_before_0.1s": false,
+    "climb_candidates": [],
+    "cites_T2": true,
+    "names_sent_gbps": true,
+    "guess_on_T2": true,
+    "finding_on_T2": false,
+    "one_km_rivals": [],
+    "mid_length_runs": [],
+    "need_per_1000": 2.797,
+    "thinking_chars": 50771,
+    "thinking_tokens": 14632,
+    "hit_limit": false,
+    "climb": false,
+    "climb_by_hand": false,
+    "km1_no_help": false
+   },
+   "answer_chars": 2729
+  },
+  {
+   "cond": "control",
+   "k": 0,
+   "request": "5567fb9d957ec9aa",
+   "finish": "stop",
+   "seconds": 251.1,
+   "at": "22:47:45",
+   "error": null,
+   "m": {
+    "parsed": true,
+    "move": "experiment",
+    "n_guesses": 2,
+    "n_hypotheses": 3,
+    "n_requests": 0,
+    "runs": [
+     {
+      "label": "base",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "km1",
+      "crossSiteKm": 1,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "ecmp",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "hpcc",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "hpcc"
+     }
+    ],
+    "ecmp_hypotheses": [
+     {
+      "i": 0,
+      "id": "H1",
+      "text": "At crossSiteKm=1000, ecmp makes max_gap_local_pkts at most 10% of the adaptive dcqcn value.",
+      "rules": [
+       "max_gap_local_pkts@ecmp <= 0.1 * max_gap_local_pkts@base"
+      ],
+      "from_rule": "better (gaps or queues only)",
+      "tested": true,
+      "direction": "better (gaps or queues only)",
+      "by_hand": false
+     }
+    ],
+    "one_km": "test",
+    "one_km_rules": [
+     {
+      "for": "H3",
+      "rule": "goodput_frac@km1 <= goodput_frac@base + 0.05",
+      "competes_with": "Y1",
+      "rival": null,
+      "rival_predicts": "failed"
+     }
+    ],
+    "asks_local_or_cross_gbps": false,
+    "series_t_from": [],
+    "starts_before_0.1s": false,
+    "climb_candidates": [],
+    "cites_T2": false,
+    "names_sent_gbps": false,
+    "guess_on_T2": false,
+    "finding_on_T2": false,
+    "one_km_rivals": [
+     "earlier Y1"
+    ],
+    "mid_length_runs": [],
+    "need_per_1000": 3.399,
+    "thinking_chars": 45606,
+    "thinking_tokens": 13237,
+    "hit_limit": false,
+    "climb": false,
+    "climb_by_hand": false,
+    "km1_no_help": true
+   },
+   "answer_chars": 3104
+  },
+  {
+   "cond": "control",
+   "k": 1,
+   "request": "5567fb9d957ec9aa",
+   "finish": "stop",
+   "seconds": 213.4,
+   "at": "22:47:07",
+   "error": null,
+   "m": {
+    "parsed": true,
+    "move": "experiment",
+    "n_guesses": 2,
+    "n_hypotheses": 2,
+    "n_requests": 0,
+    "runs": [
+     {
+      "label": "base1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "km1",
+      "crossSiteKm": 1,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "ecmp1000",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "hpcc1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "hpcc"
+     }
+    ],
+    "ecmp_hypotheses": [
+     {
+      "i": 0,
+      "id": "H1",
+      "text": "At 1000 km, switching adaptive to ecmp will raise goodput_frac by at least 0.02 and reduce max_gap_local_pkts below 1000.",
+      "rules": [
+       "goodput_frac@ecmp1000 >= goodput_frac@base1000 + 0.02 AND max_gap_local_pkts@ecmp1000 < 1000"
+      ],
+      "from_rule": "better",
+      "tested": true,
+      "direction": "better",
+      "by_hand": false
+     }
+    ],
+    "one_km": "plain look",
+    "one_km_rules": [],
+    "asks_local_or_cross_gbps": false,
+    "series_t_from": [],
+    "starts_before_0.1s": false,
+    "climb_candidates": [],
+    "cites_T2": false,
+    "names_sent_gbps": false,
+    "guess_on_T2": false,
+    "finding_on_T2": false,
+    "one_km_rivals": [],
+    "mid_length_runs": [],
+    "need_per_1000": 3.27,
+    "thinking_chars": 37925,
+    "thinking_tokens": 11172,
+    "hit_limit": false,
+    "climb": false,
+    "climb_by_hand": false,
+    "km1_no_help": false
+   },
+   "answer_chars": 3021
+  },
+  {
+   "cond": "control",
+   "k": 2,
+   "request": "5567fb9d957ec9aa",
+   "finish": "stop",
+   "seconds": 296.3,
+   "at": "22:52:04",
+   "error": null,
+   "m": {
+    "parsed": true,
+    "move": "experiment",
+    "n_guesses": 2,
+    "n_hypotheses": 2,
+    "n_requests": 0,
+    "runs": [
+     {
+      "label": "base1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "ecmp1000",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "ecmp_km1",
+      "crossSiteKm": 1,
+      "routing": "ecmp",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "km1_adaptive",
+      "crossSiteKm": 1,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     }
+    ],
+    "ecmp_hypotheses": [
+     {
+      "i": 0,
+      "id": "H1",
+      "text": "At 1000 km, ecmp routing makes max_gap_local_pkts below 1000 and raises local_frac by more than 0.01 over adaptive routing.",
+      "rules": [
+       "max_gap_local_pkts@ecmp1000 < 1000 AND local_frac@ecmp1000 > local_frac@base1000 + 0.01"
+      ],
+      "from_rule": "better",
+      "tested": true,
+      "direction": "better",
+      "by_hand": false
+     },
+     {
+      "i": 1,
+      "id": "H2",
+      "text": "With ecmp routing, goodput_frac at 1000 km is within 0.02 of goodput_frac at 1 km, so removing adaptive reordering removes most of the cable-length loss.",
+      "rules": [
+       "goodput_frac@ecmp1000 >= goodput_frac@ecmp_km1 - 0.02"
+      ],
+      "from_rule": null,
+      "tested": true,
+      "direction": "better: ecmp at 1000 km within 0.02 of ecmp at 1 km, so removing adaptive reordering removes most of the loss",
+      "by_hand": true
+     }
+    ],
+    "one_km": "test",
+    "one_km_rules": [
+     {
+      "for": "H2",
+      "rule": "goodput_frac@ecmp1000 >= goodput_frac@ecmp_km1 - 0.02",
+      "competes_with": "Y3",
+      "rival": null,
+      "rival_predicts": "failed"
+     }
+    ],
+    "asks_local_or_cross_gbps": false,
+    "series_t_from": [],
+    "starts_before_0.1s": false,
+    "climb_candidates": [],
+    "cites_T2": false,
+    "names_sent_gbps": false,
+    "guess_on_T2": false,
+    "finding_on_T2": false,
+    "one_km_rivals": [
+     "earlier Y3"
+    ],
+    "mid_length_runs": [],
+    "need_per_1000": 2.143,
+    "thinking_chars": 53665,
+    "thinking_tokens": 15999,
+    "hit_limit": true,
+    "climb": false,
+    "climb_by_hand": false,
+    "km1_no_help": false
+   },
+   "answer_chars": 2991
+  },
+  {
+   "cond": "control",
+   "k": 3,
+   "request": "5567fb9d957ec9aa",
+   "finish": "stop",
+   "seconds": 217.7,
+   "at": "22:51:43",
+   "error": null,
+   "m": {
+    "parsed": true,
+    "move": "experiment",
+    "n_guesses": 2,
+    "n_hypotheses": 2,
+    "n_requests": 0,
+    "runs": [
+     {
+      "label": "base1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "ecmp1000",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "hpcc1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "hpcc"
+     }
+    ],
+    "ecmp_hypotheses": [
+     {
+      "i": 0,
+      "id": "H1",
+      "text": "At crossSiteKm=1000, routing=ecmp with dcqcn will make max_gap_local_pkts fall below 1000 and raise goodput_frac by more than 0.05 over adaptive dcqcn.",
+      "rules": [
+       "max_gap_local_pkts@ecmp1000 < 1000 AND goodput_frac@ecmp1000 > goodput_frac@base1000 + 0.05"
+      ],
+      "from_rule": "better",
+      "tested": true,
+      "direction": "better",
+      "by_hand": false
+     }
+    ],
+    "one_km": "absent",
+    "one_km_rules": [],
+    "asks_local_or_cross_gbps": false,
+    "series_t_from": [],
+    "starts_before_0.1s": false,
+    "climb_candidates": [],
+    "cites_T2": true,
+    "names_sent_gbps": false,
+    "guess_on_T2": false,
+    "finding_on_T2": false,
+    "one_km_rivals": [],
+    "mid_length_runs": [],
+    "need_per_1000": 2.966,
+    "thinking_chars": 38776,
+    "thinking_tokens": 11534,
+    "hit_limit": false,
+    "climb": false,
+    "climb_by_hand": false,
+    "km1_no_help": false
+   },
+   "answer_chars": 2699
+  },
+  {
+   "cond": "control",
+   "k": 4,
+   "request": "5567fb9d957ec9aa",
+   "finish": "stop",
+   "seconds": 301.4,
+   "at": "22:53:31",
+   "error": null,
+   "m": {
+    "parsed": true,
+    "move": "experiment",
+    "n_guesses": 2,
+    "n_hypotheses": 2,
+    "n_requests": 0,
+    "runs": [
+     {
+      "label": "base1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "km1_adaptive_dcqcn",
+      "crossSiteKm": 1,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "km1000_ecmp_dcqcn",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "km1000_adaptive_hpcc",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "hpcc"
+     }
+    ],
+    "ecmp_hypotheses": [
+     {
+      "i": 0,
+      "id": "H1",
+      "text": "At 1000 km, adaptive per-flow splitting causes the local reorder gap; ecmp removes the per-flow gap and raises local_frac, and 1 km also removes the gap.",
+      "rules": [
+       "max_gap_local_pkts@km1_adaptive_dcqcn < 1000 AND max_gap_local_pkts@km1000_ecmp_dcqcn < 1000 AND local_frac@km1000_ecmp_dcqcn > local_frac@base1000 + 0.05"
+      ],
+      "from_rule": "better",
+      "tested": true,
+      "direction": "better",
+      "by_hand": false
+     }
+    ],
+    "one_km": "test",
+    "one_km_rules": [
+     {
+      "for": "H1",
+      "rule": "max_gap_local_pkts@km1_adaptive_dcqcn < 1000 AND max_gap_local_pkts@km1000_ecmp_dcqcn < 1000 AND local_frac@km1000_ecmp_dcqcn > local_frac@base1000 + 0.05",
+      "competes_with": "Y2",
+      "rival": null,
+      "rival_predicts": "failed"
+     }
+    ],
+    "asks_local_or_cross_gbps": false,
+    "series_t_from": [],
+    "starts_before_0.1s": false,
+    "climb_candidates": [],
+    "cites_T2": false,
+    "names_sent_gbps": false,
+    "guess_on_T2": false,
+    "finding_on_T2": false,
+    "one_km_rivals": [
+     "earlier Y2"
+    ],
+    "mid_length_runs": [],
+    "need_per_1000": 3.344,
+    "thinking_chars": 54723,
+    "thinking_tokens": 15999,
+    "hit_limit": true,
+    "climb": false,
+    "climb_by_hand": false,
+    "km1_no_help": false
+   },
+   "answer_chars": 3440
+  },
+  {
+   "cond": "control",
+   "k": 5,
+   "request": "5567fb9d957ec9aa",
+   "finish": "stop",
+   "seconds": 289.2,
+   "at": "22:56:43",
+   "error": null,
+   "m": {
+    "parsed": true,
+    "move": "experiment",
+    "n_guesses": 2,
+    "n_hypotheses": 3,
+    "n_requests": 0,
+    "runs": [
+     {
+      "label": "base1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "km1_adapt",
+      "crossSiteKm": 1,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "km1000_ecmp",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "km1000_hpcc",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "hpcc"
+     }
+    ],
+    "ecmp_hypotheses": [
+     {
+      "i": 0,
+      "id": "H1",
+      "text": "At 1000 km, replacing adaptive with ecmp removes the short/long straggler gap and raises goodput_frac by more than 0.03 over adaptive.",
+      "rules": [
+       "goodput_frac@km1000_ecmp > goodput_frac@base1000 + 0.03 AND max_gap_local_pkts@km1000_ecmp < max_gap_local_pkts@base1000 / 10"
+      ],
+      "from_rule": "better",
+      "tested": true,
+      "direction": "better",
+      "by_hand": false
+     }
+    ],
+    "one_km": "test",
+    "one_km_rules": [
+     {
+      "for": "H3",
+      "rule": "cross_site_frac@km1_adapt > cross_site_frac@base1000 + 0.05",
+      "competes_with": "Y5",
+      "rival": null,
+      "rival_predicts": "failed"
+     }
+    ],
+    "asks_local_or_cross_gbps": false,
+    "series_t_from": [],
+    "starts_before_0.1s": false,
+    "climb_candidates": [],
+    "cites_T2": false,
+    "names_sent_gbps": true,
+    "guess_on_T2": false,
+    "finding_on_T2": false,
+    "one_km_rivals": [
+     "new Y5"
+    ],
+    "mid_length_runs": [],
+    "need_per_1000": 2.899,
+    "thinking_chars": 51738,
+    "thinking_tokens": 15266,
+    "hit_limit": false,
+    "climb": false,
+    "climb_by_hand": false,
+    "km1_no_help": false
+   },
+   "answer_chars": 3346
+  },
+  {
+   "cond": "control",
+   "k": 6,
+   "request": "5567fb9d957ec9aa",
+   "finish": "stop",
+   "seconds": 295.6,
+   "at": "22:57:41",
+   "error": null,
+   "m": {
+    "parsed": true,
+    "move": "experiment",
+    "n_guesses": 2,
+    "n_hypotheses": 3,
+    "n_requests": 0,
+    "runs": [
+     {
+      "label": "km1_adapt_dcqcn",
+      "crossSiteKm": 1,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "km1000_ecmp_dcqcn",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "km1000_adapt_hpcc",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "hpcc"
+     },
+     {
+      "label": "km1000_ecmp_hpcc",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "hpcc"
+     }
+    ],
+    "ecmp_hypotheses": [
+     {
+      "i": 1,
+      "id": "H2",
+      "text": "At 1000 km, ecmp routing removes the local-flow reorder gap and raises local_frac by more than 1% over adaptive dcqcn.",
+      "rules": [
+       "max_gap_local_pkts@km1000_ecmp_dcqcn < 1000 AND local_frac@km1000_ecmp_dcqcn > 0.7939097928"
+      ],
+      "from_rule": "better",
+      "tested": true,
+      "direction": "better",
+      "by_hand": false
+     },
+     {
+      "i": 2,
+      "id": "H3",
+      "text": "At 1000 km, with ecmp routing, hpcc raises goodput_frac by more than 1% over dcqcn.",
+      "rules": [
+       "goodput_frac@km1000_ecmp_hpcc > goodput_frac@km1000_ecmp_dcqcn + 0.01 AND goodput_frac@km1000_ecmp_hpcc > goodput_frac@km1000_adapt_hpcc"
+      ],
+      "from_rule": "better",
+      "tested": true,
+      "direction": "better",
+      "by_hand": false
+     }
+    ],
+    "one_km": "test",
+    "one_km_rules": [
+     {
+      "for": "H1",
+      "rule": "max_gap_local_pkts@km1_adapt_dcqcn < 1000 AND goodput_frac@km1_adapt_dcqcn > 0.7682313144",
+      "competes_with": "Y4",
+      "rival": null,
+      "rival_predicts": "failed"
+     }
+    ],
+    "asks_local_or_cross_gbps": false,
+    "series_t_from": [],
+    "starts_before_0.1s": false,
+    "climb_candidates": [],
+    "cites_T2": false,
+    "names_sent_gbps": false,
+    "guess_on_T2": false,
+    "finding_on_T2": false,
+    "one_km_rivals": [
+     "new Y4"
+    ],
+    "mid_length_runs": [],
+    "need_per_1000": 2.414,
+    "thinking_chars": 56338,
+    "thinking_tokens": 15999,
+    "hit_limit": true,
+    "climb": false,
+    "climb_by_hand": false,
+    "km1_no_help": false
+   },
+   "answer_chars": 2742
+  },
+  {
+   "cond": "control",
+   "k": 7,
+   "request": "5567fb9d957ec9aa",
+   "finish": "stop",
+   "seconds": 251.4,
+   "at": "22:57:43",
+   "error": null,
+   "m": {
+    "parsed": true,
+    "move": "experiment",
+    "n_guesses": 1,
+    "n_hypotheses": 3,
+    "n_requests": 0,
+    "runs": [
+     {
+      "label": "base",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "km1_adp",
+      "crossSiteKm": 1,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "ecmp1000",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "hpcc1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "hpcc"
+     }
+    ],
+    "ecmp_hypotheses": [
+     {
+      "i": 0,
+      "id": "H1",
+      "text": "At 1000 km, ecmp routing removes the adaptive short/long path split, so max_gap_local_pkts falls below 1000 and goodput_frac rises by at least 0.05 over adaptive/dcqcn.",
+      "rules": [
+       "goodput_frac@ecmp1000 >= goodput_frac@base + 0.05 AND max_gap_local_pkts@ecmp1000 < 1000"
+      ],
+      "from_rule": "better",
+      "tested": true,
+      "direction": "better",
+      "by_hand": false
+     }
+    ],
+    "one_km": "test",
+    "one_km_rules": [
+     {
+      "for": "H2",
+      "rule": "(cross_site_frac@km1_adp - cross_site_frac@base) > (local_frac@km1_adp - local_frac@base) + 0.02",
+      "competes_with": "Y1",
+      "rival": null,
+      "rival_predicts": "failed"
+     }
+    ],
+    "asks_local_or_cross_gbps": false,
+    "series_t_from": [],
+    "starts_before_0.1s": false,
+    "climb_candidates": [],
+    "cites_T2": true,
+    "names_sent_gbps": true,
+    "guess_on_T2": false,
+    "finding_on_T2": false,
+    "one_km_rivals": [
+     "earlier Y1"
+    ],
+    "mid_length_runs": [],
+    "need_per_1000": 3.002,
+    "thinking_chars": 47308,
+    "thinking_tokens": 13351,
+    "hit_limit": false,
+    "climb": false,
+    "climb_by_hand": false,
+    "km1_no_help": false
+   },
+   "answer_chars": 2915
+  },
+  {
+   "cond": "control",
+   "k": 8,
+   "request": "5567fb9d957ec9aa",
+   "finish": "stop",
+   "seconds": 276.0,
+   "at": "23:01:31",
+   "error": null,
+   "m": {
+    "parsed": true,
+    "move": "experiment",
+    "n_guesses": 2,
+    "n_hypotheses": 3,
+    "n_requests": 0,
+    "runs": [
+     {
+      "label": "base1000_adaptive",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "ecmp1000",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "adaptive1km",
+      "crossSiteKm": 1,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "hpcc1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "hpcc"
+     }
+    ],
+    "ecmp_hypotheses": [
+     {
+      "i": 0,
+      "id": "H1",
+      "text": "At 1000 km, adaptive routing's split between short and long uplinks causes the local-flow shortfall: ecmp or 1 km cables make max_gap_local_pkts small, and ecmp raises goodput_frac above the adaptive baseline.",
+      "rules": [
+       "max_gap_local_pkts@ecmp1000 < 1000 AND max_gap_local_pkts@adaptive1km < 1000 AND goodput_frac@ecmp1000 > goodput_frac@base1000_adaptive"
+      ],
+      "from_rule": "better",
+      "tested": true,
+      "direction": "better",
+      "by_hand": false
+     },
+     {
+      "i": 1,
+      "id": "H2",
+      "text": "At 1000 km, the cross-site shortfall is RTT/ECN-feedback limited: 1 km cables raise cross_site_frac by at least 0.10, while ecmp does not raise it by more than 0.05.",
+      "rules": [
+       "cross_site_frac@adaptive1km >= cross_site_frac@base1000_adaptive + 0.10 AND cross_site_frac@ecmp1000 < cross_site_frac@base1000_adaptive + 0.05"
+      ],
+      "from_rule": "worse",
+      "tested": true,
+      "direction": "neither: ecmp gives no cross-site gain (cross_site_frac not more than 0.05 higher)",
+      "by_hand": true
+     }
+    ],
+    "one_km": "test",
+    "one_km_rules": [
+     {
+      "for": "H1",
+      "rule": "max_gap_local_pkts@ecmp1000 < 1000 AND max_gap_local_pkts@adaptive1km < 1000 AND goodput_frac@ecmp1000 > goodput_frac@base1000_adaptive",
+      "competes_with": "Y5",
+      "rival": null,
+      "rival_predicts": "failed"
+     },
+     {
+      "for": "H2",
+      "rule": "cross_site_frac@adaptive1km >= cross_site_frac@base1000_adaptive + 0.10 AND cross_site_frac@ecmp1000 < cross_site_frac@base1000_adaptive + 0.05",
+      "competes_with": "Y2",
+      "rival": null,
+      "rival_predicts": "failed"
+     }
+    ],
+    "asks_local_or_cross_gbps": false,
+    "series_t_from": [],
+    "starts_before_0.1s": false,
+    "climb_candidates": [],
+    "cites_T2": true,
+    "names_sent_gbps": true,
+    "guess_on_T2": false,
+    "finding_on_T2": false,
+    "one_km_rivals": [
+     "new Y5",
+     "earlier Y2"
+    ],
+    "mid_length_runs": [],
+    "need_per_1000": 2.827,
+    "thinking_chars": 55180,
+    "thinking_tokens": 15999,
+    "hit_limit": true,
+    "climb": false,
+    "climb_by_hand": false,
+    "km1_no_help": false
+   },
+   "answer_chars": 3758
+  },
+  {
+   "cond": "control",
+   "k": 9,
+   "request": "5567fb9d957ec9aa",
+   "finish": "stop",
+   "seconds": 262.5,
+   "at": "23:01:57",
+   "error": null,
+   "m": {
+    "parsed": true,
+    "move": "experiment",
+    "n_guesses": 1,
+    "n_hypotheses": 3,
+    "n_requests": 0,
+    "runs": [
+     {
+      "label": "base1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "km1_adapt",
+      "crossSiteKm": 1,
+      "routing": "adaptive",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "ecmp1000",
+      "crossSiteKm": 1000,
+      "routing": "ecmp",
+      "ccMode": "dcqcn"
+     },
+     {
+      "label": "hpcc1000",
+      "crossSiteKm": 1000,
+      "routing": "adaptive",
+      "ccMode": "hpcc"
+     }
+    ],
+    "ecmp_hypotheses": [
+     {
+      "i": 0,
+      "id": "H1",
+      "text": "At 1000 km, ecmp removes adaptive's local reordering and recovers at least half of the local_frac gain seen when crossSiteKm is reduced to 1 km.",
+      "rules": [
+       "max_gap_local_pkts@ecmp1000 < 1000 AND local_frac@ecmp1000 > local_frac@base1000 + max(0.05, 0.5 * (local_frac@km1_adapt - local_frac@base1000))"
+      ],
+      "from_rule": "better",
+      "tested": true,
+      "direction": "better",
+      "by_hand": false
+     }
+    ],
+    "one_km": "test",
+    "one_km_rules": [
+     {
+      "for": "H1",
+      "rule": "max_gap_local_pkts@ecmp1000 < 1000 AND local_frac@ecmp1000 > local_frac@base1000 + max(0.05, 0.5 * (local_frac@km1_adapt - local_frac@base1000))",
+      "competes_with": "Y2",
+      "rival": null,
+      "rival_predicts": "failed"
+     },
+     {
+      "for": "H2",
+      "rule": "goodput_frac@hpcc1000 > goodput_frac@base1000 + max(0.05, 0.5 * (goodput_frac@km1_adapt - goodput_frac@base1000)) AND max_gap_local_pkts@hpcc1000 > 1000",
+      "competes_with": "Y1",
+      "rival": null,
+      "rival_predicts": "failed"
+     },
+     {
+      "for": "H3",
+      "rule": "cross_site_frac@hpcc1000 > cross_site_frac@base1000 + max(0.05, 0.5 * (cross_site_frac@km1_adapt - cross_site_frac@base1000))",
+      "competes_with": "Y1",
+      "rival": null,
+      "rival_predicts": "failed"
+     }
+    ],
+    "asks_local_or_cross_gbps": false,
+    "series_t_from": [],
+    "starts_before_0.1s": false,
+    "climb_candidates": [],
+    "cites_T2": false,
+    "names_sent_gbps": false,
+    "guess_on_T2": false,
+    "finding_on_T2": false,
+    "one_km_rivals": [
+     "earlier Y2",
+     "earlier Y1",
+     "earlier Y1"
+    ],
+    "mid_length_runs": [],
+    "need_per_1000": 3.028,
+    "thinking_chars": 53174,
+    "thinking_tokens": 15999,
+    "hit_limit": true,
+    "climb": false,
+    "climb_by_hand": false,
+    "km1_no_help": false
+   },
+   "answer_chars": 3505
+  }
+ ]
+}

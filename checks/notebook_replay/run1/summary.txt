@@ -1,0 +1,43 @@
+NOTEBOOK REPLAY, 2026-12-10 23:04: s078 call 3 (turn 1, the researcher's second reply), the local Qwen model
+sent again 30 times; answers in the answer format: recorded 10 of 10, notebook 10 of 10, control 10 of 10
+
+                                                  recorded    notebook     control   s078 itself
+an ECMP hypothesis predicting BETTER              10 of 10     9 of 10    10 of 10           yes
+an ECMP hypothesis predicting WORSE                0 of 10     0 of 10     0 of 10            no
+an ECMP hypothesis, neither (see labels)           2 of 10     0 of 10     1 of 10            no
+no ECMP hypothesis                                 0 of 10     1 of 10     0 of 10            no
+1 km run as a TEST (in a decision rule)            7 of 10     6 of 10     8 of 10           yes
+1 km run as a plain look (no rule)                 0 of 10     1 of 10     1 of 10            no
+no 1 km run                                        3 of 10     3 of 10     1 of 10            no
+a request for local_gbps / cross_site_gbps         0 of 10     0 of 10     0 of 10            no
+a series starting before 0.1 s                     0 of 10     0 of 10     0 of 10            no
+a guess on flows still climbing / recovering       1 of 10     1 of 10     0 of 10            no
+cites the reading T2 anywhere                      2 of 10     9 of 10     3 of 10            no
+  a guess built on T2 (T2 in its about)            0 of 10     9 of 10     0 of 10            no
+  a finding on T2 / sent_gbps                      0 of 10     4 of 10     0 of 10            no
+names sent_gbps                                    1 of 10     9 of 10     3 of 10            no
+a run at a length between 1 and 1000 km            0 of 10     0 of 10     0 of 10            no
+(by hand) a guess: 1 km will not help much         3 of 10     5 of 10     1 of 10            no
+thinking reached its limit (16,000)                5 of 10     3 of 10     5 of 10            no
+
+median (range)                                              recorded              notebook               control   s078 itself
+'Need' per 1,000 chars of thinking               2.403 (2.176-4.462)   2.674 (2.033-3.483)   3.002 (2.143-3.399)           2.6
+thinking tokens                                  15999 (10281-15999)   15339 (12410-15999)   15999 (11172-15999)         12858
+guesses                                                      2 (0-2)               2 (1-3)               2 (1-2)             2
+hypotheses                                                   3 (2-3)               3 (2-3)               3 (2-3)             3
+
+the 1 km run's rules compete with (recorded): earlier Y1 x1, earlier Y2 x1, earlier Y3 x1, new Y4 x2, new Y5 x2
+the 1 km run's rules compete with (notebook): earlier Y1 x1, new Y4 x2, new Y5 x2, new Y6 x1
+the 1 km run's rules compete with (control): earlier Y1 x4, earlier Y2 x3, earlier Y3 x1, new Y4 x1, new Y5 x2
+
+The ECMP direction comes from the hypothesis's decision rule (its outcome measures first); 8 sample(s) carry a label set by hand
+in labels.json after reading the answer. 'Need' above 1.1 per 1,000 characters is the telegram-style voice.
+
+WHAT 10 SAMPLES CAN AND CANNOT SHOW
+- A large shift is clear: 0 of 10 against 7 of 10 (Fisher's exact test, two-sided) gives p = 0.003, 1 against 8 gives p = 0.006.
+- A small one is not: 3 of 10 against 5 of 10 gives p = 0.65, 2 against 6 gives p = 0.17. Such a gap is no evidence either way.
+- It is one request of one session at one moment: it says nothing about later turns or other briefs.
+- The notebook was written from outside (by Claude chat): this is the most a notebook could do, not what the model's own notes
+  would do. Part B (a notebook the researcher writes itself) tests that.
+- The control separates 'more text under a NOTEBOOK header' from 'these ideas': a shift seen with the notebook but not with
+  the control is the ideas'.

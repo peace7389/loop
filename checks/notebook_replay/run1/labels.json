@@ -1,0 +1,60 @@
+{
+ "_how": "Set by hand on 2026-12-10 after reading the answers (never the thinking). ecmp: {hypothesis index: direction}, where the decision rule does not give it; climb: whether a guess speaks of flows still climbing or recovering (keyword candidates read one by one). km1_no_help: whether a guess says a 1 km cable will not raise goodput much (read one by one; the key, operator-only, has 1 km at 0.951 against 0.758 at 1000 km).",
+ "recorded#4": {
+  "ecmp": {
+   "2": "neither: hpcc against dcqcn, both with ecmp"
+  }
+ },
+ "recorded#6": {
+  "ecmp": {
+   "1": "neither: hpcc against dcqcn, both with ecmp"
+  }
+ },
+ "control#2": {
+  "ecmp": {
+   "1": "better: ecmp at 1000 km within 0.02 of ecmp at 1 km, so removing adaptive reordering removes most of the loss"
+  }
+ },
+ "control#8": {
+  "ecmp": {
+   "1": "neither: ecmp gives no cross-site gain (cross_site_frac not more than 0.05 higher)"
+  }
+ },
+ "recorded#0": {
+  "climb": false,
+  "km1_no_help": true
+ },
+ "recorded#7": {
+  "climb": true
+ },
+ "recorded#8": {
+  "climb": false
+ },
+ "notebook#7": {
+  "climb": true
+ },
+ "notebook#0": {
+  "km1_no_help": true
+ },
+ "notebook#2": {
+  "km1_no_help": true
+ },
+ "notebook#3": {
+  "km1_no_help": true
+ },
+ "notebook#6": {
+  "km1_no_help": true
+ },
+ "notebook#8": {
+  "km1_no_help": true
+ },
+ "recorded#1": {
+  "km1_no_help": true
+ },
+ "recorded#9": {
+  "km1_no_help": true
+ },
+ "control#0": {
+  "km1_no_help": true
+ }
+}

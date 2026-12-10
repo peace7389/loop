@@ -1,0 +1,34 @@
+harness 802e33a unpacked in /tmp/harness_802e33a_d2g9eaon/harness; its instructions: 10,178 characters, the recorded ones 10,178: IDENTICAL
+user text: recorded 27,878, notebook 28,492, control 28,513 characters; blocks: notebook 613, control 634; answer format 8,745 characters; thinking limit 16,000, max_tokens 32,000, temperature 0.3
+ 1/30 22:47:07 control  #1: thinking 11172 tokens, answer 3,021 characters, stop, 213.4 s
+ 2/30 22:47:45 control  #0: thinking 13237 tokens, answer 3,104 characters, stop, 251.1 s
+ 3/30 22:47:50 notebook #0: thinking 13405 tokens, answer 3,555 characters, stop, 256.4 s
+ 4/30 22:48:05 recorded #0: thinking 14400 tokens, answer 3,197 characters, stop, 271.2 s
+ 5/30 22:48:28 notebook #2: thinking 15339 tokens, answer 4,205 characters, stop, 293.9 s
+ 6/30 22:48:29 recorded #1: thinking 15705 tokens, answer 3,302 characters, stop, 295.1 s
+ 7/30 22:48:30 recorded #2: thinking 15999 tokens, answer 2,309 characters, stop, 295.8 s
+ 8/30 22:48:34 notebook #1: thinking 15999 tokens, answer 3,379 characters, stop, 300.3 s
+ 9/30 22:51:43 control  #3: thinking 11534 tokens, answer 2,699 characters, stop, 217.7 s
+10/30 22:51:54 recorded #5: thinking 10281 tokens, answer 3,209 characters, stop, 199.4 s
+11/30 22:52:04 control  #2: thinking 15999 tokens, answer 2,991 characters, stop, 296.3 s
+12/30 22:52:44 recorded #3: thinking 15999 tokens, answer 2,884 characters, stop, 298.2 s
+13/30 22:52:46 notebook #3: thinking 15999 tokens, answer 2,571 characters, stop, 295.3 s
+14/30 22:53:03 notebook #4: thinking 14465 tokens, answer 3,285 characters, stop, 273.9 s
+15/30 22:53:23 recorded #4: thinking 15999 tokens, answer 2,300 characters, stop, 295.0 s
+16/30 22:53:31 control  #4: thinking 15999 tokens, answer 3,440 characters, stop, 301.4 s
+17/30 22:56:37 notebook #5: thinking 15999 tokens, answer 2,246 characters, stop, 294.4 s
+18/30 22:56:43 control  #5: thinking 15266 tokens, answer 3,346 characters, stop, 289.2 s
+19/30 22:56:55 recorded #6: thinking 15999 tokens, answer 2,001 characters, stop, 291.3 s
+20/30 22:57:12 notebook #6: thinking 14183 tokens, answer 3,608 characters, stop, 268.8 s
+21/30 22:57:18 notebook #7: thinking 12410 tokens, answer 2,848 characters, stop, 235.2 s
+22/30 22:57:34 recorded #7: thinking 14365 tokens, answer 3,382 characters, stop, 270.8 s
+23/30 22:57:41 control  #6: thinking 15999 tokens, answer 2,742 characters, stop, 295.6 s
+24/30 22:57:43 control  #7: thinking 13351 tokens, answer 2,915 characters, stop, 251.4 s
+25/30 23:00:28 recorded #9: thinking 10910 tokens, answer 3,312 characters, stop, 196.0 s
+26/30 23:01:21 notebook #8: thinking 15894 tokens, answer 3,270 characters, stop, 278.1 s
+27/30 23:01:24 recorded #8: thinking 15999 tokens, answer 4,378 characters, stop, 286.4 s
+28/30 23:01:27 notebook #9: thinking 14632 tokens, answer 2,729 characters, stop, 249.2 s
+29/30 23:01:31 control  #8: thinking 15999 tokens, answer 3,758 characters, stop, 276.0 s
+30/30 23:01:57 control  #9: thinking 15999 tokens, answer 3,505 characters, stop, 262.5 s
+all sent 23:01:57
+measured: /home/chunguck.kim/project/checks/notebook_replay/run1/results.json, /home/chunguck.kim/project/checks/notebook_replay/run1/summary.txt
