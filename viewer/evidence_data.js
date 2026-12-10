@@ -110,11 +110,11 @@ const EV_DATA = {
     tests.forEach(t => { const xr = recs.find(r => r.id === t.exp); t.need = (xr && (xr.body.needs || []).find(n => n.for === t.hyp)) || null; });  // what the AI said it needed to know to decide the hypothesis, stated before the simulations
     tests.forEach(t => { const v = hypById[t.hyp] && hypById[t.hyp].verdict;
       // the supervisor rules in the turn of the experiment itself, after its checks: its ruling stands later in the ledger than the experiment
-      t.verdict = v && (v.turn > t.turn || (v.by === 'supervisor' && v.turn === t.turn && pos[v.id] > pos[t.exp])) && !tests.some(q => q.hyp === t.hyp && q.turn > t.turn && q.turn < v.turn) ? v : null;
+      t.verdict = v && (v.turn > t.turn || ((v.by === 'supervisor' || v.by === 'harness') && v.turn === t.turn && pos[v.id] > pos[t.exp])) && !tests.some(q => q.hyp === t.hyp && q.turn > t.turn && q.turn < v.turn) ? v : null;
       // what the supervisor did with this test: its review of the design before the simulations (the last one before the experiment; an earlier one sent the test back), its first ruling, the objection to it
       const rv = recs.filter(r => r.type === 'review' && r.body.gate !== 'ground' && r.body.for === t.hyp && pos[r.id] < pos[t.exp] && !tests.some(q => q.hyp === t.hyp && pos[q.exp] < pos[t.exp] && pos[q.exp] > pos[r.id]));
       t.reviews = rv.map(r => ({ id: r.id, turn: r.turn, by: r.by, ...r.body }));   // by: a round may be the harness's (2026-11-22)
-      const rul = recs.filter(r => r.type === 'verdict' && r.body.for === t.hyp && D.by(r) === 'supervisor' && (r.body.experiment === t.exp || (r.body.after && recs.some(q => q.id === (byId[r.body.after] || {}).parent && q.body.experiment === t.exp))));
+      const rul = recs.filter(r => r.type === 'verdict' && r.body.for === t.hyp && (D.by(r) === 'supervisor' || D.by(r) === 'harness') && (r.body.experiment === t.exp || (r.body.after && recs.some(q => q.id === (byId[r.body.after] || {}).parent && q.body.experiment === t.exp))));
       t.rulings = rul.map(r => ({ id: r.id, turn: r.turn, ...r.body })); t.objections = recs.filter(r => r.type === 'objection' && rul.some(q => q.id === r.body.to)).map(r => ({ id: r.id, turn: r.turn, ...r.body })); });
     hyps.forEach(h => { h.tests = tests.filter(t => t.hyp === h.id).map(t => t.id); });
     const testById = Object.fromEntries(tests.map(t => [t.id, t]));
@@ -146,7 +146,7 @@ const EV_DATA = {
     const push = (s, ids) => { s.k = steps.length; steps.push(s); (ids || []).forEach(id => { if (!(id in recStep)) recStep[id] = s.k; }); return s; };
     const turns = turnNos.map(n => { const rs = recs.filter(r => r.turn === n), T = rs.find(r => r.type === 'turn') || null;
       const t = { n, rec: T, left: T ? T.body.simulations_left : null, open: T ? T.body.open_hypotheses : null, added: T ? T.body.added : null, last: T ? T.body.last_turn : null,
-                  verdicts: rs.filter(r => r.type === 'verdict' && D.by(r) !== 'supervisor'), rulings: rs.filter(r => r.type === 'verdict' && D.by(r) === 'supervisor'), drops:   // verdicts: the researcher's own, part of its answer; rulings: the supervisor's, given after the checks
+                  verdicts: rs.filter(r => r.type === 'verdict' && D.by(r) !== 'supervisor' && D.by(r) !== 'harness'), rulings: rs.filter(r => r.type === 'verdict' && (D.by(r) === 'supervisor' || D.by(r) === 'harness')), drops:   // verdicts: the researcher's own, part of its answer; rulings: the supervisor's, given after the checks
                    rs.filter(r => r.type === 'drop'), hyps: rs.filter(r => r.type === 'hypothesis').map(r => hypById[r.id]),
                   xs: exps.filter(x => x.turn === n && (multi ? byId[x.id] && byId[x.id].turn === n : true)), exp: exps.find(x => x.turn === n && (multi ? byId[x.id] && byId[x.id].turn === n : true)) || null, report: rs.find(r => r.type === 'report') || null,   // xs: every experiment of the turn (a repaired test runs as one of its own); exp: the first
                   requests: rs.filter(r => r.type === 'request'), malformed: rs.filter(r => r.type === 'malformed'),
@@ -169,7 +169,7 @@ const EV_DATA = {
         if (t.report) parts.push('final report');
         const waiting = !parts.length && !ended && rs.every(r => r.type === 'turn'), useless = !parts.length && !waiting;  // the newest turn of a running session: no answer yet
         push({ turn: n, lane: 'model', kind: 'answer', warn: useless, label: `turn ${n}: ` + (waiting ? 'waiting for the answer' : useless ? 'an answer the harness could not use' : parts.join('; ')), open: { t: 'log', turn: n } },
-             rs.filter(r => (['turn', 'verdict', 'drop', 'rethink', 'why', 'hypothesis', 'request', 'result'].includes(r.type) && !(r.type === 'verdict' && D.by(r) === 'supervisor')) || (r.type === 'experiment')).map(r => r.id).concat(t.report && !t.exp ? [] : []));
+             rs.filter(r => (['turn', 'verdict', 'drop', 'rethink', 'why', 'hypothesis', 'request', 'result'].includes(r.type) && !(r.type === 'verdict' && (D.by(r) === 'supervisor' || D.by(r) === 'harness'))) || (r.type === 'experiment')).map(r => r.id).concat(t.report && !t.exp ? [] : []));
         // the supervisor's reading of the turn's new guesses (and of a guess it did not accept), and its review of the test before any simulation
         const g0 = rs.filter(r => r.type === 'review' && r.body.gate === 'ground'), g1 = rs.filter(r => r.type === 'review' && r.body.gate !== 'ground' && r.by !== 'harness'), gh = rs.filter(r => r.type === 'review' && r.body.gate !== 'ground' && r.by === 'harness');   // gh: rounds the harness refused with its own checks (the coherence audit, 2026-11-22: drawn as the supervisor's)
         if (g0.length) push({ turn: n, lane: 'supervisor', kind: 'review', warn: g0.some(r => r.body.decision !== 'approved'), label: 'the supervisor reads the new guesses against their records: ' + g0.map(r => `${r.body.for || 'a guess'} ${r.body.decision === 'approved' ? 'sound' : r.body.decision === 'sent_back' ? 'not accepted' : 'accepted, it still objects'}`).join(', '), open: { t: 'log', turn: n } }, g0.map(r => r.id));
@@ -185,13 +185,16 @@ const EV_DATA = {
         });
         const sv = rs.filter(r => r.type === 'verdict' && D.by(r) === 'supervisor'), ob = rs.filter(r => r.type === 'objection');
         if (sv.length) push({ turn: n, lane: 'supervisor', kind: 'ruling', label: 'the supervisor rules: ' + sv.map(v => `${v.body.for} ${v.body.result}${v.body.after ? ' (after an objection)' : ''}`).join(', '), open: { t: 'log', turn: n } }, sv.map(v => v.id).concat(ob.map(o => o.id)));
+        // the no-rival mode (2026-12-10): the harness rules on each tested hypothesis from its checks, with no supervisor call after the run
+        const hv = rs.filter(r => r.type === 'verdict' && D.by(r) === 'harness');
+        if (hv.length) push({ turn: n, lane: 'harness', kind: 'ruling', label: 'the harness rules from the checks: ' + hv.map(v => `${v.body.for} ${v.body.result}`).join(', '), open: { t: 'log', turn: n } }, hv.map(v => v.id));
         if (t.report) push({ turn: n, lane: 'harness', kind: 'report', label: 'report accepted', open: { t: 'report' } }, [t.report.id]);
       }
       rs.forEach(r => { if (!(r.id in recStep)) recStep[r.id] = Math.max(first, steps.length - 1); });
       t.steps = steps.slice(first); return t; });
 
     const count = t => of(t).length;
-    return { id: f.id, meta, brief, old: !multi, ended, recs, byId, pos, recStep, voidIds: new Set(checks.filter(c => c.void).map(c => c.id)), sims, simById, exps, expById, tests, testById, checks, hyps, hypById, whys, whyById, reviews, objections, supervised, rethinks: of('rethink').map(r => ({ id: r.id, turn: r.turn, ...r.body })), source, report, repRec, claims, turns, steps,
+    return { id: f.id, meta, brief, old: !multi, ended, recs, byId, pos, recStep, voidIds: new Set(checks.filter(c => c.void).map(c => c.id)), sims, simById, exps, expById, tests, testById, checks, hyps, hypById, whys, whyById, reviews, objections, supervised, noRival: !!(meta && meta.flags && meta.flags.no_rival), rethinks: of('rethink').map(r => ({ id: r.id, turn: r.turn, ...r.body })), source, report, repRec, claims, turns, steps,
              counts: { hypothesis: count('hypothesis'), experiment: multi ? count('experiment') : exps.length, simulation: multi ? count('simulation') : sims.length,
                        rule: exps.reduce((a, x) => a + x.rules.length, 0), test: tests.length, check: count('check'), verdict: count('verdict'), report: count('report'), turn: turns.filter(t => t.n > 0).length,
                        drop: count('drop'), refused: count('malformed') + recs.filter(r => D.refusal(r)).length },

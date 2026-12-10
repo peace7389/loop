@@ -134,13 +134,13 @@ Object.assign(EV, {
   // 4: the result. The harness's check of the rule, then the ruling (the supervisor's) or the verdict (the AI's), then what it did to the guesses.
   chainResult(T) {
     const M = EV.M, e = EV.e, c = T.check && EV.seen(T.check.id) ? T.check : null, v = T.verdict && EV.seen(T.verdict.id) ? T.verdict : null;
-    const who = v && v.by === 'supervisor' ? 'supervisor' : 'model', R = v && v.by === 'supervisor' ? (T.rulings || []).find(r => r.id === v.id) || null : null;
+    const who = v && (v.by === 'supervisor' || v.by === 'harness') ? v.by : 'model', R = v && who !== 'model' ? (T.rulings || []).find(r => r.id === v.id) || null : null;   // harness: the no-rival mode (2026-12-10)
     const first = v && v.because ? (EV.nbFirst ? EV.nbFirst(v.because) : [v.because, false]) : null;
     const ck = c ? `<span class="hp-badge ck-${c.void ? 'void' : e(c.result)}" data-ch="check">the rule ${EV.checkRes(c)}</span> <span class="sm">checked by the harness · ${EV.link(c.id)}</span>` : `<span class="mut">${EV.chDone() ? 'the rule was not checked' : 'the rule is not checked yet'}</span>`;
-    const vd = v ? `<span class="ch-arrow">→</span> <span class="hp-badge ${EV.stCls(v.result)}" data-ch="verdict">hypothesis ${EV.verdictRes(v.result)}</span> <span class="sm">${who === 'supervisor' ? 'ruled by the supervisor' : 'judged by the AI'} in turn ${e(v.turn)} · ${EV.link(v.id)}</span>`
+    const vd = v ? `<span class="ch-arrow">→</span> <span class="hp-badge ${EV.stCls(v.result)}" data-ch="verdict">hypothesis ${EV.verdictRes(v.result)}</span> <span class="sm">${who === 'supervisor' ? 'ruled by the supervisor' : who === 'harness' ? 'ruled by the harness from its checks' : 'judged by the AI'} in turn ${e(v.turn)} · ${EV.link(v.id)}</span>`
       : c ? `<span class="ch-arrow">→</span> <span class="mut">${EV.chDone() ? 'no verdict was given' : 'not judged yet'}</span>` : '';
     return `<p class="ch-res">${ck} ${vd}</p>${R && R.questions && R.fair === false ? '<p class="sm"><span class="warnc">The supervisor did not find this a fair test.</span></p>' : ''}
-      ${first ? `<p class="ch-because"><span class="sm">${who === 'supervisor' ? 'the supervisor' : 'the AI'}:</span> <span data-own="${who}">${e(first[0])}</span>${first[1] ? ` <span class="sm">· in full: ${EV.link(v.id)}</span>` : ''}</p>` : ''}
+      ${first ? `<p class="ch-because"><span class="sm">${who === 'supervisor' ? 'the supervisor' : who === 'harness' ? 'the harness' : 'the AI'}:</span> <span data-own="${who}">${e(first[0])}</span>${first[1] ? ` <span class="sm">· in full: ${EV.link(v.id)}</span>` : ''}</p>` : ''}
       ${R && R.fits && EV.fitsRead ? EV.fitsRead(R) : ''}`;
   },
 
@@ -362,12 +362,12 @@ Object.assign(EV, {
   },
   // a test's result where a simulation names it: the harness's check of the rule, then the verdict, each with its box; the verdict's first sentence when it goes another way than the rule
   usedRes(T) {
-    const e = EV.e, c = T.check && EV.seen(T.check.id) ? T.check : null, v = T.verdict && EV.seen(T.verdict.id) ? T.verdict : null, who = v && v.by === 'supervisor' ? 'supervisor' : 'model';
+    const e = EV.e, c = T.check && EV.seen(T.check.id) ? T.check : null, v = T.verdict && EV.seen(T.verdict.id) ? T.verdict : null, who = v && (v.by === 'supervisor' || v.by === 'harness') ? v.by : 'model';
     const ck = c ? `<span class="wd hp-badge ck-${c.void ? 'void' : e(c.result)}" data-wd="t:${e(T.id)}" tabindex="0">the rule ${EV.checkRes(c)}</span>` : '';
     const vd = v ? `<span class="wd hp-badge ${EV.stCls(v.result)}" data-wd="j:${e(v.id)}" tabindex="0">${EV.verdictRes(v.result)}</span>` : '';
     const odd = c && v && !c.void && ((c.result === 'held' && v.result !== 'supported') || (c.result === 'failed' && v.result !== 'refuted')), first = odd && v.because ? (EV.nbFirst ? EV.nbFirst(v.because) : [v.because, false]) : null;
     return { badges: ck && vd ? `${ck} <span class="ch-arrow">→</span> ${vd}` : ck || vd,
-      odd: odd ? `<p class="sm">The rule ${e(c.result)}, yet ${who === 'supervisor' ? 'the supervisor ruled' : 'the AI judged'} the hypothesis ${e(v.result)}${first ? `: <span data-own="${who}">${e(first[0])}</span>${first[1] ? ` · in full: ${EV.link(v.id)}` : ''}` : ''}</p>` : '' };
+      odd: odd ? `<p class="sm">The rule ${e(c.result)}, yet ${who === 'supervisor' ? 'the supervisor ruled' : who === 'harness' ? 'the harness ruled' : 'the AI judged'} the hypothesis ${e(v.result)}${first ? `: <span data-own="${who}">${e(first[0])}</span>${first[1] ? ` · in full: ${EV.link(v.id)}` : ''}` : ''}</p>` : '' };
   },
 
   // The head of a simulation's panel: its setting, who used it, its records.

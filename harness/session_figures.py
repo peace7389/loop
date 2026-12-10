@@ -159,7 +159,8 @@ def design_rounds(recs):
     {"tests": proposed (reviewed, or refused by the harness before any review), "reviewed": n, "rounds": {"mean": x, "max": n} per reviewed test,
      "approved_first": approved in round 1, "repaired_approved": approved after a repair, "contested": run although the supervisor still objected,
      "dropped": its hypothesis dropped after the last round, "unsettled": left sent back (its repair could not be read or used),
-     "refused_by_harness": refused before any review (no rival, or one under which the rule would hold too), "not_run": the harness could not use
+     "refused_by_harness": refused before any review (no rival, or one under which the rule would hold too; in the no-rival mode, 2026-12-10, only
+     by the harness's checks that need no rival), "not_run": the harness could not use
      the repair of the last round, so the test did not run (present only where it occurs)}"""
     rv = [r for r in recs if r["type"] == "review" and (r.get("body") or {}).get("gate") == "design" and (r.get("body") or {}).get("round")]
     if not rv:
@@ -198,7 +199,9 @@ def competitor_figures(recs):
     "refuted_by_competition": guesses refuted because they did not fit the result of a fair test; "held": tests held for a missing competitor or a
     failed Consistent}. A session of v2 (its reviews have the box Follows) adds "follows" to the questions, and: "cannot_tell", the boxes answered
     "cannot tell" at the reviews (every round) and at the rulings (the questions and the two fits); "changed", by question, the rulings that do not pass
-    a question the review passed (it replaces "misses" and "found_by_result", which stay at 0 there: the supervisor is no longer asked "foreseeable")."""
+    a question the review passed (it replaces "misses" and "found_by_result", which stay at 0 there: the supervisor is no longer asked "foreseeable").
+    A session in the no-rival mode (2026-12-10: no review asks Correct) has only "questions" (those its reviews hold), "cannot_tell" (at the reviews)
+    and "held"."""
     rv = [r for r in recs if r["type"] == "review" and r.get("by") == "supervisor" and (r.get("body") or {}).get("gate") == "design" and "honest" in (r.get("body") or {})]
     if not rv:
         return None
@@ -220,6 +223,11 @@ def competitor_figures(recs):
     v2 = any("follows" in r["body"] for r in rv)
     if v2:
         qs = ("follows",) + qs
+    if not any("correct" in r["body"] for r in rv):   # the no-rival mode (2026-12-10): no review asks Correct and no supervisor rules after a run, so only the
+        qs = tuple(q for q in qs if q != "correct")    # questions the reviews hold, the boxes they could not tell, and the tests held; no competitor figures
+        return {"cannot_tell": sum(1 for r in rv for q in qs if r["body"].get(q) == "cannot tell"),
+                "questions": {q: {"pass": sum(1 for r in last.values() if r["body"].get(q) == "pass"), "fail": sum(1 for r in last.values() if r["body"].get(q) == "fail")} for q in qs},
+                "held": sum(1 for r in last.values() if r["body"].get("decision") == "held")}
     new = {} if not v2 else {
         "cannot_tell": sum(1 for r in rv for q in qs if r["body"].get(q) == "cannot tell") + sum(len(v["body"].get("cannot_tell") or []) for v in rulings),
         "changed": {q: sum(1 for v in rulings if q in (v["body"].get("changed") or [])) for q in qs if q != "follows"}}
