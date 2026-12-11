@@ -5,7 +5,8 @@ SCRATCH sessions folder, with the fields the change-fixed mode records added by 
   S13            (X6, label hpcc_km1) a simulation beyond the brief: fixed_changed reorderPkts [262144, 8192] and simTimeMs [300, 600], why for
                  both, its params with the values used
   X6             runs[hpcc_km1].fixed: the same two changes as the design stated them
-  the report     beyond_brief: reorderPkts 8192 with its sentence, evidence S13; claim 10 cites S13 as well
+  the report     beyond_brief: reorderPkts 8192 with its sentence, evidence S13; claim 10 cites S13 as well (no field: the page works it out);
+                 claim 2 has beyond_brief ["S13"], the field the harness writes for a claim resting on such a simulation
 The copy leaves out drafts.jsonl, flowmon.xml and every ledger record of type draft (they are not read here). The path must contain "scratch"."""
 import json, shutil, sys
 from pathlib import Path
@@ -50,7 +51,8 @@ for line in (OUT / "ledger.jsonl").read_text().splitlines():
                 done.add("run")
     elif t == "report":
         b["beyond_brief"] = [{"setting": "reorderPkts", "value": 8192, "why": "Real cards hold about 8,192 packets out of order; hpcc at 1 km kept its goodput with that buffer.", "evidence": ["S13"]}]
-        b["claims"][9]["evidence"] = list(b["claims"][9]["evidence"]) + ["S13"]
+        b["claims"][9]["evidence"] = list(b["claims"][9]["evidence"]) + ["S13"]   # claim 10: marked from its evidence (the claim has no beyond_brief)
+        b["claims"][1]["beyond_brief"] = ["S13"]   # claim 2: marked from the field the harness writes (its evidence names no such simulation)
         done.add("report")
     lines.append(json.dumps(r))
 (OUT / "ledger.jsonl").write_text("\n".join(lines) + "\n")

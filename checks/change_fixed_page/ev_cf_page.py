@@ -15,8 +15,8 @@
               settings; s078's picture has neither
   31 flags    the session's settings table has "fixed settings open: on" in cf1, no such row in s078
   32 lists    who decides what, the told/cannot lists, the brief's card and the walk say "unless the AI gave a reason" in cf1 only
-  report      the final report has its part "Beyond the brief" (report card and the page's section); claim 10 (cites S13) carries the mark, claim 1
-              does not; the claim's box says it
+  report      the final report has its part "Beyond the brief" (report card and the page's section); claim 2 (its beyond_brief names S13, the
+              field the harness writes) and claim 10 (no field; its evidence cites S13) carry the mark, claim 1 does not; the claim's box says it
   box         the mark of S13 on its open panel: a box on hover that names the changes; the page does not move; the mark's text is at least 12 px
   form        New session: the tick "fixed settings" only in the RDMA form, after the notebook, unticked, nothing sent; ticked: change_fixed true;
               not sent from the two-host form even when ticked before; filled in from cf1 it is ticked and sent; from s078 unticked
@@ -79,6 +79,7 @@ PARTS = r"""() => { const M = EV.M, P = new DOMParser(), dom = h => P.parseFromS
   const rb = dom(EV.reportBody()); out.rep_part = !!rb.querySelector('[data-rp="beyond"] [data-beyond-part]'); out.rep_c10 = !!rb.querySelector('.rp-claim[data-claim="10"] [data-beyond]'); out.rep_c1 = !!rb.querySelector('.rp-claim[data-claim="1"] [data-beyond]');
   const pc = dom(EV.proposesCard()); out.page_part = !!pc.querySelector('[data-pr="beyond"] [data-beyond-part]');
   out.btn10 = EV.claimBtn(M.claims[9]).includes('data-beyond'); out.btn1 = EV.claimBtn(M.claims[0]).includes('data-beyond'); out.pop10 = EV.claimPop(10).includes('beyond the brief');
+  out.c2 = [!!rb.querySelector('.rp-claim[data-claim="2"] [data-beyond]'), EV.claimBtn(M.claims[1]).includes('data-beyond'), EV.claimPop(2).includes('beyond the brief'), (M.claims[1].beyond || null)];
   out.answer = EV.answerPop().includes('data-beyond');
   return out; }"""
 
@@ -133,7 +134,8 @@ async def main():
         say("unless the AI gave a reason" in o["who"] and "without a one-sentence reason" in o["lists"] and "unless the AI gave a reason" in o["brief"] and "unless it gave a reason" in o["walk"]
             and "unless the AI gave a reason" in o["line"], f"32 who decides what, the lists, the brief's card, the walk, the folded line: {o['line']!r}")
         say(o["rep_part"] and o["page_part"] and o["rep_c10"] and not o["rep_c1"] and o["btn10"] and not o["btn1"] and o["pop10"] and o["answer"],
-            f"report: its part (card {o['rep_part']}, page {o['page_part']}); claim 10 marked (card {o['rep_c10']}, button {o['btn10']}, box {o['pop10']}), claim 1 not ({o['rep_c1']}, {o['btn1']}); the answer's box {o['answer']}")
+            f"report: its part (card {o['rep_part']}, page {o['page_part']}); claim 10 marked from its evidence (card {o['rep_c10']}, button {o['btn10']}, box {o['pop10']}), claim 1 not ({o['rep_c1']}, {o['btn1']}); the answer's box {o['answer']}")
+        say(o["c2"][:3] == [True, True, True] and o["c2"][3] == ["S13"], f"report: claim 2 marked from its beyond_brief (the harness's field), its evidence naming no such simulation: card, button, box, field {o['c2']}")
 
         print("THE MARK'S BOX")
         await session(CF, "&item=S13")

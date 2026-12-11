@@ -297,10 +297,12 @@ Object.assign(EV, {
       facts: [...cs.map(c => [`${(EV.cfKind(c.k) || [''])[0]} ${EV.cfName(c.k)}`.trim(), `${EV.cfVal(c.k, c.now)} (the brief: ${EV.cfVal(c.k, c.was)})${c.why ? ' · the AI: “' + c.why + '”' : ''}`]), ...EV.cfKinds(cs).map(w => ['Warning', w])] }, short); },
   // the flag after a simulation's id, with a space before it; '' for a simulation that changed nothing the brief fixes
   simFlag(s, full) { const m = EV.simMark ? EV.simMark(s, !full) : ''; return m ? ' ' + m : ''; },
-  // the simulations a claim of the final report rests on that are beyond the brief: those it cites, those of the tests whose check or verdict it cites, those of an evidence table it cites
-  claimBeyond(c) { const M = EV.M; if (!M || !c) return [];
+  // the simulations a claim of the final report rests on that are beyond the brief: as the harness recorded them (the claim's beyond_brief), else
+  // worked out from its evidence: those it cites, those of the tests whose check or verdict it cites, those of an evidence table it cites
+  claimBeyond(c) { const M = EV.M; if (!M || !c) return []; if (Array.isArray(c.beyond)) return [...new Set(c.beyond.map(id => M.simById[id]).filter(Boolean))];
+    if (!M.sims.some(s => EV.simFixed(s).length)) return [];
     const sims = [...(c.evidence || []).map(id => M.simById[id]).filter(Boolean), ...(c.tests || []).flatMap(t => (M.testById[t] || {}).sims || []),
-      ...(c.evidence || []).filter(id => (M.byId[id] || {}).type === 'evidence').flatMap(id => { const r = M.byId[id], x = M.expById[r.body.experiment || r.parent]; return x ? x.sims : []; })];
+      ...(c.evidence || []).filter(id => (M.byId[id] || {}).type === 'evidence').flatMap(id => { const r = M.byId[id], x = M.expById[(r.body || {}).experiment || r.parent]; return x ? x.sims : []; })];
     return [...new Set(sims)].filter(s => EV.simFixed(s).length); },
   claimMark(c, short) { const ss = EV.claimBeyond(c); if (!ss.length) return '';
     return EV.cfMark(`beyond|claim|${c.n}`, { what: `claim ${c.n}`, lead: `This claim cites ${ss.length === 1 ? 'a simulation' : ss.length + ' simulations'} that changed settings the brief fixes: it rests in part on a network the brief does not give.`,
