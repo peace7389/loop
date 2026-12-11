@@ -2,17 +2,23 @@
     python3 -I same_page.py dump PORT OUT.json SID [SID ...]     the page served on 127.0.0.1:PORT (a scratch server: control.py of one tree)
     python3 -I same_page.py compare OLD.json NEW.json            what differs between two dumps
     python3 -I same_page.py words PORT SID [SID ...]             the no-rival session's page: phrases that must not be on it
-dump: for each session, the HTML the page draws for every turn's record (EV.logCard), every test pane (EV.testPanel), every hypothesis
-card (EV.hypCard), the research card and the steps of the session flow, each as a hash (the HTML is never printed). A drawing that
+dump: for each session, the HTML the page draws for every turn's record (EV.logCard), every test pane (EV.testPanel), its notebook card
+(EV.nbCard) and its picture (EV.flowSvg), every hypothesis card (EV.hypCard) and its chain (EV.chainCard), the research card, the setting
+card (EV.settingCard), the turn-by-turn table (EV.turnsFold) and the steps of the session flow, each as a hash (the HTML is never printed). A drawing that
 throws is recorded with its error. compare: how many parts are the same, and which differ. words: every part, searched for the phrases
-that would be false in a session without rivals, and for "undefined"."""
+that would be false in a session without rivals, and for "undefined".
+It needs Playwright and the libraries of headless Chromium, as ~/research/tools/evidence_checks/ev.sh sets them: run it as
+    LD_LIBRARY_PATH=~/research/tools/chromelibs/lib ~/research/tools/pw/bin/python3 -I same_page.py ...
+(compare needs neither)."""
 import hashlib, json, sys
 
 PARTS = """() => { const M = EV.M, out = {}, put = (k, f) => { try { out[k] = String(f()); } catch (e) { out[k] = 'ERROR ' + e.message; } };
   for (const t of M.turns) put('log ' + t.n, () => EV.logCard(t.n));
-  for (const T of M.tests) put('test ' + T.id, () => EV.testPanel(T.id));
-  for (const h of M.hyps) put('hyp ' + h.id, () => EV.hypCard(h.id));
+  for (const T of M.tests) { put('test ' + T.id, () => EV.testPanel(T.id)); put('nb ' + T.id, () => EV.nbCard(T)); put('flow ' + T.id, () => EV.flowSvg(T, 900)); }
+  for (const h of M.hyps) { put('hyp ' + h.id, () => EV.hypCard(h.id)); put('chain ' + h.id, () => EV.chainCard(h)); }
   put('research', () => EV.researchCard());
+  put('setting', () => EV.settingCard());
+  put('turns', () => EV.turnsFold());
   put('steps', () => JSON.stringify(M.steps.map(s => [s.turn, s.lane, s.kind, s.label])));
   return out; }"""
 FALSE = ("its rival:", "recorded before decision rules named a rival", "undefined", "ruled by the supervisor", "the supervisor rules:", "judged by the AI",

@@ -1997,8 +1997,8 @@ it." The mode is a flag a new session starts with; a session without it is as be
   started with (`--no-rival` the other way is refused). It turns on the path of the boxes (`COMP["on"]`) and off the rival (`COMP["rival"]`
   False). `session.json`'s flags hold `no_rival: true` only when it is on; the supervisor's entry says `questions: "follows, honest,
   consistent"` and `rulings: "none: the harness rules from the checks (the no-rival mode)"`. `control.py`'s `/api/session` takes
-  `"no_rival": true` (the arm "supervised" only); the New session form has the row "a rival in each test", and a session's list of switches
-  shows it.
+  `"no_rival": true` (the arm "supervised" only); the New session form has the row "a rival in each test" ("New session from this setup"
+  copies it), and the table "how the AI runs" of a session's setting has the row "no rival" only for a session that ran in the mode.
 - **The researcher's instructions** (`NO_RIVAL_LEAN`, applied over LEAN_PROMPT after COMP_LEAN's own shortenings): the supervisor checks two
   steps, a guess and a test (Follows, Honest, Consistent); after a test has run the harness rules from its checks, and the ruling closes the
   hypothesis; a guess is refuted when every hypothesis from it was refuted; a rule is `for` and `decision_rule`; no objections (the list ends
