@@ -82,25 +82,26 @@ def test_brief(brief, out):
 
 
 def built(brief_id):
-    """The texts of a new session on this brief in each arm, as loop.main builds them (loop.built_texts): {arm: system text}, and the brief's own texts."""
+    """The texts of a new session on this brief in each arm, as loop.main builds them (loop.built_texts): {arm: system text}, and the brief's own texts.
+    The arm supervised twice: as a session starts by default, and in the no-rival mode (--no-rival on, 2026-12-10), under its own label."""
     import loop
     H = tools.HARNESS
     texts = {}
-    for arm, competitors in (("supervised", True), ("hypotheses", False), ("plain", False)):
+    for label, arm, competitors, rival in (("supervised", "supervised", True, True), ("hypotheses", "hypotheses", False, True), ("plain", "plain", False, True), ("supervised, no rival", "supervised", True, False)):
         brief = {**tools.load_brief(brief_id), **tools.MANIFEST}
         if tools.is_rdma(brief):   # an RDMA network: its own outputs and the tools as told for it, as tools.open_session gives them (2026-12-03)
             brief["outputs"] = rdma.outputs(brief); brief["tools"] = rdma.tools_told(brief["tools"])
         elif brief.get("topology"):
             brief["outputs"] = network.outputs(brief["topology"]); brief["tools"] = network.tools_told(brief["tools"])
-        loop.COMP["on"] = competitors
+        loop.COMP["on"], loop.COMP["rival"] = competitors, rival
         schema = loop.answer_format(json.loads((H / "schema.json").read_text()), brief)
         short = loop.SHORT_FORMAT and arm == "hypotheses"
         try:
-            schema, system = loop.built_texts(schema, (H / "prompt.txt").read_text(), brief, arm, competitors, short)
+            schema, system = loop.built_texts(schema, (H / "prompt.txt").read_text(), brief, arm, competitors, short, rival=rival)
         except Exception as e:   # an arm this brief cannot run in (the loop would stop at its start with the same words)
-            texts[f"{arm}: the instructions"] = None; texts[f"{arm}: NOT BUILT"] = str(e)
+            texts[f"{label}: the instructions"] = None; texts[f"{label}: NOT BUILT"] = str(e)
             continue
-        texts[f"{arm}: the instructions"] = system
+        texts[f"{label}: the instructions"] = system
         descr = []
         def walk(node, path=""):
             if isinstance(node, dict):
@@ -109,8 +110,8 @@ def built(brief_id):
             elif isinstance(node, list):
                 for v in node: walk(v, path)
         walk(schema)
-        texts[f"{arm}: the answer format's descriptions"] = "\n".join(descr)
-    loop.COMP["on"] = False
+        texts[f"{label}: the answer format's descriptions"] = "\n".join(descr)
+    loop.COMP["on"], loop.COMP["rival"] = False, True
     texts["the supervisor: its instructions"] = loop.SUPERVISOR
     b = tools.load_brief(brief_id)
     texts["the brief: its task"] = b["task"]; texts["the brief: its description"] = b["description"]

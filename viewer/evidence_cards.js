@@ -112,6 +112,9 @@ Object.assign(EV, {
     // a supervised session: the verdicts of the turn are the supervisor's and stand in a part of their own, with the ground of each and what it was shown
     const bySup = r => EV_DATA.by(r) === 'supervisor', own = t.verdicts.filter(v => !bySup(v)), supRecs = M.recs.filter(r => r.turn === n && bySup(r) && EV.seen(r.id));
     const supPart = M.supervised ? `<div class="who" data-by="supervisor" id="lg-sup"><h3>4 · What the supervisor said, and on what ground</h3>${supRecs.length ? `<ul style="margin:0;padding-left:18px">${supRecs.map(supLine).join('')}</ul>` : '<p class="sm mut">nothing in this turn: no new guess, no test and no objection came before it</p>'}<p class="sm">The supervisor is a second AI, asked apart from the researcher. It is shown the guess, the hypothesis, the decision rules, the planned simulations and the measured numbers, never the researcher’s observations or reasons.</p></div>` : '';
+    // the no-rival mode (2026-12-10): the rulings of the turn are the harness's, from its checks, with no supervisor call after the run
+    const hRul = (t.rulings || []).filter(v => EV_DATA.by(v) === 'harness' && EV.seen(v.id));
+    const hPart = hRul.length ? `<div class="who" data-by="harness" id="lg-hrul"><h3>5 · How the harness ruled, from its checks</h3><ul style="margin:0;padding-left:18px">${hRul.map(v => `<li data-step="${M.recStep[v.id] ?? 0}" data-ruling="${e(v.id)}">${EV.term('Ruling', 'verdict')} ${EV.link(v.id)} on ${EV.link(v.body.for)}: ${EV.verdictRes(v.body.result)}${v.body.contested ? ' <span class="warnc">(the test ran contested)</span>' : ''} · <span data-own="harness">${e(v.body.because || '')}</span></li>`).join('')}</ul><p class="sm">This session ran without rivals (the operator’s choice): after a test has run, the harness rules from its checks, with no supervisor call. Every rule held: supported; one failed: refuted; otherwise, or when the test ran while the supervisor still objected, inconclusive.</p></div>` : '';
     const objs = M.recs.filter(r => r.turn === n && r.type === 'objection' && EV.seen(r.id));
     const dec = [...objs.map(o => `<li data-step="${M.recStep[o.id] ?? 0}">${EV_ICON.objection} objects to the ruling ${EV.link(o.body.to)} on ${EV.link(o.body.for)}: <span data-own="model">${e(o.body.because)}</span></li>`), ...own.map(v => `<li>${EV.term('Verdict', 'verdict')} ${EV.link(v.id)} on ${EV.link(v.body.for)}: ${EV.verdictRes(v.body.result)}${EV.rests((M.hypById[v.body.for] || {}).verdict && M.hypById[v.body.for].verdict.id === v.id ? M.hypById[v.body.for].verdict : null)}</li>`),
       ...t.drops.map(d => `<li>${EV_ICON.drop} dropped ${EV.link(d.body.for)}</li>`),
@@ -127,7 +130,7 @@ Object.assign(EV, {
     const live = EV.liveNowCard ? EV.liveNowCard(n) : '', writing = !!live && EV.liveNow().phase === 'reply' && !dec.length, wait = '<span class="mut" data-wait-reply="1">not there yet: the reply is being written</span>';
     return `<h2>${EV_ICON.turn} Work log, turn ${n} <small>built from the model's recorded answer and the harness's turn record</small></h2>${live}${had}
       <div class="who" data-by="model"><h3>2 · What it decided</h3><ul style="margin:0;padding-left:18px">${dec.join('') || (writing ? `<li style="list-style:none;margin-left:-18px">${wait}</li>` : '<li class="mut">nothing usable</li>')}</ul></div>
-      <div class="who" data-by="model"><h3>3 · Why, in its own words</h3>${writing ? `<p class="sm">${wait}</p>` : why.join('')}</div>${supPart}`;
+      <div class="who" data-by="model"><h3>3 · Why, in its own words</h3>${writing ? `<p class="sm">${wait}</p>` : why.join('')}</div>${supPart}${hPart}`;
   },
 
   briefCard() {

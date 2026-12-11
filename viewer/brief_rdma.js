@@ -83,7 +83,7 @@ const BRIEF_RDMA = {
     // (2026-12-01: a copy of s073, both agents local, came up with the supervisor's default, DeepSeek V4 Flash)
     const f = m.flags || {}, nw = EV.nw;
     nw.budget = ''; nw.draft = f.draft || 'on'; nw.tokens = f.max_tokens == null ? '' : String(f.max_tokens); nw.temp = f.temperature == null ? '' : String(f.temperature);
-    nw.baseline = f.baseline !== false && f.baseline !== 'off'; nw.arm = f.arm === 'supervised' ? 'supervised' : 'hypotheses'; nw.resmodel = EV.resModelOf(f); nw.supmodel = EV.supModelOf(f); nw.notebook = f.notebook === 'on' ? 'on' : 'off';
+    nw.baseline = f.baseline !== false && f.baseline !== 'off'; nw.arm = f.arm === 'supervised' ? 'supervised' : 'hypotheses'; nw.resmodel = EV.resModelOf(f); nw.supmodel = EV.supModelOf(f); nw.norival = f.arm === 'supervised' && f.no_rival === true; nw.notebook = f.notebook === 'on' ? 'on' : 'off';
     R.s.msg = { text: `Filled in from session ${sid} (its brief ${g.id}); it is saved under a new name, with the session's settings of its agents.` }; R.draw();
   },
   // a value as the brief holds it: a whole number, a number, or a text
@@ -273,6 +273,7 @@ const BRIEF_RDMA = {
     const runs = `<div class="kv" id="rd-flags">${fl('draft before the answer', `<select data-ch="nw" data-k="draft"><option${nw.draft === 'on' ? ' selected' : ''}>on</option><option${nw.draft === 'off' ? ' selected' : ''}>off</option></select>`, 'default: on')}
         ${fl('baseline simulation first', `<label style="font-weight:400"><input type="checkbox" data-ch="nw" data-k="baseline"${nw.baseline ? ' checked' : ''}> run it</label>`, 'default: on')}
         ${fl('who rules on the tests', EV.armField(), 'default: a researcher and a supervisor')}
+        ${fl('a rival in each test', EV.noRivalField(), 'default: a rival in each test · ticked: none, and the checks decide each ruling · only with a supervisor')}
         ${fl('the researcher’s notebook', EV.notebookField(), 'default: off · notes of the researcher’s own, shown to it in every later request, never to the supervisor')}
         ${fl('the researcher’s AI model', EV.modelField('res'), 'default: local, the model on this machine · or a model on OpenRouter')}
         ${fl('the supervisor’s AI model', EV.modelField('sup'), 'default: DeepSeek V4 Flash on OpenRouter · or local, the model on this machine · only with a supervisor')}</div>`;

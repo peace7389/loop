@@ -900,6 +900,7 @@ loop.py [--session ID] [--brief ID] [--budget N] [--draft on|off] [--max-tokens 
 | `--policy` | `share` | the scheduling policy (`--mode` is still accepted) |
 | `--temperature` | 0.3 | |
 | `--baseline` | `on` | on an empty ledger, first run the harness's own experiment X0 |
+| `--no-rival` | `off` | the arm "supervised" only: a session with no rival at all (8.11); a continued session keeps what it started with |
 
 **DECISION (2026-11-11): the defaults are `--draft on --max-tokens 32000`.**
 With 8,000 and 16,000 tokens answers were cut off (s001, s003).
@@ -1156,7 +1157,7 @@ Tests: `harness_checks/test_room.py` (fakes of both servers: the texts, both req
 thinking_cut); `checks/room_real/` (requests of s078 that reached the limit, again on the model server through the
 new path).
 
-**The researcher's notebook, behind a switch** (all arms; 2026-12-11, the branch `notebook`, not deployed; part B of the
+**The researcher's notebook, behind a switch** (all arms; 2026-12-11, built on the branch `notebook`, merged into main 2026-12-11, off by default; part B of the
 notebook sheet, the operator, 2026-12-10: "Part B: yes, on the branch notebook"). `--notebook on|off`, default off. A new
 session takes it; a continued one keeps its own (`--notebook` given against it is refused). `session.json` says
 `"notebook": "on"` only when it is on; the page's New session form sends it for a new session only (`control.py`).
@@ -2016,6 +2017,66 @@ is one patch script `v2/s*.py`). What it changes, by the sections above:
 
 The supervised researcher's instructions with competitors are 9,978 characters of the limit of 10,000 (without the paragraph on changes of the
 network, which is about 3,400).
+
+### 8.11 The no-rival mode (2026-12-10; built on the branch `no-rival`, merged into main 2026-12-11, off by default)
+
+The operator, 2026-12-10: "I want a mode with no rival at all", then, on `plans/2026-12-10-no-rival-mode-plan.md`: "build it on the branch
+"no-rival", with the mechanical ruling (i), no supervisor call after a run", "Drop fits entirely", and "keep competes_with on guesses as an
+optional mark ("another explanation of the same result"), so the chain rule's exception stays. No test names it; the supervisor does not judge
+it." The mode is a flag a new session starts with; a session without it is as before, byte for byte (below).
+
+- **The flag.** `loop.py --no-rival on|off` (default off), the arm "supervised" only: another arm is refused, and a continued session keeps what it
+  started with (`--no-rival` the other way is refused). It turns on the path of the boxes (`COMP["on"]`) and off the rival (`COMP["rival"]`
+  False). `session.json`'s flags hold `no_rival: true` only when it is on; the supervisor's entry says `questions: "follows, honest,
+  consistent"` and `rulings: "none: the harness rules from the checks (the no-rival mode)"`. `control.py`'s `/api/session` takes
+  `"no_rival": true` (the arm "supervised" only); the New session form has the row "a rival in each test" ("New session from this setup"
+  copies it), and the table "how the AI runs" of a session's setting has the row "no rival" only for a session that ran in the mode.
+- **The researcher's instructions** (`NO_RIVAL_LEAN`, applied over LEAN_PROMPT after COMP_LEAN's own shortenings): the supervisor checks two
+  steps, a guess and a test (Follows, Honest, Consistent); after a test has run the harness rules from its checks, and the ruling closes the
+  hypothesis; a guess is refuted when every hypothesis from it was refuted; a rule is `for` and `decision_rule`; no objections (the list ends
+  "7. report"); a guess's `competes_with` is "only a mark that it is another explanation of the same result", and the chain's exception stands
+  with it. Two-hosts-open: 9,764 characters (10,407 with competitors; the limit 10,500).
+- **The answer format**: a decision rule is `{for, decision_rule}`; no `objections`; a guess keeps `competes_with`. **The repair**:
+  `REPAIR_SYSTEM_NR`, its format `{decision_rule, runs}`, its request without the rival lines and the list of live guesses, its record
+  `{for, round, decision_rule, runs}`.
+- **The harness's checks** before a review: `competitor_problem` and `rival_problem` are not applied (`rival_check`); every check that needs no
+  rival is.
+- **The review**: three boxes, Follows, Honest and Consistent without its clause on the competing guess (`QUESTIONS_NR`, `QUESTIONS_ASK_NR`,
+  `REVIEW3_SCHEMA_NR`: new constants; the four-box ones are unchanged). No Correct, no outcome under a competing guess, no `missing`, no follow-up
+  question, no list of the guesses for a missing cause. Approved when the three pass, sent back otherwise; after the last round a test is held
+  (not run, its hypothesis stays open) when Consistent does not pass, and contested (run) otherwise. The "cannot tell" fallback and the batched
+  first review follow the mode. No record of the mode holds a rival key (check, review round, repair).
+- **The ruling** (`rule_from_checks`, written `by: "harness"`; no supervisor call after a run, and the rulings of an experiment are not sent ahead
+  together): every rule HELD: supported; one FAILED: refuted; otherwise (a rule the harness could not check) inconclusive; a test run contested:
+  inconclusive, whatever its checks gave. A check decided within the tolerance counts as its result says. The record is `{for, experiment, result,
+  because, checks, contested?, follows?}`: no fits, no competing guess, no boxes of its own. `standing_ruling` reads it, so a guess is refuted
+  only when every hypothesis from it was refuted with Follows passed (path B). An objection or a verdict of the researcher is refused
+  (`RULED_BY_CHECKS`); the last turn says the rulings are the harness's.
+- **Kept**: the supervisor's reading of each new guess (`ground_of`; for a guess with `competes_with` its paragraph says, since 2026-12-11, "The
+  researcher marks it as another explanation of the same result as Y1, whose guess is: ... so it may cite Y1's records without a new one. Here the
+  defect repeats means that it names the same cause as Y1." It no longer says "whether it is about the same result is for you to say", because
+  the supervisor does not judge the mark; the harness checks only that the mark names a live guess), the supervisor's
+  look for findings after the reply (`LOOK_AFTER_REPLY`, `sup_findings_of`, with its list of the guesses; the operator, 2026-12-11: "No-rival
+  mode: the supervisor still reviews the findings"; test_no_rival.py checks that it is asked), and the question at the report
+  whether the ruling on a tested hypothesis settles one never tested (A4, `same_claim_request`: it names the ruling, not who made it).
+- **The ledger text**: `shown()` reads the mode, not the record's keys, for a round's rules and boxes and for a repair; a ruling of the harness
+  reads "by the harness on H1, from its checks: supported. every rule held (C1)"; a refuted guess ends "and no guess may name it as another
+  explanation of the same result" (with rivals: "and no guess or test may name it as a competitor"; no test names one in this mode, 2026-12-11).
+- **The page**: a ruling of the harness is a ruling (the test pane's "Ruling" with the sentence "Ruled by the harness from its checks, with no
+  supervisor call after the run: this session ran without rivals (the operator's choice) ..."; the chain; the turn's record, part "5 · How the
+  harness ruled, from its checks"; the step "the harness rules from the checks"; the hypothesis card; the turn-by-turn table; the picture of a
+  test); a review round draws no rival (`M.noRival`, from `flags.no_rival`); the research card's rival row says "not applicable: this session ran
+  without rivals (the operator's choice)". Every branch reads a ruling by the harness or the session's flag, so a session without it draws as
+  before.
+- **Figures**: `session_figures.competitor_figures` of a session whose reviews have no Correct gives only `questions` (those its reviews hold),
+  `cannot_tell` and `held`.
+- **The proofs** (`checks/no_rival/`): `run_same.sh` (the instructions and the format of every brief in every arm, and the requests and ledger
+  texts of every stored session rebuilt, against main 10db5fd: 6,125 of 6,126 items the same, the other being the constant `COMP` itself);
+  `same_sessions.py` (the scripted sessions of a harness check, such as `harness_checks/test_stage5.py` or `test_supervised.py`, run by both harnesses and compared file by file); `same_figures.py`
+  (every figure of the 76 stored sessions the same); `same_page.py` (the page of every stored session, part by part, the same before and after;
+  the no-rival session's page searched for false phrases); `test_no_rival.py` with `scripted_nr.py` (two scripted sessions of the mode: rounds,
+  held and contested tests, rulings from the checks, a guess refuted through its hypothesis, the batched first review, nothing asked of the
+  supervisor that the mode does not ask).
 
 ## 9. What the model can reach: `tools.py`
 

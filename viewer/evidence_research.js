@@ -48,7 +48,8 @@ Object.assign(EV, {
           links: `the order of the first test: ${tl(timed[0])}${late.length ? ` · those that name an earlier simulation: ${few(late, tl)}` : ''}` }; })());
     // 3 · makes predictions that could fail
     const rivalRec = M.recs.some(r => r.type === 'experiment' && r.body && (r.body.decision_rules || r.body.rules || []).some(q => 'rival' in q));
-    out.push(!rules.length ? { key: 'rival', word: 'absent', text: 'no decision rule yet', n: 0, of: 0 } : !rivalRec ? nr('rival', 'this session was recorded before decision rules named a rival')
+    out.push(!rules.length ? { key: 'rival', word: 'absent', text: 'no decision rule yet', n: 0, of: 0 } : M.noRival ? { key: 'rival', word: 'not applicable', text: 'not applicable: this session ran without rivals (the operator’s choice)', n: null, of: null }
+      : !rivalRec ? nr('rival', 'this session was recorded before decision rules named a rival')
       : (() => { const n = rules.filter(T => T.rival).length, cs = rules.map(chk).filter(Boolean), held = cs.filter(c => c.result === 'held').length, failed = rules.filter(T => chk(T) && chk(T).result === 'failed'), voids = cs.filter(c => c.void).length;
         return { key: 'rival', n, of: rules.length, held, failed: failed.length, void: voids, word: EV.rsWord(n, rules.length), text: `${n} of ${rules.length} name a rival; ${held} held, ${failed.length} failed${voids ? `; ${voids} void, counted apart` : ''}`, links: failed.length ? `the tests that failed: ${few(failed, tl)}` : 'no test failed' }; })());
     // 4 · accepts a result against its expectation
