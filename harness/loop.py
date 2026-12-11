@@ -583,6 +583,8 @@ def experiment(ledger, turn, parent, ex, zero=False):
             if r.get("fixed"):   # the mode (--change-fixed on): what it changed beyond the brief ({name: [the brief's value, the value used]}) and why
                 body["fixed_changed"] = {x["setting"]: [brief["system"].get(x["setting"]), body["params"].get(x["setting"], x["value"])] for x in r["fixed"]}
                 body["why"] = {x["setting"]: x["why"] for x in r["fixed"]}
+        if FIXED["on"] and body.get("fixed_changed"):   # the mode: the evidence line says what the simulation changed beyond the brief, and why
+            changed += "; " + fixed_body_say(body)
         if own and "metrics" in body:
             if (results.get(r["label"]) or {}).get("probe_same") is False:   # the simulation without the probe gave another result: its finer record is not used
                 body["probe"] = "not used: the same simulation run without the probe gave another result"
@@ -642,7 +644,7 @@ def shown(r, st):
         return f"{b['for']}: {flat(b['why'])}"
     if t == "experiment":
         sims = "; ".join(f"{x['label']} {{{', '.join(f'{k}={v}' for k, v in x['params'].items()) or 'defaults'}}}"
-                         + ("".join(f" [{k}: asked {a}, used {u}]" for k, (a, u) in x["clamped"].items())) for x in b["runs"])
+                         + ("".join(f" [{k}: asked {a}, used {u}]" for k, (a, u) in x["clamped"].items())) + (f" [{fixed_items_say(x['fixed'])}]" if x.get("fixed") else "") for x in b["runs"])
         return ((f"test of {', '.join(b['tests'])}" + (f" | its question: {flat(b['question'])}" if b.get("question") else "") if b["kind"] == "test" else f"explore: {flat(b['question'])}") + (f" | varied: {', '.join(b['varied'])}" if b["varied"] else "")
                 + (f" | control: {b['control']}" if b["control"] else "") + f" | simulations: {sims}"
                 + "".join(f" | decision rule for {x['for']}: {flat(x.get('decision_rule', x.get('rule')))}" + (f" (rival: {flat(x['rival'])})" if x.get("rival") else "") + (f" (competes with {x['competes_with']})" if x.get("competes_with") else "")
@@ -2168,6 +2170,10 @@ def check_report(rep, brief, ids, ledger=None, lean=False):
         return f"report.claims cites ids that are not in the ledger: {', '.join(map(str, missing))}"
     if not isinstance(open_q, list) or not all(isinstance(q, str) for q in open_q):
         return "report.open_questions must be a list of texts (it may be empty)"
+    if FIXED["on"] and rep.get("beyond_brief") not in (None, []):   # the mode: fixed settings the researcher would change, beside the recommendation, never in it
+        why = beyond_problem(rep["beyond_brief"], rec, brief, ledger)
+        if why:
+            return f"report.beyond_brief: {why}"
     return None
 
 def experiment_problem(ex, brief, ledger, left, st, lean=False):
@@ -2714,6 +2720,8 @@ def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervi
     report = t.get("report")
     if isinstance(report, dict) and isinstance(report.get("claims"), list):   # a claim may cite a run by its id: it stands for that run's simulation (2026-11-22; readings by their T ids are ledger ids already)
         report = {**report, "claims": [{**c, "evidence": list(dict.fromkeys(of_run(a) for a in c["evidence"]))} if isinstance(c, dict) and isinstance(c.get("evidence"), list) else c for c in report["claims"]]}
+    if FIXED["on"] and isinstance(report, dict) and isinstance(report.get("beyond_brief"), list):   # the mode: and in beyond_brief's evidence
+        report = {**report, "beyond_brief": [{**x, "evidence": list(dict.fromkeys(of_run(a) for a in x["evidence"]))} if isinstance(x, dict) and isinstance(x.get("evidence"), list) else x for x in report["beyond_brief"]]}
     if report is None:
         if t.get("done") and not mode:
             no.append(("done", "done needs the final report: fill report, or set done to false"))
@@ -3787,6 +3795,12 @@ def fixed_items_say(items):
     return fixed_say([(x["setting"], x["value"], system.get(x["setting"]), x["why"]) for x in items])
 
 
+def fixed_body_say(body):
+    """fixed_say for a simulation record that changed fixed settings ("" for one that did not)."""
+    ch = body.get("fixed_changed") or {}
+    return fixed_say([(k, u, b, (body.get("why") or {}).get(k, "")) for k, (b, u) in ch.items()]) if ch else ""
+
+
 def fixed_format(schema):
     """The answer format with the mode's parts: each design's fixed (optional; its setting one of the opened ones), the opened settings among what
     varied, a need's varies and no_difference may name (where the arm asks for them), and the report's beyond_brief (optional)."""
@@ -3804,8 +3818,76 @@ def fixed_format(schema):
     rp = schema["properties"]["report"]["anyOf"][0]["properties"]
     if "enum" in ((rp.get("no_difference") or {}).get("items") or {}):
         rp["no_difference"]["items"]["enum"] = rp["no_difference"]["items"]["enum"] + names
+    rp["beyond_brief"] = {"type": "array", "description": "only in this session: fixed settings of the brief you would recommend changing, beside the recommendation (which states the knobs only); "
+                          "each with its value, why, and the simulations that show it (their ids); marked as beyond the brief, never scored; empty or left out: none",
+                          "items": {"type": "object", "additionalProperties": False, "required": ["setting", "value", "why", "evidence"], "properties": {
+                              **item["properties"], "evidence": {"type": "array", "items": {"type": "string"}, "description": "the ids of the simulations that show it (for example S4)"}}}}
     return schema
 
+
+def beyond_sims(ids, ledger):
+    """The simulations beyond the brief (a fixed setting changed) that the records ids rest on: a simulation itself; the simulations of an evidence table
+    or an experiment; of a check, those its rule names; of a ruling, those of its checks; of a reading, its run's."""
+    by = {r["id"]: r for r in ledger}
+    sims = [r for r in ledger if r["type"] == "simulation"]
+    of_x = lambda xid, labels=None: [s["id"] for s in sims if s.get("parent") == xid and (labels is None or s["body"].get("label") in labels)]
+    out = []
+    for i in ids:
+        r = by.get(i) if isinstance(i, str) else None
+        if r is None:
+            continue
+        t, b = r["type"], r.get("body") or {}
+        if t == "simulation":
+            got = [i]
+        elif t == "evidence":
+            got = of_x(b.get("experiment"))
+        elif t == "experiment":
+            got = of_x(i)
+        elif t == "check":
+            got = of_x(b.get("experiment"), set(re.findall(r"@([A-Za-z0-9_]+)", str(b.get("decision_rule")))))
+        elif t == "verdict":
+            got = beyond_sims([c for c in b.get("checks") or [] if isinstance(c, str)], ledger)
+        elif t == "result":
+            args = ((by.get(r.get("parent")) or {}).get("body") or {}).get("args") or {}
+            got = [s["id"] for s in sims if s["body"].get("run_id") == (args.get("run_id") or args.get("run"))]
+        else:
+            got = []
+        out += [s for s in got if (by[s].get("body") or {}).get("fixed_changed")]
+    return sorted(set(out), key=lambda s: int(re.sub(r"\D", "", s) or 0))
+
+
+def beyond_problem(items, rec, brief, ledger):
+    """What is wrong with a report's beyond_brief, or None: each item an opened setting, a value within its allowed values (at the recommendation)
+    that is not the brief's, its reason, and the simulations that show it, at least one of which changed that setting."""
+    if not isinstance(items, list):
+        return "it is a list (it may be empty) of {setting, value, why, evidence}"
+    try:
+        base = {**rdma.values(brief), **tools.clamp(rec if isinstance(rec, dict) else {}, brief)[0]}
+    except (ValueError, TypeError):
+        base = rdma.values(brief)
+    sims = {r["id"]: r for r in ledger or [] if r["type"] == "simulation"}
+    for x in items:
+        if not isinstance(x, dict) or not isinstance(x.get("evidence"), list) or not x["evidence"]:
+            return "each item states setting, value, why and evidence: the ids of the simulations that show it"
+        acc, bad = rdma.fixed_ok([{k: x.get(k) for k in ("setting", "value", "why")}], base, FIXED["open"])
+        if bad:
+            return bad[0]
+        if not acc:
+            return f"{x.get('setting')}={x.get('value')} is the brief's own value: there is nothing to recommend beyond the brief"
+        not_sims = [e for e in x["evidence"] if e not in sims]
+        if not_sims:
+            return f"evidence names {', '.join(map(str, not_sims))}, which {'is not a simulation' if len(not_sims) == 1 else 'are not simulations'} of this session (give their S ids)"
+        if not any(x["setting"] in (sims[e]["body"].get("fixed_changed") or {}) for e in x["evidence"]):
+            return f"no simulation its evidence names changed {x['setting']}: name one that ran beyond the brief in that setting"
+    return None
+
+
+def fixed_marks(report, ledger):
+    """The report with the harness's marks (the mode): each claim whose evidence rests on a simulation beyond the brief gets beyond_brief, the ids of
+    those simulations, worked out from its evidence ids (beyond_sims), not left to the researcher."""
+    claims = report.get("claims") if isinstance(report.get("claims"), list) else []
+    marked = [{**c, "beyond_brief": s} if isinstance(c, dict) and (s := beyond_sims(c.get("evidence") or [], ledger)) else c for c in claims]
+    return {**report, "claims": marked} if marked != claims else report
 
 FINDING_ABOUT = {"plain": "the ids of the records it rests on: evidence tables, simulations or readings (for example E2, T7)",
                  "supervised": "the ids of the records it rests on: evidence tables, simulations, checks, rulings or readings (for example E2, C3, T7)"}
@@ -4753,6 +4835,8 @@ def main():
                 _note(ledger, turn, "report", f"the report is held back: these findings were never looked at (no reading, check or evidence reaches them): {', '.join(unseen)}. "
                       "Look at each first (a reading, a measurement on simulations already run, or a test), or close it with the records that explain it; then give the report")
                 report = None
+            if report is not None and FIXED["on"]:   # the mode: each claim whose evidence rests on a simulation beyond the brief is marked, by the harness
+                report = fixed_marks(report, ledger)
             if report is not None:   # every finding not closed stands in open_questions by its id
                 report, added = findings_in_report(report, ledger)
                 if added:
