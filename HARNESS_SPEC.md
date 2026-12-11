@@ -2078,6 +2078,50 @@ it." The mode is a flag a new session starts with; a session without it is as be
   held and contested tests, rulings from the checks, a guess refuted through its hypothesis, the batched first review, nothing asked of the
   supervisor that the mode does not ask).
 
+### 8.12 The change-fixed mode (2026-12-11; built on the branch `change-fixed`, not merged, off by default)
+
+The operator, 2026-12-11, on `plans/2026-12-11-change-fixed-settings-plan.md`: "The plan is approved with two changes: 1. First
+version: open only the settings whose safe range has no question mark, plus reorderPkts (0 to 262144) and simTimeMs (100 to 1000).
+The others stay closed. ... 2. The table in each request covers only the opened settings." Then: "Link speeds: keep both closed."
+Its four proposals agreed: trafficScope closed; the recommendation states the knobs only, a fixed setting the researcher would change
+goes in a separate marked part; the supervisor sees the sentences, with no new question; a change out of range is refused, not clamped.
+
+- **The switch.** `loop.py --change-fixed on|off` (default off), POST /api/session `change_fixed: true`, a tick on the RDMA form after
+  "the researcher's notebook". RDMA briefs only: any other brief is refused (no session folder is left behind), and so is a continued
+  session, which keeps its own setting. session.json flags get `change_fixed: true` and `fixed_open` {setting: its allowed values in
+  words} only with it on.
+- **What opens.** `rdma.SAFE`: 28 settings (traffic, avoidSameLeaf, startSpreadUs, trafficSeed, feedbackRouting, rtxMode, reorderPkts
+  0-262144, lossRecovery, holdSender, ownNotice, window, pfc, headroom, ecn, kminKb, kmaxKb, pmax, minRateMbps, ewmaGain,
+  clampTargetRate, rateOnFirstCnp, targetUtil, fastReact, multiRate, sampleFeedback, simTimeMs 100-1000, measureFromMs, seed), less any
+  the brief already makes a knob. Closed: the network's shape, both link speeds, trafficScope and the 21 others whose safe range is
+  unsure (`plans/2026-12-11-ranges-for-jakob.md`, for Jakob). GET /api/rdma also returns `safe`.
+- **The researcher.** Each request (a turn's and the repair's) gets the part "FIXED SETTINGS YOU MAY CHANGE, WITH A REASON": the rule
+  (844 characters) and one line per opened setting (its meaning, the brief's value, its allowed values): 6,294 to 6,784 characters
+  (about 1,600 to 1,700 tokens) for the eight long-cable briefs. The instructions are unchanged (10,407 characters). A design may list
+  `fixed`: [{setting, value, why}]. A change without a reason, of a closed setting or out of range is refused with the reason; a change to
+  the brief's own value is dropped quietly, as clamp drops one for a knob. Where the harness writes the task (a brief with no task of its
+  own), it adds one clause naming the opened settings.
+- **Counting.** A changed fixed setting counts as a changed setting: the simulations a rule compares still differ in one setting only;
+  a change of a fixed setting makes another simulation (the design key), and the same change written otherwise is the same one.
+- **The records.** experiment runs[i].fixed; simulation `fixed_changed` {setting: [the brief's value, the value used]} and `why`
+  {setting: sentence} (a reused simulation copies them); the evidence line says "beyond the brief: setting=value (the brief: value),
+  because ...". The supervisor's system text gets one line saying so; the judge one sentence. A simulation that changes measureFromMs is
+  measured from its own.
+- **The report.** The recommendation states the knobs only. `beyond_brief`: [{setting, value, why, evidence}] is checked (an opened
+  setting, in range, a simulation that changed it, a reason), and each claim whose evidence rests on such a simulation gets
+  `beyond_brief`: [its simulation ids].
+- **The page.** One mark, "⚑ beyond the brief", with a hover box (each change, the brief's value, the sentence, the warning for its kind)
+  wherever a simulation, a design or a claim is shown; a changed setting moves into the main table of its result; the comparison
+  reference and the best simulation are taken from simulations within the brief; the report's beyond_brief is its own part; the setting
+  views say "fixed unless the AI gave a reason", only in such a session. A form filled from such a session gives the task back to the
+  harness to write, so a copy with the mode off is not told it may change fixed settings.
+- **Proofs that off is unchanged** (checks/change_fixed, checks/change_fixed_page): `fixed_off.py` (the instructions and the answer
+  format of 43 briefs x 6 arms and formats the same as main's; with it on, the instructions the same and the format main's plus the
+  mode's parts); `run_same.sh` (the ledger texts of the 76 stored sessions: 6,348 items the same, 0 different; the six new items are
+  the mode's constants; every figure the same); test_stage5 (40 scripted sessions, file for file as main's: PASS, 280 of 280 files the same); `same_page.py`
+  and `same_more.py` (the page of every stored session, part by part: 4,988 and 9,464 parts the same; the 77 "proposes" parts differ only in the scratch server's port inside the share link; no page error). With it on: `test_change_fixed.py` (a scripted
+  session of the mode, 38 checks) and `ev_cf_page.py` (the page and the form on the fixture cf1, s078 with the mode's fields).
+
 ## 9. What the model can reach: `tools.py`
 
 `open_session(id, brief)` makes one session's folder the only place the tools
