@@ -75,6 +75,14 @@ From the researcher's measure and series requests (the ledger's `request` record
 - If a session crashes, nothing is fixed: it is recorded here, the next is started, and the operator is told.
 - The first session's minutes are marked "not comparable" if the background agents (frames, picture) are still running when it starts.
 
+## Before the baseline (the operator, 2026-12-11 22:35)
+
+"Before the baseline, only this list, each with its own replay: 1. Qwen's thinking room as supervisor ... 2. Fix 4 without more room: the short
+calls get the records the guess cites and the meanings of the measures. 3. The "repeats" wording. 4. Fix 3: the settings' meanings, and the mark
+levels as they act on these ports. Nothing else. The brief is not changed. Rivals and "the same result" wait for the no-rival decision.
+... A fix whose replay breaks an answer or fails a scripted test stays out; the others go in." What went in and what stayed out: below,
+when the list is done.
+
 ## The baseline sessions
 
 (filled in as they start)
@@ -89,4 +97,4 @@ sessions run with the local model as the supervisor too; no OpenRouter key is ne
 
 | session | commit | started | ended | how | note |
 |---|---|---|---|---|---|
-| s079 | main b336cee, harness 2d50203 (fix 1) | 12-11 22:27 | | | minutes not comparable: the frames agent's checks were running when it started |
+| s079 | main b336cee, harness 2d50203 (fix 1) | 12-11 22:27 | 12-11 22:37 | stopped from outside | not a baseline: stopped by the operator before any agent call (the default simulation only), to put in the fixes below first |
