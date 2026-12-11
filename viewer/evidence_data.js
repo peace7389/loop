@@ -63,7 +63,8 @@ const EV_DATA = {
     let sims = [], exps = [];
     if (multi) {
       sims = of('simulation').map(r => ({ id: r.id, label: r.body.label, run: r.body.run_id, params: r.body.params || {}, metrics: r.body.metrics || null, error: r.body.error || null,
-                                          same_as: r.body.same_as || null, exp: r.parent, ts: r.ts, turn: r.turn, structure: r.body.structure || null, topology: r.body.topology || null }));
+                                          same_as: r.body.same_as || null, exp: r.parent, ts: r.ts, turn: r.turn, structure: r.body.structure || null, topology: r.body.topology || null,
+                                          ...(r.body.fixed_changed && typeof r.body.fixed_changed === 'object' && Object.keys(r.body.fixed_changed).length ? { fixedChanged: r.body.fixed_changed, fixedWhy: r.body.why || {} } : {}) }));   // fixed settings it changed, with a reason (the change-fixed mode, 2026-12-11; evidence_system.js)
       exps = of('experiment').map(r => { const b = r.body, own = sims.filter(s => s.exp === r.id);
         return { id: r.id, turn: r.turn, ts: r.ts, by: D.by(r), kind: b.kind, measurements: Array.isArray(b.measurements) ? b.measurements : [], tests: b.tests || [], question: b.question || '', varied: b.varied || [], control: b.control || null,
                  runs: b.runs || [], rules: (b.decision_rules || b.rules || []).map(q => ({ for: q.for, rule: q.decision_rule || q.rule, rival: q.rival || null, rival_predicts: q.rival_predicts || null, competes: q.competes_with || null })),   // competes: the guess a rule competes with (stage 5)

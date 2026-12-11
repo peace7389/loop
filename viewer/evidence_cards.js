@@ -137,7 +137,9 @@ Object.assign(EV, {
     const M = EV.M, e = EV.e, b = M.brief, x0 = M.exps.find(x => x.by === 'harness');
     if (!b) return `<h2>${EV_ICON.brief} ${EV.term('Brief', 'Brief')}</h2><p class="sm">${EV.nr}: this session was made before briefs existed.</p>`;
     // a setting by its plain name (what it means is in the name's box, and is not repeated here); a knob's range in words, then where the session starts
-    const fixed = `<table data-exact="1" id="bc-fixed"><tbody>${Object.entries(b.system || {}).map(([k, v]) => `<tr data-k="${e(k)}"><td>${EV.label(k)}</td><td>${e(EV.setVal(k, v))}</td></tr>`).join('')}</tbody></table>`;
+    // a session in the change-fixed mode (2026-12-11): the settings it opened are fixed unless the AI gave a reason
+    const cfo = EV.cfOn && EV.cfOn() ? EV.cfOpen() : null, nOpen = cfo ? Object.keys(b.system || {}).filter(k => k in cfo).length : 0;
+    const fixed = `<table data-exact="1" id="bc-fixed"><tbody>${Object.entries(b.system || {}).map(([k, v]) => `<tr data-k="${e(k)}"><td>${EV.label(k)}</td><td>${e(EV.setVal(k, v))}${cfo && k in cfo ? ` <span class="sm" data-cf-open="${e(k)}">· fixed unless the AI gave a reason; it may set ${e(cfo[k])}</span>` : ''}</td></tr>`).join('')}</tbody></table>`;
     const knobs = `<table data-exact="1" id="bc-knobs"><tbody>${Object.entries(b.knobs || {}).map(([k, s]) => `<tr data-k="${e(k)}"><td>${EV.label(k, s.meaning)}</td><td>${e(EV.setRange(k, s))}</td><td class="sm">from ${e(EV.setVal(k, s.default))}</td></tr>`).join('')}</tbody></table>`;
     const lim = b.limits || {}, limits = `<p id="bc-limits">${[lim.simulations != null ? `<b>${e(lim.simulations)}</b> simulations in all` : '', lim.simulations_per_experiment != null ? `<b>${e(lim.simulations_per_experiment)}</b> in one turn` : '', ...Object.entries(lim).filter(([k]) => !['simulations', 'simulations_per_experiment'].includes(k)).map(([k, v]) => `${e(k)} ${e(v)}`)].filter(Boolean).join(' · ') || EV.nr}</p>`;
     const g = b.goal || {}, goal = g.kind === 'given' && EV.aimWords(g) ? `Find ${EV.aimWords(g)}.${g.tolerance != null ? ` <span class="sm">· tolerance ${e(g.tolerance)}%: two results closer than this count as equal</span>` : ''}` : g.kind === 'open' ? 'Open: the AI chooses its own aim and has to justify it.' : e(EV.goal(b.goal));
@@ -150,7 +152,7 @@ Object.assign(EV, {
       : `<p class="sm mut" id="bc-chose" data-none="1">${M.ended && (EV.s.step == null || EV.s.step >= M.steps.length - 1) ? 'It stated no aim: the session ended without a final report.' : 'It has not stated its aim yet: it does so at the end, in its final report.'}</p>`}</div>`;
     return `<h2>${EV_ICON.brief} ${EV.term('Brief', 'Brief')} ${e(b.id)} <small>written by the ${EV.term('Operator', 'operator')}</small></h2>${aim}
       <h3>The task, as the AI was given it <small id="bc-task-by" class="sm" style="font-weight:400">${b.task && (b.task === EV.taskText(b) || b.task === EV.taskText(b, true) || b.task === EV.taskText(b, 'v1')) ? 'written by the harness from the aim and the settings the AI may change' : 'written by hand in the brief'}</small></h3><p id="bc-task" data-own="${b.task && (b.task === EV.taskText(b) || b.task === EV.taskText(b, true) || b.task === EV.taskText(b, 'v1')) ? 'harness' : 'operator'}">${e(b.task || '')}</p>
-      <h3>Fixed by the operator</h3>${fixed}<h3>The AI may change</h3>${knobs}<h3>The limits</h3>${limits}
+      <h3>Fixed by the operator${cfo ? ` <small class="sm" style="font-weight:400">${nOpen ? `${nOpen} of them fixed unless the AI gave a reason` : 'unless the AI gave a reason'}</small>` : ''}</h3>${fixed}<h3>The AI may change</h3>${knobs}<h3>The limits</h3>${limits}
       <p class="sm">the baseline the harness ran before the first turn: ${x0 ? EV.link(x0.id) + ' · ' + x0.sims.map(s => EV.link(s.id)).join(', ') : EV.nr}</p>`;
   },
 });

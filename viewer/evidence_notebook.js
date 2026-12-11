@@ -29,14 +29,16 @@ Object.assign(EV, {
   nbPlan(T) { if (T._plan === undefined) T._plan = EV.nbPlan1(T); return T._plan; },  // built once for a test: it depends on the records alone
   nbPlan1(T) {
     const M = EV.M, e = EV.e, x = M.expById[T.exp], planned = !T.sims.length && !M.ended && x && !x.evidence ? x.runs.filter(r => T.labels.includes(r.label) || (!T.labels.length && x.runs.length === 1)) : [];  // an experiment whose results are not in yet: its designs, as it stated them
-    const sims = planned.length ? planned.map(r => ({ params: r.params || {} })) : T.sims, kn = (M.brief && M.brief.knobs) || null; if (!sims.length) return T.rule ? `the simulations this rule names: ${EV.nr}` : EV.nr;
-    const keys = kn ? Object.keys(kn) : [...new Set(sims.flatMap(s => Object.keys(s.params)))], name = k => TH_DATA.KNOB[k] || k, show = (k, v) => (k === 'tcpBufBytes' && /^\d+$/.test(String(v)) ? EV.bytes(+v) : TASK_VIEW._rate(String(EV.val(k, v))).replace(/^Tcp/, '') + (k === 'duration' ? ' s' : ''));
+    const sims = planned.length ? (EV.cfRuns ? EV.cfRuns(planned) : planned).map(r => ({ params: r.params || {}, ...(r.fixed ? { fixed: r.fixed } : {}) })) : T.sims, kn = (M.brief && M.brief.knobs) || null; if (!sims.length) return T.rule ? `the simulations this rule names: ${EV.nr}` : EV.nr;
+    // a fixed setting one of them changed (the change-fixed mode, 2026-12-11) is said with the knobs, marked
+    const cf = new Set(EV.simFixed ? sims.flatMap(s => EV.simFixed(s).concat(EV.runFixed(s)).map(c => c.k)) : []), beyond = k => (cf.has(k) ? ' (beyond the brief)' : '');
+    const keys = kn ? Object.keys(kn).concat([...cf].filter(k => !(k in kn))) : [...new Set(sims.flatMap(s => Object.keys(s.params)))], name = k => TH_DATA.KNOB[k] || k, show = (k, v) => (k === 'tcpBufBytes' && /^\d+$/.test(String(v)) ? EV.bytes(+v) : TASK_VIEW._rate(String(EV.val(k, v))).replace(/^Tcp/, '') + (k === 'duration' ? ' s' : ''));
     const num = v => (typeof v === 'number' ? v : /^[0-9.]+\s*[kMG]?bps$/.test(String(v)) ? EV.knNum(v) : NaN), same = (a, b) => (isNaN(num(a)) || isNaN(num(b)) ? String(a) === String(b) : num(a) === num(b));
     const vals = k => { const out = []; sims.forEach(s => { if (k in s.params && !out.some(v => same(v, s.params[k]))) out.push(s.params[k]); }); return out; };
-    const vary = keys.filter(k => vals(k).length > 1), fixed = keys.filter(k => !vary.includes(k) && k in sims[0].params && kn && kn[k] && 'default' in kn[k] && !same(sims[0].params[k], kn[k].default));
+    const vary = keys.filter(k => vals(k).length > 1), fixed = keys.filter(k => !vary.includes(k) && k in sims[0].params && ((kn && kn[k] && 'default' in kn[k] && !same(sims[0].params[k], kn[k].default)) || cf.has(k)));
     const words = k => { const v = vals(k), nums = v.every(q => !isNaN(num(q))); if (nums) v.sort((a, b) => num(a) - num(b));
-      return `${name(k)} ${v.length <= 4 || !nums ? v.map(q => show(k, q)).join(', ') : `${show(k, v[0])} to ${show(k, v[v.length - 1])} (${v.length} values)`}`; };
-    const at = fixed.map(k => `${name(k)} ${show(k, sims[0].params[k])}`).join(', ');
+      return `${name(k)} ${v.length <= 4 || !nums ? v.map(q => show(k, q)).join(', ') : `${show(k, v[0])} to ${show(k, v[v.length - 1])} (${v.length} values)`}${beyond(k)}`; };
+    const at = fixed.map(k => `${name(k)} ${show(k, sims[0].params[k])}${beyond(k)}`).join(', ');
     return e(`${sims.length} simulation${sims.length === 1 ? '' : 's'}${planned.length ? ' planned' : ''}${vary.length ? ': ' + vary.map(words).join('; ') : sims.length > 1 ? ' with the same settings' : ''}${at ? (vary.length ? ' at ' : ': ') + at : vary.length ? '' : kn ? ', every knob at its default' : ''}`);
   },
   // the first sentence of a text (a full stop inside a number does not end it), and whether more follows
@@ -277,6 +279,7 @@ Object.assign(EV, {
       <p class="hp-q" data-own="model">${e(c.text)}</p>
       ${line('Rests on', hs.length ? hs.map(h => `<span class="hp-chip">${e(h.id)}</span> <span data-own="model">${e(cut(h.question || h.text, 76))}</span> <span class="sm">· ${e(h.state)}</span>`).join('<br>') : none(c.evidence.length ? 'no tested hypothesis: only the records below' : 'nothing: it cites no record'))}
       ${other.length ? line('Also cites', other.map(id => `<span class="hp-chip">${e(id)}</span>`).join(' ') + ' <span class="sm">· tables of results, not a check or a verdict</span>') : ''}
+      ${EV.claimBeyond && EV.claimBeyond(c).length ? line(EV.BEYOND, EV.claimBeyond(c).map(s => `<span class="hp-chip">${e(s.id)}</span> ${e(EV.simFixed(s).map(q => EV.cfSay(q)).join(', '))}`).join('<br>') + ' <span class="sm">· it changed settings the brief fixes, with a reason: this claim rests in part on a network the brief does not give</span>') : ''}
       ${(M.whys || []).length ? line('Guesses behind', ys.length ? ys.map(w => `<span class="hp-chip">${e(w.id)}</span> <span data-own="model">${e(cut(w.guess, 84))}</span>`).join('<br>') : none('none: it rests on no hypothesis')) : ''}
       <p class="sm hp-foot">Click to see the records it cites.</p></div>`;
   },

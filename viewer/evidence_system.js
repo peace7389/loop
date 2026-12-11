@@ -198,13 +198,13 @@ Object.assign(EV, {
   // a dot of "Best so far": the share resent and the signs, in its title
   rdmaDotSays(s) {
     if (!EV.M || !EV.isRdma(EV.M.brief)) return ''; const g = EV.rdmaSigns(s), r = (s.metrics || {}).resent_frac;
-    return ` · resent_frac ${typeof r === 'number' ? +r.toPrecision(3) : '–'}${Array.isArray(g) && g.length ? ` · check realism: ${g.map(x => x.word).join(', ')}` : ''}`;
+    return ` · resent_frac ${typeof r === 'number' ? +r.toPrecision(3) : '–'}${Array.isArray(g) && g.length ? ` · check realism: ${g.map(x => x.word).join(', ')}` : ''}${EV.simFixed(s).length ? ' · ' + EV.BEYOND + ': ' + EV.simFixed(s).map(c => EV.cfSay(c)).join(', ') : ''}`;
   },
   // the answer: what was measured at the settings it recommends, with the signs
   rdmaAnswerMeasured() {
     const M = EV.M, d = EV.bestData(M), p = d && d.rec; if (!p) return '';
     const s = p.s, m = s.metrics || {};
-    return `<div class="ap-stats">${EV.rdmaTwo(M.brief).map(k => `<span class="ap-stat"><span class="ap-sn">${EV.e(TH_DATA.PLAIN[k] || k)}</span><b>${EV.v4(k, m[k])}</b></span>`).join('')}</div><span class="sm">${EV.e(s.id)}, the simulation at these settings · check realism: ${EV.rdmaSignsHtml(s, true)}</span>`;
+    return `<div class="ap-stats">${EV.rdmaTwo(M.brief).map(k => `<span class="ap-stat"><span class="ap-sn">${EV.e(TH_DATA.PLAIN[k] || k)}</span><b>${EV.v4(k, m[k])}</b></span>`).join('')}</div><span class="sm">${EV.e(s.id)}${EV.simFixed(s).length ? ` <span class="warnc rs" data-beyond="1">(${EV.BEYOND}: ${EV.e(EV.simFixed(s).map(c => EV.cfSay(c)).join(', '))})</span>` : ''}, the simulation at these settings · check realism: ${EV.rdmaSignsHtml(s, true)}</span>`;
   },
   rdmaSvg(v) {
     const e = EV.e, n = x => { const y = Number(x); return isFinite(y) ? y : 0; };
@@ -239,19 +239,78 @@ Object.assign(EV, {
     // a brief written before a setting existed ran with its old value (LATER_OLD) or its default (2026-12-03: these rows were empty)
     const before = new Set((R.later || []).filter(k => !(k in (b.system || {})) && !kn[k] && !(sim && sim.params && k in sim.params) && R.settings[k]));
     before.forEach(k => { v[k] = k in (R.later_old || {}) ? R.later_old[k] : R.settings[k].default; });
+    // the change-fixed mode (2026-12-11): a fixed setting the open simulation changed reads "changed by the AI", with the brief's value and the AI's reason;
+    // one the session opened reads "fixed unless the AI gave a reason", with the values it may take
+    const cf = new Map((sim && EV.simFixed ? EV.simFixed(sim) : []).map(c => [c.k, c])), open = EV.cfOpen ? EV.cfOpen() : {};
     const groups = Object.keys(R.groups).map(g => {
       const ks = Object.keys(R.settings).filter(k => R.settings[k].group === g); if (!ks.length) return '';
-      const rows = ks.map(k => { const d = R.settings[k], q = kn[k];
+      const rows = ks.map(k => { const d = R.settings[k], q = kn[k], c = cf.get(k);
         // the four kinds of marks (2026-12-03, as on the set-up form): what the setting is, and a warning where the AI could change it
         const M = (R.marks || {})[(R.mark_of || {})[k]], mark = M ? ` <span title="${e(M[1])}">${e(M[0])}</span>` : '';
-        const who = q ? `<td data-own="model">the AI may change it: ${q.choices ? e(q.choices.join(', ')) : `${e(q.min)} to ${e(q.max)}`} (default ${e(q.default)})${M ? `<br><span class="sm" title="${e(M[2])}">⚠ ${e(M[2].split(':')[0])}</span>` : ''}</td>` : '<td class="sm">fixed</td>';
+        const who = q ? `<td data-own="model">the AI may change it: ${q.choices ? e(q.choices.join(', ')) : `${e(q.min)} to ${e(q.max)}`} (default ${e(q.default)})${M ? `<br><span class="sm" title="${e(M[2])}">⚠ ${e(M[2].split(':')[0])}</span>` : ''}</td>`
+          : c ? `<td data-own="model" data-cf="${e(k)}">changed by the AI ${EV.simMark(sim, true)} <span class="sm">(the brief: ${e(c.was ?? '–')})</span>${c.why ? `<br><span class="sm">“${e(c.why)}”</span>` : ''}${M ? `<br><span class="sm" title="${e(M[2].replace(/^the AI may change/, 'the AI changed'))}">⚠ ${e(M[2].replace(/^the AI may change/, 'the AI changed').split(':')[0])}</span>` : ''}</td>`
+          : k in open ? `<td class="sm" data-cf-open="${e(k)}" title="${e(`the AI may change it with a one-sentence reason: ${open[k]}`)}">fixed unless the AI gave a reason</td>` : '<td class="sm">fixed</td>';
         const val = before.has(k) ? `<b title="${e(`this brief was written before “${d.label}” was a setting: it ran with ${v[k]}`)}">${e(v[k])}</b>` : `<b>${e(v[k])}</b>`;
         return `<tr title="${e(d.says)}"><td>${e(d.label)}${mark}</td><td>${val}</td>${who}<td class="sm">${e(d.ns3 || '')}</td></tr>`; }).join('');
-      const open = ks.some(k => kn[k]) || !['dcqcn', 'hpcc'].includes(g);
-      return `<details class="rd-g"${open ? ' open' : ''}><summary>${e(R.groups[g])}</summary><table class="st-flags" style="width:100%">${rows}</table></details>`; }).join('');
+      const unfold = ks.some(k => kn[k] || cf.has(k)) || !['dcqcn', 'hpcc'].includes(g);
+      return `<details class="rd-g"${unfold ? ' open' : ''}><summary>${e(R.groups[g])}</summary><table class="st-flags" style="width:100%">${rows}</table></details>`; }).join('');
     // the drawing first, then every setting in cards of their group side by side under it (a narrow side column made the table unreadable)
-    return `<div class="rd-sess"><div class="ev-scroll">${EV.rdmaSvg(v)}</div><p class="sm">An RDMA data-center network on Jakob's simulator (ns-3.43: RdmaHw, QbbNetDevice, SwitchNode, SwitchMmu)${sim ? `, at the values of ${EV.e(sim.id)}` : ', at the brief’s defaults'}. Hover a cable for its length.</p>
+    return `<div class="rd-sess"><div class="ev-scroll">${EV.rdmaSvg(v)}</div><p class="sm">An RDMA data-center network on Jakob's simulator (ns-3.43: RdmaHw, QbbNetDevice, SwitchNode, SwitchMmu)${sim ? `, at the values of ${EV.e(sim.id)}${EV.simFlag(sim, true)}` : ', at the brief’s defaults'}. Hover a cable for its length.</p>
       <div class="rd-groups" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:8px 14px;align-items:start">${groups}</div></div>`;
+  },
+});
+
+// ---- the mode in which the researcher may change settings the brief fixes, each with a one-sentence reason (2026-12-11, RDMA briefs only;
+// plans/2026-12-11-change-fixed-settings-plan.md, 2.G). A session that ran in it has "change_fixed": true and "fixed_open" ({name: the values it
+// may take}) in its flags. A simulation that changed a fixed setting has fixed_changed ({name: [the brief's value, the value used]}) and why
+// ({name: its sentence}) in its record (evidence_data.js keeps them as fixedChanged and fixedWhy), and a design of an experiment its list fixed
+// ([{setting, value, why}]). Such a simulation is "beyond the brief": one mark (⚑) with its box wherever its result appears. Every session
+// without the mode, and every simulation that changed nothing the brief fixes, is drawn as before: each helper gives nothing for them.
+Object.assign(EV, {
+  BEYOND: '⚑ beyond the brief',
+  cfOn() { const f = EV.M && EV.M.meta && EV.M.meta.flags; return !!(f && f.change_fixed === true); },
+  // the settings the session opened, with the values each may take; {} for every other session
+  cfOpen() { const m = (EV.M && EV.M.meta) || {}, f = m.flags || {}; if (!EV.cfOn()) return {}; const o = f.fixed_open || m.fixed_open; return o && typeof o === 'object' ? o : {}; },
+  cfSys() { return (EV.M && EV.M.brief && EV.M.brief.system) || {}; },
+  // the fixed settings a simulation changed, in the record's order: [{ k, was, now, why }]; [] for every other simulation
+  simFixed(s) { const f = s && s.fixedChanged; if (!f || typeof f !== 'object') return []; const w = s.fixedWhy || {};
+    return Object.keys(f).map(k => ({ k, was: Array.isArray(f[k]) ? f[k][0] : EV.cfSys()[k], now: Array.isArray(f[k]) ? f[k][1] : (s.params || {})[k], why: String(w[k] || '') })); },
+  // the same for a design of an experiment (runs[i].fixed), before its simulation is recorded
+  runFixed(r) { return r && Array.isArray(r.fixed) ? r.fixed.filter(q => q && q.setting).map(q => ({ k: String(q.setting), was: EV.cfSys()[q.setting], now: q.value, why: String(q.why || '') })) : []; },
+  // a design's settings with its fixed changes over its knobs (what the harness runs); its own params where it changed none
+  runParams(r) { const f = EV.runFixed(r); return !f.length ? r && r.params : { ...(r.params || {}), ...Object.fromEntries(f.map(q => [q.k, q.now])) }; },
+  // the designs of an experiment, each with every fixed setting any of them changed (at the brief's value where it did not): the same array where none did
+  cfRuns(runs) { const all = runs || [], ks = [...new Set(all.flatMap(r => EV.runFixed(r).map(q => q.k)))]; if (!ks.length) return all; const sys = EV.cfSys();
+    return all.map(r => ({ ...r, params: { ...Object.fromEntries(ks.map(k => [k, sys[k]])), ...(r.params || {}), ...Object.fromEntries(EV.runFixed(r).map(q => [q.k, q.now])) } })); },
+  // the kind of a setting (rdma.py MARKS): [icon, what the kind is, its warning said of a change made]; null for a setting without a mark
+  cfKind(k) { const R = EV.RDMA, M = R && (R.marks || {})[(R.mark_of || {})[k]]; return M ? [M[0], M[1], String(M[2]).replace(/^the AI may change/, 'the AI changed')] : null; },
+  cfName(k) { return (EV.LABEL && EV.LABEL[k]) || k; },
+  cfVal(k, v) { return v === undefined ? 'not recorded' : EV.setVal ? EV.setVal(k, v) : String(v); },
+  // one change in words: "buffer per switch (MB) 12 (the brief: 6)"; with its reason
+  cfSay(c, why) { return `${EV.cfName(c.k)} ${EV.cfVal(c.k, c.now)} (the brief: ${EV.cfVal(c.k, c.was)})${why && c.why ? ' · because: ' + c.why : ''}`; },
+  // the mark, with its box (the page's box of objects, data-wd "g:"): short is the flag alone, for a table's cell
+  cfMark(key, pop, short) { EV.OBJ_SAYS[key] = { title: EV.BEYOND, ...pop }; return `<span class="wd warnc rs" data-wd="g:${EV.e(key)}" data-beyond="1" tabindex="0">${short ? '⚑' : EV.BEYOND}</span>`; },
+  // the kinds of the changes (each once): "▤ the AI changed a resource: its answer may rest on more memory than a real switch or card has"
+  cfKinds(cs) { const seen = new Set(); return cs.map(c => EV.cfKind(c.k)).filter(q => q && !seen.has(q[0]) && seen.add(q[0])).map(q => `${q[0]} ${q[2]}`); },
+  simMark(s, short) { const cs = EV.simFixed(s); if (!cs.length) return '';
+    return EV.cfMark(`beyond|${s.id}`, { what: `simulation ${s.id}`, lead: `This simulation changed ${cs.length === 1 ? 'a setting' : cs.length + ' settings'} the brief fixes, as the session allowed, each with a one-sentence reason of the AI. Its result is not one of the network the brief gives: read it with that in mind.`,
+      facts: [...cs.map(c => [`${(EV.cfKind(c.k) || [''])[0]} ${EV.cfName(c.k)}`.trim(), `${EV.cfVal(c.k, c.now)} (the brief: ${EV.cfVal(c.k, c.was)})${c.why ? ' · the AI: “' + c.why + '”' : ''}`]), ...EV.cfKinds(cs).map(w => ['Warning', w])] }, short); },
+  // the flag after a simulation's id, with a space before it; '' for a simulation that changed nothing the brief fixes
+  simFlag(s, full) { const m = EV.simMark ? EV.simMark(s, !full) : ''; return m ? ' ' + m : ''; },
+  // the simulations a claim of the final report rests on that are beyond the brief: those it cites, those of the tests whose check or verdict it cites, those of an evidence table it cites
+  claimBeyond(c) { const M = EV.M; if (!M || !c) return [];
+    const sims = [...(c.evidence || []).map(id => M.simById[id]).filter(Boolean), ...(c.tests || []).flatMap(t => (M.testById[t] || {}).sims || []),
+      ...(c.evidence || []).filter(id => (M.byId[id] || {}).type === 'evidence').flatMap(id => { const r = M.byId[id], x = M.expById[r.body.experiment || r.parent]; return x ? x.sims : []; })];
+    return [...new Set(sims)].filter(s => EV.simFixed(s).length); },
+  claimMark(c, short) { const ss = EV.claimBeyond(c); if (!ss.length) return '';
+    return EV.cfMark(`beyond|claim|${c.n}`, { what: `claim ${c.n}`, lead: `This claim cites ${ss.length === 1 ? 'a simulation' : ss.length + ' simulations'} that changed settings the brief fixes: it rests in part on a network the brief does not give.`,
+      facts: ss.map(s => [s.id, EV.simFixed(s).map(q => EV.cfSay(q)).join(' · ')]) }, short); },
+  // the final report's part "beyond the brief": the fixed settings the AI would change, each with its sentence and the simulations that show it (never scored)
+  beyondPart() {
+    const M = EV.M, e = EV.e, rep = M && M.report, list = rep && Array.isArray(rep.beyond_brief) ? rep.beyond_brief.filter(q => q && q.setting) : []; if (!list.length) return '';
+    const mark = EV.cfMark('beyond|report', { what: 'part of the final report', lead: 'Settings the brief fixes that the AI would change, each with its sentence and the simulations that show it. The recommended configuration is the settings the AI may change only; this part is never scored.' });
+    return `<div class="rp-beyond" data-beyond-part="${list.length}"><p class="sm">${mark} what the AI would change beyond the brief: the recommended configuration does not include it, and it is never scored</p><table class="st-flags" data-exact="1"><tbody>${list.map(q => { const k = String(q.setting), ev = Array.isArray(q.evidence) ? q.evidence : [];
+      return `<tr data-k="${e(k)}"><td>${e(EV.cfName(k))}</td><td><b>${e(EV.cfVal(k, q.value))}</b> <span class="sm">(the brief: ${e(EV.cfVal(k, EV.cfSys()[k]))})</span></td><td><span data-own="model">${e(q.why || '')}</span>${ev.length ? `<br><span class="sm">shown by ${ev.map(id => `${EV.link(String(id))}${M.simById[id] ? ' ' + EV.simMark(M.simById[id], true) : ''}`).join(', ')}</span>` : ''}</td></tr>`; }).join('')}</tbody></table></div>`;
   },
 });
 setTimeout(() => { if (typeof EV !== 'undefined' && EV.rdmaLoad) EV.rdmaLoad(); }, 0);
