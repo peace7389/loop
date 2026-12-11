@@ -1,0 +1,18 @@
+102 calls answered of 102; errors: 0; unreadable answers: 0
+
+parts of decisions that agree (a part: one box of a test, one guess's defect, one field of a ruling, the number of findings):
+  session vs same      149/196 (76%)
+  session vs meanings  158/196 (81%)
+  same vs meanings     156/196 (80%)
+
+by kind of request:
+  APPEAL_SCHEMA      session vs same 3/3; session vs meanings 3/3; same vs meanings 3/3
+  FINDINGS_SCHEMA    session vs same 6/10; session vs meanings 7/10; same vs meanings 7/10
+  GROUND_SCHEMA_COMP session vs same 3/5; session vs meanings 4/5; same vs meanings 3/5
+  REVIEW3_SCHEMA     session vs same 43/56; session vs meanings 45/56; same vs meanings 46/56
+  RULING3_SCHEMA     session vs same 46/54; session vs meanings 45/54; same vs meanings 48/54
+  batch              session vs same 48/68; session vs meanings 54/68; same vs meanings 49/68
+
+how strict (boxes failed in reviews and rulings; guesses with a defect; ruling results; findings):
+  same      boxes failed 23; guesses with a defect 13 of 29; results {'supported': 6, 'refuted': 2, 'inconclusive': 1}; findings 6
+  meanings  boxes failed 26; guesses with a defect 9 of 29; results {'supported': 5, 'refuted': 2, 'inconclusive': 2}; findings 5

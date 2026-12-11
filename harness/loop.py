@@ -1499,6 +1499,19 @@ def findings_cut(content):
     return {**d, "findings": [], "findings_cut": True} if isinstance(d, dict) else None
 
 
+def meanings_part(brief):
+    """What the supervisor is told the measures mean and, for an RDMA network, what the probe's columns mean (fix 1 of the agent-inputs review,
+    plans/2026-12-11-agent-inputs-review.md; the operator, 2026-12-11: "give the supervisor the meanings of the measures and of the probe's columns").
+    The researcher reads the same meanings in its brief (outputs) and in its tools' description (probe); until then the supervisor judged rules and
+    readings over measures it was never told the meaning of (s078: none of its 51 requests had one)."""
+    outs = brief.get("outputs")
+    t = ("THE MEASURES, as the researcher is told them: " + "; ".join(f"{k}: {v}" for k, v in outs.items()) + ".\n") if isinstance(outs, dict) and outs else ""
+    if tools.is_rdma(brief):
+        t += ("THE PROBE'S RECORD (a finer look at a simulation the researcher may ask for; its readings use these names). The kinds of switch port: "
+              + "; ".join(f"{k}: {m}" for k, m in rdma.PROBE_KINDS.items()) + ". Its columns: " + "; ".join(f"{c}: {m}" for c, m in rdma.PROBE_COLUMNS.items()) + ".\n")
+    return t
+
+
 def _system_for_supervisor(brief):
     knobs = "; ".join(f"{k} ({', '.join(map(str, s['choices'])) if 'choices' in s else str(s['min']) + ' to ' + str(s['max'])}, default {s['default']})" for k, s in brief["knobs"].items())
     st = brief.get("structure") or {}
@@ -1511,7 +1524,7 @@ def _system_for_supervisor(brief):
                + (f"; never removed: {', '.join(st['locked'])}" if st.get("locked") else "")
                + (f"; a new link carries at most {nl['rate_max']} and has a one-way delay of {nl['delay']}" if nl else "") + ". A planned simulation's change is shown with it (network changed: ...).\n")
     return (f"THE SYSTEM, in the brief's words: {' '.join(str(brief.get('description') or '').split())[:3000]}\nTHE SETTINGS THE RESEARCHER MAY CHANGE: {knobs}\n" + (FIXED_SUPERVISOR if FIXED["on"] else "") + net
-            + f"TOLERANCE: {TOLERANCE:g} %: {TOLERANCE_IN_A_RULE}.\n")
+            + meanings_part(brief) + f"TOLERANCE: {TOLERANCE:g} %: {TOLERANCE_IN_A_RULE}.\n")
 
 
 def _measured(ledger, only=None, labels=None, others=False):
