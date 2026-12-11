@@ -1,0 +1,120 @@
+"""The replay of fix 1 (the operator, 2026-12-11: "Before the picture, give the supervisor the meanings of the measures and of the probe's
+columns (fix 1 of the inputs review), with its own replay").
+
+Every request s078 sent its supervisor (51, DeepSeek V4 Flash on OpenRouter, temperature 0) is sent again exactly as recorded (instructions,
+request, model, providers, most tokens; the answer format rebuilt from the harness by the recorded answer's fields), in two conditions:
+  same      - the request as recorded (the control: what a fresh answer changes by chance)
+  meanings  - the request with loop.meanings_part(the session's brief) put where _system_for_supervisor now puts it, before "TOLERANCE: "
+Kept per request: the deciding fields of each answer (and of the session's own answer), the seconds, why the call ended, the provider.
+The supervisor's draft is neither kept nor printed: only answers are read.
+Usage (the OpenRouter key comes from the operator's shell): bash -ic 'python3 replay_meanings.py OUT_DIR [--dry] [--sid s078]'"""
+import sys, json, time, threading
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+H = Path(__file__).resolve().parents[2] / 'harness'; sys.path.insert(0, str(H))
+sys.argv, ARGS = [sys.argv[0]], sys.argv[1:]
+import loop, tools, rdma
+OUT = Path(ARGS[0]); OUT.mkdir(parents=True, exist_ok=True)
+DRY = '--dry' in ARGS
+SID = ARGS[ARGS.index('--sid') + 1] if '--sid' in ARGS else 's078'
+CONC = 8
+SESS = Path.home() / 'project/sessions' / SID
+meta = json.loads((SESS / 'session.json').read_text())
+brief, sup = meta['given'], meta['flags']['supervisor']
+loop.COMP.update(on=True, rival=True)
+loop.SUP.update(model=sup['model'], server=sup.get('server_id', 'openrouter'), providers=sup.get('providers', 'any'), takes_temperature=True)
+loop.REMOTE[sup['model']] = loop.OPENROUTER   # as main() sets it for a model on OpenRouter
+BLOCK = loop.meanings_part(brief)
+
+FORMATS = {n: getattr(loop, n) for n in ('REVIEW3_SCHEMA', 'REVIEW3_SCHEMA_NR', 'AGAIN3_SCHEMA', 'RULING3_SCHEMA', 'FITS_AGAIN_SCHEMA', 'GROUND_SCHEMA_COMP',
+                                         'GROUND_SCHEMA', 'APPEAL_SCHEMA', 'FINDINGS_SCHEMA', 'SAME_SCHEMA', 'REVIEW_SCHEMA', 'AGAIN_SCHEMA', 'RULING_SCHEMA') if hasattr(loop, n)}
+
+def fmt(ans):
+    """the answer format whose fields are the recorded answer's (the batched first review: built for its guesses and tests)"""
+    keys = set(ans) - {'findings_cut'}
+    if keys == {'guesses', 'tests'}:
+        return 'batch', loop.batch_schema([g['guess'] for g in ans['guesses']], [t['for'] for t in ans['tests']])
+    for n, s in FORMATS.items():
+        if keys == set(s['properties']):
+            return n, s
+    return None, None
+
+BOX = ('follows', 'honest', 'consistent', 'correct')
+def key(name, a):
+    """the deciding fields of an answer, by its format"""
+    if not isinstance(a, dict):
+        return None
+    if name == 'batch':
+        return {'guesses': [(g.get('guess'), g.get('defect')) for g in a.get('guesses') or []],
+                'tests': [(t.get('for'),) + tuple(t.get(b) for b in BOX) for t in a.get('tests') or []]}
+    if name in ('REVIEW3_SCHEMA', 'REVIEW3_SCHEMA_NR'):
+        return {b: a.get(b) for b in BOX}
+    if name == 'AGAIN3_SCHEMA':
+        return {'correct': a.get('correct')}
+    if name == 'RULING3_SCHEMA':
+        return {**{b: a.get(b) for b in BOX[1:]}, 'fits_tested': a.get('fits_tested'), 'fits_competitor': a.get('fits_competitor'), 'result': a.get('result')}
+    if name == 'FITS_AGAIN_SCHEMA':
+        return {'fits_tested': a.get('fits_tested'), 'fits_competitor': a.get('fits_competitor')}
+    if name in ('GROUND_SCHEMA', 'GROUND_SCHEMA_COMP'):
+        return {'defect': a.get('defect')}
+    if name == 'APPEAL_SCHEMA':
+        return {k: a.get(k) for k in ('fair', 'stands', 'result')}
+    if name == 'FINDINGS_SCHEMA':
+        return {'findings': len(a.get('findings') or [])}
+    if name == 'SAME_SCHEMA':
+        return {'same': a.get('same')}
+    return {}
+
+jobs, problems = [], []
+systems = set()
+for l in open(SESS / 'calls.jsonl'):
+    r = json.loads(l)
+    if r.get('agent') != 'supervisor':
+        continue
+    systems.add(r['system'])
+    try:
+        ans = json.loads(r['answer'])
+    except Exception:
+        problems.append((r['n'], 'the recorded answer is not JSON')); continue
+    name, schema = fmt(ans)
+    if not schema:
+        problems.append((r['n'], f'no answer format has the fields {sorted(ans)}')); continue
+    u = r['user']
+    if u.count('TOLERANCE: ') != 1 or not u.startswith("THE SYSTEM, in the brief's words: ") or u.index('TOLERANCE: ') > 6000:
+        problems.append((r['n'], 'TOLERANCE: is not once near the start')); continue
+    i = u.index('TOLERANCE: ')
+    base = {'sid': SID, 'n': r['n'], 'turn': r['turn'], 'step': (r.get('step') or {}).get('step'), 'format': name, 'model': r['model'], 'system': r['system'],
+            'max_tokens': r['max_tokens'], 'temperature': r['temperature'], 'schema': schema, 'orig': key(name, ans), 'orig_seconds': r.get('seconds')}
+    jobs.append({**base, 'cond': 'same', 'user': u})
+    jobs.append({**base, 'cond': 'meanings', 'user': u[:i] + BLOCK + u[i:]})
+print(f"{SID}: {len(jobs) // 2} supervisor requests, {len(jobs)} calls; the part added: {len(BLOCK)} characters; instructions recorded: {len(systems)} kind(s); "
+      f"by format: { {n: sum(1 for j in jobs if j['format'] == n and j['cond'] == 'same') for n in sorted({j['format'] for j in jobs})} }; skipped: {problems or 'none'}", flush=True)
+if DRY:
+    sys.exit(0)
+
+lock, done = threading.Lock(), []
+def run(j):
+    loop.QUIET.on = True
+    keep = {k: j[k] for k in ('sid', 'n', 'turn', 'step', 'format', 'cond', 'orig', 'orig_seconds')}
+    t0 = time.time()
+    try:
+        loop.SUPERVISOR = j['system']   # the instructions as recorded (ask_remote tells the supervisor by them)
+        content, _draft, finish, usage = loop.ask_remote(j['model'], j['system'], j['user'], j['schema'], True, j['temperature'], j['max_tokens'])
+        try:
+            a = json.loads(content)
+        except Exception:
+            a = None
+        res = keep | {'key': key(j['format'], a), 'parsed': a is not None, 'finish': finish, 'provider': usage.get('provider'), 'seconds': round(time.time() - t0, 1),
+                      'at': time.strftime('%H:%M:%S'), 'answer': a}
+    except Exception as e:
+        res = keep | {'error': f'{type(e).__name__}: {e}'[:300], 'seconds': round(time.time() - t0, 1)}
+    with lock:
+        done.append(res)
+        (OUT / 'results.json').write_text(json.dumps(done, indent=1) + '\n')
+        print(f"{len(done):>3}/{len(jobs)} {res.get('at', '')} n{j['n']:<3} {j['step']:<9} {j['cond']:<8} {res.get('finish')} {res['seconds']} s"
+              + (f" ERROR {res['error']}" if 'error' in res else ''), flush=True)
+    return res
+
+jobs.sort(key=lambda j: (j['n'], j['cond']))
+with ThreadPoolExecutor(CONC) as pool:
+    list(pool.map(run, jobs))
