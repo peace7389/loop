@@ -23,9 +23,9 @@ const EV_DEF = {  // the definitions, word for word; shown on hover wherever the
   'Thinking cut off': 'A call in which an AI agent\'s thinking before its answer used all the tokens it may use for thinking (its limit, in brackets); the agent then wrote its answer without thinking further. A reply cut off is another thing: it ran past the most tokens of the whole call.',
 };
 const EV_ICON = { brief: '▤', why: '', rethink: '↺', judge: '⇝', hypothesis: '', drop: '✂', experiment: '▣', test: '⚗', simulation: '', evidence: '≡', check: '', verdict: '⚖', report: '',
-                  note: '✎', malformed: '', request: '⇄', result: '↩', turn: '↻', review: '⚑', objection: '↯' };  // one fixed symbol per record type; those left empty here are drawn marks, set in evidence_marks.js
+                  note: '✎', malformed: '', request: '⇄', result: '↩', turn: '↻', review: '⚑', objection: '↯', notebook: '✍' };  // one fixed symbol per record type; those left empty here are drawn marks, set in evidence_marks.js
 const EV_BY = { finding: 'model', decision: 'model', findings_end: 'harness', why: 'model', rethink: 'model', judge: 'harness', hypothesis: 'model', drop: 'model', experiment: 'model', verdict: 'model', report: 'model', request: 'model', simulation: 'simulator',
-                evidence: 'harness', check: 'harness', malformed: 'harness', note: 'harness', result: 'harness', turn: 'harness', review: 'supervisor', objection: 'model' };
+                evidence: 'harness', check: 'harness', malformed: 'harness', note: 'harness', result: 'harness', turn: 'harness', review: 'supervisor', objection: 'model', notebook: 'model' };
 
 const EV_DATA = {
   lines(text) {  // a .jsonl file as records; draft records are dropped here and never kept
@@ -162,7 +162,7 @@ const EV_DATA = {
                    rs.filter(r => r.type === 'drop'), hyps: rs.filter(r => r.type === 'hypothesis').map(r => hypById[r.id]),
                   xs: exps.filter(x => x.turn === n && (multi ? byId[x.id] && byId[x.id].turn === n : true)), exp: exps.find(x => x.turn === n && (multi ? byId[x.id] && byId[x.id].turn === n : true)) || null, report: rs.find(r => r.type === 'report') || null,   // xs: every experiment of the turn (a repaired test runs as one of its own); exp: the first
                   requests: rs.filter(r => r.type === 'request'), malformed: rs.filter(r => r.type === 'malformed'),
-                  refusals: rs.filter(r => D.refusal(r)), notes: rs.filter(r => r.type === 'note' && !D.refusal(r)), observations: null, steps: [] };
+                  refusals: rs.filter(r => D.refusal(r)), notes: rs.filter(r => r.type === 'note' && !D.refusal(r)), notebooks: rs.filter(r => r.type === 'notebook'), observations: null, steps: [] };
       // what the researcher said it read: one text for each of its replies in the turn (the coherence audit, 2026-11-22: a continued reply's were dropped)
       t.obsList = [...new Set(rs.filter(r => r.body && r.body.observations && ['verdict', 'drop', 'hypothesis', 'experiment', 'report', 'note', 'why', 'objection', 'rethink'].includes(r.type)).map(r => String(r.body.observations)))];
       t.observations = t.obsList.length ? t.obsList.join(' ') : null;
@@ -181,7 +181,7 @@ const EV_DATA = {
         if (t.report) parts.push('final report');
         const waiting = !parts.length && !ended && rs.every(r => r.type === 'turn'), useless = !parts.length && !waiting;  // the newest turn of a running session: no answer yet
         push({ turn: n, lane: 'model', kind: 'answer', warn: useless, label: `turn ${n}: ` + (waiting ? 'waiting for the answer' : useless ? 'an answer the harness could not use' : parts.join('; ')), open: { t: 'log', turn: n } },
-             rs.filter(r => (['turn', 'verdict', 'drop', 'rethink', 'why', 'hypothesis', 'request', 'result'].includes(r.type) && !(r.type === 'verdict' && D.by(r) === 'supervisor')) || (r.type === 'experiment')).map(r => r.id).concat(t.report && !t.exp ? [] : []));
+             rs.filter(r => (['turn', 'verdict', 'drop', 'rethink', 'why', 'hypothesis', 'request', 'result', 'notebook'].includes(r.type) && !(r.type === 'verdict' && D.by(r) === 'supervisor')) || (r.type === 'experiment')).map(r => r.id).concat(t.report && !t.exp ? [] : []));
         // the supervisor's reading of the turn's new guesses (and of a guess it did not accept), and its review of the test before any simulation
         const g0 = rs.filter(r => r.type === 'review' && r.body.gate === 'ground'), g1 = rs.filter(r => r.type === 'review' && r.body.gate !== 'ground' && r.by !== 'harness'), gh = rs.filter(r => r.type === 'review' && r.body.gate !== 'ground' && r.by === 'harness');   // gh: rounds the harness refused with its own checks (the coherence audit, 2026-11-22: drawn as the supervisor's)
         if (g0.length) push({ turn: n, lane: 'supervisor', kind: 'review', warn: g0.some(r => r.body.decision !== 'approved'), label: 'the supervisor reads the new guesses against their records: ' + g0.map(r => `${r.body.for || 'a guess'} ${r.body.decision === 'approved' ? 'sound' : r.body.decision === 'sent_back' ? 'not accepted' : 'accepted, it still objects'}`).join(', '), open: { t: 'log', turn: n } }, g0.map(r => r.id));

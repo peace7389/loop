@@ -1156,6 +1156,37 @@ Tests: `harness_checks/test_room.py` (fakes of both servers: the texts, both req
 thinking_cut); `checks/room_real/` (requests of s078 that reached the limit, again on the model server through the
 new path).
 
+**The researcher's notebook, behind a switch** (all arms; 2026-12-11, the branch `notebook`, not deployed; part B of the
+notebook sheet, the operator, 2026-12-10: "Part B: yes, on the branch notebook"). `--notebook on|off`, default off. A new
+session takes it; a continued one keeps its own (`--notebook` given against it is refused). `session.json` says
+`"notebook": "on"` only when it is on; the page's New session form sends it for a new session only (`control.py`).
+- **On, the answer format** has one more part, last and required: `notebook`, a text of at most 1,200 characters
+  (`NOTEBOOK_MOST`, `NOTEBOOK_FIELD`), in the researcher's own words.
+- **Its instruction** stands at the end of the instructions, after the findings text (`NOTEBOOK_TEXT`; two sentences; the arm
+  "supervised" adds that the supervisor never sees it). Its wording is a proposal that waits for the operator's approval.
+- **The record.** The harness takes the part out of the answer as soon as it is read (`keep_notebook`), before any part is
+  checked, and keeps it as a record `notebook` (B1, B2, ...; body `text`, and `cut_from` when it was longer and is kept
+  cut). It is never reviewed or refused, also when the rest of the answer cannot be used. An empty one is not kept.
+  `answers.jsonl` keeps the part as it came.
+- **Every later request to the researcher shows the latest one** (`notebook_block`):
+  - last in the LEDGER part of a turn's request, as "turn N your notebook (the latest you wrote):" with its lines
+    indented, also in a turn that goes on;
+  - in a turn's second attempt, in place of the earlier one (`notebook_renewed`; the rest of the request is unchanged);
+  - in the restatement and the repair, which have no LEDGER part, as a part of its own just before what they ask
+    (`notebook_part`).
+  `render` never shows a notebook where it stands.
+- **The supervisor** is given nothing of it: no request to it holds or names it.
+- **Off, every request to both agents is as before, byte for byte.** Proof in `checks/notebook_off/`:
+  - the instructions and the format of every brief in every arm and format, against main 10db5fd;
+  - the LEDGER part of every stored session at every length its ledger had;
+  - every request of a scripted session with the old and the new harness.
+- **The length.** With the switch on, the supervised instructions are 10,750 characters on two-hosts-open, over their
+  limit of 10,500 (the checks measure a session without it). The operator decides the limit; no other text was cut.
+- **The page.** Each turn's notebooks stand in its work log, under "3 · Why, in its own words" (✍ and the record's name,
+  with its box). The switch is in the New session form (two-host, network and RDMA) and in a session's settings.
+Tests: `checks/notebook_off/notebook_off.py` (the proof, and scripted sessions with the switch on, also as deployed);
+`checks/notebook_off/ev_nb_page.py` (the page). The texts before and after are in `v2/texts_notebook.md`.
+
 **The supervisor's model is on OpenRouter** (the arm supervised, 2026-11-30, the operator: "the supervisor uses a model on OpenRouter;
 the researcher stays on the local server"; the same day, the model: "DeepSeek V4 Flash"). A new supervised session asks
 `deepseek/deepseek-v4-flash` (OpenRouter's "DeepSeek V4 Flash 0423", a fixed version; `-0731` is a later one, `~deepseek/deepseek-v4-flash-latest`
@@ -1703,6 +1734,7 @@ model's answer.
 | turn | U | harness | simulations_left, open_hypotheses, added, last_turn | no |
 | request / result | Q / T | model / harness | tool, args / tool, result | request: no; result: yes, in full with its id (since 2026-11-22) |
 | draft | D | model | chars, tokens, model, finish_reason | no |
+| notebook | B | model | text; cut_from when it was longer than 1,200 characters (since 2026-12-11, only with `--notebook on`) | the latest only, last in the LEDGER part (and a part of its own in the restatement and the repair); never to the supervisor |
 
 Ids count up per type. The prompt shows one line per record, each cut at 6,000
 characters. No record type is the operator's: the brief and the scheduling
