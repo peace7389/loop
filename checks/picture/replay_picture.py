@@ -34,7 +34,9 @@ step = lambda c: (c.get("step") or {}).get("step") if isinstance(c.get("step"), 
 
 
 def runs_key(runs):
-    return sorted(json.dumps(r.get("params") or {}, sort_keys=True) for r in (runs or []) if isinstance(r, dict))
+    """the settings of each simulation asked; a number the same whether written 1000 or 1000.0"""
+    num = lambda v: float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else v
+    return sorted(json.dumps({k: num(v) for k, v in (r.get("params") or {}).items()}, sort_keys=True) for r in (runs or []) if isinstance(r, dict))
 
 
 def reply_key(a):
@@ -57,14 +59,23 @@ def ruling_key(a):
 
 # what only the picture shows, as an answer could name it
 PICTURE_WORDS = {"drops before measuring": r"(dropp\w*|drops?)\b[^.\"]{0,60}\bbefore\b[^.\"]{0,30}(measur|100 ?ms|the start)|before (the start of )?measuring[^.\"]{0,60}(drop|lost)",
-                 "a flow's share or gap": r"\bf\d{1,2}\b|\bflows? \d{1,2}\b|\bflow f\d",
-                 "a queue at a kind of port": r"leaf to spine|spine to leaf|leaf to server|longest queue",
+                 "a flow's share or gap": r"(?-i:\bf\d{1,2}\b)|\bflows? \d{1,2}\b|\bflow f\d",   # the picture's f0..f15; F1, F6 are findings
+                 "a queue at a kind of port": r"leaf[ -]to[ -]spine|spine[ -]to[ -]leaf|leaf[ -]to[ -]server|longest queue",
                  "a share in a 25 ms step": r"\b25[ -]?ms\b|first 25|\bstep\b[^.\"]{0,40}\b(0\.\d\d)|every 25",
                  "the picture itself": r"\bpicture\b"}
 
 
 def refs(text):
     return {k: len(re.findall(p, text or "", flags=re.I)) for k, p in PICTURE_WORDS.items()}
+
+
+def snippets(text):
+    """where an answer names what only the picture shows (the answer's own words, a few around each)"""
+    out = []
+    for k, p in PICTURE_WORDS.items():
+        for m in re.finditer(p, text or "", flags=re.I):
+            out.append(f"{k}: ...{(text[max(0, m.start() - 70):m.end() + 50]).replace(chr(10), ' ')}...")
+    return out
 
 
 def session_running():
@@ -137,6 +148,22 @@ def run_researcher(j):
     keep(res, content)
 
 
+def ruling_pictured(c):
+    """the recorded ruling request with the pictures of the simulations its rules name, as rule_on puts them; (request, experiment, names)"""
+    v = next(r for r in L if r["type"] == "verdict" and r.get("by") == "supervisor" and r["body"].get("for") == RULING and r["turn"] == c["turn"] and not r["body"].get("after"))
+    pre, xid = L[:L.index(v)], v["body"]["experiment"]
+    named = sorted({l for r in pre if r["type"] == "check" and r["body"]["experiment"] == xid and r["body"]["for"] == RULING for l in re.findall(r"@([A-Za-z0-9_]+)", r["body"]["decision_rule"])})
+    head = "THE SIMULATIONS THIS TEST'S RULES NAME, as measured:\n"
+    loop.PICTURE["on"] = False
+    off = head + loop._measured(pre, xid, named) + "\n\n"
+    loop.PICTURE["on"] = True
+    on = head + loop._measured(pre, xid, named, pictures=True) + "\n\n"
+    loop.PICTURE["on"] = False
+    if c["user"].count(off) != 1:
+        raise SystemExit(f"n{c['n']}: the list of the named simulations stands {c['user'].count(off)} times in the recorded request")
+    return c["user"].replace(off, on), xid, named
+
+
 def supervisor_jobs():
     sup = meta["flags"]["supervisor"]
     loop.SUP.update(model=sup["model"], server=sup.get("server_id", "openrouter"), providers=sup.get("providers", "any"), takes_temperature=True)
@@ -145,18 +172,7 @@ def supervisor_jobs():
     for c in calls:
         if c.get("agent") != "supervisor" or step(c) != "ruling" or (c.get("step") or {}).get("about") != RULING:
             continue
-        v = next(r for r in L if r["type"] == "verdict" and r.get("by") == "supervisor" and r["body"].get("for") == RULING and r["turn"] == c["turn"] and not r["body"].get("after"))
-        pre, xid = L[:L.index(v)], v["body"]["experiment"]
-        named = sorted({l for r in pre if r["type"] == "check" and r["body"]["experiment"] == xid and r["body"]["for"] == RULING for l in re.findall(r"@([A-Za-z0-9_]+)", r["body"]["decision_rule"])})
-        head = "THE SIMULATIONS THIS TEST'S RULES NAME, as measured:\n"
-        loop.PICTURE["on"] = False
-        off = head + loop._measured(pre, xid, named) + "\n\n"
-        loop.PICTURE["on"] = True
-        on = head + loop._measured(pre, xid, named, pictures=True) + "\n\n"
-        loop.PICTURE["on"] = False
-        if c["user"].count(off) != 1:
-            raise SystemExit(f"n{c['n']}: the list of the named simulations stands {c['user'].count(off)} times in the recorded request")
-        pic = c["user"].replace(off, on)
+        pic, xid, named = ruling_pictured(c)
         a0 = json.loads(c["answer"])
         schema = json.loads(Path(ARGS[ARGS.index("--format") + 1]).read_text())["ruling"]   # built_format.py: the ruling's format of the session's harness
         if set(a0) - {"findings_cut"} != set(schema["properties"]):
@@ -189,12 +205,43 @@ def run_supervisor(j):
 
 
 def analyze():
-    rs = [r for r in json.loads((OUT / "results.json").read_text()) if "key" in r and r["key"] is not None]
+    """from the answers kept (OUT/answers.jsonl) and the recorded ones (the copy's calls.jsonl): the deciding fields and the references, worked
+    out again each time (so a better reading of them needs no new calls)"""
+    rec = {c["n"]: c["answer"] for c in calls}
+    rs = []
+    for l in (OUT / "answers.jsonl").read_text().splitlines():
+        r = json.loads(l)
+        kf = reply_key if r["who"] == "researcher" else ruling_key
+        try:
+            a = json.loads(r["answer"])
+        except ValueError:
+            a = None
+        if a is None:
+            print(f"  n{r['n']} {r['cond']} #{r['rep']}: not an answer in the format")
+            continue
+        rs.append({**r, "key": kf(a), "refs": refs(r["answer"]), "orig": kf(json.loads(rec[r["n"]])), "orig_refs": refs(rec[r["n"]])})
     for who in ("researcher", "supervisor"):
         mine = [r for r in rs if r["who"] == who]
         if not mine:
             continue
         print(f"== {who}: {len(mine)} answers read")
+        for r in sorted(mine, key=lambda r: (r["n"], r["cond"], r["rep"])):
+            for s in snippets(r["answer"]):
+                print(f"  n{r['n']} {r['cond']} #{r['rep']} names {s}")
+        for n in sorted({r["n"] for r in mine}):
+            for s in snippets(rec[n]):
+                print(f"  n{n} session names {s}")
+        # numbers: those that stand only in the pictures (not anywhere in the request as recorded), found in an answer; in a "same" answer
+        # such a number is there by chance (the control)
+        nums = lambda s: set(re.findall(r"(?<![\w.])\d+(?:\.\d+)?(?![\w.])", s or ""))
+        for n in sorted({r["n"] for r in mine}):
+            c = next(c for c in calls if c["n"] == n)
+            pic = stored.evidence_swap(loop, L, c["user"])[0] if who == "researcher" else ruling_pictured(c)[0]
+            only = nums(pic) - nums(c["user"])
+            for r in sorted((r for r in mine if r["n"] == n), key=lambda r: (r["cond"], r["rep"])):
+                r["only_nums"] = sorted(nums(r["answer"]) & only)
+                print(f"  n{n} {r['cond']} #{r['rep']}: numbers found only in the pictures ({len(only)} such): {', '.join(r['only_nums']) or 'none'}")
+            print(f"  n{n} session (recorded): {', '.join(sorted(nums(rec[n]) & only)) or 'none'}")
         pairs = {"session vs same": [], "session vs picture": [], "same vs same": [], "picture vs picture": [], "same vs picture": []}
         fields = {}
         for n in sorted({r["n"] for r in mine}):
