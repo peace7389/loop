@@ -1212,7 +1212,7 @@ def judge_link(model, brief, why, hyp):
     """(follows, because): whether testing hypothesis hyp would tell if the guess why is true, as a second model call sees it. Raises when the model
     cannot be asked or its answer cannot be read; the caller then accepts the hypothesis unjudged and records that. A "no" is asked for twice: only
     two readings that agree refuse a hypothesis."""
-    user = (f"THE SYSTEM, in the brief's words: {' '.join(str(brief.get('description') or '').split())[:1500]}\nThe settings the researcher may change: {', '.join(brief['knobs'])}\n\n"
+    user = (f"THE SYSTEM, in the brief's words: {' '.join(str(brief.get('description') or '').split())[:1500]}\nThe settings the researcher may change: {', '.join(brief['knobs'])}{FIXED_JUDGE if FIXED["on"] else ''}\n\n"
             f"THE RESULT: {why['result']}\nTHE GUESS of why it came out so: {why['guess']}\nWhat would make it so, not directly visible: {why['unseen']}\n\n"
             f"THE HYPOTHESIS said to come from this guess: {hyp['text']}\nIts prediction: {hyp.get('prediction') or ('the decision rule of its test: ' + '; '.join(hyp['rules']) if hyp.get('rules') else 'not stated')}\n\nWould testing this hypothesis tell whether the guess is true?")
     def read():
@@ -1504,7 +1504,7 @@ def _system_for_supervisor(brief):
                "as a legitimate way to test a guess" + (f"; at most {most}" if most else "")
                + (f"; never removed: {', '.join(st['locked'])}" if st.get("locked") else "")
                + (f"; a new link carries at most {nl['rate_max']} and has a one-way delay of {nl['delay']}" if nl else "") + ". A planned simulation's change is shown with it (network changed: ...).\n")
-    return (f"THE SYSTEM, in the brief's words: {' '.join(str(brief.get('description') or '').split())[:3000]}\nTHE SETTINGS THE RESEARCHER MAY CHANGE: {knobs}\n" + net
+    return (f"THE SYSTEM, in the brief's words: {' '.join(str(brief.get('description') or '').split())[:3000]}\nTHE SETTINGS THE RESEARCHER MAY CHANGE: {knobs}\n" + (FIXED_SUPERVISOR if FIXED["on"] else "") + net
             + f"TOLERANCE: {TOLERANCE:g} %: {TOLERANCE_IN_A_RULE}.\n")
 
 
@@ -1548,7 +1548,7 @@ def review_design(model, brief, ledger, ex, hid, ask_fn=None, round_no=1, earlie
     rules = [d for d in ex.get("decision_rules") or [] if d.get("for") == hid]
     need = next((n for n in ex.get("needs") or [] if n.get("for") == hid), {})
     planned = plan(ledger, [r for r in ex["runs"] if r["label"] in (need.get("simulations") or [r["label"] for r in ex["runs"]])])
-    sims = "\n".join(f"  {r['label']} {{{', '.join(f'{k}={v}' for k, v in r['params'].items())}}}" + (f"; network changed: {edits_say(r['structure'])}" if r.get("structure") else "") + (f"  (already run as {r['prior']['id']}: its result is in the table above and will be returned, not run again)" if r["prior"] else "  (new)") for r in planned)
+    sims = "\n".join(f"  {r['label']} {{{', '.join(f'{k}={v}' for k, v in r['params'].items())}}}" + (f"; network changed: {edits_say(r['structure'])}" if r.get("structure") else "") + (f"; {fixed_items_say(r['fixed'])}" if r.get("fixed") else "") + (f"  (already run as {r['prior']['id']}: its result is in the table above and will be returned, not run again)" if r["prior"] else "  (new)") for r in planned)
     theirs = "".join(f"THE RESEARCHER'S RIVAL for this rule: {flat(d.get('rival'))}\nWHAT THE RESEARCHER SAYS THE RULE GIVES IF THAT RIVAL IS TRUE: {str(d.get('rival_predicts')).upper()}\n" for d in rules) if not COMP["on"] else competitor_text(ledger, rules, ex) if COMP["rival"] else ""
     # v2 (B3, B6): each earlier round with the test as it stood then; the harness's reason without the example change it gives the researcher
     before = "".join(f"ROUND {k} of this test" + (f", as it stood then: {flat(rest[0])}" if rest and rest[0] else "") + f"\n  {who} sent it back: {flat(re.sub(r'[.] A change written correctly for this network, for example: .*$', '', str(fb)))}\n" for k, who, fb, *rest in earlier)
@@ -3713,6 +3713,16 @@ def notebook_renewed(user, text, was, now):
 # one part after the brief (FIXED SETTINGS YOU MAY CHANGE, WITH A REASON), and in the repair. Off (the default): no part, no field, no line, and
 # every text is as before, byte for byte.
 FIXED = {"on": False, "open": {}}   # whether the session at hand has the mode, and the settings it opens {name: their allowed values in words} (set in main, as NOTEBOOK)
+FIXED_HEAD = "FIXED SETTINGS YOU MAY CHANGE, WITH A REASON:\n"
+FIXED_RULE = ("In this session a simulation may also change the fixed settings listed below, each with a reason. A design lists such changes in fixed: "
+              "setting, value and why (one sentence: why you leave the brief's value). A change without a reason, of a setting not listed, or outside its allowed "
+              "values is refused with them, never moved into them. A changed fixed setting counts as a changed setting: the simulations a rule compares still "
+              "differ in one setting only. Such a simulation is marked beyond the brief wherever it is shown. Your recommendation still states the knobs only; a "
+              "fixed setting you would change goes in the report's beyond_brief, with why and the simulations that show it. Every setting not listed stays as the "
+              "brief fixes it, the network's shape too. A line: setting (what it is; the brief's value): what it does. Allowed: its values.\n")
+FIXED_SUPERVISOR = ("IN THIS SESSION A SIMULATION MAY ALSO CHANGE SOME OF THE BRIEF'S FIXED SETTINGS, each with the researcher's one-sentence reason: such a simulation "
+                    "is shown with \"beyond the brief: setting=value (the brief: value), because ...\", and a changed fixed setting counts as a changed setting.\n")
+FIXED_JUDGE = "\nIn this session the researcher may also change some of the brief's fixed settings in a simulation, each with a reason."
 FIXED_ITEM = {"type": "object", "additionalProperties": False, "required": ["setting", "value", "why"], "properties": {
     "setting": {"type": "string"}, "value": {"anyOf": [{"type": "string"}, {"type": "number"}]},
     "why": {"type": "string", "maxLength": rdma.WHY_MOST, "description": "one sentence: your reason for leaving the brief's value"}}}
@@ -3722,6 +3732,15 @@ def fixed_open(brief):
     """The fixed settings a session of this brief may change in the mode, {name: their allowed values in words}: rdma.SAFE's that the brief fixes
     (one the brief makes a knob stays a knob)."""
     return {k: rdma.safe_text(k) for k in rdma.SAFE if k in (brief.get("system") or {}) and k not in (brief.get("knobs") or {})}
+
+
+def fixed_part(brief):
+    """The part of each request to the researcher (a turn's, the repair's) after the brief: the rule and one line for each opened setting, with the
+    blank line after it; "" without the mode."""
+    if not FIXED["on"]:
+        return ""
+    lines = "".join(f"{k} ({rdma.SETTINGS[k][2]}; the brief: {brief['system'].get(k)}): {rdma.SETTINGS[k][4]}. Allowed: {t}\n" for k, t in FIXED["open"].items())
+    return FIXED_HEAD + FIXED_RULE + lines + "\n"
 
 
 def fixed_checked(r, brief=None):
@@ -3745,6 +3764,18 @@ def fixed_of(r, brief=None):
 def changeable(brief):
     """What a simulation may change: the brief's knobs, and with the mode the fixed settings it opens."""
     return list(brief["knobs"]) + (list(FIXED["open"]) if FIXED["on"] else [])
+
+
+def fixed_say(changes):
+    """Changes of fixed settings in the words of the ledger text and the supervisor's requests: changes = [(name, value, the brief's value, why)]."""
+    flat = lambda v: " ".join(str(v).split())
+    return "beyond the brief: " + "; ".join(f"{k}={v} (the brief: {b}), because {flat(w)}" for k, v, b, w in changes)
+
+
+def fixed_items_say(items):
+    """fixed_say for a design's accepted changes (an experiment record's runs[].fixed, a plan's row)."""
+    system = (tools.BRIEF or {}).get("system") or {}
+    return fixed_say([(x["setting"], x["value"], system.get(x["setting"]), x["why"]) for x in items])
 
 
 def fixed_format(schema):
@@ -3870,6 +3901,10 @@ def main():
     if change_fixed:
         FIXED.update(on=True, open=dict(cf_flags["fixed_open"]) if cf_flags is not None and isinstance(cf_flags.get("fixed_open"), dict) else fixed_open(brief))
         tools.OPEN = tuple(FIXED["open"])
+        if cf_flags is None:   # a new session: its measures over every value an opened setting can take (pfc), and its task's clause where the harness writes the task
+            brief["outputs"] = rdma.outputs(brief, tools.OPEN)
+            if brief.get("task") == tools.task_text(brief):
+                brief["task"] = tools.task_text(brief, FIXED["open"])
     per = brief["limits"]["simulations_per_experiment"]
     schema = answer_format(schema, brief)
     was = json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("arm", "hypotheses") if (tools.SESSION / "session.json").is_file() else None
@@ -4248,7 +4283,7 @@ def main():
         h = next((r["body"] for r in ledger if r["type"] == "hypothesis" and r["id"] == hid), {})
         y = next((r["body"] for r in ledger if r["type"] == "why" and r["id"] == h.get("from_why")), {})
         rules = "".join(f"  decision rule: {flat(d.get('decision_rule'))}\n" + ("" if no_rival else (f"  competes_with: {d.get('competes_with')}\n" if competitors else f"  rival: {flat(d.get('rival'))}\n") + f"  rival_predicts: {d.get('rival_predicts')}\n") for d in test.get("decision_rules") or [])
-        runs = "".join(f"  {r.get('label')} {{{', '.join(f'{k}={v}' for k, v in (r.get('params') or {}).items())}}}" + (f"; network changed: {edits_say(edits_of(r))}" if edits_of(r) else "") + "\n" for r in test.get("runs") or [] if isinstance(r, dict))
+        runs = "".join(f"  {r.get('label')} {{{', '.join(f'{k}={v}' for k, v in (r.get('params') or {}).items())}}}" + (f"; network changed: {edits_say(edits_of(r))}" if edits_of(r) else "") + (f"; {fixed_items_say(fixed_checked(r)[0])}" if FIXED["on"] and fixed_checked(r)[0] else "") + "\n" for r in test.get("runs") or [] if isinstance(r, dict))
         knobs = "; ".join(f"{k} ({', '.join(map(str, v['choices'])) if 'choices' in v else str(v['min']) + ' to ' + str(v['max'])})" for k, v in brief["knobs"].items())
         ids = {r["id"]: r for r in ledger}
         cited = [i for i in dict.fromkeys(re.findall(r"\b([A-Z]{1,2}\d+)\b", str(feedback)) + [a_ for a_ in y.get("about") or [] if isinstance(a_, str)]) if i in ids and ids[i]["type"] in LEARNED + ("simulation",)]
@@ -4258,12 +4293,12 @@ def main():
         return (f"YOUR TEST OF {hid} WAS SENT BACK BEFORE IT RAN. This is round {n} of at most {REVIEW_ROUNDS}.\n\nYOUR GUESS {h.get('from_why')}: {flat(y.get('guess'))}\n"
                 f"YOUR HYPOTHESIS {hid}: {flat(h.get('text'))}\n\nTHE TEST AS PROPOSED:\n{rules}  simulations:\n{runs}\n"
                 + (f"YOUR LAST REPAIR, WHICH THE HARNESS COULD NOT USE (the test above stands until a repair is accepted):\n" + "".join(f"  decision rule: {flat(d.get('decision_rule'))}\n" for d in refused.get("decision_rules") or [])
-                   + "  simulations:\n" + "".join(f"  {r.get('label')} {{{', '.join(f'{k}={v}' for k, v in (r.get('params') or {}).items())}}}" + (f"; network changed: {edits_say(edits_of(r))}" if edits_of(r) else "") + "\n" for r in refused.get("runs") or [] if isinstance(r, dict)) if refused else "")
+                   + "  simulations:\n" + "".join(f"  {r.get('label')} {{{', '.join(f'{k}={v}' for k, v in (r.get('params') or {}).items())}}}" + (f"; network changed: {edits_say(edits_of(r))}" if edits_of(r) else "") + (f"; {fixed_items_say(fixed_checked(r)[0])}" if FIXED["on"] and fixed_checked(r)[0] else "") + "\n" for r in refused.get("runs") or [] if isinstance(r, dict)) if refused else "")
                 + f"WHY IT WAS SENT BACK ({who}): {flat(feedback)}\n\n"
                 + (f"THE SUPERVISOR'S OBJECTION TO THE TEST ABOVE, WHICH STILL STANDS: {flat(stands)}\n\n" if stands else "")
                 + (live_guesses_text(ledger, hid) if competitors and not no_rival else "")
                 + (f"THE RECORDS THE FEEDBACK AND YOUR GUESS CITE:\n" + "\n".join(record_line(ids[i], ledger) for i in cited) + "\n\n" if cited else "")
-                + f"WHAT HAS BEEN MEASURED SO FAR:\n{_measured(ledger)}\n\n" + (f"THE MEASUREMENTS YOUR ANSWER DEFINES (a rule may name them as name@label):\n{mine}\n" if mine else "") + f"THE KNOBS: {knobs}\n\n" + notebook_part(ledger) +
+                + f"WHAT HAS BEEN MEASURED SO FAR:\n{_measured(ledger)}\n\n" + (f"THE MEASUREMENTS YOUR ANSWER DEFINES (a rule may name them as name@label):\n{mine}\n" if mine else "") + f"THE KNOBS: {knobs}\n\n" + fixed_part(brief) + notebook_part(ledger) +
                 "Repair this test only. The hypothesis's sentence and its guess stay as they are: a repair changes the rule" + (" and the simulations" if no_rival else ", the guess it competes with and the simulations") + ". If the objection is to the "
                 "sentence itself, no repair meets it: send the test as it stands, and if it is then not run, drop the hypothesis in your next reply and state a new one. decision_rule: the comparison that decides the hypothesis, in the form of your instructions (numbers; measure@label; + - * / and parentheses; abs(), "
                 f"min(), max(); one of < <= > >= == in each comparison; at most {COMPARISONS_MOST} comparisons, joined by AND and OR). "
@@ -4477,7 +4512,7 @@ def main():
             shown = {**brief, "how_to_run": HOW_TO_RUN["plain" if arm == "plain" else "other"]} if "how_to_run" in brief else brief
             if not asks_budget and shown["limits"].get("simulations") != budget:   # v2 (C9; s059: "limits": {"simulations": 20} beside "12 granted so far", in an arm that cannot ask for more)
                 shown = {**shown, "limits": {**shown["limits"], "simulations": budget}}
-            user = findings_block(ledger, turn, mode) + (f"BRIEF:\n{json.dumps(shown, indent=1)}\n\nSIMULATION BUDGET: " + (f"used up. THIS IS THE LAST TURN: no experiment is accepted{' and budget_request is no longer possible' if asks_budget else ''}. "
+            user = findings_block(ledger, turn, mode) + (f"BRIEF:\n{json.dumps(shown, indent=1)}\n\n{fixed_part(brief)}SIMULATION BUDGET: " + (f"used up. THIS IS THE LAST TURN: no experiment is accepted{' and budget_request is no longer possible' if asks_budget else ''}. "
                     + last_ask if mode == "budget" else
                     f"closed. THIS IS THE LAST TURN: the last {UNUSABLE} turns gave no usable answer, so the session ends now. Only the final report (report) is accepted in this turn; "
                     "write it from what the ledger holds." if mode == "report" else

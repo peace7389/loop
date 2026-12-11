@@ -48,7 +48,7 @@ def outputs(brief=None):
     """The measures of a simulation with what each is: a brief with a network has its own (made from the network), every other brief the manifest's."""
     b = brief or BRIEF or {}
     if is_rdma(b):
-        return rdma.outputs(b)
+        return rdma.outputs(b, OPEN) if OPEN else rdma.outputs(b)
     return network.outputs(b["topology"]) if b.get("topology") else MANIFEST["outputs"]
 
 
@@ -104,18 +104,22 @@ def _ok(k, v):
     except (TypeError, ValueError):
         return False
 
-def task_text(b):
+def task_text(b, opened=None):
     """The task as the model reads it, written here from the brief's aim and from the settings it leaves open, so that it
     cannot contradict them. Until 2026-11-17 the task was a text typed into the brief, and a brief made from another one
     kept the other's text: `trap` told the model "both at maximum rate", "find the best ratio" and "say what performance
     you chose to mean" while its UDP rate was fixed, five settings were open and its aim was given (session s031). A
     brief that still states a task of its own keeps it (the briefs and sessions made before); a brief without one gets
     this. The system itself is told in the description, not here; what a measure is, in the brief's list of outputs.
-    The set-up page writes the same sentence as the form changes (brief_editor.js, taskText): keep the two alike."""
+    The set-up page writes the same sentence as the form changes (brief_editor.js, taskText): keep the two alike.
+    opened: the fixed settings a simulation may also change (loop.py --change-fixed on, 2026-12-11), named in one more clause; None: as before."""
     knobs, goal = b["knobs"], b["goal"]
     net = bool(b.get("topology") and (b.get("structure") or {}).get("may_change"))   # a network the AI may change (part 10: three sessions on after_fix kept to the two settings)
     may = (f"You may change {len(knobs)} setting{'' if len(knobs) == 1 else 's'} ({', '.join(knobs)})"
            + (" and the structure of the network (its hosts, links, flows and queues, within the brief's limits)" if net else "") + "; every other setting is fixed.")
+    if opened:
+        may = may[:-1] + (f", except that a simulation may also change {len(opened)} of the fixed settings, each with a reason ({', '.join(opened)}); "
+                          "the network's shape stays fixed.")
     what = "settings and network" if net else "settings"
     if goal.get("kind") == "given":
         t, conds = goal["target"], goal.get("conditions") or []

@@ -335,9 +335,10 @@ def flow_kinds(b):
     return {k for k, scopes in (("local", {"any", "same_site"}), ("cross", {"any", "cross_site"})) if can & scopes}
 
 
-def outputs(b):
+def outputs(b, also=()):
     """The measures of a simulation, each with what it is ({name: meaning}); the ones of a kind of flow only where the brief can have such flows
-    (flow_kinds), the ones of long cables only where the brief has them."""
+    (flow_kinds), the ones of long cables only where the brief has them. also: fixed settings a simulation may change (--change-fixed on), counted
+    as knobs (of them only pfc changes which measures exist)."""
     w = "over the measured part of the simulation (from measureFromMs to the end)"
     out = {"goodput_gbps": f"data delivered in order to the receiving servers, all flows together, in Gb/s, {w}",
            "ideal_gbps": ("the most the servers' links could deliver to these flows (each server's link shared fairly between its flows), in Gb/s, with the "
@@ -351,7 +352,7 @@ def outputs(b):
     out["drops"] = f"packets the switches dropped because no buffer was left, {w}"
     out["resent_frac"] = f"the share of the data packets the servers sent {w} that were sent again (resent)"
     # pause frames switched off (2026-12-03): no pause to measure where none can be sent; a brief that leaves pfc to the AI keeps them all
-    pfc = None if "pfc" in (b.get("knobs") or {}) else values(b).get("pfc", "on")
+    pfc = None if "pfc" in (b.get("knobs") or {}) or "pfc" in also else values(b).get("pfc", "on")
     if has_long(b) and pfc not in ("off", "off_long"):
         out["paused_long_frac"] = f"the average share of the measured time an end of a long leaf-spine cable was told to pause (PFC)"
     if pfc != "off":
