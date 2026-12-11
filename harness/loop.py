@@ -296,8 +296,8 @@ def needs_problem(ex, brief, planned, full=True):
         if not full:
             continue
         if FIXED["on"]:   # the mode: the simulations' changes of fixed settings count, each as one changed setting
-            used = {l: {**row[l]["params"], **{x["setting"]: x["value"] for x in row[l].get("fixed") or []}} for l in sims}
-            differ = sorted({k for a in sims for b in sims for k in changeable(brief) if used[a].get(k) != used[b].get(k)})
+            with_fixed = {l: {**row[l]["params"], **{x["setting"]: x["value"] for x in row[l].get("fixed") or []}} for l in sims}
+            differ = sorted({k for a in sims for b in sims for k in changeable(brief) if with_fixed[a].get(k) != with_fixed[b].get(k)})
         else:
             differ = sorted({k for a in sims for b in sims for k in brief["knobs"] if row[a]["params"].get(k) != row[b]["params"].get(k)})
         other_net = any(row[a]["structure"] != row[b]["structure"] for a in sims for b in sims)
