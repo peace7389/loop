@@ -14,7 +14,7 @@ It replaces the plain file server. Start it with:  python3 harness/control.py   
                        The brief (default two-hosts-open) gives the fixed settings and the ranges.
   GET  /api/models     the AI models an agent may be given (2026-12-01): the model server's own (local) and OpenRouter's that keep an answer
                        format and can be asked for a draft, each with its price; whether this server has the OpenRouter key (yes or no only)
-  POST /api/session    {brief, budget, draft, max_tokens, temperature, policy, baseline, session, arm, researcher_model, supervisor_model, notebook, no_rival, change_fixed}: starts loop.py with those flags,
+  POST /api/session    {brief, budget, draft, max_tokens, temperature, policy, baseline, session, arm, researcher_model, supervisor_model, notebook, no_rival, change_fixed, picture}: starts loop.py with those flags,
                        returns the session id (budget = simulations). Up to six loops run side by side. policy "random": the
                        server chooses share or cap and lists the session in checks/random.json; its policy is then left out
                        of the session list until the session is scored.
@@ -696,6 +696,9 @@ def start_session(body, who=None):
     change_fixed = body.get("change_fixed")   # the mode in which a simulation may change fixed settings, each with a reason (2026-12-11): a new session of an RDMA brief only; left out or false: off
     if change_fixed not in (None, False, True):
         raise Refused(400, "change_fixed is true or false (true: a simulation may also change the fixed settings the harness opens, each with a reason; an RDMA brief only)")
+    picture = body.get("picture")   # each simulation's picture, shown to both agents (2026-12-11): a new session of an RDMA brief only; left out or false: off
+    if picture not in (None, False, True):
+        raise Refused(400, "picture is true or false (true: each simulation's picture, from its own files, is shown to both agents under its line; a new session of an RDMA brief only)")
     notebook = body.get("notebook", "off")   # the researcher's notebook (2026-12-10, part B of the notebook sheet): a new session's choice; left out: off
     if notebook not in ("on", "off"):
         raise Refused(400, "notebook is on (the researcher keeps notes of its own, shown to it in every later request and never to the supervisor) or off; left out: off")
@@ -716,6 +719,10 @@ def start_session(body, who=None):
             raise Refused(400, "the scheduling policy prio (the first flow of a scheduler's list first) exists only for a brief that has a network")
     if change_fixed and sid is None and not (brief is not None and tools.is_rdma(given)):
         raise Refused(400, "change_fixed is for a new session of an RDMA brief only (a simulation may then change the fixed settings rdma.py opens, each with a reason)")
+    if picture and sid is not None:
+        raise Refused(400, "picture is for a new session only: a session that is continued keeps its own setting")
+    if picture and not (brief is not None and tools.is_rdma(given)):
+        raise Refused(400, "picture is for a new session of an RDMA brief only (each simulation's picture is read from the files an RDMA simulation writes)")
     with LOCK:
         now = running_now()
         running = {i for i, _ in now}
@@ -737,7 +744,8 @@ def start_session(body, who=None):
         log = CHECKS / "sessions" / f"{sid}.log"
         flags = {"session": sid, "brief": brief, "budget": budget, "draft": draft, "max-tokens": tokens, "temperature": temp, "policy": chosen, "baseline": "on" if base else "off", "arm": arm if sid_given is None and arm not in (None, "hypotheses") else None, "researcher-model": res_model if sid_given is None else None, "supervisor-model": sup_model if sid_given is None and arm == "supervised" else None,
                  "notebook": "on" if sid_given is None and notebook == "on" else None,
-                 **({"no-rival": "on"} if no_rival and sid_given is None else {}), **({"change-fixed": "on"} if change_fixed and sid_given is None else {})}   # an existing session keeps its own arm, its own notebook, its no-rival mode and its change_fixed
+                 **({"no-rival": "on"} if no_rival and sid_given is None else {}), **({"change-fixed": "on"} if change_fixed and sid_given is None else {}),
+                 **({"picture": "on"} if picture and sid_given is None else {})}   # an existing session keeps its own arm, its own notebook, its no-rival mode, its change_fixed and its pictures
         cmd = LOOP + [x for k, v in flags.items() if v is not None for x in (f"--{k}", str(v))]
         with log.open("a") as f:
             f.write(" ".join(cmd) + "\n")

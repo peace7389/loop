@@ -20,7 +20,7 @@ import argparse, json, os, re, signal, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import requests
-import decision_rules, network, rdma, thinking_cut, tools
+import decision_rules, network, picture, rdma, thinking_cut, tools
 
 ROOT = Path.home() / "project"
 H, OPERATOR, API = ROOT / "harness", ROOT / "checks/operator.jsonl", "http://127.0.0.1:18000/v1"
@@ -541,7 +541,7 @@ def experiment(ledger, turn, parent, ex, zero=False):
                  rid="X0" if zero else None, by="harness" if zero else None)
     fresh = [r for r in runs if not r["prior"] and not r["twin"]]
     stage("sims", xid)
-    results = dict(zip((r["label"] for r in fresh), tools.run_many([r["params"] for r in fresh], [r["structure"] for r in fresh], probe=tools.probe_every() if own else None,
+    results = dict(zip((r["label"] for r in fresh), tools.run_many([r["params"] for r in fresh], [r["structure"] for r in fresh], probe=tools.probe_every() if own else picture.PROBE_S if PICTURE["on"] else None,
                                                                 **({"fixed": [{x["setting"]: x["value"] for x in r.get("fixed") or []} for r in fresh]} if FIXED["on"] else {}))))
     def measured(run_id):
         """The experiment's own measurements of one simulation: {name: value}. A simulation that ran earlier has no finer record yet: the harness
@@ -563,6 +563,10 @@ def experiment(ledger, turn, parent, ex, zero=False):
             if v is not None:
                 out[m["name"]] = v
         return out
+    if PICTURE["on"]:   # each fresh simulation's picture, from its own files, right after it ran (--picture on)
+        for res in results.values():
+            if "metrics" in res:
+                res["picture"] = picture_of(res, bool(own))
     OPERATOR.parent.mkdir(parents=True, exist_ok=True)
     with OPERATOR.open("a") as f:  # the operator's line of each simulation run: session, run, scheduling policy, seconds. No tool reads that file
         for res in results.values():
@@ -583,6 +587,8 @@ def experiment(ledger, turn, parent, ex, zero=False):
             if r.get("fixed"):   # the mode (--change-fixed on): what it changed beyond the brief ({name: [the brief's value, the value used]}) and why
                 body["fixed_changed"] = {x["setting"]: [brief["system"].get(x["setting"]), body["params"].get(x["setting"], x["value"])] for x in r["fixed"]}
                 body["why"] = {x["setting"]: x["why"] for x in r["fixed"]}
+            if "picture" in res and "metrics" in body:   # --picture on: its picture, as numbers
+                body["picture"] = res["picture"]
         if FIXED["on"] and body.get("fixed_changed"):   # the mode: the evidence line says what the simulation changed beyond the brief, and why
             changed += "; " + fixed_body_say(body)
         if own and "metrics" in body:
@@ -749,7 +755,7 @@ def render(ledger, readings=True, rethinks=True, supervised=False):
                 own = any(r["type"] == "hypothesis" and r["id"] == hid and r["body"].get("from_why") == y for r in ledger)
                 st[y] = {**st[y], "worth": "refuted", "by": v, "through": "own" if own else "fit", "idle": False}
     by = {r["id"]: r for r in ledger}
-    out, forms = [], reading_forms(ledger)
+    out, forms, seen = [], reading_forms(ledger), set()   # seen: the simulations whose picture stands above (--picture on)
     for r in ledger:
         b = r.get("body") or {}
         if r["type"] == "notebook":   # the researcher's notebook (2026-12-10, --notebook on): only the latest is shown, last (below)
@@ -760,6 +766,8 @@ def render(ledger, readings=True, rethinks=True, supervised=False):
             continue   # a note that holds only the observations of an answer none of whose parts was recorded
         if r["type"] == "result":
             out.append(forms[r["id"]])
+        elif r["type"] == "evidence" and PICTURE["on"]:   # --picture on: each simulation's line, and under it its picture
+            out.append(f"[{r['id']}] turn {r['turn']} evidence " + evidence_pictured(r, ledger, seen))
         elif r["type"] not in HIDDEN:
             out.append(f"[{r['id']}] turn {r['turn']} {r['type']} " + shown(r, st)[:CAP])
     nb = notebook_block(ledger)   # the researcher's latest notebook, last; none without --notebook on, and the text is as before
@@ -1527,10 +1535,17 @@ def _system_for_supervisor(brief):
             + meanings_part(brief) + f"TOLERANCE: {TOLERANCE:g} %: {TOLERANCE_IN_A_RULE}.\n")
 
 
-def _measured(ledger, only=None, labels=None, others=False):
+def _measured(ledger, only=None, labels=None, others=False, pictures=False, seen=None):
     """Every simulation measured so far as the evidence tables give it (label, run, settings changed from the defaults | measured), or those of one experiment.
-    labels (v2): of that experiment, only the simulations with these labels (those a test's rules name); others: only the rest."""
+    labels (v2): of that experiment, only the simulations with these labels (those a test's rules name); others: only the rest.
+    pictures (--picture on, 2026-12-11): each simulation's line followed by its picture (picture_block); seen: the simulations whose picture already
+    stands above in the same request (it grows). Off, or pictures left out: one line per simulation, as before."""
     named = lambda l: l.split(" ", 1)[0] in (labels or ())
+    if pictures and PICTURE["on"]:
+        sims, by, seen = line_sims(ledger), {r["id"]: r for r in ledger}, set() if seen is None else seen
+        rows = [(f"  [{r['id']}] " + l, s) for r in ledger if r["type"] == "evidence" and (only is None or r["body"]["experiment"] == only)
+                for l, s in zip(r["body"]["lines"], sims(r)) if labels is None or named(l) != others][-60:]
+        return "\n".join(x for t, s in rows for x in [t] + picture_block(s, by, seen, "    ")) or "  (nothing yet)"
     lines = [f"  [{r['id']}] " + l for r in ledger if r["type"] == "evidence" and (only is None or r["body"]["experiment"] == only) for l in r["body"]["lines"] if labels is None or named(l) != others]
     return "\n".join(lines[-60:]) or "  (nothing yet)"
 
@@ -1554,7 +1569,7 @@ def _case(ledger, hid, rules, h=None, w=None):
             + f"THE HYPOTHESIS {hid}: {flat(h['text'])}\n" + "".join(f"DECISION RULE: {flat(d['decision_rule'])}\n" for d in rules))
 
 
-def review_design(model, brief, ledger, ex, hid, ask_fn=None, round_no=1, earlier=(), case=None, parts=False, pre=None, pre_saw=None):
+def review_design(model, brief, ledger, ex, hid, ask_fn=None, round_no=1, earlier=(), case=None, parts=False, pre=None, pre_saw=None, seen=None):
     """Gate 1. The supervisor's review of the test of one hypothesis, before any of its simulations is run: (review, what it was shown).
     Since 2026-11-22 (the operator, after the reviews of s047 and s050: the supervisor invented the rival itself, and its boxes defect and rival_outcome
     disagreed 12 times in s047, the harness siding with rival_outcome each time) it judges the researcher's own rival: is there a clearly stronger one,
@@ -1562,12 +1577,16 @@ def review_design(model, brief, ledger, ex, hid, ask_fn=None, round_no=1, earlie
     rival, as the researcher says. Boxes that contradict each other are asked about once more, one direct question; still contradictory, it is a
     refusal. Its feedback says what is wrong and never the repair: a part that holds a decision rule (measure@label) is cut.
     round_no, earlier: the round, and the feedback of the earlier rounds of this test (in this turn).
+    seen (--picture on): the simulations whose picture already stands above in the same request (the batched first review); an earlier simulation the
+    design reuses has its picture under its planned line.
     review = {reads, stronger_rival, rival_is_weak, under_rival, rival_outcome, doubt_if, because, defect, feedback, approved, rival, again?, cut?}"""
     flat = lambda v: " ".join(str(v).split())
     rules = [d for d in ex.get("decision_rules") or [] if d.get("for") == hid]
     need = next((n for n in ex.get("needs") or [] if n.get("for") == hid), {})
     planned = plan(ledger, [r for r in ex["runs"] if r["label"] in (need.get("simulations") or [r["label"] for r in ex["runs"]])])
-    sims = "\n".join(f"  {r['label']} {{{', '.join(f'{k}={v}' for k, v in r['params'].items())}}}" + (f"; network changed: {edits_say(r['structure'])}" if r.get("structure") else "") + (f"; {fixed_items_say(r['fixed'])}" if r.get("fixed") else "") + (f"  (already run as {r['prior']['id']}: its result is in the table above and will be returned, not run again)" if r["prior"] else "  (new)") for r in planned)
+    by, seen = ({q["id"]: q for q in ledger} if PICTURE["on"] else {}), (set() if seen is None else seen)   # --picture on: an earlier simulation the design reuses, with its picture
+    sims = "\n".join(x for r in planned for x in [f"  {r['label']} {{{', '.join(f'{k}={v}' for k, v in r['params'].items())}}}" + (f"; network changed: {edits_say(r['structure'])}" if r.get("structure") else "") + (f"; {fixed_items_say(r['fixed'])}" if r.get("fixed") else "") + (f"  (already run as {r['prior']['id']}: its result is in the table above and will be returned, not run again)" if r["prior"] else "  (new)")]
+                     + (picture_block(r["prior"], by, seen, "    ") if r["prior"] else []))
     theirs = "".join(f"THE RESEARCHER'S RIVAL for this rule: {flat(d.get('rival'))}\nWHAT THE RESEARCHER SAYS THE RULE GIVES IF THAT RIVAL IS TRUE: {str(d.get('rival_predicts')).upper()}\n" for d in rules) if not COMP["on"] else competitor_text(ledger, rules, ex) if COMP["rival"] else ""
     # v2 (B3, B6): each earlier round with the test as it stood then; the harness's reason without the example change it gives the researcher
     before = "".join(f"ROUND {k} of this test" + (f", as it stood then: {flat(rest[0])}" if rest and rest[0] else "") + f"\n  {who} sent it back: {flat(re.sub(r'[.] A change written correctly for this network, for example: .*$', '', str(fb)))}\n" for k, who, fb, *rest in earlier)
@@ -1812,11 +1831,13 @@ def gkey(w):
     return (" ".join(str(w.get("guess")).split()), tuple(w.get("about") or []), " ".join(str(w.get("result")).split()))
 
 
-def ground_of(model, brief, ledger, why, ask_fn=None, parts=False, pre=None, pre_saw=None):
+def ground_of(model, brief, ledger, why, ask_fn=None, parts=False, pre=None, pre_saw=None, seen=None):
     """Gate 0. The supervisor's reading of one new guess before anything is built on it: is the result it starts from what the records it cites show,
     and is it more than an earlier guess or hypothesis said again? (ground, what it was shown). ground = {records_show, nearest_earlier, defect, because}.
     The supervisor is shown the cited records as the ledger holds them, the session's guesses and hypotheses with their rulings, and of the new guess
-    its three statements (the result, the guess, what would make it so): not why the researcher thinks it worth verifying."""
+    its three statements (the result, the guess, what would make it so): not why the researcher thinks it worth verifying.
+    --picture on: with the cited records, the picture of each simulation they name (cited_pictured); seen: the simulations whose picture already
+    stands above in the same request (the batched first review)."""
     flat = lambda v: " ".join(str(v).split())
     st = states(ledger)[0]
     cited = [r for r in ledger if r["id"] in why["about"]]
@@ -1832,7 +1853,8 @@ def ground_of(model, brief, ledger, why, ask_fn=None, parts=False, pre=None, pre
                         + [f"  [{r['id']}] hypothesis ({st.get(r['id'], 'open')}): {flat(r['body']['text'])}" for r in ledger if r["type"] == "hypothesis"]) or "  (none yet)"
     rulings = "\n".join(f"  [{r['id']}] on {r['body']['for']}: {r['body']['result']}. {flat(r['body']['because'])}" for r in ledger if r["type"] == "verdict") or "  (none yet)"
     runs = {r["body"].get("run_id") for r in cited if r["type"] == "simulation"} | {q["body"].get("run_id") for r in cited if r["type"] == "evidence" for q in ledger if q["type"] == "simulation" and q.get("parent") == r["body"]["experiment"]}
-    cites = "\n".join(mark(r) for r in cited) or "  (it cites the brief only: nothing has been measured for it)"
+    seen = set() if seen is None else seen
+    cites = "\n".join(cited_pictured(r, mark(r), ledger, seen) for r in cited) or "  (it cites the brief only: nothing has been measured for it)"
     G = GROUNDS_COMP if COMP["on"] else GROUNDS
     rival_w = next((r["body"] for r in ledger if r["type"] == "why" and r["id"] == why.get("competes_with")), None) if COMP["on"] and why.get("competes_with") else None
     the_guess = (f"The result it starts from, as the researcher states it: {flat(why['result'])}\nThe guess of why: {flat(why['guess'])}\n" + (f"What would make it so, not directly visible: {flat(why['unseen'])}\n" if why.get("unseen") else ""))
@@ -1912,8 +1934,9 @@ def first_review(model, brief, ledger, guesses, tests, ask_fn=None, tledger=None
     request; what all of them share is written once. guesses: the guesses as stated; tests: [(hypothesis, its test, its case text or None)].
     Returns (an answer or None for each guess, an answer or None for each test, what was shown). The answers are the raw items: each is then read
     as a review of its own would be (ground_of, review_design with pre)."""
-    gp = [ground_of(model, brief, ledger, w, parts=True) for w in guesses]
-    tp = [review_design(model, brief, tledger or ledger, ex, hid, case=case, parts=True) for hid, ex, case in tests]   # tledger: with the reply's own guesses, which a rule may compete with (stage 5)
+    seen = set()   # --picture on: each simulation's picture once in the request, where it first stands
+    gp = [ground_of(model, brief, ledger, w, parts=True, seen=seen) for w in guesses]
+    tp = [review_design(model, brief, tledger or ledger, ex, hid, case=case, parts=True, seen=seen) for hid, ex, case in tests]   # tledger: with the reply's own guesses, which a rule may compete with (stage 5)
     user = (_system_for_supervisor(brief) + f"\nWHAT HAS BEEN MEASURED SO FAR:\n{_measured(ledger)}\n\nEVERY READING OF THE SESSION, as the researcher's ledger holds them (what the tools returned "
             f"when the researcher looked: these are measurements too, and a guess may start from them):\n{_looked(ledger)}\n\n"
             + (f"THE SESSION'S EARLIER GUESSES AND HYPOTHESES:\n{gp[0]['earlier']}\n\nTHE RULINGS SO FAR:\n{gp[0]['rulings']}\n\n" if gp else "")
@@ -2009,7 +2032,7 @@ def rule_on(model, brief, ledger, xid, hid, doubt_if, ask_fn=None, contested=Non
     named = sorted({l for c in checks for l in re.findall(r"@([A-Za-z0-9_]+)", c["body"]["decision_rule"])})   # v2 (B10): under the test, only the simulations its rules name
     rest = _measured(ledger, xid, named, others=True)
     comp = competitor_text(ledger, [c["body"] for c in checks if c["body"].get("competes_with")][:1]) if COMP["on"] else ""   # v2 (B2): the competing guess in the researcher's words, as at the review
-    user = (_system_for_supervisor(brief) + "\n" + _case(ledger, hid, rules) + comp + f"\nTHE SIMULATIONS THIS TEST'S RULES NAME, as measured:\n{_measured(ledger, xid, named)}\n\n"
+    user = (_system_for_supervisor(brief) + "\n" + _case(ledger, hid, rules) + comp + f"\nTHE SIMULATIONS THIS TEST'S RULES NAME, as measured:\n{_measured(ledger, xid, named, pictures=True)}\n\n"
             + (f"OTHER SIMULATIONS OF THE SAME EXPERIMENT (they belong to other tests of it, not to this one):\n{rest}\n\n" if rest != "  (nothing yet)" else "")
             + f"THE BASELINE and what was measured before:\n{_measured([r for r in ledger if not (r['type'] == 'evidence' and r['body']['experiment'] == xid)])}\n\n"
             f"EVERY READING OF THE SESSION, as the researcher's ledger holds them (what the tools returned when the researcher looked: measurements too):\n{_looked(ledger)}\n\nTHE HARNESS'S CHECKS (facts):\n{lines}\n\n" + values_before(ledger, xid, checks) + _test_terms(ledger, xid, hid) + "\n" + (f"Before the simulations you wrote what would make you doubt this test: {doubt_if}\n\n" if doubt_if else "")
@@ -3488,15 +3511,16 @@ def findings_for_supervisor(ledger):
 def sup_findings_of(model, brief, ledger, xid, ask_fn=None):
     """The supervisor's look at the results of an experiment no ruling covers (the baseline, an explore experiment): (findings, what it was shown)."""
     xids = list(xid) if isinstance(xid, (list, tuple)) else [xid]
+    seen = set()   # --picture on: the results asked about come with their pictures, each once
     if LOOK_AFTER_REPLY:   # the experiments of earlier turns, after the researcher's reply to them; ledger: what stood when that reply was given, and what the reply itself stated
-        user = (_system_for_supervisor(brief) + f"\nTHE RESULTS YOU ARE ASKED ABOUT ({', '.join(xids)}); the researcher has seen them and has replied:\n" + "\n".join(_measured(ledger, x) for x in xids)
+        user = (_system_for_supervisor(brief) + f"\nTHE RESULTS YOU ARE ASKED ABOUT ({', '.join(xids)}); the researcher has seen them and has replied:\n" + "\n".join(_measured(ledger, x, pictures=True, seen=seen) for x in xids)
                 + f"\n\nWHAT ELSE HAD BEEN MEASURED:\n{_measured([r for r in ledger if not (r['type'] == 'evidence' and r['body']['experiment'] in xids)])}\n\nEVERY READING OF THE SESSION:\n{_looked(ledger)}\n\n"
                 + guesses_text(ledger).replace(" (a competing cause may already be one of them)", "")
                 + f"THE FINDINGS SO FAR:\n{findings_for_supervisor(ledger)}\n\n" + SUP_FINDINGS_ASK
                 + " Only about the results you are asked about. A result that one of the guesses above is about is not unexplained in this sense, whether or not that guess has been tested.")
         d = (ask_fn or supervise)(model, user, FINDINGS_SCHEMA)
         return list(d.get("findings") or [])[:SUP_FINDINGS], user
-    user = (_system_for_supervisor(brief) + f"\nWHAT HAS JUST BEEN MEASURED ({xid}):\n{_measured(ledger, xid)}\n\nWHAT WAS MEASURED BEFORE:\n"
+    user = (_system_for_supervisor(brief) + f"\nWHAT HAS JUST BEEN MEASURED ({xid}):\n{_measured(ledger, xid, pictures=True)}\n\nWHAT WAS MEASURED BEFORE:\n"
             f"{_measured([r for r in ledger if not (r['type'] == 'evidence' and r['body']['experiment'] == xid)])}\n\nEVERY READING OF THE SESSION:\n{_looked(ledger)}\n\n"
             f"THE FINDINGS SO FAR:\n{findings_for_supervisor(ledger)}\n\n" + SUP_FINDINGS_ASK)
     d = (ask_fn or supervise)(model, user, FINDINGS_SCHEMA)
@@ -3902,6 +3926,96 @@ def fixed_marks(report, ledger):
     marked = [{**c, "beyond_brief": s} if isinstance(c, dict) and (s := beyond_sims(c.get("evidence") or [], ledger)) else c for c in claims]
     return {**report, "claims": marked} if marked != claims else report
 
+
+# ---- each simulation's picture (--picture on; 2026-12-11, plans/2026-12-11-simulation-picture-plan.md; the operator: "Picture: replay first. The
+# supervisor sees only the simulations at hand. Longest queue split before and after the start of measuring."). RDMA briefs only, a new session's
+# choice. Each fresh simulation runs with the probe (picture.PROBE_S, or the experiment's finer one) and its record keeps its picture as numbers
+# (body.picture, picture.py). The researcher reads each picture under its simulation's line in the ledger text (render) and in the repair's list of
+# what was measured; a reused simulation keeps its one line and points to its picture. The supervisor reads the pictures of the simulations at hand
+# only: those a ruling's rules name, those a findings look is about, the earlier ones a design reuses, those a guess's cited records name; its lists
+# of what was measured before keep one line per simulation. The instructions do not change: the block explains itself in its first line. Off (the
+# default): nothing is stored, the probe runs as before, every text is as before, byte for byte.
+PICTURE = {"on": False}   # whether the session at hand has the pictures (set in main, as NOTEBOOK)
+
+
+def picture_of(res, own):
+    """One fresh simulation's picture from its own files, right after it ran (run_many's result res). own: its experiment defines measurements, so
+    its probe is the researcher's finer record (probe.csv); else the probe ran for the picture alone, and its record is kept as picture.FILE.
+    The probe's record is used only if the first simulation of the batch, run without it, gave the same measures and series (probe_same)."""
+    d = tools._runs() / res["id"]
+    rec = None
+    if res.get("probe_same") is not False:
+        if own:
+            rec = d / "probe.csv"
+        elif (d / "probe.csv").is_file():
+            (d / "probe.csv").rename(d / picture.FILE)
+            rec = d / picture.FILE
+    if not own:   # the researcher's tools find no probe record it did not ask for
+        for f in ("probe.csv", "probe.json"):
+            (d / f).unlink(missing_ok=True)
+    try:
+        return picture.of_run(d, rec if rec is not None and rec.is_file() else None)
+    except Exception as e:   # a picture that cannot be read never stops the session
+        return {"unread": f"{type(e).__name__}: {' '.join(str(e).split())[:200]}"}
+
+
+def line_sims(ledger):
+    """A function that gives, for an evidence record, its simulation records in the order of its lines (None where a line has none)."""
+    of = {}
+    for q in ledger:
+        if q["type"] == "simulation":
+            of.setdefault(q.get("parent"), []).append(q)
+    def sims(e):
+        lines, got = e["body"]["lines"], of.get(e["body"]["experiment"], [])
+        return [s if s["body"].get("label") == l.split(" ", 1)[0] else None for l, s in zip(lines, got)] + [None] * (len(lines) - len(got))
+    return sims
+
+
+def picture_block(sim, by, seen, indent):
+    """The lines under a simulation's line (--picture on): its picture, or, where it already stands above in the same text (seen: the ids of those
+    simulations; it grows), "its picture: under S7". A reused simulation (same_as) has its first simulation's picture. [] when off or none."""
+    if not PICTURE["on"] or not sim:
+        return []
+    first = by.get(sim["body"].get("same_as")) if sim["body"].get("same_as") else sim
+    if not first or not isinstance(first["body"].get("picture"), dict):
+        return []
+    if first["id"] in seen:
+        return [f"{indent}its picture: under {first['id']}"]
+    seen.add(first["id"])
+    b = first["body"]
+    return [indent + x for x in picture.text(b["picture"], f"{first['id']} {b.get('label')} ({b.get('run_id')})")]
+
+
+def evidence_pictured(e, ledger, seen):
+    """An evidence record as the researcher's ledger text shows it (shown) with each simulation's picture under its line (--picture on)."""
+    sims, by = line_sims(ledger), {q["id"]: q for q in ledger}
+    return "\n".join([shown(e, {}).split("\n", 1)[0]] + [x for l, s in zip(e["body"]["lines"], sims(e)) for x in ["    " + l] + picture_block(s, by, seen, "      ")])
+
+
+def cited_pictured(r, text, ledger, seen):
+    """A record a new guess cites, as the ground review shows it (text: record_line's, its mark included), with the picture of each simulation it
+    names (--picture on): an evidence table's under each of its lines; after it, a simulation's own, those a check's rule names in its experiment,
+    and the one a reading was read from."""
+    if not PICTURE["on"]:
+        return text
+    by, sims, b = {q["id"]: q for q in ledger}, line_sims(ledger), r.get("body") or {}
+    if r["type"] == "evidence":
+        head, *rows = text.split("\n")
+        if len(rows) != len(b["lines"]):
+            return text
+        return "\n".join([head] + [x for l, s in zip(rows, sims(r)) for x in [l] + picture_block(s, by, seen, "      ")])
+    named = []
+    if r["type"] == "simulation":
+        named = [r]
+    elif r["type"] == "check":
+        labels = re.findall(r"@([A-Za-z0-9_]+)", str(b.get("decision_rule")))
+        named = [q for q in ledger if q["type"] == "simulation" and q.get("parent") == b.get("experiment") and q["body"].get("label") in labels]
+    elif r["type"] == "result":
+        args = ((by.get(r.get("parent")) or {}).get("body") or {}).get("args")
+        run = args.get("run_id") if isinstance(args, dict) else None
+        named = [q for q in ledger if q["type"] == "simulation" and run and q["body"].get("run_id") == run and not q["body"].get("same_as")][:1]
+    return "\n".join([text] + [x for s in named for x in picture_block(s, by, seen, "    ")])
+
 FINDING_ABOUT = {"plain": "the ids of the records it rests on: evidence tables, simulations or readings (for example E2, T7)",
                  "supervised": "the ids of the records it rests on: evidence tables, simulations, checks, rulings or readings (for example E2, C3, T7)"}
 
@@ -3982,6 +4096,9 @@ def main():
     ap.add_argument("--change-fixed", choices=["on", "off"], help="a new session of an RDMA brief (the operator, 2026-12-11): on: a simulation may also change the fixed settings rdma.SAFE opens, "
                     "each within its allowed values and with a one-sentence reason; such a simulation is marked beyond the brief, and the recommendation stays the knobs. Default off. "
                     "A session that is continued keeps its own")
+    ap.add_argument("--picture", choices=["on", "off"], help="a new session of an RDMA brief (the operator, 2026-12-11): on: each simulation runs with the probe (every 1 ms unless its "
+                    "experiment asks for a finer one) and its record keeps its picture (goodput over time, drops and the longest queues before and after measuring, each flow), "
+                    "which both agents read under its line without asking; the supervisor only for the simulations at hand. Default off. A session that is continued keeps its own")
     a = ap.parse_args()
     global LEDGER, SID, TOLERANCE
     tools.POLICY = a.policy
@@ -4010,6 +4127,16 @@ def main():
             (tools.SESSION / "runs").rmdir()
             tools.SESSION.rmdir()
         ap.error("--change-fixed on is for a brief of an RDMA network only")
+    # each simulation's picture (2026-12-11): a new session of an RDMA brief takes --picture; a continued one keeps its own
+    pictures = bool(cf_flags.get("picture")) if cf_flags is not None else a.picture == "on"
+    if cf_flags is not None and a.picture and (a.picture == "on") != pictures:
+        ap.error(f"session {SID} works {'with' if pictures else 'without'} the pictures of its simulations, so --picture {a.picture} does not apply to it")
+    if pictures and not tools.is_rdma(brief):
+        if cf_flags is None:   # a new session that cannot start leaves no empty folder behind
+            (tools.SESSION / "runs").rmdir()
+            tools.SESSION.rmdir()
+        ap.error("--picture on is for a brief of an RDMA network only")
+    PICTURE["on"] = pictures
     if change_fixed:
         FIXED.update(on=True, open=dict(cf_flags["fixed_open"]) if cf_flags is not None and isinstance(cf_flags.get("fixed_open"), dict) else fixed_open(brief))
         tools.OPEN = tuple(FIXED["open"])
@@ -4218,7 +4345,7 @@ def main():
         meta.write_text(json.dumps({"id": SID, "brief": brief["id"], "model": model, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                     "models": {"researcher": res_rec, **({"judge": dict(res_rec)} if arm == "hypotheses" and a.judge == "on" else {}),
                                                **({"supervisor": {"model": SUP["model"], "server": SERVERS[SUP["server"]], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), **({"temperature": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {})}} if arm == "supervised" else {})},
-                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}),
+                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}),
                                               "researcher": {"model": RES["model"], "server_id": RES["server"], **({"providers": RES["providers"], "draft_rule": "on OpenRouter the harness ends the draft at draft_tokens, as the model server does"} if RES["server"] == "openrouter" else {}), **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature: the flag temperature is not sent"} if not RES["takes_temperature"] else {})},
                                               **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0 if SUP["takes_temperature"] else None, **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {}), **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": ("follows, honest, consistent" if no_rival else "follows, honest, consistent, correct") if competitors else "rival and defect", **({"rulings": "none: the harness rules from the checks (the no-rival mode)"} if no_rival else {}), "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)
@@ -4410,7 +4537,7 @@ def main():
                 + (f"THE SUPERVISOR'S OBJECTION TO THE TEST ABOVE, WHICH STILL STANDS: {flat(stands)}\n\n" if stands else "")
                 + (live_guesses_text(ledger, hid) if competitors and not no_rival else "")
                 + (f"THE RECORDS THE FEEDBACK AND YOUR GUESS CITE:\n" + "\n".join(record_line(ids[i], ledger) for i in cited) + "\n\n" if cited else "")
-                + f"WHAT HAS BEEN MEASURED SO FAR:\n{_measured(ledger)}\n\n" + (f"THE MEASUREMENTS YOUR ANSWER DEFINES (a rule may name them as name@label):\n{mine}\n" if mine else "") + f"THE KNOBS: {knobs}\n\n" + fixed_part(brief) + notebook_part(ledger) +
+                + f"WHAT HAS BEEN MEASURED SO FAR:\n{_measured(ledger, pictures=True)}\n\n" + (f"THE MEASUREMENTS YOUR ANSWER DEFINES (a rule may name them as name@label):\n{mine}\n" if mine else "") + f"THE KNOBS: {knobs}\n\n" + fixed_part(brief) + notebook_part(ledger) +
                 "Repair this test only. The hypothesis's sentence and its guess stay as they are: a repair changes the rule" + (" and the simulations" if no_rival else ", the guess it competes with and the simulations") + ". If the objection is to the "
                 "sentence itself, no repair meets it: send the test as it stands, and if it is then not run, drop the hypothesis in your next reply and state a new one. decision_rule: the comparison that decides the hypothesis, in the form of your instructions (numbers; measure@label; + - * / and parentheses; abs(), "
                 f"min(), max(); one of < <= > >= == in each comparison; at most {COMPARISONS_MOST} comparisons, joined by AND and OR). "

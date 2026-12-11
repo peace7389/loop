@@ -3,7 +3,7 @@
 // The operator's own simulation and sweep, on the Operator tab, are in evidence_oprun.js.
 // ======================================================================================================
 Object.assign(EV, {
-  nw: { policy: 'share', budget: '', draft: 'on', tokens: '', temp: '', baseline: true, arm: 'supervised', resmodel: '', supmodel: '', notebook: 'off', norival: false, changefixed: false },  // blocks 6 and 7 of the set-up page; a researcher and a supervisor is what the form starts with (2026-11-25, the operator)
+  nw: { policy: 'share', budget: '', draft: 'on', tokens: '', temp: '', baseline: true, arm: 'supervised', resmodel: '', supmodel: '', notebook: 'off', norival: false, changefixed: false, picture: false },  // blocks 6 and 7 of the set-up page; a researcher and a supervisor is what the form starts with (2026-11-25, the operator)
   briefs: {},  // brief id -> its file (null: it cannot be read), fetched once
   briefOf(id) { if (id && !(id in EV.briefs)) { EV.briefs[id] = undefined; EV.json(`../briefs/${id}.json`).then(b => { EV.briefs[id] = b; EV.draw(); }); } return EV.briefs[id]; },
   // who rules on a test (block 7 of the set-up page): one AI that judges its own tests, or a researcher and a supervisor, a second AI asked apart from it
@@ -38,6 +38,8 @@ Object.assign(EV, {
   notebookField() { const v = EV.nw.notebook === 'on' ? 'on' : 'off'; return `<select data-ch="nw" data-k="notebook" id="nw-notebook" title="On: the researcher's answer has one more part, its notebook: notes of its own, in its own words, at most 1,200 characters. It is shown to the researcher again in every later request (only the latest) and never to the supervisor; it is never reviewed or refused. Each turn's notebook stands in that turn's work log. Off: the session runs as before."><option${v === 'off' ? ' selected' : ''}>off</option><option${v === 'on' ? ' selected' : ''}>on</option></select>`; },
   // the change-fixed mode (2026-12-11, the operator; loop.py --change-fixed): the RDMA form only, unticked unless ticked; sent only then (flags)
   changeFixedField() { return `<label style="font-weight:400" title="The researcher may change settings the brief fixes (not the network's shape), each within the values it is told and with a one-sentence reason. A simulation that changed one is marked “beyond the brief” on the page, in the records and in the final report; the recommendation stays the settings the AI may change."><input type="checkbox" data-ch="nw" data-k="changefixed" id="nw-changefixed"${EV.nw.changefixed ? ' checked' : ''}> the researcher may change them, with a reason</label>`; },
+  // each simulation's picture (2026-12-11, the operator; loop.py --picture): the RDMA form only, unticked unless ticked; sent only then (flags)
+  pictureField() { return `<label style="font-weight:400" title="Each simulation runs with the probe (every 1 ms unless its experiment asks for a finer one), and the harness reads its picture from its own files: goodput as a share of its ideal every 25 ms, the packets dropped and the longest queue at each kind of port before and after measuring starts, and each flow's share and largest gap. Both agents read it under the simulation's line without asking; the supervisor only for the simulations at hand."><input type="checkbox" data-ch="nw" data-k="picture" id="nw-picture"${EV.nw.picture ? ' checked' : ''}> both agents read each simulation’s picture</label>`; },
   // what the researcher's model field holds for a session's flags: empty for local, the default (every session before 2026-12-01), else the model's id
   resModelOf(f) { const v = (f || {}).researcher; return v && typeof v === 'object' && v.server_id === 'openrouter' ? v.model || '' : ''; },
   // what the supervisor's model field holds for a session's flags: empty for the default, local for a supervisor on this machine (every session before 2026-11-30)
@@ -50,6 +52,7 @@ Object.assign(EV, {
     if (n.arm === 'supervised' && n.norival) o.no_rival = true;
     if (n.notebook === 'on') o.notebook = 'on';
     if (n.changefixed === true && EV.setupKind() === 'rdma') o.change_fixed = true;
+    if (n.picture === true && EV.setupKind() === 'rdma') o.picture = true;
     return o;
   },
 
