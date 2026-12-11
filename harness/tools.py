@@ -376,13 +376,15 @@ def same(opts):
         return tuple((k, val(k, opts[k])) for k in sorted(opts))
     return tuple((k, _rate_bps(opts[k]) if k in RATES else _seconds(opts[k]) if k == "linkDelay" else float(opts[k]) if type(opts[k]) in (int, float) else str(opts[k])) for k in OPTIONS + EXTRA if k in OPTIONS or k in opts)
 
-def run_many(param_sets, structures=None, probe=None):
+def run_many(param_sets, structures=None, probe=None, fixed=None):
     """Several simulations at once, each in its own runs/<id>/ of the session: clamp, start the built program for all
     of them, wait, parse the metrics, append to the session's runs/index.json in order. One result per set, in order.
     structures: for a brief with a network whose structure the model may change, the changes of each simulation
     (network.apply), or None; a simulation that has some is run on the changed network, which its result names.
     probe: seconds between the samples of a finer record that only listens (probe.csv), or None. The first simulation is then also run without
-    it, beside it, and each result says whether the two gave the same measures ("probe_same"): the probe must not change what a simulation gives."""
+    it, beside it, and each result says whether the two gave the same measures ("probe_same"): the probe must not change what a simulation gives.
+    fixed: for a session in which a simulation may change fixed settings (loop.py --change-fixed on), each simulation's checked changes {name: value}
+    (loop.fixed_of), put over its clamped knobs; None: none."""
     RUNS = _runs()   # an RDMA network: more time (a simulation takes minutes); its program has a probe too (2026-12-03, rdma.py)
     first = max([int(p.name[1:]) for p in RUNS.iterdir() if re.fullmatch(r"r\d{3}", p.name)], default=0) + 1
     jobs, results, deadline = [], [], time.time() + (rdma.RUN_TIMEOUT if is_rdma(BRIEF) else RUN_TIMEOUT)
@@ -390,6 +392,8 @@ def run_many(param_sets, structures=None, probe=None):
     nets, twin, same = {}, None, None
     for i, params in enumerate(param_sets):
         clean, clamps = clamp(params)
+        if fixed and fixed[i]:   # the changes of fixed settings, checked by the loop before anything runs (clamp keeps only the knobs)
+            clean = {**clean, **fixed[i]}
         rid = f"r{first + i:03d}"
         out = RUNS / rid
         out.mkdir()

@@ -140,6 +140,9 @@ SAFE = {"traffic": None, "avoidSameLeaf": None, "startSpreadUs": (0, "measureFro
 SAFE_BOUND = {"measureFromMs x 1000": lambda v: v["measureFromMs"] * 1000, "kmaxKb": lambda v: v["kmaxKb"], "kminKb": lambda v: v["kminKb"],
               "bufferMb x 1024": lambda v: v["bufferMb"] * 1024, "min(hostGbps, fabricGbps) x 1000": lambda v: min(v["hostGbps"], v["fabricGbps"]) * 1000,
               "simTimeMs - 100": lambda v: v["simTimeMs"] - 100}
+WHY_MOST = 300   # characters of the reason of one change
+
+
 def num_text(x):
     """A number as the texts of the mode write it: a whole number in full (1000000, not 1e+06), another as %g."""
     return str(int(x)) if float(x).is_integer() else f"{x:g}"
@@ -154,6 +157,83 @@ def safe_text(name):
     lo, hi = rule
     return (num_text(lo) if not isinstance(lo, str) else lo) + " to " + (num_text(hi) if not isinstance(hi, str) else hi) + (", a whole number" if kind(name) == "int" else "") + (
         " (with this simulation's own values)" if isinstance(lo, str) or isinstance(hi, str) else "")
+
+
+def fixed_ok(items, base, open_):
+    """A design's changes of fixed settings (the mode --change-fixed on), checked: (accepted, refusals). items: [{setting, value, why}]; base: every
+    setting of the simulation without them (the brief's fixed values, the knobs at the design's values); open_: the names this session may change.
+    A value outside its allowed values is refused with them, never moved into them. A number written as text is read as a number, a whole number of
+    a whole-number setting as int; a change to the value the simulation has anyway is no change and is left out. The bounds of a range are worked out
+    from the simulation's own values, its other changes included."""
+    if not isinstance(items, list):
+        return [], ["fixed must be a list of changes, each with setting, value and why"]
+    bad, got, seen = [], [], set()
+    for x in items:
+        if not isinstance(x, dict) or not {"setting", "value", "why"} <= set(x):
+            bad.append("each change in fixed states setting, value and why")
+            continue
+        k, val, why = x["setting"], x["value"], x["why"]
+        if k not in open_:
+            bad.append(f"{k!r} is not one of the fixed settings this session may change (they are listed under FIXED SETTINGS YOU MAY CHANGE); a knob is set in params")
+            continue
+        if k in seen:
+            bad.append(f"{k} is changed twice in one simulation")
+            continue
+        seen.add(k)
+        if not isinstance(why, str) or not why.strip() or len(why.strip()) > WHY_MOST:
+            bad.append(f"{k}: a change needs why, one sentence (at most {WHY_MOST} characters): your reason for leaving the brief's value")
+            continue
+        if SAFE[k] is None:
+            if val not in SETTINGS[k][6]:
+                bad.append(f"{k}={val!r} is not one of its allowed values: {safe_text(k)}")
+                continue
+        else:
+            try:
+                num = float(val) if isinstance(val, str) and val.strip() else val
+            except ValueError:
+                num = None
+            if type(num) not in (int, float) or num != num:
+                bad.append(f"{k}={val!r} is not a number; allowed: {safe_text(k)}")
+                continue
+            if kind(k) == "int":
+                if num != int(num):
+                    bad.append(f"{k}={val!r} is not a whole number; allowed: {safe_text(k)}")
+                    continue
+                num = int(num)
+            val = num
+        got.append({"setting": k, "value": val, "why": " ".join(why.split())})
+    v, out = {**base, **{x["setting"]: x["value"] for x in got}}, set()
+    for x in got:
+        if SAFE[x["setting"]] is None:
+            continue
+        try:
+            lo, hi = (SAFE_BOUND[b](v) if isinstance(b, str) else b for b in SAFE[x["setting"]])
+        except (KeyError, TypeError):
+            bad.append(f"{x['setting']}: its allowed values cannot be worked out for this simulation ({safe_text(x['setting'])})")
+            out.add(x["setting"])
+            continue
+        if not lo <= x["value"] <= hi:
+            bad.append(f"{x['setting']}={num_text(x['value'])} is outside its allowed values: {safe_text(x['setting'])}" + (f", here {num_text(lo)} to {num_text(hi)}" if any(isinstance(b, str) for b in SAFE[x["setting"]]) else "")
+                       + "; it is not moved into them")
+            out.add(x["setting"])
+    same = lambda a, b: (float(a) == float(b)) if type(a) in (int, float) and type(b) in (int, float) else a == b
+    return [x for x in got if x["setting"] not in out and not same(x["value"], base.get(x["setting"]))], bad
+
+
+def combo_problems(v):
+    """Settings the program takes but that do not fit together once fixed settings may change (the mode --change-fixed on; the plan's 2.A.6): marking
+    starts below where it is certain, is certain within the switch's buffer, and the lowest rate is below the slower link's speed."""
+    bad = []
+    try:
+        if v['kminKb'] > v['kmaxKb']:
+            bad.append(f"kminKb ({num_text(v['kminKb'])} KB) must not exceed kmaxKb ({num_text(v['kmaxKb'])} KB)")
+        if v['kmaxKb'] > v['bufferMb'] * 1024:
+            bad.append(f"kmaxKb ({num_text(v['kmaxKb'])} KB) must not exceed the switch's buffer, bufferMb x 1024 ({num_text(v['bufferMb'] * 1024)} KB)")
+        if v['minRateMbps'] > min(v['hostGbps'], v['fabricGbps']) * 1000:
+            bad.append(f"minRateMbps ({num_text(v['minRateMbps'])}) must not exceed the slower link's speed ({num_text(min(v['hostGbps'], v['fabricGbps']) * 1000)} Mb/s)")
+    except (KeyError, TypeError):
+        pass
+    return bad
 
 
 GROUPS = {"network": "the network", "traffic": "the traffic", "routing": "routing", "card": "the network card (RdmaHw)", "switch": "the switches (SwitchMmu, SwitchNode)",

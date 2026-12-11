@@ -502,10 +502,12 @@ def plan(ledger, runs, complete=True):
     for r in runs:
         clean, clamps = tools.clamp(r.get("params") or {}, design=r["label"] if complete else None)
         edits = edits_of(r)
-        key = design_key(clean, edits)
+        fx = fixed_checked(r)[0] if FIXED["on"] else []   # the mode (--change-fixed on): the design's checked changes of fixed settings
+        key = design_key({**clean, **{x["setting"]: x["value"] for x in fx}}, edits)
         prior = next((q for q in ledger if q["type"] == "simulation" and "metrics" in q["body"] and not q["body"].get("same_as")
                       and (tools.same(q["body"]["params"]), net_key(q["body"].get("structure") or [])) == key), None)   # the earlier one keyed as this one is, by the network its changes build (2026-11-24: it was keyed by the list as written, which no key of a changed network equals, so s061 ran three simulations four times)
-        out.append({"label": r["label"], "params": clean, "clamped": clamps, "structure": edits, "key": key, "prior": prior, "twin": None if prior else next((q["label"] for q in out if q["key"] == key), None)})
+        out.append({"label": r["label"], "params": clean, "clamped": clamps, "structure": edits, "key": key, "prior": prior, "twin": None if prior else next((q["label"] for q in out if q["key"] == key), None),
+                    **({"fixed": fx} if fx else {})})
     return out
 
 def decided_by_little(rule, labels, values, ledger):
@@ -529,13 +531,14 @@ def experiment(ledger, turn, parent, ex, zero=False):
     runs, stated = plan(ledger, ex["runs"], complete=not zero), ex.get("decision_rules") or []
     own = [m for m in ex.get("measurements") or [] if isinstance(m, dict) and m.get("name") in MEASURES] if not zero else []   # the measurements this experiment defines itself
     xid = append(ledger, turn, "experiment", parent, {"kind": ex["kind"], "tests": ex.get("tests") or [], "question": ex.get("question") or "", "varied": ex.get("varied") or [],
-                                                      "control": ex.get("control") or None, "runs": [{k: r[k] for k in ("label", "params", "clamped") + (("structure",) if r["structure"] else ())} for r in runs], "decision_rules": stated,
+                                                      "control": ex.get("control") or None, "runs": [{**{k: r[k] for k in ("label", "params", "clamped") + (("structure",) if r["structure"] else ())}, **({"fixed": r["fixed"]} if r.get("fixed") else {})} for r in runs], "decision_rules": stated,
                                                       **({"needs": ex["needs"]} if ex.get("needs") else {}), **({"measurements": own} if own else {}),
                                                       **({"observations": ex["observations"]} if ex.get("observations") else {})},
                  rid="X0" if zero else None, by="harness" if zero else None)
     fresh = [r for r in runs if not r["prior"] and not r["twin"]]
     stage("sims", xid)
-    results = dict(zip((r["label"] for r in fresh), tools.run_many([r["params"] for r in fresh], [r["structure"] for r in fresh], probe=tools.probe_every() if own else None)))
+    results = dict(zip((r["label"] for r in fresh), tools.run_many([r["params"] for r in fresh], [r["structure"] for r in fresh], probe=tools.probe_every() if own else None,
+                                                                **({"fixed": [{x["setting"]: x["value"] for x in r.get("fixed") or []} for r in fresh]} if FIXED["on"] else {}))))
     def measured(run_id):
         """The experiment's own measurements of one simulation: {name: value}. A simulation that ran earlier has no finer record yet: the harness
         runs it again with the probe, and uses that record only if the result is the same."""
@@ -568,11 +571,14 @@ def experiment(ledger, turn, parent, ex, zero=False):
         first = r["prior"] or made.get(r["twin"])  # the earlier simulation with the same settings and seed, if any
         if first and "metrics" in first["body"]:
             body = {"label": r["label"], "run_id": first["body"]["run_id"], "params": first["body"]["params"], "metrics": first["body"]["metrics"], "same_as": first["id"],
-                    **({k: first["body"][k] for k in ("structure", "topology") if k in first["body"]})}
+                    **({k: first["body"][k] for k in ("structure", "topology") + (("fixed_changed", "why") if FIXED["on"] else ()) if k in first["body"]})}
         else:
             res = results.get(r["label"]) or results[r["twin"]]  # (a twin of a simulation that failed shares its failure)
             body = {"label": r["label"], "run_id": res["id"], "params": res.get("used") or r["params"], **({"metrics": res["metrics"]} if "metrics" in res else {"error": res["error"]}),
                     **({"structure": r["structure"], "topology": res["topology"]} if r["structure"] and "topology" in res else {})}   # a simulation on a changed network: the changes, and the network it was run on
+            if r.get("fixed"):   # the mode (--change-fixed on): what it changed beyond the brief ({name: [the brief's value, the value used]}) and why
+                body["fixed_changed"] = {x["setting"]: [brief["system"].get(x["setting"]), body["params"].get(x["setting"], x["value"])] for x in r["fixed"]}
+                body["why"] = {x["setting"]: x["why"] for x in r["fixed"]}
         if own and "metrics" in body:
             if (results.get(r["label"]) or {}).get("probe_same") is False:   # the simulation without the probe gave another result: its finer record is not used
                 body["probe"] = "not used: the same simulation run without the probe gave another result"
@@ -1964,7 +1970,7 @@ def test_key(ex, hid, h_text):
     rules = [{k: d.get(k) for k in ("decision_rule", "rival", "rival_predicts", "competes_with")} for d in ex.get("decision_rules") or [] if d.get("for") == hid]   # competes_with, and the measurements below: B5
     rules.append({"measurements": [m for m in ex.get("measurements") or [] if isinstance(m, dict) and any(re.search(rf"(?<![A-Za-z0-9_]){re.escape(str(m.get('name')))}@", str(d.get("decision_rule"))) for d in ex.get("decision_rules") or [] if d.get("for") == hid)]})
     need = next((n for n in ex.get("needs") or [] if n.get("for") == hid), {})
-    runs = [{k: r.get(k) for k in ("label", "params", "structure")} for r in ex.get("runs") or [] if r.get("label") in (need.get("simulations") or [q.get("label") for q in ex.get("runs") or []])]
+    runs = [{k: r.get(k) for k in ("label", "params", "structure") + (("fixed",) if FIXED["on"] else ())} for r in ex.get("runs") or [] if r.get("label") in (need.get("simulations") or [q.get("label") for q in ex.get("runs") or []])]
     return json.dumps([" ".join(str(h_text).split()), rules, runs], sort_keys=True)
 
 
@@ -2169,6 +2175,10 @@ def experiment_problem(ex, brief, ledger, left, st, lean=False):
         return label_refusal(bad_labels(runs))
     if any(set(r.get("params") or {}) - set(brief["knobs"]) - set(brief["system"]) for r in runs):
         return "a simulation's params has keys that are not settings of the brief"
+    for r in runs if FIXED["on"] else ():   # the mode (--change-fixed on): each change of a fixed setting is an opened one, with its reason, within its allowed values
+        bad = fixed_checked(r, brief)[1]
+        if bad:
+            return f"simulation `{r['label']}`: its change of a fixed setting is refused: " + "; ".join(bad)
     for r in runs:  # a brief that lets the structure be changed: each simulation's changes must give a network that can be built, within the brief's limits
         why = structure_problem(edits_of(r, brief), brief)
         if why:
@@ -2179,7 +2189,8 @@ def experiment_problem(ex, brief, ledger, left, st, lean=False):
                 clean = tools.clamp(r.get("params") or {}, brief)[0]
             except (ValueError, TypeError):
                 continue   # the plan below says what is wrong with it
-            bad = rdma.problems({**rdma.values(brief), **clean})
+            fx = fixed_of(r, brief) if FIXED["on"] else {}   # the mode: the simulation with its changes of fixed settings, and what only they can make not fit together
+            bad = rdma.problems({**rdma.values(brief), **clean, **fx}) + (rdma.combo_problems({**rdma.values(brief), **clean, **fx}) if fx else [])
             if bad:
                 return f"simulation `{r['label']}` cannot be run with these settings: " + "; ".join(bad)
     has = {r["label"]: outputs_of(edits_of(r, brief), brief) for r in runs}   # the measures each simulation will have
@@ -2276,7 +2287,7 @@ def trim(ex, brief, ledger):
         except tools.Missing as e:
             cuts.append((f"design {r['label']}", str(e)))
             continue
-        key[r["label"]] = design_key(clean[r["label"]], edits_of(r))
+        key[r["label"]] = design_key({**clean[r["label"]], **fixed_of(r)} if FIXED["on"] else clean[r["label"]], edits_of(r))
         runs.append(r)
     if not runs:
         return None, cuts + [("experiment", "no design of this experiment is left, so nothing is run")]
@@ -2926,7 +2937,7 @@ def as_run(r):
     """A design's settings as trim compares them: clamped and normalised (tools.same of tools.options), so that 100 and 100.4 packets, or 2Gbps and
     2000Mbps, are one value (2026-11-22). A design that cannot be clamped stays as written."""
     try:
-        return dict(tools.same(tools.options(tools.clamp(r.get("params") or {}, design=r.get("label"))[0])))
+        return dict(tools.same(tools.options({**tools.clamp(r.get("params") or {}, design=r.get("label"))[0], **(fixed_of(r) if FIXED["on"] else {})})))
     except Exception:
         return dict(r.get("params") or {})
 
@@ -3702,10 +3713,50 @@ def notebook_renewed(user, text, was, now):
 # one part after the brief (FIXED SETTINGS YOU MAY CHANGE, WITH A REASON), and in the repair. Off (the default): no part, no field, no line, and
 # every text is as before, byte for byte.
 FIXED = {"on": False, "open": {}}   # whether the session at hand has the mode, and the settings it opens {name: their allowed values in words} (set in main, as NOTEBOOK)
+FIXED_ITEM = {"type": "object", "additionalProperties": False, "required": ["setting", "value", "why"], "properties": {
+    "setting": {"type": "string"}, "value": {"anyOf": [{"type": "string"}, {"type": "number"}]},
+    "why": {"type": "string", "maxLength": rdma.WHY_MOST, "description": "one sentence: your reason for leaving the brief's value"}}}
+
+
 def fixed_open(brief):
     """The fixed settings a session of this brief may change in the mode, {name: their allowed values in words}: rdma.SAFE's that the brief fixes
     (one the brief makes a knob stays a knob)."""
     return {k: rdma.safe_text(k) for k in rdma.SAFE if k in (brief.get("system") or {}) and k not in (brief.get("knobs") or {})}
+
+
+def fixed_checked(r, brief=None):
+    """A design's changes of fixed settings, checked (rdma.fixed_ok) against the simulation's own values: (accepted, refusals). Nothing without the
+    mode, or for a design without changes."""
+    if not FIXED["on"] or not isinstance(r, dict) or r.get("fixed") in (None, []):
+        return [], []
+    b = brief or tools.describe_system()
+    try:
+        knobs = tools.clamp(r.get("params") or {}, b)[0]
+    except (ValueError, TypeError):
+        knobs = {}
+    return rdma.fixed_ok(r["fixed"], {**rdma.values(b), **knobs}, FIXED["open"])
+
+
+def fixed_of(r, brief=None):
+    """A design's accepted changes of fixed settings, {name: value}: {} without the mode or without changes."""
+    return {x["setting"]: x["value"] for x in fixed_checked(r, brief)[0]}
+
+
+def changeable(brief):
+    """What a simulation may change: the brief's knobs, and with the mode the fixed settings it opens."""
+    return list(brief["knobs"]) + (list(FIXED["open"]) if FIXED["on"] else [])
+
+
+def fixed_format(schema):
+    """The answer format with the mode's parts: each design's fixed (optional; its setting one of the opened ones), the opened settings among what
+    varied, a need's varies and no_difference may name (where the arm asks for them), and the report's beyond_brief (optional)."""
+    schema = json.loads(json.dumps(schema))
+    names = list(FIXED["open"])
+    ex = schema["properties"]["experiment"]["anyOf"][0]["properties"]
+    item = {**FIXED_ITEM, "properties": {**FIXED_ITEM["properties"], "setting": {"type": "string", "enum": names}}}
+    ex["runs"]["items"]["properties"]["fixed"] = {"type": "array", "items": item, "description": "only in this session: the brief's fixed settings this simulation changes (those listed under "
+                                                  "FIXED SETTINGS YOU MAY CHANGE), each with its value and why; left out or empty: it changes none"}
+    return schema
 
 
 FINDING_ABOUT = {"plain": "the ids of the records it rests on: evidence tables, simulations or readings (for example E2, T7)",
@@ -3734,6 +3785,8 @@ def built_texts(schema, system, brief, arm, competitors, short, rival=True):
         schema["properties"]["findings"] = {**schema["properties"]["findings"], "items": item}
     if NOTEBOOK["on"]:   # the researcher's notebook (--notebook on): one more part, last, and its instruction, last
         schema, system = notebook_format(schema), system + NOTEBOOK_TEXT[arm]
+    if FIXED["on"]:   # the mode in which fixed settings may change (--change-fixed on): the format's parts only; the rule goes in each request
+        schema = fixed_format(schema)
     stated_rules(system, arm)
     stated_new_link(system, brief)
     if arm == "plain" and [w for w in PLAIN_WORDS if w in system.lower()]:   # the plain arm is told nothing of hypotheses (the coherence audit, 2026-11-22: STRUCTURE was added after plain_prompt's check)
