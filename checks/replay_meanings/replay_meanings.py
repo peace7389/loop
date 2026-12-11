@@ -8,7 +8,8 @@ request, model, providers, most tokens; the answer format rebuilt from the harne
 Kept per request: the deciding fields of each answer (and of the session's own answer), the seconds, why the call ended, the provider.
 The supervisor's draft is neither kept nor printed: only answers are read.
 Usage (the OpenRouter key comes from the operator's shell): bash -ic 'python3 replay_meanings.py OUT_DIR [--dry] [--sid s078] [--cond same|meanings] [--repeat K]'
-The majority test (2026-12-11): --cond same --repeat 7 (s078's 51 requests, 7 more answers each; analyze_majority.py)."""
+The majority test (2026-12-11): --cond same --repeat 7 (s078's 51 requests, 7 more answers each; analyze_majority.py).
+The local replay (2026-12-11): --cond meanings --repeat 2 --local Qwen/Qwen3.8-Flash-Next-FP8 --conc 2 (no OpenRouter key needed)."""
 import sys, json, time, threading
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
@@ -21,6 +22,8 @@ SID = ARGS[ARGS.index('--sid') + 1] if '--sid' in ARGS else 's078'
 CONC = 8
 ONLY = ARGS[ARGS.index('--cond') + 1] if '--cond' in ARGS else None   # the majority test (2026-12-11): only one condition ...
 REPEAT = int(ARGS[ARGS.index('--repeat') + 1]) if '--repeat' in ARGS else 1   # ... each request sent this many times (field rep)
+LOCAL = ARGS[ARGS.index('--local') + 1] if '--local' in ARGS else None   # the local replay (2026-12-11): the model server's model as the supervisor, through loop.ask
+CONC = int(ARGS[ARGS.index('--conc') + 1]) if '--conc' in ARGS else CONC   # requests at once
 SESS = Path.home() / 'project/sessions' / SID
 meta = json.loads((SESS / 'session.json').read_text())
 brief, sup = meta['given'], meta['flags']['supervisor']
@@ -100,12 +103,15 @@ def run(j):
     t0 = time.time()
     try:
         loop.SUPERVISOR = j['system']   # the instructions as recorded (ask_remote tells the supervisor by them)
-        content, _draft, finish, usage = loop.ask_remote(j['model'], j['system'], j['user'], j['schema'], True, j['temperature'], j['max_tokens'])
+        if LOCAL:   # the model server, as a session with a local supervisor asks it (thinking on, its limit kept by end_gently)
+            content, _draft, finish, usage = loop.ask(LOCAL, j['system'], j['user'], j['schema'], True, j['temperature'], j['max_tokens'])
+        else:
+            content, _draft, finish, usage = loop.ask_remote(j['model'], j['system'], j['user'], j['schema'], True, j['temperature'], j['max_tokens'])
         try:
             a = json.loads(content)
         except Exception:
             a = None
-        res = keep | {'key': key(j['format'], a), 'parsed': a is not None, 'finish': finish, 'provider': usage.get('provider'), 'seconds': round(time.time() - t0, 1),
+        res = keep | {'key': key(j['format'], a), 'parsed': a is not None, 'finish': finish, 'provider': usage.get('provider') or (LOCAL and 'local'), 'tokens': {k: v for k, v in usage.items() if isinstance(v, (int, float)) and not isinstance(v, bool)}, 'thinking_ended': 'draft_ended_at' in usage, 'seconds': round(time.time() - t0, 1),
                       'at': time.strftime('%H:%M:%S'), 'answer': a}
     except Exception as e:
         res = keep | {'error': f'{type(e).__name__}: {e}'[:300], 'seconds': round(time.time() - t0, 1)}
@@ -118,7 +124,7 @@ def run(j):
 
 jobs = [{**j, 'rep': k} for j in jobs if ONLY in (None, j['cond']) for k in range(REPEAT)]
 jobs.sort(key=lambda j: (j['rep'], j['n'], j['cond']))
-print(f"to send: {len(jobs)} calls ({ONLY or 'both conditions'}, {REPEAT} time(s) each)", flush=True)
+print(f"to send: {len(jobs)} calls ({ONLY or 'both conditions'}, {REPEAT} time(s) each) to {LOCAL or 'OpenRouter'}, {CONC} at once", flush=True)
 if DRY:
     sys.exit(0)
 with ThreadPoolExecutor(CONC) as pool:

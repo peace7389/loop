@@ -1,0 +1,18 @@
+Two rounds of s078's 51 supervisor requests, the identical request twice: how often the final outcome differs
+
+| outcome | local, with the meanings | DeepSeek, with the meanings | DeepSeek, as recorded |
+|---|---|---|---|
+| test | 5 of 25 (20%) | 4 of 25 (16%) | 3 of 25 (12%) |
+| guess | 6 of 29 (21%) | 6 of 29 (21%) | 7 of 29 (24%) |
+| ruling | 1 of 9 (11%) | 3 of 9 (33%) | 1 of 9 (11%) |
+| look | 2 of 10 (20%) | 5 of 10 (50%) | 2 of 10 (20%) |
+| appeal | 0 of 1 (0%) | 0 of 1 (0%) | 0 of 1 (0%) |
+| all | 14 of 74 (19%) | 18 of 74 (24%) | 13 of 74 (18%) |
+
+local (Qwen/Qwen3.8-Flash-Next-FP8, 2 at once): 102 answers; seconds per call median 44, mean 48, longest 93, total 81 min; errors 0, unreadable 0, thinking ended at its limit 100
+DeepSeek with the meanings (8 at once): 102 answers; seconds per call median 12, mean 14, longest 48, total 24 min; errors 0, unreadable 0
+DeepSeek as recorded (8 at once): 102 answers; seconds per call median 13, mean 14, longest 39, total 24 min; errors 0, unreadable 0
+local seconds by kind of request (median): APPEAL_SCHEMA 40 s (2); FINDINGS_SCHEMA 42 s (20); GROUND_SCHEMA_COMP 44 s (10); REVIEW3_SCHEMA 42 s (28); RULING3_SCHEMA 45 s (18); batch 58 s (24)
+
+How strict (approved, all answers of the condition): tests local r0 12 of 25, local r1 11 of 25, DeepSeek m1 9 of 25, DeepSeek m2 13 of 25, session 13 of 25; guesses local r0 16 of 29, local r1 16 of 29, DeepSeek m1 20 of 29, DeepSeek m2 22 of 29, session 19 of 29
+Rulings: local r0 {'supported': 5, 'refuted': 2, 'inconclusive': 2}; local r1 {'supported': 6, 'refuted': 2, 'inconclusive': 1}; DeepSeek m1 {'supported': 4, 'refuted': 2, 'inconclusive': 3}; DeepSeek m2 {'supported': 6, 'refuted': 1, 'inconclusive': 2}; session {'inconclusive': 4, 'refuted': 2, 'supported': 3}
