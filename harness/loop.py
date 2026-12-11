@@ -1343,7 +1343,10 @@ FITS_AGAIN_SCHEMA = {"type": "object", "additionalProperties": False, "required"
     "fits_tested": {"type": "string", "enum": ["fits", "does not fit"]}, "fits_competitor": {"type": "string", "enum": ["fits", "does not fit"]}}}
 GROUNDS = {"none": "no defect",
            "not_in_the_records": "the result the guess starts from is not what the cited records show",
-           "repeats": "the guess says again, in other words, what an earlier guess or hypothesis already said, and that one has its ruling",
+           "repeats": "the guess says again, in other words, what an earlier guess or hypothesis already said, and that earlier one has already been ruled on "   # item 3
+                      "(a ruling was given on it, or on a hypothesis that follows from it); an earlier one with no ruling yet does not make this defect",   # (2026-12-11):
+           # "and that one has its ruling" was read two ways in s078's turn 1 (n=4: a repeat before any ruling; n=6: not ruled, so not a repeat). The
+           # operator's rule of 2026-11-18 for this gate: "is it a repetition of something already ruled on?"
            "ignores_a_ruling": "the guess goes on as if a ruling against it had not been given: it does not say what is different now",
            "not_from_what_was_learned": "the guess does not come from the newer records it cites: it would be the same guess without them"}
 GROUND_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["records_show", "nearest_earlier", "because", "defect"], "properties": {
