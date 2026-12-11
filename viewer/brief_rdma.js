@@ -78,7 +78,10 @@ const BRIEF_RDMA = {
     if (!g || g.program !== 'rdma') { R.s = R.fresh(); R.s.msg = { bad: true, text: `Session ${sid} is not on an RDMA network: it cannot fill this form.` }; return R.draw(); }
     const saved = new Set((R.ctx.st || {}).rdma_briefs || []);
     let id = `${g.id}-again`.slice(0, 56), n = 1; while (saved.has(id)) id = `${g.id}-again`.slice(0, 54) + '-' + (++n);
-    R.s = R.fromBrief({ ...g, description: g.description }); R.s.from = sid; R.s.id = id; R.s.description = ''; R.s.descAuto = true; R.s.holdBefore = false; R.s.sizeBefore = false;
+    R.s = R.fromBrief({ ...g, description: g.description }); R.s.from = sid;
+    // a session of the change-fixed mode keeps the task the harness wrote for it, with the mode's clause: the copy gets the harness's sentence again, which names
+    // the opened settings only if the copy runs in the mode (2026-12-11: else a copy with the mode off told the researcher it may change fixed settings)
+    if (m.flags && m.flags.change_fixed === true && g.task && g.task === EV.taskText(g, false, Object.keys(m.flags.fixed_open || {}))) { R.s.task = ''; R.s.taskAuto = true; } R.s.id = id; R.s.description = ''; R.s.descAuto = true; R.s.holdBefore = false; R.s.sizeBefore = false;
     // the session's run settings too, as the two-host form does (brief_editor.js openFrom): its agents' models, who rules, draft, baseline
     // (2026-12-01: a copy of s073, both agents local, came up with the supervisor's default, DeepSeek V4 Flash)
     const f = m.flags || {}, nw = EV.nw;
