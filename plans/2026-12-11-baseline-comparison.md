@@ -87,5 +87,6 @@ sessions start when the limit is raised.
 final outcomes differ between the two rounds (DeepSeek 24%), 44 s a call (median). 22:30, the operator: "Use locals". The three
 sessions run with the local model as the supervisor too; no OpenRouter key is needed.
 
-| session | commit | started | ended | how |
-|---|---|---|---|---|
+| session | commit | started | ended | how | note |
+|---|---|---|---|---|---|
+| s079 | main b336cee, harness 2d50203 (fix 1) | 12-11 22:27 | | | minutes not comparable: the frames agent's checks were running when it started |
