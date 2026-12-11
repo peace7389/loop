@@ -2020,11 +2020,15 @@ it." The mode is a flag a new session starts with; a session without it is as be
   because, checks, contested?, follows?}`: no fits, no competing guess, no boxes of its own. `standing_ruling` reads it, so a guess is refuted
   only when every hypothesis from it was refuted with Follows passed (path B). An objection or a verdict of the researcher is refused
   (`RULED_BY_CHECKS`); the last turn says the rulings are the harness's.
-- **Kept**: the supervisor's reading of each new guess (`ground_of`, with its paragraph on a guess that declares a competitor), the supervisor's
+- **Kept**: the supervisor's reading of each new guess (`ground_of`; for a guess with `competes_with` its paragraph says, since 2026-12-11, "The
+  researcher marks it as another explanation of the same result as Y1, whose guess is: ... so it may cite Y1's records without a new one. Here the
+  defect repeats means that it names the same cause as Y1." It no longer says "whether it is about the same result is for you to say", because
+  the supervisor does not judge the mark; the harness checks only that the mark names a live guess), the supervisor's
   look for findings after the reply (`LOOK_AFTER_REPLY`, `sup_findings_of`, with its list of the guesses), and the question at the report
   whether the ruling on a tested hypothesis settles one never tested (A4, `same_claim_request`: it names the ruling, not who made it).
 - **The ledger text**: `shown()` reads the mode, not the record's keys, for a round's rules and boxes and for a repair; a ruling of the harness
-  reads "by the harness on H1, from its checks: supported. every rule held (C1)".
+  reads "by the harness on H1, from its checks: supported. every rule held (C1)"; a refuted guess ends "and no guess may name it as another
+  explanation of the same result" (with rivals: "and no guess or test may name it as a competitor"; no test names one in this mode, 2026-12-11).
 - **The page**: a ruling of the harness is a ruling (the test pane's "Ruling" with the sentence "Ruled by the harness from its checks, with no
   supervisor call after the run: this session ran without rivals (the operator's choice) ..."; the chain; the turn's record, part "5 · How the
   harness ruled, from its checks"; the step "the harness rules from the checks"; the hypothesis card; the turn-by-turn table; the picture of a
