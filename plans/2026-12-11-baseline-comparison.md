@@ -9,8 +9,8 @@ recommendation, rulings by kind, approved tests later ruled unfair, hypotheses n
 
 - Three sessions on `long-cable-compare-3`, started one after another (the next when the last has ended), every switch off: no notebook,
   no no-rival, no change-fixed, no picture. The run settings of s078: arm supervised, draft on, policy share, baseline on, max_tokens
-  32000, temperature 0.3; the researcher the local Qwen model (GPUs 6 and 7), the supervisor DeepSeek V4 Flash on OpenRouter (its pinned
-  providers). Budget as the brief gives it (12 simulations).
+  32000, temperature 0.3; the researcher and the supervisor both the local model, Qwen/Qwen3.8-Flash-Next-FP8 on the model server
+  (GPUs 6 and 7; the operator, 2026-12-11 22:30: "Use locals"; s078's supervisor was DeepSeek V4 Flash on OpenRouter). Budget as the brief gives it (12 simulations).
 - The commit they run on is written below when the first starts. Until all three have ended: no merge into the harness, no server
   restart, no deploy.
 
@@ -82,6 +82,10 @@ From the researcher's measure and series requests (the ledger's `request` record
 2026-12-11 21:40: not started. The OpenRouter key that pays for the supervisor has reached its total limit ($1; $0.0003 left),
 used up by the fix-1 replay and the majority test. A session started now would fail at its first supervisor request. The
 sessions start when the limit is raised.
+
+2026-12-11 22:25: the local replay (s078's 51 supervisor requests twice on the local model, checks/replay_meanings/local): 19% of
+final outcomes differ between the two rounds (DeepSeek 24%), 44 s a call (median). 22:30, the operator: "Use locals". The three
+sessions run with the local model as the supervisor too; no OpenRouter key is needed.
 
 | session | commit | started | ended | how |
 |---|---|---|---|---|
