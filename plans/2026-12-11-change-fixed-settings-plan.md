@@ -283,3 +283,25 @@ simulation cannot have); the realism box on a simulation beyond the brief.
    only a real one can.
 8. **Other RDMA briefs.** The table is long-cable-compare-3's. A brief that already makes one of these a knob keeps it a
    knob; a brief with another shape opens the same 52 minus its knobs. I have not measured every RDMA brief's sizes.
+
+## 8. The operator's decisions (2026-12-11, on this plan)
+
+"The plan is approved with two changes: 1. First version: open only the settings whose safe range has no question
+mark, plus reorderPkts (0 to 262144) and simTimeMs (100 to 1000). The others stay closed. List them for me with your
+estimated ranges in one table I can send to Jakob. 2. The table in each request covers only the opened settings.
+Report its length. Your four proposals: agreed (trafficScope closed; recommendation is the knobs only, with a separate
+marked part; the supervisor sees the sentences, no new question; refuse, not clamp). Build on its own branch. Do not
+merge, do not start a session."
+
+- **Opened in the first version: 28 settings.** traffic, avoidSameLeaf, startSpreadUs, trafficSeed, feedbackRouting,
+  rtxMode, reorderPkts (0–262144), lossRecovery, holdSender, ownNotice, window, pfc, headroom, ecn, kminKb, kmaxKb,
+  pmax, minRateMbps, ewmaGain, clampTargetRate, rateOnFirstCnp, targetUtil, fastReact, multiRate, sampleFeedback,
+  simTimeMs (100–1000), measureFromMs, seed. Ranges as in section 3.
+- **Closed: 24.** The 23 with a question mark (table for Jakob: `plans/2026-12-11-ranges-for-jakob.md`) and
+  trafficScope. fabricGbps has no "?" of its own in section 3, but its note is "as above" (hostGbps's "?"), so it
+  stays closed with hostGbps; one link speed open and the other closed would be odd.
+- **The request's part for the 28** (rule + table, written as section 4 proposes): measured 6,419 characters (rule
+  766, table 5,652), about 1,600 tokens per request. The instructions stay unchanged: 10,407 deployed, 9,764 with no
+  rival.
+- Since trafficScope and the cables stay closed, only **pfc** among the opened settings changes which measures exist;
+  the list is widened for it as for a knob (rdma.outputs already keeps every pause measure when pfc is a knob).
