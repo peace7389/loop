@@ -291,11 +291,15 @@ def needs_problem(ex, brief, planned, full=True):
             return f"the need of {h} must say to_know (what you must know to decide {h}, in one sentence) and measure (the output that decides it)"
         if not isinstance(sims, list) or not sims or len(set(sims)) != len(sims) or set(sims) - set(row):
             return f"the need of {h} must list its simulations: labels of this experiment's designs, each once"
-        if varies not in (*brief["knobs"], "none", *(["structure"] if may_change(brief) else [])):
+        if varies not in (*changeable(brief), "none", *(["structure"] if may_change(brief) else [])):
             return f"the need of {h}: varies must be a knob of the brief, or none (a single simulation against a number you state)"
         if not full:
             continue
-        differ = sorted({k for a in sims for b in sims for k in brief["knobs"] if row[a]["params"].get(k) != row[b]["params"].get(k)})
+        if FIXED["on"]:   # the mode: the simulations' changes of fixed settings count, each as one changed setting
+            used = {l: {**row[l]["params"], **{x["setting"]: x["value"] for x in row[l].get("fixed") or []}} for l in sims}
+            differ = sorted({k for a in sims for b in sims for k in changeable(brief) if used[a].get(k) != used[b].get(k)})
+        else:
+            differ = sorted({k for a in sims for b in sims for k in brief["knobs"] if row[a]["params"].get(k) != row[b]["params"].get(k)})
         other_net = any(row[a]["structure"] != row[b]["structure"] for a in sims for b in sims)
         if varies == "none":
             if len(sims) != 1:
@@ -1554,7 +1558,7 @@ def review_design(model, brief, ledger, ex, hid, ask_fn=None, round_no=1, earlie
     before = "".join(f"ROUND {k} of this test" + (f", as it stood then: {flat(rest[0])}" if rest and rest[0] else "") + f"\n  {who} sent it back: {flat(re.sub(r'[.] A change written correctly for this network, for example: .*$', '', str(fb)))}\n" for k, who, fb, *rest in earlier)
     item = (case if case is not None else _case(ledger, hid, rules))
     item = (item
-            + "".join(f"A MEASUREMENT THE RESEARCHER DEFINES FOR THIS TEST: {m['name']} = {m['stat']} of {m['of']}" + (f" against the level {m['level']}" if m.get("level") is not None else "") + f", from {_from_s(m)} s to {m.get('t_to') if m.get('t_to') is not None else 'the end'} (computed by the harness from what each simulation records; the probe only listens)\n" for m in ex.get("measurements") or [])
+            + "".join(f"A MEASUREMENT THE RESEARCHER DEFINES FOR THIS TEST: {m['name']} = {m['stat']} of {m['of']}" + (f" against the level {m['level']}" if m.get("level") is not None else "") + f", from {_from_s(m, ex.get('runs'))} s to {m.get('t_to') if m.get('t_to') is not None else 'the end'} (computed by the harness from what each simulation records; the probe only listens)\n" for m in ex.get("measurements") or [])
             + (f"What the researcher says it must know to decide it: {flat(need['to_know'])}\n" if need.get("to_know") else "") + f"Between the simulations its rule compares, the one setting that differs: {need.get('varies') or 'not stated'}; the measure the rule is about: {need.get('measure') or 'not stated'}\n"
             + theirs + f"THE SIMULATIONS PLANNED FOR IT:\n{sims}\n\n")
     ask = (QUESTIONS_ASK if COMP["rival"] else QUESTIONS_ASK_NR) if COMP["on"] else ("Before any of these simulations is run: can this test tell the guess from the researcher's rival? Judge the researcher's rival, do not replace it with your own. First say what "
@@ -1843,12 +1847,16 @@ def ground_of(model, brief, ledger, why, ask_fn=None, parts=False, pre=None, pre
 
 
 
-def _from_s(m):
+def _from_s(m, runs=None):
     """Where a measurement the researcher defines starts, in the words the agents read: its t_from, else where the measured part starts, as
     tools.measure computes it (an RDMA simulation from its measureFromMs, the others from 2 s). Until 2026-12-11 the words always said 2 s: on an
     RDMA network of 300 ms the supervisor took a window for one outside the simulation and sent a test back three times (s078, H12, turn 11)."""
     if m.get("t_from") is not None:
         return m["t_from"]
+    if FIXED["on"] and tools.is_rdma(tools.BRIEF):   # the mode (--change-fixed on): a simulation that changes measureFromMs is measured from its own (runs: the experiment's designs)
+        own = [(x.get("label"), fixed_of(x)["measureFromMs"]) for x in runs or [] if isinstance(x, dict) and "measureFromMs" in fixed_of(x)]
+        if own:
+            return f"{rdma.measured_from_s((tools.BRIEF or {}).get('system') or {}):g} (in " + ", ".join(f"{l}: {float(v) / 1000:g}" for l, v in own) + ")"
     return f"{rdma.measured_from_s((tools.BRIEF or {}).get('system') or {}):g}" if tools.is_rdma(tools.BRIEF) else 2
 
 def _test_terms(ledger, xid, hid):
@@ -1862,7 +1870,7 @@ def _test_terms(ledger, xid, hid):
     out = "".join(f"THE RESEARCHER'S RIVAL for the rule {flat(c['body']['decision_rule'])}: {flat(c['body']['rival'])}; it said the rule gives {str(c['body'].get('rival_predicts')).upper()} if that rival is true\n" for c in checks if c["body"].get("rival"))
     if rev and rev.get("rival_is_weak") and rev.get("stronger_rival"):
         out += f"THE STRONGER RIVAL YOU NAMED IN YOUR REVIEW: {flat(rev['stronger_rival'])} (you said the rule gives {str(rev.get('rival_outcome')).upper()} under it)\n"
-    out += "".join(f"A MEASUREMENT THE EXPERIMENT DEFINED: {m['name']} = {m['stat']} of {m['of']}" + (f" against the level {m['level']}" if m.get("level") is not None else "") + f", from {_from_s(m)} s to {m.get('t_to') if m.get('t_to') is not None else 'the end'}\n" for m in x.get("measurements") or [] if isinstance(m, dict))
+    out += "".join(f"A MEASUREMENT THE EXPERIMENT DEFINED: {m['name']} = {m['stat']} of {m['of']}" + (f" against the level {m['level']}" if m.get("level") is not None else "") + f", from {_from_s(m, x.get('runs'))} s to {m.get('t_to') if m.get('t_to') is not None else 'the end'}\n" for m in x.get("measurements") or [] if isinstance(m, dict))
     return out
 
 
@@ -2114,8 +2122,8 @@ def check_report(rep, brief, ids, ledger=None, lean=False):
     nd = rep.get("no_difference")
     if not isinstance(nd, list) or not all(isinstance(k, str) for k in nd):
         return "report.no_difference must be a list of knob names (it may be empty): the knobs whose tested values made no meaningful difference to the goal"
-    if set(nd) - set(brief["knobs"]):
-        return f"report.no_difference names something that is not a knob: {', '.join(sorted(set(nd) - set(brief['knobs'])))}"
+    if set(nd) - set(changeable(brief)):
+        return f"report.no_difference names something that is not a knob: {', '.join(sorted(set(nd) - set(changeable(brief))))}"
     if ledger is not None:
         seen = {}
         for q in ledger:
@@ -2205,7 +2213,7 @@ def experiment_problem(ex, brief, ledger, left, st, lean=False):
     if left is not None and fresh > spend_cap(left, per):
         return (f"the experiment needs {fresh} new simulations; with {left} left, one experiment may run at most {spend_cap(left, per)} (half of what is left), "
                 "so that something remains for what its results raise. Keep the simulations that decide your hypotheses and leave the others out")
-    if ex.get("control") not in (None, "", *labels) or set(ex.get("varied") or []) - set(brief["knobs"]):
+    if ex.get("control") not in (None, "", *labels) or set(ex.get("varied") or []) - set(changeable(brief)):
         return "control must be the label of one of the simulations (or null), and varied must name knobs"
     tests, rs = ex.get("tests") or [], ex.get("decision_rules") or []
     if ex.get("kind") == "test":
@@ -2948,10 +2956,10 @@ def varied_of(runs, brief):
     vals = {}
     for r in runs:
         d = as_run(r)
-        for k in brief["knobs"]:
+        for k in changeable(brief):
             if k in d:
                 vals.setdefault(k, set()).add(json.dumps(d[k], sort_keys=True, default=str))
-    return [k for k in brief["knobs"] if len(vals.get(k, ())) > 1]
+    return [k for k in changeable(brief) if len(vals.get(k, ())) > 1]
 
 def lean_fill(t, brief):
     """A reply in the short format of the arm "supervised", made whole for the loop: every part the researcher is no longer asked for gets what the
@@ -2991,7 +2999,8 @@ def lean_needs(ex, brief):
         labs = [l for l in dict.fromkeys(l for r in rules for l in re.findall(r"@([A-Za-z0-9_]+)", r)) if l in runs]
         seen |= set(labs)
         m = re.search(r"([A-Za-z_][A-Za-z0-9_.]*)@", " ".join(rules))
-        got = {l: {**(runs[l].get("params") or {}), **{k: v for k, v in as_run(runs[l]).items() if k in (runs[l].get("params") or {})}} for l in labs}   # the settings it states, compared as trim compares them (2026-11-22)
+        stated = {l: {**(runs[l].get("params") or {}), **(fixed_of(runs[l]) if FIXED["on"] else {})} for l in labs}   # the mode: its changes of fixed settings are settings it states
+        got = {l: {**stated[l], **{k: v for k, v in as_run(runs[l]).items() if k in stated[l]}} for l in labs}   # the settings it states, compared as trim compares them (2026-11-22)
         differ = sorted({k for a in labs for b in labs for k in set(got[a]) | set(got[b]) if got[a].get(k) != got[b].get(k)})
         other = len({json.dumps(runs[l].get("structure") or [], sort_keys=True) for l in labs}) > 1
         if len(differ) + other > 1:
@@ -3787,6 +3796,14 @@ def fixed_format(schema):
     item = {**FIXED_ITEM, "properties": {**FIXED_ITEM["properties"], "setting": {"type": "string", "enum": names}}}
     ex["runs"]["items"]["properties"]["fixed"] = {"type": "array", "items": item, "description": "only in this session: the brief's fixed settings this simulation changes (those listed under "
                                                   "FIXED SETTINGS YOU MAY CHANGE), each with its value and why; left out or empty: it changes none"}
+    if isinstance(ex.get("varied"), dict) and "enum" in (ex["varied"].get("items") or {}):
+        ex["varied"]["items"]["enum"] = ex["varied"]["items"]["enum"] + names
+    need = ((ex.get("needs") or {}).get("items") or {}).get("properties") or {}
+    if "enum" in (need.get("varies") or {}):
+        need["varies"]["enum"] = need["varies"]["enum"] + names
+    rp = schema["properties"]["report"]["anyOf"][0]["properties"]
+    if "enum" in ((rp.get("no_difference") or {}).get("items") or {}):
+        rp["no_difference"]["items"]["enum"] = rp["no_difference"]["items"]["enum"] + names
     return schema
 
 
