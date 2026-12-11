@@ -333,13 +333,16 @@ Object.assign(EV, {
   },
 
   // ---- the charts over time of a simulation of a network: one chart per kind of column of its series (a line for each flow or queue, in the flow's colour)
+  // Each series draws the columns it has: a simulation compared with one of another network (a flow or a queue added or taken away) has other
+  // columns. Until 2026-12-11 the columns of the shown simulation were read in both, and opening such a simulation threw (s047, s048, s049, s050,
+  // s057, s058, s062, s063, s066, s067; found by the no-rival branch's checks on the scripted session c1)
   netTime(series) {
     const t = EV.net(EV.M && EV.M.brief), names = Object.keys(series.cols || {}), idx = n => { const f = (t && t.flows || []).find(q => n === `${q.id}_bps` || n === `${q.id}_cwnd` || n.endsWith(`_q_${q.id}`) || n.endsWith(`_drops_${q.id}`)); return f ? EV.netColorIndex(t, f.id) : 8; };
-    const pick = rx => names.filter(n => rx.test(n)), diff = a => a.map((v, i) => (i ? v - a[i - 1] : v)), lab = (n, cut) => n.replace(cut, '').replace(/_/g, ' ');
-    const defs = [{ id: 'tput', title: 'Throughput per flow', unit: 'Mbps', cols: pick(/_bps$/), lines: S => pick(/_bps$/).map(n => [lab(n, /_bps$/), idx(n), S.cols[n].map(v => v / 1e6)]) },
-      { id: 'cwnd', title: 'TCP congestion window', unit: 'kB', cols: pick(/_cwnd$/), lines: S => pick(/_cwnd$/).map(n => [lab(n, /_cwnd$/), idx(n), S.cols[n].map(v => v / 1e3)]) },
-      { id: 'd0', title: 'Packets dropped from each queue', unit: 'packets per sample', cols: pick(/_drops(_|$)/), lines: S => pick(/_drops(_|$)/).map(n => [lab(n, /^$/), idx(n), diff(S.cols[n])]) },
-      { id: 'q', title: 'Packets waiting in each queue', unit: 'packets', cols: pick(/_q(_|$)/), lines: S => pick(/_q(_|$)/).map(n => [lab(n, /^$/), idx(n), S.cols[n]]) }];
+    const pick = rx => names.filter(n => rx.test(n)), own = (S, rx) => Object.keys((S && S.cols) || {}).filter(n => rx.test(n)), diff = a => a.map((v, i) => (i ? v - a[i - 1] : v)), lab = (n, cut) => n.replace(cut, '').replace(/_/g, ' ');
+    const defs = [{ id: 'tput', title: 'Throughput per flow', unit: 'Mbps', cols: pick(/_bps$/), lines: S => own(S, /_bps$/).map(n => [lab(n, /_bps$/), idx(n), S.cols[n].map(v => v / 1e6)]) },
+      { id: 'cwnd', title: 'TCP congestion window', unit: 'kB', cols: pick(/_cwnd$/), lines: S => own(S, /_cwnd$/).map(n => [lab(n, /_cwnd$/), idx(n), S.cols[n].map(v => v / 1e3)]) },
+      { id: 'd0', title: 'Packets dropped from each queue', unit: 'packets per sample', cols: pick(/_drops(_|$)/), lines: S => own(S, /_drops(_|$)/).map(n => [lab(n, /^$/), idx(n), diff(S.cols[n])]) },
+      { id: 'q', title: 'Packets waiting in each queue', unit: 'packets', cols: pick(/_q(_|$)/), lines: S => own(S, /_q(_|$)/).map(n => [lab(n, /^$/), idx(n), S.cols[n]]) }];
     return defs.filter(d => d.cols.length);
   },
   // the charts a simulation's series gives: the four of the two-host set-up, or those of its network
