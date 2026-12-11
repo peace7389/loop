@@ -881,6 +881,8 @@ def room(model, system, draft, max_tokens):
         return max_tokens, 0
     if model in REMOTE and system == SUPERVISOR:
         return remote_room(max_tokens)
+    if LOCAL_DRAFT and system == SUPERVISOR:   # the supervisor on the model server, with a room of its own (2026-12-11)
+        return remote_room(max_tokens, LOCAL_DRAFT)
     return max_tokens, draft_tokens(max_tokens, system == SUPERVISOR)
 
 
@@ -935,12 +937,16 @@ REMOTE_TRIES = (20, 60)   # a request that fails for a passing reason (rate limi
 # tokens, a safety net that still leaves room for an answer, not a limit it meets (s069: 2 of 10 of its requests were cut at 2,500 and 5,200);
 # the room for its answer stays what it was (one request 6,500, a batched review 13,800, a follow-up question 1,000). The local model's are unchanged
 REMOTE_DRAFT = 20000
+# the supervisor on the model server (2026-12-11, the operator: "Qwen's thinking room as supervisor ... Choose the smallest room at which fewer
+# than a quarter of the calls hit the limit"): its draft may run to LOCAL_DRAFT tokens, the answer keeping its room, as on OpenRouter. None: the
+# draft's limit of draft_tokens, as before (2,500 for a request of 9,000; in the replay of s078 100 of 102 requests reached it)
+LOCAL_DRAFT = None
 
 
-def remote_room(max_tokens):
-    """(most tokens, most draft tokens) of a request to the supervisor on OpenRouter: the draft may run to REMOTE_DRAFT, the answer keeps its room."""
+def remote_room(max_tokens, to=None):
+    """(most tokens, most draft tokens) of a request to the supervisor on OpenRouter: the draft may run to REMOTE_DRAFT (or to), the answer keeps its room."""
     d0 = draft_tokens(max_tokens, True)
-    d = max(d0, REMOTE_DRAFT)
+    d = max(d0, to or REMOTE_DRAFT)
     return max_tokens + d - d0, d
 
 
@@ -1088,16 +1094,16 @@ def ask_remote(model, system, user, schema, draft, temperature, max_tokens):
 def ask(model, system, user, schema, draft, temperature, max_tokens):
     if model in REMOTE:   # a model on OpenRouter: the supervisor's (2026-11-30), the researcher's (2026-12-01)
         return ask_remote(model, system, user, schema, draft, temperature, max_tokens)
+    most, limit = room(model, system, draft, max_tokens)   # most: max_tokens, unless the supervisor has a room of its own (LOCAL_DRAFT)
     body = {"model": model, "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
-            "temperature": temperature, "max_tokens": max_tokens,
+            "temperature": temperature, "max_tokens": most,
             "response_format": {"type": "json_schema", "json_schema": {"name": "turn", "schema": schema}}}
     if not draft:
         body["chat_template_kwargs"] = {"enable_thinking": False}
     # the thinking's limit is kept by the harness (end_gently, 2026-12-08), no longer by the model server's thinking_token_budget
-    limit = room(model, system, draft, max_tokens)[1]
     content, reasoning, finish, usage, _rs = end_gently(lambda b, lim, before: post_stream(API + "/chat/completions", b, 1800, None, lim, before), body, limit,
                                                         {"chat_template_kwargs": {"enable_thinking": False}})
-    return content, reasoning, finish, {**usage, "max_tokens_sent": max_tokens, "draft_limit": limit} if draft else usage
+    return content, reasoning, finish, {**usage, "max_tokens_sent": most, "draft_limit": limit} if draft else usage
 
 ASK0 = ask   # the call of the model server itself: a scripted model (the harness checks) puts its own in ask's place, and is then asked one request after another
 
