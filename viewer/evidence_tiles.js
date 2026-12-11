@@ -27,9 +27,11 @@ Object.assign(EV, {
   // the designs of the open experiment that had to be run, each with the run it got
   tilePlan(now) {
     const M = EV.M, x = now && M.recs.find(r => r.id === now.exp); if (!x) return null;
-    const kn = (M.brief && M.brief.knobs) || {}, keys = Object.keys(kn), dflt = Object.fromEntries(keys.map(k => [k, kn[k].default]));
+    // the keys: the knobs, and every fixed setting a simulation of the session or a design of this experiment changed (the change-fixed mode, 2026-12-11), as design_key reads them
+    const kn = (M.brief && M.brief.knobs) || {}, cfk = EV.simFixed ? [...new Set(M.sims.flatMap(s => EV.simFixed(s).map(c => c.k)).concat((x.body.runs || []).flatMap(r => EV.runFixed(r).map(c => c.k))))].filter(k => !(k in kn)) : [];
+    const keys = Object.keys(kn).concat(cfk), dflt = { ...Object.fromEntries(Object.keys(kn).map(k => [k, kn[k].default])), ...Object.fromEntries(cfk.map(k => [k, EV.cfSys()[k]])) };
     const seen = new Set(M.sims.filter(s => !s.same_as && s.metrics).map(s => EV.tileKey({ ...dflt, ...s.params }, keys, s.structure))), fresh = [], reused = [];
-    for (const r of x.body.runs || []) { const p = { ...dflt, ...(r.params || {}) }, k = EV.tileKey(p, keys, r.structure); if (seen.has(k)) reused.push(r.label); else { seen.add(k); fresh.push({ label: r.label, params: p }); } }
+    for (const r of x.body.runs || []) { const p = { ...dflt, ...((EV.runParams ? EV.runParams(r) : r.params) || {}) }, k = EV.tileKey(p, keys, r.structure); if (seen.has(k)) reused.push(r.label); else { seen.add(k); fresh.push({ label: r.label, params: p }); } }
     const first = 1 + Math.max(0, ...M.sims.map(s => Number(String(s.run || '').slice(1)) || 0));
     fresh.forEach((d, i) => { d.run = 'r' + String(first + i).padStart(3, '0'); d.differs = keys.filter(k => EV.tileNum(d.params[k]) !== EV.tileNum(dflt[k])); });
     return { key: `${M.id}/${x.id}`, exp: x.id, fresh, reused, next: 'r' + String(first + fresh.length).padStart(3, '0'), keys };
@@ -37,7 +39,8 @@ Object.assign(EV, {
   // the simulations of the newest experiment whose records have arrived: the same tiles, from the records and the runs' own files
   tilePlanDone() {
     const M = EV.M, x = M.recs.filter(r => r.type === 'experiment' && M.recs.some(q => q.type === 'evidence' && q.parent === r.id)).pop(); if (!x) return null;
-    const kn = (M.brief && M.brief.knobs) || {}, keys = Object.keys(kn), dflt = Object.fromEntries(keys.map(k => [k, kn[k].default])), sims = M.sims.filter(s => s.exp === x.id);
+    const kn = (M.brief && M.brief.knobs) || {}, sims = M.sims.filter(s => s.exp === x.id), cfk = EV.simFixed ? [...new Set(sims.flatMap(s => EV.simFixed(s).map(c => c.k)))].filter(k => !(k in kn)) : [];   // cfk: as in tilePlan
+    const keys = Object.keys(kn).concat(cfk), dflt = { ...Object.fromEntries(Object.keys(kn).map(k => [k, kn[k].default])), ...Object.fromEntries(cfk.map(k => [k, EV.cfSys()[k]])) };
     const fresh = sims.filter(s => !s.same_as && s.run && s.metrics).map(s => { const p = { ...dflt, ...s.params }; return { label: s.label, params: p, run: s.run, sim: s, differs: keys.filter(k => EV.tileNum(p[k]) !== EV.tileNum(dflt[k])) }; });
     return { key: `${M.id}/${x.id}`, exp: x.id, fresh, reused: sims.filter(s => s.same_as).map(s => s.label), next: null, keys, done: true, baseline: x.by === 'harness' || x.id === 'X0' };
   },

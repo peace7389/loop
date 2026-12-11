@@ -100,7 +100,7 @@ Object.assign(EV, {
     const M = EV.M, x = M.expById[T.exp] || {}, runs = x.runs || [];
     const labels = T.labels && T.labels.length ? T.labels : T.sims.map(s => s.label);
     return labels.map(l => { const rec = T.sims.find(q => q.label === l), s = rec && EV.seen(rec.id) ? rec : null, r = runs.find(q => q.label === l) || {};
-      return { label: l, s, params: (s && s.params) || r.params || {}, structure: (s && s.structure) || r.structure || null }; }).filter(r => r.s || Object.keys(r.params).length || r.structure)
+      return { label: l, s, params: (s && s.params) || (EV.runParams ? EV.runParams(r) : r.params) || {}, structure: (s && s.structure) || r.structure || null, cf: s ? EV.simFixed(s) : EV.runFixed(r) }; }).filter(r => r.s || Object.keys(r.params).length || r.structure)
       .map((r, i) => [r, i]).sort((a, b) => (a[0].structure && a[0].structure.length ? 1 : 0) - (b[0].structure && b[0].structure.length ? 1 : 0) || a[1] - b[1]).map(q => q[0]);
   },
 
@@ -112,7 +112,7 @@ Object.assign(EV, {
     const keys = [...new Set(rows.flatMap(r => Object.keys(r.params)))];
     const vary = keys.filter(k => rows.some(r => !EV.chSame(r.params[k], rows[0].params[k])));
     // nothing differs between them (or there is one simulation): the settings that are not at the brief's default say what this simulation is
-    const off = vary.length ? [] : keys.filter(k => kn[k] && 'default' in kn[k] && rows.some(r => k in r.params && !EV.chSame(r.params[k], kn[k].default)));
+    const off = vary.length ? [] : keys.filter(k => (kn[k] && 'default' in kn[k] && rows.some(r => k in r.params && !EV.chSame(r.params[k], kn[k].default))) || rows.some(r => (r.cf || []).some(c => c.k === k)));   // and a fixed setting one of them changed (the change-fixed mode)
     const cols = vary.length ? vary : off, ms = EV.chainMeasures(T), x = M.expById[T.exp] || {}, own = new Set((x.measurements || []).map(m => m && m.name));
     const same = keys.filter(k => !cols.includes(k)), nSet = (anyNet ? 1 : 0) + Math.max(cols.length, anyNet ? 0 : 1);
     const val = (k, v) => (v == null ? '–' : EV.setVal ? EV.setVal(k, v) : String(v));
@@ -120,7 +120,7 @@ Object.assign(EV, {
       <tr><th>simulation</th>${anyNet ? '<th>network</th>' : ''}${cols.map(k => `<th>${e(EV.chName(k))}</th>`).join('')}${!cols.length && !anyNet ? '<th>settings</th>' : ''}
       ${ms.map((k, i) => `<th class="num${i ? '' : ' ch-first ch-out'}">${e(EV.chMeasure(k))}${own.has(k) ? ' <span class="sm" title="a measurement this experiment defined itself, computed by the harness from what the simulation recorded over time">ƒx</span>' : ''}</th>`).join('')}</tr>`;
     const body = rows.map(r => { const s = r.s, m = (s && s.metrics) || {};
-      return `<tr data-sim="${e(s ? s.id : '')}" data-label="${e(r.label)}"><td>${s ? EV.link(s.id) : '<span class="mut">not run yet</span>'} <span class="ch-lab">${e(r.label || '')}</span>${s && s.same_as ? ` <span class="sm mut" title="the same settings, seed and network as ${e(s.same_as)}: its result was returned, nothing was run again">the result of ${e(s.same_as)}</span>` : ''}</td>
+      return `<tr data-sim="${e(s ? s.id : '')}" data-label="${e(r.label)}"><td>${s ? EV.link(s.id) + EV.simFlag(s) : '<span class="mut">not run yet</span>'} <span class="ch-lab">${e(r.label || '')}</span>${s && s.same_as ? ` <span class="sm mut" title="the same settings, seed and network as ${e(s.same_as)}: its result was returned, nothing was run again">the result of ${e(s.same_as)}</span>` : ''}</td>
         ${anyNet ? `<td class="${netVary ? 'ch-dv' : ''}" data-ch="net">${net(r) ? e(net(r)) : '<span class="ch-lab">as given</span>'}</td>` : ''}
         ${cols.map(k => `<td class="${vary.length ? 'ch-dv' : ''}" data-k="${e(k)}">${e(val(k, r.params[k]))}</td>`).join('')}${!cols.length && !anyNet ? '<td class="ch-lab">all at the brief’s defaults</td>' : ''}
         ${ms.map((k, i) => `<td class="num${i ? '' : ' ch-first ch-out'}" data-m="${e(k)}">${s ? (s.error ? '<span class="bad">failed</span>' : EV.v4(k, m[k])) : '<span class="mut">–</span>'}</td>`).join('')}</tr>`; }).join('');
@@ -279,7 +279,7 @@ Object.assign(EV, {
     const M = EV.M, e = EV.e, sims = M.sims.filter(s => EV.seen(s.id)); if (!sims.length) return { h: 0, svg: '' };
     const G = EV.simGoal(), val = s => (G.target && s.metrics && typeof s.metrics[G.target] === 'number' ? s.metrics[G.target] : null), top = Math.max(0, ...sims.map(s => val(s) || 0));
     const num = (k, x) => { const [u, f] = EV.unit(k); return typeof x !== 'number' ? '–' : (+f(x).toPrecision(4)).toLocaleString('en-US') + (u ? ' ' + u : ''); }, opSay = { '<=': 'at most', '>=': 'at least', '<': 'under', '>': 'over', '==': 'exactly' };
-    const BH = 18, GAP = 3, ROW = BH + 8, W1 = Math.round(8 + 7.2 * Math.max(...sims.map(s => String(s.id).length))), wOf = () => W1, byTurn = {}, color = EV.simColor(G.target);   // one width for all, that of the longest id (2026-11-24, the operator: "all to be equal size for neatness")
+    const fl = s => (EV.simFixed && EV.simFixed(s).length ? '⚑' : ''), BH = 18, GAP = 3, ROW = BH + 8, W1 = Math.round(8 + 7.2 * Math.max(...sims.map(s => String(s.id).length + fl(s).length))), wOf = () => W1, byTurn = {}, color = EV.simColor(G.target);   // one width for all, that of the longest id (2026-11-24, the operator: "all to be equal size for neatness"); fl: the flag of a simulation beyond the brief
     sims.forEach(s => { const t = EV.simTurnOf(s); (byTurn[t] = byTurn[t] || []).push(s); });
     // the chips of a turn fill its column from the left and go on in a next row where the column ends
     const place = {}; let rows = 1;
@@ -288,13 +288,15 @@ Object.assign(EV, {
     const marks = Object.entries(byTurn).flatMap(([t, list]) => { const x0 = +t <= 0 || !o.cols.includes(+t) ? (+t <= 0 ? 6 : null) : o.colX(+t); if (x0 == null) return [];
       return list.map(s => { const P = place[s.id], x = x0 + P.dx, y = yTop + P.row * ROW, BW = P.w, v = val(s), lvl = s.error ? 0 : v == null || !top ? 30 : Math.round(12 + 73 * v / top), rel = EV.simRel(s), ok = EV.simMeets(s, G), key = `${s.id}|board`;
         const net = EV.simNet(s), kn = (M.brief && M.brief.knobs) || {}, off = Object.keys(s.params || {}).filter(k => kn[k] && 'default' in kn[k] && !EV.chSame(s.params[k], kn[k].default));
-        EV.OBJ_SAYS[key] = { title: `${s.id} ${s.label || ''}`, what: `simulation · turn ${t}${s.same_as ? ' · the result of ' + s.same_as + ', not run again' : ''}`,
-          facts: [['Setting', [net ? 'network changed: ' + net : '', off.map(k => `${EV.chName(k)} ${EV.setVal ? EV.setVal(k, s.params[k]) : s.params[k]}`).join(', ')].filter(Boolean).join(' · ') || 'the brief’s network and defaults'],
+        const cf = EV.simFixed ? EV.simFixed(s) : [];   // the fixed settings it changed, with a reason (the change-fixed mode, 2026-12-11)
+        EV.OBJ_SAYS[key] = { title: `${s.id} ${s.label || ''}`, what: `simulation · turn ${t}${s.same_as ? ' · the result of ' + s.same_as + ', not run again' : ''}${cf.length ? ' · ' + EV.BEYOND : ''}`,
+          facts: [['Setting', [net ? 'network changed: ' + net : '', off.map(k => `${EV.chName(k)} ${EV.setVal ? EV.setVal(k, s.params[k]) : s.params[k]}`).join(', '), cf.map(c => EV.cfSay(c)).join(', ')].filter(Boolean).join(' · ') || 'the brief’s network and defaults'],
+            ...(cf.length ? [['Beyond the brief', `it changed ${cf.length === 1 ? 'a setting' : cf.length + ' settings'} the brief fixes: ${cf.map(c => `${EV.chName(c.k)}, because ${c.why || 'no reason recorded'}`).join('; ')}`]] : []),
             ...(s.error ? [['Result', 'it failed: no measurement']] : G.target && v != null ? [[EV.chMeasure(G.target), num(G.target, v) + (top && v === top ? ' (the largest so far)' : '')]] : []),
             ...G.conds.filter(c => typeof (s.metrics || {})[c.k] === 'number').map(c => [EV.chMeasure(c.k), `${num(c.k, s.metrics[c.k])} · the aim asks ${opSay[c.op]} ${num(c.k, c.v)}: ${EV.simMeets(s, { conds: [c] }) ? 'met' : 'not met'}`]),
             ['Read by', rel.hyps.length ? rel.hyps.map(h => `${h} (${(M.hypById[h] || {}).state || 'open'})`).join(', ') : 'no decision rule'], ...(rel.fnds.length ? [['Findings on it', rel.fnds.join(', ')]] : [])] };
-        return `<g class="sl${s.same_as ? ' sl-ret' : ''}${s.error ? ' sl-err' : ''}" data-sim="${e(s.id)}" data-turn="${t}" data-step="${M.recStep[s.id] ?? 0}" data-hyps="${e(rel.hyps.join(' '))}" data-fnds="${e(rel.fnds.join(' '))}" data-val="${v == null ? '' : v}" data-lvl="${lvl}" data-meets="${ok ? 1 : 0}" data-act="open" data-t="sim" data-id="${e(s.id)}" data-wd="g:${e(key)}" tabindex="0">`
-          + `<rect class="sl-frame" x="${x.toFixed(1)}" y="${y}" width="${BW.toFixed(1)}" height="${BH}" rx="4" style="fill:color-mix(in srgb, ${color} ${lvl}%, var(--surface-1, #fff))"/><text class="sl-t${lvl > 52 ? ' sl-on' : ''}" x="${(x + BW / 2).toFixed(1)}" y="${y + 13}" text-anchor="middle">${e(s.id)}</text>${ok ? '' : `<path class="sl-not" d="M${(x + 1).toFixed(1)},${y - 3.5} h${(BW - 2).toFixed(1)}"/>`}</g>`; }); }).join('');
+        return `<g class="sl${s.same_as ? ' sl-ret' : ''}${s.error ? ' sl-err' : ''}" data-sim="${e(s.id)}" data-turn="${t}" data-step="${M.recStep[s.id] ?? 0}" data-hyps="${e(rel.hyps.join(' '))}" data-fnds="${e(rel.fnds.join(' '))}" data-val="${v == null ? '' : v}" data-lvl="${lvl}" data-meets="${ok ? 1 : 0}" data-act="open" data-t="sim" data-id="${e(s.id)}" data-wd="g:${e(key)}"${cf.length ? ' data-beyond="1"' : ''} tabindex="0">`
+          + `<rect class="sl-frame" x="${x.toFixed(1)}" y="${y}" width="${BW.toFixed(1)}" height="${BH}" rx="4" style="fill:color-mix(in srgb, ${color} ${lvl}%, var(--surface-1, #fff))"/><text class="sl-t${lvl > 52 ? ' sl-on' : ''}" x="${(x + BW / 2).toFixed(1)}" y="${y + 13}" text-anchor="middle">${e(s.id + fl(s))}</text>${ok ? '' : `<path class="sl-not" d="M${(x + 1).toFixed(1)},${y - 3.5} h${(BW - 2).toFixed(1)}"/>`}</g>`; }); }).join('');
     return { h: 12 + rows * ROW, svg: `<g class="s-lane" id="s-lane" data-color="${e(color)}">${marks}</g>` };
   },
   simLaneKey(row, it) {
@@ -337,7 +339,8 @@ Object.assign(EV, {
   simPeers(s) { const x = s && EV.M.expById[s.exp]; return x ? x.sims.filter(q => q.id !== s.id && q.run && !q.error && q.run !== s.run && EV.seen(q.id)) : []; },
   simDiff(a, b) { const kn = (EV.M.brief && EV.M.brief.knobs) || {}, ks = [...new Set(Object.keys(kn).concat(Object.keys(a.params || {}), Object.keys(b.params || {})))];
     return ks.filter(k => !EV.chSame(EV.simVal(a, k), EV.simVal(b, k))); },
-  simAtDefault(s) { const kn = (EV.M.brief && EV.M.brief.knobs) || {}; return !EV.simNet(s) && Object.keys(kn).every(k => !('default' in kn[k]) || EV.chSame(EV.simVal(s, k), kn[k].default)); },
+  // (a simulation beyond the brief, which changed a fixed setting, is never at every default)
+  simAtDefault(s) { const kn = (EV.M.brief && EV.M.brief.knobs) || {}; return !EV.simNet(s) && !(EV.simFixed && EV.simFixed(s).length) && Object.keys(kn).every(k => !('default' in kn[k]) || EV.chSame(EV.simVal(s, k), kn[k].default)); },
   simRef(x) { if (!x) return null; const sims = x.sims.filter(q => q.run && !q.error), c = x.control && sims.find(q => q.label === x.control); if (c) return c;
     const at = sims.filter(EV.simAtDefault); return at.length === 1 && sims.length > 1 ? at[0] : null; },
   // the simulation the charts over time draw dashed: the reader's own choice for this simulation, else the one its experiment compares it with
@@ -376,9 +379,10 @@ Object.assign(EV, {
     EV.simNames(s);
     const kn = (M.brief && M.brief.knobs) || {}, net = EV.simNet(s), isNet = !!(M.brief && M.brief.topology);
     const off = Object.keys(s.params || {}).filter(k => kn[k] && 'default' in kn[k] && !EV.chSame(s.params[k], kn[k].default));
-    const val = (k, v) => (EV.setVal ? EV.setVal(k, v) : String(v));
+    const val = (k, v) => (EV.setVal ? EV.setVal(k, v) : String(v)), cf = EV.simFixed ? EV.simFixed(s) : [];   // cf: the fixed settings it changed, with a reason (the change-fixed mode, 2026-12-11)
+    const beyond = cf.length ? `<p><span class="sh-n">beyond the brief</span> ${EV.simMark(s)} ${cf.map(c => `${e(EV.chName(c.k))}: <span data-own="model">“${e(c.why || 'no reason recorded')}”</span>`).join(' · ')}</p>${EV.cfKinds(cf).map(w => `<p class="sm" data-cf-kind="1">${e(w)}</p>`).join('')}` : '';
     const setting = `${isNet ? `<p><span class="sh-n">network</span> ${net ? `<b>changed</b>: ${e(net)}` : 'as the brief gives it'}</p>` : ''}
-      <p><span class="sh-n">settings</span> ${off.length ? off.map(k => `<b>${e(EV.chName(k))} ${e(val(k, s.params[k]))}</b> <span class="sm">(the brief’s default: ${e(val(k, kn[k].default))})</span>`).join(' · ') + ' <span class="sm">· every other setting at its default</span>' : 'every setting at the brief’s default'}</p>${parts ? '' : EV.simFull(s)}`;
+      <p><span class="sh-n">settings</span> ${off.length || cf.length ? off.map(k => `<b>${e(EV.chName(k))} ${e(val(k, s.params[k]))}</b> <span class="sm">(the brief’s default: ${e(val(k, kn[k].default))})</span>`).concat(cf.map(c => `<b>${e(EV.chName(c.k))} ${e(val(c.k, c.now))}</b> <span class="sm">(fixed by the brief at ${e(val(c.k, c.was))})</span>`)).join(' · ') + (cf.length ? ' <span class="sm">· every other setting as the brief gives it</span>' : ' <span class="sm">· every other setting at its default</span>') : 'every setting at the brief’s default'}</p>${beyond}${parts ? '' : EV.simFull(s)}`;
     const ts = M.tests.filter(T => EV.seen(T.exp) && T.sims.some(q => q.id === s.id));
     const reads = T => { const out = []; for (const m of String(T.rule || '').matchAll(/([A-Za-z_][A-Za-z0-9_.]*)@([A-Za-z0-9_]+)/g)) if (m[2] === s.label && !out.includes(m[1])) out.push(m[1]); return out; };
     const used = ts.length ? `<ul>${ts.map(T => { const c = T.check && EV.seen(T.check.id) ? T.check : null, v = T.verdict && EV.seen(T.verdict.id) ? T.verdict : null, ms = reads(T).filter(k => s.metrics && k in s.metrics);

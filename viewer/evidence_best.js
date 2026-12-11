@@ -22,7 +22,8 @@ Object.assign(EV, {
     const pts = M.sims.filter(s => !s.same_as && s.metrics && typeof s.metrics[g.target] === 'number').map((s, i) => ({ n: i + 1, s, v: s.metrics[g.target], ok: EV.meets(s.metrics, g.conds), turn: s.turn }));
     let best = null; pts.forEach(p => { if (p.ok && (best == null || (g.max ? p.v > best : p.v < best))) { best = p.v; p.improves = true; } p.best = best; });
     const rec = M.report && M.report.recommendation, same = (a, b) => (typeof a === 'number' || typeof b === 'number' ? Number(a) === Number(b) : String(a) === String(b));
-    const at = rec && typeof rec === 'object' ? pts.find(p => Object.entries(rec).every(([k, v]) => k in p.s.params && same(p.s.params[k], v))) : null;
+    // the simulation at the recommended settings: one within the brief first (a simulation beyond the brief changed a fixed setting the recommendation does not name)
+    const atRec = p => Object.entries(rec).every(([k, v]) => k in p.s.params && same(p.s.params[k], v)), at = rec && typeof rec === 'object' ? pts.find(p => atRec(p) && !(EV.simFixed && EV.simFixed(p.s).length)) || pts.find(atRec) : null;
     return (M._best = { g, pts, best, rec: at || null, last: [...pts].reverse().find(p => p.improves) || null });
   },
   spread(labels, gap) {  // labels at nearly the same height are moved apart, in order: [{ y }] -> the same, y adjusted

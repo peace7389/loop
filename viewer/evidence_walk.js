@@ -28,7 +28,7 @@ Object.assign(EV, {
   walkSay(id) {
     const M = EV.M, e = EV.e, pl = (n, w, many) => `${n} ${n === 1 ? w : many || w + 's'}`, b = M.brief || {};
     if (id === 's-system') { const kn = Object.keys(b.knobs || {}).length, fx = Object.keys(b.system || {}).length, lim = (b.limits || {}).simulations;
-      return M.brief ? `The AI could change ${pl(kn, 'setting')}, ${fx} ${fx === 1 ? 'was' : 'were'} fixed, and it had ${lim ?? 'an unrecorded number of'} simulations; the scheduling policy was not told to it.` : 'This session was recorded before briefs existed: its setting is not recorded.'; }
+      return M.brief ? `The AI could change ${pl(kn, 'setting')}, ${fx} ${fx === 1 ? 'was' : 'were'} fixed${EV.cfOn && EV.cfOn() ? ' (some of them fixed unless it gave a reason)' : ''}, and it had ${lim ?? 'an unrecorded number of'} simulations; the scheduling policy was not told to it.` : 'This session was recorded before briefs existed: its setting is not recorded.'; }
     if (id === 's-made') { const c = EV.glCounts(); return `In ${pl(c.turn, 'turn')} it stated ${pl(c.hyp, 'hypothesis', 'hypotheses')} and ran ${pl(c.sim, 'simulation')}; ${M.old ? 'the harness made no checks then' : `${pl(c.held, 'check')} held and ${c.failed} failed${c.void ? `, and ${c.void} were void` : ''}`}.`; }
     if (id === 's-find') { const by = {}; M.tests.forEach(T => { const k = T.check && T.check.void ? 'void' : T.verdict ? T.verdict.result : 'not judged'; by[k] = (by[k] || 0) + 1; });
       return M.tests.length ? `It put its hypotheses to ${pl(M.tests.length, 'test')}: ${['supported', 'refuted', 'inconclusive', 'void', 'not judged'].filter(k => by[k]).map(k => `${by[k]} ${k}`).join(', ')}.` : 'It put no hypothesis to a test.'; }

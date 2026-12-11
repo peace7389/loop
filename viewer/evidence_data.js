@@ -63,7 +63,8 @@ const EV_DATA = {
     let sims = [], exps = [];
     if (multi) {
       sims = of('simulation').map(r => ({ id: r.id, label: r.body.label, run: r.body.run_id, params: r.body.params || {}, metrics: r.body.metrics || null, error: r.body.error || null,
-                                          same_as: r.body.same_as || null, exp: r.parent, ts: r.ts, turn: r.turn, structure: r.body.structure || null, topology: r.body.topology || null }));
+                                          same_as: r.body.same_as || null, exp: r.parent, ts: r.ts, turn: r.turn, structure: r.body.structure || null, topology: r.body.topology || null,
+                                          ...(r.body.fixed_changed && typeof r.body.fixed_changed === 'object' && Object.keys(r.body.fixed_changed).length ? { fixedChanged: r.body.fixed_changed, fixedWhy: r.body.why || {} } : {}) }));   // fixed settings it changed, with a reason (the change-fixed mode, 2026-12-11; evidence_system.js)
       exps = of('experiment').map(r => { const b = r.body, own = sims.filter(s => s.exp === r.id);
         return { id: r.id, turn: r.turn, ts: r.ts, by: D.by(r), kind: b.kind, measurements: Array.isArray(b.measurements) ? b.measurements : [], tests: b.tests || [], question: b.question || '', varied: b.varied || [], control: b.control || null,
                  runs: b.runs || [], rules: (b.decision_rules || b.rules || []).map(q => ({ for: q.for, rule: q.decision_rule || q.rule, rival: q.rival || null, rival_predicts: q.rival_predicts || null, competes: q.competes_with || null })),   // competes: the guess a rule competes with (stage 5)
@@ -151,7 +152,7 @@ const EV_DATA = {
       // result, not a fault: a claim can rest on a refutation. Only a claim with no evidence at all is a warning.
       const cites = ids.filter(id => byId[id] && byId[id].type === 'check').map(id => ({ id, result: (checks.find(q => q.id === id) || { result: byId[id].body.result }).result })), hd = cites.some(q => q.result === 'held'), fl = cites.some(q => q.result === 'failed');
       const kind = !ids.length ? 'none' : !cites.length ? 'nocheck' : hd && fl ? 'both' : fl ? 'failed' : hd ? 'held' : 'nocheck';
-      return { n: i + 1, text: c.text, role: ['supports', 'background', 'limits'].includes(c.role) ? c.role : null, evidence: ids, cites, kind, hyps: hs, tests: [...new Set(ids.flatMap(id => tests.filter(t => (t.check && t.check.id === id) || (t.verdict && t.verdict.id === id)).map(t => t.id)))], exps: [...new Set(cited.map(q => q.exp).concat(ids.map(id => { const r = byId[id] || {}; return r.type === 'evidence' ? (r.body.experiment || (expById[r.parent] ? r.parent : (byId[r.parent] || {}).id)) : r.type === 'simulation' ? r.parent : null; }).filter(Boolean)))], state }; });
+      return { ...(Array.isArray(c.beyond_brief) ? { beyond: c.beyond_brief } : {}), n: i + 1, text: c.text, role: ['supports', 'background', 'limits'].includes(c.role) ? c.role : null, evidence: ids, cites, kind, hyps: hs, tests: [...new Set(ids.flatMap(id => tests.filter(t => (t.check && t.check.id === id) || (t.verdict && t.verdict.id === id)).map(t => t.id)))], exps: [...new Set(cited.map(q => q.exp).concat(ids.map(id => { const r = byId[id] || {}; return r.type === 'evidence' ? (r.body.experiment || (expById[r.parent] ? r.parent : (byId[r.parent] || {}).id)) : r.type === 'simulation' ? r.parent : null; }).filter(Boolean)))], state }; });
 
     // ---- the turns, and the steps of the session flow (one box each, in the order they were recorded)
     const turnNos = [...new Set(recs.map(r => r.turn))].sort((a, b) => a - b), steps = [], recStep = {};
