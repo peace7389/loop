@@ -86,8 +86,8 @@ async def main():
         await pg.wait_for_timeout(500)
         f0 = await pg.evaluate("""() => { const s = document.querySelector('#be-flags #nw-notebook'); if (!s) return null; const row = s.closest('div');
             return { v: s.value, title: s.title, label: row.querySelector('span').textContent, note: row.querySelectorAll('span')[1].textContent, sent: 'notebook' in EV.flags(), after: row.previousElementSibling ? row.previousElementSibling.querySelector('span').textContent : '' }; }""")
-        say(bool(f0) and f0["v"] == "off" and not f0["sent"] and f0["label"] == "the researcher’s notebook" and "never to the supervisor" in f0["note"] and "never reviewed or refused" in f0["title"] and f0["after"] == "who rules on the tests",
-            f"the two-host form: the field after “who rules on the tests”, off by default, a box on hover, nothing sent: {f0 and {k: f0[k] for k in ('v', 'label', 'note')}}")
+        say(bool(f0) and f0["v"] == "off" and not f0["sent"] and f0["label"] == "the researcher’s notebook" and "never to the supervisor" in f0["note"] and "never reviewed or refused" in f0["title"] and f0["after"] == "a rival in each test",
+            f"the two-host form: the field after “a rival in each test” (since the merge with no-rival, 2026-12-11; that one after “who rules on the tests”), off by default, a box on hover, nothing sent: {f0 and {k: f0[k] for k in ('v', 'label', 'note')}}")
         await pg.select_option("#be-flags #nw-notebook", "on")
         await pg.wait_for_timeout(300)
         on = await pg.evaluate("() => [EV.nw.notebook, EV.flags().notebook, (document.querySelector('#be-flags #nw-notebook') || {}).value]")
