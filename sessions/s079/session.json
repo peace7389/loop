@@ -1,0 +1,177 @@
+{
+ "id": "s079",
+ "brief": "long-cable-compare-3",
+ "model": "Qwen/Qwen3.8-Flash-Next-FP8",
+ "started": "2026-12-11T22:27:18",
+ "models": {
+  "researcher": {
+   "model": "Qwen/Qwen3.8-Flash-Next-FP8",
+   "server": "the model server on this machine (http://127.0.0.1:18000/v1)"
+  },
+  "supervisor": {
+   "model": "Qwen/Qwen3.8-Flash-Next-FP8",
+   "server": "the model server on this machine (http://127.0.0.1:18000/v1)"
+  }
+ },
+ "flags": {
+  "budget": 12,
+  "draft": "on",
+  "max_tokens": 32000,
+  "draft_tokens": 16000,
+  "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)",
+  "temperature": 0.3,
+  "baseline": "on",
+  "judge": "off",
+  "arm": "supervised",
+  "competitors": true,
+  "researcher": {
+   "model": "Qwen/Qwen3.8-Flash-Next-FP8",
+   "server_id": "local"
+  },
+  "supervisor": {
+   "model": "Qwen/Qwen3.8-Flash-Next-FP8",
+   "server_id": "local",
+   "temperature": 0,
+   "max_tokens": 9000,
+   "draft_tokens": 2500,
+   "follow_up_tokens": 2000,
+   "questions": "follows, honest, consistent, correct",
+   "first_review": "one request for the new guesses and tests of a reply",
+   "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"
+  }
+ },
+ "given": {
+  "id": "long-cable-compare-3",
+  "task": "Compare goodput_frac with the cable between sites at 1 km and at 1,000 km. Explain any difference, with the measurements that show it. Then say which settings give the largest goodput_frac at 1,000 km.",
+  "description": "A lossless RDMA data-center network, a two-level fat tree: 4 spine switches and 4 leaf switches, every leaf joined to every spine by one cable, and 4 servers under each leaf. A server's link carries 25 Gb/s, a leaf-spine link 25 Gb/s. The switches stand in more than one site: the leaves' sites are AABB and the spines' sites AABB, one letter each, the same letter the same site. A leaf-spine cable within a site is 1 km long and one between sites the knob crossSiteKm km, so a spine can have both short and long cables; light takes 5 us per km of fibre. The switches do not drop packets while they have room: a port whose queue grows too long tells the sender at the other end of its cable to pause (PFC) and keeps headroom for what is still on its way (headroom per_cable_capped, at most 1024 KB a port where it is capped, 512 KB where it is fixed); each switch has 6 MB of buffer. Routing: the knob routing. The servers send long RDMA flows (traffic permutation, pairs any, never to a server under its own leaf: yes), each starting at a random time within the first 10000 us. A receiving card that finds a gap: selective_repeat, with a reorder buffer of 262144 packets; it reports a gap as a loss once the gap is 20 ms old, 0.001 ms with ecmp, where a flow's packets keep one path. Each sender sets its rate by the knob ccMode; with dcqcn a receiving card sends a congestion notice for a marked packet even when it sends no acknowledgement for it (at most one per 50 us a flow). The network is simulated for 300 ms; the measures count from 100 ms to the end.",
+  "program": "rdma",
+  "system": {
+   "spines": 4,
+   "leaves": 4,
+   "hostsPerLeaf": 4,
+   "hostGbps": 25,
+   "fabricGbps": 25,
+   "leafSites": "AABB",
+   "spineSites": "AABB",
+   "sameSiteKm": 1,
+   "cableKm": "",
+   "hostCableM": 10,
+   "fiberUsPerKm": 5,
+   "traffic": "permutation",
+   "trafficScope": "any",
+   "avoidSameLeaf": "yes",
+   "flowSizeMb": 2000,
+   "startSpreadUs": 10000,
+   "trafficSeed": 1,
+   "feedbackRouting": "data",
+   "shortSlackUs": 100,
+   "rtxMode": "selective_repeat",
+   "reorderPkts": 262144,
+   "rtoUs": 2000,
+   "nackIntervalUs": 500,
+   "lossRecovery": "ours",
+   "senderTimerMs": 67.1,
+   "lossThresholdMs": 20,
+   "lossThresholdEcmpMs": 0.001,
+   "repeatMs": 20,
+   "holdSender": "yes",
+   "mtu": 1000,
+   "ownNotice": "yes",
+   "window": "auto",
+   "pfc": "on",
+   "bufferMb": 6,
+   "headroom": "per_cable_capped",
+   "headroomCapKb": 1024,
+   "headroomFixedKb": 512,
+   "pfcShift": 3,
+   "ecn": "auto",
+   "kminKb": 400,
+   "kmaxKb": 1600,
+   "pmax": 0.2,
+   "rateAiMbps": 5,
+   "rateHaiMbps": 50,
+   "minRateMbps": 100,
+   "rpTimerUs": 1500,
+   "alphaResumeUs": 55,
+   "ewmaGain": 0.0625,
+   "rateDecreaseUs": 4,
+   "fastRecoveryTimes": 5,
+   "clampTargetRate": "no",
+   "rateOnFirstCnp": 1,
+   "targetUtil": 0.95,
+   "miThresh": 5,
+   "fastReact": "yes",
+   "multiRate": "yes",
+   "sampleFeedback": "no",
+   "simTimeMs": 300,
+   "measureFromMs": 100,
+   "seed": 1
+  },
+  "knobs": {
+   "crossSiteKm": {
+    "min": 1,
+    "max": 1000,
+    "default": 1000,
+    "meaning": "the length of a leaf-spine cable between two sites"
+   },
+   "routing": {
+    "choices": [
+     "adaptive",
+     "ecmp"
+    ],
+    "default": "adaptive",
+    "meaning": "adaptive: each packet takes the uplink with the fewest bytes queued; ecmp: every packet of a flow takes the same uplink"
+   },
+   "ccMode": {
+    "choices": [
+     "dcqcn",
+     "dctcp",
+     "hpcc",
+     "timely"
+    ],
+    "default": "dcqcn",
+    "meaning": "how each sender sets its rate: dcqcn (marks on queues), dctcp (marks, a window), hpcc (precise load per hop), timely (delay)"
+   }
+  },
+  "goal": {
+   "kind": "given",
+   "target": {
+    "measure": "goodput_frac",
+    "direction": "max"
+   },
+   "conditions": []
+  },
+  "limits": {
+   "simulations": 12,
+   "simulations_per_experiment": 4
+  },
+  "outputs": {
+   "goodput_gbps": "data delivered in order to the receiving servers, all flows together, in Gb/s, over the measured part of the simulation (from measureFromMs to the end)",
+   "ideal_gbps": "the most the servers' links could deliver to these flows (each server's link shared fairly between its flows), in Gb/s, with the bytes of each data packet's headers taken out (the acknowledgements that share the same links are not): what the fractions are of",
+   "goodput_frac": "goodput_gbps divided by ideal_gbps",
+   "local_frac": "the same fraction for the flows within one site",
+   "cross_site_frac": "the same fraction for the flows between sites",
+   "slowest_flow_frac": "the lowest fraction any one flow got of its own fair share",
+   "drops": "packets the switches dropped because no buffer was left, over the measured part of the simulation (from measureFromMs to the end)",
+   "resent_frac": "the share of the data packets the servers sent over the measured part of the simulation (from measureFromMs to the end) that were sent again (resent)",
+   "paused_long_frac": "the average share of the measured time an end of a long leaf-spine cable was told to pause (PFC)",
+   "paused_short_frac": "the same for the ends of the short leaf-spine cables",
+   "paused_server_frac": "the same for the ends of the servers' cables",
+   "max_reorder_pkts": "the most packets any receiving card held that had arrived ahead of a missing one, over the whole simulation (0 where the card keeps no reorder buffer)",
+   "max_gap_local_pkts": "the largest gap, in packets, a receiving card saw between the packet it expected next and a later one that arrived, over the flows within a site, over the measured part of the simulation (from measureFromMs to the end); counted whatever its reorder buffer holds, also beyond it (after a loss, packets still on their way count too)",
+   "max_gap_cross_pkts": "the largest gap, in packets, a receiving card saw between the packet it expected next and a later one that arrived, over the flows between sites, over the measured part of the simulation (from measureFromMs to the end); counted whatever its reorder buffer holds, also beyond it (after a loss, packets still on their way count too)"
+  },
+  "tools": {
+   "describe_system": "this brief, with the descriptions of the outputs and the tools",
+   "metrics": "metrics(run_id): the output values of a simulation (run ids are in the evidence lines, e.g. r003)",
+   "series": "series(run_id, every_n, probe, t_from, t_to, columns): the simulation's record over time, a row every series step (1 ms, or longer for a simulation over 500 ms), times in seconds of the simulation; at most 100 rows (every every_n-th, or further apart when there are more). probe=true: the probe's record instead (see probe). t_from, t_to: only the rows after t_from, up to t_to (a row at time t stands for the step that ends at t). columns: only these columns (a list of names, or names separated by commas), t first; an answer is cut at 6,000 characters. The series' columns: goodput_gbps: data delivered in order to the receivers, all flows, in Gb/s over the step that ends at t; local_gbps: the same for the flows within a site; cross_site_gbps: the same for the flows between sites; sent_gbps: data the servers sent over that step, resent packets included, in Gb/s; drops: packets the switches have dropped since the start (no buffer left); paused_long: the share of the long leaf-spine cables' ends told to pause (PFC) at t; paused_short: the same for the short leaf-spine cables; paused_server: the same for the servers' cables; max_queue_kb: the longest data queue in any switch port at t, in KB",
+   "measure": "measure(run_id, of, stat, t_from, t_to, level): a measurement you define, computed from what a simulation recorded over time (nothing is simulated again, and it costs no simulation). of: a column or arithmetic over columns of one record (for example \"<column_a> + <column_b>\" or \"<column_a> / <column_b>\"; the probe's columns too, once the simulation has its probe); stat: mean, min, max, std, first, last, p05, p50, p95, slope (change per second), rate ((last - first) / seconds, for a column that counts up), time_above, time_below (seconds spent above or below level), first_time_above, first_time_below; t_from, t_to: the window in seconds (left out: the measured seconds, from measureFromMs to the end); a sample at time t stands for the step that ends at t, so a window holds the samples after t_from, up to t_to (first is the earliest of them; rate also takes the sample at t_from, the count it starts from)",
+   "probe": "probe(run_id, every): a finer look at a simulation you already ran. The harness runs the same simulation again (same settings, same seeds) with a probe that only listens, and keeps its record only if the measures and the series come out byte for byte those of the first run: no result can change by it, and it costs no simulation (it takes as long as one). A row every `every` seconds (left out: 1e-05; at least 1e-05), each over the step that ends at its time t. The kinds of switch port: down_long: a spine's port to a leaf over a long cable; down_short: a spine's port to a leaf over a short cable; to_server: a leaf's port to one of its servers; up_long: a leaf's port to a spine over a long cable; up_short: a leaf's port to a spine over a short cable. Its columns: <kind>_qmax_kb: the most data bytes queued in any port of that kind during the step, in KB; <kind>_qmean_kb: the data bytes queued in a port of that kind, averaged over the step and over those ports, in KB; <kind>_marked: the share of the data packets that left ports of that kind during the step and were marked there (ECN); 0 when none left; <kind>_paused: the share of the step those ports were told to pause (PFC), averaged over them (none for to_server: a server sends no pause); leaf<j>_up_short_gbps: the data leaf j put on its uplinks over short cables during the step, in Gb/s; leaf<j>_up_long_gbps: the same over long cables; leaf<j>_up_spine<k>_gbps: the data leaf j put on its uplink to spine k during the step, in Gb/s (one column for each of its uplinks); leaf<j>_in_short_gbps: the data that arrived at leaf j from the spines over short cables for its servers during the step, in Gb/s; leaf<j>_in_long_gbps: the same over long cables; server<i>_marked: the data packets server i sent that reached their receiver marked, during the step; server<i>_notices: the acknowledgements carrying a congestion notice that server i received during the step; server<i>_in_gbps: the data that arrived at the port of server i's leaf to server i during the step, in Gb/s. A kind of port the network does not have has 0 in its columns. It answers with the columns it recorded and the same measures over the measured part; read the record with measure (of: any of its columns) or series(run_id, every_n, probe=true, t_from, t_to, columns)",
+   "grep_trace": "grep_trace: not available for this system (its simulator writes no packet trace)",
+   "list_runs": "list_runs(): id, params and metrics of every simulation of this session so far"
+  },
+  "how_to_run": "An experiment is a set of simulations with one purpose, run at once. Fill the 'experiment' field of your answer: its kind (test or explore), the simulations (runs: a label and the params that differ from the defaults), and for a test the decision rules, comparisons stated before the simulations run. The harness runs the simulations, appends the evidence (one line per simulation) and checks every decision rule itself.",
+  "budget": "the budget counts simulations; the number left is stated in each turn"
+ },
+ "prompt": "You are a researcher working on a system you cannot see inside. You reach it only through the tools listed in the brief and through experiments the harness runs for you.\n\nThe purpose is the task's: to explain what decides the measure it names, and to say which settings give its best value. Look at the system, ask why each result came out so, guess what in it (not directly visible) makes it so, and test that guess. Stop when you can say both.\n\nA supervisor works apart from you. It proposes nothing and never sees your notes or your reasons; it is shown your guess, your hypothesis, your decision rule and the guess it competes with, the planned simulations, the measured numbers and what the tools returned. It checks each step:\n- a new guess: does it start from what the records show, and is it more than an earlier guess said again? A guess it does not accept comes back to you once, in the same turn, to restate;\n- a test, before it runs, by four questions: does your hypothesis follow from your guess (Follows), can the test fail (Honest), does it test your claim and only it (Consistent), does its rule give HELD under your guess and FAILED under the guess it competes with (Correct)? If one does not pass, it says what is wrong and you repair that test at once (three rounds at most, the first proposal counted); the other tests run afterwards;\n- after the harness has checked your rule: what the check means. Its ruling (supported, refuted, or inconclusive because the test was not a fair one) closes the hypothesis; a guess is refuted when a fair test of a hypothesis that follows from it fails, or when the supervisor finds that it does not fit a fair test's result: no new hypothesis comes from it, a new guess may revise it. A failed hypothesis that did not follow from its guess refutes only itself. You do not give verdicts.\n\nThe ledger is the complete record of the session. You have no other memory. Each turn you read it and answer with ONE JSON object. Keep every text short: one or two sentences. Its parts:\n\n1. observations: what you read this turn; an unexplained result goes in findings (below), once. They stay in the ledger.\n2. requests: look before you simulate. Looking costs no simulation. metrics, series and measure read what a simulation you already ran recorded; probe makes a finer record of such a simulation (the brief's text of the tool probe lists every column it records) by running it again with taps that only listen. Up to six requests in a reply; the results stay in the ledger with their ids (T1, T2, ...). Sent alone (no hypothesis, test, drop or report), they are answered and you are asked again in the same turn, at most twice; sent with a step, they are answered in the next turn. A turn ends with a step.\n3. whys: your guesses of why a result came out so. Each has about (the ids of the records it starts from, for example E0, S2, C1, V1, a reading T7, an objection of the supervisor G4; the word brief only when nothing is measured yet), result (that result in one sentence, with its numbers), guess (what in the system would make it so), revises (the id of an earlier guess this one replaces or states more exactly; or null), and competes_with (the id of an earlier guess whose result this one explains by another cause, or null; it may cite that guess's records). A guess that something makes no difference names its cause. The harness numbers them Y1, Y2, ... The work is a chain: your first guesses start from the baseline; every later guess names in about a record made since your last guesses (a ruling, a check, a result table, a reading, an objection) and says in result what it showed, or competes with an earlier guess. Make your several first guesses in one answer.\n4. hypotheses: a hypothesis is a measurable consequence of one guess: from_why (the guess's id, one in the ledger or one of this answer) and text (one sentence that a measurement can show to be false). The harness numbers them H1, H2, ... A hypothesis is stated to be tested: state at most three in one answer, with the experiment that tests them, and while one is still open and untested no further hypothesis is accepted. Test what is open, or give it up in drop saying what you learned; the next hypothesis comes from what a test showed. A value you can simply read is an observation, not a hypothesis: ask for it in requests (measure, probe) and say it in a guess's result. A hypothesis is a consequence that would come out differently if your guess were wrong and the nearest other explanation were right; a test whose outcome every explanation shares is sent back.\n5. drop: open hypotheses you give up before they were tested (id, and why in one sentence).\n6. experiment: at most one per turn, or null.\n   - kind \"test\": tests lists the open hypotheses it tests; decision_rules has at least one rule for each, and a simulation no rule names is not run. kind \"explore\": question says what you want to find out; tests and decision_rules stay empty.\n   - runs: the simulations, each with a label of its own (letters, digits and _, at most 20 characters) and params: a value for EVERY knob of the brief (also one left as it was; a value outside its range is moved into it, as the record then says). A simulation with the same settings as an earlier one is not run again: its result is returned and costs nothing. The simulations one rule compares must differ in one setting only, so that a difference has one possible cause.\n   - measurements: measurements of your own that this experiment takes of each of its simulations, beside the outputs; an empty list when the outputs are enough. Each has name (lower-case, for example <column>_max), of (a column a simulation records over time, or arithmetic over columns of one record: the columns the tools series and probe name in the brief), stat (one of the statistics the format lists), t_from and t_to (seconds; null: the measured seconds) and level (the number time_above and the like compare with; null otherwise). The harness computes them with taps that only listen: a measurement cannot change a result.\n   - decision_rules: for each tested hypothesis, the comparison that decides it, fixed BEFORE the simulations: for (the hypothesis), decision_rule, competes_with (another live guess, not the hypothesis's own nor one linked to it by revises: write the competing explanation as a guess first) and rival_predicts (what the rule gives if that guess is true and yours false: failed; held is refused). Write it exactly in this form: numbers; measure@label (an output, or a measurement this experiment defines, in this experiment's simulation with that label); + - * / and parentheses; abs(), min(), max(); exactly one of < <= > >= == in each comparison; at most 3 comparisons, joined by AND and OR. A rule the harness cannot read comes back to you as a round of that test. The harness checks it from the measured values: HELD or FAILED. A rule must be able to fail: it names at least one result you do not know yet. A rule on a measurement of your own may be about simulations you already ran (the measurement is new), and then no simulation is spent.\n7. objections: if the records show that a ruling of the supervisor is wrong, object once: to (the ruling's id, for example V2) and because (the numbers it overlooked).\n8. report: null until you can answer the task; then the final report, which ends the session: goal (the goal your answer is best for; if the brief's goal is open, the one you chose and why), recommendation (a value for every knob of the brief), expected (the output values you expect at the recommendation, by the outputs' names), limit (what limits the result at your recommendation, and the ledger ids that show it; if you did not find it, say so), explanation (why, in a few sentences), holds_when (one line: the conditions under which your answer stays valid), breaks_when (one line: the conditions under which it would change), claims (the statements your answer rests on, each with text and evidence: the ids of the checks, rulings, evidence tables and readings that support it), open_questions (what you could not settle: each hypothesis never tested, by its id, for example \"H4: ...\"; when another hypothesis that was tested states the same claim, \"H4: same claim as H9\").\n\nThe budget counts simulations. Every turn says how many are left and how many new ones its experiment may run. When they run out you get two more turns to look and to test on simulations already run, then one last turn for the report.\n\nIf a part of your answer cannot be used, the harness leaves that part out, accepts the rest, and says in a note which part and why: read the note and repair that part. A difference inside the tolerance is not a finding (every turn says how a rule treats it).\n\nFINDINGS. A finding is one thing the results do not yet explain. Each stays on the list at the top of every turn until you close it.\n- findings: each new one, once: about (the ids of the records it rests on: evidence tables, simulations, checks, rulings or readings) text (one sentence: what is unexplained, with its numbers) and name (at most 5 words, to show it by). The harness numbers them F1, F2, ... The supervisor raises findings too: they stand on the same list and need your decisions like yours.\n- decisions: one for each finding the list marks DUE, and for any other you act on: id (F1), action, and refs or reason. work: refs names the guess, hypothesis, experiment or reading that works on it (one of this answer by the id it will get; left empty, it counts as worked on but not as looked at). close: refs names the evidence, checks, rulings or readings that explain it. same_as: refs names the finding it repeats. park: reason says why not now. A parked finding, and one you work on with nothing new about it for 2 turns, comes back as DUE.\n- A guess of why whose about names a finding (for example F2) works on it (the chain's rule still holds for the records it rests on).\n- A finding about a difference inside the tolerance, or about no measure the task names, may be parked with that reason; \"it does not change the recommendation\" alone is no reason.\n- A final report is held back while a finding that is not parked was never looked at (no reading or test about it) and you can still work: look at each one first. In the report, name each finding that is not closed in open_questions, with its id (F3: ...).\n"
+}
