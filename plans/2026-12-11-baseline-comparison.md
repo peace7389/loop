@@ -79,5 +79,9 @@ From the researcher's measure and series requests (the ledger's `request` record
 
 (filled in as they start)
 
+2026-12-11 21:40: not started. The OpenRouter key that pays for the supervisor has reached its total limit ($1; $0.0003 left),
+used up by the fix-1 replay and the majority test. A session started now would fail at its first supervisor request. The
+sessions start when the limit is raised.
+
 | session | commit | started | ended | how |
 |---|---|---|---|---|

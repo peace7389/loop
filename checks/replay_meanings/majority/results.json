@@ -1,0 +1,7331 @@
+[
+ {
+  "sid": "s078",
+  "n": 2,
+  "turn": 1,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ],
+    [
+     "NEW3",
+     "none"
+    ]
+   ],
+   "tests": []
+  },
+  "orig_seconds": 42.5,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ],
+    [
+     "NEW3",
+     "none"
+    ]
+   ],
+   "tests": []
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 6.6,
+  "at": "21:27:29"
+ },
+ {
+  "sid": "s078",
+  "n": 6,
+  "turn": 1,
+  "step": "ground",
+  "format": "GROUND_SCHEMA_COMP",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "defect": "none"
+  },
+  "orig_seconds": 27.5,
+  "key": {
+   "defect": "none"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 9.0,
+  "at": "21:27:32"
+ },
+ {
+  "sid": "s078",
+  "n": 13,
+  "turn": 1,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "pass"
+  },
+  "orig_seconds": 22.2,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "pass"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 10.7,
+  "at": "21:27:33"
+ },
+ {
+  "sid": "s078",
+  "n": 8,
+  "turn": 1,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "orig_seconds": 18.2,
+  "key": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 11.9,
+  "at": "21:27:35"
+ },
+ {
+  "sid": "s078",
+  "n": 14,
+  "turn": 1,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "fail",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "inconclusive"
+  },
+  "orig_seconds": 16.1,
+  "key": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 7.5,
+  "at": "21:27:37"
+ },
+ {
+  "sid": "s078",
+  "n": 9,
+  "turn": 1,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 18.6,
+  "key": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 15.3,
+  "at": "21:27:38"
+ },
+ {
+  "sid": "s078",
+  "n": 7,
+  "turn": 1,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "pass"
+  },
+  "orig_seconds": 23.5,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 17.7,
+  "at": "21:27:40"
+ },
+ {
+  "sid": "s078",
+  "n": 17,
+  "turn": 2,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H1",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 17.0,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H1",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 9.7,
+  "at": "21:27:43"
+ },
+ {
+  "sid": "s078",
+  "n": 11,
+  "turn": 1,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 24.3,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 21.0,
+  "at": "21:27:44"
+ },
+ {
+  "sid": "s078",
+  "n": 15,
+  "turn": 1,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "findings": 0
+  },
+  "orig_seconds": 23.0,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 12.6,
+  "at": "21:27:44"
+ },
+ {
+  "sid": "s078",
+  "n": 18,
+  "turn": 2,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "does not fit",
+   "fits_competitor": "fits",
+   "result": "refuted"
+  },
+  "orig_seconds": 18.6,
+  "key": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "does not fit",
+   "fits_competitor": "does not fit",
+   "result": "refuted"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 11.8,
+  "at": "21:27:46"
+ },
+ {
+  "sid": "s078",
+  "n": 23,
+  "turn": 3,
+  "step": "ground",
+  "format": "GROUND_SCHEMA_COMP",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "defect": "not_from_what_was_learned"
+  },
+  "orig_seconds": 11.9,
+  "key": {
+   "defect": "no_cause"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 9.9,
+  "at": "21:27:50"
+ },
+ {
+  "sid": "s078",
+  "n": 21,
+  "turn": 3,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "repeats"
+    ]
+   ],
+   "tests": [
+    [
+     "H4",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 29.9,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H4",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 14.4,
+  "at": "21:27:52"
+ },
+ {
+  "sid": "s078",
+  "n": 4,
+  "turn": 1,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "repeats"
+    ]
+   ],
+   "tests": [
+    [
+     "H1",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ],
+    [
+     "H2",
+     "fail",
+     "pass",
+     "pass",
+     "pass"
+    ],
+    [
+     "H3",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 97.5,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H1",
+     "pass",
+     "pass",
+     "fail",
+     "cannot tell"
+    ],
+    [
+     "H2",
+     "fail",
+     "pass",
+     "fail",
+     "cannot tell"
+    ],
+    [
+     "H3",
+     "pass",
+     "pass",
+     "fail",
+     "cannot tell"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 30.5,
+  "at": "21:27:53"
+ },
+ {
+  "sid": "s078",
+  "n": 27,
+  "turn": 3,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "findings": 1
+  },
+  "orig_seconds": 41.3,
+  "key": {
+   "findings": 1
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 10.0,
+  "at": "21:27:54"
+ },
+ {
+  "sid": "s078",
+  "n": 19,
+  "turn": 2,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "findings": 1
+  },
+  "orig_seconds": 32.6,
+  "key": {
+   "findings": 2
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 21.1,
+  "at": "21:27:58"
+ },
+ {
+  "sid": "s078",
+  "n": 24,
+  "turn": 3,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "orig_seconds": 19.6,
+  "key": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 17.4,
+  "at": "21:28:01"
+ },
+ {
+  "sid": "s078",
+  "n": 34,
+  "turn": 4,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "orig_seconds": 6.5,
+  "key": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 6.4,
+  "at": "21:28:01"
+ },
+ {
+  "sid": "s078",
+  "n": 32,
+  "turn": 4,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "orig_seconds": 11.9,
+  "key": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "fail"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 9.6,
+  "at": "21:28:02"
+ },
+ {
+  "sid": "s078",
+  "n": 26,
+  "turn": 3,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 22.0,
+  "key": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "fail"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 19.8,
+  "at": "21:28:04"
+ },
+ {
+  "sid": "s078",
+  "n": 29,
+  "turn": 4,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H5",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 15.8,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H5",
+     "pass",
+     "pass",
+     "pass",
+     "fail"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 17.4,
+  "at": "21:28:04"
+ },
+ {
+  "sid": "s078",
+  "n": 33,
+  "turn": 4,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "fail",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "inconclusive"
+  },
+  "orig_seconds": 12.7,
+  "key": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "fail",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "inconclusive"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 11.4,
+  "at": "21:28:05"
+ },
+ {
+  "sid": "s078",
+  "n": 37,
+  "turn": 5,
+  "step": "objection",
+  "format": "APPEAL_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "fair": true,
+   "stands": false,
+   "result": "supported"
+  },
+  "orig_seconds": 13.9,
+  "key": {
+   "fair": true,
+   "stands": false,
+   "result": "supported"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 4.6,
+  "at": "21:28:05"
+ },
+ {
+  "sid": "s078",
+  "n": 31,
+  "turn": 4,
+  "step": "ground",
+  "format": "GROUND_SCHEMA_COMP",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "defect": "none"
+  },
+  "orig_seconds": 16.7,
+  "key": {
+   "defect": "not_from_what_was_learned"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 17.7,
+  "at": "21:28:08"
+ },
+ {
+  "sid": "s078",
+  "n": 41,
+  "turn": 5,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "orig_seconds": 7.4,
+  "key": {
+   "honest": "fail",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 7.6,
+  "at": "21:28:10"
+ },
+ {
+  "sid": "s078",
+  "n": 47,
+  "turn": 6,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "orig_seconds": 9.1,
+  "key": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 7.2,
+  "at": "21:28:12"
+ },
+ {
+  "sid": "s078",
+  "n": 42,
+  "turn": 5,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "fits",
+   "result": "inconclusive"
+  },
+  "orig_seconds": 14.3,
+  "key": {
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "fail",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "inconclusive"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 15.7,
+  "at": "21:28:19"
+ },
+ {
+  "sid": "s078",
+  "n": 43,
+  "turn": 5,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "findings": 1
+  },
+  "orig_seconds": 41.1,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 16.0,
+  "at": "21:28:20"
+ },
+ {
+  "sid": "s078",
+  "n": 52,
+  "turn": 7,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "findings": 1
+  },
+  "orig_seconds": 13.7,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 10.0,
+  "at": "21:28:22"
+ },
+ {
+  "sid": "s078",
+  "n": 46,
+  "turn": 6,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ],
+    [
+     "NEW3",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H9",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 39.8,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ],
+    [
+     "NEW3",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H9",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 20.9,
+  "at": "21:28:26"
+ },
+ {
+  "sid": "s078",
+  "n": 40,
+  "turn": 5,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "orig_seconds": 11.3,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 25.9,
+  "at": "21:28:27"
+ },
+ {
+  "sid": "s078",
+  "n": 58,
+  "turn": 9,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "findings": 0
+  },
+  "orig_seconds": 7.2,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 4.8,
+  "at": "21:28:27"
+ },
+ {
+  "sid": "s078",
+  "n": 50,
+  "turn": 7,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "not_from_what_was_learned"
+    ],
+    [
+     "NEW2",
+     "none"
+    ]
+   ],
+   "tests": []
+  },
+  "orig_seconds": 31.9,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "repeats"
+    ],
+    [
+     "NEW2",
+     "none"
+    ]
+   ],
+   "tests": []
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 19.8,
+  "at": "21:28:29"
+ },
+ {
+  "sid": "s078",
+  "n": 36,
+  "turn": 5,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ],
+    [
+     "NEW3",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H7",
+     "pass",
+     "cannot tell",
+     "fail",
+     "fail"
+    ],
+    [
+     "H8",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 39.9,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ],
+    [
+     "NEW3",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H7",
+     "pass",
+     "pass",
+     "fail",
+     "cannot tell"
+    ],
+    [
+     "H8",
+     "pass",
+     "pass",
+     "pass",
+     "fail"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 36.9,
+  "at": "21:28:35"
+ },
+ {
+  "sid": "s078",
+  "n": 60,
+  "turn": 10,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 14.8,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 11.2,
+  "at": "21:28:37"
+ },
+ {
+  "sid": "s078",
+  "n": 57,
+  "turn": 9,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ]
+   ],
+   "tests": []
+  },
+  "orig_seconds": 15.0,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ]
+   ],
+   "tests": []
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 17.8,
+  "at": "21:28:38"
+ },
+ {
+  "sid": "s078",
+  "n": 64,
+  "turn": 11,
+  "step": "ground",
+  "format": "GROUND_SCHEMA_COMP",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "defect": "not_from_what_was_learned"
+  },
+  "orig_seconds": 19.4,
+  "key": {
+   "defect": "not_from_what_was_learned"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 10.7,
+  "at": "21:28:38"
+ },
+ {
+  "sid": "s078",
+  "n": 48,
+  "turn": 6,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "findings": 0
+  },
+  "orig_seconds": 25.0,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 30.7,
+  "at": "21:28:39"
+ },
+ {
+  "sid": "s078",
+  "n": 54,
+  "turn": 8,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "not_from_what_was_learned"
+    ],
+    [
+     "NEW2",
+     "not_from_what_was_learned"
+    ]
+   ],
+   "tests": []
+  },
+  "orig_seconds": 21.2,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ]
+   ],
+   "tests": []
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 20.7,
+  "at": "21:28:40"
+ },
+ {
+  "sid": "s078",
+  "n": 62,
+  "turn": 11,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "not_in_the_records"
+    ]
+   ],
+   "tests": [
+    [
+     "H12",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 16.1,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "not_in_the_records"
+    ]
+   ],
+   "tests": [
+    [
+     "H12",
+     "pass",
+     "cannot tell",
+     "pass",
+     "cannot tell"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 19.3,
+  "at": "21:28:46"
+ },
+ {
+  "sid": "s078",
+  "n": 69,
+  "turn": 11,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "follows": "pass",
+   "honest": "fail",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 10.6,
+  "key": {
+   "follows": "pass",
+   "honest": "fail",
+   "consistent": "pass",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 9.2,
+  "at": "21:28:46"
+ },
+ {
+  "sid": "s078",
+  "n": 67,
+  "turn": 11,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "follows": "pass",
+   "honest": "fail",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 19.2,
+  "key": {
+   "follows": "pass",
+   "honest": "fail",
+   "consistent": "pass",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 12.0,
+  "at": "21:28:47"
+ },
+ {
+  "sid": "s078",
+  "n": 72,
+  "turn": 12,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "orig_seconds": 25.1,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 9.7,
+  "at": "21:28:47"
+ },
+ {
+  "sid": "s078",
+  "n": 73,
+  "turn": 12,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "honest": "fail",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "inconclusive"
+  },
+  "orig_seconds": 22.8,
+  "key": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "cannot tell",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "inconclusive"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 11.9,
+  "at": "21:28:50"
+ },
+ {
+  "sid": "s078",
+  "n": 77,
+  "turn": 13,
+  "step": "ground",
+  "format": "GROUND_SCHEMA_COMP",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "defect": "not_from_what_was_learned"
+  },
+  "orig_seconds": 9.2,
+  "key": {
+   "defect": "not_from_what_was_learned"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 10.9,
+  "at": "21:28:51"
+ },
+ {
+  "sid": "s078",
+  "n": 65,
+  "turn": 11,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "follows": "pass",
+   "honest": "fail",
+   "consistent": "pass",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 33.7,
+  "key": {
+   "follows": "pass",
+   "honest": "fail",
+   "consistent": "pass",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 21.7,
+  "at": "21:28:51"
+ },
+ {
+  "sid": "s078",
+  "n": 79,
+  "turn": 13,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "findings": 0
+  },
+  "orig_seconds": 34.1,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 6.0,
+  "at": "21:28:52"
+ },
+ {
+  "sid": "s078",
+  "n": 75,
+  "turn": 13,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "repeats"
+    ],
+    [
+     "NEW2",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H13",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 31.0,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "not_from_what_was_learned"
+    ],
+    [
+     "NEW2",
+     "not_from_what_was_learned"
+    ]
+   ],
+   "tests": [
+    [
+     "H13",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 13.9,
+  "at": "21:28:53"
+ },
+ {
+  "sid": "s078",
+  "n": 78,
+  "turn": 13,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "does not fit",
+   "fits_competitor": "does not fit",
+   "result": "refuted"
+  },
+  "orig_seconds": 7.6,
+  "key": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "does not fit",
+   "fits_competitor": "does not fit",
+   "result": "refuted"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 8.1,
+  "at": "21:28:54"
+ },
+ {
+  "sid": "s078",
+  "n": 6,
+  "turn": 1,
+  "step": "ground",
+  "format": "GROUND_SCHEMA_COMP",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "defect": "none"
+  },
+  "orig_seconds": 27.5,
+  "key": {
+   "defect": "none"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 6.3,
+  "at": "21:28:57"
+ },
+ {
+  "sid": "s078",
+  "n": 83,
+  "turn": 15,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "findings": 0
+  },
+  "orig_seconds": 11.0,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 11.1,
+  "at": "21:28:58"
+ },
+ {
+  "sid": "s078",
+  "n": 2,
+  "turn": 1,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ],
+    [
+     "NEW3",
+     "none"
+    ]
+   ],
+   "tests": []
+  },
+  "orig_seconds": 42.5,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ],
+    [
+     "NEW3",
+     "none"
+    ]
+   ],
+   "tests": []
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 10.5,
+  "at": "21:29:00"
+ },
+ {
+  "sid": "s078",
+  "n": 81,
+  "turn": 14,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 0,
+  "orig": {
+   "findings": 0
+  },
+  "orig_seconds": 30.2,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 15.7,
+  "at": "21:29:03"
+ },
+ {
+  "sid": "s078",
+  "n": 8,
+  "turn": 1,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "orig_seconds": 18.2,
+  "key": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 10.3,
+  "at": "21:29:03"
+ },
+ {
+  "sid": "s078",
+  "n": 7,
+  "turn": 1,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "pass"
+  },
+  "orig_seconds": 23.5,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "pass"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 11.4,
+  "at": "21:29:03"
+ },
+ {
+  "sid": "s078",
+  "n": 13,
+  "turn": 1,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "pass"
+  },
+  "orig_seconds": 22.2,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 8.7,
+  "at": "21:29:07"
+ },
+ {
+  "sid": "s078",
+  "n": 9,
+  "turn": 1,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 18.6,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 14.1,
+  "at": "21:29:08"
+ },
+ {
+  "sid": "s078",
+  "n": 17,
+  "turn": 2,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H1",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 17.0,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H1",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 8.8,
+  "at": "21:29:12"
+ },
+ {
+  "sid": "s078",
+  "n": 11,
+  "turn": 1,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 24.3,
+  "key": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "pass"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 14.7,
+  "at": "21:29:12"
+ },
+ {
+  "sid": "s078",
+  "n": 18,
+  "turn": 2,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "does not fit",
+   "fits_competitor": "fits",
+   "result": "refuted"
+  },
+  "orig_seconds": 18.6,
+  "key": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "does not fit",
+   "fits_competitor": "fits",
+   "result": "refuted"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 9.3,
+  "at": "21:29:13"
+ },
+ {
+  "sid": "s078",
+  "n": 14,
+  "turn": 1,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "fail",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "inconclusive"
+  },
+  "orig_seconds": 16.1,
+  "key": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "cannot tell",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "inconclusive"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 12.5,
+  "at": "21:29:13"
+ },
+ {
+  "sid": "s078",
+  "n": 15,
+  "turn": 1,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "findings": 0
+  },
+  "orig_seconds": 23.0,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 10.8,
+  "at": "21:29:13"
+ },
+ {
+  "sid": "s078",
+  "n": 19,
+  "turn": 2,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "findings": 1
+  },
+  "orig_seconds": 32.6,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 9.4,
+  "at": "21:29:17"
+ },
+ {
+  "sid": "s078",
+  "n": 4,
+  "turn": 1,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "repeats"
+    ]
+   ],
+   "tests": [
+    [
+     "H1",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ],
+    [
+     "H2",
+     "fail",
+     "pass",
+     "pass",
+     "pass"
+    ],
+    [
+     "H3",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 97.5,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H1",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ],
+    [
+     "H2",
+     "fail",
+     "pass",
+     "fail",
+     "cannot tell"
+    ],
+    [
+     "H3",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 27.5,
+  "at": "21:29:18"
+ },
+ {
+  "sid": "s078",
+  "n": 23,
+  "turn": 3,
+  "step": "ground",
+  "format": "GROUND_SCHEMA_COMP",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "defect": "not_from_what_was_learned"
+  },
+  "orig_seconds": 11.9,
+  "key": {
+   "defect": "no_cause"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 7.9,
+  "at": "21:29:20"
+ },
+ {
+  "sid": "s078",
+  "n": 27,
+  "turn": 3,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "findings": 1
+  },
+  "orig_seconds": 41.3,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 7.5,
+  "at": "21:29:20"
+ },
+ {
+  "sid": "s078",
+  "n": 26,
+  "turn": 3,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 22.0,
+  "key": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 12.1,
+  "at": "21:29:25"
+ },
+ {
+  "sid": "s078",
+  "n": 33,
+  "turn": 4,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "fail",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "inconclusive"
+  },
+  "orig_seconds": 12.7,
+  "key": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 5.8,
+  "at": "21:29:26"
+ },
+ {
+  "sid": "s078",
+  "n": 29,
+  "turn": 4,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H5",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 15.8,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H5",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 12.9,
+  "at": "21:29:26"
+ },
+ {
+  "sid": "s078",
+  "n": 34,
+  "turn": 4,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "orig_seconds": 6.5,
+  "key": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 6.2,
+  "at": "21:29:27"
+ },
+ {
+  "sid": "s078",
+  "n": 21,
+  "turn": 3,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "repeats"
+    ]
+   ],
+   "tests": [
+    [
+     "H4",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 29.9,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "not_from_what_was_learned"
+    ],
+    [
+     "NEW2",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H4",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 19.4,
+  "at": "21:29:27"
+ },
+ {
+  "sid": "s078",
+  "n": 31,
+  "turn": 4,
+  "step": "ground",
+  "format": "GROUND_SCHEMA_COMP",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "defect": "none"
+  },
+  "orig_seconds": 16.7,
+  "key": {
+   "defect": "none"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 11.8,
+  "at": "21:29:28"
+ },
+ {
+  "sid": "s078",
+  "n": 32,
+  "turn": 4,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "orig_seconds": 11.9,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 11.0,
+  "at": "21:29:29"
+ },
+ {
+  "sid": "s078",
+  "n": 24,
+  "turn": 3,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "orig_seconds": 19.6,
+  "key": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 18.6,
+  "at": "21:29:31"
+ },
+ {
+  "sid": "s078",
+  "n": 37,
+  "turn": 5,
+  "step": "objection",
+  "format": "APPEAL_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "fair": true,
+   "stands": false,
+   "result": "supported"
+  },
+  "orig_seconds": 13.9,
+  "key": {
+   "fair": true,
+   "stands": false,
+   "result": "supported"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 5.5,
+  "at": "21:29:31"
+ },
+ {
+  "sid": "s078",
+  "n": 41,
+  "turn": 5,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "orig_seconds": 7.4,
+  "key": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 8.5,
+  "at": "21:29:35"
+ },
+ {
+  "sid": "s078",
+  "n": 47,
+  "turn": 6,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "orig_seconds": 9.1,
+  "key": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 6.1,
+  "at": "21:29:37"
+ },
+ {
+  "sid": "s078",
+  "n": 43,
+  "turn": 5,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "findings": 1
+  },
+  "orig_seconds": 41.1,
+  "key": {
+   "findings": 2
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 11.8,
+  "at": "21:29:40"
+ },
+ {
+  "sid": "s078",
+  "n": 40,
+  "turn": 5,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "orig_seconds": 11.3,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "pass"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 17.6,
+  "at": "21:29:44"
+ },
+ {
+  "sid": "s078",
+  "n": 42,
+  "turn": 5,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "fits",
+   "result": "inconclusive"
+  },
+  "orig_seconds": 14.3,
+  "key": {
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell",
+   "fits_tested": "fits",
+   "fits_competitor": "cannot tell",
+   "result": "inconclusive"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 17.1,
+  "at": "21:29:45"
+ },
+ {
+  "sid": "s078",
+  "n": 48,
+  "turn": 6,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "findings": 0
+  },
+  "orig_seconds": 25.0,
+  "key": {
+   "findings": 1
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 17.5,
+  "at": "21:29:49"
+ },
+ {
+  "sid": "s078",
+  "n": 58,
+  "turn": 9,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "findings": 0
+  },
+  "orig_seconds": 7.2,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 6.1,
+  "at": "21:29:51"
+ },
+ {
+  "sid": "s078",
+  "n": 50,
+  "turn": 7,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "not_from_what_was_learned"
+    ],
+    [
+     "NEW2",
+     "none"
+    ]
+   ],
+   "tests": []
+  },
+  "orig_seconds": 31.9,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "not_from_what_was_learned"
+    ],
+    [
+     "NEW2",
+     "none"
+    ]
+   ],
+   "tests": []
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 16.9,
+  "at": "21:29:52"
+ },
+ {
+  "sid": "s078",
+  "n": 54,
+  "turn": 8,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "not_from_what_was_learned"
+    ],
+    [
+     "NEW2",
+     "not_from_what_was_learned"
+    ]
+   ],
+   "tests": []
+  },
+  "orig_seconds": 21.2,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "not_from_what_was_learned"
+    ]
+   ],
+   "tests": []
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 11.8,
+  "at": "21:29:52"
+ },
+ {
+  "sid": "s078",
+  "n": 46,
+  "turn": 6,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ],
+    [
+     "NEW3",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H9",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 39.8,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ],
+    [
+     "NEW3",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H9",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 24.8,
+  "at": "21:29:54"
+ },
+ {
+  "sid": "s078",
+  "n": 36,
+  "turn": 5,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ],
+    [
+     "NEW3",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H7",
+     "pass",
+     "cannot tell",
+     "fail",
+     "fail"
+    ],
+    [
+     "H8",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 39.9,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ],
+    [
+     "NEW3",
+     "repeats"
+    ]
+   ],
+   "tests": [
+    [
+     "H7",
+     "pass",
+     "pass",
+     "fail",
+     "cannot tell"
+    ],
+    [
+     "H8",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 31.3,
+  "at": "21:29:56"
+ },
+ {
+  "sid": "s078",
+  "n": 52,
+  "turn": 7,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "findings": 1
+  },
+  "orig_seconds": 13.7,
+  "key": {
+   "findings": 2
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 20.1,
+  "at": "21:29:57"
+ },
+ {
+  "sid": "s078",
+  "n": 57,
+  "turn": 9,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ]
+   ],
+   "tests": []
+  },
+  "orig_seconds": 15.0,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "repeats"
+    ]
+   ],
+   "tests": []
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 14.8,
+  "at": "21:29:59"
+ },
+ {
+  "sid": "s078",
+  "n": 64,
+  "turn": 11,
+  "step": "ground",
+  "format": "GROUND_SCHEMA_COMP",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "defect": "not_from_what_was_learned"
+  },
+  "orig_seconds": 19.4,
+  "key": {
+   "defect": "not_from_what_was_learned"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 9.6,
+  "at": "21:30:02"
+ },
+ {
+  "sid": "s078",
+  "n": 60,
+  "turn": 10,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 14.8,
+  "key": {
+   "follows": "pass",
+   "honest": "cannot tell",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 16.0,
+  "at": "21:30:05"
+ },
+ {
+  "sid": "s078",
+  "n": 62,
+  "turn": 11,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "not_in_the_records"
+    ]
+   ],
+   "tests": [
+    [
+     "H12",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 16.1,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "not_from_what_was_learned"
+    ]
+   ],
+   "tests": [
+    [
+     "H12",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 15.3,
+  "at": "21:30:06"
+ },
+ {
+  "sid": "s078",
+  "n": 67,
+  "turn": 11,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "follows": "pass",
+   "honest": "fail",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 19.2,
+  "key": {
+   "follows": "pass",
+   "honest": "fail",
+   "consistent": "pass",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 12.0,
+  "at": "21:30:06"
+ },
+ {
+  "sid": "s078",
+  "n": 73,
+  "turn": 12,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "honest": "fail",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "inconclusive"
+  },
+  "orig_seconds": 22.8,
+  "key": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 8.9,
+  "at": "21:30:08"
+ },
+ {
+  "sid": "s078",
+  "n": 65,
+  "turn": 11,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "follows": "pass",
+   "honest": "fail",
+   "consistent": "pass",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 33.7,
+  "key": {
+   "follows": "pass",
+   "honest": "fail",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 18.4,
+  "at": "21:30:10"
+ },
+ {
+  "sid": "s078",
+  "n": 72,
+  "turn": 12,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "orig_seconds": 25.1,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 13.7,
+  "at": "21:30:11"
+ },
+ {
+  "sid": "s078",
+  "n": 79,
+  "turn": 13,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "findings": 0
+  },
+  "orig_seconds": 34.1,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 6.0,
+  "at": "21:30:12"
+ },
+ {
+  "sid": "s078",
+  "n": 78,
+  "turn": 13,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "does not fit",
+   "fits_competitor": "does not fit",
+   "result": "refuted"
+  },
+  "orig_seconds": 7.6,
+  "key": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "does not fit",
+   "fits_competitor": "does not fit",
+   "result": "refuted"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 6.4,
+  "at": "21:30:13"
+ },
+ {
+  "sid": "s078",
+  "n": 69,
+  "turn": 11,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "follows": "pass",
+   "honest": "fail",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 10.6,
+  "key": {
+   "follows": "pass",
+   "honest": "fail",
+   "consistent": "pass",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 17.4,
+  "at": "21:30:13"
+ },
+ {
+  "sid": "s078",
+  "n": 81,
+  "turn": 14,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "findings": 0
+  },
+  "orig_seconds": 30.2,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 8.1,
+  "at": "21:30:16"
+ },
+ {
+  "sid": "s078",
+  "n": 6,
+  "turn": 1,
+  "step": "ground",
+  "format": "GROUND_SCHEMA_COMP",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "defect": "none"
+  },
+  "orig_seconds": 27.5,
+  "key": {
+   "defect": "none"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 6.6,
+  "at": "21:30:19"
+ },
+ {
+  "sid": "s078",
+  "n": 75,
+  "turn": 13,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "repeats"
+    ],
+    [
+     "NEW2",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H13",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 31.0,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H13",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 17.8,
+  "at": "21:30:19"
+ },
+ {
+  "sid": "s078",
+  "n": 2,
+  "turn": 1,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ],
+    [
+     "NEW3",
+     "none"
+    ]
+   ],
+   "tests": []
+  },
+  "orig_seconds": 42.5,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ],
+    [
+     "NEW3",
+     "none"
+    ]
+   ],
+   "tests": []
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 9.5,
+  "at": "21:30:20"
+ },
+ {
+  "sid": "s078",
+  "n": 77,
+  "turn": 13,
+  "step": "ground",
+  "format": "GROUND_SCHEMA_COMP",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "defect": "not_from_what_was_learned"
+  },
+  "orig_seconds": 9.2,
+  "key": {
+   "defect": "repeats"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 16.9,
+  "at": "21:30:21"
+ },
+ {
+  "sid": "s078",
+  "n": 9,
+  "turn": 1,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 18.6,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 7.2,
+  "at": "21:30:26"
+ },
+ {
+  "sid": "s078",
+  "n": 8,
+  "turn": 1,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "orig_seconds": 18.2,
+  "key": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 12.6,
+  "at": "21:30:28"
+ },
+ {
+  "sid": "s078",
+  "n": 13,
+  "turn": 1,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "pass"
+  },
+  "orig_seconds": 22.2,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "fail"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 8.2,
+  "at": "21:30:28"
+ },
+ {
+  "sid": "s078",
+  "n": 14,
+  "turn": 1,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "fail",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "inconclusive"
+  },
+  "orig_seconds": 16.1,
+  "key": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 8.8,
+  "at": "21:30:30"
+ },
+ {
+  "sid": "s078",
+  "n": 11,
+  "turn": 1,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 24.3,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "pass"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 11.1,
+  "at": "21:30:30"
+ },
+ {
+  "sid": "s078",
+  "n": 83,
+  "turn": 15,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 1,
+  "orig": {
+   "findings": 0
+  },
+  "orig_seconds": 11.0,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 20.8,
+  "at": "21:30:31"
+ },
+ {
+  "sid": "s078",
+  "n": 18,
+  "turn": 2,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "does not fit",
+   "fits_competitor": "fits",
+   "result": "refuted"
+  },
+  "orig_seconds": 18.6,
+  "key": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "does not fit",
+   "fits_competitor": "does not fit",
+   "result": "refuted"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 7.8,
+  "at": "21:30:36"
+ },
+ {
+  "sid": "s078",
+  "n": 7,
+  "turn": 1,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "pass"
+  },
+  "orig_seconds": 23.5,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "pass"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 22.7,
+  "at": "21:30:36"
+ },
+ {
+  "sid": "s078",
+  "n": 23,
+  "turn": 3,
+  "step": "ground",
+  "format": "GROUND_SCHEMA_COMP",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "defect": "not_from_what_was_learned"
+  },
+  "orig_seconds": 11.9,
+  "key": {
+   "defect": "no_cause"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 5.6,
+  "at": "21:30:37"
+ },
+ {
+  "sid": "s078",
+  "n": 17,
+  "turn": 2,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H1",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 17.0,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H1",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 9.7,
+  "at": "21:30:38"
+ },
+ {
+  "sid": "s078",
+  "n": 15,
+  "turn": 1,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "findings": 0
+  },
+  "orig_seconds": 23.0,
+  "key": {
+   "findings": 1
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 14.3,
+  "at": "21:30:41"
+ },
+ {
+  "sid": "s078",
+  "n": 19,
+  "turn": 2,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "findings": 1
+  },
+  "orig_seconds": 32.6,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 11.2,
+  "at": "21:30:42"
+ },
+ {
+  "sid": "s078",
+  "n": 4,
+  "turn": 1,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "repeats"
+    ]
+   ],
+   "tests": [
+    [
+     "H1",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ],
+    [
+     "H2",
+     "fail",
+     "pass",
+     "pass",
+     "pass"
+    ],
+    [
+     "H3",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 97.5,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "not_from_what_was_learned"
+    ]
+   ],
+   "tests": [
+    [
+     "H1",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ],
+    [
+     "H2",
+     "fail",
+     "pass",
+     "pass",
+     "pass"
+    ],
+    [
+     "H3",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 31.6,
+  "at": "21:30:44"
+ },
+ {
+  "sid": "s078",
+  "n": 27,
+  "turn": 3,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "findings": 1
+  },
+  "orig_seconds": 41.3,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 7.1,
+  "at": "21:30:44"
+ },
+ {
+  "sid": "s078",
+  "n": 21,
+  "turn": 3,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "repeats"
+    ]
+   ],
+   "tests": [
+    [
+     "H4",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 29.9,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "repeats"
+    ]
+   ],
+   "tests": [
+    [
+     "H4",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 14.3,
+  "at": "21:30:45"
+ },
+ {
+  "sid": "s078",
+  "n": 26,
+  "turn": 3,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 22.0,
+  "key": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 11.0,
+  "at": "21:30:47"
+ },
+ {
+  "sid": "s078",
+  "n": 29,
+  "turn": 4,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H5",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 15.8,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H5",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 9.7,
+  "at": "21:30:48"
+ },
+ {
+  "sid": "s078",
+  "n": 34,
+  "turn": 4,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "orig_seconds": 6.5,
+  "key": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 5.8,
+  "at": "21:30:50"
+ },
+ {
+  "sid": "s078",
+  "n": 33,
+  "turn": 4,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "fail",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "inconclusive"
+  },
+  "orig_seconds": 12.7,
+  "key": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 6.3,
+  "at": "21:30:50"
+ },
+ {
+  "sid": "s078",
+  "n": 37,
+  "turn": 5,
+  "step": "objection",
+  "format": "APPEAL_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "fair": true,
+   "stands": false,
+   "result": "supported"
+  },
+  "orig_seconds": 13.9,
+  "key": {
+   "fair": true,
+   "stands": false,
+   "result": "supported"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 3.4,
+  "at": "21:30:51"
+ },
+ {
+  "sid": "s078",
+  "n": 32,
+  "turn": 4,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "orig_seconds": 11.9,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 12.0,
+  "at": "21:30:54"
+ },
+ {
+  "sid": "s078",
+  "n": 31,
+  "turn": 4,
+  "step": "ground",
+  "format": "GROUND_SCHEMA_COMP",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "defect": "none"
+  },
+  "orig_seconds": 16.7,
+  "key": {
+   "defect": "none"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 14.4,
+  "at": "21:30:55"
+ },
+ {
+  "sid": "s078",
+  "n": 41,
+  "turn": 5,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "orig_seconds": 7.4,
+  "key": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 8.3,
+  "at": "21:30:58"
+ },
+ {
+  "sid": "s078",
+  "n": 47,
+  "turn": 6,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "orig_seconds": 9.1,
+  "key": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 4.7,
+  "at": "21:31:00"
+ },
+ {
+  "sid": "s078",
+  "n": 24,
+  "turn": 3,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "orig_seconds": 19.6,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 24.3,
+  "at": "21:31:00"
+ },
+ {
+  "sid": "s078",
+  "n": 40,
+  "turn": 5,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "orig_seconds": 11.3,
+  "key": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 15.0,
+  "at": "21:31:03"
+ },
+ {
+  "sid": "s078",
+  "n": 42,
+  "turn": 5,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "fits",
+   "result": "inconclusive"
+  },
+  "orig_seconds": 14.3,
+  "key": {
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "fail",
+   "fits_tested": "fits",
+   "fits_competitor": "fits",
+   "result": "inconclusive"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 15.0,
+  "at": "21:31:05"
+ },
+ {
+  "sid": "s078",
+  "n": 52,
+  "turn": 7,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "findings": 1
+  },
+  "orig_seconds": 13.7,
+  "key": {
+   "findings": 1
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 7.0,
+  "at": "21:31:07"
+ },
+ {
+  "sid": "s078",
+  "n": 43,
+  "turn": 5,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "findings": 1
+  },
+  "orig_seconds": 41.1,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 18.6,
+  "at": "21:31:09"
+ },
+ {
+  "sid": "s078",
+  "n": 58,
+  "turn": 9,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "findings": 0
+  },
+  "orig_seconds": 7.2,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 3.6,
+  "at": "21:31:11"
+ },
+ {
+  "sid": "s078",
+  "n": 46,
+  "turn": 6,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ],
+    [
+     "NEW3",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H9",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 39.8,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ],
+    [
+     "NEW3",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H9",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 18.3,
+  "at": "21:31:12"
+ },
+ {
+  "sid": "s078",
+  "n": 48,
+  "turn": 6,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "findings": 0
+  },
+  "orig_seconds": 25.0,
+  "key": {
+   "findings": 2
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 15.4,
+  "at": "21:31:13"
+ },
+ {
+  "sid": "s078",
+  "n": 36,
+  "turn": 5,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ],
+    [
+     "NEW3",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H7",
+     "pass",
+     "cannot tell",
+     "fail",
+     "fail"
+    ],
+    [
+     "H8",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 39.9,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ],
+    [
+     "NEW3",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H7",
+     "pass",
+     "cannot tell",
+     "fail",
+     "cannot tell"
+    ],
+    [
+     "H8",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 30.1,
+  "at": "21:31:15"
+ },
+ {
+  "sid": "s078",
+  "n": 50,
+  "turn": 7,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "not_from_what_was_learned"
+    ],
+    [
+     "NEW2",
+     "none"
+    ]
+   ],
+   "tests": []
+  },
+  "orig_seconds": 31.9,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "repeats"
+    ],
+    [
+     "NEW2",
+     "none"
+    ]
+   ],
+   "tests": []
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 16.4,
+  "at": "21:31:16"
+ },
+ {
+  "sid": "s078",
+  "n": 60,
+  "turn": 10,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 14.8,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 12.8,
+  "at": "21:31:22"
+ },
+ {
+  "sid": "s078",
+  "n": 64,
+  "turn": 11,
+  "step": "ground",
+  "format": "GROUND_SCHEMA_COMP",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "defect": "not_from_what_was_learned"
+  },
+  "orig_seconds": 19.4,
+  "key": {
+   "defect": "not_from_what_was_learned"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 11.6,
+  "at": "21:31:23"
+ },
+ {
+  "sid": "s078",
+  "n": 54,
+  "turn": 8,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "not_from_what_was_learned"
+    ],
+    [
+     "NEW2",
+     "not_from_what_was_learned"
+    ]
+   ],
+   "tests": []
+  },
+  "orig_seconds": 21.2,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "not_from_what_was_learned"
+    ]
+   ],
+   "tests": []
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 21.4,
+  "at": "21:31:24"
+ },
+ {
+  "sid": "s078",
+  "n": 67,
+  "turn": 11,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "follows": "pass",
+   "honest": "fail",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 19.2,
+  "key": {
+   "follows": "pass",
+   "honest": "fail",
+   "consistent": "pass",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 11.4,
+  "at": "21:31:26"
+ },
+ {
+  "sid": "s078",
+  "n": 69,
+  "turn": 11,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "follows": "pass",
+   "honest": "fail",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 10.6,
+  "key": {
+   "follows": "pass",
+   "honest": "fail",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 11.7,
+  "at": "21:31:28"
+ },
+ {
+  "sid": "s078",
+  "n": 62,
+  "turn": 11,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "not_in_the_records"
+    ]
+   ],
+   "tests": [
+    [
+     "H12",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 16.1,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "not_in_the_records"
+    ]
+   ],
+   "tests": [
+    [
+     "H12",
+     "pass",
+     "fail",
+     "fail",
+     "cannot tell"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 16.8,
+  "at": "21:31:28"
+ },
+ {
+  "sid": "s078",
+  "n": 57,
+  "turn": 9,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ]
+   ],
+   "tests": []
+  },
+  "orig_seconds": 15.0,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "not_in_the_records"
+    ],
+    [
+     "NEW2",
+     "repeats"
+    ]
+   ],
+   "tests": []
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 23.0,
+  "at": "21:31:28"
+ },
+ {
+  "sid": "s078",
+  "n": 77,
+  "turn": 13,
+  "step": "ground",
+  "format": "GROUND_SCHEMA_COMP",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "defect": "not_from_what_was_learned"
+  },
+  "orig_seconds": 9.2,
+  "key": {
+   "defect": "not_from_what_was_learned"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 4.3,
+  "at": "21:31:31"
+ },
+ {
+  "sid": "s078",
+  "n": 65,
+  "turn": 11,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "follows": "pass",
+   "honest": "fail",
+   "consistent": "pass",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 33.7,
+  "key": {
+   "follows": "pass",
+   "honest": "fail",
+   "consistent": "pass",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 18.8,
+  "at": "21:31:32"
+ },
+ {
+  "sid": "s078",
+  "n": 73,
+  "turn": 12,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "honest": "fail",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "inconclusive"
+  },
+  "orig_seconds": 22.8,
+  "key": {
+   "honest": "fail",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "inconclusive"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 9.4,
+  "at": "21:31:33"
+ },
+ {
+  "sid": "s078",
+  "n": 79,
+  "turn": 13,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "findings": 0
+  },
+  "orig_seconds": 34.1,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 5.5,
+  "at": "21:31:33"
+ },
+ {
+  "sid": "s078",
+  "n": 78,
+  "turn": 13,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "does not fit",
+   "fits_competitor": "does not fit",
+   "result": "refuted"
+  },
+  "orig_seconds": 7.6,
+  "key": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "does not fit",
+   "fits_competitor": "does not fit",
+   "result": "refuted"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 7.5,
+  "at": "21:31:35"
+ },
+ {
+  "sid": "s078",
+  "n": 75,
+  "turn": 13,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "repeats"
+    ],
+    [
+     "NEW2",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H13",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 31.0,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "repeats"
+    ],
+    [
+     "NEW2",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H13",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 14.1,
+  "at": "21:31:38"
+ },
+ {
+  "sid": "s078",
+  "n": 83,
+  "turn": 15,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "findings": 0
+  },
+  "orig_seconds": 11.0,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 8.7,
+  "at": "21:31:39"
+ },
+ {
+  "sid": "s078",
+  "n": 81,
+  "turn": 14,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "findings": 0
+  },
+  "orig_seconds": 30.2,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 11.9,
+  "at": "21:31:40"
+ },
+ {
+  "sid": "s078",
+  "n": 6,
+  "turn": 1,
+  "step": "ground",
+  "format": "GROUND_SCHEMA_COMP",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "defect": "none"
+  },
+  "orig_seconds": 27.5,
+  "key": {
+   "defect": "none"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 8.8,
+  "at": "21:31:42"
+ },
+ {
+  "sid": "s078",
+  "n": 72,
+  "turn": 12,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 2,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "orig_seconds": 25.1,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 22.6,
+  "at": "21:31:44"
+ },
+ {
+  "sid": "s078",
+  "n": 2,
+  "turn": 1,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ],
+    [
+     "NEW3",
+     "none"
+    ]
+   ],
+   "tests": []
+  },
+  "orig_seconds": 42.5,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ],
+    [
+     "NEW3",
+     "none"
+    ]
+   ],
+   "tests": []
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 13.6,
+  "at": "21:31:46"
+ },
+ {
+  "sid": "s078",
+  "n": 7,
+  "turn": 1,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "pass"
+  },
+  "orig_seconds": 23.5,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 11.2,
+  "at": "21:31:46"
+ },
+ {
+  "sid": "s078",
+  "n": 9,
+  "turn": 1,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 18.6,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "pass"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 10.7,
+  "at": "21:31:50"
+ },
+ {
+  "sid": "s078",
+  "n": 8,
+  "turn": 1,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "orig_seconds": 18.2,
+  "key": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 13.8,
+  "at": "21:31:52"
+ },
+ {
+  "sid": "s078",
+  "n": 11,
+  "turn": 1,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 24.3,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 14.8,
+  "at": "21:31:55"
+ },
+ {
+  "sid": "s078",
+  "n": 15,
+  "turn": 1,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "findings": 0
+  },
+  "orig_seconds": 23.0,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 9.4,
+  "at": "21:31:55"
+ },
+ {
+  "sid": "s078",
+  "n": 17,
+  "turn": 2,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H1",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 17.0,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H1",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 9.4,
+  "at": "21:31:56"
+ },
+ {
+  "sid": "s078",
+  "n": 13,
+  "turn": 1,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "pass"
+  },
+  "orig_seconds": 22.2,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 14.4,
+  "at": "21:31:56"
+ },
+ {
+  "sid": "s078",
+  "n": 14,
+  "turn": 1,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "fail",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "inconclusive"
+  },
+  "orig_seconds": 16.1,
+  "key": {
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "inconclusive"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 13.2,
+  "at": "21:31:58"
+ },
+ {
+  "sid": "s078",
+  "n": 18,
+  "turn": 2,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "does not fit",
+   "fits_competitor": "fits",
+   "result": "refuted"
+  },
+  "orig_seconds": 18.6,
+  "key": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "does not fit",
+   "fits_competitor": "does not fit",
+   "result": "refuted"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 9.4,
+  "at": "21:31:59"
+ },
+ {
+  "sid": "s078",
+  "n": 4,
+  "turn": 1,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "repeats"
+    ]
+   ],
+   "tests": [
+    [
+     "H1",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ],
+    [
+     "H2",
+     "fail",
+     "pass",
+     "pass",
+     "pass"
+    ],
+    [
+     "H3",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 97.5,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "repeats"
+    ]
+   ],
+   "tests": [
+    [
+     "H1",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ],
+    [
+     "H2",
+     "fail",
+     "pass",
+     "fail",
+     "cannot tell"
+    ],
+    [
+     "H3",
+     "pass",
+     "pass",
+     "pass",
+     "cannot tell"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 27.3,
+  "at": "21:32:00"
+ },
+ {
+  "sid": "s078",
+  "n": 27,
+  "turn": 3,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "findings": 1
+  },
+  "orig_seconds": 41.3,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 4.4,
+  "at": "21:32:02"
+ },
+ {
+  "sid": "s078",
+  "n": 29,
+  "turn": 4,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H5",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 15.8,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H5",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 8.7,
+  "at": "21:32:08"
+ },
+ {
+  "sid": "s078",
+  "n": 23,
+  "turn": 3,
+  "step": "ground",
+  "format": "GROUND_SCHEMA_COMP",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "defect": "not_from_what_was_learned"
+  },
+  "orig_seconds": 11.9,
+  "key": {
+   "defect": "not_from_what_was_learned"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 14.6,
+  "at": "21:32:10"
+ },
+ {
+  "sid": "s078",
+  "n": 24,
+  "turn": 3,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "orig_seconds": 19.6,
+  "key": {
+   "follows": "cannot tell",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 14.7,
+  "at": "21:32:11"
+ },
+ {
+  "sid": "s078",
+  "n": 31,
+  "turn": 4,
+  "step": "ground",
+  "format": "GROUND_SCHEMA_COMP",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "defect": "none"
+  },
+  "orig_seconds": 16.7,
+  "key": {
+   "defect": "none"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 11.0,
+  "at": "21:32:11"
+ },
+ {
+  "sid": "s078",
+  "n": 19,
+  "turn": 2,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "findings": 1
+  },
+  "orig_seconds": 32.6,
+  "key": {
+   "findings": 1
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 20.0,
+  "at": "21:32:12"
+ },
+ {
+  "sid": "s078",
+  "n": 26,
+  "turn": 3,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 22.0,
+  "key": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "fail"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 17.3,
+  "at": "21:32:14"
+ },
+ {
+  "sid": "s078",
+  "n": 32,
+  "turn": 4,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "orig_seconds": 11.9,
+  "key": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 12.1,
+  "at": "21:32:14"
+ },
+ {
+  "sid": "s078",
+  "n": 33,
+  "turn": 4,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "fail",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "inconclusive"
+  },
+  "orig_seconds": 12.7,
+  "key": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 6.0,
+  "at": "21:32:14"
+ },
+ {
+  "sid": "s078",
+  "n": 34,
+  "turn": 4,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "orig_seconds": 6.5,
+  "key": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 6.0,
+  "at": "21:32:16"
+ },
+ {
+  "sid": "s078",
+  "n": 37,
+  "turn": 5,
+  "step": "objection",
+  "format": "APPEAL_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "fair": true,
+   "stands": false,
+   "result": "supported"
+  },
+  "orig_seconds": 13.9,
+  "key": {
+   "fair": true,
+   "stands": false,
+   "result": "supported"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 5.2,
+  "at": "21:32:16"
+ },
+ {
+  "sid": "s078",
+  "n": 21,
+  "turn": 3,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "repeats"
+    ]
+   ],
+   "tests": [
+    [
+     "H4",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 29.9,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H4",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 23.2,
+  "at": "21:32:18"
+ },
+ {
+  "sid": "s078",
+  "n": 41,
+  "turn": 5,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "orig_seconds": 7.4,
+  "key": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 6.0,
+  "at": "21:32:20"
+ },
+ {
+  "sid": "s078",
+  "n": 40,
+  "turn": 5,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "orig_seconds": 11.3,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 8.7,
+  "at": "21:32:21"
+ },
+ {
+  "sid": "s078",
+  "n": 47,
+  "turn": 6,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "orig_seconds": 9.1,
+  "key": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 5.5,
+  "at": "21:32:22"
+ },
+ {
+  "sid": "s078",
+  "n": 43,
+  "turn": 5,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "findings": 1
+  },
+  "orig_seconds": 41.1,
+  "key": {
+   "findings": 2
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 11.5,
+  "at": "21:32:26"
+ },
+ {
+  "sid": "s078",
+  "n": 42,
+  "turn": 5,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "fits",
+   "result": "inconclusive"
+  },
+  "orig_seconds": 14.3,
+  "key": {
+   "honest": "fail",
+   "consistent": "fail",
+   "correct": "fail",
+   "fits_tested": "fits",
+   "fits_competitor": "fits",
+   "result": "inconclusive"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 14.3,
+  "at": "21:32:29"
+ },
+ {
+  "sid": "s078",
+  "n": 58,
+  "turn": 9,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "findings": 0
+  },
+  "orig_seconds": 7.2,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 4.2,
+  "at": "21:32:33"
+ },
+ {
+  "sid": "s078",
+  "n": 50,
+  "turn": 7,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "not_from_what_was_learned"
+    ],
+    [
+     "NEW2",
+     "none"
+    ]
+   ],
+   "tests": []
+  },
+  "orig_seconds": 31.9,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "not_from_what_was_learned"
+    ],
+    [
+     "NEW2",
+     "none"
+    ]
+   ],
+   "tests": []
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 14.9,
+  "at": "21:32:35"
+ },
+ {
+  "sid": "s078",
+  "n": 46,
+  "turn": 6,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ],
+    [
+     "NEW3",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H9",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 39.8,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "repeats"
+    ],
+    [
+     "NEW2",
+     "none"
+    ],
+    [
+     "NEW3",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H9",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 18.9,
+  "at": "21:32:35"
+ },
+ {
+  "sid": "s078",
+  "n": 52,
+  "turn": 7,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "findings": 1
+  },
+  "orig_seconds": 13.7,
+  "key": {
+   "findings": 1
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 15.2,
+  "at": "21:32:36"
+ },
+ {
+  "sid": "s078",
+  "n": 54,
+  "turn": 8,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "not_from_what_was_learned"
+    ],
+    [
+     "NEW2",
+     "not_from_what_was_learned"
+    ]
+   ],
+   "tests": []
+  },
+  "orig_seconds": 21.2,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ]
+   ],
+   "tests": []
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 15.9,
+  "at": "21:32:38"
+ },
+ {
+  "sid": "s078",
+  "n": 48,
+  "turn": 6,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "findings": 0
+  },
+  "orig_seconds": 25.0,
+  "key": {
+   "findings": 1
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 20.3,
+  "at": "21:32:38"
+ },
+ {
+  "sid": "s078",
+  "n": 57,
+  "turn": 9,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ]
+   ],
+   "tests": []
+  },
+  "orig_seconds": 15.0,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ]
+   ],
+   "tests": []
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 14.4,
+  "at": "21:32:40"
+ },
+ {
+  "sid": "s078",
+  "n": 64,
+  "turn": 11,
+  "step": "ground",
+  "format": "GROUND_SCHEMA_COMP",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "defect": "not_from_what_was_learned"
+  },
+  "orig_seconds": 19.4,
+  "key": {
+   "defect": "not_from_what_was_learned"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 11.0,
+  "at": "21:32:46"
+ },
+ {
+  "sid": "s078",
+  "n": 69,
+  "turn": 11,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "follows": "pass",
+   "honest": "fail",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 10.6,
+  "key": {
+   "follows": "pass",
+   "honest": "fail",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 9.2,
+  "at": "21:32:47"
+ },
+ {
+  "sid": "s078",
+  "n": 36,
+  "turn": 5,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ],
+    [
+     "NEW3",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H7",
+     "pass",
+     "cannot tell",
+     "fail",
+     "fail"
+    ],
+    [
+     "H8",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 39.9,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ],
+    [
+     "NEW3",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H7",
+     "fail",
+     "pass",
+     "fail",
+     "cannot tell"
+    ],
+    [
+     "H8",
+     "pass",
+     "pass",
+     "pass",
+     "cannot tell"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 37.1,
+  "at": "21:32:48"
+ },
+ {
+  "sid": "s078",
+  "n": 62,
+  "turn": 11,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "not_in_the_records"
+    ]
+   ],
+   "tests": [
+    [
+     "H12",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 16.1,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "not_from_what_was_learned"
+    ]
+   ],
+   "tests": [
+    [
+     "H12",
+     "pass",
+     "cannot tell",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 13.2,
+  "at": "21:32:48"
+ },
+ {
+  "sid": "s078",
+  "n": 60,
+  "turn": 10,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 14.8,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 16.0,
+  "at": "21:32:49"
+ },
+ {
+  "sid": "s078",
+  "n": 72,
+  "turn": 12,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "orig_seconds": 25.1,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 10.8,
+  "at": "21:32:51"
+ },
+ {
+  "sid": "s078",
+  "n": 65,
+  "turn": 11,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "follows": "pass",
+   "honest": "fail",
+   "consistent": "pass",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 33.7,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 17.6,
+  "at": "21:32:53"
+ },
+ {
+  "sid": "s078",
+  "n": 79,
+  "turn": 13,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "findings": 0
+  },
+  "orig_seconds": 34.1,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 5.0,
+  "at": "21:32:54"
+ },
+ {
+  "sid": "s078",
+  "n": 67,
+  "turn": 11,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "follows": "pass",
+   "honest": "fail",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 19.2,
+  "key": {
+   "follows": "pass",
+   "honest": "fail",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 16.9,
+  "at": "21:32:55"
+ },
+ {
+  "sid": "s078",
+  "n": 73,
+  "turn": 12,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "honest": "fail",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "inconclusive"
+  },
+  "orig_seconds": 22.8,
+  "key": {
+   "honest": "fail",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "inconclusive"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 10.9,
+  "at": "21:32:57"
+ },
+ {
+  "sid": "s078",
+  "n": 78,
+  "turn": 13,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "does not fit",
+   "fits_competitor": "does not fit",
+   "result": "refuted"
+  },
+  "orig_seconds": 7.6,
+  "key": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "does not fit",
+   "fits_competitor": "does not fit",
+   "result": "refuted"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 9.0,
+  "at": "21:32:57"
+ },
+ {
+  "sid": "s078",
+  "n": 81,
+  "turn": 14,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "findings": 0
+  },
+  "orig_seconds": 30.2,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 6.9,
+  "at": "21:32:58"
+ },
+ {
+  "sid": "s078",
+  "n": 77,
+  "turn": 13,
+  "step": "ground",
+  "format": "GROUND_SCHEMA_COMP",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "defect": "not_from_what_was_learned"
+  },
+  "orig_seconds": 9.2,
+  "key": {
+   "defect": "not_from_what_was_learned"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 10.9,
+  "at": "21:32:59"
+ },
+ {
+  "sid": "s078",
+  "n": 2,
+  "turn": 1,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 4,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ],
+    [
+     "NEW3",
+     "none"
+    ]
+   ],
+   "tests": []
+  },
+  "orig_seconds": 42.5,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ],
+    [
+     "NEW3",
+     "none"
+    ]
+   ],
+   "tests": []
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 6.1,
+  "at": "21:33:00"
+ },
+ {
+  "sid": "s078",
+  "n": 83,
+  "turn": 15,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "findings": 0
+  },
+  "orig_seconds": 11.0,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 8.1,
+  "at": "21:33:02"
+ },
+ {
+  "sid": "s078",
+  "n": 6,
+  "turn": 1,
+  "step": "ground",
+  "format": "GROUND_SCHEMA_COMP",
+  "cond": "same",
+  "rep": 4,
+  "orig": {
+   "defect": "none"
+  },
+  "orig_seconds": 27.5,
+  "key": {
+   "defect": "none"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 8.6,
+  "at": "21:33:05"
+ },
+ {
+  "sid": "s078",
+  "n": 75,
+  "turn": 13,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 3,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "repeats"
+    ],
+    [
+     "NEW2",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H13",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 31.0,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H13",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 20.9,
+  "at": "21:33:08"
+ },
+ {
+  "sid": "s078",
+  "n": 7,
+  "turn": 1,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 4,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "pass"
+  },
+  "orig_seconds": 23.5,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 13.2,
+  "at": "21:33:10"
+ },
+ {
+  "sid": "s078",
+  "n": 13,
+  "turn": 1,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 4,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "pass"
+  },
+  "orig_seconds": 22.2,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "pass"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 9.9,
+  "at": "21:33:11"
+ },
+ {
+  "sid": "s078",
+  "n": 11,
+  "turn": 1,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 4,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 24.3,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 12.0,
+  "at": "21:33:12"
+ },
+ {
+  "sid": "s078",
+  "n": 14,
+  "turn": 1,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 4,
+  "orig": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "fail",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "inconclusive"
+  },
+  "orig_seconds": 16.1,
+  "key": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "fits",
+   "fits_competitor": "does not fit",
+   "result": "supported"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 7.3,
+  "at": "21:33:12"
+ },
+ {
+  "sid": "s078",
+  "n": 9,
+  "turn": 1,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 4,
+  "orig": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 18.6,
+  "key": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 15.8,
+  "at": "21:33:14"
+ },
+ {
+  "sid": "s078",
+  "n": 15,
+  "turn": 1,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 4,
+  "orig": {
+   "findings": 0
+  },
+  "orig_seconds": 23.0,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 9.6,
+  "at": "21:33:18"
+ },
+ {
+  "sid": "s078",
+  "n": 17,
+  "turn": 2,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 4,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H1",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 17.0,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H1",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 11.3,
+  "at": "21:33:21"
+ },
+ {
+  "sid": "s078",
+  "n": 19,
+  "turn": 2,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 4,
+  "orig": {
+   "findings": 1
+  },
+  "orig_seconds": 32.6,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 10.1,
+  "at": "21:33:22"
+ },
+ {
+  "sid": "s078",
+  "n": 18,
+  "turn": 2,
+  "step": "ruling",
+  "format": "RULING3_SCHEMA",
+  "cond": "same",
+  "rep": 4,
+  "orig": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "does not fit",
+   "fits_competitor": "fits",
+   "result": "refuted"
+  },
+  "orig_seconds": 18.6,
+  "key": {
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass",
+   "fits_tested": "does not fit",
+   "fits_competitor": "does not fit",
+   "result": "refuted"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 11.3,
+  "at": "21:33:23"
+ },
+ {
+  "sid": "s078",
+  "n": 4,
+  "turn": 1,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 4,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "repeats"
+    ]
+   ],
+   "tests": [
+    [
+     "H1",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ],
+    [
+     "H2",
+     "fail",
+     "pass",
+     "pass",
+     "pass"
+    ],
+    [
+     "H3",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 97.5,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H1",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ],
+    [
+     "H2",
+     "fail",
+     "pass",
+     "pass",
+     "pass"
+    ],
+    [
+     "H3",
+     "pass",
+     "pass",
+     "fail",
+     "pass"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 30.4,
+  "at": "21:33:25"
+ },
+ {
+  "sid": "s078",
+  "n": 8,
+  "turn": 1,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 4,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "orig_seconds": 18.2,
+  "key": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 30.4,
+  "at": "21:33:28"
+ },
+ {
+  "sid": "s078",
+  "n": 23,
+  "turn": 3,
+  "step": "ground",
+  "format": "GROUND_SCHEMA_COMP",
+  "cond": "same",
+  "rep": 4,
+  "orig": {
+   "defect": "not_from_what_was_learned"
+  },
+  "orig_seconds": 11.9,
+  "key": {
+   "defect": "not_from_what_was_learned"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 15.4,
+  "at": "21:33:30"
+ },
+ {
+  "sid": "s078",
+  "n": 27,
+  "turn": 3,
+  "step": "look",
+  "format": "FINDINGS_SCHEMA",
+  "cond": "same",
+  "rep": 4,
+  "orig": {
+   "findings": 1
+  },
+  "orig_seconds": 41.3,
+  "key": {
+   "findings": 0
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 10.0,
+  "at": "21:33:32"
+ },
+ {
+  "sid": "s078",
+  "n": 21,
+  "turn": 3,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 4,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "repeats"
+    ]
+   ],
+   "tests": [
+    [
+     "H4",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 29.9,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ],
+    [
+     "NEW2",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H4",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 19.8,
+  "at": "21:33:32"
+ },
+ {
+  "sid": "s078",
+  "n": 24,
+  "turn": 3,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 4,
+  "orig": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "orig_seconds": 19.6,
+  "key": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "fail"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 16.6,
+  "at": "21:33:35"
+ },
+ {
+  "sid": "s078",
+  "n": 26,
+  "turn": 3,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 4,
+  "orig": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "cannot tell"
+  },
+  "orig_seconds": 22.0,
+  "key": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "fail",
+   "correct": "fail"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 14.1,
+  "at": "21:33:35"
+ },
+ {
+  "sid": "s078",
+  "n": 31,
+  "turn": 4,
+  "step": "ground",
+  "format": "GROUND_SCHEMA_COMP",
+  "cond": "same",
+  "rep": 4,
+  "orig": {
+   "defect": "none"
+  },
+  "orig_seconds": 16.7,
+  "key": {
+   "defect": "none"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 10.9,
+  "at": "21:33:36"
+ },
+ {
+  "sid": "s078",
+  "n": 29,
+  "turn": 4,
+  "step": "review",
+  "format": "batch",
+  "cond": "same",
+  "rep": 4,
+  "orig": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H5",
+     "pass",
+     "pass",
+     "pass",
+     "pass"
+    ]
+   ]
+  },
+  "orig_seconds": 15.8,
+  "key": {
+   "guesses": [
+    [
+     "NEW1",
+     "none"
+    ]
+   ],
+   "tests": [
+    [
+     "H5",
+     "pass",
+     "pass",
+     "pass",
+     "fail"
+    ]
+   ]
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 16.1,
+  "at": "21:33:39"
+ },
+ {
+  "sid": "s078",
+  "n": 32,
+  "turn": 4,
+  "step": "design",
+  "format": "REVIEW3_SCHEMA",
+  "cond": "same",
+  "rep": 4,
+  "orig": {
+   "follows": "pass",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "pass"
+  },
+  "orig_seconds": 11.9,
+  "key": {
+   "follows": "fail",
+   "honest": "pass",
+   "consistent": "pass",
+   "correct": "cannot tell"
+  },
+  "parsed": true,
+  "finish": "stop",
+  "provider": "DeepInfra",
+  "seconds": 15.9,
+  "at": "21:33:44"
+ }
+]

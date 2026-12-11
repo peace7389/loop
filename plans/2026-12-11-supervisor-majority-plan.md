@@ -71,3 +71,30 @@ of s078) and the simulations are unchanged.
 - A majority makes decisions steadier, not more correct: a request that misleads the supervisor misleads all three answers. Steadiness is what
   this plan can show; correctness needs another yardstick (for example, whether approved tests are later ruled fair).
 - Two of three answers may approve for different reasons. Only the speaking answer's reasons reach the researcher.
+
+## Result of step 1 (2026-12-11 21:35; partial: the OpenRouter key's limit was reached)
+
+Run: `checks/replay_meanings/replay_meanings.py --cond same --repeat 7`, analysis `analyze_majority.py` (summary in
+`checks/replay_meanings/majority/summary.txt`). 225 of the 357 calls were answered; the other 132 were refused with "Key limit exceeded"
+(the key's total limit is $1; its use reached $0.9997). So each request has 7 or 8 answers (the session's, run1, run2, and 4 or 5 new), not 9.
+
+| | single answers, two compared | majority of three against another majority of three |
+|---|---|---|
+| a test approved or not | 25% differ | 22.9% |
+| a guess approved or sent back | 20% | 12.3% |
+| a ruling | 20% | 19.0% |
+| a look raises a finding or not | 32% | 35.5% |
+| all | 23% | 19.7% |
+
+- Two answers and a third only when they differ: 17.5% differ, 2.23 calls a decision.
+- How split the 74 decided items are: 35 all the same, 5 with one answer in eight or fewer different, 19 with up to a third different, 15 close
+  to even. The vote cannot steady the close-to-even items: there the request itself is on the edge, not the draw.
+- The bar set above (at least halving the changes, to 10% or less) is not met: 23% falls to about 20%.
+- The four tests approved in s078 and later ruled unfair: H2's approval was a 1-in-8 answer (the majority would have sent it back); H5's design
+  review splits 4 to 4; H7 and H12 are approved by the majority too, and their rulings are inconclusive by the majority as well. So the vote
+  would have changed one of the four, perhaps two.
+- The session's own outcome against the majority of the replays: 13 of 74 items reversed.
+
+So, on this evidence, asking three times does not make the supervisor's decisions steady enough to be worth three times the calls. What
+varies is mostly a set of requests on which the supervisor is close to even, whatever the number of answers. The 132 missing calls would
+add one or two answers per request; they are unlikely to change this, and can be sent when the key allows.

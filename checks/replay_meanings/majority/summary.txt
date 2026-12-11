@@ -1,0 +1,100 @@
+The majority test on s078's 51 supervisor requests: 378 answers (7: 30, 8: 21 answers per request); 74 decided items (a batched review decides several).
+
+1. Two single answers to the identical request, every pair: how often the final outcome differs
+   test     157 of  623 (25%)
+   guess    138 of  693 (20%)
+   ruling    41 of  203 (20%)
+   look      74 of  231 (32%)
+   appeal     0 of   21 (0%)
+   all      410 of 1771 (23%)
+
+2. The majority of three answers against another majority of three (no answer shared), every such pair: how often the outcome differs
+   test     22.9%   (single answers: 25%)
+   guess    12.3%   (single answers: 20%)
+   ruling   19.0%   (single answers: 20%)
+   look     35.5%   (single answers: 32%)
+   appeal    0.0%   (single answers: 0%)
+   all      19.7%   (single answers: 23%)
+   three answers with no majority (three different results, rulings only): 0 of 3241 triples
+   how split the items are: all the same: 35; one answer in eight or fewer differs: 5; up to a third differ: 19; more than a third differ (close to even): 15 (of 74)
+
+3. Two answers, a third only when they differ: two such decisions differ 17.5% of the time; 2.23 calls a decision on average
+
+4. The session's own outcome against the majority of the replays (up to eight; a tie: not counted as a reversal)
+   n4   review  guess NEW2: the session sent back; 4 of 7 replays approved
+   n4   review  test H3: the session approved; 5 of 7 replays not approved
+   n8   design H2 test: the session approved; 7 of 7 replays not approved
+   n14  ruling H2 ruling: the session inconclusive; 5 of 7 replays supported
+   n21  review  guess NEW2: the session sent back; 6 of 7 replays approved
+   n27  look X2 look: the session a finding; 6 of 7 replays none
+   n29  review  test H5: the session approved; 4 of 7 replays not approved
+   n32  design H6 test: the session approved; 4 of 7 replays not approved
+   n33  ruling H5 ruling: the session inconclusive; 5 of 6 replays supported
+   n36  review  test H8: the session approved; 4 of 6 replays not approved
+   n48  look X5 look: the session none; 4 of 6 replays a finding
+   n54  review  guess NEW1: the session sent back; 5 of 6 replays approved
+   n62  review  test H12: the session approved; 4 of 6 replays not approved
+   13 of 74 items reversed
+
+5. The tests approved in the session and later ruled unfair: their last design review and their ruling, answer by answer
+   H2 design review (n8): {'approved': 1, 'not approved': 7}; majority not approved
+   H2 ruling (n14): {'inconclusive': 3, 'supported': 5}; majority supported
+   H5 design review (n29): {'approved': 4, 'not approved': 4}; majority none
+   H5 ruling (n33): {'inconclusive': 2, 'supported': 5}; majority supported
+   H7 design review (n40): {'approved': 4, 'not approved': 3}; majority approved
+   H7 ruling (n42): {'inconclusive': 7}; majority inconclusive
+   H12 design review (n72): {'approved': 5, 'not approved': 2}; majority approved
+   H12 ruling (n73): {'inconclusive': 5, 'supported': 2}; majority inconclusive
+
+6. Every request: the split of its answers (session, run1, run2, rep0-rep6), per decided item
+   n2   turn 1  review        guess NEW1: approved 8; guess NEW2: approved 8; guess NEW3: approved 8
+   n4   turn 1  review        guess NEW1: approved 8; guess NEW2: sent back 4, approved 4; test H1: approved 5, not approved 3; test H2: not approved 8; test H3: not approved 5, approved 3
+   n6   turn 1  ground        guess: approved 8
+   n7   turn 1  design   H1   test: not approved 5, approved 3
+   n8   turn 1  design   H2   test: not approved 7, approved 1
+   n9   turn 1  design   H3   test: not approved 8
+   n11  turn 1  design   H1   test: not approved 7, approved 1
+   n13  turn 1  design   H1   test: not approved 7, approved 1
+   n14  turn 1  ruling   H2   ruling: supported 5, inconclusive 3
+   n15  turn 1  look     X0   look: none 5, a finding 3
+   n17  turn 2  review        guess NEW1: approved 8; test H1: approved 8
+   n18  turn 2  ruling   H1   ruling: refuted 8
+   n19  turn 2  look     X1   look: a finding 5, none 3
+   n21  turn 3  review        guess NEW1: approved 7, sent back 1; guess NEW2: approved 6, sent back 2; test H4: approved 8
+   n23  turn 3  ground        guess: sent back 8
+   n24  turn 3  design   H4   test: not approved 7, approved 1
+   n26  turn 3  design   H4   test: not approved 8
+   n27  turn 3  look     X2   look: none 6, a finding 2
+   n29  turn 4  review        guess NEW1: approved 8; test H5: approved 4, not approved 4
+   n31  turn 4  ground        guess: approved 5, sent back 3
+   n32  turn 4  design   H6   test: approved 4, not approved 4
+   n33  turn 4  ruling   H5   ruling: supported 5, inconclusive 2
+   n34  turn 4  ruling   H6   ruling: supported 7
+   n36  turn 5  review        guess NEW1: approved 7; guess NEW2: approved 7; guess NEW3: approved 6, sent back 1; test H7: not approved 7; test H8: not approved 4, approved 3
+   n37  turn 5  objection H5   appeal: supported 7
+   n40  turn 5  design   H7   test: approved 4, not approved 3
+   n41  turn 5  ruling   H8   ruling: supported 6, inconclusive 1
+   n42  turn 5  ruling   H7   ruling: inconclusive 7
+   n43  turn 5  look     X3   look: a finding 5, none 2
+   n46  turn 6  review        guess NEW1: approved 5, sent back 2; guess NEW2: approved 6, sent back 1; guess NEW3: approved 6, sent back 1; test H9: approved 7
+   n47  turn 6  ruling   H9   ruling: supported 7
+   n48  turn 6  look     X5   look: a finding 4, none 3
+   n50  turn 7  review        guess NEW1: sent back 7; guess NEW2: approved 7
+   n52  turn 7  look     X6   look: a finding 5, none 2
+   n54  turn 8  review        guess NEW1: approved 5, sent back 2; guess NEW2: sent back 4, approved 3
+   n57  turn 9  review        guess NEW1: approved 6, sent back 1; guess NEW2: approved 5, sent back 2
+   n58  turn 9  look     X7   look: none 7
+   n60  turn 10 design   H12  test: not approved 7
+   n62  turn 11 review        guess NEW1: sent back 6, approved 1; test H12: not approved 4, approved 3
+   n64  turn 11 ground        guess: sent back 7
+   n65  turn 11 design   H12  test: not approved 6, approved 1
+   n67  turn 11 design   H12  test: not approved 7
+   n69  turn 11 design   H12  test: not approved 7
+   n72  turn 12 design   H12  test: approved 5, not approved 2
+   n73  turn 12 ruling   H12  ruling: inconclusive 5, supported 2
+   n75  turn 13 review        guess NEW1: sent back 5, approved 2; guess NEW2: approved 6, sent back 1; test H13: approved 7
+   n77  turn 13 ground        guess: sent back 7
+   n78  turn 13 ruling   H13  ruling: refuted 7
+   n79  turn 13 look     X8   look: none 7
+   n81  turn 14 look     X9   look: none 7
+   n83  turn 15 look     X10  look: none 7
