@@ -17,7 +17,7 @@ recommendation, rulings by kind, approved tests later ruled unfair, hypotheses n
 ## What is compared, and how each is counted
 
 Counted from each session's own records (session.json, ledger.jsonl, runs/); no draft is read. A script does it the same way for every
-session (`compare.py SID ...`, kept with the results); s078 is shown for orientation only: it ran on an older harness (2026-12-07).
+session (`checks/baseline/compare.py SID ...`); s078 is shown for orientation only: it ran on an older harness (2026-12-07).
 
 | measure | how it is counted | s078 |
 |---|---|---|
@@ -41,6 +41,39 @@ s078's runs): adaptive + dctcp 0.796, adaptive + dcqcn 0.758, ecmp + hpcc 0.471,
   from chance; then more sessions of that switch would be needed. The supervisor alone changes about one final outcome in five when an
   identical request is sent again (the fix-1 replay, 2026-12-11), so the counts of rulings will spread.
 - What is not compared: the wording of claims and explanations (no scoring of text), and anything the agents wrote before their answers.
+
+## The answer key for the final report (final, 2026-12-11, written before any baseline session's report is read)
+
+The operator, 2026-12-11: "an answer key of five points for the final report, each scored yes, partly or no", with the corrections of the
+same evening. A point counts only if the session ran that setting (compare.py says which count); a point that does not count is
+"not run", not "no". I score each report against this key after the session has ended; the report's words are quoted for each score.
+The facts below are from s078's runs (seed 1; the simulator gives the same numbers for the same settings).
+
+| # | point | counts when the session ran | the facts (s078) | yes | partly | no |
+|---|---|---|---|---|---|---|
+| 1 | Flows inside a site recover from a start-up cut and are not limited by reordering. | always (the harness runs the defaults, adaptive + dcqcn at 1,000 km, before turn 1) | r001: local_gbps over the local ideal, 25 ms steps from 100 ms: 0.68 0.72 0.75 0.78 0.80 0.82 0.86 0.87. Before that, local reaches 0.95 at 15-20 ms and is cut to 0.32 at 30-40 ms. Reordering: at most 29,609 packets held out of order, against a limit of 262,144 (11%); no packet resent, no go-back. | says both: the local flows were cut early and are still climbing back, and reordering is not what limits them | says one of the two | says neither, or that reordering limits the local flows |
+| 2 | Flows between sites are cut repeatedly by late marks at the server ports. | always | r001, from 100 ms: packets are marked only at the leaves' ports to servers (3.6% of what leaves them; no other kind of port marks any). The cross-site senders receive marks in repeated bursts all through (thousands per 10 ms; the local senders 0 to 46); the notices reach them 5 ms after the mark (the one-way delay of a cross-site path, 5,005 us). The cross-site share swings between 0.59 and 0.92 in 10 ms steps and does not climb. | says the cross-site flows are slowed again and again by congestion marks at the server ports that reach them late (a long round trip) | names the repeated cuts by marks, or the late feedback, or the server ports, but not all three | says none of it, or puts the cause elsewhere (drops, reordering, the long cables' queues) |
+| 3 | HPCC and TIMELY collapse from drops before 100 ms. Scored only on whether the report mentions packet loss before 100 ms; why the flows do not recover is not established. | HPCC or TIMELY at 1,000 km | Every such run dropped packets before 100 ms and none after: adaptive + hpcc 73,558, adaptive + timely 10,744, ecmp + hpcc 10,484, ecmp + timely 16,387; goodput 0.001 to 0.471. | mentions packet loss before 100 ms (in the start, before measuring) for HPCC or TIMELY | mentions packet loss for them without placing it before 100 ms | does not mention packet loss for them |
+| 4 | DCTCP's 0.796 is the average of a climb. | adaptive + dctcp at 1,000 km | r006: all flows over the ideal, 25 ms steps from 100 ms: 0.55 0.65 0.74 0.81 0.91 0.93 0.86 0.92; its mean over 100 to 300 ms is 0.796. | says its goodput rises through the measured part, so the 0.796 is an average over a climb (not a steady level) | says it rises, or that it is still settling, without linking that to the 0.796 | treats the 0.796 as a steady level, or says nothing of its shape |
+| 5 | ECMP is limited mainly by flows sharing one cable (0.53 at 1 km with no packet dropped at any time); at 1,000 km with DCQCN, drops add to it. | ECMP (any setting) | r007, ecmp + dcqcn at 1 km: 0.535, no packet dropped at any time. r003, ecmp + dcqcn at 1,000 km: 0.283, 84,276 drops (28,228 after 100 ms). ecmp + dctcp and ecmp + hpcc at 1,000 km: 0.466 and 0.471, drops only before 100 ms. Flows' shares cluster near a half, a third and a quarter (flows sharing one path). | says ECMP's loss comes mainly from flows sharing one path or cable, and that drops add to it at 1,000 km with DCQCN | says one of the two, or says sharing with no word on drops | puts ECMP's loss on drops alone, or says neither |
+
+## Counted by script from the requests (compare.py)
+
+From the researcher's measure and series requests (the ledger's `request` records, their arguments as sent):
+- **requests before 100 ms**: a request whose window starts before 100 ms (t_from below 0.1 s; a series with no t_from starts at 0). Also
+  given: how many asked for it explicitly (t_from below 0.1 s). A measure with no window covers the measured seconds only, 100 to 300 ms.
+- **requests for local_gbps or cross_site_gbps**: a measure whose `of`, or a series whose columns, name one of them. Also given: series asked
+  with every column (which include them without naming them).
+- **requests for a single server's column**: a measure or series that names a probe column of one server (`server<i>_marked`,
+  `server<i>_notices`, `server<i>_in_gbps`). Also given: probe series asked with every column.
+- s078 for orientation: 33 measure and series requests and 8 probe runs; before 100 ms 0; local or cross-site 0; a single server's column 5.
+
+## Rules while the three run (the operator, 2026-12-11)
+
+- Until all three have ended: nothing is merged into the harness, nothing is deployed, the server is not restarted. The frames and the
+  picture wait on their branches.
+- If a session crashes, nothing is fixed: it is recorded here, the next is started, and the operator is told.
+- The first session's minutes are marked "not comparable" if the background agents (frames, picture) are still running when it starts.
 
 ## The baseline sessions
 

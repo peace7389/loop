@@ -7,7 +7,8 @@ request, model, providers, most tokens; the answer format rebuilt from the harne
   meanings  - the request with loop.meanings_part(the session's brief) put where _system_for_supervisor now puts it, before "TOLERANCE: "
 Kept per request: the deciding fields of each answer (and of the session's own answer), the seconds, why the call ended, the provider.
 The supervisor's draft is neither kept nor printed: only answers are read.
-Usage (the OpenRouter key comes from the operator's shell): bash -ic 'python3 replay_meanings.py OUT_DIR [--dry] [--sid s078]'"""
+Usage (the OpenRouter key comes from the operator's shell): bash -ic 'python3 replay_meanings.py OUT_DIR [--dry] [--sid s078] [--cond same|meanings] [--repeat K]'
+The majority test (2026-12-11): --cond same --repeat 7 (s078's 51 requests, 7 more answers each; analyze_majority.py)."""
 import sys, json, time, threading
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
@@ -18,6 +19,8 @@ OUT = Path(ARGS[0]); OUT.mkdir(parents=True, exist_ok=True)
 DRY = '--dry' in ARGS
 SID = ARGS[ARGS.index('--sid') + 1] if '--sid' in ARGS else 's078'
 CONC = 8
+ONLY = ARGS[ARGS.index('--cond') + 1] if '--cond' in ARGS else None   # the majority test (2026-12-11): only one condition ...
+REPEAT = int(ARGS[ARGS.index('--repeat') + 1]) if '--repeat' in ARGS else 1   # ... each request sent this many times (field rep)
 SESS = Path.home() / 'project/sessions' / SID
 meta = json.loads((SESS / 'session.json').read_text())
 brief, sup = meta['given'], meta['flags']['supervisor']
@@ -89,13 +92,11 @@ for l in open(SESS / 'calls.jsonl'):
     jobs.append({**base, 'cond': 'meanings', 'user': u[:i] + BLOCK + u[i:]})
 print(f"{SID}: {len(jobs) // 2} supervisor requests, {len(jobs)} calls; the part added: {len(BLOCK)} characters; instructions recorded: {len(systems)} kind(s); "
       f"by format: { {n: sum(1 for j in jobs if j['format'] == n and j['cond'] == 'same') for n in sorted({j['format'] for j in jobs})} }; skipped: {problems or 'none'}", flush=True)
-if DRY:
-    sys.exit(0)
 
 lock, done = threading.Lock(), []
 def run(j):
     loop.QUIET.on = True
-    keep = {k: j[k] for k in ('sid', 'n', 'turn', 'step', 'format', 'cond', 'orig', 'orig_seconds')}
+    keep = {k: j[k] for k in ('sid', 'n', 'turn', 'step', 'format', 'cond', 'rep', 'orig', 'orig_seconds')}
     t0 = time.time()
     try:
         loop.SUPERVISOR = j['system']   # the instructions as recorded (ask_remote tells the supervisor by them)
@@ -115,6 +116,10 @@ def run(j):
               + (f" ERROR {res['error']}" if 'error' in res else ''), flush=True)
     return res
 
-jobs.sort(key=lambda j: (j['n'], j['cond']))
+jobs = [{**j, 'rep': k} for j in jobs if ONLY in (None, j['cond']) for k in range(REPEAT)]
+jobs.sort(key=lambda j: (j['rep'], j['n'], j['cond']))
+print(f"to send: {len(jobs)} calls ({ONLY or 'both conditions'}, {REPEAT} time(s) each)", flush=True)
+if DRY:
+    sys.exit(0)
 with ThreadPoolExecutor(CONC) as pool:
     list(pool.map(run, jobs))
