@@ -939,8 +939,10 @@ REMOTE_TRIES = (20, 60)   # a request that fails for a passing reason (rate limi
 REMOTE_DRAFT = 20000
 # the supervisor on the model server (2026-12-11, the operator: "Qwen's thinking room as supervisor ... Choose the smallest room at which fewer
 # than a quarter of the calls hit the limit"): its draft may run to LOCAL_DRAFT tokens, the answer keeping its room, as on OpenRouter. None: the
-# draft's limit of draft_tokens, as before (2,500 for a request of 9,000; in the replay of s078 100 of 102 requests reached it)
-LOCAL_DRAFT = None
+# draft's limit of draft_tokens, as before (2,500 for a request of 9,000; in the replay of s078 100 of 102 requests reached it). Chosen 2026-12-12
+# by that rule from the replay of s078's 51 requests (checks/replay_meanings/room): the limit hit by 50 of 51 at the present room, by 13 of the
+# first 16 at 8,000 (stopped there), by 7 of 51 at 20,000, 166 s a call on average at two at a time.
+LOCAL_DRAFT = 20000
 
 
 def remote_room(max_tokens, to=None):

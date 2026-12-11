@@ -1,0 +1,11 @@
+The local supervisor's thinking room: s078's 51 supervisor requests, one round at each room (with the meanings and the room line)
+
+| room | calls | hit the limit | seconds per call: median, mean, longest | errors or unreadable | final outcomes that differ from the present room |
+|---|---|---|---|---|---|
+| present | 51 | 50 of 51 (98%) | 41, 45, 87 | 0 | - |
+| 8000 | 16 | 13 of 16 (81%) | 110, 106, 129 | 0 | 6 of 25 (24%) |
+| 20000 | 51 | 7 of 51 (14%) | 153, 166, 277 | 0 | 20 of 74 (27%) |
+
+Chance: the identical requests twice at the present room (local/, without the room line) differ in 14 of 74 final outcomes (19%).
+8000: stopped after 16 of 51 calls, its outcome under the rule being certain: 13 hit the limit, so at least 25% of the 51.
+Chosen by the operator's rule: 20000 (the smallest room at which fewer than a quarter of the calls hit the limit (14%), 166 s a call on average).

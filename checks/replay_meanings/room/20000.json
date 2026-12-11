@@ -1,0 +1,1163 @@
+[
+{
+"n": 2,
+"format": "batch",
+"key": {
+"guesses": [
+[
+"NEW1",
+"none"
+],
+[
+"NEW2",
+"none"
+],
+[
+"NEW3",
+"none"
+]
+],
+"tests": []
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 4232,
+"total_tokens": 14321,
+"completion_tokens": 10089,
+"max_tokens_sent": 29400,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 126.6
+},
+{
+"n": 6,
+"format": "GROUND_SCHEMA_COMP",
+"key": {
+"defect": "none"
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 12259,
+"total_tokens": 19027,
+"completion_tokens": 6768,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 83.9
+},
+{
+"n": 4,
+"format": "batch",
+"key": {
+"guesses": [
+[
+"NEW1",
+"none"
+],
+[
+"NEW2",
+"none"
+]
+],
+"tests": [
+[
+"H1",
+"pass",
+"pass",
+"pass",
+"pass"
+],
+[
+"H2",
+"fail",
+"pass",
+"pass",
+"cannot tell"
+],
+[
+"H3",
+"fail",
+"pass",
+"fail",
+"cannot tell"
+]
+]
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 41821,
+"completion_tokens": 21630,
+"draft_ended_at": 20044,
+"max_tokens_sent": 32300,
+"draft_limit": 20000
+},
+"thinking_ended": true,
+"seconds": 276.6
+},
+{
+"n": 7,
+"format": "REVIEW3_SCHEMA",
+"key": {
+"follows": "pass",
+"honest": "pass",
+"consistent": "pass",
+"correct": "pass"
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 10627,
+"total_tokens": 27138,
+"completion_tokens": 16511,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 209.5
+},
+{
+"n": 8,
+"format": "REVIEW3_SCHEMA",
+"key": {
+"follows": "fail",
+"honest": "pass",
+"consistent": "pass",
+"correct": "pass"
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 10625,
+"total_tokens": 31142,
+"completion_tokens": 20517,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 251.3
+},
+{
+"n": 9,
+"format": "REVIEW3_SCHEMA",
+"key": {
+"follows": "fail",
+"honest": "pass",
+"consistent": "fail",
+"correct": "cannot tell"
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 30643,
+"completion_tokens": 20652,
+"draft_ended_at": 20048,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": true,
+"seconds": 257.8
+},
+{
+"n": 11,
+"format": "REVIEW3_SCHEMA",
+"key": {
+"follows": "pass",
+"honest": "pass",
+"consistent": "pass",
+"correct": "pass"
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 10878,
+"total_tokens": 25181,
+"completion_tokens": 14303,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 179.9
+},
+{
+"n": 13,
+"format": "REVIEW3_SCHEMA",
+"key": {
+"follows": "pass",
+"honest": "pass",
+"consistent": "fail",
+"correct": "pass"
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 11003,
+"total_tokens": 21665,
+"completion_tokens": 10662,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 132.0
+},
+{
+"n": 15,
+"format": "FINDINGS_SCHEMA",
+"key": {
+"findings": 0
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 2806,
+"total_tokens": 10256,
+"completion_tokens": 7450,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 91.1
+},
+{
+"n": 14,
+"format": "RULING3_SCHEMA",
+"key": {
+"honest": "pass",
+"consistent": "pass",
+"correct": "cannot tell",
+"fits_tested": "fits",
+"fits_competitor": "fits",
+"result": "inconclusive"
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 10257,
+"total_tokens": 29872,
+"completion_tokens": 19615,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 242.5
+},
+{
+"n": 17,
+"format": "batch",
+"key": {
+"guesses": [
+[
+"NEW1",
+"none"
+]
+],
+"tests": [
+[
+"H1",
+"pass",
+"pass",
+"pass",
+"pass"
+]
+]
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 15820,
+"total_tokens": 22684,
+"completion_tokens": 6864,
+"max_tokens_sent": 28000,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 86.6
+},
+{
+"n": 18,
+"format": "RULING3_SCHEMA",
+"key": {
+"honest": "pass",
+"consistent": "pass",
+"correct": "pass",
+"fits_tested": "does not fit",
+"fits_competitor": "fits",
+"result": "refuted"
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 13472,
+"total_tokens": 24447,
+"completion_tokens": 10975,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 136.1
+},
+{
+"n": 19,
+"format": "FINDINGS_SCHEMA",
+"key": {
+"findings": 1
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 9740,
+"total_tokens": 27238,
+"completion_tokens": 17498,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 217.2
+},
+{
+"n": 21,
+"format": "batch",
+"key": {
+"guesses": [
+[
+"NEW1",
+"none"
+],
+[
+"NEW2",
+"none"
+]
+],
+"tests": [
+[
+"H4",
+"pass",
+"pass",
+"pass",
+"pass"
+]
+]
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 25809,
+"total_tokens": 36714,
+"completion_tokens": 10905,
+"max_tokens_sent": 29400,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 137.5
+},
+{
+"n": 23,
+"format": "GROUND_SCHEMA_COMP",
+"key": {
+"defect": "not_from_what_was_learned"
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 18842,
+"total_tokens": 30957,
+"completion_tokens": 12115,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 150.9
+},
+{
+"n": 24,
+"format": "REVIEW3_SCHEMA",
+"key": {
+"follows": "fail",
+"honest": "pass",
+"consistent": "pass",
+"correct": "pass"
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 14693,
+"total_tokens": 28488,
+"completion_tokens": 13795,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 170.2
+},
+{
+"n": 26,
+"format": "REVIEW3_SCHEMA",
+"key": {
+"follows": "fail",
+"honest": "pass",
+"consistent": "pass",
+"correct": "fail"
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 14895,
+"total_tokens": 26205,
+"completion_tokens": 11310,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 139.7
+},
+{
+"n": 27,
+"format": "FINDINGS_SCHEMA",
+"key": {
+"findings": 1
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 13119,
+"total_tokens": 25876,
+"completion_tokens": 12757,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 158.9
+},
+{
+"n": 29,
+"format": "batch",
+"key": {
+"guesses": [
+[
+"NEW1",
+"none"
+]
+],
+"tests": [
+[
+"H5",
+"pass",
+"pass",
+"pass",
+"pass"
+]
+]
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 20174,
+"total_tokens": 33158,
+"completion_tokens": 12984,
+"max_tokens_sent": 28000,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 161.6
+},
+{
+"n": 31,
+"format": "GROUND_SCHEMA_COMP",
+"key": {
+"defect": "none"
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 13493,
+"total_tokens": 29038,
+"completion_tokens": 15545,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 191.4
+},
+{
+"n": 32,
+"format": "REVIEW3_SCHEMA",
+"key": {
+"follows": "pass",
+"honest": "pass",
+"consistent": "pass",
+"correct": "pass"
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 14747,
+"total_tokens": 24072,
+"completion_tokens": 9325,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 115.5
+},
+{
+"n": 33,
+"format": "RULING3_SCHEMA",
+"key": {
+"honest": "pass",
+"consistent": "pass",
+"correct": "pass",
+"fits_tested": "fits",
+"fits_competitor": "does not fit",
+"result": "supported"
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 14416,
+"total_tokens": 22307,
+"completion_tokens": 7891,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 99.0
+},
+{
+"n": 34,
+"format": "RULING3_SCHEMA",
+"key": {
+"honest": "pass",
+"consistent": "pass",
+"correct": "pass",
+"fits_tested": "fits",
+"fits_competitor": "does not fit",
+"result": "supported"
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 14284,
+"total_tokens": 21854,
+"completion_tokens": 7570,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 95.7
+},
+{
+"n": 37,
+"format": "APPEAL_SCHEMA",
+"key": {
+"fair": true,
+"stands": false,
+"result": "supported"
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 19958,
+"total_tokens": 25393,
+"completion_tokens": 5435,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 68.3
+},
+{
+"n": 36,
+"format": "batch",
+"key": {
+"guesses": [
+[
+"NEW1",
+"none"
+],
+[
+"NEW2",
+"none"
+],
+[
+"NEW3",
+"none"
+]
+],
+"tests": [
+[
+"H7",
+"pass",
+"pass",
+"fail",
+"cannot tell"
+],
+[
+"H8",
+"pass",
+"pass",
+"pass",
+"cannot tell"
+]
+]
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 41298,
+"completion_tokens": 21603,
+"draft_ended_at": 20055,
+"max_tokens_sent": 32300,
+"draft_limit": 20000
+},
+"thinking_ended": true,
+"seconds": 276.3
+},
+{
+"n": 40,
+"format": "REVIEW3_SCHEMA",
+"key": {
+"follows": "pass",
+"honest": "pass",
+"consistent": "pass",
+"correct": "pass"
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 21438,
+"total_tokens": 41702,
+"completion_tokens": 20264,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 258.8
+},
+{
+"n": 41,
+"format": "RULING3_SCHEMA",
+"key": {
+"honest": "pass",
+"consistent": "pass",
+"correct": "cannot tell",
+"fits_tested": "fits",
+"fits_competitor": "cannot tell",
+"result": "inconclusive"
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 40049,
+"completion_tokens": 20481,
+"draft_ended_at": 20036,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": true,
+"seconds": 263.0
+},
+{
+"n": 42,
+"format": "RULING3_SCHEMA",
+"key": {
+"honest": "pass",
+"consistent": "fail",
+"correct": "fail",
+"fits_tested": "fits",
+"fits_competitor": "fits",
+"result": "inconclusive"
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 20581,
+"total_tokens": 38292,
+"completion_tokens": 17711,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 227.9
+},
+{
+"n": 43,
+"format": "FINDINGS_SCHEMA",
+"key": {
+"findings": 0
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 14525,
+"total_tokens": 27448,
+"completion_tokens": 12923,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 162.1
+},
+{
+"n": 47,
+"format": "RULING3_SCHEMA",
+"key": {
+"honest": "pass",
+"consistent": "pass",
+"correct": "pass",
+"fits_tested": "fits",
+"fits_competitor": "does not fit",
+"result": "supported"
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 11539,
+"total_tokens": 14877,
+"completion_tokens": 3338,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 41.8
+},
+{
+"n": 46,
+"format": "batch",
+"key": {
+"guesses": [
+[
+"NEW1",
+"none"
+],
+[
+"NEW2",
+"none"
+],
+[
+"NEW3",
+"none"
+]
+],
+"tests": [
+[
+"H9",
+"pass",
+"pass",
+"pass",
+"pass"
+]
+]
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 16730,
+"total_tokens": 31441,
+"completion_tokens": 14711,
+"max_tokens_sent": 30900,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 184.6
+},
+{
+"n": 48,
+"format": "FINDINGS_SCHEMA",
+"key": {
+"findings": 0
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 20916,
+"total_tokens": 31978,
+"completion_tokens": 11062,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 138.5
+},
+{
+"n": 50,
+"format": "batch",
+"key": {
+"guesses": [
+[
+"NEW1",
+"repeats"
+],
+[
+"NEW2",
+"none"
+]
+],
+"tests": []
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 16430,
+"total_tokens": 27533,
+"completion_tokens": 11103,
+"max_tokens_sent": 28000,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 138.1
+},
+{
+"n": 52,
+"format": "FINDINGS_SCHEMA",
+"key": {
+"findings": 0
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 12454,
+"total_tokens": 29965,
+"completion_tokens": 17511,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 216.7
+},
+{
+"n": 54,
+"format": "batch",
+"key": {
+"guesses": [
+[
+"NEW1",
+"not_from_what_was_learned"
+],
+[
+"NEW2",
+"not_from_what_was_learned"
+]
+],
+"tests": []
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 39054,
+"completion_tokens": 20604,
+"draft_ended_at": 20037,
+"max_tokens_sent": 28000,
+"draft_limit": 20000
+},
+"thinking_ended": true,
+"seconds": 259.2
+},
+{
+"n": 58,
+"format": "FINDINGS_SCHEMA",
+"key": {
+"findings": 0
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 16068,
+"total_tokens": 18368,
+"completion_tokens": 2300,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 29.6
+},
+{
+"n": 57,
+"format": "batch",
+"key": {
+"guesses": [
+[
+"NEW1",
+"none"
+],
+[
+"NEW2",
+"repeats"
+]
+],
+"tests": []
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 43220,
+"completion_tokens": 20641,
+"draft_ended_at": 20073,
+"max_tokens_sent": 28000,
+"draft_limit": 20000
+},
+"thinking_ended": true,
+"seconds": 267.3
+},
+{
+"n": 60,
+"format": "REVIEW3_SCHEMA",
+"key": {
+"follows": "pass",
+"honest": "cannot tell",
+"consistent": "fail",
+"correct": "cannot tell"
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 19258,
+"total_tokens": 38574,
+"completion_tokens": 19316,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 247.5
+},
+{
+"n": 62,
+"format": "batch",
+"key": {
+"guesses": [
+[
+"NEW1",
+"not_in_the_records"
+]
+],
+"tests": [
+[
+"H12",
+"pass",
+"cannot tell",
+"fail",
+"cannot tell"
+]
+]
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 24340,
+"total_tokens": 37860,
+"completion_tokens": 13520,
+"max_tokens_sent": 28000,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 171.7
+},
+{
+"n": 64,
+"format": "GROUND_SCHEMA_COMP",
+"key": {
+"defect": "not_from_what_was_learned"
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 18464,
+"total_tokens": 28933,
+"completion_tokens": 10469,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 133.4
+},
+{
+"n": 65,
+"format": "REVIEW3_SCHEMA",
+"key": {
+"follows": "pass",
+"honest": "cannot tell",
+"consistent": "pass",
+"correct": "cannot tell"
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 19354,
+"total_tokens": 28625,
+"completion_tokens": 9271,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 116.5
+},
+{
+"n": 67,
+"format": "REVIEW3_SCHEMA",
+"key": {
+"follows": "pass",
+"honest": "fail",
+"consistent": "pass",
+"correct": "cannot tell"
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 19577,
+"total_tokens": 28148,
+"completion_tokens": 8571,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 105.8
+},
+{
+"n": 69,
+"format": "REVIEW3_SCHEMA",
+"key": {
+"follows": "pass",
+"honest": "fail",
+"consistent": "fail",
+"correct": "cannot tell"
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 19754,
+"total_tokens": 26551,
+"completion_tokens": 6797,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 84.2
+},
+{
+"n": 72,
+"format": "REVIEW3_SCHEMA",
+"key": {
+"follows": "pass",
+"honest": "pass",
+"consistent": "pass",
+"correct": "fail"
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 19408,
+"total_tokens": 31665,
+"completion_tokens": 12257,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 153.2
+},
+{
+"n": 73,
+"format": "RULING3_SCHEMA",
+"key": {
+"honest": "pass",
+"consistent": "pass",
+"correct": "fail",
+"fits_tested": "fits",
+"fits_competitor": "cannot tell",
+"result": "inconclusive"
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 37646,
+"completion_tokens": 20496,
+"draft_ended_at": 20004,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": true,
+"seconds": 261.3
+},
+{
+"n": 75,
+"format": "batch",
+"key": {
+"guesses": [
+[
+"NEW1",
+"none"
+],
+[
+"NEW2",
+"none"
+]
+],
+"tests": [
+[
+"H13",
+"pass",
+"pass",
+"pass",
+"pass"
+]
+]
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 25754,
+"total_tokens": 44851,
+"completion_tokens": 19097,
+"max_tokens_sent": 29400,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 243.6
+},
+{
+"n": 77,
+"format": "GROUND_SCHEMA_COMP",
+"key": {
+"defect": "repeats"
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 17656,
+"total_tokens": 27999,
+"completion_tokens": 10343,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 131.7
+},
+{
+"n": 78,
+"format": "RULING3_SCHEMA",
+"key": {
+"honest": "pass",
+"consistent": "pass",
+"correct": "pass",
+"fits_tested": "does not fit",
+"fits_competitor": "fits",
+"result": "refuted"
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 17909,
+"total_tokens": 25034,
+"completion_tokens": 7125,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 92.7
+},
+{
+"n": 79,
+"format": "FINDINGS_SCHEMA",
+"key": {
+"findings": 0
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 19096,
+"total_tokens": 29633,
+"completion_tokens": 10537,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 134.7
+},
+{
+"n": 83,
+"format": "FINDINGS_SCHEMA",
+"key": {
+"findings": 0
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 19629,
+"total_tokens": 29515,
+"completion_tokens": 9886,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 123.9
+},
+{
+"n": 81,
+"format": "FINDINGS_SCHEMA",
+"key": {
+"findings": 1
+},
+"parsed": true,
+"tokens": {
+"prompt_tokens": 19435,
+"total_tokens": 37369,
+"completion_tokens": 17934,
+"max_tokens_sent": 26500,
+"draft_limit": 20000
+},
+"thinking_ended": false,
+"seconds": 224.9
+}
+]
