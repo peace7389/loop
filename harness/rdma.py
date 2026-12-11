@@ -128,6 +128,34 @@ MARK_OF = {**{k: "resource" for k in ("bufferMb", "reorderPkts", "headroom", "he
            **{k: "physics" for k in ("sameSiteKm", "crossSiteKm", "cableKm", "hostCableM", "hostGbps", "fabricGbps", "fiberUsPerKm")},
            **{k: "question" for k in ("hostsPerLeaf", "traffic", "trafficScope", "avoidSameLeaf", "flowSizeMb", "startSpreadUs")},
            **{k: "measurement" for k in ("simTimeMs", "measureFromMs", "seed", "trafficSeed")}}
+# the fixed settings a session with --change-fixed on may change, each with a reason (2026-12-11, plans/2026-12-11-change-fixed-settings-plan.md,
+# section 8, the operator: the 28 whose safe range has no question mark, reorderPkts and simTimeMs; trafficScope and the network's shape stay closed).
+# name -> None for a choice (all its choices), else (lowest, highest): a number, or the name of a bound worked out from the simulation's own values
+# (SAFE_BOUND). One table: the check (fixed_ok), the researcher's request (safe_text) and the page (/api/rdma's "safe") read it.
+SAFE = {"traffic": None, "avoidSameLeaf": None, "startSpreadUs": (0, "measureFromMs x 1000"), "trafficSeed": (1, 1000000), "feedbackRouting": None,
+        "rtxMode": None, "reorderPkts": (0, 262144), "lossRecovery": None, "holdSender": None, "ownNotice": None, "window": None, "pfc": None, "headroom": None,
+        "ecn": None, "kminKb": (5, "kmaxKb"), "kmaxKb": ("kminKb", "bufferMb x 1024"), "pmax": (0, 1), "minRateMbps": (1, "min(hostGbps, fabricGbps) x 1000"),
+        "ewmaGain": (0.0039, 0.5), "clampTargetRate": None, "rateOnFirstCnp": (0.01, 1), "targetUtil": (0.5, 1), "fastReact": None, "multiRate": None,
+        "sampleFeedback": None, "simTimeMs": (100, 1000), "measureFromMs": (10, "simTimeMs - 100"), "seed": (1, 1000000)}
+SAFE_BOUND = {"measureFromMs x 1000": lambda v: v["measureFromMs"] * 1000, "kmaxKb": lambda v: v["kmaxKb"], "kminKb": lambda v: v["kminKb"],
+              "bufferMb x 1024": lambda v: v["bufferMb"] * 1024, "min(hostGbps, fabricGbps) x 1000": lambda v: min(v["hostGbps"], v["fabricGbps"]) * 1000,
+              "simTimeMs - 100": lambda v: v["simTimeMs"] - 100}
+def num_text(x):
+    """A number as the texts of the mode write it: a whole number in full (1000000, not 1e+06), another as %g."""
+    return str(int(x)) if float(x).is_integer() else f"{x:g}"
+
+
+def safe_text(name):
+    """The allowed values of an opened fixed setting, in the words the researcher and the page read."""
+    rule = SAFE[name]
+    if rule is None:
+        c = list(SETTINGS[name][6])
+        return ", ".join(c[:-1]) + " or " + c[-1]
+    lo, hi = rule
+    return (num_text(lo) if not isinstance(lo, str) else lo) + " to " + (num_text(hi) if not isinstance(hi, str) else hi) + (", a whole number" if kind(name) == "int" else "") + (
+        " (with this simulation's own values)" if isinstance(lo, str) or isinstance(hi, str) else "")
+
+
 GROUPS = {"network": "the network", "traffic": "the traffic", "routing": "routing", "card": "the network card (RdmaHw)", "switch": "the switches (SwitchMmu, SwitchNode)",
           "dcqcn": "DCQCN, the default congestion control (RdmaHw)", "hpcc": "HPCC (RdmaHw)", "run": "the simulation"}
 CHOICE_FLAG = {"rtxMode": {"go_back_n": 0, "selective_repeat": 1}, "ccMode": {"none": 0, "dcqcn": 1, "hpcc": 3, "timely": 7, "dctcp": 8},

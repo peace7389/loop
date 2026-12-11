@@ -3691,6 +3691,23 @@ def notebook_renewed(user, text, was, now):
     new = (text[:len(text) - len(was)] if was else "" if text == "(empty)" else text + "\n") + now
     return user.replace(part, f"\n\nLEDGER:\n{new}"), new
 
+
+# ---- the mode in which a simulation may change fixed settings, each with a reason (--change-fixed on; 2026-12-11, the operator, on
+# plans/2026-12-11-change-fixed-settings-plan.md: "approved with two changes"). RDMA briefs only. A design may carry fixed: [{setting, value, why}],
+# for the settings of rdma.SAFE that the brief fixes; a value outside its allowed values is refused with them, never moved into them. The experiment
+# record keeps the changes with its design, the simulation record what it changed ({name: [the brief's value, the value used]}) and why. Such a
+# simulation is marked "beyond the brief" in the ledger text and in what the supervisor is shown; a changed fixed setting counts as one changed
+# setting. The recommendation stays the knobs; a change the researcher would recommend goes in the report's beyond_brief, never scored. The
+# researcher's instructions are the same with the mode on: its rule and the table of the opened settings go in each request to the researcher, as
+# one part after the brief (FIXED SETTINGS YOU MAY CHANGE, WITH A REASON), and in the repair. Off (the default): no part, no field, no line, and
+# every text is as before, byte for byte.
+FIXED = {"on": False, "open": {}}   # whether the session at hand has the mode, and the settings it opens {name: their allowed values in words} (set in main, as NOTEBOOK)
+def fixed_open(brief):
+    """The fixed settings a session of this brief may change in the mode, {name: their allowed values in words}: rdma.SAFE's that the brief fixes
+    (one the brief makes a knob stays a knob)."""
+    return {k: rdma.safe_text(k) for k in rdma.SAFE if k in (brief.get("system") or {}) and k not in (brief.get("knobs") or {})}
+
+
 FINDING_ABOUT = {"plain": "the ids of the records it rests on: evidence tables, simulations or readings (for example E2, T7)",
                  "supervised": "the ids of the records it rests on: evidence tables, simulations, checks, rulings or readings (for example E2, C3, T7)"}
 
@@ -3766,6 +3783,9 @@ def main():
                     "continued keeps what it started with")
     ap.add_argument("--no-rival", choices=["on", "off"], help="the arm supervised, a new session (the operator, 2026-12-10): on: no test names a rival or a competing guess; the supervisor reviews a test by Follows, Honest "
                     "and Consistent, and the harness rules from the checks (every rule held: supported; one failed: refuted). Default off. A session that is continued keeps its own")
+    ap.add_argument("--change-fixed", choices=["on", "off"], help="a new session of an RDMA brief (the operator, 2026-12-11): on: a simulation may also change the fixed settings rdma.SAFE opens, "
+                    "each within its allowed values and with a one-sentence reason; such a simulation is marked beyond the brief, and the recommendation stays the knobs. Default off. "
+                    "A session that is continued keeps its own")
     a = ap.parse_args()
     global LEDGER, SID, TOLERANCE
     tools.POLICY = a.policy
@@ -3784,6 +3804,19 @@ def main():
     brief = tools.describe_system()  # the brief, with the descriptions of the outputs and the tools
     if a.policy not in tools.policies(brief):
         ap.error(f"the scheduling policy {a.policy} exists only for a brief that has a network")
+    # the mode in which a simulation may change fixed settings (2026-12-11): a new session of an RDMA brief takes --change-fixed; a continued one keeps its own
+    cf_flags = json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}) if (tools.SESSION / "session.json").is_file() else None
+    change_fixed = bool(cf_flags.get("change_fixed")) if cf_flags is not None else a.change_fixed == "on"
+    if cf_flags is not None and a.change_fixed and (a.change_fixed == "on") != change_fixed:
+        ap.error(f"session {SID} works {'with' if change_fixed else 'without'} the mode in which fixed settings may change, so --change-fixed {a.change_fixed} does not apply to it")
+    if change_fixed and not tools.is_rdma(brief):
+        if cf_flags is None:   # a new session that cannot start leaves no empty folder behind
+            (tools.SESSION / "runs").rmdir()
+            tools.SESSION.rmdir()
+        ap.error("--change-fixed on is for a brief of an RDMA network only")
+    if change_fixed:
+        FIXED.update(on=True, open=dict(cf_flags["fixed_open"]) if cf_flags is not None and isinstance(cf_flags.get("fixed_open"), dict) else fixed_open(brief))
+        tools.OPEN = tuple(FIXED["open"])
     per = brief["limits"]["simulations_per_experiment"]
     schema = answer_format(schema, brief)
     was = json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("arm", "hypotheses") if (tools.SESSION / "session.json").is_file() else None
@@ -3985,7 +4018,7 @@ def main():
         meta.write_text(json.dumps({"id": SID, "brief": brief["id"], "model": model, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                     "models": {"researcher": res_rec, **({"judge": dict(res_rec)} if arm == "hypotheses" and a.judge == "on" else {}),
                                                **({"supervisor": {"model": SUP["model"], "server": SERVERS[SUP["server"]], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), **({"temperature": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {})}} if arm == "supervised" else {})},
-                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}),
+                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}),
                                               "researcher": {"model": RES["model"], "server_id": RES["server"], **({"providers": RES["providers"], "draft_rule": "on OpenRouter the harness ends the draft at draft_tokens, as the model server does"} if RES["server"] == "openrouter" else {}), **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature: the flag temperature is not sent"} if not RES["takes_temperature"] else {})},
                                               **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0 if SUP["takes_temperature"] else None, **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {}), **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": ("follows, honest, consistent" if no_rival else "follows, honest, consistent, correct") if competitors else "rival and defect", **({"rulings": "none: the harness rules from the checks (the no-rival mode)"} if no_rival else {}), "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)

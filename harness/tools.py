@@ -34,6 +34,8 @@ def is_rdma(b):
     return isinstance(b, dict) and b.get("program") == "rdma"
 
 
+OPEN = ()               # the fixed settings a simulation of the session at hand may change (loop.py --change-fixed on, 2026-12-11), counted as knobs where the
+                        # measures are worked out (rdma.outputs); () otherwise
 POLICY = "share"        # the scheduling policy (how the scheduler divides the link: share or cap): the operator's choice, set by loop.py. It goes to
                         # the simulation as the environment variable TWOHOSTS_SCHED, never into the session's folder or anything a tool returns
 RUN_TIMEOUT = 600
