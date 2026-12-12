@@ -1,0 +1,1 @@
+{"id": "X0", "turn": 0, "type": "experiment", "by": "harness", "parent": null, "body": {"kind": "explore", "tests": [], "question": "what the system does with every setting at its default (run by the harness before turn 1)", "varied": [], "control": null, "runs": [{"label": "default", "params": {}, "clamped": {}}], "decision_rules": []}, "ts": "2026-12-12T02:57:02"}
