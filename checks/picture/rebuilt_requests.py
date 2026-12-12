@@ -48,16 +48,46 @@ class Proc:
         pass
 
 
+RECORDS = ("probe.csv", "probe.json", "picture_probe.csv", "picture_probe.json")   # a listener's records, kept by the session under these names
+
+
+def step_of(p):
+    """The step of a stored probe record (its first two rows), or None."""
+    with open(p) as f:
+        f.readline()
+        a, b = f.readline(), f.readline()
+    try:
+        return round(float(b.split(",", 1)[0]) - float(a.split(",", 1)[0]), 12)
+    except ValueError:
+        return None
+
+
 def simulate(cmd, **_k):
+    """The stand-in simulator. A run without --probe gets the stored run's files, its listener's records left out; a run with --probe=X gets
+    them too, and the stored probe record at step X (the session's probe.csv, or the record its picture kept, picture_probe.csv), as
+    probe.csv and probe.json. Where the harness sends the run (runs/<id>/, its _listen/, _plain/ or _probe/ folder) does not matter: the
+    files go to the folder the command names (2026-12-12, stage 1: the listened run has a folder of its own)."""
     out = Path(next(c for c in cmd if c.startswith("--out="))[6:])
     rid = next(c[7:] for c in cmd if c.startswith("--name="))
-    src, probe = STORED / "runs" / rid, any(c.startswith("--probe=") for c in cmd)
-    s = {"run": rid, "folder": out.name, "probe": probe, "flags": [c for c in cmd[1:] if not c.startswith("--out=")]}
-    s["params_same"] = (None if out.name == "_plain" else   # the same simulation without the probe, beside the first (tools.run_many): the harness writes it no params.json
+    src = STORED / "runs" / rid
+    every = next((float(c[8:]) for c in cmd if c.startswith("--probe=")), None)
+    s = {"run": rid, "folder": out.name, "probe": every, "flags": [c for c in cmd[1:] if not c.startswith("--out=")]}
+    s["params_same"] = (None if out.name in ("_plain", "_listen") else   # the run beside the first: the harness writes it no params.json
                         (out / "params.json").is_file() and (src / "params.json").is_file() and (out / "params.json").read_bytes() == (src / "params.json").read_bytes())
     for f in src.iterdir():
-        if f.is_file() and f.name != "params.json" and (probe or not f.name.startswith("probe.")):
+        if f.is_file() and f.name != "params.json" and f.name not in RECORDS:
             shutil.copyfile(f, out / f.name)
+    if every is not None:   # the record at the step asked; else the one the session kept (a later probe of the run replaced the record of this step:
+        # s080 r005 ran with a 10 us probe for X3's measurement, and the researcher's probe at 1 ms replaced it; X3's measurement reads the series)
+        kept = [(c, j) for c, j in (("probe.csv", "probe.json"), ("picture_probe.csv", "picture_probe.json")) if (src / c).is_file()]
+        for csv, js in sorted(kept, key=lambda cj: step_of(src / cj[0]) != round(every, 12)):
+                shutil.copyfile(src / csv, out / "probe.csv")
+                for j in (js, "probe.json"):   # its measures over the measured part: the same for the same step, wherever the session kept them
+                    if (src / j).is_file():
+                        shutil.copyfile(src / j, out / "probe.json")
+                        break
+                s["record"] = csv if step_of(src / csv) == round(every, 12) else f"{csv} (at {step_of(src / csv)} s, not {every}: the session kept no record at this step)"
+                break
     sims.append(s)
     return Proc(0 if (src / "metrics.json").is_file() else 1)
 
