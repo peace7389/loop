@@ -380,20 +380,56 @@ def same(opts):
         return tuple((k, val(k, opts[k])) for k in sorted(opts))
     return tuple((k, _rate_bps(opts[k]) if k in RATES else _seconds(opts[k]) if k == "linkDelay" else float(opts[k]) if type(opts[k]) in (int, float) else str(opts[k])) for k in OPTIONS + EXTRA if k in OPTIONS or k in opts)
 
+LISTENED = ("probe.csv", "probe.json")   # the records a listening run adds (the program's probe); everything else it writes must be the plain run's
+HARNESS_WRITES = ("params.json", "network.txt")   # written into a run's folder by the harness, not by the program
+
+
+def _listener_record(name):
+    """Whether a file of a run's folder is a listener's record: the probe's, or the picture's copy of it (picture_probe.csv, .json)."""
+    return name in LISTENED or name.startswith("picture_probe.")
+
+
+def _comparable(p, folder):
+    """A file of a run as the check that nothing changed compares it (2026-12-12, the operator: "summary.json and run_info.txt are compared
+    without folder paths, the run's name and wall_seconds"); every other file byte for byte."""
+    f = str(folder).rstrip("/")
+    if p.name == "summary.json":
+        s = json.loads(p.read_text())
+        for k in ("name", "wall_seconds"):
+            s.pop(k, None)
+            if isinstance(s.get("settings"), dict):
+                s["settings"].pop(k, None)
+        return json.dumps(s, sort_keys=True).replace(f + "/", "").replace(f, "")
+    if p.name == "run_info.txt":
+        return "\n".join(l for l in p.read_text().replace(f + "/", "").replace(f, "").splitlines() if not l.startswith("wall_seconds"))
+    return p.read_bytes()
+
+
+def same_files(plain, listened):
+    """Whether a listening run wrote what the plain run wrote: the same files, each the same (_comparable), the listener's records and what the
+    harness writes left out (2026-12-12: until then only metrics.json and series.csv were compared)."""
+    names = lambda d: {p.name for p in Path(d).iterdir() if p.is_file() and not _listener_record(p.name) and p.name not in HARNESS_WRITES}
+    a, b = names(plain), names(listened)
+    return bool(a) and a == b and all(_comparable(Path(plain) / n, plain) == _comparable(Path(listened) / n, listened) for n in a)
+
+
 def run_many(param_sets, structures=None, probe=None, fixed=None):
     """Several simulations at once, each in its own runs/<id>/ of the session: clamp, start the built program for all
     of them, wait, parse the metrics, append to the session's runs/index.json in order. One result per set, in order.
     structures: for a brief with a network whose structure the model may change, the changes of each simulation
     (network.apply), or None; a simulation that has some is run on the changed network, which its result names.
-    probe: seconds between the samples of a finer record that only listens (probe.csv), or None. The first simulation is then also run without
-    it, beside it, and each result says whether the two gave the same measures ("probe_same"): the probe must not change what a simulation gives.
+    probe: seconds between the samples of a finer record that only listens (probe.csv), or None. Each simulation is then run twice at once
+    (2026-12-12, the operator: "One plain twin for every listened simulation; the twin's files are the run's result; only the listener's record
+    is taken from the listened run"): plainly into runs/<id>/, whose files are its result, and with the probe into runs/<id>/_listen/, from
+    which only the probe's records are kept, and only if it wrote every other file as the plain run did (same_files). Each result says so
+    ("probe_same"). Until 2026-12-12 the simulation itself ran with the probe and only the first of the batch had a plain twin.
     fixed: for a session in which a simulation may change fixed settings (loop.py --change-fixed on), each simulation's checked changes {name: value}
     (loop.fixed_of), put over its clamped knobs; None: none."""
     RUNS = _runs()   # an RDMA network: more time (a simulation takes minutes); its program has a probe too (2026-12-03, rdma.py)
     first = max([int(p.name[1:]) for p in RUNS.iterdir() if re.fullmatch(r"r\d{3}", p.name)], default=0) + 1
     jobs, results, deadline = [], [], time.time() + (rdma.RUN_TIMEOUT if is_rdma(BRIEF) else RUN_TIMEOUT)
     env = {"LD_LIBRARY_PATH": str(rdma.LIB)} if is_rdma(BRIEF) else {"LD_LIBRARY_PATH": str(NS3 / "build/lib"), "TWOHOSTS_SCHED": POLICY}
-    nets, twin, same = {}, None, None
+    nets = {}
     for i, params in enumerate(param_sets):
         clean, clamps = clamp(params)
         if fixed and fixed[i]:   # the changes of fixed settings, checked by the loop before anything runs (clamp keeps only the knobs)
@@ -404,27 +440,38 @@ def run_many(param_sets, structures=None, probe=None, fixed=None):
         if structures and structures[i]:
             nets[rid] = network.apply(BRIEF["topology"], structures[i], (BRIEF.get("structure") or {}).get("new_link"))
         cmd = command(options(clean), out, topology=nets.get(rid))
-        proc = subprocess.Popen(cmd + ([f"--probe={probe}"] if probe else []), cwd=out, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        jobs.append((rid, clean, clamps, out, time.time(), proc))
-        if probe and twin is None:   # the same simulation without the probe, into a folder of its own that is not kept
-            plain = out / "_plain"
-            plain.mkdir()
-            twin = (rid, plain, subprocess.Popen([c.replace(str(out), str(plain)) if c.startswith("--out=") else c for c in cmd], cwd=plain, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
-    for rid, clean, clamps, out, t0, proc in jobs:
+        proc = subprocess.Popen(cmd, cwd=out, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        listen = None
+        if probe:   # the same simulation with the probe, into a folder of its own that is not kept
+            ldir = out / "_listen"
+            ldir.mkdir()
+            listen = (ldir, subprocess.Popen([c.replace(str(out), str(ldir)) if c.startswith("--out=") else c for c in cmd] + [f"--probe={probe}"], cwd=ldir, env=env,
+                                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+        jobs.append((rid, clean, clamps, out, time.time(), proc, listen))
+    for rid, clean, clamps, out, t0, proc, listen in jobs:
         try:
             said = proc.communicate(timeout=max(1, deadline - time.time()))[0]
         except subprocess.TimeoutExpired:
             proc.kill()
             proc.communicate()
             said = f"no result after {rdma.RUN_TIMEOUT if is_rdma(BRIEF) else RUN_TIMEOUT} s"
-        if twin and twin[0] == rid:   # the probe changed nothing if the simulation without it wrote the same measures and the same series
+        same = None
+        if listen:   # the probe changed nothing if the listening run wrote every file as the plain run did
+            ldir, lproc = listen
             try:
-                twin[2].communicate(timeout=max(1, deadline - time.time()))
+                lproc.communicate(timeout=max(1, deadline - time.time()))
             except subprocess.TimeoutExpired:
-                twin[2].kill()
-            same = all((twin[1] / f).is_file() and (out / f).is_file() and (twin[1] / f).read_bytes() == (out / f).read_bytes() for f in ("metrics.json", "series.csv"))
-            shutil.rmtree(twin[1], ignore_errors=True)
+                lproc.kill()
+                lproc.communicate()
+            same = proc.returncode == 0 and lproc.returncode == 0 and same_files(out, ldir)
+            if same:
+                for f in LISTENED:
+                    if (ldir / f).is_file():
+                        shutil.move(str(ldir / f), str(out / f))
+            shutil.rmtree(ldir, ignore_errors=True)
         res = {"id": rid, "params": clean, "clamped": clamps, "seconds": round(time.time() - t0, 1), **({"topology": nets[rid]} if rid in nets else {})}
+        if probe:
+            res["probe_same"] = same
         if proc.returncode or not (out / "metrics.json").exists():
             results.append({**res, "error": (said or f"exit {proc.returncode}")[-800:]})
             continue
@@ -432,9 +479,6 @@ def run_many(param_sets, structures=None, probe=None, fixed=None):
         with (RUNS / "index.json").open("a") as f:
             f.write(json.dumps({"id": rid, "params": res["used"], "metrics": res["metrics"]}) + "\n")
         results.append(res)
-    if probe:
-        for res in results:
-            res["probe_same"] = same
     return results
 
 def run(params):
@@ -495,6 +539,37 @@ def _columns(run_id):
     return head("series.csv"), head("probe.csv")
 
 
+def _probe_step(p):
+    """The step in seconds of a probe record (its first two rows), or None."""
+    with open(p) as f:
+        f.readline()
+        a, b = f.readline(), f.readline()
+    try:
+        return round(float(b.split(",", 1)[0]) - float(a.split(",", 1)[0]), 12)
+    except ValueError:
+        return None
+
+
+def _kept_probe(d, run_id, every):
+    """R1 (2026-12-12, the operator: "One probe record per run. Run again only for a finer step"): the step of a probe record the run keeps at
+    the step asked or a finer one, else None. The researcher's own (probe.csv), or the one kept when the simulation ran for its picture
+    (picture.FILE), which then becomes the researcher's: it is moved to probe.csv, with its probe.json. probes.jsonl says where it came from."""
+    import picture
+    for name, js, said in (("probe.csv", "probe.json", "an earlier probe of this run"), (picture.FILE, picture.FILE_JSON, "the listening run beside the simulation when it ran")):
+        p = d / name
+        step = _probe_step(p) if p.is_file() else None
+        if step is None or step > every * (1 + 1e-9):
+            continue
+        if name != "probe.csv":
+            p.rename(d / "probe.csv")
+            if (d / js).is_file():
+                (d / js).rename(d / "probe.json")
+        with (SESSION / PROBE_LOG).open("a") as f:
+            f.write(json.dumps({"run": run_id, "every": step, "same_result": True, "ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "kept": said}) + "\n")
+        return step
+    return None
+
+
 def probe(run_id, every=None):
     """A finer look at a simulation that has already run (2026-11-18, the operator: the researcher may ask for measurements the simulator did
     not record, and may not change what a simulation gives). The harness runs the same simulation again, same settings, same seed, same
@@ -511,29 +586,33 @@ def probe(run_id, every=None):
         every = min(max(every, rdma.PROBE_MIN), float(params.get("simTimeMs", rdma.SETTINGS["simTimeMs"][5])) / 1000.0)
     else:
         every = min(max(every, 0.001), 1.0)
-    tmp = d / "_probe"
-    shutil.rmtree(tmp, ignore_errors=True)
-    tmp.mkdir()
-    try:
-        env, limit = {"LD_LIBRARY_PATH": str(NS3 / "build/lib"), "TWOHOSTS_SCHED": POLICY}, RUN_TIMEOUT
-        if R:   # the same command as the simulation's own, its name included (rdma.command writes params.json into tmp)
-            cmd = [f"--name={run_id}" if c.startswith("--name=") else c for c in rdma.command(params, tmp)]
-            env, limit = {"LD_LIBRARY_PATH": str(rdma.LIB)}, rdma.RUN_TIMEOUT
-        elif (d / "network.txt").is_file():
-            cmd = [str(NET_BIN), f"--net={d / 'network.txt'}", f"--out={tmp}"]
-        else:
-            cmd = [str(BIN)] + [f"--{k}={v}" for k, v in json.loads((d / "params.json").read_text()).items()] + [f"--out={tmp}"]
-        r = subprocess.run(cmd + [f"--probe={every}"], cwd=tmp, env=env, capture_output=True, text=True, timeout=limit)
-        same = r.returncode == 0 and all((tmp / f).is_file() and (tmp / f).read_bytes() == (d / f).read_bytes() for f in ("metrics.json", "series.csv"))
-        with (SESSION / PROBE_LOG).open("a") as f:
-            f.write(json.dumps({"run": run_id, "every": every, "same_result": same, "ts": time.strftime("%Y-%m-%dT%H:%M:%S")}) + "\n")
-        if not same:
-            return f"error: the simulation run again with the probe did not give the same result as before ({(r.stderr or '')[-200:] or 'its measures or its series differ'}): the probe's record is not kept"
-        shutil.move(str(tmp / "probe.csv"), str(d / "probe.csv"))
-        if R and (tmp / "probe.json").is_file():
-            shutil.move(str(tmp / "probe.json"), str(d / "probe.json"))
-    finally:
+    kept = _kept_probe(d, run_id, every)
+    if kept is not None:   # a record at this step or a finer one is there already: no simulation is run again (R1, 2026-12-12)
+        every = kept
+    else:
+        tmp = d / "_probe"
         shutil.rmtree(tmp, ignore_errors=True)
+        tmp.mkdir()
+        try:
+            env, limit = {"LD_LIBRARY_PATH": str(NS3 / "build/lib"), "TWOHOSTS_SCHED": POLICY}, RUN_TIMEOUT
+            if R:   # the same command as the simulation's own, its name included (rdma.command writes params.json into tmp)
+                cmd = [f"--name={run_id}" if c.startswith("--name=") else c for c in rdma.command(params, tmp)]
+                env, limit = {"LD_LIBRARY_PATH": str(rdma.LIB)}, rdma.RUN_TIMEOUT
+            elif (d / "network.txt").is_file():
+                cmd = [str(NET_BIN), f"--net={d / 'network.txt'}", f"--out={tmp}"]
+            else:
+                cmd = [str(BIN)] + [f"--{k}={v}" for k, v in json.loads((d / "params.json").read_text()).items()] + [f"--out={tmp}"]
+            r = subprocess.run(cmd + [f"--probe={every}"], cwd=tmp, env=env, capture_output=True, text=True, timeout=limit)
+            same = r.returncode == 0 and same_files(d, tmp)   # every file the simulation wrote, as it wrote it the first time (2026-12-12; until then metrics.json and series.csv)
+            with (SESSION / PROBE_LOG).open("a") as f:
+                f.write(json.dumps({"run": run_id, "every": every, "same_result": same, "ts": time.strftime("%Y-%m-%dT%H:%M:%S")}) + "\n")
+            if not same:
+                return f"error: the simulation run again with the probe did not give the same result as before ({(r.stderr or '')[-200:] or 'its measures or its series differ'}): the probe's record is not kept"
+            shutil.move(str(tmp / "probe.csv"), str(d / "probe.csv"))
+            if R and (tmp / "probe.json").is_file():
+                shutil.move(str(tmp / "probe.json"), str(d / "probe.json"))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
     rows = (d / "probe.csv").read_text().splitlines()
     over = json.loads((d / "probe.json").read_text()) if R and (d / "probe.json").is_file() else None
     return json.dumps({"run": run_id, "every_s": every, "samples": len(rows) - 1, "columns": rows[0].split(",")[1:], "same_result": True,
@@ -552,6 +631,22 @@ MEASURE_STATS = {"mean": "the average", "min": "the lowest sample", "max": "the 
                  "first_time_above": "the first time it is above level (null: never)", "first_time_below": "the first time it is below level (null: never)"}
 
 
+LEVEL_STATS = ("time_above", "time_below", "first_time_above", "first_time_below")   # the statistics that compare with a level
+
+
+def of_tree(of):
+    """The expression of a measurement's `of`, as Python reads it (SyntaxError if it is none). measure and an experiment's measurements read it
+    the same way (2026-12-12, R2)."""
+    import ast
+    return ast.parse(str(of), mode="eval")
+
+
+def of_names(tree):
+    """The names an `of` uses: the columns it reads (abs, min and max are functions, not columns)."""
+    import ast
+    return {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)} - {"abs", "min", "max"}
+
+
 def measure(run_id, of, stat="mean", t_from=None, t_to=None, level=None):
     """A measurement the researcher defines (2026-11-18, the operator: it may come up with the measurements it needs, and may not change what a
     simulation gives). The harness computes it from what a simulation that has already run recorded over time (series.csv): nothing is simulated
@@ -563,7 +658,7 @@ def measure(run_id, of, stat="mean", t_from=None, t_to=None, level=None):
         return f"error: stat must be one of {', '.join(MEASURE_STATS)}"
     coarse, fine = _columns(run_id)
     try:
-        tree = ast.parse(str(of), mode="eval")
+        tree = of_tree(of)
     except SyntaxError:
         return f"error: of must be a column of the series or arithmetic over columns: {', '.join(coarse)}" + (f"; of the probe: {', '.join(fine)}" if fine else "")
     # arithmetic over columns and nothing else: a call of anything but abs, min, max, an attribute, an index or a text is refused before any column is looked up
@@ -571,7 +666,7 @@ def measure(run_id, of, stat="mean", t_from=None, t_to=None, level=None):
                        or (isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in ("abs", "min", "max") and not n.keywords))
     if not all(plain(n) for n in ast.walk(tree)):
         return f"error: cannot read {str(of)[:80]} in of: use the columns of the series ({', '.join(coarse)}), numbers, + - * /, parentheses, abs, min, max"
-    used = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)} - {"abs", "min", "max"}
+    used = of_names(tree)
     # the record that holds every column named: the series the simulation wrote, or the probe's finer one (probe(run_id) makes it)
     source = "series.csv" if used <= set(coarse) else "probe.csv" if fine and used <= set(fine) else None
     if source is None:
@@ -613,7 +708,7 @@ def measure(run_id, of, stat="mean", t_from=None, t_to=None, level=None):
     ts, xs = [ts[i] for i in keep], [xs[i] for i in keep]
     if not xs:
         return f"error: {of} is not defined at any sample between {lo:g} s and {hi:g} s (it divides by zero there, or reads a quantity with no value)"
-    if stat in ("time_above", "time_below", "first_time_above", "first_time_below"):
+    if stat in LEVEL_STATS:
         if type(level) not in (int, float):
             return f"error: {stat} needs level, the number to compare with"
         hit = [(t, x) for t, x in zip(ts, xs) if (x > level if "above" in stat else x < level)]

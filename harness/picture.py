@@ -12,6 +12,7 @@ from pathlib import Path
 STEP_MS = 25          # goodput: one number for each step of this many ms, from 0 ms
 PROBE_S = 0.001       # the probe's step (s) for a simulation whose experiment asks for no finer one
 FILE = "picture_probe.csv"   # where the picture's own probe record is kept: probe.csv stays the researcher's, made when it asks for one (probe)
+FILE_JSON = "picture_probe.json"   # its measures over the measured part, kept with it so that a probe the researcher asks for at this step can take both (R1, 2026-12-12)
 FLOWS_MOST = 32       # up to this many flows, one line each; above it, the EACH lowest shares, the EACH largest gaps, and a count
 EACH = 8
 CLASSES = (("goodput_gbps", "all", "all flows"), ("local_gbps", "local", "within a site"), ("cross_site_gbps", "cross_site", "between sites"))

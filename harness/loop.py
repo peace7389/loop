@@ -122,7 +122,7 @@ def outputs_of(edits, brief=None):
     """The measures of the brief's network with these changes made (the brief's own where there is none), and the measurements the experiment
     in hand defines itself: a decision rule and a need may name those like any measure."""
     b = brief or tools.describe_system()
-    own = {n: f"your own measurement: {m['stat']} of {m['of']}" + (f" with {m['with']}" if m.get("with") else "") for n, m in MEASURES.items()}
+    own = {n: f"your own measurement: {m['stat']} of {m['of']}" for n, m in MEASURES.items()}
     return {**(network.outputs(built(b, edits)) if edits else tools.outputs(b)), **own}
 
 
@@ -131,7 +131,6 @@ def measurement_problem(ex, brief):
     the measurements it needs, the simulator produces them, and it cannot change what a simulation gives). A measurement is a name, a column of
     what a simulation records over time or arithmetic over columns (of), a statistic (stat), a window in seconds, and a level where the statistic
     compares with one. The simulations of such an experiment are run with the program's probe, which only listens."""
-    import ast
     ms = ex.get("measurements")
     if ms in (None, []):
         return None
@@ -166,14 +165,12 @@ def measurement_problem(ex, brief):
         seen.add(n)
         if m.get("stat") not in tools.MEASURE_STATS:
             return f"measurement {n}: stat must be one of {', '.join(tools.MEASURE_STATS)}"
-        if m["stat"] in ("time_above", "time_below", "first_time_above", "first_time_below", "crossings") and type(m.get("level")) not in (int, float):
+        if m["stat"] in tools.LEVEL_STATS and type(m.get("level")) not in (int, float):
             return f"measurement {n}: {m['stat']} needs level, the number to compare with"
-        if m["stat"] in ("corr", "lag") and not (isinstance(m.get("with"), str) and m["with"].strip()):   # how two things go together (2026-11-22)
-            return f"measurement {n}: {m['stat']} needs with, the second column or arithmetic over columns it is compared with"
         if any(m.get(k) is not None and type(m.get(k)) not in (int, float) for k in ("t_from", "t_to")) or (type(m.get("t_from")) in (int, float) and type(m.get("t_to")) in (int, float) and m["t_to"] <= m["t_from"]):
             return f"measurement {n}: t_from and t_to are seconds of the simulation (or null: the measured seconds), t_from before t_to"
         try:
-            used = {x.id for e in [m.get("of")] + ([m["with"]] if m.get("with") else []) for x in ast.walk(ast.parse(str(e), mode="eval")) if isinstance(x, ast.Name)} - {"abs", "min", "max"}
+            used = tools.of_names(tools.of_tree(m.get("of")))
         except SyntaxError:
             used = None
         lacking = [(l, c) for l, c in designs if not used or not (used <= set(c[0]) or used <= set(c[1]))]
@@ -556,7 +553,7 @@ def experiment(ledger, turn, parent, ex, zero=False):
                 return {}
         for m in own:
             try:   # each measurement on its own: one that fails leaves the others (the coherence audit, 2026-11-22)
-                said = tools.measure(run_id, m["of"], m["stat"], m.get("t_from"), m.get("t_to"), m.get("level"), **({"with": m["with"]} if m.get("with") else {}))
+                said = tools.measure(run_id, m["of"], m["stat"], m.get("t_from"), m.get("t_to"), m.get("level"))
             except Exception as e:
                 said = f"error: {type(e).__name__}"
             v = json.loads(said).get("value") if said.startswith("{") else None
@@ -2830,6 +2827,7 @@ def answer_format(schema, brief):
     brief fixes is not a property); varied: the brief's knobs; runs: at most the brief's simulations per experiment;
     the report's recommendation: the same properties, all required."""
     ex = schema["properties"]["experiment"]["anyOf"][0]["properties"]
+    ex["measurements"]["items"]["properties"]["stat"]["enum"] = list(tools.MEASURE_STATS)   # the statistics a measurement may take: one list, tools.MEASURE_STATS (2026-12-12, R3)
     props = {k: {"type": "string", "enum": list(s["choices"])} if "choices" in s else {"type": tools.knob_type(k, brief)} for k, s in brief["knobs"].items()}
     ex["runs"]["items"]["properties"]["params"] = {"type": "object", "properties": props, "required": list(props), "additionalProperties": False}
     ex["runs"]["maxItems"] = brief["limits"]["simulations_per_experiment"]
@@ -3999,7 +3997,8 @@ PICTURE = {"on": False}   # whether the session at hand has the pictures (set in
 def picture_of(res, own):
     """One fresh simulation's picture from its own files, right after it ran (run_many's result res). own: its experiment defines measurements, so
     its probe is the researcher's finer record (probe.csv); else the probe ran for the picture alone, and its record is kept as picture.FILE.
-    The probe's record is used only if the first simulation of the batch, run without it, gave the same measures and series (probe_same)."""
+    The probe's record is used only if the simulation run without it wrote every file the same (probe_same; until 2026-12-12 only the first of
+    the batch was run without it, and only its measures and series were compared)."""
     d = tools._runs() / res["id"]
     rec = None
     if res.get("probe_same") is not False:
@@ -4007,6 +4006,8 @@ def picture_of(res, own):
             rec = d / "probe.csv"
         elif (d / "probe.csv").is_file():
             (d / "probe.csv").rename(d / picture.FILE)
+            if (d / "probe.json").is_file():   # kept with it (R1, 2026-12-12): a probe the researcher asks for at this step then runs nothing again
+                (d / "probe.json").rename(d / picture.FILE_JSON)
             rec = d / picture.FILE
     if not own:   # the researcher's tools find no probe record it did not ask for
         for f in ("probe.csv", "probe.json"):

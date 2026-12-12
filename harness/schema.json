@@ -267,24 +267,7 @@
           "description": "a column a simulation records over time, or arithmetic over columns of one record, for example <column> or <column_a> / <column_b>"
          },
          "stat": {
-          "type": "string",
-          "enum": [
-           "mean",
-           "min",
-           "max",
-           "std",
-           "first",
-           "last",
-           "p05",
-           "p50",
-           "p95",
-           "slope",
-           "rate",
-           "time_above",
-           "time_below",
-           "first_time_above",
-           "first_time_below"
-          ]
+          "type": "string"
          },
          "t_from": {
           "type": [
