@@ -1,11 +1,14 @@
 """The no-rival mode on the New session page, after the merge with the notebook (2026-12-11), on a SCRATCH copy (EV_PORT) that holds the
 scripted no-rival session n1 (test_no_rival.py) and the stored sessions s006 (two-host) and s078 (RDMA, brief long-cable-compare-3):
     ev_nr_form.py [NR_SESSION]
-  fields   each form (two-host #be-flags, network #bn-flags, RDMA #rd-flags) has "a rival in each test" (unticked) and "the researcher's notebook"
-           (off), in that order, after "who rules on the tests"; with nothing changed the request to start sends neither no_rival nor notebook
-  tick     ticked with a supervisor: the request sends no_rival true and no notebook; with one AI (hypotheses) it sends no no_rival
-  from     filled in from the no-rival session it is ticked; from s078 (the RDMA form, the operator's next session) it is unticked and the
-           notebook off; ticked there, the request is the one s078 was started with plus no_rival true (brief, draft on, baseline, arm supervised)
+  fields   each form (two-host #be-flags, network #bn-flags, RDMA #rd-flags) has "a rival in each test" and "the researcher's notebook" (off),
+           in that order, after "who rules on the tests"; since 2026-12-12 (the operator: "Every new session runs with --no-rival on. And I want to
+           choose from the new session") it is ticked: with nothing changed the request to start sends no_rival true and no notebook
+  untick   unticked with a supervisor: the request sends no no_rival (a rival in each test); ticked again: true; with one AI (hypotheses), ticked,
+           it sends no no_rival
+  from     filled in from a supervised session it is ticked, whether that session had a rival or not (NR: n1, or s044, two-host with a rival); from s078 (the RDMA form, a session with a rival) it is ticked too and the notebook
+           off: the request is the one s078 was started with plus no_rival true (brief, draft on, baseline, arm supervised); unticked there, it
+           is the one s078 was started with
   errors   no script error
 Run as the page checks are: LD_LIBRARY_PATH=~/research/tools/chromelibs/lib EV_PORT=8615 ~/research/tools/pw/bin/python -I ev_nr_form.py n1"""
 import os, sys, asyncio
@@ -49,18 +52,24 @@ async def main():
             rows = await pg.evaluate(ROWS, part)
             i = rows.index("who rules on the tests") if rows and "who rules on the tests" in rows else -1
             st = await pg.evaluate(STATE, part)
-            say(i >= 0 and rows[i + 1:i + 3] == ["a rival in each test", "the researcher’s notebook"] and st["rival"] is False and st["notebook"] == "off"
-                and st["sent_nr"] is None and st["sent_nb"] is None,
-                f"{kind} form (#{part}): after “who rules on the tests”: {rows[i + 1:i + 3] if i >= 0 else rows}; unticked, off, neither sent: {st}")
+            say(i >= 0 and rows[i + 1:i + 3] == ["a rival in each test", "the researcher’s notebook"] and st["rival"] is True and st["notebook"] == "off"
+                and st["sent_nr"] is True and st["sent_nb"] is None,
+                f"{kind} form (#{part}): after “who rules on the tests”: {rows[i + 1:i + 3] if i >= 0 else rows}; ticked, notebook off, no_rival true sent: {st}")
+            hint = await pg.evaluate("(p) => { const b = document.getElementById(p); const c = b && b.querySelector('input[data-k=\"norival\"]'); const row = c && c.closest('#' + p + ' > *'); return row ? row.textContent : null; }", part)
+            say(bool(hint) and "default: ticked, no rival" in hint and "unticked: a rival in each test" in hint, f"{kind} form: its line says the default: {(hint or '')[-120:]!r}")
         await pg.locator('label.kind-card:has(input[name="ev-kind"][value="two"])').click()
         await pg.wait_for_timeout(500)
 
-        print("TICK")
+        print("UNTICK")
         await form("", "be-flags")
+        await pg.locator('#be-flags input[data-k="norival"]').uncheck()
+        await pg.wait_for_timeout(300)
+        off = await pg.evaluate(STATE, "be-flags")
+        say(off["rival"] is False and off["sent_nr"] is None and off["arm"] == "supervised", f"unticked, a supervisor: no no_rival sent (a rival in each test): {off}")
         await pg.locator('#be-flags input[data-k="norival"]').check()
         await pg.wait_for_timeout(300)
         on = await pg.evaluate(STATE, "be-flags")
-        say(on["rival"] is True and on["sent_nr"] is True and on["arm"] == "supervised" and on["sent_nb"] is None, f"ticked, a supervisor: no_rival true sent, no notebook: {on}")
+        say(on["rival"] is True and on["sent_nr"] is True and on["arm"] == "supervised" and on["sent_nb"] is None, f"ticked again, a supervisor: no_rival true sent, no notebook: {on}")
         arm = await pg.evaluate("() => { const s = document.querySelector('#be-flags [data-k=\"arm\"]'); return s ? [...s.options].map(o => o.value) : null; }")
         if arm and "hypotheses" in arm:
             await pg.select_option('#be-flags [data-k="arm"]', "hypotheses")
@@ -74,15 +83,17 @@ async def main():
         await pg.evaluate("() => { try { localStorage.setItem('ev-kind', 'two'); } catch (e) {} }")
         await form(f"&from={NR}", "be-flags")
         st = await pg.evaluate(STATE, "be-flags")
-        say(st["rival"] is True and st["sent_nr"] is True, f"filled in from {NR} (no-rival): ticked, sent: {st}")
+        say(st["rival"] is True and st["sent_nr"] is True, f"filled in from {NR} (since 2026-12-12 any supervised session, s044 had a rival): ticked, sent: {st}")
         await form("&from=s078", "rd-flags")
         st = await pg.evaluate(STATE, "rd-flags")
-        say(st["rival"] is False and st["notebook"] == "off" and st["sent_nr"] is None and st["sent_nb"] is None, f"filled in from s078 (RDMA): unticked, notebook off: {st}")
-        await pg.locator('#rd-flags input[data-k="norival"]').check()
-        await pg.wait_for_timeout(300)
+        say(st["rival"] is True and st["notebook"] == "off" and st["sent_nr"] is True and st["sent_nb"] is None, f"filled in from s078 (RDMA, a session with a rival): ticked, notebook off: {st}")
         f = await pg.evaluate("() => EV.flags()")
         say(f.get("no_rival") is True and f.get("arm") == "supervised" and f.get("draft") == "on" and f.get("baseline") in (True, None) and "notebook" not in f,
-            f"from s078, ticked: the request's flags {f}")
+            f"from s078, as filled in: the request's flags {f}")
+        await pg.locator('#rd-flags input[data-k="norival"]').uncheck()
+        await pg.wait_for_timeout(300)
+        f2 = await pg.evaluate("() => EV.flags()")
+        say("no_rival" not in f2 and {k: v for k, v in f.items() if k != "no_rival"} == f2, f"from s078, unticked: the request s078 was started with: {f2}")
 
         print("ERRORS")
         say(not errs, f"no script error: {errs[:3]}")
