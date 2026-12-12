@@ -1,0 +1,89 @@
+{
+ "goal": "Maximize goodput_frac under the task's 1,000 km condition.",
+ "recommendation": {
+  "crossSiteKm": 1000.0,
+  "routing": "adaptive",
+  "ccMode": "dctcp"
+ },
+ "expected": {
+  "goodput_gbps": 302.65348,
+  "ideal_gbps": 380.22814,
+  "goodput_frac": 0.7959786524,
+  "local_frac": 0.7711326216,
+  "cross_site_frac": 0.8208246832,
+  "slowest_flow_frac": 0.711429728,
+  "drops": 0,
+  "resent_frac": 0,
+  "paused_long_frac": 0,
+  "paused_short_frac": 0,
+  "paused_server_frac": 0,
+  "max_reorder_pkts": 29585,
+  "max_gap_local_pkts": 29261,
+  "max_gap_cross_pkts": 201
+ },
+ "limit": "At the recommendation the loss is not drops or PFC (drops=0, all paused fractions=0) but long-RTT adaptive path mixing and congestion-control reaction: reorder is 29585 packets, local gap is 29261 packets, and queue p95 is 189 KB; ecmp removes the local gap but loses more to hotspots (0.466459). Evidence: E3, E4, E7, V6.",
+ "explanation": "At 1 km, short paths make reorder tiny and dcqcn fills the links well (0.950909), while dctcp's auto BDP window is too small and underfills (0.879335 with queue p95 21.6 KB and no marks). At 100 km dctcp's window is large enough and it peaks at 0.972891. At 1000 km, long RTT and adaptive mixing create large reorder gaps and congestion-control penalties; dctcp limits overshoot (queue p95 189 KB) and beats dcqcn (0.795979 vs 0.758231), while hpcc/timely collapse and ecmp causes hotspots, drops, or pauses. Thus adaptive dctcp is the best of the measured 1000 km settings.",
+ "holds_when": "For this topology, traffic pattern, PFC/headroom defaults, and the three knobs only, with seed 1 and the measured 1000 km condition.",
+ "breaks_when": "If crossSiteKm can be chosen freely, 100 km dctcp is better (0.972891); if routing could avoid mixed-delay paths or ecmp hotspots, or if ccMode could use an RTT-aware window, the best setting may change.",
+ "claims": [
+  {
+   "text": "At 1000 km, adaptive dctcp is the best measured routing x ccMode setting.",
+   "evidence": [
+    "E1",
+    "E3",
+    "E4",
+    "E5"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "Cable length causes the 1000 km shortfall for dcqcn: 1 km adaptive dcqcn gives 0.950909 versus 0.758231 at 1000 km.",
+   "evidence": [
+    "C2",
+    "V2",
+    "E2"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "dctcp is non-monotonic in cable length: 0.879335 at 1 km, 0.972891 at 100 km, and 0.795979 at 1000 km.",
+   "evidence": [
+    "E5",
+    "E7",
+    "E3"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "ecmp is not a remedy at 1000 km: ecmp dctcp gives 0.466459 despite zero gaps, and ecmp dcqcn gives 0.283016 with drops.",
+   "evidence": [
+    "C6",
+    "V6",
+    "E3",
+    "E4"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "hpcc and timely collapse under adaptive routing at 1000 km, so dctcp's win is not generic.",
+   "evidence": [
+    "C1",
+    "V1",
+    "E1",
+    "E5"
+   ],
+   "role": "supports"
+  }
+ ],
+ "open_questions": [
+  "H7: hpcc recovery under ecmp was measured but not fairly attributed to acknowledgement spacing.",
+  "H8: dctcp's 1 km window-underfill explanation was not fairly tested.",
+  "H9: dctcp's non-monotonic length trend was measured but not fairly discriminated against the competing cause.",
+  "F4: parked; local/cross order remains secondary and not fully settled.",
+  "F5: parked; local/cross order remains secondary and not fully settled.",
+  "F6: parked; near-zero flow in ecmp remains secondary and not fully settled.",
+  "F7: parked; server-pause dominance in ecmp remains secondary and not fully settled."
+ ],
+ "no_difference": [],
+ "settled_by_another_test": []
+}
