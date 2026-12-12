@@ -10,12 +10,14 @@ The supervisor's draft is neither kept nor printed: only answers are read.
 Usage (the OpenRouter key comes from the operator's shell): bash -ic 'python3 replay_meanings.py OUT_DIR [--dry] [--sid s078] [--cond same|meanings] [--repeat K]'
 The majority test (2026-12-11): --cond same --repeat 7 (s078's 51 requests, 7 more answers each; analyze_majority.py).
 The local replay (2026-12-11): --cond meanings --repeat 2 --local Qwen/Qwen3.8-Flash-Next-FP8 --conc 2 (no OpenRouter key needed).
-Item 1, the local supervisor's room (2026-12-11): ... --cond meanings --local Qwen/Qwen3.8-Flash-Next-FP8 --conc 2 --room [--sup-draft 8000|20000]."""
+Item 1, the local supervisor's room (2026-12-11): ... --cond meanings --local Qwen/Qwen3.8-Flash-Next-FP8 --conc 2 --room [--sup-draft 8000|20000].
+Item 3, the repeats wording (2026-12-11): ... the same, --harness <item 1's harness> --sup-draft <the room chosen> --repeat 2 --subst repeats_subst.json."""
 import sys, json, time, threading
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
-H = Path(__file__).resolve().parents[2] / 'harness'; sys.path.insert(0, str(H))
 sys.argv, ARGS = [sys.argv[0]], sys.argv[1:]
+H = Path(ARGS[ARGS.index('--harness') + 1]).resolve() if '--harness' in ARGS else Path(__file__).resolve().parents[2] / 'harness'   # --harness: another tree's harness
+sys.path.insert(0, str(H))
 import loop, tools, rdma
 OUT = Path(ARGS[0]); OUT.mkdir(parents=True, exist_ok=True)
 DRY = '--dry' in ARGS
@@ -26,6 +28,8 @@ REPEAT = int(ARGS[ARGS.index('--repeat') + 1]) if '--repeat' in ARGS else 1   # 
 LOCAL = ARGS[ARGS.index('--local') + 1] if '--local' in ARGS else None   # the local replay (2026-12-11): the model server's model as the supervisor, through loop.ask
 CONC = int(ARGS[ARGS.index('--conc') + 1]) if '--conc' in ARGS else CONC   # requests at once
 SUP_DRAFT = int(ARGS[ARGS.index('--sup-draft') + 1]) if '--sup-draft' in ARGS else None   # item 1 (2026-12-11): the local supervisor's thinking room (loop.LOCAL_DRAFT)
+SUBST = json.loads(Path(ARGS[ARGS.index('--subst') + 1]).read_text()) if '--subst' in ARGS else []   # item 3 (2026-12-11): [old, new] pairs, applied to every request
+ONLY_WITH = json.loads(Path(ARGS[ARGS.index('--subst') + 1]).read_text())[0][0] if '--subst' in ARGS else None   # ... and only the requests that hold the first old text
 ROOM = '--room' in ARGS   # each request ends with its YOUR ROOM line, as every request has since 2026-12-08 (s078's were sent before)
 SESS = Path.home() / 'project/sessions' / SID
 meta = json.loads((SESS / 'session.json').read_text())
@@ -127,7 +131,11 @@ def run(j):
               + (f" ERROR {res['error']}" if 'error' in res else ''), flush=True)
     return res
 
-jobs = [{**j, 'rep': k} for j in jobs if ONLY in (None, j['cond']) for k in range(REPEAT)]
+jobs = [{**j, 'rep': k} for j in jobs if ONLY in (None, j['cond']) and (ONLY_WITH is None or ONLY_WITH in j['user']) for k in range(REPEAT)]
+for j in jobs:
+    for old, new in SUBST:
+        assert old in j['user'], (j['n'], old[:40])
+        j['user'] = j['user'].replace(old, new)
 jobs.sort(key=lambda j: (j['rep'], j['n'], j['cond']))
 print(f"to send: {len(jobs)} calls ({ONLY or 'both conditions'}, {REPEAT} time(s) each) to {LOCAL or 'OpenRouter'}, {CONC} at once; "
       f"supervisor's room {SUP_DRAFT or 'as before'}; room line {'yes' if ROOM else 'no'}", flush=True)
