@@ -215,3 +215,17 @@ Every key point counts in all three (each ran the settings).
   must fall outside these ranges to say anything.
 - Minutes (141 to 188) are longer than s078's 138: the local supervisor at 20,000 tokens of room is slower than DeepSeek.
 
+## The switch sessions (2026-12-12)
+
+The operator, 2026-12-12: "First switch: the picture. 1. Merge picture (off by default). Before that, show me one check: with every switch off, the
+requests rebuilt for s080 to s082 are byte for byte what those sessions were sent. Frames may be merged too if it changes only the page. 2. No replay.
+Start one session on long-cable-compare-3 with the picture on and everything else as in the baseline. 3. Score its report against the answer key,
+quoting the report's words. 4. If it scores 2 of 5, run a second session. Otherwise stop and tell me."
+
+The check: s080 58 of 58, s081 48 of 48, s082 59 of 59 requests rebuilt byte for byte by the merged harness (checks/picture/rebuilt_requests.sh);
+picture and frames merged (main 38c42d1, harness c3181ae), control restarted 19:06.
+
+| session | commit | started | ended | how | note |
+|---|---|---|---|---|---|
+| s083 | main 38c42d1, harness c3181ae | 12-12 19:07 | | | picture 1: the baselines' command line and --picture on |
+
