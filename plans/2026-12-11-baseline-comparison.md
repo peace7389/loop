@@ -141,6 +141,13 @@ Nothing else went in. The brief is unchanged; rivals and "the same result" wait 
 8. Frames (branch frames, 9e107a5): ev_notebook's two lines on the old heading need updating; ev_words on s014 is at 426 ms of its 400.
 9. session.json's flags.supervisor for a supervisor on the model server still gives draft_tokens(9,000) = 2,500, not LOCAL_DRAFT (item 1's slip;
    found at s080's start; the calls themselves use 20,000).
+10. The researcher's parking rule (the operator, 2026-12-12: "Add to the after-baseline list, no change now"): its instructions say "A finding
+   about a difference inside the tolerance, or about no measure the task names, may be parked with that reason". Used (decision records with
+   action park): s080 4 times, all in turn 10, the last, all with the reason "not the task's named measure goodput_frac": F4 and F5 (raised by
+   the supervisor in turn 2: cross_site_frac against local_frac in r001, and the order reversed in r002/r003), F6 (slowest_flow_frac in an ecmp
+   run) and F7 (paused_server_frac in an ecmp run). F4 and F5 are about the two parts goodput_frac is made of, and F4 is the between-sites
+   shortfall of key point 2. s081 once, F5 (reordering at 1 km, dctcp against dcqcn), on another reason ("secondary reorder metric ... would
+   need" more); s082 never. s083: counted when it has ended (none by its turn 6).
 
 ## The baseline sessions
 

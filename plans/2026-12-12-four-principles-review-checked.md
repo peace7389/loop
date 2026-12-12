@@ -38,3 +38,22 @@ measure of any change.
 for", only if the picture does not already reach the key points; (c) each record once in a supervisor request, one list of guesses;
 (d) shorter approvals in the researcher's ledger; (e) the old ledger as one line a record plus where things stand, replay first;
 (f) the fixed instructions' 2,000 characters. Not proposed: more room for repairs (tested 2026-12-08).
+
+## The operator's decisions (2026-12-12, pasted)
+
+1. The supervisor's task: no. It stays a neutral judge; it gets only the meanings of the fixed settings. The operator's reason, for the record:
+   in s080 the supervisor, without the task, raised F4 in turn 2 (cross_site_frac below local_frac); the researcher parked F4 to F7 in turn 10
+   as "not the task's named measure". The narrowing came from the researcher's parking rule, not from the supervisor.
+2. The order: agreed, with three changes. (a) "More room for repairs" dropped (tested 2026-12-08). (b) Steps (c), (d) and (f) only remove
+   repeated text: each is checked by a replay on stored requests, not by a session of its own. Sessions only for (a), (b) and (e).
+   (c) Step (b), what to look for: if the picture scores 3 or more, it is not dropped but moved to the end, as a session without the picture;
+   if the picture scores under 3, it comes next.
+3. Nothing starts before the picture's session or sessions are done. The rule for s083 stands: 1 or less, stop and tell; 1.5 to 2.5, start a
+   second; 3 or more, stop and tell.
+4. Added to the after-baseline list, no change now: the researcher's parking rule (plans/2026-12-11-baseline-comparison.md, item 10).
+
+The order that follows (after the picture): (a) the supervisor gets the fixed settings' meanings (session); then, if the picture scored under 3,
+(b) what to look for (session); (c) each record once in a supervisor request and one list of guesses (replay); (d) shorter approvals in the
+researcher's ledger (replay); (e) the old ledger as one line a record plus where things stand (replay first, then a session); (f) the fixed
+instructions' repeated 2,000 characters (replay); if the picture scored 3 or more, (b) last, as a session without the picture.
+
