@@ -1,4 +1,4 @@
-"""(--ideas on, 2026-12-12: also the report pane, EV.reportBody, and the report card, EV.proposesCard.) Proof 9.2 of the no-rival plan: the page of every stored session, the same before and after (and 9.4: the page of a no-rival session).
+"""(--ideas on, 2026-12-12: also the report pane, EV.reportBody, and the report card, EV.proposesCard, with the server's port written PORT: its share line names it.) Proof 9.2 of the no-rival plan: the page of every stored session, the same before and after (and 9.4: the page of a no-rival session).
     python3 -I same_page.py dump PORT OUT.json SID [SID ...]     the page served on 127.0.0.1:PORT (a scratch server: control.py of one tree)
     python3 -I same_page.py compare OLD.json NEW.json            what differs between two dumps
     python3 -I same_page.py words PORT SID [SID ...]             the no-rival session's page: phrases that must not be on it
@@ -20,7 +20,7 @@ PARTS = """() => { const M = EV.M, out = {}, put = (k, f) => { try { out[k] = St
   put('setting', () => EV.settingCard());
   put('turns', () => EV.turnsFold());
   put('steps', () => JSON.stringify(M.steps.map(s => [s.turn, s.lane, s.kind, s.label])));
-  put('report pane', () => M.report ? EV.reportBody() : 'none'); put('report card', () => EV.proposesCard());
+  put('report pane', () => M.report ? EV.reportBody() : 'none'); put('report card', () => EV.proposesCard().split(location.port).join('PORT'));
   return out; }"""
 FALSE = ("its rival:", "recorded before decision rules named a rival", "undefined", "ruled by the supervisor", "the supervisor rules:", "judged by the AI",
          "Correct pass", "Correct fail", "competes with the guess", "under the rival", "fits the result", "does not fit the result")
