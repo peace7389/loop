@@ -3794,6 +3794,34 @@ def fixed_open(brief):
     return {k: rdma.safe_text(k) for k in rdma.SAFE if k in (brief.get("system") or {}) and k not in (brief.get("knobs") or {})}
 
 
+def settings_part(brief):
+    """What each setting of an RDMA brief's system is, and the marking levels as they act on its ports (item 4 of the list before the baseline, fix 3
+    of the agent-inputs review; the operator, 2026-12-11: "the settings' meanings, and the mark levels as they act on these ports"; the brief is not
+    changed). In each turn's request, after the brief, whose system holds the 60 settings as bare names and values: the meaning of each is the
+    harness's own (rdma.SETTINGS); kminKb and kmaxKb are given per 100 Gb/s and the simulator scales them by a port's speed (longcable.cc,
+    rate / 100e9), so at 25 Gb/s they act at a quarter. "" for any other brief."""
+    if not tools.is_rdma(brief):
+        return ""
+    sysd = brief.get("system") or {}
+    keys = [k for k in sysd if k in rdma.SETTINGS]
+    if not keys:
+        return ""
+    t = "WHAT EACH SETTING OF THE BRIEF'S system IS (its value is the brief's, above):\n" + "".join(f"  {k} ({rdma.SETTINGS[k][2]}): {rdma.SETTINGS[k][4]}\n" for k in keys)
+    try:
+        kmin, kmax = float(sysd["kminKb"]), float(sysd["kmaxKb"])
+        speeds = {"a server's port at its leaf": float(sysd["hostGbps"]), "a leaf-spine port": float(sysd["fabricGbps"])}
+    except (KeyError, TypeError, ValueError):
+        return t + "\n"
+    if len(set(speeds.values())) == 1:
+        g = next(iter(speeds.values()))
+        t += (f"MARKING AS IT ACTS ON THESE PORTS: every port runs at {g:g} Gb/s, so a port starts marking at {kmin * g / 100:g} KB of queue and marks every "
+              f"packet above {kmax * g / 100:g} KB (kminKb {kmin:g} and kmaxKb {kmax:g} are per 100 Gb/s, scaled by the port's speed).\n")
+    else:
+        t += ("MARKING AS IT ACTS ON THESE PORTS (kminKb and kmaxKb are per 100 Gb/s, scaled by the port's speed): "
+              + "; ".join(f"{w}, {g:g} Gb/s: marking starts at {kmin * g / 100:g} KB of queue and is certain above {kmax * g / 100:g} KB" for w, g in speeds.items()) + ".\n")
+    return t + "\n"
+
+
 def fixed_part(brief):
     """The part of each request to the researcher (a turn's, the repair's) after the brief: the rule and one line for each opened setting, with the
     blank line after it; "" without the mode."""
@@ -4654,7 +4682,7 @@ def main():
             shown = {**brief, "how_to_run": HOW_TO_RUN["plain" if arm == "plain" else "other"]} if "how_to_run" in brief else brief
             if not asks_budget and shown["limits"].get("simulations") != budget:   # v2 (C9; s059: "limits": {"simulations": 20} beside "12 granted so far", in an arm that cannot ask for more)
                 shown = {**shown, "limits": {**shown["limits"], "simulations": budget}}
-            user = findings_block(ledger, turn, mode) + (f"BRIEF:\n{json.dumps(shown, indent=1)}\n\n{fixed_part(brief)}SIMULATION BUDGET: " + (f"used up. THIS IS THE LAST TURN: no experiment is accepted{' and budget_request is no longer possible' if asks_budget else ''}. "
+            user = findings_block(ledger, turn, mode) + (f"BRIEF:\n{json.dumps(shown, indent=1)}\n\n{settings_part(brief)}{fixed_part(brief)}SIMULATION BUDGET: " + (f"used up. THIS IS THE LAST TURN: no experiment is accepted{' and budget_request is no longer possible' if asks_budget else ''}. "
                     + last_ask if mode == "budget" else
                     f"closed. THIS IS THE LAST TURN: the last {UNUSABLE} turns gave no usable answer, so the session ends now. Only the final report (report) is accepted in this turn; "
                     "write it from what the ledger holds." if mode == "report" else
