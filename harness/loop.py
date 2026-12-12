@@ -1507,6 +1507,25 @@ def findings_cut(content):
     return {**d, "findings": [], "findings_cut": True} if isinstance(d, dict) else None
 
 
+def measures_part(brief):
+    """The measures' meanings for the researcher's short calls, the repair and the restatement (fix 4 of the agent-inputs review; the operator,
+    2026-12-11: "the short calls get the records the guess cites and the meanings of the measures"): a reply has them in its brief, the short calls
+    had none of them (s078: 0 of the 14 in its 14 short calls)."""
+    outs = brief.get("outputs")
+    return ("THE MEASURES, as the brief describes them: " + "; ".join(f"{k}: {v}" for k, v in outs.items()) + ".\n\n") if isinstance(outs, dict) and outs else ""
+
+
+def cited_part(about, ledger):
+    """The records a guess cites that its restatement does not show already, neither among what was learned since the last guess nor among what
+    has been measured (fix 4 of the agent-inputs review; the operator, 2026-12-11: "the short calls get the records the guess cites"): in s078 a
+    cited record was missing from 4 of 7 restatements (T1 twice, T9, the note N16)."""
+    since = learned_since(ledger)
+    shown = {r["id"] for r in ledger if r["id"] in (since or ()) and r["type"] != "simulation"} | set(re.findall(r"^\s*\[([A-Z]{1,2}\d+)\]", _measured(ledger), re.M))
+    ids = {r["id"]: r for r in ledger}
+    cited = [i for i in dict.fromkeys(x for x in (about or []) if isinstance(x, str)) if i in ids and i not in shown]
+    return ("THE RECORDS YOUR GUESS CITES (those not shown elsewhere here):\n" + "\n".join(record_line(ids[i], ledger) for i in cited) + "\n\n") if cited else ""
+
+
 def meanings_part(brief):
     """What the supervisor is told the measures mean and, for an RDMA network, what the probe's columns mean (fix 1 of the agent-inputs review,
     plans/2026-12-11-agent-inputs-review.md; the operator, 2026-12-11: "give the supervisor the meanings of the measures and of the probe's columns").
@@ -4159,7 +4178,7 @@ def main():
         user = (f"YOUR GUESS WAS NOT ACCEPTED AS YOU STATED IT ({'the supervisor' if by == 'supervisor' else 'the harness'}): {flat(why)}\n\nTHE GUESS AS YOU STATED IT:\n  about: {', '.join(map(str, w.get('about') or []))}\n"
                 f"  result: {flat(w.get('result'))}\n  guess: {flat(w.get('guess'))}\n  revises: {w.get('revises')}\n" + (f"  competes_with: {w.get('competes_with')}\n" if COMP["on"] else "") + "\nWHAT WAS LEARNED SINCE YOUR LAST GUESS:\n"
                 + ("\n".join(record_line(r, ledger) for r in ledger if r["id"] in (since or ()) and r["type"] != "simulation") or "  nothing") + "\n"
-                f"WHAT HAS BEEN MEASURED SO FAR:\n{_measured(ledger)}\n\n" + notebook_part(ledger) + "Restate this guess once, in the same form: about (the ids of the records it starts from), result (that result, with its numbers), "
+                + cited_part(w.get("about"), ledger) + measures_part(brief) + f"WHAT HAS BEEN MEASURED SO FAR:\n{_measured(ledger)}\n\n" + notebook_part(ledger) + "Restate this guess once, in the same form: about (the ids of the records it starts from), result (that result, with its numbers), "
                 "guess (what in the system would make it so), revises (the id of an earlier guess it states more exactly, or null)"
                 + (", competes_with (the id of an earlier guess whose result it explains by another cause, or null: a guess competes with a guess or revises it, never both)" if COMP["on"] else "")
                 + ". It is taken as you restate it; if it still does not meet "
@@ -4418,7 +4437,7 @@ def main():
                 + (f"THE SUPERVISOR'S OBJECTION TO THE TEST ABOVE, WHICH STILL STANDS: {flat(stands)}\n\n" if stands else "")
                 + (live_guesses_text(ledger, hid) if competitors and not no_rival else "")
                 + (f"THE RECORDS THE FEEDBACK AND YOUR GUESS CITE:\n" + "\n".join(record_line(ids[i], ledger) for i in cited) + "\n\n" if cited else "")
-                + f"WHAT HAS BEEN MEASURED SO FAR:\n{_measured(ledger)}\n\n" + (f"THE MEASUREMENTS YOUR ANSWER DEFINES (a rule may name them as name@label):\n{mine}\n" if mine else "") + f"THE KNOBS: {knobs}\n\n" + fixed_part(brief) + notebook_part(ledger) +
+                + measures_part(brief) + f"WHAT HAS BEEN MEASURED SO FAR:\n{_measured(ledger)}\n\n" + (f"THE MEASUREMENTS YOUR ANSWER DEFINES (a rule may name them as name@label):\n{mine}\n" if mine else "") + f"THE KNOBS: {knobs}\n\n" + fixed_part(brief) + notebook_part(ledger) +
                 "Repair this test only. The hypothesis's sentence and its guess stay as they are: a repair changes the rule" + (" and the simulations" if no_rival else ", the guess it competes with and the simulations") + ". If the objection is to the "
                 "sentence itself, no repair meets it: send the test as it stands, and if it is then not run, drop the hypothesis in your next reply and state a new one. decision_rule: the comparison that decides the hypothesis, in the form of your instructions (numbers; measure@label; + - * / and parentheses; abs(), "
                 f"min(), max(); one of < <= > >= == in each comparison; at most {COMPARISONS_MOST} comparisons, joined by AND and OR). "
