@@ -80,8 +80,65 @@ From the researcher's measure and series requests (the ledger's `request` record
 "Before the baseline, only this list, each with its own replay: 1. Qwen's thinking room as supervisor ... 2. Fix 4 without more room: the short
 calls get the records the guess cites and the meanings of the measures. 3. The "repeats" wording. 4. Fix 3: the settings' meanings, and the mark
 levels as they act on these ports. Nothing else. The brief is not changed. Rivals and "the same result" wait for the no-rival decision.
-... A fix whose replay breaks an answer or fails a scripted test stays out; the others go in." What went in and what stayed out: below,
-when the list is done.
+... A fix whose replay breaks an answer or fails a scripted test stays out; the others go in." What went in and what stayed out: below.
+
+### What went in and what stayed out (2026-12-12, 02:56)
+
+All four went in: no replay broke an answer and every scripted test passes. Each was replayed on its own branch, on the local model
+(Qwen/Qwen3.8-Flash-Next-FP8), against s078's recorded requests. Only answers were kept, never the thinking.
+
+| item | what changed | replay | answers broken | scripted tests |
+|---|---|---|---|---|
+| 1. The supervisor's thinking room | `LOCAL_DRAFT = 20000`: the local supervisor may think 20,000 tokens and its answer keeps its share (9,000 becomes 26,500 in all); its follow-up question keeps 1,000 (the operator, 2026-11-22); the researcher is unchanged | s078's 51 supervisor requests once at each room (below) | 0 of 118 | pass |
+| 2. Fix 4: the short calls | the restatement and the repair are told the measures' meanings (2,168 characters); a restatement also gets the records its guess cites that it was not shown (s078: T1 twice, T9, N16) | s078's 14 short calls, recorded and fixed, twice each (56) | 0 of 56 | pass |
+| 3. "Repeats" | the defect now reads: "... and that earlier one has already been ruled on (a ruling was given on it, or on a hypothesis that follows from it); an earlier one with no ruling yet does not make this defect" (the operator's rule of 11-18: "a repetition of something already ruled on") | the 17 of s078's supervisor requests that define the defect, at the room of item 1, twice each (34) | 0 of 34 | pass |
+| 4. Fix 3: the settings | each turn request of an RDMA brief gets every setting's meaning and the marking levels as they act on these ports ("every port runs at 25 Gb/s, so a port starts marking at 100 KB of queue and marks every packet above 400 KB"), 8,468 characters for long-cable-compare-3 | s078's turn requests of turns 1, 5, 9 and 12, recorded and fixed, twice each (16) | 0 of 16 | pass |
+
+Item 1, the rule ("Choose the smallest room at which fewer than a quarter of the calls hit the limit. If most calls still hit 20,000, or
+a call takes more than 3 minutes on average, keep the present room"), two calls at a time:
+
+| room | calls that hit the limit | seconds per call: median, mean, longest | final outcomes that differ from the present room |
+|---|---|---|---|
+| present (2,500 of 9,000) | 50 of 51 (98%) | 41, 45, 87 | - |
+| about 8,000 | 13 of the first 16; stopped there, as it could no longer fall under a quarter | 110, 106, 129 | 6 of 25 (24%) |
+| 20,000 | 7 of 51 (14%) | 153, 166, 277 | 20 of 74 (27%) |
+
+Chance: the same requests twice at the present room differ in 14 of 74 final outcomes (19%). With 20,000 the supervisor approves more
+guesses (21 of 29; present 18; DeepSeek 20 to 22) and fewer tests (10 of 25; present 13), raises fewer findings at its looks (3 of 10;
+present 6) and rules inconclusive more often (4 of 9; present 1). Cost: a supervisor call takes 2 to 3 minutes instead of under one; for a
+session like s078 (51 supervisor requests) about an hour more. Keys, seconds and token counts: checks/replay_meanings/room.
+
+Items 2 to 4, beyond "nothing broke":
+- Item 2: fields that agree, the same request twice 35 and 36 of 49; recorded against fixed 143 of 196 (73%), the same as chance. Thinking
+  ended at its limit: recorded 24 of 28, fixed 21 of 28; 80 s a call either way.
+- Item 3: final outcomes, its two rounds against each other 6 of 40 differ; against item 1's run of the same requests 5 and 7 of 40.
+  "Repeats" given 2 times in each run, as before. 8 of the 34 calls hit the limit, 178 s a call.
+- Item 4: answers that use the marking levels 2 of 8 (recorded 1 of 8). Fields that agree, the same request twice 14 of 24 either way;
+  recorded against fixed 59 of 96. Moves: turn 1 chose an experiment in 1 of 2 answers (recorded 0 of 2); turn 5 in 2 of 2 (recorded 1 of 2).
+
+Scripted tests (~/research/tools/harness_checks), on each branch and on the merged tree: supervised, rdma, guess_restate,
+repair_structure, room, tolerance, cite_readings, keep_readings, models, findings, stage5 pass. Three tests were changed to follow
+the decisions, not to pass a fault (copies of the old ones kept):
+- test_room and test_stage5 expected the local supervisor's old 2,500. They now expect the harness's LOCAL_DRAFT and pass on main (None) and
+  on the new tree (20,000). test_stage5 found that item 1 at first also gave the follow-up question 20,000; fixed before the merge.
+- test_findings compares old sessions' text with the harness before; s046's changes in one place, the reworded definition. It now treats a
+  reworded definition as the same, and passes on main and on the new tree.
+- test_a3_a4 fails, the same way on main: it expects the instructions to differ from those before A3/A4 (12-08) in one line only, and
+  later merges changed more. Left as it is (list below).
+
+Nothing else went in. The brief is unchanged; rivals and "the same result" wait for the no-rival decision.
+
+### Found while doing the list, for after the baseline
+
+1. The supervisor is not shown the fixed settings (item 4 gives them to the researcher only).
+2. On OpenRouter the supervisor's follow-up question thinks up to 20,000, not the operator's 1,000 of 11-22 (remote_room, since DeepSeek
+   became the supervisor; not in use now).
+3. test_a3_a4 is out of date (above).
+4. From the picture branch: the restatement and the second look get no picture blocks.
+5. The brief says "lossless" while the switches' headroom is 1,024 KB (needed: 45,780 KB at 1,000 km).
+6. Per-flow data is not shown to the agents.
+7. The tests in ~/research/tools/harness_checks are in no repository: their changes are not tracked.
+8. Frames (branch frames, 9e107a5): ev_notebook's two lines on the old heading need updating; ev_words on s014 is at 426 ms of its 400.
 
 ## The baseline sessions
 
