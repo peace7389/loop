@@ -1634,3 +1634,7 @@
 {"session": "s080", "id": "r002", "policy": "share", "seconds": 37.3}
 {"session": "s080", "id": "r003", "policy": "share", "seconds": 52.8}
 {"session": "s080", "id": "r004", "policy": "share", "seconds": 222.2}
+{"session": "s080", "id": "r005", "policy": "share", "seconds": 127.7}
+{"session": "s080", "id": "r006", "policy": "share", "seconds": 221.5}
+{"session": "s080", "id": "r007", "policy": "share", "seconds": 154.0}
+{"session": "s080", "id": "r008", "policy": "share", "seconds": 172.0}
