@@ -139,6 +139,8 @@ Nothing else went in. The brief is unchanged; rivals and "the same result" wait 
 6. Per-flow data is not shown to the agents.
 7. The tests in ~/research/tools/harness_checks are in no repository: their changes are not tracked.
 8. Frames (branch frames, 9e107a5): ev_notebook's two lines on the old heading need updating; ev_words on s014 is at 426 ms of its 400.
+9. session.json's flags.supervisor for a supervisor on the model server still gives draft_tokens(9,000) = 2,500, not LOCAL_DRAFT (item 1's slip;
+   found at s080's start; the calls themselves use 20,000).
 
 ## The baseline sessions
 
@@ -155,3 +157,4 @@ sessions run with the local model as the supervisor too; no OpenRouter key is ne
 | session | commit | started | ended | how | note |
 |---|---|---|---|---|---|
 | s079 | main b336cee, harness 2d50203 (fix 1) | 12-11 22:27 | 12-11 22:37 | stopped from outside | not a baseline: stopped by the operator before any agent call (the default simulation only), to put in the fixes below first |
+| s080 | main b53fd3c, harness dd8b8b2 (fix 1 and the list) | 12-12 02:57 | | | baseline 1; no background agent running at its start, so its minutes count. Its session.json says the supervisor's draft_tokens is 2,500: a slip of item 1, which did not update that record for the supervisor on the model server; the calls are sent with 20,000 (calls.jsonl thinking_limit). The same in s081 and s082; corrected after the baseline (list above, item 9) |
