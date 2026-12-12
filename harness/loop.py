@@ -881,7 +881,7 @@ def room(model, system, draft, max_tokens):
         return max_tokens, 0
     if model in REMOTE and system == SUPERVISOR:
         return remote_room(max_tokens)
-    if LOCAL_DRAFT and system == SUPERVISOR:   # the supervisor on the model server, with a room of its own (2026-12-11)
+    if LOCAL_DRAFT and system == SUPERVISOR and max_tokens > AGAIN_TOKENS:   # the supervisor on the model server, with a room of its own (2026-12-11); its follow-up question keeps its 1,000 (the operator, 2026-11-22)
         return remote_room(max_tokens, LOCAL_DRAFT)
     return max_tokens, draft_tokens(max_tokens, system == SUPERVISOR)
 
