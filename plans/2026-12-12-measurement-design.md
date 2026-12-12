@@ -154,3 +154,34 @@ proof, a replay of the local model ordering listeners on stored states (how many
 - How much listening to every packet slows a run (a guess: 10 to 30 %).
 - The exact columns of flows and ports, and whether whole-run totals (ports.csv) confuse an agent used to the measured part: each meaning
   will say its window.
+
+## 10. Stage 1: built, checked, waiting to be merged (2026-12-12, 21:30)
+
+Branch `stage1` (8393028), pushed, **not merged**: it is merged after the picture session or sessions.
+
+- Every simulation run with the probe gets a plain twin. The plain run writes runs/<id>/, and its files are the result. The listened run
+  writes runs/<id>/_listen/. Only probe.csv and probe.json are taken from it, and only if every other file is the same (summary.json and
+  run_info.txt without folder paths, the run's name and wall_seconds). probe() re-runs use the same comparison.
+- probe() runs nothing when the run already keeps a record at the step asked or a finer one: its own, or the picture's, which then
+  becomes probe.csv with its probe.json. probes.jsonl says where the record came from. The picture run's probe.json is now kept
+  (picture_probe.json).
+- R2: measure and the measurements read `of` and the level statistics in one place. R3: the list of statistics is written into the
+  answer format from tools.MEASURE_STATS; crossings, corr, lag and `with` left loop.py and the page.
+
+Checks run (no model, no simulation):
+
+| check | result |
+|---|---|
+| requests rebuilt with the stage-1 harness (checks/picture/rebuilt_requests.sh) | s080 58/58, s081 48/48, s082 59/59 byte for byte, ledgers identical; s083 so far 47/47 |
+| answer formats of all 43 briefs (built_formats.py) | 43/43 byte for byte; negative control (the list reordered) fails as it should |
+| measure and measurements, the same inputs to the old and the new harness (same_refusals.py) | 9,057 inputs, 0 different answers; one input the format cannot carry (a measurement with `with`, which schema.json forbids) is no longer refused |
+| the every-file comparison on copies of two stored runs (same_files_check.py) | 14/14 cases (paths, name, wall_seconds ignored; one byte, a missing line, a missing or extra file caught; the listener's records ignored) |
+
+Still to run, after s083 ends (they run simulations): test_picture.py; a tiny-brief session that shows every listened simulation has a
+twin, a probe at 1 ms after the picture runs nothing, and one at 10 us runs again.
+
+Cost: at most 4 simulations per experiment on long-cable-compare-3, so at most 8 at once with the twins, on 256 cores. A twin runs at
+the same time as its simulation, so wall time does not change.
+
+Found while building, for a later stage (it changes what the agents read): the refusal "measurements is a list of at most 8, each with
+name, of, stat, t_from, t_to, level and with" still names `with`, which no format has.
