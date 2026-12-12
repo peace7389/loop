@@ -270,6 +270,20 @@ timely "packets dropped: 10744 before 100 ms, 0 after"; S4 adaptive + dctcp "all
 of point 1; at 25 ms steps the cut at 30-40 ms does not show). Points 3 and 4 were shown and not used: what step (b), what to look
 for, is about.
 
+### Scoring with the ideas list (the operator, 2026-12-12)
+
+"A key point of the answer key that appears only in b, as not tested, counts as partly." b is the final report's list of ideas with
+their standing (plans/2026-12-12-ideas-free-and-tracked.md). Every session can be read this way, since b is computed from the ledger;
+for comparison the earlier ones are rescored the same way:
+
+| | s080 | s081 | s082 | s083 |
+|---|---|---|---|---|
+| report only (as above) | 1 | 1 | 1 | 1.5 |
+| with b | 1 | 1 | 1 | 2.0: point 3 partly from Y12, not tested ("hpcc's collapse at 1000 km is driven by an early transient loss/feedback event before the measured part … with 73558 drops before 100 ms") |
+
+s084 and later sessions are scored both ways. Not covered by the rule, and not met so far: a key point in b as tested and held but left
+out of the report, or as given up or failed.
+
 ### Which setting the later sessions run on, and what each is compared with (the operator's item 9, 2026-12-12)
 
 The picture's score is s083's and s084's together (their mean); under 3 unless s084 scores 4.5 or more. Under 3, the agreed order
