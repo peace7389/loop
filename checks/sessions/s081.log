@@ -1,0 +1,2 @@
+/home/chunguck.kim/miniforge3/bin/python3 /home/chunguck.kim/project/harness/loop.py --session s081 --brief long-cable-compare-3 --draft on --temperature 0.3 --policy share --baseline on --arm supervised --supervisor-model local
+session s081 (brief long-cable-compare-3): /home/chunguck.kim/project/sessions/s081
