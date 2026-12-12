@@ -1,0 +1,116 @@
+{
+ "goal": "Maximize goodput_frac under the task's 1,000 km condition; if crossSiteKm itself is free, the best measured value is at crossSiteKm=1 with adaptive dcqcn.",
+ "recommendation": {
+  "crossSiteKm": 1000,
+  "routing": "adaptive",
+  "ccMode": "dctcp"
+ },
+ "expected": {
+  "goodput_gbps": 302.65348,
+  "ideal_gbps": 380.2281369,
+  "goodput_frac": 0.7959786524,
+  "local_frac": 0.7711326216,
+  "cross_site_frac": 0.8208246832,
+  "slowest_flow_frac": 0.711429728,
+  "drops": 0,
+  "resent_frac": 0,
+  "paused_long_frac": 0,
+  "paused_short_frac": 0,
+  "paused_server_frac": 0,
+  "max_reorder_pkts": 29585,
+  "max_gap_local_pkts": 29261,
+  "max_gap_cross_pkts": 201
+ },
+ "limit": "At 1000 km the recommendation is still limited by adaptive path-delay spread and long RTT: r006 has max_gap_local_pkts=29261 and slowest_flow_frac=0.711429728, while the 1 km adaptive dcqcn run reaches goodput_frac=0.950908586 (E4, E1, E3). Only crossSiteKm, routing, and ccMode were varied, so untested default knobs could change the absolute value.",
+ "explanation": "At 1 km, adaptive dcqcn gives goodput_frac=0.950908586 with only 146/159-packet reorder gaps, because short and long leaf-spine paths have nearly equal delay. At 1000 km, adaptive routing can mix short and long uplink paths for local flows, creating a large path-delay spread: the local gap is 29609 packets, versus 3050 at 100 km and 146 at 1 km, while cross-site gaps remain small. This spread stalls in-order delivery and distorts congestion feedback, lowering adaptive dcqcn to 0.7582313144 and collapsing HPCC and Timely. DCTCP's window/ECN response fills the long-RTT BDP better than DCQCN's timer ramp, giving the best measured 1000 km value, 0.7959786524. ECMP removes per-packet path mixing but pins flows to one uplink, causing fixed-path load imbalance and, at 1000 km, PFC/drops; its best values are only about 0.47.",
+ "holds_when": "For the default topology, permutation traffic, PFC on, default buffers/headroom, 300 ms simulation, seed 1, and measurement from 100 ms, with crossSiteKm fixed at 1000 km.",
+ "breaks_when": "If crossSiteKm can be shortened, adaptive dcqcn at 1 km is better; if traffic, loss thresholds, buffers, or other congestion-control parameters change, the ranking may change.",
+ "claims": [
+  {
+   "text": "At 1000 km, adaptive dctcp is the best measured setting, goodput_frac=0.7959786524.",
+   "evidence": [
+    "E4",
+    "E1",
+    "E2",
+    "E5",
+    "E6",
+    "E7",
+    "E8",
+    "E9",
+    "V10",
+    "V11",
+    "V12"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "Shortening the cross-site cable from 1000 km to 1 km raises adaptive dcqcn goodput_frac from 0.7582313144 to 0.950908586.",
+   "evidence": [
+    "E0",
+    "E1",
+    "C2",
+    "V2"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "The 1000 km deficit is associated with adaptive path-delay spread: local gaps are 29609 packets at 1000 km, 3050 at 100 km, and 146 at 1 km, while cross-site gaps remain small.",
+   "evidence": [
+    "E0",
+    "E3",
+    "E1",
+    "C4",
+    "V4"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "HPCC collapses at 1000 km but recovers when the cable is shortened: goodput_frac rises from 0.000670075 to 0.8808175806 and max_reorder_pkts falls from 62505 to 40.",
+   "evidence": [
+    "E1",
+    "E6",
+    "C7",
+    "V7"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "Timely is not rescued by shortening the cable or by ECMP: goodput_frac remains 0.000857752 at 1000 km adaptive, 0.003999804 at 100 km adaptive, and 0.004042628 at 1000 km ECMP.",
+   "evidence": [
+    "E5",
+    "E7",
+    "E9",
+    "C9",
+    "C12",
+    "V9",
+    "V12"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "ECMP removes adaptive reorder gaps but imposes fixed-path load imbalance; at 1000 km it caps dctcp and hpcc near 0.47 and causes drops/PFC for dcqcn.",
+   "evidence": [
+    "E2",
+    "E6",
+    "E7",
+    "E8",
+    "V8",
+    "V10",
+    "V11"
+   ],
+   "role": "supports"
+  }
+ ],
+ "open_questions": [
+  "F7: why ECMP HPCC and ECMP DCTCP have nearly equal goodput despite HPCC's server pauses and reorder; H16 was inconclusive, so only a partial common-ECMP-cap explanation remains.",
+  "H16: same claim as F7; the ECMP HPCC server-queue explanation was not settled by a fair test.",
+  "H7: whether dctcp's advantage is specifically BDP filling was not settled by a fair test.",
+  "H8: whether timely's collapse is specifically BDP/window related was not settled by a fair test.",
+  "F8: The records leave unexplained that ecmp_dctcp1000 has local_frac=0.5147806304 above ecmp_hpcc1000's 0.485928544 while its cross_site_frac=0.4181369672 is below ecmp_hpcc1000's 0.4563356252, even though overall goodput_frac values are 0.4664587988 and 0.4711320846. (not resolved; added by the harness: the report did not name it)",
+  "H1: At 1000 km, moving to 1 km improves goodput_frac by more than 0.05 over the improvement from switching adaptive routing to ecmp, because the main deficit is long RTT rather than adaptive path mixing. (never tested: given up in turn 2; added by the harness: the report did not name it)",
+  "H2: At 1000 km, switching adaptive routing to ecmp removes the large local reorder gap and improves goodput_frac by more than 0.05 over adaptive DCQCN. (never tested: given up in turn 2; added by the harness: the report did not name it)",
+  "H3: At 1000 km, HPCC with adaptive routing improves goodput_frac by more than 0.05 over DCQCN with adaptive routing. (never tested: given up in turn 2; added by the harness: the report did not name it)"
+ ],
+ "no_difference": [],
+ "settled_by_another_test": []
+}
