@@ -1,0 +1,93 @@
+{
+ "goal": "Maximize goodput_frac at crossSiteKm=1000 as the task asks; the unrestricted maximum is crossSiteKm=1 adaptive dcqcn.",
+ "recommendation": {
+  "crossSiteKm": 1000,
+  "routing": "adaptive",
+  "ccMode": "dctcp"
+ },
+ "expected": {
+  "goodput_gbps": 302.65348,
+  "ideal_gbps": 380.228137,
+  "goodput_frac": 0.7959786524,
+  "local_frac": 0.7711326216,
+  "cross_site_frac": 0.8208246832,
+  "slowest_flow_frac": 0.711429728,
+  "drops": 0,
+  "resent_frac": 0,
+  "paused_long_frac": 0,
+  "paused_short_frac": 0,
+  "paused_server_frac": 0,
+  "max_reorder_pkts": 29585,
+  "max_gap_local_pkts": 29261,
+  "max_gap_cross_pkts": 201
+ },
+ "limit": "At 1000 km adaptive dctcp is limited by long-RTT feedback and adaptive path skew: r005 still has max_gap_local_pkts=29261 and local_frac=0.7711326216, below 1 km dcqcn local_frac=0.954073528; ecmp alternatives are limited by fixed-hash starvation (E3 slowest_flow about 7e-05).",
+ "explanation": "At 1 km all adaptive paths have equal delay, so dcqcn fills server links and reaches 0.950908586. At 1000 km adaptive routing splits packets over 10 us and 10 ms paths, creating about 10 ms skew (r001 local gap 29609) and stale feedback; dcqcn falls to 0.7582313144. dctcp's windowed ECN control tolerates the long RTT and raises goodput_frac to 0.7959786524, the best tested 1000 km setting. ecmp removes skew but fixed per-flow uplink hashing starves some flows, capping dctcp/hpcc near 0.47; hpcc and timely collapse under adaptive 1000 km because unequal path skew breaks their feedback, while they are healthy at 1 km.",
+ "holds_when": "For this 4x4 fat tree, permutation traffic seed 1, 300 ms simulation, PFC lossless defaults, and the three knobs only.",
+ "breaks_when": "If traffic pattern/seed, buffer/headroom/PFC, flow size, or path-delay asymmetry changes, or if routing can avoid unequal path delays, the best ccMode/routing could change.",
+ "claims": [
+  {
+   "text": "At 1 km adaptive dcqcn is the best tested setting, goodput_frac=0.950908586.",
+   "evidence": [
+    "E1",
+    "E4"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "At 1000 km adaptive dctcp is the best tested setting, goodput_frac=0.7959786524.",
+   "evidence": [
+    "E1",
+    "E2",
+    "E3",
+    "E6",
+    "C4",
+    "V4",
+    "C10",
+    "V10"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "The 1 km to 1000 km drop is caused by adaptive path-length skew and long RTT, not drops or pauses.",
+   "evidence": [
+    "E0",
+    "E1",
+    "E5",
+    "E2",
+    "V1",
+    "V9"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "ecmp removes skew but fixed-hash imbalance starves flows, limiting goodput to about 0.47.",
+   "evidence": [
+    "E1",
+    "E3",
+    "T9",
+    "T10",
+    "V6",
+    "V7"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "hpcc's 1 km deficit versus dcqcn comes from underfilled links with no marks, consistent with targetUtil headroom.",
+   "evidence": [
+    "T22",
+    "T19",
+    "E4",
+    "E5"
+   ],
+   "role": "supports"
+  }
+ ],
+ "open_questions": [
+  "F5: whether the 1 km dctcp reorder advantage is caused by a window cap or by lower load/queues; parked.",
+  "H10: dropped untested; its claim is directly observed by T23/T24.",
+  "F7: E6 ecmp timely has max_gap_local_pkts=0 but max_gap_cross_pkts=262142 and resent_frac=0.03330328624 with drops=0, while ecmp dctcp r007 and ecmp hpcc r008 have max_gap_cross_pkts=0 and resent_frac=4.501175257e-06 and 9.288246328e-06 respectively, which is unexplained. (not resolved; added by the harness: the report did not name it)"
+ ],
+ "no_difference": [],
+ "settled_by_another_test": []
+}
