@@ -43,6 +43,21 @@
 .ev .s-lane .sl-t { font-size: var(--f-note); font-weight: 600; fill: var(--text-primary); pointer-events: none; } .ev .s-lane .sl-t.sl-on { fill: #fff; }
 .ev .s-lane .sl-ret .sl-frame { stroke: var(--text-secondary); stroke-dasharray: 3 2; } .ev .s-lane .sl-ret .sl-t { font-weight: 400; } .ev .s-lane .sl-not { stroke: var(--text-primary); stroke-width: 2; fill: none; } .ev .sl-grad { display: inline-block; width: 72px; height: 12px; margin: 0 6px; border-radius: 4px; vertical-align: -1px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-secondary) 35%, transparent); } .ev .sl-name { color: var(--text-secondary); } .ev .sl-scale { white-space: nowrap; display: inline-block; } .ev .sl-end { font-variant-numeric: tabular-nums; } .ev .map-key .mk[data-wrap] { white-space: normal; }
 .ev .s-lane .sl:hover .sl-frame, .ev .s-lane .sl:focus .sl-frame, .ev .s-lane .sl.f-me .sl-frame, .ev .s-lane .sl.f-rel .sl-frame { stroke: var(--live); stroke-width: 2; stroke-dasharray: none; }
+.ev .s-lane .sl-fr { fill: none; stroke: color-mix(in srgb, var(--text-secondary) 60%, transparent); stroke-width: 1; pointer-events: none; } .ev .s-lane .sl-xl { cursor: pointer; outline: none; } .ev .s-lane .sl-xh { fill: transparent; }
+.ev .s-lane .sl-xt { font-size: var(--f-note); fill: var(--text-secondary); } .ev .s-lane .sl-xl:hover .sl-xt, .ev .s-lane .sl-xl:focus .sl-xt { fill: var(--text-primary); text-decoration: underline; } .ev .s-lane .sl-ref { font-weight: 400; }
+.ev .ev-map.f-on g.sl-x { opacity: .35; }
+.ev .nb-frame { border: 1.5px solid color-mix(in srgb, var(--text-secondary) 45%, transparent); border-radius: 10px; padding: 0 7px 3px; margin: 8px 0 9px; }
+.ev div.nb-frame.later { visibility: visible; opacity: 1; border-color: transparent; pointer-events: none; }
+.ev .nb-fh { padding: 5px 3px 3px; font-size: var(--f-text); cursor: pointer; border-radius: 6px; } .ev .nb-fh:hover, .ev .nb-fh.sel { background: color-mix(in srgb, var(--text-primary) 6%, transparent); } .ev .nb-fh .nb-fwhat { color: var(--text-secondary); } .ev .nb-fh .nb-fwhat [data-own] { color: var(--text-primary); } .ev .nb-fh .nb-mark { margin-left: 6px; }
+.ev .nb-fsims { display: grid; grid-template-columns: 14px max-content minmax(0, max-content) minmax(0, 1fr); gap: 3px 7px; align-items: baseline; margin: 1px 3px 5px; font-size: var(--f-sec); }
+.ev .nb-fs { display: contents; } .ev .nb-fnow { display: block; grid-column: 1 / -1; } .ev .nb-fm { text-align: center; } .ev .nb-fd { min-width: 0; } .ev .nb-flab { color: var(--text-secondary); font-size: var(--f-note); overflow-wrap: anywhere; }
+.ev .nb-fid { display: inline-block; padding: 0 5px; border: 1px solid color-mix(in srgb, var(--text-primary) 40%, transparent); border-radius: 4px; font-weight: 600; line-height: 1.35; color: var(--text-primary); text-decoration: none; cursor: pointer; background: var(--surface-1, #fff); }
+.ev a.nb-fid:hover { border-color: var(--live); } .ev .nb-fs-back .nb-fid { border-style: dashed; border-color: var(--text-secondary); font-weight: 400; } .ev .nb-fplan { color: var(--text-muted); font-weight: 400; cursor: default; }
+.ev .nb-fref { font-weight: 700; } .ev .nb-fback { color: var(--text-secondary); white-space: nowrap; } .ev .nb-fset { display: inline-block; max-width: 100%; overflow-wrap: anywhere; } .ev .nb-fn { margin-left: 2px; padding: 0 6px; border: 1px solid var(--text-secondary); border-radius: 999px; font-size: var(--f-note); white-space: nowrap; }
+.ev .nb-uses { margin-top: 3px; } .ev .nb-uses .nb-fid { font-size: var(--f-note); padding: 0 4px; } .ev .nb-uoff { margin-left: 2px; }
+.ev .nb-lgfr { display: inline-block; width: 15px; height: 10px; margin-right: 4px; border: 1.5px solid color-mix(in srgb, var(--text-secondary) 55%, transparent); border-radius: 3px; }
+.ev .nb-lgback { display: inline-block; margin-right: 4px; padding: 0 3px; border: 1px dashed var(--text-secondary); border-radius: 3px; font-style: normal; font-size: var(--f-note); line-height: 1.2; }
+.ev .sim-in { margin: 0 0 6px; }
 .ev .ev-map g[data-node], .ev .ev-map g.fb, .ev .ev-map g.sl, .ev .ev-map path.edge, .ev .ev-map g[data-late-test], .ev .ev-map g[data-explore] { transition: opacity .12s; }
 .ev .ev-map.f-on g[data-node]:not(.f-me):not(.f-rel), .ev .ev-map.f-on g.fb:not(.f-me):not(.f-rel), .ev .ev-map.f-on g.sl:not(.f-me):not(.f-rel) { opacity: .25; }
 .ev .ev-map.f-on path.edge, .ev .ev-map.f-on g[data-late-test], .ev .ev-map.f-on g[data-explore], .ev .ev-map.f-on g[data-to-answer] { opacity: .2; }
@@ -279,14 +294,26 @@ Object.assign(EV, {
     const M = EV.M, e = EV.e, sims = M.sims.filter(s => EV.seen(s.id)); if (!sims.length) return { h: 0, svg: '' };
     const G = EV.simGoal(), val = s => (G.target && s.metrics && typeof s.metrics[G.target] === 'number' ? s.metrics[G.target] : null), top = Math.max(0, ...sims.map(s => val(s) || 0));
     const num = (k, x) => { const [u, f] = EV.unit(k); return typeof x !== 'number' ? '–' : (+f(x).toPrecision(4)).toLocaleString('en-US') + (u ? ' ' + u : ''); }, opSay = { '<=': 'at most', '>=': 'at least', '<': 'under', '>': 'over', '==': 'exactly' };
-    const fl = s => (EV.simFixed && EV.simFixed(s).length ? '⚑' : ''), BH = 18, GAP = 3, ROW = BH + 8, W1 = Math.round(8 + 7.2 * Math.max(...sims.map(s => String(s.id).length + fl(s).length))), wOf = () => W1, byTurn = {}, color = EV.simColor(G.target);   // one width for all, that of the longest id (2026-11-24, the operator: "all to be equal size for neatness"); fl: the flag of a simulation beyond the brief
+    // ◎: the reference of its experiment (EV.simRef, the same simulation the notebook's frame and the simulation's pane name), before its id; every box keeps room for it
+    const refOf = Object.fromEntries(M.exps.map(x => [x.id, EV.simRef(x)])), RM = sims.some(s => refOf[s.exp] === s) ? 10.5 : 0;
+    const fl = s => (EV.simFixed && EV.simFixed(s).length ? '⚑' : ''), BH = 18, GAP = 3, W1 = Math.round(8 + RM + 7.2 * Math.max(...sims.map(s => String(s.id).length + fl(s).length))), byTurn = {}, color = EV.simColor(G.target);   // one width for all, that of the longest id (2026-11-24, the operator: "all to be equal size for neatness"); fl: the flag of a simulation beyond the brief
+    const order = {}; M.exps.forEach(x => EV.frSims(x).forEach((s, i) => { order[s.id] = i; }));
     sims.forEach(s => { const t = EV.simTurnOf(s); (byTurn[t] = byTurn[t] || []).push(s); });
-    // the chips of a turn fill its column from the left and go on in a next row where the column ends
-    const place = {}; let rows = 1;
-    Object.values(byTurn).forEach(list => { let x = 0, row = 0; list.forEach(s => { const w = wOf(s); if (x > 0 && x + w > o.NW + o.GX / 2 - 4) { x = 0; row++; }   /* a row may reach into the gap, up to the line between two turns */ place[s.id] = { dx: x, row, w }; x += w + GAP; }); rows = Math.max(rows, row + 1); });
-    const yTop = o.y0 + 12;
-    const marks = Object.entries(byTurn).flatMap(([t, list]) => { const x0 = +t <= 0 || !o.cols.includes(+t) ? (+t <= 0 ? 6 : null) : o.colX(+t); if (x0 == null) return [];
-      return list.map(s => { const P = place[s.id], x = x0 + P.dx, y = yTop + P.row * ROW, BW = P.w, v = val(s), lvl = s.error ? 0 : v == null || !top ? 30 : Math.round(12 + 73 * v / top), rel = EV.simRel(s), ok = EV.simMeets(s, G), key = `${s.id}|board`;
+    // the chips of one experiment stand in a thin frame with the experiment's id under it (2026-12-11, the operator), in the order of its plan; the frames of
+    // a turn stand one under the other in its column; inside a frame the chips go on in a next row where the column ends. A row may reach into the gap up to
+    // the line between two turns, on the right as before; where one more chip then fits in a row, the frame also starts left of the column, up to the line
+    // before it. The frame stays between those two lines, so the board is no wider.
+    const PX = 3, PT = 6, PB = 3, GY = 4, LH = 13, FG = 5, LIM = o.NW + o.GX / 2 - 4, room = t => (+t <= 0 ? 0 : o.GX / 2 - 4), fit = w => Math.max(1, Math.floor((w - 2 * PX + GAP) / (W1 + GAP))), place = {}, frames = []; let lane = 0;
+    Object.entries(byTurn).forEach(([t, list]) => { let y = 0; [...new Set(list.map(s => s.exp))].forEach(xid => { const ss = list.filter(s => s.exp === xid).sort((a, b) => (order[a.id] ?? 0) - (order[b.id] ?? 0));
+      let per = fit(LIM), shift = 0; if (ss.length > per && fit(LIM + room(t)) > per) { per = Math.min(ss.length, fit(LIM + room(t))); shift = Math.max(0, 2 * PX + per * W1 + (per - 1) * GAP - LIM); }
+      ss.forEach((s, i) => { place[s.id] = { dx: PX - shift + (i % per) * (W1 + GAP), dy: y + PT + Math.floor(i / per) * (BH + GY), w: W1 }; });
+      const rows = Math.ceil(ss.length / per), k = Math.min(ss.length, per), h = PT + rows * BH + (rows - 1) * GY + PB; frames.push({ t, xid, y, dx: -shift, w: 2 * PX + k * W1 + (k - 1) * GAP, h, sims: ss }); y += h + LH + FG; }); lane = Math.max(lane, y); });
+    const yTop = o.y0 + 12, colOf = t => (+t <= 0 || !o.cols.includes(+t) ? (+t <= 0 ? 6 : null) : o.colX(+t));
+    const boxes = frames.map(f => { const c0 = colOf(f.t), x0 = c0 == null ? null : c0 + f.dx, y = yTop + f.y; if (x0 == null) return '';
+      return `<g class="sl-x" data-exp="${e(f.xid)}" data-turn="${f.t}" data-n="${f.sims.length}" data-step="${Math.min(...f.sims.map(s => M.recStep[s.id] ?? 0))}"><rect class="sl-fr" x="${x0}" y="${y}" width="${f.w.toFixed(1)}" height="${f.h}" rx="5"/>`
+        + `<g class="sl-xl" data-act="open" data-t="exp" data-id="${e(f.xid)}" data-wd="x:${e(f.xid)}" tabindex="0"><rect class="sl-xh" x="${x0}" y="${y + f.h}" width="${Math.max(30, f.w).toFixed(1)}" height="${LH}"/><text class="sl-xt" x="${x0 + 2}" y="${y + f.h + 11}">${e(f.xid)}</text></g></g>`; }).join('');
+    const marks = Object.entries(byTurn).flatMap(([t, list]) => { const x0 = colOf(t); if (x0 == null) return [];
+      return list.map(s => { const P = place[s.id], x = x0 + P.dx, y = yTop + P.dy, BW = P.w, v = val(s), lvl = s.error ? 0 : v == null || !top ? 30 : Math.round(12 + 73 * v / top), rel = EV.simRel(s), ok = EV.simMeets(s, G), key = `${s.id}|board`, xr = M.expById[s.exp], r = refOf[s.exp];
         const net = EV.simNet(s), kn = (M.brief && M.brief.knobs) || {}, off = Object.keys(s.params || {}).filter(k => kn[k] && 'default' in kn[k] && !EV.chSame(s.params[k], kn[k].default));
         const cf = EV.simFixed ? EV.simFixed(s) : [];   // the fixed settings it changed, with a reason (the change-fixed mode, 2026-12-11)
         EV.OBJ_SAYS[key] = { title: `${s.id} ${s.label || ''}`, what: `simulation · turn ${t}${s.same_as ? ' · the result of ' + s.same_as + ', not run again' : ''}${cf.length ? ' · ' + EV.BEYOND : ''}`,
@@ -294,10 +321,11 @@ Object.assign(EV, {
             ...(cf.length ? [['Beyond the brief', `it changed ${cf.length === 1 ? 'a setting' : cf.length + ' settings'} the brief fixes: ${cf.map(c => `${EV.chName(c.k)}, because ${c.why || 'no reason recorded'}`).join('; ')}`]] : []),
             ...(s.error ? [['Result', 'it failed: no measurement']] : G.target && v != null ? [[EV.chMeasure(G.target), num(G.target, v) + (top && v === top ? ' (the largest so far)' : '')]] : []),
             ...G.conds.filter(c => typeof (s.metrics || {})[c.k] === 'number').map(c => [EV.chMeasure(c.k), `${num(c.k, s.metrics[c.k])} · the aim asks ${opSay[c.op]} ${num(c.k, c.v)}: ${EV.simMeets(s, { conds: [c] }) ? 'met' : 'not met'}`]),
+            ...(xr && r ? [['Its experiment', r === s ? `${xr.id}: ◎ its reference, ${EV.refWhy(xr, s)}` : `${xr.id}: its reference is ${r.id}; this one differs from it in ${(d => (d.length ? d.map(q => EV.frSay(q.k, q.v)).join(', ') : 'nothing but its record'))(EV.frDiff(s, r))}`]] : []),
             ['Read by', rel.hyps.length ? rel.hyps.map(h => `${h} (${(M.hypById[h] || {}).state || 'open'})`).join(', ') : 'no decision rule'], ...(rel.fnds.length ? [['Findings on it', rel.fnds.join(', ')]] : [])] };
-        return `<g class="sl${s.same_as ? ' sl-ret' : ''}${s.error ? ' sl-err' : ''}" data-sim="${e(s.id)}" data-turn="${t}" data-step="${M.recStep[s.id] ?? 0}" data-hyps="${e(rel.hyps.join(' '))}" data-fnds="${e(rel.fnds.join(' '))}" data-val="${v == null ? '' : v}" data-lvl="${lvl}" data-meets="${ok ? 1 : 0}" data-act="open" data-t="sim" data-id="${e(s.id)}" data-wd="g:${e(key)}"${cf.length ? ' data-beyond="1"' : ''} tabindex="0">`
-          + `<rect class="sl-frame" x="${x.toFixed(1)}" y="${y}" width="${BW.toFixed(1)}" height="${BH}" rx="4" style="fill:color-mix(in srgb, ${color} ${lvl}%, var(--surface-1, #fff))"/><text class="sl-t${lvl > 52 ? ' sl-on' : ''}" x="${(x + BW / 2).toFixed(1)}" y="${y + 13}" text-anchor="middle">${e(s.id + fl(s))}</text>${ok ? '' : `<path class="sl-not" d="M${(x + 1).toFixed(1)},${y - 3.5} h${(BW - 2).toFixed(1)}"/>`}</g>`; }); }).join('');
-    return { h: 12 + rows * ROW, svg: `<g class="s-lane" id="s-lane" data-color="${e(color)}">${marks}</g>` };
+        return `<g class="sl${s.same_as ? ' sl-ret' : ''}${s.error ? ' sl-err' : ''}" data-sim="${e(s.id)}" data-exp="${e(s.exp)}"${r === s ? ' data-ref="1"' : ''} data-turn="${t}" data-step="${M.recStep[s.id] ?? 0}" data-hyps="${e(rel.hyps.join(' '))}" data-fnds="${e(rel.fnds.join(' '))}" data-val="${v == null ? '' : v}" data-lvl="${lvl}" data-meets="${ok ? 1 : 0}" data-act="open" data-t="sim" data-id="${e(s.id)}" data-wd="g:${e(key)}"${cf.length ? ' data-beyond="1"' : ''} tabindex="0">`
+          + `<rect class="sl-frame" x="${x.toFixed(1)}" y="${y}" width="${BW.toFixed(1)}" height="${BH}" rx="4" style="fill:color-mix(in srgb, ${color} ${lvl}%, var(--surface-1, #fff))"/><text class="sl-t${lvl > 52 ? ' sl-on' : ''}" x="${(x + (r === s ? RM + (BW - RM) / 2 : BW / 2)).toFixed(1)}" y="${y + 13}" text-anchor="middle">${e(s.id + fl(s))}</text>${r === s ? `<text class="sl-t sl-ref${lvl > 52 ? ' sl-on' : ''}" x="${(x + 3.5).toFixed(1)}" y="${y + 13}">◎</text>` : ''}${ok ? '' : `<path class="sl-not" d="M${(x + 1).toFixed(1)},${y - 3.5} h${(BW - 2).toFixed(1)}"/>`}</g>`; }); }).join('');
+    return { h: 12 + lane, svg: `<g class="s-lane" id="s-lane" data-color="${e(color)}">${boxes}${marks}</g>` };
   },
   simLaneKey(row, it) {
     const M = EV.M, G = EV.simGoal(); if (!M.sims.some(s => EV.seen(s.id))) return '';
@@ -313,8 +341,12 @@ Object.assign(EV, {
     const num = x => { const [u, f] = EV.unit(G.target); return (+f(x).toPrecision(4)).toLocaleString('en-US') + (u ? ' ' + u : ''); }, mix = lvl => `color-mix(in srgb, ${col} ${lvl}%, var(--surface-1, #fff))`;
     const strip = `<span class="sl-grad" data-top="${top}" style="background:linear-gradient(to right, ${mix(12)}, ${mix(85)})"></span>`;
     EV.LEGEND_SAYS['key-simscale'] = ['The colour of a simulation', 'the board', G.target ? `The deeper the colour of a simulation’s box, the larger ${EV.chMeasure(G.target)} was in it${top ? `: the palest is ${num(0)}, the deepest is ${num(top)}, the largest of the session so far` : ''}. The colour itself is that of the flow the aim is about.` : 'The aim names no measure, so every simulation has the same colour.', 'the depth of a box’s colour'];
+    EV.LEGEND_SAYS['key-simexp'] = ['An experiment', 'the board', 'The simulations of one experiment, run together, stand in one thin frame, in the order of its plan, with the experiment’s id under it. A turn that ran two experiments has two frames. Click the id to open the experiment.', 'a thin frame around boxes'];
+    EV.LEGEND_SAYS['key-simref'] = ['The reference of an experiment', 'the board', 'The simulation each other one of its experiment is set against: the experiment’s control where its plan names one, else the one closest to the brief’s defaults (a tie goes to the first in the plan). The notebook’s frames and the simulation’s pane name the same one.', '◎ before the id'];
+    const xbox = `<svg class="s-lane" width="40" height="22" viewBox="0 0 40 22" style="display:inline;vertical-align:-6px"><rect class="sl-fr" x="1.5" y="1.5" width="37" height="19" rx="5"/><g class="sl"><rect class="sl-frame" x="5" y="5" width="14" height="12" rx="3" style="fill:color-mix(in srgb, ${col} 30%, var(--surface-1, #fff))"/><rect class="sl-frame" x="21" y="5" width="14" height="12" rx="3" style="fill:color-mix(in srgb, ${col} 30%, var(--surface-1, #fff))"/></g></svg>`;
     return row('sim', 'A numbered box', 'is a simulation, by its id',
       (G.target ? it('simscale', `<span class="sl-name" data-nowd="1">${EV.e(EV.chMeasure(G.target))}</span>`, `<span class="sl-scale"><span class="sl-end">${top ? '0' : 'small'}</span>${strip}<span class="sl-end">${top ? EV.e(num(top)) : 'large'}</span></span>`, 'data-wrap="1"') : '')
+      + it('simexp', xbox, 'one experiment, its id under it', '') + it('simref', '<b class="sl-refk">◎</b>', 'its reference', '')
       + it('simret', chip('sl-ret', 40), 'returned, not run again', '')
       + (G.conds.length ? it('simnot', chip('', 40, '<path class="sl-not" d="M3,1.5 h24"/>'), 'not within the aim’s conditions', '') : ''));
   },
@@ -333,16 +365,52 @@ Object.assign(EV, {
   },
 
   // Why a simulation was run (2026-12-10, the operator: a card must say why the simulation is there, what differs and to test what): read from the
-  // records alone, no new words of an AI. Its peers are the other simulations of its own experiment; the reference is the experiment's control,
-  // else its one simulation with every setting at the brief's default (when another one differs from it).
+  // records alone, no new words of an AI. Its peers are the other simulations of its own experiment; the reference is EV.simRef (below: the
+  // experiment's control, else the simulation closest to the brief's defaults; since 2026-12-11, before that only one with every setting at its default).
   simVal(s, k) { const kn = (EV.M.brief && EV.M.brief.knobs) || {}; return s.params && k in s.params ? s.params[k] : kn[k] && 'default' in kn[k] ? kn[k].default : undefined; },
   simPeers(s) { const x = s && EV.M.expById[s.exp]; return x ? x.sims.filter(q => q.id !== s.id && q.run && !q.error && q.run !== s.run && EV.seen(q.id)) : []; },
   simDiff(a, b) { const kn = (EV.M.brief && EV.M.brief.knobs) || {}, ks = [...new Set(Object.keys(kn).concat(Object.keys(a.params || {}), Object.keys(b.params || {})))];
     return ks.filter(k => !EV.chSame(EV.simVal(a, k), EV.simVal(b, k))); },
   // (a simulation beyond the brief, which changed a fixed setting, is never at every default)
   simAtDefault(s) { const kn = (EV.M.brief && EV.M.brief.knobs) || {}; return !EV.simNet(s) && !(EV.simFixed && EV.simFixed(s).length) && Object.keys(kn).every(k => !('default' in kn[k]) || EV.chSame(EV.simVal(s, k), kn[k].default)); },
-  simRef(x) { if (!x) return null; const sims = x.sims.filter(q => q.run && !q.error), c = x.control && sims.find(q => q.label === x.control); if (c) return c;
-    const at = sims.filter(EV.simAtDefault); return at.length === 1 && sims.length > 1 ? at[0] : null; },
+  // The reference of an experiment (2026-12-11, the operator: "Frames: the reference is the simulation closest to the defaults"). ONE rule, used by the
+  // notebook's frames, the board's ◎ and the simulation's pane alike: the experiment's control where its plan names one; else the simulation closest to
+  // the brief's defaults, counted in settings (a knob off its default, a fixed setting changed beyond the brief, a changed network: one each). As
+  // simAtDefault never counts such a simulation at the defaults, one that changed a fixed setting or the network is taken only when every one did. A tie
+  // goes to the first in the plan; a simulation without a result is taken only when none has one. Every experiment with a simulation has one reference.
+  frSame(a, b) { if (EV.chSame(a, b)) return true; const n = v => (typeof v === 'number' ? v : /^\s*-?[0-9.]+\s*([kMG]?bps)?\s*$/.test(String(v)) ? EV.knNum(v) : NaN), p = n(a), q = n(b); return !isNaN(p) && !isNaN(q) && p === q; },
+  simOff(s) { const kn = (EV.M.brief && EV.M.brief.knobs) || {}; return Object.keys(kn).filter(k => 'default' in kn[k] && !EV.frSame(EV.simVal(s, k), kn[k].default)); },
+  refRank(s) { const f = EV.simFixed ? EV.simFixed(s).length : 0, net = EV.simNet(s) ? 1 : 0; return [f || net ? 1 : 0, EV.simOff(s).length + f + net]; },
+  refPick(list) { let best = null, bk = null; list.forEach(s => { const k = EV.refRank(s); if (!best || k[0] < bk[0] || (k[0] === bk[0] && k[1] < bk[1])) { best = s; bk = k; } }); return best; },
+  // the simulations of an experiment in the order of its plan (the labels of its designs); any its plan does not name after them, as recorded
+  frSims(x) { const at = l => { const i = (x.runs || []).findIndex(r => r.label === l); return i < 0 ? 1e6 : i; }; return x.sims.map((s, i) => [s, i]).sort((a, b) => at(a[0].label) - at(b[0].label) || a[1] - b[1]).map(q => q[0]); },
+  frCands(x) { const all = EV.frSims(x), ok = all.filter(q => q.run && !q.error); return ok.length ? ok : all; },
+  simRef(x) { if (!x) return null; const sims = EV.frCands(x), c = x.control && sims.find(q => q.label === x.control); return c || EV.refPick(sims); },
+  // a setting and its value in the notebook's words (as its plan line says them); a fixed setting by its plain name
+  frSay(k, v) { if (k === 'network') return `the network: ${v}`; const kn = (EV.M.brief && EV.M.brief.knobs) || {};
+    if (!(k in kn) && k in EV.cfSys()) return `${EV.cfName(k)} ${EV.cfVal(k, v)}`;
+    return `${TH_DATA.KNOB[k] || k} ${k === 'tcpBufBytes' && /^\d+$/.test(String(v)) ? EV.bytes(+v) : TASK_VIEW._rate(String(EV.val ? EV.val(k, v) : v)).replace(/^Tcp/, '') + (k === 'duration' ? ' s' : '')}`; },
+  // the settings in which s differs from r: the brief's knobs, the fixed settings either changed, any other setting both records hold (a seed), the network.
+  // [{ k, v: the value in s, w: the value in r, kind: knob | fixed | seed | other | net }]
+  frDiff(s, r) { const kn = (EV.M.brief && EV.M.brief.knobs) || {}, sys = EV.cfSys(), fx = new Set(EV.simFixed(s).concat(EV.simFixed(r)).map(c => c.k)), ps = s.params || {}, pr = r.params || {};
+    const val = (q, k) => { if (k in kn) return EV.simVal(q, k); const c = EV.simFixed(q).find(f => f.k === k); return c ? c.now : k in (q.params || {}) ? q.params[k] : sys[k]; };
+    const keys = [...new Set(Object.keys(kn).concat([...fx], Object.keys(ps).filter(k => k in pr)))];
+    const out = keys.filter(k => !EV.frSame(val(s, k), val(r, k))).map(k => ({ k, v: val(s, k), w: val(r, k), kind: k in kn ? 'knob' : fx.has(k) ? 'fixed' : /seed|rngrun/i.test(k) ? 'seed' : 'other' }));
+    if (EV.simNet(s) !== EV.simNet(r)) out.push({ k: 'network', v: EV.simNet(s) || 'as the brief gives it', w: EV.simNet(r) || 'as the brief gives it', kind: 'net' });
+    return out; },
+  // the box of ◎ (the notebook's frame, the simulation's pane): which simulation is the reference of x, and why. r: a simulation, or a design not run yet
+  refPop(x, r) { const n = x.sims.length || (x.runs || []).length;
+    return { title: `◎ the reference of ${x.id}`, what: r.id ? `simulation ${r.id}` : 'planned', lead: `${r.id || 'This simulation'} is the reference: ${r.id ? EV.refWhy(x, r) : 'the closest to the brief’s defaults among the simulations its plan states'}.${n > 1 ? ` Each other simulation of ${x.id} is said by the settings in which it differs from it.` : ''}`,
+      facts: [['The rule', 'the experiment’s control where its plan names one; else the simulation closest to the brief’s defaults; a tie goes to the first in the plan'], ['The same on', 'the board (◎ on its box), the notebook’s frame of the experiment, the pane of each of its simulations']] }; },
+  // the head line of a simulation's pane (2026-12-11): the experiment it is in, the other simulations there, and the reference (EV.simRef, as the frame and the board)
+  simInFrame(s) { const M = EV.M, e = EV.e, x = M.expById[s.exp]; if (!x || !EV.frBox) return ''; const r = EV.simRef(x), others = EV.frSims(x).filter(q => q !== s && EV.seen(q.id)), lk = q => `<a data-act="open" data-t="sim" data-id="${e(q.id)}" title="Simulation ${e(q.id)}: click to open it">${e(q.id)}</a>`;
+    return `<p class="sim-in" id="sim-frame" data-exp="${e(x.id)}" data-ref="${r ? e(r.id) : ''}"><b>${e(s.id)}</b> · in <a data-act="open" data-t="exp" data-id="${e(x.id)}" data-wd="x:${e(x.id)}">${EV_ICON.experiment} ${e(x.id)}</a>${others.length ? ' with ' + EV.frAnd(others.map(lk)) : x.sims.length > 1 ? '' : ', its only simulation'}${r && EV.seen(r.id) ? ` · ${EV.frBox(`fr|ref|${x.id}`, EV.refPop(x, r), '◎', 'nb-fref')} the reference: ${r === s ? `${e(s.id)}, this one` : lk(r)}` : ''}</p>`; },
+  // why r is the reference of x, in one sentence of plain words (its hover box, the simulation's pane)
+  refWhy(x, r) { const sims = EV.frCands(x), k = EV.refRank(r), off = EV.simOff(r).map(q => EV.frSay(q, EV.simVal(r, q))).concat(EV.simFixed(r).map(c => EV.frSay(c.k, c.now) + ' (beyond the brief)'), EV.simNet(r) ? ['the network: ' + EV.simNet(r)] : []);
+    if (x.control && r.label === x.control) return 'the experiment’s control: its plan names it so';
+    if (sims.length < 2) return `its only simulation${off.length ? '; it sets ' + off.join(', ') + ', the rest at the brief’s defaults' : ', every setting at the brief’s default'}`;
+    const ties = sims.filter(q => q !== r && EV.refRank(q)[0] === k[0] && EV.refRank(q)[1] === k[1]).map(q => q.id), and = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+    return `${k[1] === 0 ? 'every setting at the brief’s default' : `the closest to the brief’s defaults: ${k[1] === 1 ? 'one setting' : k[1] + ' settings'} away from them (${off.join(', ')})`}${k[0] ? '; every simulation of ' + x.id + ' changed a setting the brief fixes or its network' : ''}${ties.length ? `; ${and(ties)} ${ties.length === 1 ? 'is' : 'are'} as close, and ${r.id} comes first in the plan` : ''}`; },
   // the simulation the charts over time draw dashed: the reader's own choice for this simulation, else the one its experiment compares it with
   cmpOf(s) { const S = EV.s, M = EV.M; if (!s) return null; if (S.cmpBy && s.id in S.cmpBy) return S.cmpBy[s.id] ? M.simById[S.cmpBy[s.id]] || null : null;
     const r = EV.simRef(M.expById[s.exp]), ps = EV.simPeers(s); return r && r !== s && ps.includes(r) ? r : ps[0] || null; },
@@ -356,7 +424,7 @@ Object.assign(EV, {
     const list = (qs, f) => `<ul>${qs.slice(0, 3).map(f).join('')}${qs.length > 3 ? `<li class="sm">and ${qs.length - 3} more: ${EV.link(x.id)} lists them all</li>` : ''}</ul>`;
     let role;
     if (!ps.length) role = `<p><b>The only simulation of ${EV.link(x.id)}</b>${x.sims.length > 1 ? ' <span class="sm">(its other simulations returned no result)</span>' : ''}.</p>`;
-    else if (ref === s) role = `<p><b>The reference of ${EV.link(x.id)}</b>: ${x.control === s.label ? 'the experiment’s control' : 'every setting at the brief’s default'}; ${x.id} sets ${ps.length === 1 ? 'its other simulation' : `its ${ps.length} other simulations`} against it:</p>${list(ps, p => `<li>${nm(p)} sets ${says(p, s)}</li>`)}`;
+    else if (ref === s) role = `<p><b>The reference of ${EV.link(x.id)}</b>: ${e(EV.refWhy(x, s))}; ${x.id} sets ${ps.length === 1 ? 'its other simulation' : `its ${ps.length} other simulations`} against it:</p>${list(ps, p => `<li>${nm(p)} sets ${says(p, s)}</li>`)}`;
     else if (ref && ps.includes(ref)) role = `<p><b>One side of ${EV.link(x.id)}</b>: against its reference ${nm(ref)}, this one sets ${says(s, ref)}.</p>${ps.length > 1 ? list(ps.filter(p => p !== ref), p => `<li>${nm(p)} sets ${says(p, ref)}</li>`) : ''}`;
     else role = `<p><b>One of the ${ps.length + 1} simulations of ${EV.link(x.id)}</b>, set against each other:</p>${list(ps, p => `<li>${nm(p)}: ${says(p, s)}</li>`)}`;
     const asked = String(x.question || '').trim(), hq = h => `${EV.link(h)}: <span data-own="model">“${e(M.hypById[h].text)}”</span>`, aim = hyps.length === 1 ? `<p>${e(x.id)} was run to test ${hq(hyps[0])}</p>` : hyps.length ? `<p>${e(x.id)} was run to test ${hyps.length} hypotheses:</p><ul>${hyps.map(h => `<li>${hq(h)}</li>`).join('')}</ul>`
