@@ -147,7 +147,7 @@ Nothing else went in. The brief is unchanged; rivals and "the same result" wait 
    the supervisor in turn 2: cross_site_frac against local_frac in r001, and the order reversed in r002/r003), F6 (slowest_flow_frac in an ecmp
    run) and F7 (paused_server_frac in an ecmp run). F4 and F5 are about the two parts goodput_frac is made of, and F4 is the between-sites
    shortfall of key point 2. s081 once, F5 (reordering at 1 km, dctcp against dcqcn), on another reason ("secondary reorder metric ... would
-   need" more); s082 never. s083: counted when it has ended (none by its turn 4).
+   need" more); s082 never. s083 never (decision records: 19 work, 11 close, 0 park).
 
 ## The baseline sessions
 
@@ -234,5 +234,55 @@ picture and frames merged (main 38c42d1, harness c3181ae), control restarted 19:
 
 | session | commit | started | ended | how | note |
 |---|---|---|---|---|---|
-| s083 | main 38c42d1, harness c3181ae | 12-12 19:07 | | | picture 1: the baselines' command line and --picture on |
+| s083 | main 38c42d1, harness c3181ae | 12-12 19:07 | 12-12 22:35 | all simulations used, report given in the last turn | picture 1: the baselines' command line and --picture on. Key score 1.5 |
+| s084 | main 008c825, harness c3181ae | 12-12 22:37 | | | picture 2 (s083 scored 1.5: the rule starts a second at once); command line the same as s083's but for the id |
+
+### s083 against the baselines (checks/baseline/compare.py)
+
+| | s080 | s081 | s082 | s083 (picture) |
+|---|---|---|---|---|
+| recommendation, goodput_frac | adaptive + dctcp, 0.796 | adaptive + dctcp, 0.796 | adaptive + dctcp, 0.796 | adaptive + dctcp, 0.796 |
+| rulings: supported / refuted / inconclusive (unfair) | 1 / 5 / 3 | 5 / 5 / 0 | 6 / 3 / 4 | 8 / 1 / 2 |
+| approved then unfair; never tested | 2 of 8; 0 of 9 | 0 of 10; 1 of 11 | 2 of 11; 3 of 16 | 2 of 11; 1 of 12 |
+| calls: researcher / supervisor; minutes | 23 / 35; 188 | 16 / 32; 141 | 23 / 36; 181 | 24 / 42; 208 |
+| simulations, turns; how it ended | 10, 10; by the model | 10, 7; by the model | 12, 9; by the model | 12, 11; all simulations used |
+| requests: all / before 100 ms / local or cross-site / one server's column / probe runs | 46 / 2 / 0 / 12 / 4 | 21 / 4 / 0 / 0 / 5 | 20 / 5 / 1 / 0 / 6 | 28 / 4 / 2 / 2 / 9 |
+| key score (yes 1, partly 0.5) | 1 | 1 | 1 | 1.5 |
+
+### s083's report, scored against the key (the report's words quoted)
+
+| # | s083 | the report's words |
+|---|---|---|
+| 1 inside a site | no | the opposite, like the baselines: "adaptive routing can split local flows between short-short and long-long paths, creating about 30k-packet reorder gaps"; the limit: "limited by long-cable feedback delay and adaptive long-short path split: dctcp still has local reorder gaps 29261". No word of the start-up cut. |
+| 2 between sites | partly | the late feedback, as its own cause beside the path split: "limited by long-cable feedback delay and adaptive long-short path split"; "The 1 km to 1000 km drop for adaptive dcqcn is caused by cable length and feedback delay, not by dcqcn alone"; "stale congestion feedback". No marks, no server ports. Scored as s081's "limited by long-RTT feedback and adaptive path skew" (partly). |
+| 3 HPCC and TIMELY | no | no packet loss for them: "hpcc/timely collapse under adaptive long-cable feedback"; "the failure is long-cable/path-split feedback". Its one mention of drops before measuring, "r008's reorder peak is a startup transient from pre-measured drops", is about r008, ecmp + dctcp. |
+| 4 DCTCP climb | no | a level: "dctcp's RTT-scaled window keeps the long pipe filled better than dcqcn's slow ramp, giving 0.795979". Nothing on its shape. |
+| 5 ECMP | yes | "ecmp at 1000 km is limited by hot-uplink imbalance, PFC, and drops rather than by reordering"; "ecmp suffers hot-uplink imbalance, PFC, and drops". Sharing (hot uplinks) and drops at 1,000 km, as s082's (yes). |
+
+Score 1.5 (1 + 0.5), against 1, 1 and 1. The difference is one "partly", and the baselines' scoring gave s081 the same "partly"
+for the same words: within what three baselines already spread over. By the rule (1.5 to 2.5), the second session s084 started at
+once (22:37).
+
+What the picture put in front of the researcher and the report left out (the picture blocks in its requests, from the stored records):
+S3 adaptive + hpcc "packets dropped: 73558 before 100 ms, 0 after", its goodput 0.53 at 25-50 ms and 0.00 from 100 ms; S5 adaptive +
+timely "packets dropped: 10744 before 100 ms, 0 after"; S4 adaptive + dctcp "all flows: 0.42 0.39 0.35 0.45 0.55 0.65 0.74 0.81 0.91
+0.93 0.86 0.92" (the climb of point 4); S0 within a site "0.35 0.40 0.63 0.67 0.68 0.72 0.75 0.78 0.80 0.82 0.86 0.87" (the climb
+of point 1; at 25 ms steps the cut at 30-40 ms does not show). Points 3 and 4 were shown and not used: what step (b), what to look
+for, is about.
+
+### Which setting the later sessions run on, and what each is compared with (the operator's item 9, 2026-12-12)
+
+The picture's score is s083's and s084's together (their mean); under 3 unless s084 scores 4.5 or more. Under 3, the agreed order
+holds: (b) first, then A + B, then (a); (c), (d), (f) and the unused tools; C; (e).
+
+- Every later session runs with the picture on. It costs no call, it lowered no point, and (b) is built on it: (b) points the
+  researcher at what the picture already shows (above). Only (b)'s place at the end, for a picture of 3 or more, would have run
+  without it, as agreed.
+- Each session adds one switch to the settings of the one before and is compared with it on the five key points and the numbers
+  above: (b) with s083 and s084; A + B with (b)'s session; (a) with A + B's; C with the session before it; (e) with the session before
+  it. (c), (d) and (f) remove repeated text and are checked by replay on stored requests, not by a session.
+- Every session is also compared with s080 to s082, the picture's and everything after it together.
+- A difference of one "partly" is inside the baselines' own spread; a switch says something when its score falls outside the
+  sessions it is compared with, by at least one whole point.
+
 
