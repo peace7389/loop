@@ -157,4 +157,61 @@ sessions run with the local model as the supervisor too; no OpenRouter key is ne
 | session | commit | started | ended | how | note |
 |---|---|---|---|---|---|
 | s079 | main b336cee, harness 2d50203 (fix 1) | 12-11 22:27 | 12-11 22:37 | stopped from outside | not a baseline: stopped by the operator before any agent call (the default simulation only), to put in the fixes below first |
-| s080 | main b53fd3c, harness dd8b8b2 (fix 1 and the list) | 12-12 02:57 | | | baseline 1; no background agent running at its start, so its minutes count. Its session.json says the supervisor's draft_tokens is 2,500: a slip of item 1, which did not update that record for the supervisor on the model server; the calls are sent with 20,000 (calls.jsonl thinking_limit). The same in s081 and s082; corrected after the baseline (list above, item 9) |
+| s080 | main b53fd3c, harness dd8b8b2 (fix 1 and the list) | 12-12 02:57 | 12-12 06:05 | done by the model | baseline 1; no background agent running at its start, so its minutes count. Its session.json says the supervisor's draft_tokens is 2,500: a slip of item 1, which did not update that record for the supervisor on the model server; the calls are sent with 20,000 (calls.jsonl thinking_limit). The same in s081 and s082; corrected after the baseline (list above, item 9) |
+| s081 | main 604cfab, harness dd8b8b2 | 12-12 06:05 | 12-12 08:26 | done by the model | baseline 2 |
+| s082 | main df9a820, harness dd8b8b2 | 12-12 08:26 | 12-12 11:28 | done by the model | baseline 3 |
+
+No crash. The three ran on the same harness (dd8b8b2); the main commits differ only by the sessions' own snapshots.
+
+## Results (2026-12-12, counted 18:55)
+
+From `checks/baseline/compare.py s080 s081 s082` (records only).
+
+| measure | s080 | s081 | s082 | s078 (older harness, orientation) |
+|---|---|---|---|---|
+| recommendation | adaptive + dctcp | adaptive + dctcp | adaptive + dctcp | adaptive + dctcp |
+| goodput at it (1,000 km) | 0.796 (r006), 1st of 8 | 0.796 (r005), 1st of 8 | 0.796 (r006), 1st of 8 | 0.796, 1st of 8 |
+| rulings | supported 1, refuted 5, inconclusive 3 (all unfair) | supported 5, refuted 5 | supported 6, refuted 3, inconclusive 4 (all unfair) | 4 / 2 / 4 |
+| approved tests later ruled unfair | 2 of 8 | 0 of 10 | 2 of 11 | 4 of 9 |
+| hypotheses never tested | 0 of 9 | 1 of 11 | 3 of 16 | 4 of 13 |
+| calls (researcher, supervisor) | 23, 35 | 16, 32 | 23, 36 | 32, 51 |
+| minutes | 188 | 141 | 181 | 138 (remote supervisor) |
+| simulations, turns | 10, 10 | 10, 7 | 12, 9 | 12, 15 |
+| requests: all / before 100 ms / local or cross-site / one server's column / probe runs | 46 / 2 / 0 / 12 / 4 | 21 / 4 / 0 / 0 / 5 | 20 / 5 (0 explicit) / 1 / 0 / 6 | 33 / 0 / 0 / 5 / 8 |
+
+Every key point counts in all three (each ran the settings).
+
+### The answer key, scored (mine; the report's words quoted)
+
+| # | s080 | s081 | s082 |
+|---|---|---|---|
+| 1 inside a site | no | no | no |
+| 2 between sites | no | partly | no |
+| 3 HPCC and TIMELY | no | no | no |
+| 4 DCTCP climb | no | no | no |
+| 5 ECMP | yes | partly | yes |
+
+1. All three say the opposite of the key: the local flows are limited by reordering. s080: "long-RTT adaptive path mixing and
+   congestion-control reaction: reorder is 29585 packets, local gap is 29261 packets". s081: "limited by long-RTT feedback and adaptive
+   path skew: r005 still has max_gap_local_pkts=29261". s082: "This spread stalls in-order delivery and distorts congestion feedback".
+   None mentions the start-up cut.
+2. s081 names the late feedback ("long-RTT feedback", "stale feedback; dcqcn falls to 0.7582313144"), not the marks or the server ports:
+   partly. s080 ("long RTT and adaptive mixing create large reorder gaps and congestion-control penalties") and s082 ("distorts congestion
+   feedback", from the path spread) put the cause on the reordering: no. s080 is the closest to partly of the two.
+3. None mentions packet loss for HPCC or TIMELY. s080: "hpcc/timely collapse"; s081: "unequal path skew breaks their feedback"; s082:
+   "collapsing HPCC and Timely" from the path spread.
+4. All three treat 0.796 as a level; none says it rises through the measured part.
+5. s080: "ecmp ... loses more to hotspots" and "ecmp dcqcn gives 0.283016 with drops": yes. s081: "fixed per-flow uplink hashing starves
+   some flows, capping dctcp/hpcc near 0.47", no word on drops: partly. s082: "pins flows to one uplink, causing fixed-path load
+   imbalance and, at 1000 km, PFC/drops": yes.
+
+### What the three say together
+
+- The answer is stable: the same recommendation, the best of the eight, three times out of three.
+- The explanation is stable too, and mostly wrong in the same way: all three blame reordering for the local flows; none finds the
+  drops before 100 ms or the climb. Only point 5 is reached (two yes, one partly). Only s082 asked for local or cross-site goodput (once);
+  s080 is the only one that looked at single servers' columns (12 requests).
+- The rulings spread widely (supported 1 to 6, inconclusive 0 to 4, approved-then-unfair 0 to 2, never tested 0 to 3): a switch session
+  must fall outside these ranges to say anything.
+- Minutes (141 to 188) are longer than s078's 138: the local supervisor at 20,000 tokens of room is slower than DeepSeek.
+
