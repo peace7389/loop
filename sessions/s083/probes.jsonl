@@ -6,3 +6,5 @@
 {"run": "r008", "every": 1e-05, "same_result": true, "ts": "2026-12-12T21:26:14"}
 {"run": "r012", "every": 0.001, "same_result": true, "ts": "2026-12-12T21:36:28"}
 {"run": "r003", "every": 0.001, "same_result": true, "ts": "2026-12-12T21:40:19"}
+{"run": "r013", "every": 0.001, "same_result": true, "ts": "2026-12-12T22:18:44"}
+{"run": "r011", "every": 0.001, "same_result": true, "ts": "2026-12-12T22:21:30"}
