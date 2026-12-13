@@ -275,7 +275,8 @@ supervisor local, temperature 0.3, the picture, ideas, no rival, look-for) plus 
   and 176 port columns after them (program_proof.py PASS); records_checks.py on s085's 13 stored runs (3,900 rows of flow rates) and on
   six port runs, s080 to s085: PASS.
 - `records` merged into main (03f5f1a, no conflict: 15 files); the stored requests of s085 rebuilt by the same harness (on the look and
-  instruments branches, both made from `records`) with every switch as the session had it.
+  instruments branches, both made from `records`) with every switch as the session had it: 51 of 51 byte for byte, 0 of 421 ledger
+  records differing (checks/picture/rebuilt_requests.sh).
 - The page's server restarted (control.py has the field `records`).
 - **s086 started 21:23**: long-cable-compare-3, s085's command line plus `--records on` (one change; compared with s085). Runner
   scratchpad records_session/run.sh in tmux `records`: committed at its start, every 15 minutes, and at its end.
