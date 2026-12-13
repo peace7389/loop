@@ -485,6 +485,7 @@ const BRIEF_NET = {
         ${fl('who rules on the tests', EV.armField(), 'default: a researcher and a supervisor')}
         ${fl('a rival in each test', EV.noRivalField(), 'default: ticked, no rival: the checks decide each ruling · unticked: a rival in each test · only with a supervisor')}
         ${fl('ideas', EV.ideasField(), 'default: ticked, a guess in any turn from any record, a repeat joined, the ideas listed in every turn and in the report · unticked: the chain rule · only with a supervisor')}
+        ${fl('the supervisor’s look after each test', EV.testLookField(), 'default: unticked · ticked (with no rival and ideas): after each ruling the supervisor says whether the result decides the whole idea, only the prediction or only a part of it; an idea is confirmed or failed only by the whole')}
         ${fl('the researcher’s notebook', EV.notebookField(), 'default: off · notes of the researcher’s own, shown to it in every later request, never to the supervisor')}
         ${fl('what to look for', EV.lookForField(), 'default: unticked · ticked: the researcher’s instructions say what to look at in each run before explaining a result (over time from its start, by group, by single flow or server, bad events and when) · only with a supervisor')}
         ${fl('the researcher’s AI model', EV.modelField('res'), 'default: local, the model on this machine · or a model on OpenRouter')}

@@ -155,7 +155,7 @@ const BRIEF_EDITOR = {
     const B = BRIEF_EDITOR, t = B.blankOf || {}, view = B.s ? [B.s.list, B.s.obj] : [];
     if (B.s && B.s.baseId) B.prev = B.s.baseId;   // the brief to go back to when the box is unticked
     B.s = { ...B.fromBrief({ task: '', description: '', system: { ...(t.system || {}) }, knobs: {}, goal: { kind: 'open' }, limits: { ...(t.limits || {}) } }), id: B.s ? B.s.id : '', baseId: '', none: true, from: null, msg: null, busy: '', list: view[0], obj: view[1] };
-    B.s.base = ''; B.s.orig = B.fields(); B.s.origRun = { policy: 'share', budget: '', draft: 'on', tokens: '', temp: '', baseline: true, arm: 'supervised', resmodel: '', supmodel: '', notebook: 'off', norival: true, ideas: true, lookfor: false, records: false };
+    B.s.base = ''; B.s.orig = B.fields(); B.s.origRun = { policy: 'share', budget: '', draft: 'on', tokens: '', temp: '', baseline: true, arm: 'supervised', resmodel: '', supmodel: '', notebook: 'off', norival: true, ideas: true, testlook: false, lookfor: false, records: false };
     B.draw();
   },
   async open(id) {
@@ -163,7 +163,7 @@ const BRIEF_EDITOR = {
     if (!b) { B.s.msg = { bad: true, lines: [`Cannot read briefs/${id}.json.`] }; return B.draw(); }
     const keep = B.s ? B.s.id : '', view = B.s ? [B.s.list, B.s.obj] : [];
     B.s = { ...B.fromBrief(b), id: keep, baseId: id, from: null, msg: null, busy: '', list: view[0], obj: view[1] };
-    B.s.base = B.body(); B.s.orig = B.fields(); B.s.origRun = { policy: 'share', budget: '', draft: 'on', tokens: '', temp: '', baseline: true, arm: 'supervised', resmodel: '', supmodel: '', notebook: 'off', norival: true, ideas: true, lookfor: false, records: false };  // blocks 6 and 7 are measured against the defaults
+    B.s.base = B.body(); B.s.orig = B.fields(); B.s.origRun = { policy: 'share', budget: '', draft: 'on', tokens: '', temp: '', baseline: true, arm: 'supervised', resmodel: '', supmodel: '', notebook: 'off', norival: true, ideas: true, testlook: false, lookfor: false, records: false };  // blocks 6 and 7 are measured against the defaults
     B.draw();
   },
   // "Start a new session from this setup": every value of a session (what it was given, its flags, its policy)
@@ -173,8 +173,8 @@ const BRIEF_EDITOR = {
     const g = m.given, briefs = (B.ctx.st || {}).briefs || []; let id = `${g.id}-again`.slice(0, 56), n = 1; while (briefs.includes(id)) id = `${g.id}-again`.slice(0, 54) + '-' + (++n);
     B.s = { ...B.fromBrief(g), id, baseId: '', from: sid, fromBrief: g.id, msg: null, busy: '', list: false, obj: null };
     B.s.base = ''; B.s.orig = B.fields();
-    const f = m.flags || {}, nw = EV.nw; nw.policy = row.policy_hidden ? 'random' : row.policy || nw.policy; nw.budget = ''; nw.draft = f.draft || 'on'; nw.tokens = f.max_tokens == null ? '' : String(f.max_tokens); nw.temp = f.temperature == null ? '' : String(f.temperature); nw.baseline = f.baseline !== false && f.baseline !== 'off'; nw.arm = f.arm === 'supervised' ? 'supervised' : 'hypotheses'; nw.resmodel = EV.resModelOf(f); nw.supmodel = EV.supModelOf(f); nw.norival = true; nw.ideas = true; nw.lookfor = f.look_for === true; nw.notebook = f.notebook === 'on' ? 'on' : 'off';
-    B.s.origRun = { policy: nw.policy, budget: nw.budget, draft: nw.draft, tokens: nw.tokens, temp: nw.temp, baseline: nw.baseline, arm: nw.arm, resmodel: nw.resmodel, supmodel: nw.supmodel, notebook: nw.notebook, norival: nw.norival, ideas: nw.ideas, lookfor: nw.lookfor, records: nw.records };
+    const f = m.flags || {}, nw = EV.nw; nw.policy = row.policy_hidden ? 'random' : row.policy || nw.policy; nw.budget = ''; nw.draft = f.draft || 'on'; nw.tokens = f.max_tokens == null ? '' : String(f.max_tokens); nw.temp = f.temperature == null ? '' : String(f.temperature); nw.baseline = f.baseline !== false && f.baseline !== 'off'; nw.arm = f.arm === 'supervised' ? 'supervised' : 'hypotheses'; nw.resmodel = EV.resModelOf(f); nw.supmodel = EV.supModelOf(f); nw.norival = true; nw.ideas = true; nw.testlook = f.test_look === true; nw.lookfor = f.look_for === true; nw.notebook = f.notebook === 'on' ? 'on' : 'off';
+    B.s.origRun = { policy: nw.policy, budget: nw.budget, draft: nw.draft, tokens: nw.tokens, temp: nw.temp, baseline: nw.baseline, arm: nw.arm, resmodel: nw.resmodel, supmodel: nw.supmodel, notebook: nw.notebook, norival: nw.norival, ideas: nw.ideas, testlook: nw.testlook, lookfor: nw.lookfor, records: nw.records };
     B.draw();
   },
 
@@ -464,6 +464,7 @@ const BRIEF_EDITOR = {
         ${field('who rules on the tests', EV.armField(), 'default: a researcher and a supervisor · the supervisor is a second AI, asked apart from the researcher')}
         ${field('a rival in each test', EV.noRivalField(), 'default: ticked, no rival: the checks decide each ruling · unticked: a rival in each test · only with a supervisor')}
         ${field('ideas', EV.ideasField(), 'default: ticked, a guess in any turn from any record, a repeat joined, the ideas listed in every turn and in the report · unticked: the chain rule · only with a supervisor')}
+        ${field('the supervisor’s look after each test', EV.testLookField(), 'default: unticked · ticked (with no rival and ideas): after each ruling the supervisor says whether the result decides the whole idea, only the prediction or only a part of it; an idea is confirmed or failed only by the whole')}
         ${field('the researcher’s notebook', EV.notebookField(), 'default: off · notes of the researcher’s own, shown to it in every later request, never to the supervisor')}
         ${field('what to look for', EV.lookForField(), 'default: unticked · ticked: the researcher’s instructions say what to look at in each run before explaining a result (over time from its start, by group, by single flow or server, bad events and when) · only with a supervisor')}
         ${field('the researcher’s AI model', EV.modelField('res'), 'default: local, the model on this machine · or a model on OpenRouter')}

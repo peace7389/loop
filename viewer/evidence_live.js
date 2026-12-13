@@ -70,9 +70,9 @@ Object.assign(EV, {
     return { phase: 'between', turn: last.turn };
   },
   // the steps of a turn done by an agent, that the records show only when they are done (the harness names them in now.json)
-  LIVE_AGENT_STEPS: ['judge', 'review', 'ground', 'restate', 'design', 'repair', 'ruling', 'objection', 'look'],
+  LIVE_AGENT_STEPS: ['judge', 'review', 'ground', 'restate', 'design', 'repair', 'ruling', 'objection', 'look', 'test_look'],
   // who works in a phase (its icon)
-  liveBy: p => (['reply', 'restate', 'repair'].includes(p) ? 'model' : ['sims', 'baseline'].includes(p) ? 'simulator' : ['judge', 'review', 'ground', 'design', 'ruling', 'objection', 'look'].includes(p) ? 'supervisor' : 'harness'),
+  liveBy: p => (['reply', 'restate', 'repair'].includes(p) ? 'model' : ['sims', 'baseline'].includes(p) ? 'simulator' : ['judge', 'review', 'ground', 'design', 'ruling', 'objection', 'look', 'test_look'].includes(p) ? 'supervisor' : 'harness'),
   // the simulations of the experiment that is being run which the harness has collected so far: the runs its index lists that no record holds yet
   // (the harness reads its simulations in the order it started them, so this is how many are in, not how many have ended)
   liveDone() { const M = EV.M, have = new Set(M.sims.map(s => s.run)); return (EV.files.index || []).filter(q => q && q.id && !have.has(q.id)).length; },
@@ -108,6 +108,7 @@ Object.assign(EV, {
       : now.phase === 'repair' ? `${t}the researcher repairs the test of ${e(now.about || 'a hypothesis')} that was sent back, for round ${now.round || 2} of ${now.rounds || 3}.`
       : now.phase === 'ruling' ? `${t}the supervisor rules on ${e(now.about || 'each test')}: what its checks mean.`
       : now.phase === 'objection' ? `${t}the supervisor looks again at its ruling on ${e(now.about || 'a hypothesis')}: the researcher objected to it.`
+      : now.phase === 'test_look' ? `${t}the supervisor looks at the ruling ${e(now.about || 'on a test')}: does its result decide the whole idea, only the prediction, or only a part of it?`
       : now.phase === 'look' ? (now.turn ? `${t}the supervisor notes what the results of ${e(now.about || 'the experiment')} leave unexplained.` : 'Before turn 1: the supervisor notes what the baseline leaves unexplained.')
       : `${t}the harness is preparing the next turn.`;
   },
@@ -121,7 +122,7 @@ Object.assign(EV, {
     const go = { reply: now.turn > 0 ? ['log', now.turn] : null, baseline: x && x.turn === 0 ? ['exp', x.id] : null, sims: x && x.turn > 0 ? ['exp', x.id] : null, checks: x && x.turn > 0 && ['between', 'ruling', 'look'].includes(now.phase) ? ['exp', x.id] : null,
       design: hid && ['design', 'repair'].includes(now.phase) ? ['hyp', hid] : null, ruling: hid && ['ruling', 'objection'].includes(now.phase) ? ['hyp', hid] : null, look: x ? ['exp', x.id] : null };
     // a step of an agent opens what the agent wrote in it, its tokens (2026-11-22, the operator: "When user clicks past or ongoing stage here they should be able to see tokens directly")
-    ['reply', 'ground', 'design', 'judge', 'ruling', 'look'].forEach(k => { go[k] = ['calls', `${now.turn}:${k}`]; });
+    ['reply', 'ground', 'design', 'judge', 'ruling', 'look', 'test_look'].forEach(k => { go[k] = ['calls', `${now.turn}:${k}`]; });
     const opens = { log: 'the work log of this turn', exp: 'this experiment', hyp: 'this hypothesis', calls: 'what the agent wrote in this step, its tokens' }, R = now.round || 1, of = now.rounds || 3, ab = now.about || '';
     // [key, who, its name, under it, its sentence, the phases it stands for]
     const TT = EV.turnTimes(); let head = `Turn ${now.turn}${TT && TT.turns[now.turn] != null ? `<small class="lv-tt" title="How long this turn has run, and the whole session, by the server's clock">${EV.CLOCK_ICON} ${EV.clock(TT.turns[now.turn])} this turn<br>${EV.clock(TT.total)} in all</small>` : ''}`, steps;
@@ -140,7 +141,9 @@ Object.assign(EV, {
           : fl.judge === 'on' ? [['judge', 'supervisor', 'Link check', 'judge', 'The judge, a second AI, reads each new hypothesis against the guess it comes from', ['judge']]] : [])
         .concat([['sims', 'simulator', 'Simulations', 'ns-3', 'ns-3 runs the simulations of the experiment', ['sims']], ['checks', 'harness', 'Checks', 'harness', 'The harness checks each decision rule against the measured numbers', []]])
         .concat(sup ? [now.phase === 'look' ? ['look', 'supervisor', 'Findings', 'supervisor', 'The supervisor notes what the results leave unexplained (an experiment that tests nothing has no ruling)', ['look']]
+                                            : fl.no_rival ? ['ruling', 'harness', 'Rulings', 'harness', 'The harness rules on each checked test from its checks: every rule held, supported; one failed, refuted (no rival, so no supervisor call for it)', []]
                                             : ['ruling', 'supervisor', 'Rulings', now.phase === 'ruling' && ab ? `supervisor, ${ab}` : 'supervisor', 'The supervisor rules on each checked test: what its checks mean; it looks again at a ruling the researcher objects to', ['ruling', 'objection']]] : [])
+        .concat(sup && fl.test_look ? [['test_look', 'supervisor', 'What it decides', now.phase === 'test_look' && ab ? `supervisor, ${ab}` : 'supervisor', 'After each ruling, the supervisor says whether the result decides the whole idea, only the prediction, or only a part of it', ['test_look']]] : [])
         .concat([['next', 'harness', 'Next turn', now.phase === 'between' ? 'harness prepares' : 'harness', 'The harness prepares the next turn', ['between']]]);
     }
     const on = steps.findIndex(q => q[5].includes(now.phase));
