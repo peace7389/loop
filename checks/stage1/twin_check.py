@@ -7,7 +7,7 @@
              run's files are still the plain run's (the same as T1's)
   T4 reuse   after a picture (loop.picture_of: picture_probe.csv and picture_probe.json kept), probe at the picture's step runs no program; the
              record becomes probe.csv with its probe.json; probes.jsonl says where it came from; the answer is the one the harness of main gives
-             (main runs the simulation again for it); a coarser step also runs nothing and answers at the kept step
+             (main runs the simulation again for it); a coarser step runs again, as main does, with main's answer (2026-12-13)
   T5 finer   probe at 10 us runs the simulation once more, and keeps that record
   T6 control probe() on a run again with a result that differs (a setting altered on the way): refused, the kept record left as it was
     python3 -I twin_check.py SCRATCH_DIR NEW_HARNESS OLD_HARNESS"""
@@ -132,7 +132,10 @@ old_said = json.loads(o.stdout.strip().splitlines()[-1]) if o.returncode == 0 an
 say(said == old_said, f"the answer is the one main's harness gives by running the simulation again ({len(said):,} characters, the same byte for byte: {said == old_said})")
 started.clear()
 said2 = tools.probe(r2["id"], 0.002)
-say(not started and said2 == said, "a coarser step (0.002 s) also runs nothing and answers from the kept 1 ms record (an intended change: main ran it again at 0.002 s)")
+o = real.run([sys.executable, "-I", "-c", code, str(POLD / "harness"), r2["id"], "0.002"], env={**os.environ, "HOME": str(SCR / "old")}, capture_output=True, text=True, timeout=600)
+old_said2 = json.loads(o.stdout.strip().splitlines()[-1]) if o.returncode == 0 and o.stdout.strip() else f"exit {o.returncode}: {o.stderr[-300:]}"
+say(len(started) == 1 and probe_of(started[0]) == "0.002" and said2 == old_said2 and tools._probe_step(d2 / "probe.csv") == 0.002,
+    f"a coarser step (0.002 s) runs the simulation again ({len(started)} started), as main does, and answers at 0.002 s, the same as main byte for byte: {said2 == old_said2} (the finer record is not taken for it: that would change what the researcher reads)")
 
 print("T5 A FINER STEP RUNS AGAIN")
 started.clear()

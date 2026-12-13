@@ -552,13 +552,16 @@ def _probe_step(p):
 
 def _kept_probe(d, run_id, every):
     """R1 (2026-12-12, the operator: "One probe record per run. Run again only for a finer step"): the step of a probe record the run keeps at
-    the step asked or a finer one, else None. The researcher's own (probe.csv), or the one kept when the simulation ran for its picture
-    (picture.FILE), which then becomes the researcher's: it is moved to probe.csv, with its probe.json. probes.jsonl says where it came from."""
+    the step asked, else None. The researcher's own (probe.csv), or the one kept when the simulation ran for its picture (picture.FILE), which
+    then becomes the researcher's: it is moved to probe.csv, with its probe.json. probes.jsonl says where it came from.
+    Only at the step asked, not at a finer one (2026-12-13): a finer record would answer a coarser step with other rows than the run asked for
+    gives, which changes what the researcher reads (s084 asked r001 at 5 ms; its picture kept 1 ms), and stage 1 changes no agent text. A
+    coarser step runs again, as before; taking the finer record for it waits for the operator."""
     import picture
     for name, js, said in (("probe.csv", "probe.json", "an earlier probe of this run"), (picture.FILE, picture.FILE_JSON, "the listening run beside the simulation when it ran")):
         p = d / name
         step = _probe_step(p) if p.is_file() else None
-        if step is None or step > every * (1 + 1e-9):
+        if step is None or abs(step - every) > every * 1e-9:
             continue
         if name != "probe.csv":
             p.rename(d / "probe.csv")
@@ -587,7 +590,7 @@ def probe(run_id, every=None):
     else:
         every = min(max(every, 0.001), 1.0)
     kept = _kept_probe(d, run_id, every)
-    if kept is not None:   # a record at this step or a finer one is there already: no simulation is run again (R1, 2026-12-12)
+    if kept is not None:   # a record at this step is there already: no simulation is run again (R1, 2026-12-12)
         every = kept
     else:
         tmp = d / "_probe"
