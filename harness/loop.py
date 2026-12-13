@@ -2325,9 +2325,11 @@ def look_of(ledger, vid):
 # claim) with yes or no and one sentence. Yes: the guess stands as shown by that reading (idea_list). Needs --ideas on.
 SHOWN = {"on": False}
 SHOWN_AFTER = "testing one is your choice."   # the end of the ideas' sentences in the instructions (IDEAS_CHAIN): the one sentence goes after it
-SHOWN_TEXT = (" When a reading on record already shows that a guess holds, as a passed test would (also when you give up a hypothesis as already readable), "
-              "name both in shown_by_reading; if the supervisor agrees, the guess stands as shown by that reading.")
-SHOWN_FIELD = {"type": "array", "description": "readings on record that already show one of your guesses holds, as a passed test of it would: the supervisor is asked whether each does; may be empty",
+# one sentence within the instructions limit of 10,500 characters (with --records on the next session's instructions had 10,373); the rest of what it
+# means stands in the field's description in the answer format, which the limit does not count (2026-12-13)
+SHOWN_TEXT = " If a reading on record already shows a guess holds, name both in shown_by_reading; the supervisor says whether it agrees."
+SHOWN_FIELD = {"type": "array", "description": ("readings on record that already show one of your guesses holds, as a passed test of it would (also when you give up a "
+                                                 "hypothesis as already readable): the supervisor is asked whether each does; if it agrees, the guess stands as shown by that reading; may be empty"),
                "items": {"type": "object", "additionalProperties": False, "required": ["guess", "reading", "how"],
                          "properties": {"guess": {"type": "string", "description": "the guess's id (for example Y3)"},
                                         "reading": {"type": "string", "description": "the reading's id (for example T5)"},

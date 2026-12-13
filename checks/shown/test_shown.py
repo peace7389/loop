@@ -134,35 +134,41 @@ loop.LEDGER = S5 / "ledger.jsonl"   # append() writes each record there too, as 
 H = tools.HARNESS
 
 
-def built(bid, ideas, shown, arm="supervised", rival=False, look_for=True):
+import records  # noqa: E402
+
+
+def built(bid, ideas, shown, arm="supervised", rival=False, look_for=True, rec=False):
     loop.COMP["on"], loop.COMP["rival"] = arm == "supervised", rival
     loop.IDEAS["on"], loop.LOOK_FOR["on"], loop.SHOWN["on"] = ideas, look_for, shown
     brief = {**tools.load_brief(bid), **tools.MANIFEST}
     if tools.is_rdma(brief):
         brief["outputs"] = rdma.outputs(brief); brief["tools"] = rdma.tools_told(brief["tools"])
     schema = loop.answer_format(json.loads((H / "schema.json").read_text()), brief)
+    if rec:   # as loop.main: --records on is read after the answer format is fitted
+        records.ON["on"] = True
+        brief["tools"] = rdma.records_told(brief["tools"])
     try:
         return loop.built_texts(schema, (H / "prompt.txt").read_text(), brief, arm, arm == "supervised", loop.SHORT_FORMAT and arm == "hypotheses", rival=rival)
     finally:
         loop.SHOWN["on"] = False
+        records.ON["on"] = False
 
 
 for bid in ("long-cable-compare-3", "two-hosts-open-2"):
-    s0, y0 = built(bid, True, False)
-    s1, y1 = built(bid, True, True)
+    y0, s0 = built(bid, True, False)
+    y1, s1 = built(bid, True, True)
     say(s1 == s0.replace(loop.SHOWN_AFTER, loop.SHOWN_AFTER + loop.SHOWN_TEXT) and s1.count(loop.SHOWN_TEXT) == 1 and s0.count(loop.SHOWN_AFTER) == 1,
         f"{bid}: the instructions get the one sentence after the ideas' sentences ({len(s0)} -> {len(s1)} characters, +{len(s1) - len(s0)})")
     p0, p1 = list(y0["properties"]), list(y1["properties"])
     say(p1 == p0[:p0.index("drop") + 1] + ["shown_by_reading"] + p0[p0.index("drop") + 1:] and y1["required"][y1["required"].index("drop") + 1] == "shown_by_reading"
         and y1["properties"]["shown_by_reading"] == loop.SHOWN_FIELD and {k: v for k, v in y1.items() if k not in ("properties", "required")} == {k: v for k, v in y0.items() if k not in ("properties", "required")},
         f"{bid}: the answer format gets shown_by_reading right after drop (properties and required), the rest as it was")
-    sn, yn = built(bid, False, True)
-    sf, yf = built(bid, False, False)
+    yn, sn = built(bid, False, True)
+    yf, sf = built(bid, False, False)
     say(sn == sf and yn == yf, f"{bid}: without ideas the switch changes nothing")
-NEXT = built("long-cable-compare-3", True, True)[0]
-print(f"  .... the researcher's instructions for the next session (long-cable-compare-3, no rival, ideas, look-for, shown-by-reading; the picture, change-fixed, "
-      f"test-look and run-start do not change them): {len(NEXT)} characters (limit 10,500)")
-say(len(NEXT) <= 10500, f"within the limit of 10,500: {len(NEXT)}")
+NEXT, BEFORE = built("long-cable-compare-3", True, True, rec=True)[1], built("long-cable-compare-3", True, False, rec=True)[1]
+say(len(NEXT) <= 10500, f"the researcher's instructions for the next session (long-cable-compare-3: no rival, ideas, look-for, records, shown-by-reading; the picture, "
+    f"change-fixed, test-look and run-start do not change them): {len(NEXT):,} characters ({len(BEFORE):,} without shown-by-reading), within the limit of 10,500")
 
 print("S5  THE ANSWER")
 brief = {**tools.load_brief("long-cable-compare-3"), **tools.MANIFEST}
