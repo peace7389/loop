@@ -43,11 +43,14 @@ def harness(L, visible, final=False):
     return out
 
 
+SKIPPED = [sid for sid, d in PAGE.items() if not d.get("supervised")]   # the page draws the ideas lane only for the arm "supervised"
 for sid, d in PAGE.items():
+    if sid in SKIPPED:
+        continue
     if d.get("errors"):
         FAILED.append(f"{sid}: script errors {d['errors'][:2]}")
     L = ledger(sid)
-    fl = json.loads((SESS / sid / "session.json").read_text()).get("flags") or {}
+    fl = (json.loads((SESS / sid / "session.json").read_text()).get("flags") or {}) if (SESS / sid / "session.json").is_file() else {}   # the oldest sessions have none
     loop.TEST_LOOK["on"], loop.SHOWN["on"] = bool(fl.get("test_look")), bool(fl.get("shown_by_reading"))
     for pt in d["at"] + [d["end"]]:
         want, got = harness(L, pt["visible"], final=pt is d["end"] and bool(d.get("ended"))), pt["ideas"]
@@ -62,7 +65,8 @@ for sid, d in PAGE.items():
         st[i["standing"]] = st.get(i["standing"], 0) + 1
     print(f"  {sid}: {len(d['end']['ideas'])} ideas ({', '.join(f'{v} {k}' for k, v in st.items())}), {len(d['at'])} turns of the replay compared", flush=True)
 
-print(f"\n{len(PAGE)} sessions, {n_ideas} ideas at the end, {n_cmp} points compared (each turn of the replay and the end)")
+print(f"\n{len(PAGE) - len(SKIPPED)} sessions, {n_ideas} ideas at the end, {n_cmp} points compared (each turn of the replay and the end); "
+      f"{len(SKIPPED)} sessions without the supervisor skipped (no ideas lane on the page)")
 for f in FAILED[:20]:
     print("  FAIL", f)
 print("PASS" if not FAILED else f"FAIL: {len(FAILED)}")

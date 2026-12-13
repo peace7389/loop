@@ -3,7 +3,7 @@
 // The operator's own simulation and sweep, on the Operator tab, are in evidence_oprun.js.
 // ======================================================================================================
 Object.assign(EV, {
-  nw: { policy: 'share', budget: '', draft: 'on', tokens: '', temp: '', baseline: true, arm: 'supervised', resmodel: '', supmodel: '', notebook: 'off', norival: true, ideas: true, testlook: false, shownread: false, lookfor: false, runstart: false, records: false, changefixed: true, picture: false },  // blocks 6 and 7 of the set-up page; a researcher and a supervisor is what the form starts with (2026-11-25, the operator)
+  nw: { policy: 'share', budget: '', draft: 'on', tokens: '', temp: '', baseline: true, arm: 'supervised', resmodel: '', supmodel: '', notebook: 'off', norival: true, ideas: true, testlook: false, shownread: false, lookfor: false, runstart: false, findingsall: false, records: false, changefixed: true, picture: false },  // blocks 6 and 7 of the set-up page; a researcher and a supervisor is what the form starts with (2026-11-25, the operator)
   briefs: {},  // brief id -> its file (null: it cannot be read), fetched once
   briefOf(id) { if (id && !(id in EV.briefs)) { EV.briefs[id] = undefined; EV.json(`../briefs/${id}.json`).then(b => { EV.briefs[id] = b; EV.draw(); }); } return EV.briefs[id]; },
   // who rules on a test (block 7 of the set-up page): one AI that judges its own tests, or a researcher and a supervisor, a second AI asked apart from it
@@ -42,6 +42,7 @@ Object.assign(EV, {
   // a reading on record may show an idea holds (2026-12-13, the operator; loop.py --shown-by-reading): a new session's choice, unticked unless ticked, only with ideas
   shownReadField() { const can = EV.nw.arm === 'supervised' && EV.nw.ideas; return `<label style="font-weight:400" title="Only with ideas tracked. Ticked: the researcher may say that a reading on record already shows one of its ideas holds, as a passed test of it would (also when it gives up a hypothesis as already readable). The supervisor answers yes or no, with one sentence, in its look after the next reply (no call of its own); yes: the idea's standing is shown by a reading, with the reading's id. Unticked: as before"><input type="checkbox" data-ch="nw" data-k="shownread"${EV.nw.shownread && can ? ' checked' : ''}${can ? '' : ' disabled'}> the researcher may name it, the supervisor answers</label>`; },
   // the start of a run is part of the experiment (2026-12-13, the operator; loop.py --run-start): a new session's choice, unticked unless ticked
+  findingsAllField() { return `<label style="font-weight:400" title="Ticked: each look of the supervisor raises as many findings as it sees, listed with the most important first (the one that concerns the largest part of the result on top), and the researcher is shown them in that order. Unticked: at most 2 a look, as before"><input type="checkbox" data-ch="nw" data-k="findingsall"${EV.nw.findingsall ? ' checked' : ''}> as many as it sees</label>`; },
   runStartField() { return `<label style="font-weight:400" title="Ticked: the brief's description, as both agents read it, ends with one sentence: “What happens before measuring begins is part of the experiment: the start of each run belongs to the explanation.” A finding parked because it lies before the measured window is refused, and the harness says why. Unticked: as before"><input type="checkbox" data-ch="nw" data-k="runstart"${EV.nw.runstart ? ' checked' : ''}> it belongs to the explanation</label>`; },
   // what to look for (2026-12-13, the operator; loop.py --look-for): a new session's choice, unticked unless ticked, only with a supervisor
   recordsField() { return `<label style="font-weight:400" title="Ticked: series and measure also read each flow's rate over time (flow_rate), a table of the flows and one of the ports (what every simulation writes anyway); measure takes a statistic over the flows or the ports, with a filter, and min and max say which one; the probe has each switch port's own queue, marks, pauses and data sent. Unticked: the tools as before"><input type="checkbox" data-ch="nw" data-k="records"${EV.nw.records ? ' checked' : ''}> open them</label>`; },
@@ -67,6 +68,7 @@ Object.assign(EV, {
     if (n.arm === 'supervised' && n.norival && n.ideas && n.testlook === true) o.test_look = true;
     if (n.arm === 'supervised' && n.ideas && n.shownread === true) o.shown_by_reading = true;
     if (n.runstart === true) o.run_start = true;
+    if (n.findingsall === true) o.findings_all = true;
     if (n.records === true) o.records = true;
     if (n.notebook === 'on') o.notebook = 'on';
     if (n.changefixed === true && EV.setupKind() === 'rdma') o.change_fixed = true;
@@ -126,7 +128,7 @@ Object.assign(EV, {
         N.filledFrom = EV.s.from; N.s = N.fromBrief(g); N.s.id = id; N.past = []; N.ahead = [];
         // the session's run settings too, as the two-host and the RDMA forms do (brief_rdma.js openFrom)
         const f = (EV.fromMeta && EV.fromMeta.flags) || {}, nw = EV.nw; nw.budget = ''; nw.draft = f.draft || 'on'; nw.tokens = f.max_tokens == null ? '' : String(f.max_tokens); nw.temp = f.temperature == null ? '' : String(f.temperature);
-        nw.baseline = f.baseline !== false && f.baseline !== 'off'; nw.arm = f.arm === 'supervised' ? 'supervised' : 'hypotheses'; nw.resmodel = EV.resModelOf(f); nw.supmodel = EV.supModelOf(f); nw.notebook = f.notebook === 'on' ? 'on' : 'off'; nw.norival = true; nw.ideas = true; nw.testlook = f.test_look === true; nw.lookfor = f.look_for === true; nw.shownread = f.shown_by_reading === true; nw.runstart = f.run_start === true; nw.records = f.records === true;
+        nw.baseline = f.baseline !== false && f.baseline !== 'off'; nw.arm = f.arm === 'supervised' ? 'supervised' : 'hypotheses'; nw.resmodel = EV.resModelOf(f); nw.supmodel = EV.supModelOf(f); nw.notebook = f.notebook === 'on' ? 'on' : 'off'; nw.norival = true; nw.ideas = true; nw.testlook = f.test_look === true; nw.lookfor = f.look_for === true; nw.shownread = f.shown_by_reading === true; nw.runstart = f.run_start === true; nw.findingsall = f.findings_all === true; nw.records = f.records === true;
         N.s.msg = { text: `Filled in from session ${EV.s.from} (its brief ${g.id}); it is saved under a new name, with the session's settings of its agents.` }; N.sync(); N.draw(); }
       return mounted;
     }

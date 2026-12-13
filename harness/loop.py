@@ -4165,6 +4165,23 @@ SUP_FINDINGS_ASK = ("FINDINGS (findings, at most 2, or none): a measured result 
                     "Do not raise again one of the findings so far.")
 SUP_FINDINGS_ITEMS = {"type": "array", "maxItems": SUP_FINDINGS, "items": FINDING_ITEM, "description": "what the measured results leave unexplained (what, never why), at most 2; empty when nothing"}
 FINDINGS_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["findings"], "properties": {"findings": SUP_FINDINGS_ITEMS}}
+# ---- the supervisor's findings without a cap (--findings-all on; 2026-12-13, the operator: "Remove the limit of two findings per look for the
+# supervisor (SUP_FINDINGS). It may raise as many as it sees. Ask it to list them with the most important first: the one that concerns the largest
+# part of the result on top. Show them to the researcher in that order. Keep everything else about findings as it is."). Its looks ask for as many as
+# it sees, the most important first; the answer format has no cap and none is cut. They are recorded in the order it gives, and the researcher's
+# FINDINGS list and ledger show them in record order: that order.
+FINDINGS_ALL = {"on": False}
+SUP_FINDINGS_ASK_ALL = SUP_FINDINGS_ASK.replace("FINDINGS (findings, at most 2, or none): ", "FINDINGS (findings, as many as you see, or none; list them with the most important "
+                                                "first: the one that concerns the largest part of the result on top): ")
+assert SUP_FINDINGS_ASK_ALL != SUP_FINDINGS_ASK
+FINDINGS_SCHEMA_ALL = {**FINDINGS_SCHEMA, "properties": {"findings": {**{k: v for k, v in SUP_FINDINGS_ITEMS.items() if k != "maxItems"},
+                                                                      "description": "what the measured results leave unexplained (what, never why), the most important first; empty when nothing"}}}
+
+
+def sup_findings_now():
+    """The asking text, the answer format and the cap of the supervisor's findings in a look: as before, or (--findings-all on) without a cap."""
+    return (SUP_FINDINGS_ASK_ALL, FINDINGS_SCHEMA_ALL, None) if FINDINGS_ALL["on"] else (SUP_FINDINGS_ASK, FINDINGS_SCHEMA, SUP_FINDINGS)
+
 
 def findings_for_supervisor(ledger):
     """The findings so far as the supervisor is shown them: id, who raised it, its text and its status; not the researcher's reasons."""
@@ -4176,31 +4193,32 @@ def sup_findings_of(model, brief, ledger, xid, ask_fn=None, also=None):
     also (--shown-by-reading or --run-start on): (text, fields) of look_extra, the text added at the end and the fields to its answer; then (findings,
     shown, the whole answer)."""
     xids = list(xid) if isinstance(xid, (list, tuple)) else [xid]
+    ask, schema, cap = sup_findings_now()   # --findings-all on: as many as it sees, the most important first
     seen = set()   # --picture on: the results asked about come with their pictures, each once
     if LOOK_AFTER_REPLY:   # the experiments of earlier turns, after the researcher's reply to them; ledger: what stood when that reply was given, and what the reply itself stated
         user = (_system_for_supervisor(brief) + f"\nTHE RESULTS YOU ARE ASKED ABOUT ({', '.join(xids)}); the researcher has seen them and has replied:\n" + "\n".join(_measured(ledger, x, pictures=True, seen=seen) for x in xids)
                 + f"\n\nWHAT ELSE HAD BEEN MEASURED:\n{_measured([r for r in ledger if not (r['type'] == 'evidence' and r['body']['experiment'] in xids)])}\n\nEVERY READING OF THE SESSION:\n{_looked(ledger)}\n\n"
                 + guesses_text(ledger).replace(" (a competing cause may already be one of them)", "")
-                + f"THE FINDINGS SO FAR:\n{findings_for_supervisor(ledger)}\n\n" + SUP_FINDINGS_ASK
+                + f"THE FINDINGS SO FAR:\n{findings_for_supervisor(ledger)}\n\n" + ask
                 + " Only about the results you are asked about. A result that one of the guesses above is about is not unexplained in this sense, whether or not that guess has been tested.")
         if also is not None:   # --shown-by-reading or --run-start on: the claims and the parks, in this same call
             text, props = also
             user += "\n\n" + text
-            d = (ask_fn or supervise)(model, user, {**FINDINGS_SCHEMA, "required": ["findings", *props], "properties": {**FINDINGS_SCHEMA["properties"], **props}})
-            return list(d.get("findings") or [])[:SUP_FINDINGS], user, d
-        d = (ask_fn or supervise)(model, user, FINDINGS_SCHEMA)
-        return list(d.get("findings") or [])[:SUP_FINDINGS], user
+            d = (ask_fn or supervise)(model, user, {**schema, "required": ["findings", *props], "properties": {**schema["properties"], **props}})
+            return list(d.get("findings") or [])[:cap], user, d
+        d = (ask_fn or supervise)(model, user, schema)
+        return list(d.get("findings") or [])[:cap], user
     user = (_system_for_supervisor(brief) + f"\nWHAT HAS JUST BEEN MEASURED ({xid}):\n{_measured(ledger, xid, pictures=True)}\n\nWHAT WAS MEASURED BEFORE:\n"
             f"{_measured([r for r in ledger if not (r['type'] == 'evidence' and r['body']['experiment'] == xid)])}\n\nEVERY READING OF THE SESSION:\n{_looked(ledger)}\n\n"
-            f"THE FINDINGS SO FAR:\n{findings_for_supervisor(ledger)}\n\n" + SUP_FINDINGS_ASK)
-    d = (ask_fn or supervise)(model, user, FINDINGS_SCHEMA)
-    return list(d.get("findings") or [])[:SUP_FINDINGS], user
+            f"THE FINDINGS SO FAR:\n{findings_for_supervisor(ledger)}\n\n" + ask)
+    d = (ask_fn or supervise)(model, user, schema)
+    return list(d.get("findings") or [])[:cap], user
 
 def take_sup_findings(ledger, turn, items, parent):
     """The supervisor's findings that cite records of the ledger and state a measured number; each other one is dropped with a note. Their ids."""
     kinds, of_run = _ref_kinds(ledger)
     out = []
-    for f in list(items or [])[:SUP_FINDINGS]:
+    for f in list(items or [])[:sup_findings_now()[2]]:   # --findings-all on: none is cut (a ruling's own format, in a session with rivals, still caps them)
         about = [of_run(a) for a in f.get("about") or [] if isinstance(a, str)] if isinstance(f, dict) and isinstance(f.get("about"), list) else []
         text = _flat(f.get("text")) if isinstance(f, dict) else ""
         bad = [a for a in about if a not in kinds]
@@ -4850,6 +4868,9 @@ def main():
                     "Default off. A session that is continued keeps its own")
     ap.add_argument("--shown-by-reading", choices=["on", "off"], help="a new session with --ideas on (the operator, 2026-12-13: \"A DIRECT MEASUREMENT COUNTS AS A TEST\"): "
                     "on: the researcher may name a reading on record that shows a guess holds; the supervisor answers in its next look; yes: the guess is shown by that reading")
+    ap.add_argument("--findings-all", choices=["on", "off"], help="a new session (the operator, 2026-12-13): on: the supervisor's looks raise as many findings as it "
+                    "sees, the most important first (the one that concerns the largest part of the result on top), and the researcher is shown them in that order; "
+                    "off: at most 2 a look, as before. Default off. A session that is continued keeps its own")
     ap.add_argument("--run-start", choices=["on", "off"], help="a new session (the operator, 2026-12-13: \"THE START OF A RUN IS PART OF THE EXPERIMENT\"): on: the brief's "
                     "description says that what happens before measuring begins belongs to the explanation, and a park whose reason puts a finding before the measured window is refused")
     ap.add_argument("--test-look", choices=["on", "off"], help="a new session with --no-rival on and --ideas on (the operator, 2026-12-13): on: after the harness rules on each test, "
@@ -4964,6 +4985,11 @@ def main():
     if was and a.run_start and (a.run_start == "on") != kept_rs:
         ap.error(f"session {SID} works {'with' if kept_rs else 'without'} the start of each run as part of the experiment, so --run-start {a.run_start} does not apply to it")
     RUN_START["on"] = kept_rs if was else a.run_start == "on"
+    # the supervisor's findings without a cap (2026-12-13): a new session takes --findings-all; a continued one keeps its own
+    kept_fa = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("findings_all", False)) if was else None
+    if was and a.findings_all and (a.findings_all == "on") != kept_fa:
+        ap.error(f"session {SID} works {'without' if kept_fa else 'with'} a cap of 2 on the supervisor's findings a look, so --findings-all {a.findings_all} does not apply to it")
+    FINDINGS_ALL["on"] = kept_fa if was else a.findings_all == "on"
     if RUN_START["on"] and not was:   # the brief's description, as both agents read it and as session.json keeps it
         brief["description"] = brief["description"].rstrip() + RUN_START_SENTENCE
     # A + B (2026-12-13, the operator: "Build A + B, run the checks, start its session"): a new session of an RDMA brief takes --records; a continued one keeps its own
@@ -5166,7 +5192,7 @@ def main():
         meta.write_text(json.dumps({"id": SID, "brief": brief["id"], "model": model, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                     "models": {"researcher": res_rec, **({"judge": dict(res_rec)} if arm == "hypotheses" and a.judge == "on" else {}),
                                                **({"supervisor": {"model": SUP["model"], "server": SERVERS[SUP["server"]], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), **({"temperature": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {})}} if arm == "supervised" else {})},
-                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"records": True} if records_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}),
+                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"records": True} if records_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}),
                                               "researcher": {"model": RES["model"], "server_id": RES["server"], **({"providers": RES["providers"], "draft_rule": "on OpenRouter the harness ends the draft at draft_tokens, as the model server does"} if RES["server"] == "openrouter" else {}), **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature: the flag temperature is not sent"} if not RES["takes_temperature"] else {})},
                                               **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0 if SUP["takes_temperature"] else None, **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {}), **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": ("follows, honest, consistent" if no_rival else "follows, honest, consistent, correct") if competitors else "rival and defect", **({"rulings": "none: the harness rules from the checks (the no-rival mode)"} if no_rival else {}), "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)
