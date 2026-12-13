@@ -92,10 +92,14 @@ print("L3  SIZES")
 k = "long-cable-compare-3|supervised|rival 0|ideas 1|look-for "
 n0, n1 = len(tt[k + "0"]["system"]), len(tt[k + "1"]["system"])
 say(n1 - n0 == len(TEXT) + 2, f"long-cable-compare-3, no rival, ideas on: {n0:,} characters off, {n1:,} on (+{n1 - n0}: the paragraph and its blank line); the limit is 10,500")
-over = lambda lf: sorted({k.split("|")[0] for k, v in tt.items() if k.endswith(f"look-for {lf}") and "system" in v and len(v["system"]) > 10500})
-rd = [(k.split("|")[0], len(v["system"])) for k, v in tt.items() if k.endswith("|look-for 1") and v.get("rdma")]
-print(f"       briefs over 10,500 in some supervised mode: off {len(over(0))}, on {len(over(1))}; newly over with it on: {sorted(set(over(1)) - set(over(0)))}")
-print(f"       RDMA briefs, supervised, on: longest {max(n for _, n in rd):,} ({max(rd, key=lambda x: x[1])[0]})")
+for rv in ("rival 0", "rival 1"):   # each supervised mode on its own: briefs over 10,500 off and on, and those the paragraph takes over
+    for idv in ("ideas 0", "ideas 1"):
+        ks = [k for k in tt if k.split("|")[1:4] == ["supervised", rv, idv] and k.endswith("|look-for 0") and "system" in tt[k]]
+        n_off = sum(len(tt[k]["system"]) > 10500 for k in ks)
+        n_on = sum(len(tt[k[:-1] + "1"]["system"]) > 10500 for k in ks)
+        lens = sorted({(len(tt[k]["system"]), len(tt[k[:-1] + "1"]["system"])) for k in ks if len(tt[k]["system"]) <= 10500 < len(tt[k[:-1] + "1"]["system"])})
+        print(f"       supervised, {rv.replace('rival 0', 'no rival').replace('rival 1', 'a rival')}, {idv.replace(' 0', ' off').replace(' 1', ' on')}: "
+              f"{n_off} of {len(ks)} briefs over 10,500 off, {n_on} on" + (f"; taken over by the paragraph: {n_on - n_off} ({', '.join(f'{x:,} -> {y:,}' for x, y in lens)})" if n_on > n_off else ""))
 say(n1 <= 10500, f"the next session's instructions are under the limit: {n1:,} <= 10,500")
 
 print("L4  START")

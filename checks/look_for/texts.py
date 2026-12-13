@@ -19,18 +19,18 @@ for bid in sorted(p.stem for p in (home / "project/briefs").glob("*.json")):
     for arm, comp, rival in (("supervised", True, True), ("supervised", True, False), ("hypotheses", False, True), ("plain", False, True)):
         for ideas in ((0, 1) if arm == "supervised" else (0,)):
             for lf in ((0, 1) if has_lf and arm == "supervised" else (0,)):
-                brief = {**tools.load_brief(bid), **tools.MANIFEST}
-                if tools.is_rdma(brief):
-                    brief["outputs"] = rdma.outputs(brief); brief["tools"] = rdma.tools_told(brief["tools"])
-                elif brief.get("topology"):
-                    brief["outputs"] = network.outputs(brief["topology"]); brief["tools"] = network.tools_told(brief["tools"])
                 loop.COMP["on"], loop.COMP["rival"] = comp, rival
                 loop.IDEAS["on"] = bool(ideas)
                 if has_lf:
                     loop.LOOK_FOR["on"] = bool(lf)
                 short = loop.SHORT_FORMAT and arm == "hypotheses"
                 key = f"{bid}|{arm}|rival {int(rival)}|ideas {ideas}|look-for {lf}"
-                try:
+                try:   # a brief that cannot be loaded (tools.check_brief refuses it) is not built, either way
+                    brief = {**tools.load_brief(bid), **tools.MANIFEST}
+                    if tools.is_rdma(brief):
+                        brief["outputs"] = rdma.outputs(brief); brief["tools"] = rdma.tools_told(brief["tools"])
+                    elif brief.get("topology"):
+                        brief["outputs"] = network.outputs(brief["topology"]); brief["tools"] = network.tools_told(brief["tools"])
                     schema = loop.answer_format(json.loads((H / "schema.json").read_text()), brief)
                     schema, system = loop.built_texts(schema, (H / "prompt.txt").read_text(), brief, arm, comp, short, rival=rival)
                     out[key] = {"system": system, "schema": hashlib.sha256(json.dumps(schema, sort_keys=True).encode()).hexdigest(), "rdma": tools.is_rdma(brief)}
