@@ -345,3 +345,49 @@ holds: (b) first, then A + B, then (a); (c), (d), (f) and the unused tools; C; (
   sessions it is compared with, by at least one whole point.
 
 
+
+### s085 ((b) what to look for, with no rival and the ideas) against s083, s084 and the baselines (2026-12-13)
+
+s085: long-cable-compare-3, s084's command line plus three switches, as accepted: --no-rival on, --ideas on, --look-for on (main
+f03e62b, harness e3d1c05; researcher and supervisor the local model; 18:10 to 21:12). Without rivals the harness rules from each test's
+rule, so its rulings carry no fairness ruling (compare.py counts them "by the harness" since this entry; s080 to s084 give the same
+lines as before).
+
+| | s080 | s081 | s082 | s083 (picture 1) | s084 (picture 2) | s085 ((b), no rival, ideas) |
+|---|---|---|---|---|---|---|
+| recommendation, goodput_frac | adaptive + dctcp, 0.796 | adaptive + dctcp, 0.796 | adaptive + dctcp, 0.796 | adaptive + dctcp, 0.796 | adaptive + dctcp, 0.796 (r005) | adaptive + dctcp, 0.796 (r006) |
+| rulings: supported / refuted / inconclusive (unfair) | 1 / 5 / 3 | 5 / 5 / 0 | 6 / 3 / 4 | 8 / 1 / 2 | 4 / 5 / 3 | 6 / 5 / 1, all by the harness |
+| approved then unfair; never tested | 2 of 8; 0 of 9 | 0 of 10; 1 of 11 | 2 of 11; 3 of 16 | 2 of 11; 1 of 12 | 2 of 11; 5 of 17 | none (no fairness ruling); 4 of 16 |
+| calls: researcher / supervisor; minutes | 23 / 35; 188 | 16 / 32; 141 | 23 / 36; 181 | 24 / 42; 208 | 36 / 46; 231 | 26 / 25; 182 |
+| simulations, turns; how it ended | 10, 10; by the model | 10, 7; by the model | 12, 9; by the model | 12, 11; all simulations used | 10, 12; by the model | 12, 12; all simulations used |
+| requests: all / before 100 ms / local or cross-site / one server's column / probe runs | 46 / 2 / 0 / 12 / 4 | 21 / 4 / 0 / 0 / 5 | 20 / 5 / 1 / 0 / 6 | 28 / 4 / 2 / 2 / 9 | 43 / 4 / 5 / 4 / 5 | 53 / 5 / 6 / 4 / 12 |
+| findings parked | 4 | 1 | 0 | 0 | 1 (F6: "inside the 1% tolerance") | 2 (F18, F19, by their decisions); F20 left out of the report (the harness added it) |
+| key score, report only | 1 | 1 | 1 | 1.5 | 2.0 | 2.5 |
+| key score, with b | 1 | 1 | 1 | 2.0 | 2.5 | 2.5 |
+
+### s085's report, scored against the key (the report's words quoted)
+
+| # | s085 | the report's words |
+|---|---|---|
+| 1 inside a site | no | the opposite, like every session before, now tested: the limit "(b) Within-site flows are capped by adaptive routing's bimodal path split: max_gap_local_pkts=29261 and local_frac 0.7711 sits below cross_site_frac 0.8208"; Y4, tested and held (H5, V4): "The within-site shortfall is not congestion control at all ... the receiver can only deliver in order once the delayed half arrives". No word of the local flows' start-up cut; F18 (parked) saw an early reversal in r006, before 100 ms. |
+| 2 between sites | partly | closer than any session before: "The 1000 km shortfall itself is congestion-control behaviour on a ~10 ms round trip: dcqcn's senders are cut during the start-up transient (to_server_marked mean 0.0353, cross-site senders holding 11297-74217 marked packets and 7363-48681 notices each against <=106 for every within-site sender, T5) and recover at only 5 Mb/s per 1.5 ms". The marks at the server ports, on the cross-site senders, and the long round trip; but one cut in the start-up and a slow recovery, never cuts again and again (the facts: bursts all through, the share does not climb). In b, Y3, not tested (H4 given up as "same claim as the T5 reading"), has all three: "DCQCN keeps cutting during the whole round trip before its cut takes effect ... which pins those senders low and lets their destination queues sit above the 100 KB marking threshold": partly by the rule, no change. |
+| 3 HPCC and TIMELY | no | no packet loss for them: "hpcc and timely collapse only where their non-ECN feedback is corrupted: hpcc 0.000670075 under adaptive but 0.4711320846 under ecmp (H10 refuted, V6), timely 0.000857752 and 0.004042628 with reorder buffers full". Its "with drops" is in the ECMP sentence, for all four ECMP runs, not for their collapse (as s083's r008). In b only in Y7, given up (below). |
+| 4 DCTCP climb | yes | in the key's own words: "only at 1000 km does it fall back to 0.7960 - an unfinished climb, not a lower steady state (V11)"; the claim "dctcp's 0.7960 at 1000 km is an unfinished climb: goodput slope 822.7 Gb/s/s over 250-300 ms against 1517.7 over 100-150 ms, last 25 ms at 350.8 Gb/s (0.923 of ideal)"; the limit "(a) The 300 ms run ends before DCTCP converges at 1000 km". Tested and held (H15, V11). |
+| 5 ECMP | yes | "ecmp is worse at every ccMode at 1000 km because pinning each flow to one spine builds standing leaf uplink queues (mean 90.2-573.3 KB against 0.69 KB adaptive), and through the shared 6 MB buffer this makes server ports pause even with a tiny to_server queue (H14 supported, V10), with drops and one permanently stalled flow (f1 share 0.00 in all four ecmp runs)". Sharing (each flow pinned to one spine) and drops at 1,000 km, as s083's (yes). |
+
+Score 2.5 (0.5 + 1 + 1), with b 2.5, against 1, 1 and 1 for the baselines, 1.5 (2.0) for s083 and 2.0 (2.5) for s084. By the rule
+(a switch says something when it falls outside the sessions it is compared with by at least one whole point), (b) together with no
+rival and the ideas is 1 above s083 but 0.5 above s084 (report only), level with s084 with b: inside the spread, not yet a result.
+What moved: point 4 a yes for the second session in a row, now in the key's words and tested; point 5 back to yes; point 2 names
+every part but the repetition. Point 3 is still missed though the picture shows "packets dropped: 73558 before 100 ms, 0 after" for
+adaptive + hpcc; point 1 is answered the other way in every session.
+
+Decided here (a case the rule leaves open, as written above: "a key point only in an idea given up or failed"): point 3 with b stays
+no. Y7 said it, "the start-up overshoot drops packets; ... after those losses every sender is driven to its floor and cannot climb
+back", but the session gave it up: Y10 revises it and leaves the drops out. Its one test, H7, asked only whether DCTCP collapses too at
+1,000 km (refuted, V5: 0.796), so the drops themselves were never tested; counting them would score a guess the session withdrew.
+Read leniently (partly), 3.0 with b.
+
+Where I am unsure: point 2 could be read as yes (it names the marks at the server ports, the cross-site senders and the long round
+trip; only "again and again" is missing, and it says the opposite, one cut and a slow recovery); then 3.0. Point 5 could be read as
+partly (it puts the drops on every ccMode, where after 100 ms only ecmp + dcqcn drops); then 2.0.

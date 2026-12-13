@@ -17,7 +17,9 @@ def one(sid):
             if all(eq(p.get(k), v) for k, v in rec.items() if k != 'crossSiteKm') and float(p.get('crossSiteKm', 0)) == 1000.0:
                 at = (rid, g)
     vs = [r for r in L if r['type'] == 'verdict' and r.get('by') == 'supervisor']
-    kinds = collections.Counter(f"{v['body'].get('result')} ({'fair' if v['body'].get('fair') else 'unfair'})" for v in vs)
+    # without rivals (s085 on) the harness rules from the test's rule: no fairness ruling, counted as "by the harness"
+    kinds = collections.Counter([f"{v['body'].get('result')} ({'fair' if v['body'].get('fair') else 'unfair'})" for v in vs]
+                                + [f"{r['body'].get('result')} (by the harness)" for r in L if r['type'] == 'verdict' and r.get('by') == 'harness'])
     pos = {r['id']: i for i, r in enumerate(L)}; appr = unfair = 0
     for v in vs:
         x, h = v['body'].get('experiment'), v['body'].get('for')
