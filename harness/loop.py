@@ -3718,9 +3718,9 @@ def finding_states(ledger):
             f = out[b["for"]]
             f.update(status=ACTIONS[b["action"]], since=r["turn"], refs=list(b.get("refs") or []), reason=b.get("reason") or "")
             f.pop("reopened", None)
+            f["links"] = list(dict.fromkeys(f["links"] + [x for x in f["refs"] if x not in out]))
         elif r["type"] == "decision" and b.get("for") in out and b.get("action") == "reopen" and r.get("by") == "harness":   # --run-start on: a park that did not stand
             out[b["for"]].update(status="open", since=r["turn"], refs=[], reason="", reopened={"review": b.get("after"), "because": b.get("reason") or ""})
-            f["links"] = list(dict.fromkeys(f["links"] + [x for x in f["refs"] if x not in out]))
     return out
 
 def finding_reach(ledger, links):
