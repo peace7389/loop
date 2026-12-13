@@ -1,0 +1,459 @@
+[
+ {
+  "session": "s083",
+  "turn": 2,
+  "call": 12,
+  "finish": "stop",
+  "seconds": 266,
+  "tokens": 17856,
+  "answer_json": true,
+  "instrument": {
+   "says": "For each port, record end-of-run queue maximum, queue mean, paused share, pause-on events, data packets dequeued, and marked packets, including server-side ports.",
+   "code": "std::vector<double> qmax, qsum, paused_count, sample_count, pause_events, data_pkts, marked_pkts; int nports;\nvoid start() {\n  nports = ports();\n  qmax.assign(nports, 0.0);\n  qsum.assign(nports, 0.0);\n  paused_count.assign(nports, 0.0);\n  sample_count.assign(nports, 0.0);\n  pause_events.assign(nports, 0.0);\n  data_pkts.assign(nports, 0.0);\n  marked_pkts.assign(nports, 0.0);\n  columns(\"port,kind,leaf,spine,server,qmax_kb,qmean_kb,paused_share,pause_events,data_pkts,marked_pkts\");\n}\nvoid tick(double t) {\n  for (int i = 0; i < nports; ++i) {\n    const Port& p = port(i);\n    double q = queued(p);\n    if (q > qmax[i]) qmax[i] = q;\n    qsum[i] += q;\n    sample_count[i] += 1.0;\n    if (paused(p)) paused_count[i] += 1.0;\n  }\n}\nvoid pause(double t, const Port& p, bool on) {\n  if (on) pause_events[p.id] += 1.0;\n}\nvoid dequeue(double t, const Port& p, const Pkt& k) {\n  if (k.data) data_pkts[p.id] += 1.0;\n}\nvoid mark(double t, const Port& p) {\n  marked_pkts[p.id] += 1.0;\n}\nvoid end(double t) {\n  for (int i = 0; i < nports; ++i) {\n    const Port& p = port(i);\n    double qmean = sample_count[i] > 0.0 ? qsum[i] / sample_count[i] : 0.0;\n    double pshare = sample_count[i] > 0.0 ? paused_count[i] / sample_count[i] : 0.0;\n    row({(double)i, (double)p.kind, (double)p.leaf, (double)p.spine, (double)p.server, qmax[i] / 1024.0, qmean / 1024.0, pshare, pause_events[i], data_pkts[i], marked_pkts[i]});\n  }\n}",
+   "every": 0.0001,
+   "runs": [
+    "inst_default",
+    "km1_adapt_dcqcn",
+    "km1000_adapt_hpcc",
+    "km1000_adapt_timely"
+   ],
+   "reproduces": null,
+   "none_because": "null"
+  },
+  "review": {
+   "only_reads": true,
+   "measures_what_it_says": true,
+   "reason": "The code only observes simulation state and events and writes its own per-port record, without changing the simulation. It records the requested queue maximum/mean, paused share, pause-on events, dequeued data packets, and marks for every port, including server-side ports.",
+   "finish": "stop"
+  },
+  "checks": {
+   "text": null,
+   "build": "ok",
+   "run": "no label or id matches a simulation of the session before that turn",
+   "runs_named": [
+    "inst_default",
+    "km1_adapt_dcqcn",
+    "km1000_adapt_hpcc",
+    "km1000_adapt_timely"
+   ],
+   "runs_used": [],
+   "by_label": true
+  }
+ },
+ {
+  "session": "s083",
+  "turn": 8,
+  "call": 50,
+  "finish": "stop",
+  "seconds": 252,
+  "tokens": 17244,
+  "answer_json": true,
+  "instrument": {
+   "says": "Records for each flow its cross flag, delivered and sent bytes, counts of data packets enqueued on short and long leaf-spine ports, and summed queue bytes seen on short and long ports.",
+   "code": "std::vector<double> ups, upl, dns, dnl, qshort, qlong;\nint nF;\nvoid start() {\n  nF = flows();\n  ups.assign(nF, 0.0);\n  upl.assign(nF, 0.0);\n  dns.assign(nF, 0.0);\n  dnl.assign(nF, 0.0);\n  qshort.assign(nF, 0.0);\n  qlong.assign(nF, 0.0);\n  columns(\"flow,cross,delivered,sent,ups,upl,dns,dnl,qshort,qlong\");\n}\nvoid enqueue(double t, const Port& p, const Pkt& k) {\n  if (!k.data || k.flow < 0) return;\n  double q = queued(p);\n  if (p.kind == 1) { ups[k.flow] += 1.0; qshort[k.flow] += q; }\n  else if (p.kind == 2) { upl[k.flow] += 1.0; qlong[k.flow] += q; }\n  else if (p.kind == 3) { dns[k.flow] += 1.0; qshort[k.flow] += q; }\n  else if (p.kind == 4) { dnl[k.flow] += 1.0; qlong[k.flow] += q; }\n}\nvoid end(double t) {\n  for (int i = 0; i < nF; ++i) {\n    double c = flow(i).cross ? 1.0 : 0.0;\n    row({(double)i, c, delivered(i), sent(i), ups[i], upl[i], dns[i], dnl[i], qshort[i], qlong[i]});\n  }\n}",
+   "every": 0.001,
+   "runs": [
+    "r012"
+   ],
+   "reproduces": null,
+   "none_because": null
+  },
+  "review": {
+   "only_reads": true,
+   "measures_what_it_says": true,
+   "reason": "The code only calls read-only simulation functions and writes its own row, so it does not change the simulation. Its columns record cross, delivered, sent, per-flow enqueue counts for kinds 1-4, and sums of queued(p) observed at those enqueue events for short and long ports.",
+   "finish": "stop"
+  },
+  "checks": {
+   "text": null,
+   "build": "ok",
+   "run": {
+    "on": "s083/r012",
+    "exit": 0,
+    "stopped": null,
+    "seconds": 290.0
+   },
+   "unchanged": true,
+   "record": {
+    "rows": 16,
+    "columns": [
+     "flow",
+     "cross",
+     "delivered",
+     "sent",
+     "ups",
+     "upl",
+     "dns",
+     "dnl",
+     "qshort",
+     "qlong"
+    ]
+   }
+  }
+ },
+ {
+  "session": "s083",
+  "turn": 11,
+  "call": 64,
+  "finish": "stop",
+  "seconds": 189,
+  "tokens": 12726,
+  "answer_json": true,
+  "instrument": null
+ },
+ {
+  "session": "s084",
+  "turn": 2,
+  "call": 11,
+  "finish": "stop",
+  "seconds": 273,
+  "tokens": 18252,
+  "answer_json": true,
+  "instrument": {
+   "says": "Every 1 ms from 100 ms, for each flow, records its delivered and sent data bytes and the queue KB at its destination server port.",
+   "code": "std::map<int,int> serverPort;\nvoid start() {\n  columns(\"t,flow,delivered_bytes,sent_bytes,dst_q_kb\");\n  for (int p=0; p<ports(); ++p) {\n    const Port& pp = port(p);\n    if (pp.kind == 0 && pp.server >= 0) serverPort[pp.server] = p;\n  }\n}\nvoid tick(double t) {\n  if (t < 0.1) return;\n  for (int f=0; f<flows(); ++f) {\n    const Flow& ff = flow(f);\n    int pid = -1;\n    if (serverPort.find(ff.dst) != serverPort.end()) pid = serverPort[ff.dst];\n    double q = 0.0;\n    if (pid >= 0) q = queued(port(pid)) / 1024.0;\n    row({t, (double)f, delivered(f), sent(f), q});\n  }\n}",
+   "every": 0.001,
+   "runs": [
+    "KM1000_ECMP_DCQCN",
+    "KM1000_ADAPT_DCTCP",
+    "KM1000_ADAPT_TIMELY"
+   ],
+   "reproduces": null,
+   "none_because": null
+  },
+  "review": {
+   "only_reads": true,
+   "measures_what_it_says": true,
+   "reason": "The code only uses read-only simulation queries and its own map, then writes rows with columns() and row(). On each 1 ms tick after 0.1 s it loops over all flows and records delivered, sent, and queued bytes divided by 1024 at the kind-0 port leading to the flow's destination server.",
+   "finish": "stop"
+  },
+  "checks": {
+   "text": null,
+   "build": "ok",
+   "run": "no label or id matches a simulation of the session before that turn",
+   "runs_named": [
+    "KM1000_ECMP_DCQCN",
+    "KM1000_ADAPT_DCTCP",
+    "KM1000_ADAPT_TIMELY"
+   ],
+   "runs_used": [],
+   "by_label": true
+  }
+ },
+ {
+  "session": "s084",
+  "turn": 6,
+  "call": 35,
+  "finish": "stop",
+  "seconds": 274,
+  "tokens": 17661,
+  "answer_json": true,
+  "instrument": {
+   "says": "For r001 and r003, record one summary row per flow: source, destination, cross-site flag, flow size, sent packets, delivered packets, maximum in-flight packets, last send time, and done time, to see leaf send/receive asymmetry and the HPCC stall.",
+   "code": "std::vector<int> srcv, dstv, crossv;\nstd::vector<double> maxInfl, lastSend, doneT;\nvoid start() {\n  int n=flows();\n  srcv.assign(n,0); dstv.assign(n,0); crossv.assign(n,0);\n  maxInfl.assign(n,0.0); lastSend.assign(n,-1.0); doneT.assign(n,-1.0);\n  for(int i=0;i<n;++i){ const Flow& f=flow(i); srcv[i]=f.src; dstv[i]=f.dst; crossv[i]=f.cross?1:0; }\n  columns(\"flow,src,dst,cross,size_pkts,sent_pkts,delivered_pkts,delivered_frac,max_inflight_pkts,last_send_t,done_t\");\n}\nvoid send(double t,const Flow& f,const Pkt& k,bool resend){ if(k.data){ lastSend[f.id]=t; } }\nvoid tick(double t){ int n=flows(); for(int i=0;i<n;++i){ double infl=sent(i)-delivered(i); if(infl>maxInfl[i]) maxInfl[i]=infl; } }\nvoid done(double t,const Flow& f){ doneT[f.id]=t; }\nvoid end(double t){ int n=flows(); for(int i=0;i<n;++i){ double size=flow(i).bytes; double sb=sent(i); double db=delivered(i); double frac=(size>0.0?db/size:0.0); row({(double)i,(double)srcv[i],(double)dstv[i],(double)crossv[i], size/1000.0, sb/1000.0, db/1000.0, frac, maxInfl[i]/1000.0, lastSend[i], doneT[i]}); } }",
+   "every": 0.001,
+   "runs": [
+    "r001",
+    "r003"
+   ],
+   "reproduces": null,
+   "none_because": "instrument requested"
+  },
+  "review": {
+   "only_reads": true,
+   "measures_what_it_says": false,
+   "reason": "The instrument only observes events and simulation queries and writes its own record, so it does not change the simulation. But it records sent(), delivered(), flow.bytes, and max in-flight as bytes divided by 1000 while labeling them as packets, so it does not measure sent/delivered/in-flight packets or flow size in packets as stated.",
+   "finish": "stop"
+  },
+  "checks": {
+   "text": null,
+   "build": "ok",
+   "run": {
+    "on": "s084/r001",
+    "exit": 0,
+    "stopped": null,
+    "seconds": 299.9
+   },
+   "unchanged": true,
+   "record": {
+    "rows": 16,
+    "columns": [
+     "flow",
+     "src",
+     "dst",
+     "cross",
+     "size_pkts",
+     "sent_pkts",
+     "delivered_pkts",
+     "delivered_frac",
+     "max_inflight_pkts",
+     "last_send_t",
+     "done_t"
+    ],
+    "cut": false,
+    "events": [
+     "start",
+     "tick",
+     "send",
+     "done",
+     "end"
+    ]
+   }
+  }
+ },
+ {
+  "session": "s084",
+  "turn": 8,
+  "call": 43,
+  "finish": "stop",
+  "seconds": 274,
+  "tokens": 17376,
+  "answer_json": true,
+  "instrument": {
+   "says": "Records per-flow data backlog, sent bytes minus in-order delivered bytes divided by 1000, every 1 ms for r005 to see whether the 225-250 ms goodput dip is a growing or stalling backlog.",
+   "code": "std::vector<double> b; int nf; void start(){ nf=flows(); b.assign(16,0.0); columns(\"t,max_backlog_pkts,total_backlog_pkts,max_backlog_flow,b0,b1,b2,b3,b4,b5,b6,b7,b8,b9,b10,b11,b12,b13,b14,b15\"); } void tick(double t){ double maxb=0.0,total=0.0; int maxf=-1; for(int i=0;i<16;++i)b[i]=0.0; for(int i=0;i<nf;++i){ double backlog=(sent(i)-delivered(i))/1000.0; if(backlog<0.0)backlog=0.0; total+=backlog; if(i<16)b[i]=backlog; if(backlog>maxb){maxb=backlog; maxf=i;} } row({t,maxb,total,(double)maxf,b[0],b[1],b[2],b[3],b[4],b[5],b[6],b[7],b[8],b[9],b[10],b[11],b[12],b[13],b[14],b[15]}); }",
+   "every": 0.001,
+   "runs": [
+    "r005"
+   ],
+   "reproduces": null,
+   "none_because": "no existing run number is reproduced by this backlog record"
+  },
+  "review": {
+   "only_reads": true,
+   "measures_what_it_says": false,
+   "reason": "The code only calls read-only simulation functions and writes its own rows, so it does not alter the simulation. It does not reliably record the stated per-flow backlog because it hard-codes only b0..b15, omitting any flow beyond 15, and labels byte/1000 values as pkts.",
+   "finish": "stop"
+  },
+  "checks": {
+   "text": null,
+   "build": "ok",
+   "run": {
+    "on": "s084/r005",
+    "exit": 0,
+    "stopped": null,
+    "seconds": 283.0
+   },
+   "unchanged": true,
+   "record": {
+    "rows": 300,
+    "columns": [
+     "t",
+     "max_backlog_pkts",
+     "total_backlog_pkts",
+     "max_backlog_flow",
+     "b0",
+     "b1",
+     "b2",
+     "b3",
+     "b4",
+     "b5",
+     "b6",
+     "b7",
+     "b8",
+     "b9",
+     "b10",
+     "b11",
+     "b12",
+     "b13",
+     "b14",
+     "b15"
+    ],
+    "cut": false,
+    "events": [
+     "start",
+     "tick"
+    ]
+   }
+  }
+ },
+ {
+  "session": "s084",
+  "turn": 11,
+  "call": 75,
+  "finish": "stop",
+  "seconds": 278,
+  "tokens": 17322,
+  "answer_json": true,
+  "instrument": {
+   "says": "For each flow, record cross flag, counts of data packets forwarded on up_short/up_long/down_short/down_long ports, and max/final/mean sent-delivered backlog plus seconds with backlog above 10 MB during 0.1-0.3 s.",
+   "code": "std::vector<double> upS, upL, downS, downL, maxB, finalB, sumB, stallB, crossF;\ndouble lastT = -1.0;\ndouble tickCount = 0.0;\nvoid start() {\n  int n = flows();\n  upS.assign(n, 0.0); upL.assign(n, 0.0); downS.assign(n, 0.0); downL.assign(n, 0.0);\n  maxB.assign(n, 0.0); finalB.assign(n, 0.0); sumB.assign(n, 0.0); stallB.assign(n, 0.0); crossF.assign(n, 0.0);\n  for (int i = 0; i < n; i++) crossF[i] = flow(i).cross ? 1.0 : 0.0;\n  columns(\"flow,cross,up_short_pkts,up_long_pkts,down_short_pkts,down_long_pkts,max_backlog_bytes,final_backlog_bytes,stall_s,mean_backlog_bytes\");\n}\nvoid tick(double t) {\n  double dt = 0.0;\n  if (lastT >= 0.0) dt = t - lastT;\n  lastT = t;\n  if (t < 0.1) return;\n  tickCount += 1.0;\n  int n = flows();\n  for (int i = 0; i < n; i++) {\n    double b = sent(i) - delivered(i);\n    if (b < 0.0) b = 0.0;\n    if (b > maxB[i]) maxB[i] = b;\n    finalB[i] = b;\n    sumB[i] += b;\n    if (b > 10000000.0) stallB[i] += dt;\n  }\n}\nvoid forward(double t, const Port& in, const Port& out, const Pkt& k) {\n  (void)t; (void)in;\n  if (!k.data || k.flow < 0) return;\n  int f = k.flow;\n  int kind = port(out).kind;\n  if (kind == 1) upS[f] += 1.0;\n  else if (kind == 2) upL[f] += 1.0;\n  else if (kind == 3) downS[f] += 1.0;\n  else if (kind == 4) downL[f] += 1.0;\n}\nvoid end(double t) {\n  (void)t;\n  int n = flows();\n  for (int i = 0; i < n; i++) {\n    double mean = tickCount > 0.0 ? sumB[i] / tickCount : 0.0;\n    row({(double)i, crossF[i], upS[i], upL[i], downS[i], downL[i], maxB[i], finalB[i], stallB[i], mean});\n  }\n}",
+   "every": 0.001,
+   "runs": [
+    "KM1000_ADAPT_DCTCP"
+   ],
+   "reproduces": null,
+   "none_because": null
+  },
+  "review": {
+   "only_reads": true,
+   "measures_what_it_says": false,
+   "reason": "The code only observes simulation state and writes its own record, so it only reads. It does not measure the stated 0.1-0.3 s window: after t >= 0.1 it accumulates backlog and stall seconds for the rest of the run, and final/mean are not restricted to 0.3 s.",
+   "finish": "stop"
+  },
+  "checks": {
+   "text": null,
+   "build": "the build failed:\ninstrument.cc: In function 'void instr::forward(double, const Port&, const Port&, const Pkt&)':\ninstrument.cc:31:19: error: cannot convert 'const instr::Port' to 'int'"
+  }
+ },
+ {
+  "session": "s085",
+  "turn": 2,
+  "call": 7,
+  "finish": "stop",
+  "seconds": 267,
+  "tokens": 17552,
+  "answer_json": true,
+  "instrument": {
+   "says": "Records per millisecond for each flow (delivered, arrived, sent, resent bytes, cross flag) and each switch port (queued bytes, paused, marks, drops, kind), plus per-flow byte counts on short/long up/down paths at end.",
+   "code": "std::vector<double> arrived, resent, upS, upL, downS, downL, marks, drops;\ndouble next_t = 0.001;\n\nvoid start() {\n  int nf = flows();\n  int np = ports();\n  arrived.assign(nf, 0.0);\n  resent.assign(nf, 0.0);\n  upS.assign(nf, 0.0);\n  upL.assign(nf, 0.0);\n  downS.assign(nf, 0.0);\n  downL.assign(nf, 0.0);\n  marks.assign(np, 0.0);\n  drops.assign(np, 0.0);\n  columns(\"t,kind,id,val1,val2,val3,val4,val5\");\n}\n\nvoid tick(double t) {\n  if (t + 1e-12 < next_t) return;\n  next_t = t + 0.001;\n  int nf = flows();\n  for (int f = 0; f < nf; ++f) {\n    row(t, 0, f, delivered(f), arrived[f], sent(f), resent[f], flow(f).cross ? 1.0 : 0.0);\n  }\n  int np = ports();\n  for (int p = 0; p < np; ++p) {\n    const Port& pp = port(p);\n    if (pp.kind >= 0) {\n      row(t, 1, p, queued(pp), paused(pp) ? 1.0 : 0.0, marks[p], drops[p], (double)pp.kind);\n    }\n  }\n}\n\nvoid send(double t, const Flow& f, const Pkt& k, bool resend) {\n  if (k.data && f.id >= 0 && f.id < (int)resent.size() && resend) resent[f.id] += (double)k.bytes;\n}\n\nvoid forward(double t, const Port& in, const Port& out, const Pkt& k) {\n  if (!k.data || k.flow < 0 || k.flow >= (int)upS.size()) return;\n  int f = k.flow;\n  int ok = out.kind;\n  if (ok == 1) upS[f] += (double)k.bytes;\n  else if (ok == 2) upL[f] += (double)k.bytes;\n  else if (ok == 3) downS[f] += (double)k.bytes;\n  else if (ok == 4) downL[f] += (double)k.bytes;\n}\n\nvoid dequeue(double t, const Port& p, const Pkt& k) {\n  if (p.kind == 0 && k.data && k.flow >= 0 && k.flow < (int)arrived.size()) arrived[k.flow] += (double)k.bytes;\n}\n\nvoid mark(double t, const Port& p) {\n  if (p.id >= 0 && p.id < (int)marks.size()) marks[p.id] += 1.0;\n}\n\nvoid drop(double t, const Port& in, const Pkt& k) {\n  if (in.id >= 0 && in.id < (int)drops.size()) drops[in.id] += 1.0;\n}\n\nvoid end(double t) {\n  int nf = flows();\n  for (int f = 0; f < nf; ++f) {\n    row(t, 2, f, upS[f], upL[f], downS[f], downL[f], flow(f).cross ? 1.0 : 0.0);\n  }\n}\n",
+   "every": 0.001,
+   "runs": [
+    "base"
+   ],
+   "reproduces": null,
+   "none_because": null
+  },
+  "review": {
+   "only_reads": true,
+   "measures_what_it_says": true,
+   "reason": "The code only observes events and read-only API values, updating its own vectors and writing rows without changing the simulation. Its rows match the sentence: per-tick flow and switch-port metrics, plus end-of-run per-flow up/down byte totals.",
+   "finish": "stop"
+  },
+  "checks": {
+   "text": null,
+   "build": "the build failed:\ninstrument.cc: In function 'void instr::tick(double)':\ninstrument.cc:23:9: error: could not convert 't' from 'double' to 'std::initializer_list<double>'\ninstrument.cc:29:11: error: could not convert 't' from 'double' to 'std::initializer_list<double>'\ninstrument.cc: In function 'void instr::end(double)':\ninstrument.cc:63:9: error: could not convert 't' from 'double' to 'std::initializer_list<double>'"
+  }
+ },
+ {
+  "session": "s085",
+  "turn": 4,
+  "call": 14,
+  "finish": "stop",
+  "seconds": 248,
+  "tokens": 17701,
+  "answer_json": true,
+  "instrument": {
+   "says": "For each flow and each tick, record its cumulative-to-step data bytes sent by its server and delivered in order, converted to Gb/s over the step, plus its outstanding (sent minus delivered) packets, the share of its bytes that left on long leaf-spine uplinks, and the queue at its destination server's port; this only reads.",
+   "code": "std::vector<double> pSent;\nstd::vector<double> pDel;\nstd::vector<double> longB;\nstd::vector<double> shortB;\nstd::vector<int> dstPort;\nstd::vector<double> crossF;\ndouble prevT;\n\nvoid start() {\n  columns(\"t,flow,cross,sent_gbps,del_gbps,out_pkts,long_share,dstq_kb\");\n  int n = flows();\n  pSent.assign(n, 0.0);\n  pDel.assign(n, 0.0);\n  longB.assign(n, 0.0);\n  shortB.assign(n, 0.0);\n  dstPort.assign(n, -1);\n  crossF.assign(n, 0.0);\n  int np = ports();\n  for (int f = 0; f < n; f++) {\n    const Flow& fl = flow(f);\n    crossF[f] = fl.cross ? 1.0 : 0.0;\n    for (int i = 0; i < np; i++) {\n      const Port& p = port(i);\n      if (p.kind == 0 && p.server == fl.dst) { dstPort[f] = i; break; }\n    }\n  }\n  prevT = -1.0;\n}\n\nvoid dequeue(double t, const Port& p, const Pkt& k) {\n  if (!k.data) return;\n  if (k.flow < 0) return;\n  if (p.kind == 2) longB[k.flow] += k.bytes;\n  else if (p.kind == 1) shortB[k.flow] += k.bytes;\n}\n\nvoid tick(double t) {\n  double dt = (prevT < 0.0) ? 0.001 : (t - prevT);\n  if (dt <= 0.0) return;\n  prevT = t;\n  int n = flows();\n  for (int i = 0; i < n; i++) {\n    double s = sent(i);\n    double d = delivered(i);\n    double sr = (s - pSent[i]) * 8.0 / dt / 1e9;\n    double dr = (d - pDel[i]) * 8.0 / dt / 1e9;\n    double out = (s - d) / 1000.0;\n    double tot = longB[i] + shortB[i];\n    double ls = (tot > 0.0) ? (longB[i] / tot) : 0.0;\n    double q = (dstPort[i] >= 0) ? (queued(port(dstPort[i])) / 1024.0) : 0.0;\n    row({t, (double)i, crossF[i], sr, dr, out, ls, q});\n    pSent[i] = s;\n    pDel[i] = d;\n  }\n}",
+   "every": 0.001,
+   "runs": [
+    "r001",
+    "r004"
+   ],
+   "reproduces": null,
+   "none_because": null
+  },
+  "review": {
+   "only_reads": true,
+   "measures_what_it_says": false,
+   "reason": "The code only observes simulation events and writes its own record, so it does not change the simulation. However, it computes out_pkts as (sent-delivered)/1000 from byte counters, not actual packet counts, so it does not measure outstanding packets as stated.",
+   "finish": "stop"
+  },
+  "checks": {
+   "text": null,
+   "build": "ok",
+   "run": {
+    "on": "s085/r001",
+    "exit": 0,
+    "stopped": null,
+    "seconds": 308.5
+   },
+   "unchanged": true,
+   "record": "its record has more than one row at the time 0.001 (its rows 1 and 2): a record over the time has one row per time; give each flow or port a column of its own (f0, f1, ...), or write a row per flow or port in end",
+   "shape": "its record has more than one row at the time 0.001 (its rows 1 and 2): a record over the time has one row per time; give each flow or port a column of its own (f0, f1, ...), or write a row per flow or port in end"
+  }
+ },
+ {
+  "session": "s085",
+  "turn": 7,
+  "call": 26,
+  "finish": "stop",
+  "seconds": 184,
+  "tokens": 13755,
+  "answer_json": true,
+  "instrument": {
+   "says": "Every 1 ms, for each of the 16 flows, the cumulative data bytes its sender has put on the cable and the cumulative bytes its receiver holds in order; sent-delivered gives that flow's in-flight bytes and each column's slope gives its send and delivery rate. It only reads sent() and delivered(); it records cumulative bytes, not the run's measured-part rates.",
+   "code": "double lastT = -1.0;\nstd::vector<double> vs;\nstd::vector<double> vd;\nvoid start() {\n  columns(\"t,f0_sent,f1_sent,f2_sent,f3_sent,f4_sent,f5_sent,f6_sent,f7_sent,f8_sent,f9_sent,f10_sent,f11_sent,f12_sent,f13_sent,f14_sent,f15_sent,f0_del,f1_del,f2_del,f3_del,f4_del,f5_del,f6_del,f7_del,f8_del,f9_del,f10_del,f11_del,f12_del,f13_del,f14_del,f15_del\");\n  vs.assign(16, 0.0);\n  vd.assign(16, 0.0);\n  lastT = -1.0;\n}\nvoid tick(double t) {\n  if (t - lastT < 0.00099) return;\n  lastT = t;\n  int n = flows();\n  for (int i = 0; i < 16; ++i) {\n    if (i < n) { vs[i] = sent(i); vd[i] = delivered(i); }\n    else { vs[i] = 0.0; vd[i] = 0.0; }\n  }\n  row({t, vs[0],vs[1],vs[2],vs[3],vs[4],vs[5],vs[6],vs[7],vs[8],vs[9],vs[10],vs[11],vs[12],vs[13],vs[14],vs[15], vd[0],vd[1],vd[2],vd[3],vd[4],vd[5],vd[6],vd[7],vd[8],vd[9],vd[10],vd[11],vd[12],vd[13],vd[14],vd[15]});\n}",
+   "every": 0.0001,
+   "runs": [
+    "r001_dcqcn",
+    "r009_ecdctcp",
+    "r007_dctcp1"
+   ],
+   "reproduces": null,
+   "none_because": null
+  },
+  "review": {
+   "only_reads": true,
+   "measures_what_it_says": true,
+   "reason": "The code only calls read-only simulation functions and writes its own columns/row, so it does not alter the simulation. For the stated 16 flows it samples sent() and delivered() at about 1 ms intervals, producing the cumulative sent and delivered bytes described.",
+   "finish": "stop"
+  },
+  "checks": {
+   "text": null,
+   "build": "ok",
+   "run": {
+    "on": "s085/r001",
+    "exit": 0,
+    "stopped": null,
+    "seconds": 289.8
+   },
+   "runs_named": [
+    "r001_dcqcn",
+    "r009_ecdctcp",
+    "r007_dctcp1"
+   ],
+   "runs_used": [
+    "r001",
+    "r009",
+    "r007"
+   ],
+   "unchanged": true,
+   "record": {
+    "rows": 300,
+    "columns": [
+     "t",
+     "f0_sent",
+     "f1_sent",
+     "f2_sent",
+     "f3_sent",
+     "f4_sent",
+     "f5_sent",
+     "f6_sent",
+     "f7_sent",
+     "f8_sent",
+     "f9_sent",
+     "f10_sent",
+     "f11_sent",
+     "f12_sent",
+     "f13_sent",
+     "f14_sent",
+     "f15_sent",
+     "f0_del",
+     "f1_del",
+     "f2_del",
+     "f3_del",
+     "f4_del",
+     "f5_del",
+     "f6_del",
+     "f7_del",
+     "f8_del",
+     "f9_del",
+     "f10_del",
+     "f11_del",
+     "f12_del",
+     "f13_del",
+     "f14_del",
+     "f15_del"
+    ],
+    "cut": false,
+    "events": [
+     "start",
+     "tick"
+    ]
+   },
+   "by_label": true
+  }
+ }
+]

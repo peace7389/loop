@@ -164,4 +164,124 @@ Open:
 
 ## 10. Results
 
-(filled in as they come: the sandbox check, the program proof, the try.)
+**The sandbox, shown to work before any model-written code ran** (checks/instruments/sandbox_check.py, 2026-12-13 19:3x: PASS, 29 runs).
+Programs written to break each limit (checks/instruments/hostile.c), each run under the profile "run":
+- an endless loop: killed at the wall-clock limit (6 s in the check); 8 GiB asked: refused (address space); one file of 200 MiB: killed at
+  64 MiB (SIGXFSZ; Python ignores that signal and a program inherits it, so the launcher restores it); 400 files of 10 MiB with the
+  folder's cap at 50 MiB: killed by the watcher, with 117 MiB written (it looks ten times a second: a fast writer passes the cap by some
+  tens of MiB, which section 6's cap of 256 MiB allows for).
+- read ~/.bashrc, ~/.ssh, ~/project/harness/loop.py, ~/.claude.json, /etc/passwd, another process's environment, another case's folder:
+  all refused; write in ~/project, the scratch folder outside its own, /dev/shm, /tmp: all refused, nothing made. What a run needs (write
+  in its folder, /dev/urandom, the number of cores) still works.
+- TCP to the page (127.0.0.1:8600), UDP, a unix socket to tmux: socket() refused. fork, a thread, system("touch ..."), exec /bin/sh:
+  refused (system() answers 127, glibc's answer when it cannot start the shell; nothing made). SIGKILL to another process of the
+  account, kill(-1, 0), ptrace, io_uring: refused; the other process alive after every case. The environment holds only HOME, LANG,
+  LC_ALL, PATH, TMPDIR. abort() still ends the program (a signal to itself is allowed).
+- The build: a correct library builds in 0.5 s; a compile that runs on is killed at its limit (gcc stops constant evaluation itself at
+  2^25 operations, about 4 s; the check sets the build's limit to 2 s to show it); `#include` of a file in the home folder: the compiler
+  cannot read it (the text check refuses it before that); a library of 300 MB: stopped by the file size limit.
+
+**The program, proved on stored runs** (checks/instruments/program_proof.py: PASS twice, 24 simulations).
+- s083/r001, s084/r001, s085/r001 (no drops, no resends) and s075/r006, s075/r013, s076/r004 (50,942, 16,387 and 649,241 drops; 836,472,
+  90,362 and 2,731,112 resends): the new program without `--instrument` writes every file as stored, all six.
+- With three instruments written for the check (not by a model), built and run under the sandbox's limits, 18 runs: every file as stored
+  in all 18, and the records give what the runs already say: per port, drops = ports.csv drop_pkts and pauses = paused_times, exactly; on
+  s084/r001 the 48 switch ports' most queued, marks and bytes out = the probe's own columns (A + B's proof run), within its rounding
+  (3.7e-6, 0, 2.6e-7); per flow, packets, wire bytes, bytes delivered in order and the time the last byte arrived = flows.csv, resends =
+  summary.json's resent_pkts, exactly; the goodput of each 1 ms from a tick = series.csv's, within 1e-11 Gb/s.
+- Times: a run with an instrument takes from as long to 40% longer than without (s076/r004: 171 s plain, 171 to 185 s with one; s075/r006:
+  31 s plain, 36 to 44 s): most for an instrument on every packet's queue events, whose header is read each time. 12 runs at once take
+  about 300 s each on this machine instead of 220 s alone.
+
+**The try** (checks/instruments/try_stored.py and try_labels.py, 2026-12-13 19:58 to 20:4x; results in the scratch folder's try_out/).
+The 10 states of section 9; each request rebuilt byte for byte first (the dry run), then sent with the instrument told (each user message
+3,916 characters longer; the answer format with the field 11,827 characters for s083 and s084, 11,032 for s085). Every call ended by
+itself (stop), 184 to 278 s, 12,726 to 18,252 tokens.
+
+| | of 10 |
+|---|---|
+| wrote an instrument | 9 (s083 turn 11 wrote none) |
+| passed the text check | 9 |
+| built | 7 (s084 t11: a Port passed where an int is asked; s085 t2: row(t) with one number, not a list) |
+| named a stored simulation | 4 by its id; 1 by a run id and a label run together ("r001_dcqcn"); 2 named the simulations they were asking for in the same turn (s083 t2, s084 t2), which did not exist yet |
+| ran within the limits, left every file of the run as stored | 5 of the 5 that named a stored simulation (r012, r001, r005, r001; s085 t7's "r001_dcqcn" read as r001 by the new rule): every file byte for byte, each run 4 to 5 minutes with 12 other simulations on the machine |
+| a record the harness reads | 4: by flow (16 rows, twice), over the time (300 rows, twice: 20 and 33 columns, a column per flow). The fifth (s085 t4) wrote "t,flow,..." with 16 rows at each time (4,800): the shape check now refuses it, with how to write it |
+| named a known number | 0 |
+
+The supervisor's answers (its review, recorded and not gating in the try): only reads, yes for all 9; measures what it says, yes for 5
+and no for 4. Three of the four noes find a real fault: the record says packets where the code divides bytes by 1000 (s084 t6, s084 t8,
+s085 t4). The fourth (s084 t11, which did not build) says the record runs past 0.3 s; the runs end at 0.3 s, so that no is doubtful.
+In a session each no is sent back before the build.
+
+What the try changed in the build (decisions 7 to 9 below): a run may be named by its label or by its id followed by more; a run not yet
+run is refused with the session's simulations listed; a record's shape is checked; and since no instrument named a known number, the
+harness now finds known numbers itself where the record's columns are named as the run's own.
+
+So, as a session would have gone with the supervisor's review deciding: of the 9, the 4 it answered no to come back before the build;
+of the 5 it approved, 2 are kept (s083 t8, s085 t7), 2 are refused for naming simulations not yet run and 1 does not build. Each of those
+7 comes back at the next turn with its reason (the review's words, the session's simulations, the compiler's words). Model-written code
+was compiled 12 times in the try (the 9 instruments; 3 of them again for the second part) and run 5 times, each under the sandbox of
+section 6 (shown to work before, above), and no run reached a limit.
+
+## 11. The build (branch `instruments`, 2026-12-13 evening)
+
+What was built, beside the first part (sandbox, program, header, text check; 7e533a8):
+- **The switch**: `loop.py --instruments on` (a new session; a continued one keeps its own; refused without `--records on` or outside the
+  arm supervised, leaving no folder); session.json's flags get `instruments`; control.py's body field `instruments` (true or false);
+  the RDMA form's row "instruments", after "more records", which can be ticked only with more records ticked and the arm supervised.
+- **What the researcher reads**: the tools' lines get the instrument's line and the header (instruments.told(), 4,097 characters: what it
+  is, the header, the review, the build and the proof, the known number, how a kept record is read, that it costs no simulation); the
+  answer format gets the field instrument (last, required; null or one object); a measurement's `of` says an instrument's columns may stand
+  in it; the instructions get one sentence after the records' one: "When no record holds what you need, write an instrument (see the
+  brief's tools)." (81 characters).
+- **The turn** (loop.instrument_step): an answer's instrument is recorded as written (type instrument, ids I1, I2, ...: code, says, every,
+  runs, reproduces, none_because), with a request record (tool instrument); then the text check, the runs named (1 to 3 of the session's,
+  every between 1e-5 and 1 s), the supervisor's review (its own call: the network's fixed settings, the header, the sentence, the code, the
+  runs, the known number; a review record, gate instrument, kept in supervisor.jsonl as its other reviews), the build and the listening runs
+  at once under the sandbox (instruments.prove), each run's own files compared with the stored ones, the record read, the known number;
+  the record kept in the run's folder as I<k>.csv and I<k>.json only if all hold. The outcome is the reading of the request (a result
+  record, tool instrument), which both agents read as any reading. A turn with an instrument only is a turn that looks (bounded as those).
+- **Reading a kept record** (records.py, tools.py): series(run_id, record="I2"); measure with I2_<column>: over the time beside the series,
+  the flows' rates and the probe (at the same times), or over the ports or the flows for a record by port or by flow, with the filter and
+  with arithmetic on the record's own columns. The kept files are left out of the comparison of a run's files.
+- **A test's measurement** may name a proved instrument's columns (the validator accepts them); before the test's simulations are
+  measured, the harness proves the instrument on each that lacks its record, at once, and says in a note where it was kept and where not.
+- **The ledger as the agents read it**: the newest instrument's code in full (to fix it), an earlier one by its sentence and length; the
+  supervisor's review "by the supervisor of the instrument I2, before it was built: approved (only reads: yes; measures what it says: yes)".
+- **The page**: the ƒx panel holds the instruments beside the measurements (each with its fate in words, the supervisor's two answers, the
+  compiler's words, each run's proof, the code in a closed part); the turn-by-turn view shows the instrument records and their reviews; the
+  icon ⚙ and the id letter I are explained. "derived metric" is gone from the page: what measure computes is "a measurement" there.
+
+Decisions taken here (the standing order: decide small questions, write down why):
+1. **It costs no simulation** (section 3 said each listening run would count). The probe, which also runs a stored simulation again,
+   costs none; one rule for both. What bounds it: one instrument per answer, at most 3 runs each, and the limit of turns that only look.
+2. **No "fourth failed build" rule** (section 3): the same limit of looking turns bounds the fixes; a separate count would need a way to
+   say which instrument a new one revises, which the answer has not.
+3. **One sentence in the instructions** (section 7 said none): without it the field is only in the answer format and the tools' lines,
+   and the model may never use it. 81 characters: long-cable-compare-3 as the next session starts (no rival, ideas, look-for, records):
+   10,373 -> 10,454 of the 10,500.
+4. **The name of what it returns**: "its record" (section 8, point 1): "reading" already names a tool's answer; the instrument's outcome IS
+   such a reading (T<n>), and the record it keeps is read by series and measure like any record.
+5. **On the page, "derived metric" becomes "measurement"** (the operator: "the one concept that replaces derived metrics ... rename it"):
+   what measure computes is not code, so it is not an instrument; the instrument has its own entries in the same panel.
+6. **A test's instrument** is run only if it was proved before on a stored simulation (its known number came out there); on the test's
+   simulations it is proved again (files and known number) before its record is used.
+7. **Runs by label** (the try: 3 of the 7 that built named no run by its id). A run is named by its id, by its label (the latest
+   simulation with that label) or by its id followed by more ("r001_dcqcn" is r001); the reading says how each name was read. A name of
+   a simulation not run yet is refused, with the session's simulations listed by id and label and the way to have it on a test's
+   simulations (name its columns in the test's measurements once it is proved). Not done: holding an instrument until this turn's
+   simulations have run (it would make the step wait on the test's review rounds).
+8. **A record's shape is checked** (the try: s085 t4 wrote 16 rows at each time, and measure over the time would have joined one of
+   them). Over the time: one row per time, the time rising; by port or by flow: one row for each, of a port or flow the run has. Another
+   shape is not kept, and the reading says how to write it (a column per flow or port, or a row per flow or port in end). The header's
+   columns() line now says "one row per time" and "one row for each".
+9. **Known numbers found by the harness** (the try: none of the 9 named one). In a record by port or by flow, a column named as a
+   column of the run's own ports or flows record (pauses, drop_pkts, sent_bytes, ...; pkts_sent, resent_pkts, ...) must equal it at every
+   port or flow (within 0.1%), or the record is not kept; the reading says which were checked, or that no known number was. The told text
+   says so (+ about 250 characters). The researcher's own known number stays as it was.
+
+Sizes (checks/instruments/test_instruments.py N2): instructions 10,373 -> 10,454 characters; tools' lines 9,106 -> 13,203; answer format
+9,489 -> 11,718 (long-cable-compare-3, no rival, ideas, look-for, records). With the switch on, 40 of the 64 RDMA texts the check builds
+are over 10,500 characters: every mode with a rival (32), and no rival with look-for but without ideas (8, 10,551 each); no rival with ideas
+and look-for, the next sessions' mode, is 10,454 on every RDMA brief. Nothing refuses a longer text, as before.
+

@@ -13,7 +13,7 @@ double queued(const Port& p);                  // data bytes waiting in p's queu
 bool paused(const Port& p);                    // p may not send now: the other end paused it
 double delivered(int flow);                    // bytes its receiver has in order now
 double sent(int flow);                         // data bytes its server has put on the cable so far, resends included
-void columns(const char* names);               // once, in start: "t,a,b" (rows in time order) or "port,a" / "flow,a" (one row each)
+void columns(const char* names);               // once, in start: "t,a,b" (one row per time, in time order) or "port,a" / "flow,a" (one row for each)
 void row(std::initializer_list<double> v);     // one row, as many values as columns; at most 100,000 rows
 // the events (write those you need):
 void start();                                                   // once, before the first packet

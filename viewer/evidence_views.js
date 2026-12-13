@@ -208,7 +208,7 @@ Object.assign(EV, {
           + (recorded ? (arrows ? row('arrow', 'An arrow', 'leads to a hypothesis that follows from', arrows) : '')
             : row('arrow', 'Arrows', `none: what each hypothesis follows from is ${EV.nr} (this session was recorded before that field existed)`, ''))
           // the ruler mark, where the board has one (2026-11-22, the operator): the measurements the researcher made up for that box
-          + (EV.measAll && EV.measAll().some(q => EV.seen(q.id) && (q.at || []).length) ? row('meas', 'A ruler', 'on a box or a turn: derived metrics the researcher defined',
+          + (EV.measAll && EV.measAll().some(q => EV.seen(q.id) && (q.at || []).length) ? row('meas', 'A ruler', 'on a box or a turn: measurements and instruments the researcher defined',
               `${it('meas', `<svg class="ms-key" viewBox="0 0 35 15" width="35" height="15" style="display:inline" aria-hidden="true"><rect x="0.5" y="0.5" width="34" height="14" rx="4"/>${EV.measBadge ? EV.measBadge(2.5, 1.5) : ''}<text x="23" y="11.5">3</text></svg>`, 'how many · click it to open them', '')}`) : '')
           + (EV.simLaneKey ? EV.simLaneKey(row, it) : '')
           // the findings, where the board has one (2026-11-22, the operator): a bar each, its stretches, who raised it, and the mark of one never looked at

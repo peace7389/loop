@@ -23,9 +23,9 @@ const EV_DEF = {  // the definitions, word for word; shown on hover wherever the
   'Thinking cut off': 'A call in which an AI agent\'s thinking before its answer used all the tokens it may use for thinking (its limit, in brackets); the agent then wrote its answer without thinking further. A reply cut off is another thing: it ran past the most tokens of the whole call.',
 };
 const EV_ICON = { brief: '▤', why: '', rethink: '↺', judge: '⇝', hypothesis: '', drop: '✂', experiment: '▣', test: '⚗', simulation: '', evidence: '≡', check: '', verdict: '⚖', report: '',
-                  note: '✎', malformed: '', request: '⇄', result: '↩', turn: '↻', review: '⚑', objection: '↯', notebook: '✍' };  // one fixed symbol per record type; those left empty here are drawn marks, set in evidence_marks.js
+                  note: '✎', malformed: '', request: '⇄', result: '↩', turn: '↻', review: '⚑', objection: '↯', notebook: '✍', instrument: '⚙' };  // one fixed symbol per record type; those left empty here are drawn marks, set in evidence_marks.js
 const EV_BY = { finding: 'model', decision: 'model', findings_end: 'harness', why: 'model', rethink: 'model', judge: 'harness', hypothesis: 'model', drop: 'model', experiment: 'model', verdict: 'model', report: 'model', request: 'model', simulation: 'simulator',
-                evidence: 'harness', check: 'harness', malformed: 'harness', note: 'harness', result: 'harness', turn: 'harness', review: 'supervisor', objection: 'model', notebook: 'model' };
+                evidence: 'harness', check: 'harness', malformed: 'harness', note: 'harness', result: 'harness', turn: 'harness', review: 'supervisor', objection: 'model', notebook: 'model', instrument: 'model' };
 
 const EV_DATA = {
   lines(text) {  // a .jsonl file as records; draft records are dropped here and never kept
@@ -182,7 +182,7 @@ const EV_DATA = {
         if (t.report) parts.push('final report');
         const waiting = !parts.length && !ended && rs.every(r => r.type === 'turn'), useless = !parts.length && !waiting;  // the newest turn of a running session: no answer yet
         push({ turn: n, lane: 'model', kind: 'answer', warn: useless, label: `turn ${n}: ` + (waiting ? 'waiting for the answer' : useless ? 'an answer the harness could not use' : parts.join('; ')), open: { t: 'log', turn: n } },
-             rs.filter(r => (['turn', 'verdict', 'drop', 'rethink', 'why', 'hypothesis', 'request', 'result', 'notebook'].includes(r.type) && !(r.type === 'verdict' && (D.by(r) === 'supervisor' || D.by(r) === 'harness'))) || (r.type === 'experiment')).map(r => r.id).concat(t.report && !t.exp ? [] : []));
+             rs.filter(r => (['turn', 'verdict', 'drop', 'rethink', 'why', 'hypothesis', 'request', 'result', 'notebook', 'instrument'].includes(r.type) && !(r.type === 'verdict' && (D.by(r) === 'supervisor' || D.by(r) === 'harness'))) || (r.type === 'experiment')).map(r => r.id).concat(t.report && !t.exp ? [] : []));
         // the supervisor's reading of the turn's new guesses (and of a guess it did not accept), and its review of the test before any simulation
         const g0 = rs.filter(r => r.type === 'review' && r.body.gate === 'ground'), g1 = rs.filter(r => r.type === 'review' && r.body.gate !== 'ground' && r.by !== 'harness'), gh = rs.filter(r => r.type === 'review' && r.body.gate !== 'ground' && r.by === 'harness');   // gh: rounds the harness refused with its own checks (the coherence audit, 2026-11-22: drawn as the supervisor's)
         if (g0.length) push({ turn: n, lane: 'supervisor', kind: 'review', warn: g0.some(r => r.body.decision !== 'approved'), label: 'the supervisor reads the new guesses against their records: ' + g0.map(r => `${r.body.for || 'a guess'} ${r.body.decision === 'approved' ? 'sound' : r.body.decision === 'sent_back' ? 'not accepted' : 'accepted, it still objects'}`).join(', '), open: { t: 'log', turn: n } }, g0.map(r => r.id));

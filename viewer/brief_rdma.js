@@ -86,7 +86,7 @@ const BRIEF_RDMA = {
     // (2026-12-01: a copy of s073, both agents local, came up with the supervisor's default, DeepSeek V4 Flash)
     const f = m.flags || {}, nw = EV.nw;
     nw.budget = ''; nw.draft = f.draft || 'on'; nw.tokens = f.max_tokens == null ? '' : String(f.max_tokens); nw.temp = f.temperature == null ? '' : String(f.temperature);
-    nw.baseline = f.baseline !== false && f.baseline !== 'off'; nw.arm = f.arm === 'supervised' ? 'supervised' : 'hypotheses'; nw.resmodel = EV.resModelOf(f); nw.supmodel = EV.supModelOf(f); nw.norival = true; nw.ideas = true; nw.lookfor = f.look_for === true; nw.records = f.records === true; nw.notebook = f.notebook === 'on' ? 'on' : 'off'; nw.changefixed = f.change_fixed === true; nw.picture = f.picture === true;
+    nw.baseline = f.baseline !== false && f.baseline !== 'off'; nw.arm = f.arm === 'supervised' ? 'supervised' : 'hypotheses'; nw.resmodel = EV.resModelOf(f); nw.supmodel = EV.supModelOf(f); nw.norival = true; nw.ideas = true; nw.lookfor = f.look_for === true; nw.records = f.records === true; nw.instruments = f.instruments === true; nw.notebook = f.notebook === 'on' ? 'on' : 'off'; nw.changefixed = f.change_fixed === true; nw.picture = f.picture === true;
     R.s.msg = { text: `Filled in from session ${sid} (its brief ${g.id}); it is saved under a new name, with the session's settings of its agents.` }; R.draw();
   },
   // a value as the brief holds it: a whole number, a number, or a text
@@ -281,6 +281,7 @@ const BRIEF_RDMA = {
         ${fl('the researcher’s notebook', EV.notebookField(), 'default: off · notes of the researcher’s own, shown to it in every later request, never to the supervisor')}
         ${fl('what to look for', EV.lookForField(), 'default: unticked · ticked: the researcher’s instructions say what to look at in each run before explaining a result (over time from its start, by group, by single flow or server, bad events and when) · only with a supervisor')}
         ${fl('more records', EV.recordsField(), 'default: unticked · ticked: series and measure also read each flow’s rate over time, a table of the flows and one of the ports; measure takes a statistic over the flows or the ports (min and max say which); the probe has each switch port’s own columns')}
+        ${fl('instruments', EV.instrumentsField(), 'default: unticked · ticked (with more records, the arm supervised): the researcher may write its own measuring code, which the supervisor reads and the harness builds, runs in a sandbox and proves before its record is kept')}
         ${fl('fixed settings', EV.changeFixedField(), `default: unticked · ticked: ${R.S.safe ? Object.keys(R.S.safe).length + ' settings the brief fixes' : 'settings the brief fixes'} (not the network’s shape) may be changed, each with a one-sentence reason; such a simulation is marked ⚑ beyond the brief`)}
         ${fl('each simulation’s picture', EV.pictureField(), 'default: unticked · ticked: each simulation runs with the probe, and both agents read its picture under its line (goodput every 25 ms, drops and longest queues before and after measuring, each flow); the supervisor only for the simulations at hand')}
         ${fl('the researcher’s AI model', EV.modelField('res'), 'default: local, the model on this machine · or a model on OpenRouter')}

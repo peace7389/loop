@@ -22,7 +22,8 @@ SCR, BIN, LIB = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), Path(s
 P3 = Path(sys.argv[4]).resolve() if len(sys.argv) > 4 else None
 assert "scratch" in str(SCR)
 SESS = Path.home() / "project/sessions"
-RUNS = [("s083", "r001"), ("s084", "r001"), ("s085", "r001")]
+RUNS = [tuple(x.split("/")) for x in os.environ["PROOF_RUNS"].split()] if os.environ.get("PROOF_RUNS") else [("s083", "r001"), ("s084", "r001"), ("s085", "r001")]
+# PROOF_RUNS="s075/r006 s075/r013 s076/r004": runs with resends and drops (the default three have none of either)
 FAILED = []
 
 PORTS = """std::vector<double> qmax, out_bytes, marks, drops, pauses, fwd;
@@ -91,8 +92,8 @@ for name, text in (("ports", PORTS), ("flows", FLOWS), ("time", TIME)):
 if FAILED:
     sys.exit(1)
 
-print("RUNS (at once: 3 plain, 9 with an instrument)")
-with ThreadPoolExecutor(12) as ex:
+print(f"RUNS (at once: {len(RUNS)} plain, {3 * len(RUNS)} with an instrument)")
+with ThreadPoolExecutor(4 * len(RUNS)) as ex:
     fp = {(sid, rid): ex.submit(plain, sid, rid) for sid, rid in RUNS}
     fl = {(n, sid, rid): ex.submit(listened, n, libs[n], 0.001 if n == "time" else None, sid, rid) for n in libs for sid, rid in RUNS}
     rp = {k: f.result() for k, f in fp.items()}

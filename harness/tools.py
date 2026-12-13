@@ -389,8 +389,8 @@ INSTRUMENT_WRITES = ("instrument.csv", "instrument.json")   # an instrument's re
 
 def _listener_record(name):
     """Whether a file of a run's folder is a listener's record: the probe's, the picture's copy of it (picture_probe.csv, .json), or an
-    instrument's (instrument.csv, .json)."""
-    return name in LISTENED or name.startswith("picture_probe.") or name in INSTRUMENT_WRITES
+    instrument's (instrument.csv, .json as the program writes them; I<k>.csv, .json as the harness keeps them)."""
+    return name in LISTENED or name.startswith("picture_probe.") or name in INSTRUMENT_WRITES or bool(re.fullmatch(r"I[0-9]+\.(csv|json)", name))
 
 
 def _comparable(p, folder):
@@ -810,7 +810,25 @@ def series_r(run_id, every_n=1, probe=False, t_from=None, t_to=None, columns=Non
         its = [it for it in records.items(d, rec) if records.keep(rec, it, flt)]
         cols = list(records.FLOWS_COLUMNS if rec == "flows" else records.PORTS_COLUMNS)
         return _csv_rows(cols, [[it[c] for c in cols] for it in its], every_n, None, None, columns, items=True)
-    return "error: record is one of series, probe, flow_rate, flows, ports"
+    if records.INSTR.match(str(rec)):   # --instruments on: an instrument's record kept for this simulation
+        got = records.instrument_record(d, rec)
+        if not got:
+            kept = records.instruments_kept(d)
+            return f"error: no record of {rec} is kept for {run_id}" + (f" (it keeps: {', '.join(kept)})" if kept else " (it keeps no instrument's record)")
+        by, cols, rows = got
+        if by == "t":
+            if where not in (None, ""):
+                return f"error: where filters the items of flows or ports; {rec} has a row per time"
+            return _csv_rows(cols, rows, every_n, t_from, t_to, columns)
+        if t_from is not None or t_to is not None:
+            return f"error: {rec} has a row per {by}, not per time: t_from and t_to do not apply"
+        flt, bad = records.parse_where(where, by + "s")
+        if bad:
+            return "error: " + bad
+        named = {it["port" if by == "port" else "flow"]: it for it in records.items(d, by + "s")}
+        rows = [r for r in rows if r[0] not in named or records.keep(by + "s", named[r[0]], flt)] if flt else rows
+        return _csv_rows(cols, rows, every_n, None, None, columns, items=True)
+    return "error: record is one of series, probe, flow_rate, flows, ports" + (", or an instrument's (I1, I2, ...)" if INSTRUMENTS["on"] else "")
 
 
 def _plain_of(tree):
@@ -855,15 +873,24 @@ def measure_r(run_id, of, stat="mean", t_from=None, t_to=None, level=None, over=
         return f"error: stat must be one of {', '.join(MEASURE_STATS)}"
     recs = {n: records.time_record(d, n) for n in records.TIME_RECORDS}
     recs = {n: r for n, r in recs.items() if r}
+    order = list(records.TIME_RECORDS)
+    for n in (records.instruments_kept(d) if any(records.INSTR_COLUMN.match(c) for c in used) else []):   # an instrument's record over the time (--instruments on)
+        got = records.instrument_record(d, n)
+        if got and got[0] == "t":
+            recs[n] = (["t"] + [f"{n}_{c}" for c in got[1][1:]], got[2])
+            order.append(n)
     owner = {}
-    for n in ("series", "flow_rate", "probe"):
+    for n in order:
         for c in (recs[n][0][1:] if n in recs else []):
             owner.setdefault(c, n)
     unknown = sorted(used - set(owner))
     if unknown:
+        mine = [c for c in unknown if records.INSTR_COLUMN.match(c)]
         return (f"error: {', '.join(unknown)} is not recorded for this simulation. The series has: {', '.join(recs['series'][0][1:])}. The flows' rates (flow_rate, at the series' times): "
-                f"{records.say_columns(recs['flow_rate'][0][1:]) if 'flow_rate' in recs else 'none'}. " + (f"The probe has: {records.say_columns(recs['probe'][0][1:])}" if "probe" in recs else rdma.PROBE_ASK))
-    need = sorted({owner[c] for c in used}, key=list(records.TIME_RECORDS).index)
+                f"{records.say_columns(recs['flow_rate'][0][1:]) if 'flow_rate' in recs else 'none'}. " + (f"The probe has: {records.say_columns(recs['probe'][0][1:])}" if "probe" in recs else rdma.PROBE_ASK)
+                + (f". Instruments' records over the time kept for it: " + ("; ".join(f"{n}: {', '.join(recs[n][0][1:])}" for n in order[len(records.TIME_RECORDS):]) or "none")
+                   + " (a record by port or by flow is read over the ports or the flows)" if mine else ""))
+    need = sorted({owner[c] for c in used}, key=order.index)
     times = {n: [round(r[0], 9) for r in recs[n][1]] for n in need}
     if len({tuple(t) for t in times.values()}) > 1:
         return ("error: arithmetic across records needs rows at the same times: " + "; ".join(f"{n} has a row every {records.step_of(recs[n][1]) or 0:g} s" for n in need)
@@ -879,7 +906,7 @@ def measure_r(run_id, of, stat="mean", t_from=None, t_to=None, level=None, over=
         data.append(row)
     return _measure_rows(run_id, of, tree, data, stat, t_from, t_to, level, "computed by the harness from " + " and ".join(
         {"series": "the series this simulation recorded when it ran", "flow_rate": "the flows' rates (each flow's data delivered in order, from goodput.csv)",
-         "probe": "the probe's record of this simulation"}[n] for n in need) + ": nothing was simulated again for it")
+         "probe": "the probe's record of this simulation"}.get(n, f"the record of the instrument {n}") for n in need) + ": nothing was simulated again for it")
 
 
 def _measure_rows(run_id, of, tree, data, stat, t_from, t_to, level, note):
@@ -949,3 +976,4 @@ def list_runs():
 
 TOOLS = {"describe_system": describe_system, "metrics": metrics, "series": series, "measure": measure, "probe": probe, "grep_trace": grep_trace, "list_runs": list_runs}
 TOOLS_RECORDS = {**TOOLS, "series": series_r, "measure": measure_r}   # --records on (loop.py puts it in TOOLS's place)
+INSTRUMENTS = {"on": False}   # --instruments on (loop.py sets it): an instrument's records are read as well (records.instrument_record)

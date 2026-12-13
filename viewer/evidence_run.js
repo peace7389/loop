@@ -3,7 +3,7 @@
 // The operator's own simulation and sweep, on the Operator tab, are in evidence_oprun.js.
 // ======================================================================================================
 Object.assign(EV, {
-  nw: { policy: 'share', budget: '', draft: 'on', tokens: '', temp: '', baseline: true, arm: 'supervised', resmodel: '', supmodel: '', notebook: 'off', norival: true, ideas: true, lookfor: false, records: false, changefixed: false, picture: false },  // blocks 6 and 7 of the set-up page; a researcher and a supervisor is what the form starts with (2026-11-25, the operator)
+  nw: { policy: 'share', budget: '', draft: 'on', tokens: '', temp: '', baseline: true, arm: 'supervised', resmodel: '', supmodel: '', notebook: 'off', norival: true, ideas: true, lookfor: false, records: false, instruments: false, changefixed: false, picture: false },  // blocks 6 and 7 of the set-up page; a researcher and a supervisor is what the form starts with (2026-11-25, the operator)
   briefs: {},  // brief id -> its file (null: it cannot be read), fetched once
   briefOf(id) { if (id && !(id in EV.briefs)) { EV.briefs[id] = undefined; EV.json(`../briefs/${id}.json`).then(b => { EV.briefs[id] = b; EV.draw(); }); } return EV.briefs[id]; },
   // who rules on a test (block 7 of the set-up page): one AI that judges its own tests, or a researcher and a supervisor, a second AI asked apart from it
@@ -39,6 +39,7 @@ Object.assign(EV, {
   ideasField() { return `<label style="font-weight:400" title="Ticked: a guess of why may be written in any turn, from any record or the brief; a guess that says again what an earlier one says is joined to it, not refused; every turn lists the guesses as IDEAS with their standing (not tested; tested, held or failed; given up), and the final report gets them and, beside each claim, the rulings it cites. Testing an idea stays the researcher's choice. Unticked: the chain rule (every later guess starts from a record made since the last guesses)"><input type="checkbox" data-ch="nw" data-k="ideas"${EV.nw.ideas ? ' checked' : ''}> ideas tracked</label>`; },
   // what to look for (2026-12-13, the operator; loop.py --look-for): a new session's choice, unticked unless ticked, only with a supervisor
   recordsField() { return `<label style="font-weight:400" title="Ticked: series and measure also read each flow's rate over time (flow_rate), a table of the flows and one of the ports (what every simulation writes anyway); measure takes a statistic over the flows or the ports, with a filter, and min and max say which one; the probe has each switch port's own queue, marks, pauses and data sent. Unticked: the tools as before"><input type="checkbox" data-ch="nw" data-k="records"${EV.nw.records ? ' checked' : ''}> open them</label>`; },
+  instrumentsField() { return `<label style="font-weight:400" title="Ticked (with more records, the arm supervised): the researcher may write its own measuring code, an instrument: C++ that runs inside the simulator while a stored simulation runs again. The supervisor reads it first (does it only read, does it measure what its sentence says); the harness builds it and runs it in a sandbox (time, memory and output limited, no network, no files outside its folder), and keeps its record only if the simulation's own files come out byte for byte as stored and its known number comes out. Unticked: no instrument"><input type="checkbox" data-ch="nw" data-k="instruments"${EV.nw.instruments ? ' checked' : ''}${EV.nw.records && EV.nw.arm === 'supervised' ? '' : ' disabled'}> let it write them</label>`; },
   lookForField() { return `<label style="font-weight:400" title="Ticked: the researcher's instructions get one paragraph after the work's purpose: “Before you explain a result, look at each run in four ways. Over time, from its very start: is it settled or still changing? By group: does the total hide groups that differ? By single flow or server: is one far from the rest? For bad events: when and where, and did any happen before measuring began? Ask for the rows over time, not one number.” The supervisor's texts do not change. Unticked: the instructions as before"><input type="checkbox" data-ch="nw" data-k="lookfor"${EV.nw.lookfor ? ' checked' : ''}> tell the researcher</label>`; },
   // the researcher's notebook (2026-12-10, part B of the notebook sheet; loop.py --notebook): a new session's choice, off unless chosen
   notebookField() { const v = EV.nw.notebook === 'on' ? 'on' : 'off'; return `<select data-ch="nw" data-k="notebook" id="nw-notebook" title="On: the researcher's answer has one more part, its notebook: notes of its own, in its own words, at most 1,200 characters. It is shown to the researcher again in every later request (only the latest) and never to the supervisor; it is never reviewed or refused. Each turn's notebook stands in that turn's work log. Off: the session runs as before."><option${v === 'off' ? ' selected' : ''}>off</option><option${v === 'on' ? ' selected' : ''}>on</option></select>`; },
@@ -59,6 +60,7 @@ Object.assign(EV, {
     if (n.arm === 'supervised' && n.ideas) o.ideas = true;
     if (n.arm === 'supervised' && n.lookfor === true) o.look_for = true;
     if (n.records === true) o.records = true;
+    if (n.arm === 'supervised' && n.records === true && n.instruments === true) o.instruments = true;
     if (n.notebook === 'on') o.notebook = 'on';
     if (n.changefixed === true && EV.setupKind() === 'rdma') o.change_fixed = true;
     if (n.picture === true && EV.setupKind() === 'rdma') o.picture = true;
@@ -117,7 +119,7 @@ Object.assign(EV, {
         N.filledFrom = EV.s.from; N.s = N.fromBrief(g); N.s.id = id; N.past = []; N.ahead = [];
         // the session's run settings too, as the two-host and the RDMA forms do (brief_rdma.js openFrom)
         const f = (EV.fromMeta && EV.fromMeta.flags) || {}, nw = EV.nw; nw.budget = ''; nw.draft = f.draft || 'on'; nw.tokens = f.max_tokens == null ? '' : String(f.max_tokens); nw.temp = f.temperature == null ? '' : String(f.temperature);
-        nw.baseline = f.baseline !== false && f.baseline !== 'off'; nw.arm = f.arm === 'supervised' ? 'supervised' : 'hypotheses'; nw.resmodel = EV.resModelOf(f); nw.supmodel = EV.supModelOf(f); nw.notebook = f.notebook === 'on' ? 'on' : 'off'; nw.norival = true; nw.ideas = true; nw.lookfor = f.look_for === true; nw.records = f.records === true;
+        nw.baseline = f.baseline !== false && f.baseline !== 'off'; nw.arm = f.arm === 'supervised' ? 'supervised' : 'hypotheses'; nw.resmodel = EV.resModelOf(f); nw.supmodel = EV.supModelOf(f); nw.notebook = f.notebook === 'on' ? 'on' : 'off'; nw.norival = true; nw.ideas = true; nw.lookfor = f.look_for === true; nw.records = f.records === true; nw.instruments = f.instruments === true;
         N.s.msg = { text: `Filled in from session ${EV.s.from} (its brief ${g.id}); it is saved under a new name, with the session's settings of its agents.` }; N.sync(); N.draw(); }
       return mounted;
     }
@@ -143,7 +145,9 @@ EV.chg = Object.assign(EV.chg || {}, {
       if (box) { box.hidden = !other; if (other) box.focus(); }
       n[k] = other ? (box ? box.value.trim() : '') : t.value === EV.MODEL_DEFAULT[k.slice(0, 3)] ? '' : t.value; return; }
     n[k] = t.type === 'checkbox' ? t.checked : t.value;  // a field never draws the page again: it would lose the cursor to its neighbour
-    if (k === 'draft') { const el = document.querySelector('#new-setup input[data-k=tokens]'); if (el) el.placeholder = n.draft === 'on' ? 32000 : 3000; } },
+    if (k === 'draft') { const el = document.querySelector('#new-setup input[data-k=tokens]'); if (el) el.placeholder = n.draft === 'on' ? 32000 : 3000; }
+    // instruments need more records and the arm supervised: the box follows them in place (the page is not drawn again); one that can no longer be used is unticked
+    if (k === 'records' || k === 'arm') { const can = !!n.records && n.arm === 'supervised'; document.querySelectorAll('input[data-k="instruments"]').forEach(b => { b.disabled = !can; if (!can) b.checked = false; }); if (!can) n.instruments = false; } },
 });
 EV.inp = Object.assign(EV.inp || {}, { nw(t) { EV.chg.nw(t); } });  // as it is typed, so that a value that cannot be used is refused at once
 EV.act = Object.assign(EV.act || {}, {
