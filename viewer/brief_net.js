@@ -486,6 +486,7 @@ const BRIEF_NET = {
         ${fl('a rival in each test', EV.noRivalField(), 'default: ticked, no rival: the checks decide each ruling · unticked: a rival in each test · only with a supervisor')}
         ${fl('ideas', EV.ideasField(), 'default: ticked, a guess in any turn from any record, a repeat joined, the ideas listed in every turn and in the report · unticked: the chain rule · only with a supervisor')}
         ${fl('the researcher’s notebook', EV.notebookField(), 'default: off · notes of the researcher’s own, shown to it in every later request, never to the supervisor')}
+        ${fl('what to look for', EV.lookForField(), 'default: unticked · ticked: the researcher’s instructions say what to look at in each run before explaining a result (over time from its start, by group, by single flow or server, bad events and when) · only with a supervisor')}
         ${fl('the researcher’s AI model', EV.modelField('res'), 'default: local, the model on this machine · or a model on OpenRouter')}
         ${fl('the supervisor’s AI model', EV.modelField('sup'), 'default: DeepSeek V4 Flash on OpenRouter · or local, the model on this machine · only with a supervisor')}</div>`;
     const nets = (N.ctx.st || {}).network_briefs || [];

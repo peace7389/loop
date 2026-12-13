@@ -14,7 +14,7 @@ It replaces the plain file server. Start it with:  python3 harness/control.py   
                        The brief (default two-hosts-open) gives the fixed settings and the ranges.
   GET  /api/models     the AI models an agent may be given (2026-12-01): the model server's own (local) and OpenRouter's that keep an answer
                        format and can be asked for a draft, each with its price; whether this server has the OpenRouter key (yes or no only)
-  POST /api/session    {brief, budget, draft, max_tokens, temperature, policy, baseline, session, arm, researcher_model, supervisor_model, notebook, no_rival, change_fixed, picture, ideas}: starts loop.py with those flags,
+  POST /api/session    {brief, budget, draft, max_tokens, temperature, policy, baseline, session, arm, researcher_model, supervisor_model, notebook, no_rival, change_fixed, picture, ideas, look_for}: starts loop.py with those flags,
                        returns the session id (budget = simulations). Up to six loops run side by side. policy "random": the
                        server chooses share or cap and lists the session in checks/random.json; its policy is then left out
                        of the session list until the session is scored.
@@ -694,6 +694,9 @@ def start_session(body, who=None):
     ideas = body.get("ideas")   # ideas free and tracked (2026-12-12): a new session of the arm supervised only; left out or false: off
     if ideas not in (None, False, True) or (ideas and arm != "supervised"):
         raise Refused(400, "ideas is true or false, and true only with the arm supervised (a guess may be written in any turn from any record; the ideas are listed with their standing)")
+    look_for = body.get("look_for")   # what to look for (2026-12-13): a new session of the arm supervised only; left out or false: off
+    if look_for not in (None, False, True) or (look_for and arm != "supervised"):
+        raise Refused(400, "look_for is true or false, and true only with the arm supervised (the researcher's instructions say what to look at in each run before explaining a result)")
     if arm not in (None, "hypotheses", "supervised", "plain"):
         raise Refused(400, "arm is supervised (a researcher and a supervisor, a second AI that reviews each test and rules on its checks), hypotheses (one AI that judges its own tests) or plain (no hypothesis format); left out: hypotheses")
     change_fixed = body.get("change_fixed")   # the mode in which a simulation may change fixed settings, each with a reason (2026-12-11): a new session of an RDMA brief only; left out or false: off
@@ -748,7 +751,7 @@ def start_session(body, who=None):
         flags = {"session": sid, "brief": brief, "budget": budget, "draft": draft, "max-tokens": tokens, "temperature": temp, "policy": chosen, "baseline": "on" if base else "off", "arm": arm if sid_given is None and arm not in (None, "hypotheses") else None, "researcher-model": res_model if sid_given is None else None, "supervisor-model": sup_model if sid_given is None and arm == "supervised" else None,
                  "notebook": "on" if sid_given is None and notebook == "on" else None,
                  **({"no-rival": "on"} if no_rival and sid_given is None else {}), **({"change-fixed": "on"} if change_fixed and sid_given is None else {}),
-                 **({"picture": "on"} if picture and sid_given is None else {}), **({"ideas": "on"} if ideas and sid_given is None else {})}   # an existing session keeps its own arm, its own notebook, its no-rival mode, its change_fixed, its pictures and its ideas
+                 **({"picture": "on"} if picture and sid_given is None else {}), **({"ideas": "on"} if ideas and sid_given is None else {}), **({"look-for": "on"} if look_for and sid_given is None else {})}   # an existing session keeps its own arm, its own notebook, its no-rival mode, its change_fixed, its pictures, its ideas and its what to look for
         cmd = LOOP + [x for k, v in flags.items() if v is not None for x in (f"--{k}", str(v))]
         with log.open("a") as f:
             f.write(" ".join(cmd) + "\n")

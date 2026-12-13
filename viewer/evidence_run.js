@@ -3,7 +3,7 @@
 // The operator's own simulation and sweep, on the Operator tab, are in evidence_oprun.js.
 // ======================================================================================================
 Object.assign(EV, {
-  nw: { policy: 'share', budget: '', draft: 'on', tokens: '', temp: '', baseline: true, arm: 'supervised', resmodel: '', supmodel: '', notebook: 'off', norival: true, ideas: true, changefixed: false, picture: false },  // blocks 6 and 7 of the set-up page; a researcher and a supervisor is what the form starts with (2026-11-25, the operator)
+  nw: { policy: 'share', budget: '', draft: 'on', tokens: '', temp: '', baseline: true, arm: 'supervised', resmodel: '', supmodel: '', notebook: 'off', norival: true, ideas: true, lookfor: false, changefixed: false, picture: false },  // blocks 6 and 7 of the set-up page; a researcher and a supervisor is what the form starts with (2026-11-25, the operator)
   briefs: {},  // brief id -> its file (null: it cannot be read), fetched once
   briefOf(id) { if (id && !(id in EV.briefs)) { EV.briefs[id] = undefined; EV.json(`../briefs/${id}.json`).then(b => { EV.briefs[id] = b; EV.draw(); }); } return EV.briefs[id]; },
   // who rules on a test (block 7 of the set-up page): one AI that judges its own tests, or a researcher and a supervisor, a second AI asked apart from it
@@ -37,6 +37,8 @@ Object.assign(EV, {
   noRivalField() { return `<label style="font-weight:400" title="No test names a rival or a competing guess. The supervisor reviews each test by three questions: does the hypothesis follow from its guess (Follows), can the test fail (Honest), does it test the claim and only it (Consistent). After the run the harness rules from the checks: every rule held, supported; one failed, refuted"><input type="checkbox" data-ch="nw" data-k="norival"${EV.nw.norival ? ' checked' : ''}> no rival</label>`; },
   // ideas free and tracked (2026-12-12, the operator; loop.py --ideas): a new session's choice, ticked by default, only with a supervisor
   ideasField() { return `<label style="font-weight:400" title="Ticked: a guess of why may be written in any turn, from any record or the brief; a guess that says again what an earlier one says is joined to it, not refused; every turn lists the guesses as IDEAS with their standing (not tested; tested, held or failed; given up), and the final report gets them and, beside each claim, the rulings it cites. Testing an idea stays the researcher's choice. Unticked: the chain rule (every later guess starts from a record made since the last guesses)"><input type="checkbox" data-ch="nw" data-k="ideas"${EV.nw.ideas ? ' checked' : ''}> ideas tracked</label>`; },
+  // what to look for (2026-12-13, the operator; loop.py --look-for): a new session's choice, unticked unless ticked, only with a supervisor
+  lookForField() { return `<label style="font-weight:400" title="Ticked: the researcher's instructions get one paragraph after the work's purpose: “Before you explain a result, look at each run in four ways. Over time, from its very start: is it settled or still changing? By group: does the total hide groups that differ? By single flow or server: is one far from the rest? For bad events: when and where, and did any happen before measuring began? Ask for the rows over time, not one number.” The supervisor's texts do not change. Unticked: the instructions as before"><input type="checkbox" data-ch="nw" data-k="lookfor"${EV.nw.lookfor ? ' checked' : ''}> tell the researcher</label>`; },
   // the researcher's notebook (2026-12-10, part B of the notebook sheet; loop.py --notebook): a new session's choice, off unless chosen
   notebookField() { const v = EV.nw.notebook === 'on' ? 'on' : 'off'; return `<select data-ch="nw" data-k="notebook" id="nw-notebook" title="On: the researcher's answer has one more part, its notebook: notes of its own, in its own words, at most 1,200 characters. It is shown to the researcher again in every later request (only the latest) and never to the supervisor; it is never reviewed or refused. Each turn's notebook stands in that turn's work log. Off: the session runs as before."><option${v === 'off' ? ' selected' : ''}>off</option><option${v === 'on' ? ' selected' : ''}>on</option></select>`; },
   // the change-fixed mode (2026-12-11, the operator; loop.py --change-fixed): the RDMA form only, unticked unless ticked; sent only then (flags)
@@ -54,6 +56,7 @@ Object.assign(EV, {
     if (n.arm === 'supervised' && String(n.supmodel || '').trim()) o.supervisor_model = String(n.supmodel).trim();
     if (n.arm === 'supervised' && n.norival) o.no_rival = true;
     if (n.arm === 'supervised' && n.ideas) o.ideas = true;
+    if (n.arm === 'supervised' && n.lookfor === true) o.look_for = true;
     if (n.notebook === 'on') o.notebook = 'on';
     if (n.changefixed === true && EV.setupKind() === 'rdma') o.change_fixed = true;
     if (n.picture === true && EV.setupKind() === 'rdma') o.picture = true;
@@ -112,7 +115,7 @@ Object.assign(EV, {
         N.filledFrom = EV.s.from; N.s = N.fromBrief(g); N.s.id = id; N.past = []; N.ahead = [];
         // the session's run settings too, as the two-host and the RDMA forms do (brief_rdma.js openFrom)
         const f = (EV.fromMeta && EV.fromMeta.flags) || {}, nw = EV.nw; nw.budget = ''; nw.draft = f.draft || 'on'; nw.tokens = f.max_tokens == null ? '' : String(f.max_tokens); nw.temp = f.temperature == null ? '' : String(f.temperature);
-        nw.baseline = f.baseline !== false && f.baseline !== 'off'; nw.arm = f.arm === 'supervised' ? 'supervised' : 'hypotheses'; nw.resmodel = EV.resModelOf(f); nw.supmodel = EV.supModelOf(f); nw.notebook = f.notebook === 'on' ? 'on' : 'off'; nw.norival = true; nw.ideas = true;
+        nw.baseline = f.baseline !== false && f.baseline !== 'off'; nw.arm = f.arm === 'supervised' ? 'supervised' : 'hypotheses'; nw.resmodel = EV.resModelOf(f); nw.supmodel = EV.supModelOf(f); nw.notebook = f.notebook === 'on' ? 'on' : 'off'; nw.norival = true; nw.ideas = true; nw.lookfor = f.look_for === true;
         N.s.msg = { text: `Filled in from session ${EV.s.from} (its brief ${g.id}); it is saved under a new name, with the session's settings of its agents.` }; N.sync(); N.draw(); }
       return mounted;
     }
