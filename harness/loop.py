@@ -1436,7 +1436,12 @@ LOOKS = 6   # the arm "supervised": the most requests in one turn, and the most 
 COMPETITORS = True   # the arm "supervised": a decision rule names the guess it competes with, and the supervisor reviews and rules with three questions (stage 5 of the coherence audit, 2026-11-22; a session keeps what it started with)
 IDEAS = {"on": False}   # --ideas on (2026-12-12, the operator: "IDEAS ARE FREE AND TRACKED"): no chain rule, a guess said again is joined to the one it repeats, the ideas
                          # are listed with their standing at the top of every turn and in the final report, which also gets the rulings its claims cite (set in main, as COMP)
-COMP = {"on": False, "rival": True}   # whether the session at hand works with competitors, and whether its tests name one (rival False: the no-rival mode, 2026-12-10; both set in main)
+LOOK_FOR = {"on": False}   # --look-for on (2026-12-13, the operator): LOOK_FOR_TEXT in the researcher's instructions, after the work's purpose (set in main, as IDEAS)
+LOOK_FOR_TEXT = ("Before you explain a result, look at each run in four ways. Over time, from its very start: is it settled or still changing? By group: does the total "
+                 "hide groups that differ? By single flow or server: is one far from the rest? For bad events: when and where, and did any happen before measuring began? "
+                 "Ask for the rows over time, not one number.")   # the operator's words, 2026-12-13, as given
+LOOK_FOR_AFTER = "and test that guess. Stop when you can say both.\n\n"   # the end of the purpose's paragraph: the sentences stand as a paragraph of their own after it
+COMP ={"on": False, "rival": True}   # whether the session at hand works with competitors, and whether its tests name one (rival False: the no-rival mode, 2026-12-10; both set in main)
 LOOK_AFTER_REPLY = True   # the arm "supervised" (2026-11-27, the operator: "Why doesn't the researcher propose findings?"): the supervisor looks for findings after the researcher's reply to a result, never before; the ruling asks for none
 BATCH_FIRST = True   # the arm "supervised": the new guesses and tests of a reply are reviewed in one request (stage 4 of the coherence audit, 2026-11-22; the operator's sheet "Fixes from s052 and s053", 4a)
 AGAIN_TOKENS = 2000   # the supervisor's follow-up question: 1,000 of them reasoning (the operator, 2026-11-22: a thinking budget of 1,000)
@@ -4267,6 +4272,10 @@ def built_texts(schema, system, brief, arm, competitors, short, rival=True):
             raise ValueError("the findings' text: the chain's remark is not there once")
         system = system.replace(" (the chain's rule still holds for the records it rests on)", "")
         schema["properties"]["drop"] = {**schema["properties"]["drop"], "description": "open hypotheses you give up without a verdict, and guesses you give up (by their id, for example Y3); may be empty"}
+    if LOOK_FOR["on"] and arm == "supervised":   # --look-for on (2026-12-13): what to look at in each run, a paragraph after the work's purpose
+        if system.count(LOOK_FOR_AFTER) != 1:
+            raise ValueError(f"the instructions: the end of the purpose's paragraph stands {system.count(LOOK_FOR_AFTER)} times; --look-for on expects once")
+        system = system.replace(LOOK_FOR_AFTER, LOOK_FOR_AFTER + LOOK_FOR_TEXT + "\n\n")
     if arm in FINDING_ABOUT:   # v2: the format's line on a finding's records names what this arm has, as the arm's own text on findings does
         item = json.loads(json.dumps(schema["properties"]["findings"]["items"]))
         item["properties"]["about"]["description"] = FINDING_ABOUT[arm]
@@ -4333,6 +4342,9 @@ def main():
     ap.add_argument("--picture", choices=["on", "off"], help="a new session of an RDMA brief (the operator, 2026-12-11): on: each simulation runs with the probe (every 1 ms unless its "
                     "experiment asks for a finer one) and its record keeps its picture (goodput over time, drops and the longest queues before and after measuring, each flow), "
                     "which both agents read under its line without asking; the supervisor only for the simulations at hand. Default off. A session that is continued keeps its own")
+    ap.add_argument("--look-for", choices=["on", "off"], help="the arm supervised, a new session (the operator, 2026-12-13): on: the researcher's instructions say, after the work's purpose, "
+                    "what to look at in each run before explaining a result (LOOK_FOR_TEXT: over time from its start, by group, by single flow or server, bad events and when; "
+                    "the rows over time, not one number). The supervisor's texts do not change. Default off. A session that is continued keeps its own")
     a = ap.parse_args()
     global LEDGER, SID, TOLERANCE
     tools.POLICY = a.policy
@@ -4403,6 +4415,16 @@ def main():
         tools.SESSION.rmdir()
         ap.error("--ideas on is for the arm supervised only: in the other arms no supervisor reads a guess")
     IDEAS["on"] = ideas
+    # what to look for (2026-12-13, the operator): a new session of the arm "supervised" takes --look-for; a continued one keeps what it started with
+    kept_lf = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("look_for", False)) if was else None
+    if was and a.look_for and (a.look_for == "on") != kept_lf:
+        ap.error(f"session {SID} works {'with' if kept_lf else 'without'} what to look for, so --look-for {a.look_for} does not apply to it")
+    look_for = kept_lf if was else a.look_for == "on"
+    if look_for and arm != "supervised":   # a new session: no empty folder is left behind
+        (tools.SESSION / "runs").rmdir()
+        tools.SESSION.rmdir()
+        ap.error("--look-for on is for the arm supervised only: its sentences stand in that arm's instructions")
+    LOOK_FOR["on"] = look_for
     competitors = arm == "supervised" and (json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("competitors", False) if was else COMPETITORS or no_rival)   # a session keeps what it started with; the no-rival mode works with the questions' boxes
     COMP["on"] = competitors
     notebook = json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("notebook") == "on" if was else a.notebook == "on"   # a session keeps what it started with
@@ -4589,7 +4611,7 @@ def main():
         meta.write_text(json.dumps({"id": SID, "brief": brief["id"], "model": model, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                     "models": {"researcher": res_rec, **({"judge": dict(res_rec)} if arm == "hypotheses" and a.judge == "on" else {}),
                                                **({"supervisor": {"model": SUP["model"], "server": SERVERS[SUP["server"]], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), **({"temperature": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {})}} if arm == "supervised" else {})},
-                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}),
+                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}),
                                               "researcher": {"model": RES["model"], "server_id": RES["server"], **({"providers": RES["providers"], "draft_rule": "on OpenRouter the harness ends the draft at draft_tokens, as the model server does"} if RES["server"] == "openrouter" else {}), **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature: the flag temperature is not sent"} if not RES["takes_temperature"] else {})},
                                               **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0 if SUP["takes_temperature"] else None, **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {}), **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": ("follows, honest, consistent" if no_rival else "follows, honest, consistent, correct") if competitors else "rival and defect", **({"rulings": "none: the harness rules from the checks (the no-rival mode)"} if no_rival else {}), "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)
