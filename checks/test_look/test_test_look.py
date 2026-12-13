@@ -202,6 +202,10 @@ say(blk.startswith("IDEAS (your guesses of why, each with its standing: not test
 rep = loop.ideas_in_report({"claims": []}, L5)
 say(next(i for i in rep["ideas"] if i["id"] == "Y12")["standing"] == "failed" and next(i for i in rep["ideas"] if i["id"] == "Y1")["standing"] == "confirmed"
     and any(t.get("decides") for i in rep["ideas"] for t in i["tests"]), "the final report's ideas (b) carry the same")
+rep = loop.ideas_in_report({"claims": [{"text": "a claim", "evidence": ["V3", "V4", "V8", "E0"]}]}, L5)   # the report (2026-12-13, the operator: "The ideas list and the report show the answer beside the ruling")
+cr = {r["ruling"]: r for r in rep["claims"][0]["rulings"]}
+say(cr["V3"].get("decides") == "whole" and cr["V4"].get("decides") == "part" and cr["V4"].get("part") == "the queue at the receivers' ports" and "decides" not in cr["V8"] and set(cr) == {"V3", "V4", "V8"},
+    f"a claim's cited rulings (a) carry the answer beside each: V3 {cr['V3'].get('decides')}, V4 {cr['V4'].get('decides')} ({cr['V4'].get('part')}), V8 (inconclusive) none")
 loop.TEST_LOOK["on"] = False
 plain = {i["id"]: (i["standing"], i["says"]) for i in loop.idea_list(LEDGER)}
 withlooks = {i["id"]: (i["standing"], i["says"]) for i in loop.idea_list(L5)}

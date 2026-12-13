@@ -18,8 +18,8 @@
   report      the final report has its part "Beyond the brief" (report card and the page's section); claim 2 (its beyond_brief names S13, the
               field the harness writes) and claim 10 (no field; its evidence cites S13) carry the mark, claim 1 does not; the claim's box says it
   box         the mark of S13 on its open panel: a box on hover that names the changes; the page does not move; the mark's text is at least 12 px
-  form        New session: the tick "fixed settings" only in the RDMA form, after the notebook, unticked, nothing sent; ticked: change_fixed true;
-              not sent from the two-host form even when ticked before; filled in from cf1 it is ticked and sent; from s078 unticked
+  form        New session: the tick "fixed settings" only in the RDMA form, after the notebook, ticked by default (2026-12-13); ticked: change_fixed true;
+              not sent from the two-host form even when ticked before; filled in from cf1 it is ticked and sent; from s078 too (every new session)
   errors      no script error
 Run as the page checks are: LD_LIBRARY_PATH=~/research/tools/chromelibs/lib EV_PORT=8615 ~/research/tools/pw/bin/python3 -I ev_cf_page.py cf1"""
 import os, sys, asyncio
@@ -175,8 +175,10 @@ async def main():
         await pg.wait_for_timeout(700)
         st = await pg.evaluate(FORM, "rd-flags")
         i = st["rows"].index("the researcher’s notebook") if st["rows"] and "the researcher’s notebook" in st["rows"] else -1
-        say(st["has"] and st["ticked"] is False and st["sent"] is None and i >= 0 and st["rows"][i + 1] == "fixed settings",
-            f"RDMA form: the tick after the notebook {st['rows'][i + 1] if i >= 0 else st['rows']}, unticked {st['ticked']}, nothing sent {st['sent']}")
+        # ticked by default since 2026-12-13 (the operator: "Switch --change-fixed on for every new session")
+        j = st["rows"].index("fixed settings") if st["rows"] and "fixed settings" in st["rows"] else -1   # after the notebook; "what to look for" and "more records" came between them on 2026-12-13
+        say(st["has"] and st["ticked"] is True and st["sent"] is True and 0 <= i < j,
+            f"RDMA form: the tick “fixed settings” after the notebook (after {st['rows'][j - 1] if j > 0 else st['rows']!r}), ticked by default {st['ticked']}, sent {st['sent']}")
         await pg.locator('#rd-flags input[data-k="changefixed"]').check()
         await pg.wait_for_timeout(300)
         on = await pg.evaluate(FORM, "rd-flags")
@@ -201,7 +203,7 @@ async def main():
         await pg.wait_for_timeout(1500)
         st = await pg.evaluate(FORM, "rd-flags")
         f = await pg.evaluate("() => EV.flags()")
-        say(st["ticked"] is False and st["sent"] is None and f.get("arm") == "supervised", f"filled in from s078: unticked, nothing sent; the request's flags {f}")
+        say(st["ticked"] is True and st["sent"] is True and f.get("arm") == "supervised", f"filled in from s078 (without the mode): ticked and sent, as every new session; the request's flags {f}")
 
         print("ERRORS")
         say(not errs, f"no script error: {errs[:3]}")

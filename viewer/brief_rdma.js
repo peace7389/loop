@@ -86,7 +86,7 @@ const BRIEF_RDMA = {
     // (2026-12-01: a copy of s073, both agents local, came up with the supervisor's default, DeepSeek V4 Flash)
     const f = m.flags || {}, nw = EV.nw;
     nw.budget = ''; nw.draft = f.draft || 'on'; nw.tokens = f.max_tokens == null ? '' : String(f.max_tokens); nw.temp = f.temperature == null ? '' : String(f.temperature);
-    nw.baseline = f.baseline !== false && f.baseline !== 'off'; nw.arm = f.arm === 'supervised' ? 'supervised' : 'hypotheses'; nw.resmodel = EV.resModelOf(f); nw.supmodel = EV.supModelOf(f); nw.norival = true; nw.ideas = true; nw.testlook = f.test_look === true; nw.lookfor = f.look_for === true; nw.records = f.records === true; nw.notebook = f.notebook === 'on' ? 'on' : 'off'; nw.changefixed = f.change_fixed === true; nw.picture = f.picture === true;
+    nw.baseline = f.baseline !== false && f.baseline !== 'off'; nw.arm = f.arm === 'supervised' ? 'supervised' : 'hypotheses'; nw.resmodel = EV.resModelOf(f); nw.supmodel = EV.supModelOf(f); nw.norival = true; nw.ideas = true; nw.testlook = f.test_look === true; nw.lookfor = f.look_for === true; nw.records = f.records === true; nw.notebook = f.notebook === 'on' ? 'on' : 'off'; nw.changefixed = true;   /* every new session (the operator, 2026-12-13: "Switch --change-fixed on for every new session"), as no rival */ nw.picture = f.picture === true;
     R.s.msg = { text: `Filled in from session ${sid} (its brief ${g.id}); it is saved under a new name, with the session's settings of its agents.` }; R.draw();
   },
   // a value as the brief holds it: a whole number, a number, or a text

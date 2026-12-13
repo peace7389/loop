@@ -3605,8 +3605,10 @@ def ideas_in_report(report, ledger):
         h = by.get(hid) or {"body": {}}
         before = max((k for k, q in enumerate(ledger[:i]) if q["type"] == "verdict" and q["body"].get("for") == hid), default=-1)
         checks = [q for q in ledger[before + 1:i] if q["type"] == "check" and q["body"].get("for") == hid] or [q for q in ledger[:i] if q["type"] == "check" and q["body"].get("for") == hid]
+        lk = look_of(ledger, vid) if TEST_LOOK["on"] and v["body"].get("result") in ("supported", "refuted") else None   # --test-look on: the supervisor's answer beside the ruling
         return {"ruling": vid, "by": v.get("by"), "result": v["body"].get("result"), "hypothesis": hid, "text": h["body"].get("text"), "guess": h["body"].get("from_why"),
-                "rules": [{"check": c["id"], "rule": c["body"].get("decision_rule"), "with_numbers": c["body"].get("with_numbers"), "outcome": c["body"].get("result")} for c in checks]}
+                "rules": [{"check": c["id"], "rule": c["body"].get("decision_rule"), "with_numbers": c["body"].get("with_numbers"), "outcome": c["body"].get("result")} for c in checks],
+                **({"decides": lk.get("decides"), "part": lk.get("part") or ""} if lk else {})}
     claims = []
     for c in report.get("claims") or []:
         if isinstance(c, dict):
