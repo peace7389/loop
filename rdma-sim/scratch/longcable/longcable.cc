@@ -13,6 +13,7 @@
 //   probe.csv     only with --probe: a finer record that only listens, one row every --probe seconds (each kind of switch
 //                 port's data queue, marks and pauses; each leaf's data by uplink and by incoming cable; each server's
 //                 packets that arrived marked, the notices it received, and the data that arrived at its leaf's port to it)
+//                 with --probePorts also each switch port's own queue, marks, pauses and data sent, after the other columns
 //   probe.json    only with --probe: the same measures over the measured window
 // Every setting is a command-line flag (--help lists them). Without
 // --topology/--flows the program builds the fat tree and the traffic itself
@@ -46,6 +47,7 @@
 #include "ns3/switch-node.h"
 
 #include <algorithm>
+#include <tuple>
 #include <array>
 #include <chrono>
 #include <cmath>
@@ -225,6 +227,12 @@ uint64_t g_dropsAtWindow = 0;
 // keeps anyway (OnPfc), and counters the cards keep anyway (the sender's RdmaHw::qp_cnp, the receiver's m_ecn_source.qfb), read by
 // events that change nothing and draw no random number. Without --probe none of it exists.
 double g_probeS = 0; // --probe: seconds between two rows of probe.csv (0: no probe)
+// --probePorts (2026-12-13, ~/project plans/2026-12-12-measurement-design.md, B): with --probe, also each switch port's own columns, after
+// all the others (the columns before them stay as they are, byte for byte): <port>_qmax_kb (the most data bytes queued in it during the
+// step, KB), <port>_marked (its data packets marked there during the step, a count), <port>_paused (the share of the step it was told to
+// pause; none for a leaf's port to a server: a server sends no pause), <port>_gbps (the data that left its queue during the step, Gb/s).
+// A port is named <switch>_<peer>: L<j> leaf j, S<k> spine k (as the probe numbers them), h<n> server n; L2_S1 is leaf 2's port to spine 1.
+bool g_probePorts = false;
 const int PROBE_KINDS = 5;
 const char* const PROBE_KIND[PROBE_KINDS] = {"to_server", "up_short", "up_long", "down_short", "down_long"};
 const int64_t PROBE_TICK_NS = 50000; // the cards' counters are read at least this often (the receiver's counts in 16 bits)
@@ -241,6 +249,10 @@ struct ProbePort
     uint64_t qmax = 0;             // the most bytes queued during the current step
     uint64_t pkts = 0, marked = 0; // data packets that left during the step, and of them those marked here
     uint64_t pausedLast = 0;       // ns paused up to the last row
+    uint64_t bytes = 0;            // --probePorts: data bytes that left the queue during the step
+    uint64_t rowQmax = 0, rowMarked = 0, rowBytes = 0; // --probePorts: the step just ended, kept for its columns
+    double rowPaused = 0;
+    std::string name;              // --probePorts: <switch>_<peer>
 };
 struct ProbeLeaf
 {
@@ -274,6 +286,7 @@ uint32_t g_probeKindPorts[PROBE_KINDS] = {0, 0, 0, 0, 0};
 int64_t g_probeLastNs = 0, g_probeFromNs = -1, g_probeToNs = -1;
 uint32_t g_probeLeaves = 0;
 std::ofstream g_probe;
+std::vector<int32_t> g_probePortOrder; // --probePorts: the switch ports in the order of their columns (each leaf: to its servers, to the spines; then each spine)
 
 struct Setting
 {
@@ -702,6 +715,7 @@ OnProbeDequeue(uint32_t d, Ptr<const Packet> p, uint32_t qIndex)
     ProbePort& pp = g_probePort[d];
     ProbeQueueChanged(pp);
     pp.pkts++;
+    pp.bytes += p->GetSize();
 }
 
 static void
@@ -776,6 +790,11 @@ ProbeSample()
         const DevInfo& di = g_devs[d];
         uint64_t cur = di.pausedNs + (di.pausedSince >= 0 ? (uint64_t)(now - di.pausedSince) : 0);
         paused[k] += (double)(cur - pp.pausedLast);
+        pp.rowQmax = pp.qmax;
+        pp.rowMarked = pp.marked;
+        pp.rowBytes = pp.bytes;
+        pp.rowPaused = (double)(cur - pp.pausedLast);
+        pp.bytes = 0;
         pp.pausedLast = cur;
         pp.area = 0;
         pp.qmax = pp.q;
@@ -844,6 +863,14 @@ ProbeSample()
             g_probeServerSum[n].in += s.in;
         }
         s = ProbeServer();
+    }
+    for (int32_t d : g_probePortOrder) // --probePorts: each switch port's own columns (empty without it)
+    {
+        const ProbePort& pp = g_probePort[d];
+        row += "," + ProbeNum(pp.rowQmax / 1024.0) + "," + std::to_string(pp.rowMarked);
+        if (pp.kind > 0)
+            row += "," + ProbeNum(pp.rowPaused / stepNs);
+        row += "," + ProbeNum(pp.rowBytes * 8.0 / stepNs);
     }
     g_probe << row << "\n";
     g_probeLastNs = now;
@@ -927,6 +954,28 @@ ProbeStart()
     for (uint32_t n = 0; n < g_nodes.size(); n++)
         if (!g_isSwitch[n])
             g_probe << ",server" << n << "_marked,server" << n << "_notices,server" << n << "_in_gbps";
+    if (g_probePorts)
+    {
+        auto nm = [&](uint32_t n) { return !g_isSwitch[n] ? "h" + std::to_string(n) : leafIdx[n] >= 0 ? "L" + std::to_string(leafIdx[n]) : "S" + std::to_string(spineIdx[n]); };
+        std::vector<std::pair<std::tuple<int, int, int>, int32_t>> order; // (the switch: leaves first, then spines; its peer: servers first; the peer's index)
+        for (uint32_t d = 0; d < g_devs.size(); d++)
+        {
+            const DevInfo& di = g_devs[d];
+            if (!g_isSwitch[di.node] || g_probePort[d].kind < 0)
+                continue;
+            bool leaf = leafIdx[di.node] >= 0;
+            int peer = !g_isSwitch[di.peer] ? (int)di.peer : leafIdx[di.peer] >= 0 ? leafIdx[di.peer] : spineIdx[di.peer];
+            order.push_back({{leaf ? 0 : 1, (leaf ? leafIdx[di.node] : spineIdx[di.node]) * 1000000 + (!g_isSwitch[di.peer] ? 0 : 1), peer}, (int32_t)d});
+            g_probePort[d].name = nm(di.node) + "_" + nm(di.peer);
+        }
+        std::sort(order.begin(), order.end());
+        for (auto& o : order)
+        {
+            const ProbePort& pp = g_probePort[o.second];
+            g_probePortOrder.push_back(o.second);
+            g_probe << "," << pp.name << "_qmax_kb," << pp.name << "_marked" << (pp.kind > 0 ? "," + pp.name + "_paused" : std::string()) << "," << pp.name << "_gbps";
+        }
+    }
     g_probe << "\n";
     Simulator::Schedule(NanoSeconds((uint64_t)llround(g_probeS * 1e9)), &ProbeSample);
     if (g_probeS * 1e9 > PROBE_TICK_NS)
@@ -1607,6 +1656,7 @@ main(int argc, char* argv[])
     Flag(cmd, "seriesUs", "series.csv (the harness's record): one row this often (us)", g_seriesUs);
     // not a Flag: summary.json lists the settings of the simulation, and the probe changes none of them
     cmd.AddValue("probe", "probe.csv and probe.json, a finer record that only listens: seconds between two rows (0: none)", g_probeS);
+    cmd.AddValue("probePorts", "with --probe: also each switch port's own columns in probe.csv, after the others (0: no, 1: yes)", g_probePorts);
     Flag(cmd, "spines", "fat tree: spine switches", g_spines);
     Flag(cmd, "leaves", "fat tree: leaf switches", g_leaves);
     Flag(cmd, "hostsPerLeaf", "fat tree: servers per leaf", g_hostsPerLeaf);

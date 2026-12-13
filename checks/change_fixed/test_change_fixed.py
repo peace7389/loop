@@ -117,8 +117,11 @@ say(item["properties"]["fixed"]["items"]["properties"]["setting"]["enum"] == lis
 turns_u = [u for u in users if u.startswith("BRIEF:") or "\nBRIEF:\n" in u]
 part = loop.FIXED_HEAD + loop.FIXED_RULE
 lens = sorted({u.index("SIMULATION BUDGET:") - u.index(loop.FIXED_HEAD) for u in turns_u if loop.FIXED_HEAD in u})   # the part with the blank line after it
-say(turns_u and all(u.count(loop.FIXED_HEAD) == 1 and re.search(r"\n}\n\n" + re.escape(part), u) and u.index(loop.FIXED_HEAD) < u.index("SIMULATION BUDGET:") for u in turns_u),
-    f"every request to the researcher ({len(turns_u)}) has the part once, right after the brief's JSON and before the budget; its length: {', '.join(f'{n:,}' for n in lens)} characters")
+# since 2026-12-11 22:46 (c5791c0, item 4 of the list before the baseline) each RDMA request says what each setting is right after the brief: the
+# part follows that (checked 2026-12-13 on main, where this line still looked for the brief's JSON right before it)
+meanings = loop.settings_part(b_off)
+say(turns_u and meanings and all(u.count(loop.FIXED_HEAD) == 1 and re.search(r"\n}\n\n" + re.escape(meanings + part), u) and u.index(loop.FIXED_HEAD) < u.index("SIMULATION BUDGET:") for u in turns_u),
+    f"every request to the researcher ({len(turns_u)}) has the part once, right after the brief's JSON and the settings' meanings ({len(meanings):,} characters), and before the budget; its length: {', '.join(f'{n:,}' for n in lens)} characters")
 
 print("REFUSALS")
 say("simulation `b`: its change of a fixed setting is refused: pmax: a change needs why" in notes(1) and not of("experiment", 1), f"turn 1: a change without a reason is refused: {notes(1)[:220]}")

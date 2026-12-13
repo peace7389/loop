@@ -12,7 +12,7 @@
 // ======================================================================================================
 Object.assign(EV, {
   MEAS_STAT: { mean: 'the average of', min: 'the lowest', max: 'the highest', std: 'the spread (standard deviation) of', first: 'the first value of', last: 'the last value of',
-               p05: 'the 5th percentile of', p50: 'the median of', p95: 'the 95th percentile of', slope: 'the change per second of', rate: 'the rise per second of',
+               sum: 'the sum of', p05: 'the 5th percentile of', p50: 'the median of', p95: 'the 95th percentile of', slope: 'the change per second of', rate: 'the rise per second of',
                time_above: 'the seconds above the level of', time_below: 'the seconds below the level of', first_time_above: 'the first time above the level of',
                first_time_below: 'the first time below the level of' },
   // every measurement of the open session, with the boxes it stands with (at: 'h:H5', 'x:X3'); kept with the session's model, made once
@@ -23,12 +23,13 @@ Object.assign(EV, {
     const runExp = {}; recs.forEach(r => { if (r.type === 'simulation' && r.body && r.body.run_id && !(r.body.run_id in runExp)) runExp[r.body.run_id] = r.parent; });
     recs.forEach(r => { const tool = (r.body || {}).tool; if (r.type !== 'result' || !['measure', 'probe'].includes(tool)) return;
       const a = ((by[r.parent] || {}).body || {}).args || {}, out = String(r.body.result ?? ''), v = parse(out);
-      items.push({ id: r.id, turn: r.turn, kind: tool, run: a.run_id || a.run, of: a.of, stat: tool === 'measure' ? a.stat || 'mean' : null, t_from: a.t_from, t_to: a.t_to, level: a.level, every: a.every,
-                   value: v ? v.value : null, samples: v ? v.samples : null, from_s: v ? v.from_s : null, to_s: v ? v.to_s : null, columns: v ? v.columns : null, same: v ? v.same_result : null, err: v ? null : out }); });
+      items.push({ id: r.id, turn: r.turn, kind: tool, run: a.run_id || a.run, of: a.of, stat: tool === 'measure' ? a.stat || 'mean' : null, t_from: a.t_from, t_to: a.t_to, level: a.level, every: a.every, over: a.over, where: a.where,
+                   value: v ? v.value : null, samples: v ? v.samples : null, from_s: v ? v.from_s : null, to_s: v ? v.to_s : null, columns: v ? (Array.isArray(v.columns) ? v.columns : null) : null, colText: v && typeof v.columns === 'string' ? v.columns : null,
+                   ports: v && Array.isArray(v.ports) ? v.ports : null, which: v ? v.which : null, items: v ? v.items : null, same: v ? v.same_result : null, err: v ? null : out }); });
     recs.forEach(x => { if (x.type !== 'experiment' || !((x.body || {}).measurements || []).length) return;
       const sims = recs.filter(s => s.type === 'simulation' && s.parent === x.id);
-      x.body.measurements.forEach(m => items.push({ id: x.id, turn: x.turn, kind: 'defined', name: m.name, of: m.of, stat: m.stat, t_from: m.t_from, t_to: m.t_to, level: m.level, exp: x.id,
-        values: sims.map(s => ({ sim: s.id, label: s.body.label, run: s.body.run_id, value: (s.body.metrics || {})[m.name] })) })); });
+      x.body.measurements.forEach(m => items.push({ id: x.id, turn: x.turn, kind: 'defined', name: m.name, of: m.of, stat: m.stat, t_from: m.t_from, t_to: m.t_to, level: m.level, exp: x.id, over: m.over, where: m.where,
+        values: sims.map(s => ({ sim: s.id, label: s.body.label, run: s.body.run_id, value: (s.body.metrics || {})[m.name], which: (s.body.which || {})[m.name] })) })); });
     const hyps = recs.filter(r => r.type === 'hypothesis'), fromWhy = y => hyps.filter(h => (h.body || {}).from_why === y).map(h => 'h:' + h.id);
     const ofExp = x => (x && ((x.body || {}).tests || []).length ? x.body.tests.map(h => 'h:' + h) : x ? ['x:' + x.id] : []);
     items.forEach(it => {
@@ -63,11 +64,13 @@ Object.assign(EV, {
       + `<rect x="${x}" y="${y + 3}" width="${w}" height="15" rx="4"/>${EV.measBadge(x + 2.5, y + 4.5)}${n > 1 ? `<text x="${x + 23}" y="${y + 14.5}">${n}</text>` : ''}</g>`;
   },
   measNum(v) { return v == null || v === '' ? '–' : !Number.isFinite(+v) ? String(v) : Math.abs(+v) >= 1000 ? Math.round(+v).toLocaleString('en-US') : String(+(+v).toPrecision(4)); },
+  // over the flows or the ports, with a filter (--records on, 2026-12-13): in words after the column
+  measOver(it) { return it.over === 'flows' || it.over === 'ports' ? ` over the ${it.over}${it.where ? ' where ' + it.where : ''}` : ''; },
   // one measurement in a line of words (hover boxes)
   measLine(it) {
     if (it.kind === 'probe') return `a finer record of ${it.run}${it.columns ? `: ${it.columns.length} quantities` : ''}${it.samples ? `, ${it.samples} samples` : ''}${it.err ? ' (refused)' : ''}`;
-    const def = `${EV.MEAS_STAT[it.stat] || it.stat} ${it.of}${it.level != null ? ' (level ' + it.level + ')' : ''}`;
-    return it.kind === 'defined' ? `${it.name} = ${def}, in ${it.exp}` : `${def} on ${it.run}: ${it.err ? 'refused' : EV.measNum(it.value)}`;
+    const def = `${EV.MEAS_STAT[it.stat] || it.stat} ${it.of}${EV.measOver(it)}${it.level != null ? ' (level ' + it.level + ')' : ''}`;
+    return it.kind === 'defined' ? `${it.name} = ${def}, in ${it.exp}` : `${def} on ${it.run}: ${it.err ? 'refused' : EV.measNum(it.value)}${it.which ? ' (' + it.which + ')' : ''}`;
   },
   // the detail pane: every measurement of that box, by the turn it was made in
   measCard(key) {
@@ -76,12 +79,12 @@ Object.assign(EV, {
     const win = it => (it.t_from != null || it.t_to != null ? ` from ${it.t_from ?? 2} s to ${it.t_to ?? 'the end'}` : '');
     const card = it => {
       if (it.kind === 'probe') return `<div class="ms-c" data-kind="probe"><p><b>A finer record of ${e(it.run)}</b> <span class="sm">· ${EV.link(it.id)}, the tool probe</span></p>`
-        + (it.err ? `<p class="sm">Refused: ${e(it.err.slice(0, 220))}</p>` : `<p class="sm">The same simulation run again with taps that only listen${it.every ? `, a sample every ${e(it.every)} s` : ''}: ${e(it.samples ?? '–')} samples of ${(it.columns || []).length} quantities (${e((it.columns || []).join(', '))}). The run came out the same: ${it.same ? 'yes' : 'no'}.</p>`) + '</div>';
-      const def = `<b>${e(EV.MEAS_STAT[it.stat] || it.stat)}</b> <code>${e(it.of)}</code>${e(win(it))}${it.level != null ? ` <span class="sm">(level ${e(it.level)})</span>` : ''}`;
+        + (it.err ? `<p class="sm">Refused: ${e(it.err.slice(0, 220))}</p>` : `<p class="sm">The same simulation run again with taps that only listen${it.every ? `, a sample every ${e(it.every)} s` : ''}: ${e(it.samples ?? '–')} samples of ${(it.columns || []).length} quantities (${e((it.columns || []).join(', ') || it.colText || '')}${it.ports ? ` · each switch port’s own columns for ${it.ports.length} ports` : ''}). The run came out the same: ${it.same ? 'yes' : 'no'}.</p>`) + '</div>';
+      const def = `<b>${e(EV.MEAS_STAT[it.stat] || it.stat)}</b> <code>${e(it.of)}</code>${e(EV.measOver(it))}${e(win(it))}${it.level != null ? ` <span class="sm">(level ${e(it.level)})</span>` : ''}`;
       if (it.kind === 'defined') return `<div class="ms-c" data-kind="defined"><p><b>${e(it.name)}</b> = ${def} <span class="sm">· defined by its experiment ${EV.link(it.exp)}: computed for each of its simulations</span></p>`
-        + `<table class="ms-t"><tbody>${it.values.map(v => `<tr><td>${EV.link(v.sim)} ${e(v.label || '')} <span class="sm">${e(v.run || '')}</span></td><td class="ms-v">${e(EV.measNum(v.value))}</td></tr>`).join('')}</tbody></table></div>`;
+        + `<table class="ms-t"><tbody>${it.values.map(v => `<tr><td>${EV.link(v.sim)} ${e(v.label || '')} <span class="sm">${e(v.run || '')}</span></td><td class="ms-v">${e(EV.measNum(v.value))}${v.which ? ` <span class="sm">${e(v.which)}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
       return `<div class="ms-c" data-kind="measure"><p>${def} on ${e(it.run)} <span class="sm">· ${EV.link(it.id)}, the tool measure</span></p>`
-        + (it.err ? `<p class="sm">Refused: ${e(it.err.slice(0, 260))}</p>` : `<p><span class="ms-v">${e(EV.measNum(it.value))}</span> <span class="sm">from ${e(it.samples ?? '–')} samples, ${e(it.from_s ?? '–')} to ${e(it.to_s ?? '–')} s</span></p>`) + '</div>';
+        + (it.err ? `<p class="sm">Refused: ${e(it.err.slice(0, 260))}</p>` : (it.items != null ? `<p><span class="ms-v">${e(EV.measNum(it.value))}</span>${it.which ? ` <b>${e(it.which)}</b>` : ''} <span class="sm">over ${e(it.items)} ${e(it.over || 'items')}</span></p>` : `<p><span class="ms-v">${e(EV.measNum(it.value))}</span> <span class="sm">from ${e(it.samples ?? '–')} samples, ${e(it.from_s ?? '–')} to ${e(it.to_s ?? '–')} s</span></p>`)) + '</div>';
     };
     const turns = [...new Set(its.map(it => it.turn))].sort((a, b) => a - b);
     return `<h2>Derived metrics the researcher defined <small>for ${whom}</small></h2>${h ? `<p class="sm">${e(h.question || h.text || '')}</p>` : ''}

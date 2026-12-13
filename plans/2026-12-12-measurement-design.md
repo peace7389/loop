@@ -204,3 +204,79 @@ name, of, stat, t_from, t_to, level and with" still names `with`, which no forma
   byte (58, 48, 59, 66, 82 requests; ledgers identical); test_picture, twin_check, test_no_rival and test_ideas pass; the page of every
   stored session the same as main's (85 sessions, 5,621 parts the same; the 4 that differ are the report pane and card of the two
   scratch sessions with the ideas on, which only the new page can show).
+
+## 11. A + B: built on the branch `records` (2026-12-13, the operator's standing order: "Build A + B, run the checks, start its session")
+
+The simulator's change is on its own branch `probe-ports` in ~/rdma/ns3-rdma (scratch/longcable/longcable.cc only); the harness, the page and
+the checks on the branch `records` here. Behind one switch: `--records on` (loop.py; control.py `records`; the RDMA form's row "more records").
+
+**What changes for the agents, with the switch on** (off: nothing, byte for byte):
+- The tools' lines (in the BRIEF part of every request, not the instructions): 4,739 -> 9,106 characters. series names the records
+  (record: series, probe, flow_rate, flows, ports; where) and their columns' meanings; measure takes over (time, flows, ports) and where;
+  probe names each switch port's own columns.
+- The instructions: one sentence after the measurement's fields (RECORDS_TEXT, 359 characters): long-cable-compare-3 as the next session
+  starts (no rival, ideas, look-for): 10,014 -> 10,373 (limit 10,500). With a rival, 16 RDMA texts would go over 10,500 (10,669 / 10,766).
+- The answer format: an experiment's measurement has over and where (both required), and stat may be sum (over items only).
+- Answers: series(record=flow_rate | flows | ports, where), measure over the flows or the ports (min and max say which item:
+  `"which": "flow4 (within a site, h4 to h0)"`), measure over the time combining the series and the flows' rates (and the probe when its
+  rows have the same times; otherwise refused, naming the steps); the probe's answer names the ports' columns by their pattern and lists
+  the 48 ports (it stays under 6,000 characters); an experiment's evidence line says which item after a min or max over items.
+
+**Decisions I made myself, and why** (the standing order: "decide small open questions yourself and write down the decision and the reason"):
+1. A switch, default off: the stored sessions then rebuild byte for byte, and the next session differs from s085 by this one change.
+2. Ports named `L2_S1`, not `L2>S1`: `of` is read as arithmetic, where `>` would be a comparison. The same names in the probe and in ports.
+3. `where` is a text (`kind=up_long; leaf=L2`), not an object: the answer format lists every property of an object, so a filter with free
+   keys cannot be an object there; one text field can.
+4. The program writes the ports' columns only with `--probePorts=1`, after all the others: without it probe.csv is byte for byte as
+   before, which the proof shows (below).
+5. A port's `_marked` is a count, not a share: the share needs a fifth column (the packets sent); the counts add up to probe.json's
+   `marked_pkts`. A leaf's port to a server has no `_paused` (a server sends no pause, as the kind columns): 176 columns, not 192.
+6. A port's `_gbps` is the data that left its queue (the plan: "data sent"); `leaf<j>_up_spine<k>_gbps` stays the data put on it. The check
+   compares the two through the queue they imply.
+7. flow_rate's last row (t = the run's end) is taken from flows.csv's delivered_bytes: goodput.csv's last sample is one step before it.
+   With it the 16 rates add up to the series' goodput_gbps on every row (19,800 rows checked).
+8. The rest of decision 5 goes with the switch: a kept record at the step asked or a finer one answers, at its own step, and must have
+   the ports' columns (else the run is made again). Off: as stage 1 (the same step only).
+9. With the switch on, an experiment's simulations run with the probe only when one of its measurements reads the probe (flows, ports
+   and flow_rate need none). Off: as before (any measurement).
+10. Each column's window is the program's: per flow, goodput, ideal and the largest gap over the measured part; packets sent and resent,
+    the reorder depth, a gap's age and the go-backs over the whole run; per port everything over the whole run. Each meaning says so.
+11. Statistics over items: min, max, mean, sum, p05, p50, p95 (the plan's list); over the time the 15 statistics stay (no sum).
+
+**Sizes**: probe.csv at 10 us with the ports: about 2.5 to 3 times today's 16 MB (up to some 45 MB a file; GitHub's limit is 100 MB);
+the picture's 1 ms record: some 500 KB instead of 169 KB.
+
+**Checks** (no model):
+- checks/records/program_proof.py: s080/r001, s081/r002, s082/r003, s083/r001, s084/r001, s085/r001 run again with the new program, plain,
+  with --probe=0.001, and with --probePorts=1: every file as stored in all 18; the 1 ms probe byte for byte the stored picture probe
+  (s083, s084); with the ports, 176 more columns and the 100 before them byte for byte. PASS. (A build of the program alone: 18 s.)
+- checks/records/records_checks.py: A on 66 stored runs of s080 to s085 (flow rates = goodput per row; flows = summary.json's sums, by
+  class, slowest_flow_frac, the largest gaps; ports = drops, the ports by kind, the long cables' headroom) and B on the 6 runs with the
+  ports (the kinds' qmax and paused from their ports; marks over the measured part = probe.json; each uplink's implied queue). PASS.
+- checks/records/test_records.py R1 to R7 (430 texts off byte for byte main's; on: the sentence once, over and where, the tools' lines;
+  sizes; the start's refusals; the server; the tools on a copy of s084; the validator and when the probe runs; probe(r001, 0.005) answered
+  from a kept 1 ms record with the ports, at its own step, 5,601 characters): PASS, 0 failed. (An answer that lists 48 ports is near the
+  6,000 characters; a network with more switches would have its probe answer cut: noted, not needed for long-cable-compare-3.)
+- checks/picture/rebuilt_requests.sh with this tree, every switch off: s080 58/58, s081 48/48, s082 59/59, s083 66/66, s084 82/82 requests
+  byte for byte, ledgers identical.
+- checks/records/ev_rc_form.py (the form's row, the flags sent, filled in from a session) and checks/look_for/ev_lf_form.py: PASS. The
+  measurement cards of s084 and s044 the same on this page as on main's (51 lines, 27 cards; 19, 8).
+
+**Next** (the standing order): when s085 has ended and is scored: merge, put the new program in place (build/scratch/longcable, the
+other files of the build unchanged), publish rdma-sim/, restart the page, and start the session: s085's settings (long-cable-compare-3,
+supervisor local, temperature 0.3, the picture, ideas, no rival, look-for) plus `records`. It is compared with s085 (one change).
+
+### Merged and live, its session started (2026-12-13, 21:23)
+
+- s085 scored first (2.5, with b 2.5; plans/2026-12-11-baseline-comparison.md).
+- The simulator: `fixes` fast-forwarded to `probe-ports` (da63518) and built (18 s; only longcable.cc compiled, 50 lines added), pushed
+  to its repository; rdma-sim/ refreshed from it (038733e). Checked on the new program before anything else moved: s085's r001 run again
+  plain, with --probe=0.001, and with --probePorts=1: every file as stored, probe.csv's first 100 columns byte for byte the plain probe's
+  and 176 port columns after them (program_proof.py PASS); records_checks.py on s085's 13 stored runs (3,900 rows of flow rates) and on
+  six port runs, s080 to s085: PASS.
+- `records` merged into main (03f5f1a, no conflict: 15 files); the stored requests of s085 rebuilt by the same harness (on the look and
+  instruments branches, both made from `records`) with every switch as the session had it: 51 of 51 byte for byte, 0 of 421 ledger
+  records differing (checks/picture/rebuilt_requests.sh).
+- The page's server restarted (control.py has the field `records`).
+- **s086 started 21:23**: long-cable-compare-3, s085's command line plus `--records on` (one change; compared with s085). Runner
+  scratchpad records_session/run.sh in tmux `records`: committed at its start, every 15 minutes, and at its end.

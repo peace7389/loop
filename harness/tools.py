@@ -4,7 +4,7 @@ A session works on one brief (briefs/<id>.json): the task, the fixed settings (s
 change (knobs), the goal and the limits. The brief is read once, when the session is created."""
 import json, os, re, shutil, subprocess, time
 from pathlib import Path
-import network, rdma
+import network, rdma, records
 
 ROOT = Path.home() / "project"
 NS3, HARNESS, SESSIONS, BRIEFS = ROOT / "ns-3.49", ROOT / "harness", ROOT / "sessions", ROOT / "briefs"
@@ -445,7 +445,7 @@ def run_many(param_sets, structures=None, probe=None, fixed=None):
         if probe:   # the same simulation with the probe, into a folder of its own that is not kept
             ldir = out / "_listen"
             ldir.mkdir()
-            listen = (ldir, subprocess.Popen([c.replace(str(out), str(ldir)) if c.startswith("--out=") else c for c in cmd] + [f"--probe={probe}"], cwd=ldir, env=env,
+            listen = (ldir, subprocess.Popen([c.replace(str(out), str(ldir)) if c.startswith("--out=") else c for c in cmd] + [f"--probe={probe}"] + probe_ports(), cwd=ldir, env=env,
                                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
         jobs.append((rid, clean, clamps, out, time.time(), proc, listen))
     for rid, clean, clamps, out, t0, proc, listen in jobs:
@@ -561,7 +561,12 @@ def _kept_probe(d, run_id, every):
     for name, js, said in (("probe.csv", "probe.json", "an earlier probe of this run"), (picture.FILE, picture.FILE_JSON, "the listening run beside the simulation when it ran")):
         p = d / name
         step = _probe_step(p) if p.is_file() else None
-        if step is None or abs(step - every) > every * 1e-9:
+        if step is None:
+            continue
+        if records.ON["on"]:   # A + B (2026-12-13): the rest of the operator's decision 5: a record at the step asked or a finer one is taken; it answers at its own step
+            if step > every * (1 + 1e-9) or not _has_ports(p):
+                continue
+        elif abs(step - every) > every * 1e-9:
             continue
         if name != "probe.csv":
             p.rename(d / "probe.csv")
@@ -605,7 +610,7 @@ def probe(run_id, every=None):
                 cmd = [str(NET_BIN), f"--net={d / 'network.txt'}", f"--out={tmp}"]
             else:
                 cmd = [str(BIN)] + [f"--{k}={v}" for k, v in json.loads((d / "params.json").read_text()).items()] + [f"--out={tmp}"]
-            r = subprocess.run(cmd + [f"--probe={every}"], cwd=tmp, env=env, capture_output=True, text=True, timeout=limit)
+            r = subprocess.run(cmd + [f"--probe={every}"] + (probe_ports() if R else []), cwd=tmp, env=env, capture_output=True, text=True, timeout=limit)
             same = r.returncode == 0 and same_files(d, tmp)   # every file the simulation wrote, as it wrote it the first time (2026-12-12; until then metrics.json and series.csv)
             with (SESSION / PROBE_LOG).open("a") as f:
                 f.write(json.dumps({"run": run_id, "every": every, "same_result": same, "ts": time.strftime("%Y-%m-%dT%H:%M:%S")}) + "\n")
@@ -618,6 +623,8 @@ def probe(run_id, every=None):
             shutil.rmtree(tmp, ignore_errors=True)
     rows = (d / "probe.csv").read_text().splitlines()
     over = json.loads((d / "probe.json").read_text()) if R and (d / "probe.json").is_file() else None
+    if R and records.ON["on"]:
+        return probe_answer(run_id, every, rows, over)
     return json.dumps({"run": run_id, "every_s": every, "samples": len(rows) - 1, "columns": rows[0].split(",")[1:], "same_result": True,
                        **({"measured_part": over} if over else {}),
                        "note": ("the same simulation run again with a probe that only listens; its measures and its series are byte for byte those of the first run. "
@@ -729,6 +736,198 @@ def measure(run_id, of, stat="mean", t_from=None, t_to=None, level=None):
                        "note": "computed by the harness from the series this simulation recorded when it ran: nothing was simulated again" if source == "series.csv" else
                                "computed by the harness from the probe's record of this simulation (the same simulation run again with trace sinks that only listen, its result unchanged)"})
 
+# ------------------------------------------------------------------------------------------------ A + B (--records on, 2026-12-13)
+# plans/2026-12-12-measurement-design.md: the records every RDMA run already writes (records.py: flow_rate, flows, ports) and each switch port's
+# own columns in the probe (the program's --probePorts). With --records off nothing here is reached: TOOLS is as before, and the program is
+# never asked for the ports (records.ON).
+def probe_ports():
+    """The program's flag for each switch port's own columns in probe.csv: only with --records on (an RDMA network)."""
+    return ["--probePorts=1"] if records.ON["on"] and is_rdma(BRIEF) else []
+
+
+def _has_ports(p):
+    """Whether a probe record holds each switch port's own columns (made with --probePorts)."""
+    with open(p) as f:
+        return bool(re.search(r",(L\d+|S\d+)_(L\d+|S\d+|h\d+)_qmax_kb(,|$)", f.readline().strip()))
+
+
+def probe_answer(run_id, every, rows, over):
+    """The probe's answer with --records on: its columns in fewer words (each switch port's by their pattern) and the ports' names, so that it
+    stays under the 6,000 characters of an answer."""
+    cols = rows[0].split(",")[1:]
+    ports = [c[:-len("_qmax_kb")] for c in cols if re.fullmatch(r"(L\d+|S\d+)_(L\d+|S\d+|h\d+)_qmax_kb", c)]
+    return json.dumps({"run": run_id, "every_s": every, "samples": len(rows) - 1, "columns": records.say_columns(cols), "ports": ports, "same_result": True,
+                       **({"measured_part": over} if over else {}),
+                       "note": ("the same simulation run again with a probe that only listens; its measures and its series are byte for byte those of the first run. "
+                                + ("measured_part: the same measures over the measured part (ports: for each kind of port, its number, the largest and the mean data queue in KB, the data packets that left, "
+                                   "those marked there and their share, the share of the time paused; leaves: for each leaf its data up and in by kind of cable and on each of its uplinks (up_spine<k>) in Gb/s, and the share it put on short uplinks; "
+                                   "servers: for each server its data packets that reached their receiver marked, the notices it received, and the data that arrived at its leaf's port to it in Gb/s). " if over else "")
+                                + "each switch port's own columns: " + records.PORT_COLUMNS_SAY + ". "
+                                + "Read it with measure (of: any of these columns) or series(run_id, every_n, probe=true, t_from, t_to, columns)")})
+
+
+def _csv_rows(cols, rows, every_n, t_from, t_to, columns, items=False):
+    """series' way of answering, for a record built by the harness: a window, chosen columns, at most 100 rows."""
+    fmt = lambda x: x if isinstance(x, str) else "" if x is None else (f"{x:g}" if isinstance(x, float) else str(x))
+    body = rows
+    if not items and (t_from is not None or t_to is not None):
+        lo, hi = (float("-inf") if t_from is None else float(t_from)), (float("inf") if t_to is None else float(t_to))
+        body = [r for r in body if lo < r[0] <= hi]
+    head = list(cols)
+    if columns:
+        want = [str(x).strip() for x in (columns.split(",") if isinstance(columns, str) else columns) if str(x).strip()]
+        unknown = [x for x in want if x not in head]
+        if unknown:
+            return f"error: {', '.join(unknown)}: not in this record. Its columns: {records.say_columns(head[1:]) if not items else ', '.join(head)}"
+        idx = [0] + [head.index(x) for x in want if x != head[0]]
+        head, body = [head[i] for i in idx], [[r[i] for i in idx] for r in body]
+    step = max(int(every_n), 1, -(-len(body) // 100))
+    return "\n".join([",".join(head)] + [",".join(fmt(x) for x in r) for r in body[::step][:100]]) + ("" if body else "\n(no row in this window)")
+
+
+def series_r(run_id, every_n=1, probe=False, t_from=None, t_to=None, columns=None, record=None, where=None):
+    """series with --records on: record is series (left out), probe, flow_rate, flows or ports. flows and ports have a row per item (where: a filter,
+    records.parse_where); series and probe answer as series always did."""
+    rec = "probe" if probe is True else (record or "series")
+    if rec in ("series", "probe") and where in (None, ""):
+        return series(run_id, every_n, rec == "probe", t_from, t_to, columns)
+    d = _dir(run_id)
+    if rec == "flow_rate":
+        if where not in (None, ""):
+            return "error: where filters the items of flows or ports; flow_rate has a row per time"
+        cols, rows = records.flow_rate(d)
+        return _csv_rows(cols, rows, every_n, t_from, t_to, columns)
+    if rec in records.ITEM_RECORDS:
+        if t_from is not None or t_to is not None:
+            return f"error: {rec} has a row per {rec[:-1]}, not per time: t_from and t_to do not apply (each column's meaning says over which part of the simulation it counts)"
+        flt, bad = records.parse_where(where, rec)
+        if bad:
+            return "error: " + bad
+        its = [it for it in records.items(d, rec) if records.keep(rec, it, flt)]
+        cols = list(records.FLOWS_COLUMNS if rec == "flows" else records.PORTS_COLUMNS)
+        return _csv_rows(cols, [[it[c] for c in cols] for it in its], every_n, None, None, columns, items=True)
+    return "error: record is one of series, probe, flow_rate, flows, ports"
+
+
+def _plain_of(tree):
+    import ast
+    return all(isinstance(n, (ast.Expression, ast.BinOp, ast.UnaryOp, ast.Name, ast.Load, ast.Add, ast.Sub, ast.Mult, ast.Div, ast.USub)) or (isinstance(n, ast.Constant) and type(n.value) in (int, float))
+               or (isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in ("abs", "min", "max") and not n.keywords) for n in ast.walk(tree))
+
+
+def measure_r(run_id, of, stat="mean", t_from=None, t_to=None, level=None, over=None, where=None):
+    """measure with --records on: over the time (left out; the series, the flows' rates and the probe, together where their rows have the same
+    times), or over the flows or the ports (records.over_items; where: a filter). A measurement that reads only the series or only the probe is
+    measure's own, answered as always."""
+    import math
+    if over in (None, "", "time") and where in (None, ""):
+        try:
+            used = of_names(of_tree(of))
+        except SyntaxError:
+            used = None
+        coarse, fine = _columns(run_id)
+        if used is None or used <= set(coarse) or (fine and used <= set(fine)):
+            return measure(run_id, of, stat, t_from, t_to, level)
+    try:
+        tree = of_tree(of)
+    except SyntaxError:
+        return "error: of must be a column or arithmetic over columns (+ - * /, parentheses, abs, min, max)"
+    if not _plain_of(tree):
+        return f"error: cannot read {str(of)[:80]} in of: use columns, numbers, + - * /, parentheses, abs, min, max"
+    d, used = _dir(run_id), of_names(tree)
+    if over in records.ITEM_RECORDS:
+        if any(x is not None for x in (t_from, t_to, level)):
+            return f"error: over the {over}, each item has one number per column (its meaning says over which part of the simulation it counts): t_from, t_to and level do not apply (give null)"
+        out = records.over_items(d, over, tree, of, stat, where)
+        if isinstance(out, str):
+            return out
+        return json.dumps({"run": run_id, "of": str(of), "stat": stat, "over": over, **({"where": where} if where else {}), **out,
+                           "note": f"computed by the harness from what this simulation wrote when it ran ({'summary.json, flows.csv' if over == 'flows' else 'ports.csv'}): nothing was simulated again"})
+    if over not in (None, "", "time"):
+        return "error: over is time (left out), flows or ports"
+    if where not in (None, ""):
+        return "error: where filters the items of flows or ports (over: flows or ports); over the time it does not apply"
+    if stat not in MEASURE_STATS:
+        return f"error: stat must be one of {', '.join(MEASURE_STATS)}"
+    recs = {n: records.time_record(d, n) for n in records.TIME_RECORDS}
+    recs = {n: r for n, r in recs.items() if r}
+    owner = {}
+    for n in ("series", "flow_rate", "probe"):
+        for c in (recs[n][0][1:] if n in recs else []):
+            owner.setdefault(c, n)
+    unknown = sorted(used - set(owner))
+    if unknown:
+        return (f"error: {', '.join(unknown)} is not recorded for this simulation. The series has: {', '.join(recs['series'][0][1:])}. The flows' rates (flow_rate, at the series' times): "
+                f"{records.say_columns(recs['flow_rate'][0][1:]) if 'flow_rate' in recs else 'none'}. " + (f"The probe has: {records.say_columns(recs['probe'][0][1:])}" if "probe" in recs else rdma.PROBE_ASK))
+    need = sorted({owner[c] for c in used}, key=list(records.TIME_RECORDS).index)
+    times = {n: [round(r[0], 9) for r in recs[n][1]] for n in need}
+    if len({tuple(t) for t in times.values()}) > 1:
+        return ("error: arithmetic across records needs rows at the same times: " + "; ".join(f"{n} has a row every {records.step_of(recs[n][1]) or 0:g} s" for n in need)
+                + ". Ask for the probe at the series' step (probe(run_id, every)) to combine them, or measure each on its own")
+    idx = {n: {c: i for i, c in enumerate(recs[n][0])} for n in need}
+    data = []
+    for k in range(len(times[need[0]])):
+        row = {"t": recs[need[0]][1][k][0]}
+        for n in need:
+            for c in used:
+                if owner[c] == n:
+                    row[c] = recs[n][1][k][idx[n][c]]
+        data.append(row)
+    return _measure_rows(run_id, of, tree, data, stat, t_from, t_to, level, "computed by the harness from " + " and ".join(
+        {"series": "the series this simulation recorded when it ran", "flow_rate": "the flows' rates (each flow's data delivered in order, from goodput.csv)",
+         "probe": "the probe's record of this simulation"}[n] for n in need) + ": nothing was simulated again for it")
+
+
+def _measure_rows(run_id, of, tree, data, stat, t_from, t_to, level, note):
+    """measure's statistic over a window of rows (each {t, column: value}), as measure computes it."""
+    import ast, math
+    funcs = {"abs": abs, "min": min, "max": max}
+    def val(n, row):
+        if isinstance(n, ast.Expression):
+            return val(n.body, row)
+        if isinstance(n, ast.Constant) and type(n.value) in (int, float):
+            return float(n.value)
+        if isinstance(n, ast.Name) and n.id in row:
+            return row[n.id]
+        if isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.USub):
+            return -val(n.operand, row)
+        if isinstance(n, ast.BinOp) and type(n.op) in (ast.Add, ast.Sub, ast.Mult, ast.Div):
+            a, b = val(n.left, row), val(n.right, row)
+            return a + b if isinstance(n.op, ast.Add) else a - b if isinstance(n.op, ast.Sub) else a * b if isinstance(n.op, ast.Mult) else (a / b if b else float("nan"))
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in funcs and not n.keywords:
+            return funcs[n.func.id](*[val(a, row) for a in n.args])
+        raise ValueError(ast.unparse(n) if hasattr(ast, "unparse") else "that")
+    start = rdma.measured_from_s(json.loads((_dir(run_id) / "params.json").read_text()))
+    lo, hi = (start if t_from is None else float(t_from)), (data[-1]["t"] if t_to is None else float(t_to))
+    win = [r for r in data if (lo - 1e-9 <= r["t"] if stat == "rate" else lo + 1e-9 < r["t"]) and r["t"] <= hi + 1e-9]
+    if not win:
+        return f"error: no sample between {lo:g} s and {hi:g} s (the record runs from {data[0]['t']:g} s to {data[-1]['t']:g} s)"
+    try:
+        ts, xs = [r["t"] for r in win], [val(tree, r) for r in win]
+    except (ValueError, TypeError) as e:
+        return f"error: cannot read {e} in of"
+    step = (ts[-1] - ts[0]) / (len(ts) - 1) if len(ts) > 1 else 0.1
+    keep = [i for i in range(len(xs)) if not math.isnan(xs[i])]
+    ts, xs = [ts[i] for i in keep], [xs[i] for i in keep]
+    if not xs:
+        return f"error: {of} is not defined at any sample between {lo:g} s and {hi:g} s (it divides by zero there, or reads a quantity with no value)"
+    if stat in LEVEL_STATS:
+        if type(level) not in (int, float):
+            return f"error: {stat} needs level, the number to compare with"
+        hit = [(t, x) for t, x in zip(ts, xs) if (x > level if "above" in stat else x < level)]
+        value = round(len(hit) * step, 3) if stat.startswith("time_") else (hit[0][0] if hit else None)
+    else:
+        n, srt = len(xs), sorted(xs)
+        mean = sum(xs) / n
+        pct = lambda q: srt[min(n - 1, max(0, round(q * (n - 1))))]
+        tm = sum(ts) / n
+        den = sum((t - tm) ** 2 for t in ts)
+        value = {"mean": mean, "min": srt[0], "max": srt[-1], "std": (sum((x - mean) ** 2 for x in xs) / n) ** 0.5, "first": xs[0], "last": xs[-1], "p05": pct(0.05), "p50": pct(0.5), "p95": pct(0.95),
+                 "slope": sum((t - tm) * (x - mean) for t, x in zip(ts, xs)) / den if den else 0.0, "rate": (xs[-1] - xs[0]) / (ts[-1] - ts[0]) if ts[-1] > ts[0] else 0.0}[stat]
+        value = round(value, 6)
+    return json.dumps({"run": run_id, "of": str(of), "stat": stat, **({"level": level} if level is not None else {}), "from_s": lo, "to_s": hi, "samples": len(xs), "value": value, "note": note})
+
+
 def grep_trace(run_id, pattern, limit=50):
     rx, hits = re.compile(str(pattern)[:200]), []
     if not (_dir(run_id) / "flowmon.xml").is_file():
@@ -745,3 +944,4 @@ def list_runs():
     return [json.loads(l) for l in p.read_text().splitlines() if l.strip()] if p.exists() else []
 
 TOOLS = {"describe_system": describe_system, "metrics": metrics, "series": series, "measure": measure, "probe": probe, "grep_trace": grep_trace, "list_runs": list_runs}
+TOOLS_RECORDS = {**TOOLS, "series": series_r, "measure": measure_r}   # --records on (loop.py puts it in TOOLS's place)
