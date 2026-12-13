@@ -265,3 +265,17 @@ the picture's 1 ms record: some 500 KB instead of 169 KB.
 **Next** (the standing order): when s085 has ended and is scored: merge, put the new program in place (build/scratch/longcable, the
 other files of the build unchanged), publish rdma-sim/, restart the page, and start the session: s085's settings (long-cable-compare-3,
 supervisor local, temperature 0.3, the picture, ideas, no rival, look-for) plus `records`. It is compared with s085 (one change).
+
+### Merged and live, its session started (2026-12-13, 21:23)
+
+- s085 scored first (2.5, with b 2.5; plans/2026-12-11-baseline-comparison.md).
+- The simulator: `fixes` fast-forwarded to `probe-ports` (da63518) and built (18 s; only longcable.cc compiled, 50 lines added), pushed
+  to its repository; rdma-sim/ refreshed from it (038733e). Checked on the new program before anything else moved: s085's r001 run again
+  plain, with --probe=0.001, and with --probePorts=1: every file as stored, probe.csv's first 100 columns byte for byte the plain probe's
+  and 176 port columns after them (program_proof.py PASS); records_checks.py on s085's 13 stored runs (3,900 rows of flow rates) and on
+  six port runs, s080 to s085: PASS.
+- `records` merged into main (03f5f1a, no conflict: 15 files); the stored requests of s085 rebuilt by the same harness (on the look and
+  instruments branches, both made from `records`) with every switch as the session had it.
+- The page's server restarted (control.py has the field `records`).
+- **s086 started 21:23**: long-cable-compare-3, s085's command line plus `--records on` (one change; compared with s085). Runner
+  scratchpad records_session/run.sh in tmux `records`: committed at its start, every 15 minutes, and at its end.
