@@ -95,7 +95,7 @@ Object.assign(EV, {
   liveTimer() { const a = EV.liveAge(); return a == null ? '' : ` <span class="lv-t" data-live-t="1" title="How long the newest record has been the newest, by the server's clock">${EV.liveClock(a)}</span>`; },
   // the sentence that says where the work is
   liveSay(now) {
-    const e = EV.e, t = now.turn ? `Turn ${now.turn}: ` : '';
+    const e = EV.e, t = now.turn ? `Turn ${now.turn}: ` : '', fl = (EV.M && EV.M.meta && EV.M.meta.flags) || {};
     return now.phase === 'start' ? 'The harness is preparing the session.'
       : now.phase === 'baseline' ? 'The harness is running the baseline simulation, before the researcher’s first turn.'
       : now.phase === 'sims' ? `${t}the simulator is working on the ${now.n} simulation${now.n === 1 ? '' : 's'} of experiment ${e(now.exp)}.`
@@ -109,7 +109,7 @@ Object.assign(EV, {
       : now.phase === 'ruling' ? `${t}the supervisor rules on ${e(now.about || 'each test')}: what its checks mean.`
       : now.phase === 'objection' ? `${t}the supervisor looks again at its ruling on ${e(now.about || 'a hypothesis')}: the researcher objected to it.`
       : now.phase === 'test_look' ? `${t}the supervisor looks at the ruling ${e(now.about || 'on a test')}: does its result decide the whole idea, only the prediction, or only a part of it?`
-      : now.phase === 'look' ? (now.turn ? `${t}the supervisor notes what the results of ${e(now.about || 'the experiment')} leave unexplained.` : 'Before turn 1: the supervisor notes what the baseline leaves unexplained.')
+      : now.phase === 'look' ? (now.turn ? `${t}the supervisor notes what the results of ${e(now.about || 'the experiment')} leave unexplained${fl.shown_by_reading ? ', and answers on each reading the researcher named as showing a guess holds (if any)' : ''}.` : 'Before turn 1: the supervisor notes what the baseline leaves unexplained.')
       : `${t}the harness is preparing the next turn.`;
   },
   // the stage of a running session: the steps of a turn as a track (2026-11-22, the operator: "I think we should give it more quality in design and

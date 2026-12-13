@@ -14,7 +14,7 @@ It replaces the plain file server. Start it with:  python3 harness/control.py   
                        The brief (default two-hosts-open) gives the fixed settings and the ranges.
   GET  /api/models     the AI models an agent may be given (2026-12-01): the model server's own (local) and OpenRouter's that keep an answer
                        format and can be asked for a draft, each with its price; whether this server has the OpenRouter key (yes or no only)
-  POST /api/session    {brief, budget, draft, max_tokens, temperature, policy, baseline, session, arm, researcher_model, supervisor_model, notebook, no_rival, change_fixed, picture, ideas, look_for, test_look, records}: starts loop.py with those flags,
+  POST /api/session    {brief, budget, draft, max_tokens, temperature, policy, baseline, session, arm, researcher_model, supervisor_model, notebook, no_rival, change_fixed, picture, ideas, look_for, test_look, shown_by_reading, run_start, records}: starts loop.py with those flags,
                        returns the session id (budget = simulations). Up to six loops run side by side. policy "random": the
                        server chooses share or cap and lists the session in checks/random.json; its policy is then left out
                        of the session list until the session is scored.
@@ -701,6 +701,14 @@ def start_session(body, who=None):
     if test_look not in (None, False, True) or (test_look and not (no_rival and ideas)):
         raise Refused(400, "test_look is true or false, and true only with no_rival and ideas (after the harness rules on each test, the supervisor says whether "
                            "its result decides the whole idea, only the prediction, or only a part of it)")
+    shown_by_reading = body.get("shown_by_reading")   # a reading on record may show a guess holds (2026-12-13): a new session with ideas only; left out or false: off
+    if shown_by_reading not in (None, False, True) or (shown_by_reading and not ideas):
+        raise Refused(400, "shown_by_reading is true or false, and true only with ideas (the researcher may name a reading on record that shows a guess holds; "
+                           "the supervisor answers in its next look)")
+    run_start = body.get("run_start")   # the start of a run is part of the experiment (2026-12-13): a new session; left out or false: off
+    if run_start not in (None, False, True):
+        raise Refused(400, "run_start is true or false (the brief's description says that what happens before measuring begins belongs to the explanation, "
+                           "and a park whose reason puts a finding before the measured window is refused)")
     records_on = body.get("records")   # A + B (2026-12-13): a new session of an RDMA brief only (loop.py refuses another kind); left out or false: off
     if records_on not in (None, False, True):
         raise Refused(400, "records is true or false (an RDMA network: series and measure also read each flow's rate, the flows and the ports, and the probe each switch port)")
@@ -758,7 +766,7 @@ def start_session(body, who=None):
         flags = {"session": sid, "brief": brief, "budget": budget, "draft": draft, "max-tokens": tokens, "temperature": temp, "policy": chosen, "baseline": "on" if base else "off", "arm": arm if sid_given is None and arm not in (None, "hypotheses") else None, "researcher-model": res_model if sid_given is None else None, "supervisor-model": sup_model if sid_given is None and arm == "supervised" else None,
                  "notebook": "on" if sid_given is None and notebook == "on" else None,
                  **({"no-rival": "on"} if no_rival and sid_given is None else {}), **({"change-fixed": "on"} if change_fixed and sid_given is None else {}),
-                 **({"picture": "on"} if picture and sid_given is None else {}), **({"ideas": "on"} if ideas and sid_given is None else {}), **({"look-for": "on"} if look_for and sid_given is None else {}), **({"test-look": "on"} if test_look and sid_given is None else {}), **({"records": "on"} if records_on and sid_given is None else {})}   # an existing session keeps its own arm, its own notebook, its no-rival mode, its change_fixed, its pictures, its ideas and its what to look for
+                 **({"picture": "on"} if picture and sid_given is None else {}), **({"ideas": "on"} if ideas and sid_given is None else {}), **({"look-for": "on"} if look_for and sid_given is None else {}), **({"test-look": "on"} if test_look and sid_given is None else {}), **({"shown-by-reading": "on"} if shown_by_reading and sid_given is None else {}), **({"run-start": "on"} if run_start and sid_given is None else {}), **({"records": "on"} if records_on and sid_given is None else {})}   # an existing session keeps its own arm, its own notebook, its no-rival mode, its change_fixed, its pictures, its ideas and its what to look for
         cmd = LOOP + [x for k, v in flags.items() if v is not None for x in (f"--{k}", str(v))]
         with log.open("a") as f:
             f.write(" ".join(cmd) + "\n")

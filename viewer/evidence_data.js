@@ -175,6 +175,7 @@ const EV_DATA = {
         const parts = [];
         if (t.verdicts.length) parts.push('verdicts ' + t.verdicts.map(v => `${v.id} (${v.body.for} ${v.body.result})`).join(', '));
         if (t.drops.length) parts.push('dropped ' + t.drops.map(d => d.body.for).join(', '));
+        const sbr = rs.filter(r => r.type === 'shown_by_reading'); if (sbr.length) parts.push('readings named as showing guesses hold: ' + sbr.map(r => `${r.body.guess} by ${r.body.reading}`).join(', '));
         if (t.hyps.length) parts.push('new hypotheses ' + t.hyps.map(h => h.id).join(', '));
         t.xs.forEach(x => { const nt = tests.filter(q => q.exp === x.id).length; parts.push(`experiment ${x.id} (${x.sims.length} simulation${x.sims.length === 1 ? '' : 's'}, ${nt ? nt + (nt === 1 ? ' test' : ' tests') : 'no tests: it explores'})`); });
         const asked = [...new Set(t.requests.map(q => q.body.tool).concat(t.notes.flatMap(q => (q.body.requests || []).map(x => x.tool))))];
@@ -182,9 +183,9 @@ const EV_DATA = {
         if (t.report) parts.push('final report');
         const waiting = !parts.length && !ended && rs.every(r => r.type === 'turn'), useless = !parts.length && !waiting;  // the newest turn of a running session: no answer yet
         push({ turn: n, lane: 'model', kind: 'answer', warn: useless, label: `turn ${n}: ` + (waiting ? 'waiting for the answer' : useless ? 'an answer the harness could not use' : parts.join('; ')), open: { t: 'log', turn: n } },
-             rs.filter(r => (['turn', 'verdict', 'drop', 'rethink', 'why', 'hypothesis', 'request', 'result', 'notebook'].includes(r.type) && !(r.type === 'verdict' && (D.by(r) === 'supervisor' || D.by(r) === 'harness'))) || (r.type === 'experiment')).map(r => r.id).concat(t.report && !t.exp ? [] : []));
+             rs.filter(r => (['turn', 'verdict', 'drop', 'rethink', 'why', 'hypothesis', 'request', 'result', 'notebook', 'shown_by_reading'].includes(r.type) && !(r.type === 'verdict' && (D.by(r) === 'supervisor' || D.by(r) === 'harness'))) || (r.type === 'experiment')).map(r => r.id).concat(t.report && !t.exp ? [] : []));
         // the supervisor's reading of the turn's new guesses (and of a guess it did not accept), and its review of the test before any simulation
-        const g0 = rs.filter(r => r.type === 'review' && r.body.gate === 'ground'), g1 = rs.filter(r => r.type === 'review' && r.body.gate !== 'ground' && r.body.gate !== 'test_look' && r.by !== 'harness'), gh = rs.filter(r => r.type === 'review' && r.body.gate !== 'ground' && r.by === 'harness');   // gh: rounds the harness refused with its own checks (the coherence audit, 2026-11-22: drawn as the supervisor's)
+        const g0 = rs.filter(r => r.type === 'review' && r.body.gate === 'ground'), g1 = rs.filter(r => r.type === 'review' && r.body.gate !== 'ground' && r.body.gate !== 'test_look' && r.body.gate !== 'shown_by_reading' && r.by !== 'harness'), gh = rs.filter(r => r.type === 'review' && r.body.gate !== 'ground' && r.by === 'harness');   // gh: rounds the harness refused with its own checks (the coherence audit, 2026-11-22: drawn as the supervisor's)
         if (g0.length) push({ turn: n, lane: 'supervisor', kind: 'review', warn: g0.some(r => r.body.decision !== 'approved'), label: 'the supervisor reads the new guesses against their records: ' + g0.map(r => `${r.body.for || 'a guess'} ${r.body.decision === 'approved' ? 'sound' : r.body.decision === 'sent_back' ? 'not accepted' : 'accepted, it still objects'}`).join(', '), open: { t: 'log', turn: n } }, g0.map(r => r.id));
         if (g1.length) push({ turn: n, lane: 'supervisor', kind: 'review', warn: g1.some(r => r.body.decision !== 'approved'), label: 'the supervisor reviews the test before any simulation: ' + g1.map(r => `${r.body.for} ${r.body.decision === 'approved' ? 'approved' : r.body.decision === 'sent_back' ? 'sent back' : r.body.decision === 'dropped' ? 'refused in the last round' : 'run, it still objects'}`).join(', '), open: { t: 'log', turn: n } }, g1.map(r => r.id));
         if (gh.length) push({ turn: n, lane: 'harness', kind: 'refused', warn: true, label: 'the harness refuses a repaired test with its own checks: ' + gh.map(r => `${r.body.for} round ${r.body.round || '?'} ${r.body.decision === 'not_run' ? '(not run)' : '(sent back)'}`).join(', '), open: { t: 'log', turn: n } }, gh.map(r => r.id));
@@ -204,6 +205,8 @@ const EV_DATA = {
         // the supervisor's look after each ruling (--test-look, 2026-12-13): what the result decides of its idea
         const lk = rs.filter(r => r.type === 'review' && r.body.gate === 'test_look');
         if (lk.length) push({ turn: n, lane: 'supervisor', kind: 'ruling', label: 'the supervisor says what each result decides: ' + lk.map(r => `${r.body.for} ${EV.DECIDES_SHORT[r.body.decides] || r.body.decides}`).join(', '), open: { t: 'log', turn: n } }, lk.map(r => r.id));
+        const sa = rs.filter(r => r.type === 'review' && r.body.gate === 'shown_by_reading');   /* --shown-by-reading (2026-12-13): its yes or no on each named reading */
+        if (sa.length) push({ turn: n, lane: 'supervisor', kind: 'ruling', label: 'the supervisor answers whether a reading shows a guess holds: ' + sa.map(r => `${r.body.guess} by ${r.body.reading} ${r.body.answer}`).join(', '), open: { t: 'log', turn: n } }, sa.map(r => r.id));
         if (t.report) push({ turn: n, lane: 'harness', kind: 'report', label: 'report accepted', open: { t: 'report' } }, [t.report.id]);
       }
       rs.forEach(r => { if (!(r.id in recStep)) recStep[r.id] = Math.max(first, steps.length - 1); });
