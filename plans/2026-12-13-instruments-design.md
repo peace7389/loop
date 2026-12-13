@@ -280,8 +280,15 @@ Decisions taken here (the standing order: decide small questions, write down why
    port or flow (within 0.1%), or the record is not kept; the reading says which were checked, or that no known number was. The told text
    says so (+ about 250 characters). The researcher's own known number stays as it was.
 
-Sizes (checks/instruments/test_instruments.py N2): instructions 10,373 -> 10,454 characters; tools' lines 9,106 -> 13,203; answer format
-9,489 -> 11,718 (long-cable-compare-3, no rival, ideas, look-for, records). With the switch on, 40 of the 64 RDMA texts the check builds
+Sizes (checks/instruments/test_instruments.py N2, its last run): instructions 10,373 -> 10,454 characters; tools' lines 9,106 -> 13,445; answer format
+9,489 -> 11,810 (long-cable-compare-3, no rival, ideas, look-for, records). With the switch on, 40 of the 64 RDMA texts the check builds
 are over 10,500 characters: every mode with a rival (32), and no rival with look-for but without ideas (8, 10,551 each); no rival with ideas
 and look-for, the next sessions' mode, is 10,454 on every RDMA brief. Nothing refuses a longer text, as before.
 
+
+Checks of the build (2026-12-13, 21:10): checks/instruments/test_instruments.py N1-N9 PASS (N1: with the switch off, 520 texts byte for
+byte the base's; the proof on stored runs 318 s); ev_in_page.py PASS (the form follows "more records" and the arm in place; found and fixed
+there: it did not); the stored requests of s080-s085 rebuilt by this tree byte for byte (313 of 313, and s085 51 of 51, 0 of 421 ledger
+records differing); the page checks board, evidence, lean, polish, views PASS (polish after the code box took the page's note size), words
+all but the drawing time (426 ms against 400 under a load of about 119; main drew in 505 and 522 ms under the same load).
+Not merged: a session with it runs model-written code, which the operator has kept for themself to start.
