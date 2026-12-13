@@ -186,8 +186,17 @@ s083 and s084 ran with rivals (no `no_rival`) and without ideas. The next sessio
 and (b), the step next in the agreed order. A change in its score could not be put down to any one of them. If attribution matters,
 either run one session with no-rival and ideas but without (b) first, or accept that the next comparison measures the three together.
 
-## Not done yet
+## Merged (2026-12-13)
 
-- Merge order after s084 ends: stage 1 (after its two waiting checks), then ideas. Then the no-rival scripted check on the final main
-  (decision 1), and a restart of the page server so it takes `ideas`.
+- After s084 ended (02:28): stage 1 merged first (after its two waiting checks and one fault fixed, plans/2026-12-12-measurement-design.md
+  section 10), then ideas, both without a conflict.
+- On the merged tree, no model: the requests of s080 to s084 rebuilt byte for byte with each session's own switches (the ideas off);
+  checks/no_rival/test_no_rival.py PASS (decision 1: the mode still runs on the final main); checks/ideas/test_ideas.py 21 of 21;
+  test_picture and stage 1's twin_check PASS; the page of all 85 stored sessions the same as main's but for the report of the two scratch
+  sessions with the ideas on.
+- The page server restarted so it takes `ideas`; New session has "ideas tracked" ticked by default, beside "no rival".
 - No session has run with the switch on.
+
+s084 in b (the ideas list computed from its ledger): 37 ideas, 14 tested, 16 not tested, 7 given up; key score 2.0 from the report, 2.5
+with b (point 3 from Y26, not tested). First case the scoring rule does not cover: point 5 in Y10, tested and held, its losses left out of
+the report (plans/2026-12-11-baseline-comparison.md).

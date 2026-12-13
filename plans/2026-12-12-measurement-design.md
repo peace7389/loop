@@ -185,3 +185,22 @@ the same time as its simulation, so wall time does not change.
 
 Found while building, for a later stage (it changes what the agents read): the refusal "measurements is a list of at most 8, each with
 name, of, stat, t_from, t_to, level and with" still names `with`, which no format has.
+
+### After s084 (2026-12-13): the two waiting checks, one fault found, stage 1 merged
+
+- test_picture.py on the stage-1 harness: PASS. checks/stage1/twin_check.py: PASS (T1 to T6).
+- The rebuild of s084 (the second picture session) with the stage-1 harness, which the plan asked for: **13 of 82 requests byte for
+  byte**. From turn 2 on, the researcher asked probe(r001, every 0.005); the session's harness ran the simulation again at 5 ms (60
+  samples); stage 1 answered from the picture's 1 ms record (300 samples). R1 as written ("a record kept at the same or a finer step is
+  taken as it is") changes what the researcher reads in every session with the picture on whenever a coarser step is asked; s080 to
+  s083 never asked one, so their rebuilds did not show it. A 5 ms record cannot be computed exactly from the 1 ms one (each column is a
+  largest, a mean or a share over its own interval, written to 6 digits).
+- Fixed on the branch (fbcf25a): a kept record answers only the step it was made at (the picture's 1 ms answers probe(run, 0.001), as
+  planned); a coarser step runs again, as before. Then s084 82 of 82 and s083 66 of 66 byte for byte, ledgers identical; twin_check T4
+  now checks that a coarser step starts one run and gives main's answer byte for byte.
+- **Waits for the operator**: taking the finer record for a coarser step (the rest of decision 5). It changes what the researcher reads
+  (more rows than asked, at the record's own step) and needs its own check; it can go with stage A + B, which changes the tools' text anyway.
+- Merged into main with ideas after it (plans/2026-12-12-ideas-free-and-tracked.md). On the merged tree: s080 to s084 rebuilt byte for
+  byte (58, 48, 59, 66, 82 requests; ledgers identical); test_picture, twin_check, test_no_rival and test_ideas pass; the page of every
+  stored session the same as main's (85 sessions, 5,621 parts the same; the 4 that differ are the report pane and card of the two
+  scratch sessions with the ideas on, which only the new page can show).
