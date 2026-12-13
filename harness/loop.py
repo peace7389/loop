@@ -356,7 +356,7 @@ def states(ledger):
     for r in ledger:
         if r["type"] == "verdict":
             st[r["body"]["for"]] = r["body"]["result"]
-        elif r["type"] == "drop":
+        elif r["type"] == "drop" and r["body"]["for"] in st:   # a hypothesis (with --ideas on a drop may give up a guess: why_states)
             st[r["body"]["for"]] = "dropped"
     return st, {r["body"]["for"] for r in ledger if r["type"] == "check" and r["body"]["result"] in ("held", "failed")}
 
@@ -374,6 +374,8 @@ def why_states(ledger):
                 out[b["revises"]] = {"worth": "revised", "at": i, "as": r["id"]}
         elif r["type"] == "rethink" and b.get("for") in out:
             out[b["for"]] = {"worth": b["now"], "at": i}
+        elif r["type"] == "drop" and b.get("for") in out:   # --ideas on (2026-12-12): a guess given up, with the reason (before, drop took hypotheses only)
+            out[b["for"]] = {"worth": "dropped", "at": i, "why": b.get("why")}
     return out
 
 
@@ -491,7 +493,7 @@ def since(ledger, at, readings=False):
     return [r["id"] for i, r in enumerate(ledger) if (i > at and r["type"] in ("evidence", "check", "verdict")) or (readings and r["type"] == "result" and (i > at or r["turn"] >= t0))]
 
 
-STANDING = {"verify": "worth verifying", "set_aside": "set aside", "refuted": "refuted", "supported": "supported", "revised": "revised"}
+STANDING = {"verify": "worth verifying", "set_aside": "set aside", "refuted": "refuted", "supported": "supported", "revised": "revised", "dropped": "given up"}
 
 
 def plan(ledger, runs, complete=True):
@@ -687,7 +689,7 @@ def shown(r, st):
     if t == "review" and b.get("gate") == "ground":
         if b.get("unread"):   # the coherence audit, 2026-11-22: it was shown as sound
             return f"by the supervisor of the guess {b['for']}, before anything is built on it: not read (the supervisor's reading could not be read), and the guess is accepted unread"
-        return (f"by the supervisor of the guess {b['for']}, before anything is built on it: " + ("sound: it starts from what the records show" if b["defect"] == "none" else f"accepted with a warning ({GROUNDS_COMP.get(b['defect'], b['defect'])})" if b.get("warning") else f"accepted on its second statement, but the supervisor still objects ({GROUNDS_COMP.get(b['defect'], b['defect'])})")
+        return (f"by the supervisor of the guess {b['for']}, before anything is built on it: " + ("sound: it starts from what the records show" if b["defect"] == "none" else f"accepted with a warning ({(grounds_now() if IDEAS['on'] else GROUNDS_COMP).get(b['defect'], b['defect'])})" if b.get("warning") else f"accepted on its second statement, but the supervisor still objects ({GROUNDS_COMP.get(b['defect'], b['defect'])})")
                 + f". The records show: {flat(b['records_show'])} {flat(b['because'])}" + (f" The nearest earlier guess: {flat(b['nearest_earlier'])}" if b.get("nearest_earlier") else ""))
     if t == "review" and b.get("round"):   # a round of the review of a test before it runs (2026-11-22, after the reviews of s047 and s050)
         rules = "; ".join(f"{flat(d.get('decision_rule'))} (" + (f"competes with {d['competes_with']}" if d.get("competes_with") else f"your rival: {flat(d.get('rival'))}") + f"; under it: {str(d.get('rival_predicts')).upper()})" if COMP["rival"] else flat(d.get("decision_rule")) for d in (b.get("test") or {}).get("decision_rules") or [])   # the no-rival mode: the rule alone
@@ -1373,6 +1375,26 @@ APPEAL_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["
     "result": {"type": "string", "enum": ["supported", "refuted", "inconclusive"]}, "because": {"type": "string"}}}
 GROUNDS_COMP = {**GROUNDS, "no_cause": "the guess says that something makes no difference, or that nothing happens, without naming what in the system would make it so"}   # stage 5
 GROUND_SCHEMA_COMP = {**GROUND_SCHEMA, "properties": {**GROUND_SCHEMA["properties"], "defect": {"type": "string", "enum": list(GROUNDS_COMP), "description": "the one defect your reasoning ends in, or none"}}}
+IDEAS_REPEATS = "the guess says again, in other words, what an earlier guess says (name that guess in nearest_earlier): it is then joined to that guess, not refused"
+
+
+def grounds_now():
+    """The defects the supervisor may name for a new guess in the session at hand. --ideas on (2026-12-12, the operator: "The chain rule goes, and with it
+    the supervisor's defect 'not from what was learned'"; "A guess that says again what a standing guess says is joined to it, not refused")."""
+    G = GROUNDS_COMP if COMP["on"] else GROUNDS
+    if not IDEAS["on"]:
+        return G
+    return {k: (IDEAS_REPEATS if k == "repeats" else v) for k, v in G.items() if k != "not_from_what_was_learned"}
+
+
+def ground_schema_now():
+    """The format of the supervisor's reading of a new guess in the session at hand: its defects are grounds_now()'s."""
+    S = GROUND_SCHEMA_COMP if COMP["on"] else GROUND_SCHEMA
+    if not IDEAS["on"]:
+        return S
+    return {**S, "properties": {**S["properties"], "defect": {"type": "string", "enum": list(grounds_now()), "description": "the one defect your reasoning ends in, or none"}}}
+
+
 GROUND_WARNINGS = ("not_from_what_was_learned",)   # the arm "supervised": defects of a guess the supervisor records as a warning; the guess is accepted (2026-11-22, the operator, after s050 and s051: most refusals were this one, and in s050 turn 6 a guess that quantified an earlier one with new readings was refused)
 REFUSED_ONCE = "turn"   # the arm "supervised": a guess about the same records is refused once in a turn ("turn"; the coherence audit, 2026-11-22: once in the session left those records unguarded for the rest of it), or once in the session ("session": the rule before part D)
 RESTATE_GUESSES = True   # the arm "supervised": a guess that is not accepted (by the harness or the supervisor) comes back once in the same turn to be restated, and is then accepted, contested if it still fails: its hypotheses and test go ahead (2026-11-22, the operator: no cascade)
@@ -1412,6 +1434,8 @@ REQUESTS_MOST = 3   # the arms "hypotheses" and "plain": the most requests answe
 LOOK_TURNS = 3   # the arms "hypotheses" and "plain": the most turns in a row with requests only; then the turn's text asks for a decision
 LOOKS = 6   # the arm "supervised": the most requests in one turn, and the most turns in a row that only look (the operator, 2026-11-18: observe the system whenever it wants, rather than try many simulations)
 COMPETITORS = True   # the arm "supervised": a decision rule names the guess it competes with, and the supervisor reviews and rules with three questions (stage 5 of the coherence audit, 2026-11-22; a session keeps what it started with)
+IDEAS = {"on": False}   # --ideas on (2026-12-12, the operator: "IDEAS ARE FREE AND TRACKED"): no chain rule, a guess said again is joined to the one it repeats, the ideas
+                         # are listed with their standing at the top of every turn and in the final report, which also gets the rulings its claims cite (set in main, as COMP)
 COMP = {"on": False, "rival": True}   # whether the session at hand works with competitors, and whether its tests name one (rival False: the no-rival mode, 2026-12-10; both set in main)
 LOOK_AFTER_REPLY = True   # the arm "supervised" (2026-11-27, the operator: "Why doesn't the researcher propose findings?"): the supervisor looks for findings after the researcher's reply to a result, never before; the ruling asks for none
 BATCH_FIRST = True   # the arm "supervised": the new guesses and tests of a reply are reviewed in one request (stage 4 of the coherence audit, 2026-11-22; the operator's sheet "Fixes from s052 and s053", 4a)
@@ -1869,7 +1893,7 @@ def ground_of(model, brief, ledger, why, ask_fn=None, parts=False, pre=None, pre
     st = states(ledger)[0]
     cited = [r for r in ledger if r["id"] in why["about"]]
     record = lambda r: record_line(r, ledger)
-    new = learned_since(ledger)
+    new = None if IDEAS["on"] else learned_since(ledger)   # --ideas on: no chain, so no record is marked NEW and nothing is asked about it
     def mark(r):   # the mark at the end of the record's first line: at the end of a result table it read as "only the last simulation is new" (the review of 2026-11-27, C2: s066 G11, G13, G22)
         text = record(r)
         if new is None or r["id"] not in new:
@@ -1882,7 +1906,7 @@ def ground_of(model, brief, ledger, why, ask_fn=None, parts=False, pre=None, pre
     runs = {r["body"].get("run_id") for r in cited if r["type"] == "simulation"} | {q["body"].get("run_id") for r in cited if r["type"] == "evidence" for q in ledger if q["type"] == "simulation" and q.get("parent") == r["body"]["experiment"]}
     seen = set() if seen is None else seen
     cites = "\n".join(cited_pictured(r, mark(r), ledger, seen) for r in cited) or "  (it cites the brief only: nothing has been measured for it)"
-    G = GROUNDS_COMP if COMP["on"] else GROUNDS
+    G = grounds_now()
     rival_w = next((r["body"] for r in ledger if r["type"] == "why" and r["id"] == why.get("competes_with")), None) if COMP["on"] and why.get("competes_with") else None
     the_guess = (f"The result it starts from, as the researcher states it: {flat(why['result'])}\nThe guess of why: {flat(why['guess'])}\n" + (f"What would make it so, not directly visible: {flat(why['unseen'])}\n" if why.get("unseen") else ""))
     if rival_w and not COMP["rival"]:   # the no-rival mode: an optional mark, not judged by the supervisor (the operator, 2026-12-10, decision 3; worded 2026-12-11)
@@ -1904,7 +1928,7 @@ def ground_of(model, brief, ledger, why, ask_fn=None, parts=False, pre=None, pre
             + "\n\nEVERY READING OF THE SESSION, as the researcher's ledger holds them (the researcher asked; the harness read it from what the simulations recorded over time: these are measurements too, and a guess may start from them):\n" + _looked(ledger)
             + "\n\nTHE NEW GUESS\n" + the_guess + "\n"
             + f"THE SESSION'S EARLIER GUESSES AND HYPOTHESES:\n{earlier}\n\nTHE RULINGS SO FAR:\n{rulings}\n\n" + ask)
-    d = pre if pre is not None else (ask_fn or supervise)(model, user, GROUND_SCHEMA_COMP if COMP["on"] else GROUND_SCHEMA)   # pre: its answer in the batched first review
+    d = pre if pre is not None else (ask_fn or supervise)(model, user, ground_schema_now())   # pre: its answer in the batched first review
     if pre is not None:
         user = pre_saw or ""
     return {"records_show": flat(d["records_show"]), "nearest_earlier": flat(d["nearest_earlier"]), "defect": d["defect"] if d["defect"] in G and not (rival_w and d["defect"] == "not_from_what_was_learned") else "none", "because": flat(d["because"])}, user
@@ -1945,7 +1969,7 @@ def batch_schema(ng, nt):
     gn = ng if isinstance(ng, list) else [f"NEW{i + 1}" for i in range(ng)]
     tn = nt if isinstance(nt, list) else [f"H{i + 1}" for i in range(nt)]
     ng, nt = len(gn), len(tn)
-    GS = GROUND_SCHEMA_COMP if COMP["on"] else GROUND_SCHEMA
+    GS = ground_schema_now()
     g_item = {"type": "object", "additionalProperties": False, "required": ["guess"] + GS["required"],
               "properties": {"guess": {"type": "string", "enum": gn or ["NEW1"], "description": "the guess's name in this request, exactly as its heading writes it"}, **GS["properties"]}}
     R = (REVIEW3_SCHEMA if COMP["rival"] else REVIEW3_SCHEMA_NR) if COMP["on"] else REVIEW_SCHEMA
@@ -2430,7 +2454,7 @@ def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervi
     free, mode = mode == "free", (None if mode == "free" else mode)
     text = lambda v: isinstance(v, str) and bool(v.strip())
     st, checked = states(ledger)
-    ok, no = {"verdicts": [], "drop": [], "rethink": [], "whys": [], "hypotheses": [], "experiment": None, "report": None, "budget_request": None, "objections": []}, []
+    ok, no = {"verdicts": [], "drop": [], "rethink": [], "whys": [], "hypotheses": [], "experiment": None, "report": None, "budget_request": None, "objections": [], "joined": []}, []
     only = "this last turn accepts only the final report"
     # the arm "supervised": the verdicts are the supervisor's. The researcher may object to one of them, once; the supervisor then looks at it again
     ruled = {r["id"]: r for r in ledger if r["type"] == "verdict" and r.get("by") == "supervisor"}
@@ -2465,10 +2489,19 @@ def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervi
         else:
             ok["verdicts"].append(v)
             st[v["for"]] = v["result"]
+    guess_ids, given_up = {r["id"] for r in ledger if r["type"] == "why"}, {y for y, w in why_states(ledger).items() if w["worth"] in ("dropped", "revised")}
     for d in t.get("drop") or []:
         part = f"drop of {d.get('id')}"
         if mode == "report":
             no.append((part, only))
+        elif IDEAS["on"] and supervised and isinstance(d, dict) and d.get("id") in guess_ids:   # --ideas on (2026-12-12): a guess is given up with its reason
+            if not text(d.get("why")):
+                no.append((part, "a drop needs a reason: why you give it up, in one sentence"))
+            elif d["id"] in given_up:
+                no.append((part, f"{d['id']} was given up already"))
+            else:
+                ok["drop"].append(d)
+                given_up.add(d["id"])
         elif d.get("id") in checked and st.get(d["id"]) == "open" and not supervised:   # the arm "supervised": only the supervisor rules; a checked hypothesis still open has no ruling, and may be dropped (the coherence audit, 2026-11-22)
             no.append((part, f"{d['id']} has a checked decision rule, so it cannot be dropped: it needs a verdict (supported, refuted or inconclusive) instead"))
         elif st.get(d.get("id")) != "open" or not text(d.get("why")):
@@ -2561,7 +2594,7 @@ def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervi
                      "about must list the records whose result the why explains: ids of evidence tables, simulations, checks, verdicts or readings in the ledger (for example E2, C3, T7), "
                      "a run id for what you read in that run's series or trace (for example r001), or the word brief")), "harness", None
         rival_of = whys.get(w.get("competes_with")) if supervised and COMP["on"] and isinstance(w.get("competes_with"), str) else None   # a declared competitor may cite the records of the guess it competes with (the chain's exception)
-        if supervised and (new_since := learned_since(ledger)) is not None and not any(a in new_since for a in about) and not (rival_of and set(about) & set(rival_of.get("about") or [])):
+        if supervised and not IDEAS["on"] and (new_since := learned_since(ledger)) is not None and not any(a in new_since for a in about) and not (rival_of and set(about) & set(rival_of.get("about") or [])):
             # the chain: a later guess is the fruit of what was learned since the earlier ones (s047: five guesses in four turns, each from the baseline again)
             return ("this guess starts only from records your earlier guesses already had (" + ", ".join(map(str, about)) + "). A later guess must come from something learned since: "
                     "a ruling, a check, a new result table, a reading a tool returned, or a review in which the supervisor objected. Name its id in about (for example V2, C3, E2, T7, G4) and say in "
@@ -2594,6 +2627,21 @@ def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervi
         return w2
 
     why_map, h_map = {}, {}   # an id by position in this answer -> the id it was recorded with, or None (not accepted): the coherence audit, 2026-11-22
+    def standing_guess(y, w):
+        """--ideas on: y, when it names a guess on the list that a new guess w can be joined to: not given up or replaced, and not the one w revises."""
+        return y if isinstance(y, str) and y in whys and stand.get(y) not in ("revised", "dropped") and y != w.get("revises") else None
+    def said_again(w):
+        """--ideas on: the guess on the list whose guess is word for word w's (the harness joins it without asking the supervisor), or None."""
+        same = " ".join(str(w.get("guess")).split()).lower()
+        return next((y for y, b in whys.items() if " ".join(str(b.get("guess")).split()).lower() == same and standing_guess(y, w)), None) if text(w.get("guess")) else None
+    def joined_to(g, w):
+        """--ideas on: the guess a new guess is joined to when the supervisor found that it repeats one (nearest_earlier: a guess, or a hypothesis for its
+        guess), or None (then it stands as a guess of its own)."""
+        for x in re.findall(r"\b([YH]\d+)\b", str(g.get("nearest_earlier") or "")):
+            y = x if x.startswith("Y") else next((r["body"].get("from_why") for r in ledger if r["type"] == "hypothesis" and r["id"] == x), None)
+            if standing_guess(y, w):
+                return y
+        return None
     why_list, forward = t.get("whys") or [], []   # forward: (the id a guess got, a later guess of this answer it competes with, by the id that one was to get)
     for k_w, w in enumerate(why_list):
         pid = f"Y{n_why + k_w + 1}"
@@ -2610,6 +2658,10 @@ def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervi
             w["about"] = list(dict.fromkeys(of_run(a) for a in w["about"]))
         if mode == "report":
             no.append(("new why", only))
+            continue
+        if IDEAS["on"] and supervised and isinstance(w, dict) and (same := said_again(w)):   # --ideas on: the same words as a guess on the list
+            ok["joined"].append({"to": same, "guess": w, "by": "harness"})
+            why_map[pid] = same
             continue
         why, by, g = why_problem(w)
         if why and restate is not None and isinstance(w, dict) and text(w.get("guess")):
@@ -2636,6 +2688,10 @@ def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervi
             g = g2 if g2 is not None else None
         elif why:
             no.append(("new why", why))
+            continue
+        if IDEAS["on"] and supervised and isinstance(g, dict) and g.get("defect") == "repeats" and (to := joined_to(g, w)):   # --ideas on: said again, in other words
+            ok["joined"].append({"to": to, "guess": w, "by": "supervisor", "ground": {k: g[k] for k in ("records_show", "nearest_earlier", "defect", "because")}})
+            why_map[pid] = to
             continue
         if ground is not None and g is not None:
             w = {**w, "ground": {k: g[k] for k in ("records_show", "nearest_earlier", "defect", "because")} | {"warning": bool(g.get("warning"))} | ({"unread": True} if g.get("unread") else {})}   # kept with the guess: what the supervisor read in the records
@@ -3244,6 +3300,95 @@ def finding_due(f, ledger, turn):
         return turn >= max([f["since"]] + [r["turn"] for r in finding_reach(ledger, f["refs"])]) + PARK_TURNS
     return False
 
+def _cut(v, n):
+    v = " ".join(str(v or "").split())
+    return v if len(v) <= n else v[:n - 1].rstrip() + "…"
+
+
+def idea_list(ledger):
+    """--ideas on (2026-12-12, the operator: "The harness shows the standing ideas at the top of every turn, like the findings: each with the result it explains
+    and its standing (not tested; tested, held or failed; given up, with the reason)"). Every guess of the researcher, in order: id, turn, about, result, guess,
+    standing (not tested | tested | given up), says (the standing in words), tests (each hypothesis from it: its ruling and whether its rules held or failed),
+    joined (the guesses said again and joined to it)."""
+    ws, drops, refuted_by = why_states(ledger), {r["body"]["for"]: r for r in ledger if r["type"] == "drop"}, guess_refutations(ledger)
+    hyps = [r for r in ledger if r["type"] == "hypothesis"]
+    joined = {}
+    for r in ledger:
+        if r["type"] == "note" and isinstance((r.get("body") or {}).get("joined"), dict):
+            j = r["body"]["joined"]
+            joined.setdefault(j.get("to"), []).append({"turn": r["turn"], "by": j.get("by"), "guess": j.get("guess"), "note": r["id"]})
+    out = []
+    for r in ledger:
+        if r["type"] != "why":
+            continue
+        y, b, w = r["id"], r["body"], ws.get(r["id"]) or {}
+        tests = []
+        for h in hyps:
+            if h["body"].get("from_why") != y:
+                continue
+            v = standing_ruling(ledger, h["id"])
+            if v is not None:
+                res = v["body"].get("result")
+                tests.append({"hypothesis": h["id"], "ruling": v["id"], "result": res, "outcome": {"supported": "held", "refuted": "failed"}.get(res, "not decided")})
+            elif h["id"] in drops:
+                tests.append({"hypothesis": h["id"], "ruling": None, "result": "dropped", "outcome": "given up before its test"})
+            else:
+                tests.append({"hypothesis": h["id"], "ruling": None, "result": "open", "outcome": "not tested yet"})
+        ruled = [x for x in tests if x["ruling"]]
+        tested = "; ".join(f"{x['hypothesis']} {x['outcome']} ({x['ruling']}: {x['result']})" for x in ruled)
+        v_out = refuted_by.get(y)
+        if v_out and v_out not in [x["ruling"] for x in ruled]:   # tested as the competing guess of another hypothesis's test, whose result it does not fit (a session with rivals)
+            h_out = next((q["body"].get("for") for q in ledger if q["id"] == v_out), None)
+            tests.append({"hypothesis": h_out, "ruling": v_out, "result": "does not fit", "outcome": "failed", "as": "the competing guess"})
+            ruled.append(tests[-1])
+            tested = "; ".join(x for x in (tested, f"failed as the competing guess in the test of {h_out} ({v_out}: it does not fit the result)") if x)
+        if w.get("worth") == "dropped":
+            standing, says = "given up", f"given up in turn {drops[y]['turn']}: {_cut(drops[y]['body'].get('why'), 200)}" + (f" (it was tested: {tested})" if tested else "")
+        elif w.get("worth") == "revised":
+            standing, says = "given up", f"given up: replaced by {w.get('as')}, which revises it" + (f" (it was tested: {tested})" if tested else "")
+        elif ruled:
+            standing, says = "tested", "tested: " + tested
+        else:
+            rest = "; ".join(f"{x['hypothesis']} {x['outcome']}" for x in tests)
+            standing, says = "not tested", "not tested" + (f" ({rest})" if rest else "")
+        out.append({"id": y, "turn": r["turn"], "about": list(b.get("about") or []), "result": b.get("result"), "guess": b.get("guess"), "standing": standing, "says": says,
+                    "tests": tests, "joined": joined.get(y, [])})
+    return out
+
+
+def ideas_block(ledger):
+    """--ideas on: the list at the top of every turn, under the findings: each guess with the result it explains and its standing."""
+    ideas = idea_list(ledger)
+    if not ideas:
+        return "IDEAS: none so far. A guess of why (whys) may be written in any turn, from any record or the brief.\n\n"
+    lines = [f"[{i['id']}] {i['says']}." + (f" The guess: {_cut(i['guess'], 120)}" if i["standing"] == "given up" else   # given up: in brief (each guess stands in full in the ledger)
+                                            f" The result it explains: {_cut(i['result'], 160)} (about {', '.join(i['about']) or 'the brief'}). The guess: {_cut(i['guess'], 200)}")
+             + (f" Said again and joined to it in turn {', '.join(str(j['turn']) for j in i['joined'])}." if i["joined"] else "") for i in ideas]
+    return "IDEAS (your guesses of why, each with its standing: not tested; tested, held or failed; given up. Testing one is your choice):\n" + "\n".join(lines) + "\n\n"
+
+
+def ideas_in_report(report, ledger):
+    """--ideas on (2026-12-12, the operator: "The harness adds, computed from the ledger: a. beside each claim, for every ruling it cites, the hypothesis and
+    the rule that held or failed; b. the list of ideas with their standing"): the report with each claim's rulings (from the ledger, not from the report's
+    words) and the ideas."""
+    by = {r["id"]: r for r in ledger}
+    def ruling(vid):
+        v = by[vid]
+        hid, i = v["body"].get("for"), ledger.index(v)
+        h = by.get(hid) or {"body": {}}
+        before = max((k for k, q in enumerate(ledger[:i]) if q["type"] == "verdict" and q["body"].get("for") == hid), default=-1)
+        checks = [q for q in ledger[before + 1:i] if q["type"] == "check" and q["body"].get("for") == hid] or [q for q in ledger[:i] if q["type"] == "check" and q["body"].get("for") == hid]
+        return {"ruling": vid, "by": v.get("by"), "result": v["body"].get("result"), "hypothesis": hid, "text": h["body"].get("text"), "guess": h["body"].get("from_why"),
+                "rules": [{"check": c["id"], "rule": c["body"].get("decision_rule"), "with_numbers": c["body"].get("with_numbers"), "outcome": c["body"].get("result")} for c in checks]}
+    claims = []
+    for c in report.get("claims") or []:
+        if isinstance(c, dict):
+            vids = [x for x in dict.fromkeys(c.get("evidence") or []) if isinstance(x, str) and (by.get(x) or {}).get("type") == "verdict"]
+            c = {**c, "rulings": [ruling(x) for x in vids]}
+        claims.append(c)
+    return {**report, "claims": claims, "ideas": [{k: i[k] for k in ("id", "turn", "about", "result", "guess", "standing", "says", "tests", "joined")} for i in idea_list(ledger)]}
+
+
 def findings_block(ledger, turn, mode):
     """The list at the top of each turn's text: every finding not closed in full (who raised it, its status, DUE when it needs a decision now),
     the closed ones in brief, and what is asked."""
@@ -3650,6 +3795,27 @@ LEAN_PROMPT = limits_filled(LEAN_PROMPT)
 FINDINGS_TEXT = {k: limits_filled(v) for k, v in FINDINGS_TEXT.items()}
 COMP_LEAN = tuple((limits_filled(a_), limits_filled(b_)) for a_, b_ in COMP_LEAN)
 NO_RIVAL_LEAN = tuple((limits_filled(a_), limits_filled(b_)) for a_, b_ in NO_RIVAL_LEAN)
+
+
+IDEAS_LEAN = (   # LEAN_PROMPT (with COMP_LEAN or NO_RIVAL_LEAN applied) -> --ideas on (2026-12-12): (as it stands, what replaces it), each found once
+    ("- a new guess: does it start from what the records show, and is it more than an earlier guess said again? A guess it does not accept comes back to you once, in the same turn, to restate;",
+     "- a new guess: does it start from what the records show? A guess it does not accept comes back to you once, in the same turn, to restate; one that says again what an earlier guess says is joined to that guess;"),
+    ("; the word brief only when nothing is measured yet)", ", a finding F2, or the word brief: any record, old or new)"),
+    ("5. drop: open hypotheses you give up before they were tested (id, and why in one sentence).", "5. drop: open hypotheses you give up before they were tested, and guesses you give up (id, and why in one sentence)."))
+IDEAS_CHAIN = ("A guess may be written in any turn. Every turn lists your guesses under IDEAS with their standing (not tested; tested, held or failed; given up); "
+               "testing one is your choice.")   # in place of the chain's sentences, which differ with competitors
+
+
+def ideas_prompt(out):
+    """The researcher's instructions with --ideas on: IDEAS_LEAN, and the chain's sentences (from "The work is a chain" to "Make your several first guesses") replaced by IDEAS_CHAIN."""
+    for a_, b_ in IDEAS_LEAN:
+        if out.count(a_) != 1:
+            raise ValueError(f"the instructions: {a_[:60]!r}... stands {out.count(a_)} times; --ideas on expects once")
+        out = out.replace(a_, b_)
+    out, n = re.subn(r"The work is a chain: .*?(?= Make your several first guesses)", IDEAS_CHAIN, out, flags=re.S)
+    if n != 1:
+        raise ValueError(f"the instructions: the chain's sentences stand {n} times; --ideas on expects once")
+    return out
 
 
 def supervised_prompt(text, competitors=False, rival=True):
@@ -4095,6 +4261,12 @@ def built_texts(schema, system, brief, arm, competitors, short, rival=True):
             plain_s = plain_s.replace(a_, b_)
         system += plain_s
     schema, system = with_findings(schema), system + FINDINGS_TEXT[arm]   # findings, in every arm (2026-11-22)
+    if IDEAS["on"] and arm == "supervised":   # --ideas on (2026-12-12): no chain; a guess may be given up in drop
+        system = ideas_prompt(system)
+        if system.count(" (the chain's rule still holds for the records it rests on)") != 1:
+            raise ValueError("the findings' text: the chain's remark is not there once")
+        system = system.replace(" (the chain's rule still holds for the records it rests on)", "")
+        schema["properties"]["drop"] = {**schema["properties"]["drop"], "description": "open hypotheses you give up without a verdict, and guesses you give up (by their id, for example Y3); may be empty"}
     if arm in FINDING_ABOUT:   # v2: the format's line on a finding's records names what this arm has, as the arm's own text on findings does
         item = json.loads(json.dumps(schema["properties"]["findings"]["items"]))
         item["properties"]["about"]["description"] = FINDING_ABOUT[arm]
@@ -4152,6 +4324,9 @@ def main():
                     "continued keeps what it started with")
     ap.add_argument("--no-rival", choices=["on", "off"], help="the arm supervised, a new session (the operator, 2026-12-10): on: no test names a rival or a competing guess; the supervisor reviews a test by Follows, Honest "
                     "and Consistent, and the harness rules from the checks (every rule held: supported; one failed: refuted). Default off. A session that is continued keeps its own")
+    ap.add_argument("--ideas", choices=["on", "off"], help="the arm supervised, a new session (the operator, 2026-12-12, \"IDEAS ARE FREE AND TRACKED\"): on: a guess may be written in any turn "
+                    "from any record (no chain rule, no defect not_from_what_was_learned); a guess said again is joined to the one it repeats; a guess may be given up in drop; every turn "
+                    "lists the ideas with their standing, and the final report gets them and, beside each claim, the rulings it cites. Default off. A session that is continued keeps its own")
     ap.add_argument("--change-fixed", choices=["on", "off"], help="a new session of an RDMA brief (the operator, 2026-12-11): on: a simulation may also change the fixed settings rdma.SAFE opens, "
                     "each within its allowed values and with a one-sentence reason; such a simulation is marked beyond the brief, and the recommendation stays the knobs. Default off. "
                     "A session that is continued keeps its own")
@@ -4218,6 +4393,16 @@ def main():
         (tools.SESSION / "runs").rmdir()
         tools.SESSION.rmdir()
         ap.error("--no-rival on is for the arm supervised only: in the other arms no supervisor reviews a test")
+    # ideas free and tracked (2026-12-12, the operator): a new session of the arm "supervised" takes --ideas; a continued one keeps what it started with
+    kept_id = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("ideas", False)) if was else None
+    if was and a.ideas and (a.ideas == "on") != kept_id:
+        ap.error(f"session {SID} works {'with' if kept_id else 'without'} the ideas tracked, so --ideas {a.ideas} does not apply to it")
+    ideas = kept_id if was else a.ideas == "on"
+    if ideas and arm != "supervised":   # a new session: no empty folder is left behind
+        (tools.SESSION / "runs").rmdir()
+        tools.SESSION.rmdir()
+        ap.error("--ideas on is for the arm supervised only: in the other arms no supervisor reads a guess")
+    IDEAS["on"] = ideas
     competitors = arm == "supervised" and (json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("competitors", False) if was else COMPETITORS or no_rival)   # a session keeps what it started with; the no-rival mode works with the questions' boxes
     COMP["on"] = competitors
     notebook = json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("notebook") == "on" if was else a.notebook == "on"   # a session keeps what it started with
@@ -4250,7 +4435,7 @@ def main():
     def ground_take(k, w, g, saw):
         """A guess's reading, by itself or in the batched first review: whether it is refused (once in a turn for the same records), kept for the turn."""
         about = tuple(sorted(w["about"]))
-        warning = g["defect"] in GROUND_WARNINGS   # recorded, and the guess is accepted (2026-11-22, after s050 and s051)
+        warning = g["defect"] in GROUND_WARNINGS or (IDEAS["on"] and g["defect"] == "repeats")   # recorded, and the guess is accepted (2026-11-22, after s050 and s051); --ideas on: a repeat is joined (sort_out), or stands as its own
         scope = (turn if REFUSED_ONCE == "turn" else None, about)   # once in a turn (the coherence audit, 2026-11-22: it was once in the session)
         refuse = g["defect"] != "none" and not warning and not refused_about.get(scope)
         if refuse:
@@ -4404,7 +4589,7 @@ def main():
         meta.write_text(json.dumps({"id": SID, "brief": brief["id"], "model": model, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                     "models": {"researcher": res_rec, **({"judge": dict(res_rec)} if arm == "hypotheses" and a.judge == "on" else {}),
                                                **({"supervisor": {"model": SUP["model"], "server": SERVERS[SUP["server"]], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), **({"temperature": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {})}} if arm == "supervised" else {})},
-                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}),
+                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}),
                                               "researcher": {"model": RES["model"], "server_id": RES["server"], **({"providers": RES["providers"], "draft_rule": "on OpenRouter the harness ends the draft at draft_tokens, as the model server does"} if RES["server"] == "openrouter" else {}), **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature: the flag temperature is not sent"} if not RES["takes_temperature"] else {})},
                                               **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0 if SUP["takes_temperature"] else None, **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {}), **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": ("follows, honest, consistent" if no_rival else "follows, honest, consistent, correct") if competitors else "rival and defect", **({"rulings": "none: the harness rules from the checks (the no-rival mode)"} if no_rival else {}), "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)
@@ -4810,7 +4995,7 @@ def main():
             shown = {**brief, "how_to_run": HOW_TO_RUN["plain" if arm == "plain" else "other"]} if "how_to_run" in brief else brief
             if not asks_budget and shown["limits"].get("simulations") != budget:   # v2 (C9; s059: "limits": {"simulations": 20} beside "12 granted so far", in an arm that cannot ask for more)
                 shown = {**shown, "limits": {**shown["limits"], "simulations": budget}}
-            user = findings_block(ledger, turn, mode) + (f"BRIEF:\n{json.dumps(shown, indent=1)}\n\n{settings_part(brief)}{fixed_part(brief)}SIMULATION BUDGET: " + (f"used up. THIS IS THE LAST TURN: no experiment is accepted{' and budget_request is no longer possible' if asks_budget else ''}. "
+            user = findings_block(ledger, turn, mode) + (ideas_block(ledger) if IDEAS["on"] else "") + (f"BRIEF:\n{json.dumps(shown, indent=1)}\n\n{settings_part(brief)}{fixed_part(brief)}SIMULATION BUDGET: " + (f"used up. THIS IS THE LAST TURN: no experiment is accepted{' and budget_request is no longer possible' if asks_budget else ''}. "
                     + last_ask if mode == "budget" else
                     f"closed. THIS IS THE LAST TURN: the last {UNUSABLE} turns gave no usable answer, so the session ends now. Only the final report (report) is accepted in this turn; "
                     "write it from what the ledger holds." if mode == "report" else
@@ -4930,7 +5115,7 @@ def main():
                 tid = append(ledger, turn, "result", qid, {"tool": q.get("tool"), "result": out})
                 pending.append(tid)
             ex, report = ok["experiment"], ok["report"]
-            if not (ok["rethink"] or ok["whys"] or ok["hypotheses"] or ok["drop"] or ok["verdicts"] or ok["objections"] or ex is not None or report is not None or br):  # only requests
+            if not (ok["rethink"] or ok["whys"] or ok.get("joined") or ok["hypotheses"] or ok["drop"] or ok["verdicts"] or ok["objections"] or ex is not None or report is not None or br):  # only requests
                 tool_only += not staying   # turns that only look, not replies (the coherence audit, 2026-11-22: a turn's continued replies counted as turns)
                 if tool_only > (LOOKS if arm == "supervised" else LOOK_TURNS):
                     pending.append("limit")
@@ -4980,6 +5165,16 @@ def main():
                     ground_written.add(k)
                     gid = append(ledger, turn, "review", last, {"for": last, "gate": "ground", "decision": "approved" if w["ground"]["defect"] == "none" or w["ground"].get("warning") else "contested", **w["ground"]})
                     sup_log(gid, "ground", (grounded.get(k) or {}).get("saw", ""), w["ground"])
+            for j in ok.get("joined") or []:   # --ideas on: a guess said again, joined to the one it repeats: a note, not a guess of its own
+                w = j["guess"]
+                said = (f"your guess “{_cut(w.get('guess'), 200)}” says again what {j['to']} says"
+                        + (f" (the supervisor: {_cut(j['ground'].get('because'), 400)})" if j.get("ground") else " (word for word)") + f": it is joined to {j['to']}, not recorded as a guess of its own")
+                nid = append(ledger, turn, "note", j["to"], {"text": said, "joined": {"to": j["to"], "by": j["by"], "guess": w.get("guess"), "result": w.get("result"), "about": w.get("about"),
+                                                                                  **({"ground": j["ground"]} if j.get("ground") else {})}})
+                if j.get("ground"):   # the supervisor's reading of it, kept as for a guess
+                    k = gkey(w)
+                    ground_written.add(k)
+                    sup_log(nid, "ground", (grounded.get(k) or {}).get("saw", ""), j["ground"])
             for h in ok["hypotheses"]:
                 last = append(ledger, turn, "hypothesis", last, {"text": h["text"], "question": h["question"], "why": h["why"], "prediction": h.get("prediction"), "follows_from": h["follows_from"], "from_why": h["from_why"]} | ({"judge": h["judge"]} if h.get("judge") else {}) | obs())
             later = []   # the arm "supervised" (2026-11-22, after the reviews of s047 and s050): the tests sent back in round one, repaired in this same turn
@@ -5057,6 +5252,8 @@ def main():
                     moved = [x for s_ in report["settled_by_another_test"] for x in s_["hypotheses"]] if isinstance(report.get("settled_by_another_test"), list) else []
                     if moved:
                         _note(ledger, turn, "report", f"settled by another test, out of open_questions: {', '.join(moved)}", refused=False)
+                if IDEAS["on"]:   # --ideas on (2026-12-12): beside each claim the rulings it cites, and the ideas with their standing, from the ledger
+                    report = ideas_in_report(report, ledger)
                 if ok.get("report_lacks"):   # A3 (2026-12-08): a last turn's report without them, accepted all the same
                     _note(ledger, turn, "report", f"accepted without {' and '.join(ok['report_lacks'])}: this is the last turn, and a report refused here would leave the session without one", refused=False)
             if report is None and seen and seen[0]:   # an answer none of whose parts made a record (each was refused): its observations are kept all the same

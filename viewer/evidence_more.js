@@ -107,7 +107,7 @@ Object.assign(EV, {
     const exp = !X ? lines(rep.expected) : `<table class="rp-t rp-exp"><thead><tr><th>measure</th><th class="num">it expects</th></tr></thead><tbody>${X.all.map(X.row).join('')}${rpt.map(([k, v]) => `<tr data-k="${e(k)}" class="rp-rpt" title="This only repeats a setting"><td>${e(TH_DATA.PLAIN[k] || k)}</td><td class="num">${EV.v4(k, v)}</td></tr>`).join('')}</tbody></table>`;
     // 4 to 6 · the claims by their part in the argument; a report recorded without roles: one list
     const claim = c => `<div class="rp-claim${S.claim === c.n ? ' on' : ''}" data-claim="${c.n}" data-role="${e(c.role || '')}"><div class="rp-ch"><b class="rp-cn" data-wd="c:${c.n}">claim ${c.n}</b>${EV.claimMark ? (m => (m ? ' ' + m : ''))(EV.claimMark(c)) : ''}<span class="rp-cm sm">${EV.claimMarks(c, EV.seen)}</span><button class="cl noprint" data-act="print" data-id="${c.n}" title="Print the evidence sheet of claim ${c.n}: everything it cites, in full, with the reviewer's marks">print its evidence sheet</button></div>
-        <p class="rp-ct" data-own="model">${EV.hl(c.text)}</p>
+        <p class="rp-ct" data-own="model">${EV.hl(c.text)}</p>${EV.rulingsOf(c)}
         ${c.evidence.length ? `<details class="rp-evs" data-cites="${c.n}"${(EV.citesOpen[`${M.id}:${c.n}`] ?? EV.store('ev-cites') === '1') ? ' open' : ''}><summary class="rp-evh sm" title="Click: show or hide the records this claim cites, each with the reviewer's tick and note">It cites ${c.evidence.length} record${c.evidence.length === 1 ? '' : 's'} <span class="mut">· ${c.evidence.map(e).join(', ')}</span></summary>${c.evidence.map(EV.evRow).join('')}</details>` : '<div class="rp-evs"><p class="sm mut">It cites nothing.</p></div>'}</div>`;
     const roles = M.claims.length > 0 && M.claims.every(q => q.role), of = r => M.claims.filter(q => q.role === r), says = r => EV.ROLES.find(q => q[0] === r)[2];
     const group = (r, none) => (of(r).length ? of(r).map(claim).join('') : `<p class="sm mut">${none}</p>`);
@@ -125,9 +125,31 @@ Object.assign(EV, {
     const limit = hasLim || nd ? [blk('limit', 'What limits the result', `${hasLim ? lines(rep.limit) : ''}${nd ? `<p class="sm" id="rp-nodiff" data-exact="1">${nd.length ? `Made no meaningful difference, by its own list: ${nd.map(k => EV.label(k, (kn[k] || {}).meaning)).join(', ')}` : 'Its list of settings that made no meaningful difference is empty.'}</p>` : ''}`, 'why it is not better, in its own words')] : [];
     const B = [blk('aim', 'The aim', aim), blk('adjust', 'Recommended configuration', cfg + EV.confirmBlock()), ...(short ? [] : [blk('expected', 'The expected result', exp)]), ...limit, ...(short ? claims.filter(q => q[0] !== 'but') : claims), ...(EV.beyondPart && EV.beyondPart() ? [blk('beyond', 'Beyond the brief', EV.beyondPart(), 'the fixed settings it would change, with its reasons: never scored')] : []), blk('explanation', 'The explanation', lines(rep.explanation), 'in its own words'),
       ...(rep.open_questions ? [blk('open', 'Open questions', lines(rep.open_questions))] : []),
+      ...(Array.isArray(rep.ideas) ? [blk('ideas', 'Its ideas, with their standing', EV.ideasList(rep.ideas) || '<p class="sm mut">It wrote no guess of why.</p>', 'from the ledger, by the harness')] : []),
       ...(Array.isArray(rep.settled_by_another_test) && rep.settled_by_another_test.length ? [blk('settled', 'Settled by another test', EV.settledList(rep.settled_by_another_test), 'each pair confirmed by the supervisor')] : []),
       blk('numbers', 'Its numbers against the measurements', EV.numCheck(all, M.sims) || '<p class="sm mut">No number in the report names or equals a measurement.</p>', 'compared by the page', 'rp-page')].map(box);
     return `<div class="rp" id="rp">${head}${B[0]}<div class="rp-two">${B[1]}${B[2]}</div>${B.slice(3).join('')}</div>`;
+  },
+
+  // the rulings a claim cites, as the harness found them in the ledger (--ideas on, 2026-12-12): each with its hypothesis and the rule that held or failed;
+  // a report without them (every session before): nothing
+  rulingsOf(c) {
+    const e = EV.e, R = c.rulings, s = x => e(String(x == null ? '' : x));
+    if (!Array.isArray(R)) return '';
+    if (!R.length) return '<p class="sm rp-rul mut" data-rulings="0">It cites no ruling.</p>';
+    return `<ul class="sm rp-rul" data-rulings="${R.length}">${R.map(r => `<li data-ruling="${s(r.ruling)}"><b>${EV.link(String(r.ruling || ''))}</b> ${s(r.result)} on ${EV.link(String(r.hypothesis || ''))}: <span data-own="model">${s(r.text)}</span>${(r.rules || []).map(q => `<br>its rule ${EV.link(String(q.check || ''))} <b>${s(q.outcome)}</b>: <code>${s(q.rule)}</code>${q.with_numbers ? ` → <code>${s(q.with_numbers)}</code>` : ''}`).join('') || '<br><span class="mut">no rule recorded</span>'}</li>`).join('')}</ul>`;
+  },
+  // the ideas with their standing, from the ledger (--ideas on, 2026-12-12): not tested (open), tested, given up (folded)
+  ideasList(ideas) {
+    const e = EV.e, s = x => e(String(x == null ? '' : x));
+    return [['not tested', 'Not tested'], ['tested', 'Tested'], ['given up', 'Given up']].map(([k, t]) => { const of = ideas.filter(i => i.standing === k);
+      return of.length ? `<details class="rp-ideas" data-standing="${s(k)}"${k === 'not tested' ? ' open' : ''}><summary class="sm"><b>${t}</b> · ${of.length}</summary><ul>${of.map(i => `<li data-idea="${s(i.id)}"><b>${EV.link(String(i.id || ''))}</b> <span class="sm">${s(i.says)}</span><br><span class="sm">The result it explains:</span> <span data-own="model">${s(i.result)}</span><br><span class="sm">The guess:</span> <span data-own="model">${s(i.guess)}</span>${(i.joined || []).length ? `<br><span class="sm">said again and joined to it in turn ${i.joined.map(j => s(j.turn)).join(', ')}</span>` : ''}</li>`).join('')}</ul></details>` : ''; }).join('');
+  },
+  // the report card's short form of the ideas: the counts, and the ideas not tested
+  ideasBrief(ideas) {
+    const e = EV.e, n = k => ideas.filter(i => i.standing === k).length, nt = ideas.filter(i => i.standing === 'not tested');
+    return `<p class="sm" id="pr-ideas" data-exact="1">${ideas.length} guess${ideas.length === 1 ? '' : 'es'} of why: ${n('tested')} tested, ${n('not tested')} not tested, ${n('given up')} given up · <a data-act="open" data-t="report" data-id="report">each with its standing in the full final report</a></p>`
+      + (nt.length ? `<ul class="sm pr-ideas-nt">${nt.map(i => `<li data-idea="${e(String(i.id))}"><b>${EV.link(String(i.id || ''))}</b> not tested: <span data-own="model">${e(String(i.guess || ''))}</span></li>`).join('')}</ul>` : '');
   },
 
   // the report's list "settled by another test" (A4, 2026-12-08): hypotheses never tested whose claim a tested one settled, each pair confirmed by the
