@@ -85,6 +85,7 @@ Object.assign(EV, {
   reportBody() {
     const M = EV.M, S = EV.s, e = EV.e, rep = M.report, m = M.meta || {};
     if (!rep) return `<h2>${EV_ICON.report} ${EV.term('Final report', 'Final report')}</h2><p class="sm">${EV.nr}: ${M.ended ? 'the session ended without one' + (m.how ? ` (${e(m.how)})` : '') : 'the session is still running'}.</p>`;
+    if (rep.tree && EV.treeReport) return EV.treeReport();   /* the new final report (--report-tree, 2026-12-13) */
     const kn = (M.brief && M.brief.knobs) || {}, g = (M.brief && M.brief.goal) || {}, rec = rep.recommendation, X = EV.expRows(rep), lines = EV.repLines;
     const same = (a, b) => (typeof a === 'number' || typeof b === 'number' ? Number(a) === Number(b) : EV.knNum(a) === EV.knNum(b) || String(a) === String(b));
     // a block is written as [key, title, body, note, class]; they are numbered in the order shown, once all are known

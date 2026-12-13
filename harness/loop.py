@@ -3532,6 +3532,10 @@ def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervi
     report = t.get("report")
     if isinstance(report, dict) and isinstance(report.get("claims"), list):   # a claim may cite a run by its id: it stands for that run's simulation (2026-11-22; readings by their T ids are ledger ids already)
         report = {**report, "claims": [{**c, "evidence": list(dict.fromkeys(of_run(a) for a in c["evidence"]))} if isinstance(c, dict) and isinstance(c.get("evidence"), list) else c for c in report["claims"]]}
+    if REPORT_TREE["on"] and isinstance(report, dict) and isinstance(report.get("tree"), dict):   # --report-tree on: a leaf may name a run by its id, as a claim may
+        t_ = report["tree"]
+        fix = lambda b: {**b, "evidence": [{**x, "record": of_run(x["record"])} if isinstance(x, dict) and isinstance(x.get("record"), str) else x for x in b["evidence"]]} if isinstance(b, dict) and isinstance(b.get("evidence"), list) else b
+        report = {**report, "tree": {**t_, **({"reasons": [fix(b) for b in t_["reasons"]]} if isinstance(t_.get("reasons"), list) else {}), **({"ruled_out": fix(t_["ruled_out"])} if "ruled_out" in t_ else {})}}
     if FIXED["on"] and isinstance(report, dict) and isinstance(report.get("beyond_brief"), list):   # the mode: and in beyond_brief's evidence
         report = {**report, "beyond_brief": [{**x, "evidence": list(dict.fromkeys(of_run(a) for a in x["evidence"]))} if isinstance(x, dict) and isinstance(x.get("evidence"), list) else x for x in report["beyond_brief"]]}
     if report is None:
@@ -3541,8 +3545,11 @@ def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervi
         no.append(("report", "a report ends the session: give it together with done = true, or leave it null"))
     else:
         waiting = sorted((h for h in checked if st.get(h) == "open"), key=lambda h: int(h[1:]))  # tested, and not judged even by this answer
-        why = check_report(report, brief, set(kinds), ledger, lean=supervised)  # the ledger's ids, and those of the verdicts accepted from this same answer
-        lacks = report_lacks(report) if supervised and not why else []   # A3 (2026-12-08)
+        if REPORT_TREE["on"] and supervised:   # the new final report (2026-12-13): its own check, and A3's three parts are gone
+            why, lacks = tree_problem(report, brief, set(kinds), ledger), []
+        else:
+            why = check_report(report, brief, set(kinds), ledger, lean=supervised)  # the ledger's ids, and those of the verdicts accepted from this same answer
+            lacks = report_lacks(report) if supervised and not why else []   # A3 (2026-12-08)
         if lacks and mode not in ("budget", "report"):
             why = (f"report.{', report.'.join(lacks)} {'is' if len(lacks) == 1 else 'are'} empty: give expected (a number for at least one output at the recommendation, "
                    "by the outputs' names), holds_when (one line: the conditions under which your answer stays valid) and breaks_when (one line: the conditions under which it would change)")
@@ -3695,6 +3702,8 @@ def supervised_format(schema, competitors=False, rival=True):
     keep(rp, [k for k in ("goal", "recommendation", "structure", "expected", "limit", "explanation", "holds_when", "breaks_when", "claims", "open_questions") if k in rp["properties"]])   # open_questions: the findings text asks for it (the coherence audit, 2026-11-22); expected, holds_when, breaks_when: back since 2026-12-08 (A3)
     for k, d in REPORT_WHEN_TEXT.items():   # A3: one line each
         rp["properties"][k] = {**rp["properties"][k], "description": d}
+    if REPORT_TREE["on"]:   # the new final report (2026-12-13)
+        tree_format(rp, (rp["properties"]["expected"].get("properties") or {}))
     props["report"] = P["report"]
     schema["properties"], schema["required"] = props, list(props)
     return schema
@@ -3712,6 +3721,166 @@ REPORT_WHEN_TEXT = {"expected": "the output values you expect at the recommendat
 def report_lacks(rep):
     """The parts of REPORT_WHEN a report leaves empty (A3): expected without a value, holds_when or breaks_when without text."""
     return [k for k in REPORT_WHEN if not (rep.get(k) if k == "expected" else isinstance(rep.get(k), str) and rep.get(k).strip())]
+
+
+# ---- the new final report (--report-tree on; the operator, 2026-12-13): it replaces today's report for new sessions. The researcher writes four
+# parts: the surprise (two sentences, naming its finding), the explanation as one tree (the surprise's size; two to four reasons, each an idea with its
+# share in the measure's unit and the records that show it; one ruled-out branch), the prediction (one case not yet run, with a number) and the
+# lesson; the recommendation and the open questions stay. The harness adds how each record is known, the sum of the shares (said, not refused),
+# the best measured settings and an appendix (the other findings, every idea, the open questions). Goal, expected, limit, explanation, holds_when,
+# breaks_when and claims go.
+REPORT_TREE = {"on": False}
+TREE_ITEM_AT = re.compile(r"7\. report: null until you can answer the task; then the final report, which ends the session: [^\n]*")
+TREE_ITEM = ("7. report: null until you can answer the task; then the final report, which ends the session: surprise (two sentences: the result that "
+             "surprised you most, naming its finding, for example F2), tree (its explanation: size (how large the surprise is, in its measure's unit), "
+             "reasons (two to four, each an idea that explains part of it: idea (its Y id), share (the part of the size it explains, in the same unit) and "
+             "evidence (the records that show it, each record (its id) and says (one sentence))), ruled_out (one idea the records ruled out: idea and evidence "
+             "as above)), prediction (one case no simulation has run yet: params (a value for every knob), output (an output's name) and value (the number "
+             "you expect)), lesson (one or two sentences: what this teaches beyond this system), recommendation (a value for every knob of the brief), "
+             "open_questions (what you could not settle: each hypothesis never tested, by its id, for example \"H4: ...\"; when another hypothesis that was "
+             "tested states the same claim, \"H4: same claim as H9\"). The harness adds how each record is known, the sum of the shares, the best measured "
+             "settings, and an appendix with the other findings and every idea.")
+TREE_REASONS = (2, 4)
+
+
+def tree_format(rp, outputs):
+    """The report's answer format with --report-tree on, from the format rp of the arm supervised (its recommendation, structure and beyond_brief kept)."""
+    leaf = {"type": "object", "additionalProperties": False, "required": ["record", "says"], "properties": {
+        "record": {"type": "string", "description": "a record's id"}, "says": {"type": "string", "description": "what it shows, one sentence"}}}
+    branch = lambda share: {"type": "object", "additionalProperties": False, "required": ["idea"] + (["share"] if share else []) + ["evidence"], "properties": {
+        "idea": {"type": "string", "pattern": "^Y[0-9]+$"}, **({"share": {"type": "number"}} if share else {}), "evidence": {"type": "array", "items": leaf}}}
+    props = rp["properties"]
+    new = {"surprise": {"type": "string", "description": "two sentences: the result that surprised you most, naming its finding"},
+           "tree": {"type": "object", "additionalProperties": False, "required": ["size", "reasons", "ruled_out"], "properties": {
+               "size": {"type": "number"}, "reasons": {"type": "array", "minItems": TREE_REASONS[0], "maxItems": TREE_REASONS[1], "items": branch(True)},
+               "ruled_out": branch(False)}},
+           "prediction": {"type": "object", "additionalProperties": False, "required": ["params", "output", "value"], "properties": {
+               "params": json.loads(json.dumps(props["recommendation"])), "output": {"type": "string", "enum": list(outputs)}, "value": {"type": "number"}}},
+           "lesson": {"type": "string", "description": "one or two sentences: what this teaches beyond this system"},
+           "recommendation": props["recommendation"]}
+    for k in ("structure", "beyond_brief"):
+        if k in props:
+            new[k] = props[k]
+    new["open_questions"] = props["open_questions"]
+    rp["properties"], rp["required"] = new, list(new)
+    return rp
+
+
+def tree_problem(rep, brief, ids, ledger, of_run=lambda x: x):
+    """None if a report of the new form can be accepted; otherwise what is wrong with it. The recommendation, structure, open questions and changes of
+    fixed settings are checked as in every report (check_report)."""
+    text = lambda v: isinstance(v, str) and bool(v.strip())
+    why = check_report({**rep, "goal": "-", "explanation": "-", "limit": "-", "no_difference": [], "expected": {}, "claims": []}, brief, ids, ledger, lean=True)
+    if why:
+        return why
+    by = {r["id"]: r for r in ledger}
+    if not text(rep.get("surprise")) or not [f for f in re.findall(r"\bF\d+\b", rep["surprise"]) if (by.get(f) or {}).get("type") == "finding"]:
+        return "report.surprise must be two sentences that name its finding by its id (for example F2)"
+    if not text(rep.get("lesson")):
+        return "report.lesson must be one or two sentences"
+    t = rep.get("tree")
+    rs = t.get("reasons") if isinstance(t, dict) else None
+    if not isinstance(t, dict) or type(t.get("size")) not in (int, float) or not isinstance(rs, list) or not TREE_REASONS[0] <= len(rs) <= TREE_REASONS[1] or not isinstance(t.get("ruled_out"), dict):
+        return f"report.tree must give size (a number), reasons ({TREE_REASONS[0]} to {TREE_REASONS[1]}) and ruled_out"
+    branches = [(f"reason {i + 1}", b) for i, b in enumerate(rs)] + [("ruled_out", t["ruled_out"])]
+    for name, b in branches:
+        if not isinstance(b, dict) or (by.get(b.get("idea")) or {}).get("type") != "why":
+            return f"report.tree: {name} must name an idea by its Y id (one in the ledger)"
+        if name != "ruled_out" and type(b.get("share")) not in (int, float):
+            return f"report.tree: {name} must give its share (a number, in the unit of the size)"
+        if not isinstance(b.get("evidence"), list) or not all(isinstance(x, dict) and isinstance(x.get("record"), str) and text(x.get("says")) for x in b["evidence"]):
+            return f"report.tree: {name}'s evidence must be a list of records, each with its id and what it says"
+    missing = sorted({of_run(x["record"]) for _, b in branches for x in b["evidence"]} - set(ids))
+    if missing:
+        return f"report.tree names records that are not in the ledger: {', '.join(missing)}"
+    p = rep.get("prediction")
+    if not isinstance(p, dict) or not isinstance(p.get("params"), dict) or p.get("output") not in tools.outputs(brief) or type(p.get("value")) not in (int, float):
+        return "report.prediction must give params (a value for every knob), output (an output's name) and value (a number)"
+    lack = [k for k in brief["knobs"] if k not in p["params"]]
+    if lack or set(p["params"]) - set(brief["knobs"]):
+        return "report.prediction.params must give a value for every knob of the brief and nothing else" + (f"; missing: {', '.join(lack)}" if lack else "")
+    try:
+        if tools.clamp(p["params"])[1]:
+            return "report.prediction.params has a value outside its allowed range"
+    except (ValueError, TypeError) as e:
+        return f"report.prediction.params has a value that cannot be read: {e}"
+    ran = next((r["id"] for r in ledger if r["type"] == "simulation" and all(same_value(v, (r["body"].get("params") or {}).get(k)) for k, v in p["params"].items())), None)
+    if ran:
+        return f"report.prediction: this case was already run ({ran}): choose one no simulation has run yet"
+    return None
+
+
+def same_value(a, b):
+    """Two values of one setting as the same: equal, or the same number however written (2Gbps and 2000000000)."""
+    if a == b or str(a) == str(b):
+        return True
+    try:
+        return abs(float(tools._rate_bps(a) if str(a).endswith("bps") else a) - float(tools._rate_bps(b) if str(b).endswith("bps") else b)) < 1e-9
+    except (TypeError, ValueError):
+        return False
+
+
+TREE_LOOK = {"the whole idea": "the supervisor's second look: it decides the whole idea", "only the prediction": "the supervisor's second look: it decides only the prediction",
+             "a part": "the supervisor's second look: it decides a part"}
+
+
+def tree_in_report(report, ledger, brief):
+    """--report-tree on: the report with what the harness adds ("added"): for each branch the idea's standing and, for each record, how it is known;
+    a branch with no record "not supported"; the sum of the shares against the size; the best measured settings; the appendix."""
+    by = {r["id"]: r for r in ledger}
+    ideas = {i["id"]: i for i in idea_list(ledger, final=True)}
+
+    def look_words(vid):
+        lk = look_of(ledger, vid) if TEST_LOOK["on"] and vid else None
+        return f"; {TREE_LOOK.get(lk.get('decides'), 'the supervisor: ' + str(lk.get('decides')))}" if lk else ""
+
+    def known(rid, y):
+        r = by.get(rid) or {"type": None, "body": {}}
+        t, b = r["type"], r["body"]
+        if t == "result":
+            c = next((c for c in shown_claims(ledger, y, True) if c["reading"] == rid), None) if SHOWN["on"] else None
+            if c:
+                return f"shown by a reading: it shows that {y} {SHOWS.get(c['shows'], 'holds')}, " + ("the supervisor agreed" if c["status"] == "agreed" else c["status"])
+            return "a reading"
+        if t == "verdict":
+            return {"supported": "tested, held", "refuted": "tested, failed"}.get(b.get("result"), "tested, " + str(b.get("result"))) + look_words(rid)
+        if t == "check":
+            v = next((q["id"] for q in ledger[ledger.index(r):] if q["type"] == "verdict" and q["body"].get("for") == b.get("for")), None)
+            return f"tested: its rule {b.get('result', '?')}" + look_words(v)
+        if t in ("evidence", "simulation"):
+            return "a measurement"
+        return "not tested"
+
+    def branch(b):
+        i = ideas.get(b["idea"]) or {}
+        ev = [{"record": x["record"], "known": known(x["record"], b["idea"])} for x in b.get("evidence") or []]
+        return {"idea": b["idea"], "standing": i.get("standing", "not tested"), "says": i.get("says", ""), "supported": bool(ev), "evidence": ev}
+
+    t = report["tree"]
+    total = sum(r["share"] for r in t["reasons"])
+    g = (brief.get("goal") or {}).get("target") or {}
+    m, d = g.get("measure"), g.get("direction")
+    sims = [r for r in ledger if r["type"] == "simulation" and type((r["body"].get("metrics") or {}).get(m)) in (int, float)]
+    rec = report.get("recommendation") or {}
+    at_rec = [s for s in sims if all(same_value(v, (s["body"].get("params") or {}).get(k)) for k, v in rec.items())]
+    best, cases = [], set()   # the three best distinct cases (a case run again counts once)
+    for s_ in sorted(sims, key=lambda s: s["body"]["metrics"][m], reverse=d != "min") if m else []:
+        case = json.dumps({k: float(v) if type(v) in (int, float) else v for k, v in (s_["body"].get("params") or {}).items()}, sort_keys=True)
+        if case not in cases and len(best) < 3:
+            cases.add(case)
+            best.append(s_)
+    named = set(re.findall(r"\bF\d+\b", report.get("surprise") or ""))
+    fs = finding_states(ledger)
+    added = {"reasons": [branch(b) for b in t["reasons"]], "ruled_out": branch(t["ruled_out"]),
+             "sum": {"shares": round(total, 6), "size": t["size"], "per_cent": round(100 * total / t["size"]) if t["size"] else None},
+             "practical": {"measure": m, "direction": d,
+                           "at_recommendation": {"simulation": at_rec[-1]["id"], "value": at_rec[-1]["body"]["metrics"][m]} if at_rec else None,
+                           "best": [{"simulation": s["id"], "value": s["body"]["metrics"][m],
+                                     "differs": {k: (s["body"].get("params") or {}).get(k) for k in brief["knobs"] if not same_value(rec.get(k), (s["body"].get("params") or {}).get(k))}}
+                                    for s in best]},
+             "appendix": {"findings": [{"id": f, "text": s.get("name") or s.get("text"), "status": s["status"]} for f, s in fs.items() if f not in named],
+                          "open_questions": list(report.get("open_questions") or [])}}
+    return {**report, "added": added}
 
 
 RULED_BY_CHECKS = ("in this session the harness rules on each tested hypothesis from its checks (every rule HELD: supported; one FAILED: refuted; "   # the no-rival mode (2026-12-10)
@@ -5067,6 +5236,10 @@ def built_texts(schema, system, brief, arm, competitors, short, rival=True):
         pass
     if isinstance(schema["properties"].get("requests"), dict):   # the most requests a reply may hold, in the answer format too (the coherence audit, 2026-11-22)
         schema["properties"]["requests"]["maxItems"] = LOOKS if arm == "supervised" else REQUESTS_MOST
+    if REPORT_TREE["on"] and arm == "supervised" and not rival:   # --report-tree on (2026-12-13): item 7 in the new form
+        if len(TREE_ITEM_AT.findall(system)) != 1:
+            raise ValueError("--report-tree on: item 7 of the instructions is not found once")
+        system = TREE_ITEM_AT.sub(lambda _m: TREE_ITEM, system)
     if TRIM["on"] and arm == "supervised" and not rival:   # --trim on (2026-12-13): last, on the assembled instructions
         system = trimmed(system)
     return schema, system
@@ -5129,6 +5302,9 @@ def main():
     ap.add_argument("--close-by-idea", choices=["on", "off"], help="a new session with --ideas on and --test-look or --shown-by-reading on (the operator, 2026-12-13): "
                     "on: a finding is closed only by a decision that names an idea the ideas list shows as confirmed or shown by a reading (else refused with a note that "
                     "says what is missing), and the supervisor confirms each close in its next look; on a no the finding is DUE again. Default off. A session that is continued keeps its own")
+    ap.add_argument("--report-tree", choices=["on", "off"], help="a new session of the arm supervised with --no-rival and --ideas on (2026-12-13): on: "
+                    "the new final report (the surprise, the explanation as a tree of ideas with their shares and records, a prediction, the lesson; the "
+                    "harness adds how each record is known, the sum, the best measured settings and an appendix). Default off. A session that is continued keeps its own")
     ap.add_argument("--one-name", choices=["on", "off"], help="a new session with --ideas on (2026-12-13): on: the agents are sent \"idea\" wherever "
                     "they were sent \"guess\", \"guess of why\" or \"whys\" (texts and the answer format's fields; the answers come back under the old names). "
                     "Default off. A session that is continued keeps its own")
@@ -5284,6 +5460,16 @@ def main():
         tools.SESSION.rmdir()
         ap.error("--one-name on needs --ideas on: it names the ideas the supervisor tracks")
     ONE_NAME["on"] = one_on
+    # the new final report (2026-12-13): a new session takes --report-tree; a continued one keeps its own
+    kept_rt = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("report_tree", False)) if was else None
+    if was and a.report_tree and (a.report_tree == "on") != kept_rt:
+        ap.error(f"session {SID} works {'with' if kept_rt else 'without'} the new final report, so --report-tree {a.report_tree} does not apply to it")
+    tree_on = kept_rt if was else a.report_tree == "on"
+    if tree_on and not was and not (arm == "supervised" and no_rival and ideas):   # a new session: no empty folder is left behind
+        (tools.SESSION / "runs").rmdir()
+        tools.SESSION.rmdir()
+        ap.error("--report-tree on is for the arm supervised with --no-rival on and --ideas on: its reasons are ideas with their standing")
+    REPORT_TREE["on"] = tree_on
     if RUN_START["on"] and not was:   # the brief's description, as both agents read it and as session.json keeps it
         brief["description"] = brief["description"].rstrip() + RUN_START_SENTENCE
     # A + B (2026-12-13, the operator: "Build A + B, run the checks, start its session"): a new session of an RDMA brief takes --records; a continued one keeps its own
@@ -5486,7 +5672,7 @@ def main():
         meta.write_text(json.dumps({"id": SID, "brief": brief["id"], "model": model, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                     "models": {"researcher": res_rec, **({"judge": dict(res_rec)} if arm == "hypotheses" and a.judge == "on" else {}),
                                                **({"supervisor": {"model": SUP["model"], "server": SERVERS[SUP["server"]], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), **({"temperature": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {})}} if arm == "supervised" else {})},
-                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"records": True} if records_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}),
+                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"records": True} if records_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}),
                                               "researcher": {"model": RES["model"], "server_id": RES["server"], **({"providers": RES["providers"], "draft_rule": "on OpenRouter the harness ends the draft at draft_tokens, as the model server does"} if RES["server"] == "openrouter" else {}), **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature: the flag temperature is not sent"} if not RES["takes_temperature"] else {})},
                                               **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0 if SUP["takes_temperature"] else None, **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {}), **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": ("follows, honest, consistent" if no_rival else "follows, honest, consistent, correct") if competitors else "rival and defect", **({"rulings": "none: the harness rules from the checks (the no-rival mode)"} if no_rival else {}), "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)
@@ -6169,6 +6355,8 @@ def main():
                         _note(ledger, turn, "report", f"settled by another test, out of open_questions: {', '.join(moved)}", refused=False)
                 if IDEAS["on"]:   # --ideas on (2026-12-12): beside each claim the rulings it cites, and the ideas with their standing, from the ledger
                     report = ideas_in_report(report, ledger)
+                if REPORT_TREE["on"]:   # --report-tree on (2026-12-13): what the harness adds to the new final report
+                    report = tree_in_report(report, ledger, brief)
                 if ok.get("report_lacks"):   # A3 (2026-12-08): a last turn's report without them, accepted all the same
                     _note(ledger, turn, "report", f"accepted without {' and '.join(ok['report_lacks'])}: this is the last turn, and a report refused here would leave the session without one", refused=False)
             if report is None and seen and seen[0]:   # an answer none of whose parts made a record (each was refused): its observations are kept all the same
