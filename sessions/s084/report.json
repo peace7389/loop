@@ -1,0 +1,127 @@
+{
+ "goal": "Maximize goodput_frac at crossSiteKm=1000 km among the brief's knobs.",
+ "recommendation": {
+  "crossSiteKm": 1000,
+  "routing": "adaptive",
+  "ccMode": "dctcp"
+ },
+ "expected": {
+  "goodput_gbps": 302.65348,
+  "ideal_gbps": 380.228137,
+  "goodput_frac": 0.7959786524,
+  "local_frac": 0.7711326216,
+  "cross_site_frac": 0.8208246832,
+  "slowest_flow_frac": 0.711429728,
+  "drops": 0,
+  "resent_frac": 0,
+  "paused_long_frac": 0,
+  "paused_short_frac": 0,
+  "paused_server_frac": 0,
+  "max_reorder_pkts": 29585,
+  "max_gap_local_pkts": 29261,
+  "max_gap_cross_pkts": 201
+ },
+ "limit": "At the recommendation the limit is adaptive routing's about 10 ms path-delay diversity and long-RTT convergence within the 300 ms run, not loss or pause; r005 was still rising (T24, T26) and local reordering gaps remain 29261 packets (E2, V9).",
+ "explanation": "At 1 km adaptive/dcqcn reaches 0.950908586 and adaptive/dctcp 0.8793350296; at 1000 km adaptive/dctcp is best at 0.7959786524, above adaptive/dcqcn 0.7582313144. The 1000 km loss comes from adaptive routing sending local flows over short-short and long-long uplinks, creating about 10 ms path-delay differences, 29k-packet local gaps, and long-RTT congestion-control convergence; DCTCP reduces receiver-port queue/marking but cannot remove the reordering penalty. ECMP removes reordering but creates fixed hot uplink queues and is worse at both 1 km and 1000 km (V6, V12).",
+ "holds_when": "Default 300 ms simulation measured from 100 ms, permutation traffic seed 1, default buffer/PFC/window settings, and crossSiteKm=1000.",
+ "breaks_when": "A longer measured window or different traffic/seed could change the dcqcn/dctcp ranking because r005 was still rising; at crossSiteKm=1 dcqcn is better.",
+ "claims": [
+  {
+   "text": "At 1 km adaptive/dcqcn is the best tested setting (0.950908586), above adaptive/dctcp (0.8793350296) and ecmp/dctcp (0.5397150292).",
+   "evidence": [
+    "E1",
+    "E4",
+    "E9",
+    "C7",
+    "C12",
+    "V7",
+    "V12"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "At 1000 km adaptive/dctcp is the best tested setting (0.7959786524), above adaptive/dcqcn (0.7582313144), ecmp/dctcp (0.4664587988), ecmp/dcqcn (0.2830160884), and the collapsing hpcc/timely runs.",
+   "evidence": [
+    "E0",
+    "E1",
+    "E2",
+    "E3",
+    "E7",
+    "E8",
+    "C1",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C10",
+    "C11",
+    "V1",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V10",
+    "V11"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "The 1 km to 1000 km gap is path-delay reordering and long-RTT convergence, not loss: local gaps are 146/40 packets at 1 km but 29609/29261 at 1000 km with drops=0 and resent_frac=0.",
+   "evidence": [
+    "E0",
+    "E1",
+    "E4",
+    "T5",
+    "T10",
+    "T11",
+    "T16",
+    "T24",
+    "T26",
+    "V9"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "Adaptive routing beats ECMP under dctcp at both cable lengths because ECMP fixed hashing creates hot uplink queues and per-flow imbalance.",
+   "evidence": [
+    "E2",
+    "E3",
+    "E9",
+    "C6",
+    "C12",
+    "V6",
+    "V12"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "r009 server pauses are distributed fabric/headroom pressure, not server queue saturation: paused_server p95=0.25, never above 0.5, while max_queue stays about 1088 KB and leaf-to-server queue is 10 KB.",
+   "evidence": [
+    "E7",
+    "T44",
+    "T45",
+    "T46"
+   ],
+   "role": "supports"
+  },
+  {
+   "text": "r004's unique f11 gap is a one-flow ECMP loss/marking stall: server11 had max 14080 marked packets and 14081 notices while other local flows had gap 0.",
+   "evidence": [
+    "E2",
+    "T47",
+    "T48"
+   ],
+   "role": "supports"
+  }
+ ],
+ "open_questions": [
+  "H16: Timely's ECMP collapse was measured but not fairly tested because the hypothesis was tied to an HPCC-only guess (V11).",
+  "H2: At crossSiteKm=1000, switching routing from adaptive to ecmp (one path per flow, no reordering bursts at the receiver port) raises goodput_frac by more than 0.05 over 0.758. (never tested: given up in turn 2; added by the harness: the report did not name it)",
+  "H7: At crossSiteKm=1000, adaptive/dctcp has goodput_frac above 0.78 and adaptive/dcqcn below 0.77, so DCTCP is the best ccMode among those tested. (never tested: given up in turn 4; added by the harness: the report did not name it)",
+  "H8: At crossSiteKm=1000, adaptive routing gives goodput_frac above 0.75 while ecmp routing gives goodput_frac below 0.30, so adaptive is the best routing mode. (never tested: given up in turn 4; added by the harness: the report did not name it)",
+  "H9: At crossSiteKm=1000 with ccMode=dctcp, adaptive routing gives goodput_frac at least 0.05 higher than ecmp routing. (never tested: given up in turn 5; added by the harness: the report did not name it)",
+  "H11: At crossSiteKm=1 with routing=adaptive, dctcp's goodput_frac is within 0.05 of dcqcn's 0.950908586. (never tested: given up in turn 6; added by the harness: the report did not name it)"
+ ],
+ "no_difference": [],
+ "settled_by_another_test": []
+}
