@@ -384,9 +384,13 @@ LISTENED = ("probe.csv", "probe.json")   # the records a listening run adds (the
 HARNESS_WRITES = ("params.json", "network.txt")   # written into a run's folder by the harness, not by the program
 
 
+INSTRUMENT_WRITES = ("instrument.csv", "instrument.json")   # an instrument's record (--instruments on, harness/instruments.py)
+
+
 def _listener_record(name):
-    """Whether a file of a run's folder is a listener's record: the probe's, or the picture's copy of it (picture_probe.csv, .json)."""
-    return name in LISTENED or name.startswith("picture_probe.")
+    """Whether a file of a run's folder is a listener's record: the probe's, the picture's copy of it (picture_probe.csv, .json), or an
+    instrument's (instrument.csv, .json)."""
+    return name in LISTENED or name.startswith("picture_probe.") or name in INSTRUMENT_WRITES
 
 
 def _comparable(p, folder):
