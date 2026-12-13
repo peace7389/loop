@@ -2574,6 +2574,46 @@ def close_missing(ledger, refs):
             + (". Missing: a test of it whose result decides the whole idea, or a reading that shows it (shown_by_reading)" if open_ else ". Missing: an idea that holds"))
 
 
+# ---- the trim (--trim on; item (f) of the four-principles review, 2026-12-12; the operator, 2026-12-13: make room within 10,500 characters by it,
+# and say what was cut). Cuts what each turn's message or the brief says again, and what only explains how the supervisor works inside. One sentence
+# is corrected, not cut: with --test-look on an idea fails only by a whole-idea look, not when every hypothesis from it was refuted.
+TRIM = {"on": False}
+TRIM_CUTS = [
+    ("A supervisor works apart from you. It proposes nothing and never sees your notes or your reasons; it is shown your guess, your hypothesis, your decision rule, "
+     "the planned simulations, the measured numbers and what the tools returned. It checks two steps:",
+     "A supervisor works apart from you: it sees what you state and what was measured, not your notes or reasons. It checks two steps:"),
+    ("A guess it does not accept comes back to you once, in the same turn, to restate; one that says again what an earlier guess says is joined to that guess;",
+     "One it does not accept comes back to you once, in the same turn, to restate; one that repeats an earlier guess is joined to it;"),
+    ("If one does not pass, it says what is wrong and you repair that test at once (three rounds at most, the first proposal counted); the other tests run afterwards.",
+     "If one does not pass, you repair that test at once (three rounds at most)."),
+    (" otherwise (a rule that could not be checked, or a test run while the supervisor still objected after the last round) inconclusive.", " otherwise inconclusive."),
+    (" They stay in the ledger.", ""),
+    ("metrics, series and measure read what a simulation you already ran recorded; probe makes a finer record of such a simulation (the brief's text of the tool probe "
+     "lists every column it records) by running it again with taps that only listen. ", "The brief says what each tool reads. "),
+    ("(the ids of the records it starts from, for example E0, S2, C1, V1, a reading T7, an objection of the supervisor G4, a finding F2, or the word brief: any record, old or new)",
+     "(the ids of the records it starts from, any record, or the word brief)"),
+    (" with their standing (not tested; tested, held or failed; given up); testing one", " with their standing; testing one"),
+    (" A hypothesis is a consequence that would come out differently if your guess were wrong.", ""),
+    (" The harness computes them with taps that only listen: a measurement cannot change a result.", ""),
+    (" A rule the harness cannot read comes back to you as a round of that test. The harness checks it from the measured values: HELD or FAILED.", ""),
+    (" Every turn says how many are left and how many new ones its experiment may run.", ""),
+    ("If a part of your answer cannot be used, the harness leaves that part out, accepts the rest, and says in a note which part and why: read the note and repair that part. ", ""),
+    (" (every turn says how a rule treats it)", ""),
+]
+TRIM_LOOK = ("A guess is refuted when every hypothesis from it was refuted: no new hypothesis comes from it, a new guess may revise it.",
+             "An idea fails only when the supervisor's look says a refuting result decides the whole idea: then no new hypothesis comes from it, a new guess may revise it.")
+
+
+def trimmed(system):
+    """--trim on: the instructions with TRIM_CUTS applied, each found exactly once (else the session does not start)."""
+    cuts = TRIM_CUTS + ([TRIM_LOOK] if TEST_LOOK["on"] else [])
+    for old, new in cuts:
+        if system.count(old) != 1:
+            raise ValueError(f"--trim on: {system.count(old)} times in the instructions, expected once: {old[:80]}")
+        system = system.replace(old, new)
+    return system
+
+
 def closes_pending(ledger):
     """--close-by-idea on: the researcher's closes the supervisor has not confirmed or refused yet and that still stand, asked in its next look."""
     judged = {r["body"].get("for") for r in ledger if r["type"] == "review" and r["body"].get("gate") == "close"}
@@ -4917,6 +4957,8 @@ def built_texts(schema, system, brief, arm, competitors, short, rival=True):
         pass
     if isinstance(schema["properties"].get("requests"), dict):   # the most requests a reply may hold, in the answer format too (the coherence audit, 2026-11-22)
         schema["properties"]["requests"]["maxItems"] = LOOKS if arm == "supervised" else REQUESTS_MOST
+    if TRIM["on"] and arm == "supervised" and not rival:   # --trim on (2026-12-13): last, on the assembled instructions
+        system = trimmed(system)
     return schema, system
 
 
@@ -4977,6 +5019,9 @@ def main():
     ap.add_argument("--close-by-idea", choices=["on", "off"], help="a new session with --ideas on and --test-look or --shown-by-reading on (the operator, 2026-12-13): "
                     "on: a finding is closed only by a decision that names an idea the ideas list shows as confirmed or shown by a reading (else refused with a note that "
                     "says what is missing), and the supervisor confirms each close in its next look; on a no the finding is DUE again. Default off. A session that is continued keeps its own")
+    ap.add_argument("--trim", choices=["on", "off"], help="a new session of the arm supervised with --no-rival on (item (f) of the four-principles review, "
+                    "2026-12-13): on: the instructions without what each turn or the brief says again, or what only explains how the supervisor works inside "
+                    "(TRIM_CUTS). Default off. A session that is continued keeps its own")
     ap.add_argument("--run-start", choices=["on", "off"], help="a new session (the operator, 2026-12-13: \"THE START OF A RUN IS PART OF THE EXPERIMENT\"): on: the brief's "
                     "description says that what happens before measuring begins belongs to the explanation, and a park whose reason puts a finding before the measured window is refused")
     ap.add_argument("--test-look", choices=["on", "off"], help="a new session with --no-rival on and --ideas on (the operator, 2026-12-13): on: after the harness rules on each test, "
@@ -5106,6 +5151,16 @@ def main():
         tools.SESSION.rmdir()
         ap.error("--close-by-idea on needs --ideas on, and --test-look on or --shown-by-reading on (an idea closes a finding when it is confirmed or shown by a reading)")
     CLOSE_BY_IDEA["on"] = close_on
+    # the trim (2026-12-13): a new session takes --trim; a continued one keeps its own
+    kept_tr = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("trim", False)) if was else None
+    if was and a.trim and (a.trim == "on") != kept_tr:
+        ap.error(f"session {SID} works {'with' if kept_tr else 'without'} the trimmed instructions, so --trim {a.trim} does not apply to it")
+    trim_on = kept_tr if was else a.trim == "on"
+    if trim_on and not was and not (arm == "supervised" and no_rival):   # a new session: no empty folder is left behind
+        (tools.SESSION / "runs").rmdir()
+        tools.SESSION.rmdir()
+        ap.error("--trim on is for the arm supervised with --no-rival on: its cuts are made in those instructions")
+    TRIM["on"] = trim_on
     if RUN_START["on"] and not was:   # the brief's description, as both agents read it and as session.json keeps it
         brief["description"] = brief["description"].rstrip() + RUN_START_SENTENCE
     # A + B (2026-12-13, the operator: "Build A + B, run the checks, start its session"): a new session of an RDMA brief takes --records; a continued one keeps its own
@@ -5308,7 +5363,7 @@ def main():
         meta.write_text(json.dumps({"id": SID, "brief": brief["id"], "model": model, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                     "models": {"researcher": res_rec, **({"judge": dict(res_rec)} if arm == "hypotheses" and a.judge == "on" else {}),
                                                **({"supervisor": {"model": SUP["model"], "server": SERVERS[SUP["server"]], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), **({"temperature": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {})}} if arm == "supervised" else {})},
-                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"records": True} if records_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}),
+                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"records": True} if records_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}),
                                               "researcher": {"model": RES["model"], "server_id": RES["server"], **({"providers": RES["providers"], "draft_rule": "on OpenRouter the harness ends the draft at draft_tokens, as the model server does"} if RES["server"] == "openrouter" else {}), **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature: the flag temperature is not sent"} if not RES["takes_temperature"] else {})},
                                               **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0 if SUP["takes_temperature"] else None, **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {}), **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": ("follows, honest, consistent" if no_rival else "follows, honest, consistent, correct") if competitors else "rival and defect", **({"rulings": "none: the harness rules from the checks (the no-rival mode)"} if no_rival else {}), "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)
