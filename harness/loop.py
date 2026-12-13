@@ -1301,6 +1301,8 @@ NAME_RULES = [(re.compile(p), r) for p, r in (
     (r"guess what in it \(not directly visible\) makes it so, and test that guess", "propose an idea of what in it (not directly visible) makes it so, and test that idea"),
     (r"\byou guess again\b", "you write another idea"),
     (r" \(whys\)", ""),
+    (r"\b(a|A) (guess|Guess|GUESS)( of why| OF WHY)(?= (it|a|the|this|its|that)\b)",   # "a guess of why it ..." -> "an idea of why it ..."
+     lambda m: ("AN" if m.group(1) == "A" and m.group(2).isupper() else "An" if m.group(1) == "A" else "an") + " " + _like("idea", m.group(2)) + m.group(3)),
     (r"\b(guess|guesses|Guess|Guesses|GUESS|GUESSES)( of why| OF WHY)(?= (it|a|the|this|its|that)\b)",
      lambda m: _like("ideas" if m.group(1).lower().endswith("es") else "idea", m.group(1)) + m.group(2)),
     (r"\b(a|A) (guess|Guess|GUESS)(?: of why| OF WHY)?\b",

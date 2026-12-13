@@ -8,6 +8,7 @@
     [/guess what in it \(not directly visible\) makes it so, and test that guess/g, 'propose an idea of what in it (not directly visible) makes it so, and test that idea'],
     [/\byou guess again\b/g, 'you write another idea'],
     [/ \(whys\)/g, ''],
+    [/\b(a|A) (guess|Guess|GUESS)( of why| OF WHY)(?= (it|a|the|this|its|that)\b)/g, (m, a, g, o) => (a === 'A' && g === g.toUpperCase() ? 'AN' : a === 'A' ? 'An' : 'an') + ' ' + like('idea', g) + o],   /* "a guess of why it" -> "an idea of why it" */
     [/\b(guess|guesses|Guess|Guesses|GUESS|GUESSES)( of why| OF WHY)(?= (it|a|the|this|its|that)\b)/g, (m, g, o) => like(g.toLowerCase().endsWith('es') ? 'ideas' : 'idea', g) + o],
     [/\b(a|A) (guess|Guess|GUESS)(?: of why| OF WHY)?\b/g, (m, a, g) => (a === 'A' && g === g.toUpperCase() ? 'AN' : a === 'A' ? 'An' : 'an') + ' ' + like('idea', g)],
     [/\b(guess|guesses|Guess|Guesses|GUESS|GUESSES)(?: of why| OF WHY)?\b/g, (m, g) => like(g.toLowerCase().endsWith('es') ? 'ideas' : 'idea', g)],
@@ -27,9 +28,9 @@
     const w = document.createTreeWalker(node, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
     for (let n = w.nextNode(); n; n = w.nextNode()) { if (n.nodeType === 3) { const v = n.nodeValue; if (ANY.test(v)) { const t = EV.named(v); if (t !== v) n.nodeValue = t; } } else fixEl(n); }
   };
-  EV.nameAll = () => { const r = document.getElementById('ev'); if (r && EV.oneName()) fix(r); };
+  EV.nameAll = () => { if (document.body && EV.oneName()) fix(document.body); };   /* the whole page: the full-size view (#ev-big) is drawn outside #ev */
   const start = () => {
-    const r = document.getElementById('ev'); if (!r) return;
+    const r = document.body; if (!r) return;
     new MutationObserver(list => {
       if (!EV.oneName()) return;
       for (const m of list) {

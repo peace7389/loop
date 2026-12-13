@@ -24,6 +24,9 @@ async def main():
                     await el.click(timeout=3000); await pg.wait_for_timeout(700); views += 1; await look(sel)
                 except Exception:
                     pass
+        outside = await pg.evaluate("""async () => { const d = document.createElement('div'); d.id = 'nm-probe'; d.title = 'the guesses'; d.textContent = 'A guess of why it came out so';
+          document.body.appendChild(d); await new Promise(r => setTimeout(r, 300)); const out = [d.textContent, d.title]; d.remove(); return out; }""")
+        if OLD.search(' '.join(outside)): found.setdefault(' / '.join(outside), 'drawn outside #ev (as the full-size view is)')
         ev = await pg.evaluate("() => EV.oneName && EV.oneName()")
         print(json.dumps({"one_name_seen_by_page": ev, "views": views, "errors": errs[:3], "old_words": len(found), "where": list(found.items())[:12]}, indent=1))
         await b.close()
