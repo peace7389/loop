@@ -325,6 +325,10 @@ for comparison the earlier ones are rescored the same way:
 s084 and later sessions are scored both ways. Not covered by the rule: a key point in b as tested and held but left out of the report
 (met first in s084, point 5, above), or as given up or failed.
 
+The operator, 2026-12-13 (decision 3): "a key point that was tested and held but is not in the report's explanation counts as partly."
+No score changes: s084's point 5 was already partly (now by this rule); s080 to s083 had no such case. Still not covered: a key point
+only in an idea given up or failed.
+
 ### Which setting the later sessions run on, and what each is compared with (the operator's item 9, 2026-12-12)
 
 The picture's score is s083's and s084's together (their mean); under 3 unless s084 scores 4.5 or more. Under 3, the agreed order
