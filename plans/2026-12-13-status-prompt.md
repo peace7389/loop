@@ -1,4 +1,4 @@
-# Where the work stands (2026-12-13, 22:10) and the plan: for a check in Claude chat
+# Where the work stands (2026-12-13, 22:15) and the plan: for a check in Claude chat
 
 Context: the two-hosts / RDMA research harness (github.com/peace7389/loop). A researcher agent and a supervisor agent, both on
 the local model Qwen/Qwen3.8-Flash-Next-FP8 (the OpenRouter key has $0 left), run ns-3 simulations of a lossless RDMA fat tree
@@ -17,7 +17,7 @@ with 1 km and 1000 km cables (brief long-cable-compare-3, 12 simulations). Each 
   measuring code; its limits on time, memory and output were shown to work on stored states), ideas-lane (the page: one row per
   idea under the board, its standing at each step), four (the four changes below), one-name (not started).
 
-## 2. The four changes (branch four), as of 22:10
+## 2. The four changes (branch four), as of 22:15
 
 1. The supervisor's second look, without rivals: after the harness rules on a test from its rule, the supervisor says whether
    the result decides the whole idea, only the prediction, or only a part (which part). An idea counts as confirmed or failed
@@ -28,13 +28,14 @@ with 1 km and 1000 km cables (brief long-cable-compare-3, 12 simulations). Each 
 3. A direct reading counts as a test (--shown-by-reading): the researcher names a guess and a reading on record
    (shown_by_reading); the supervisor answers yes or no with one sentence in its look after the next reply (no new call); yes:
    the idea stands as "shown by a reading", with the reading's id. In s085, Y3's only hypothesis was given up as "already
-   readable from T5", which left Y3 "not tested"; this is the case it is for. Built; scripted check running (the first run
-   passed the parts it reached and stopped on a mistake in the check itself, now fixed).
+   readable from T5", which left Y3 "not tested"; this is the case it is for. Built; its scripted check passes (51 lines,
+   with a scripted session on real ns-3 runs: a claim in turn 2 answered yes in that turn's look, the idea listed as shown by
+   the reading in turn 3 and in the report).
 4. The start of a run is part of the experiment (--run-start): one sentence at the end of the brief's description, read by
    both agents ("What happens before measuring begins is part of the experiment: the start of each run belongs to the
    explanation."); a park whose reason puts a finding before the measured window is refused with a note that says why. Of the
    8 parks on record in s080 to s086, the rule catches only s085's F18 ("before the measured window (measureFromMs=100 ms)").
-   Built; scripted check running.
+   Built; its scripted check passes (13 lines, with a session switched on and the same script switched off).
 
 With every switch off, the stored requests of s080 to s086 rebuild byte for byte (s086's last 2 ledger records differ only
 because it was stopped in the middle of turn 3).
