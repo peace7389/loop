@@ -8,7 +8,7 @@ R1  s087's turn-1 answer (its findings F1-F3 and its three ideas as first stated
     --findings-first on: F1-F3 are recorded first, the ideas are accepted as stated (none restated), each read once, the findings are not recorded
     again at the end of the turn, and each idea works on the finding it names (the harness's decision)
 R2  a finding left out with a note (no text): the id after it is mapped to the id it got; an idea that names the one left out is refused, and the
-    reason says so
+    reason says so; an answer with a finding that rests on a record not made yet keeps all its findings for the end of the turn, as before
 R3  start and server: loop.py takes both switches; session.json's flags get them; a continued session keeps its own; the server sends both for a
     new session of the arm supervised, never for a continued one or another arm"""
 import json, os, shutil, subprocess, sys
@@ -115,6 +115,11 @@ w = d["ok"]["whys"]
 say(len(fs) == 1 and fs[0][0] == "F1" and any("needs text" in n for n in notes), f"the first finding left out with a note, the second recorded as F1: {fs}")
 say(w[0].get("_findings") == ["F1"] and "restated" not in w[0], "an idea that named the second as F2 is mapped to F1 and accepted as stated")
 say(len(d["restated"]) == 1 and "F1 (a finding of this answer that was left out)" in d["restated"][0][0], f"an idea that named the one left out is refused, and says so: {d['restated'][0][0] if d['restated'] else None!r}")
+
+t = answer()
+t["findings"][0] = {**t["findings"][0], "about": ["T99"]}
+e = run(True, True, t)
+say(not e["found_before"] and len(e["restated"]) == 3, "an answer with a finding that rests on a record not made yet (T99): all its findings wait for the end of the turn, as before (its ideas restated as when off)")
 
 print("R3  START AND SERVER")
 src = (TREE / "harness/loop.py").read_text()
