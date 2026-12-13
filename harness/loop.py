@@ -3397,7 +3397,7 @@ def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervi
                     w2["about"] = list(dict.fromkeys(of_run(a) for a in w2["about"]))
             else:
                 w2, first["unread"] = dict(w), True   # a restatement that could not be read: the guess as first stated goes on, contested
-            why2, by2, g2 = why_problem(w2, ask=by == "supervisor")   # checked again: by the supervisor only when the supervisor refused it first
+            why2, by2, g2 = why_problem(w2, ask=by == "supervisor" or GROUND_RESTATED["on"])   # checked again: by the supervisor only when the supervisor refused it first; --ground-restated on: always
             still = [why2] if why2 else []
             if still:
                 w2 = made_whole(w2, w)
@@ -4403,23 +4403,56 @@ def _note(ledger, turn, part, why, refused=True):
     text = f"refused part of the answer: {part}. Reason: {why.rstrip('.')}. The other parts of that answer were accepted." if refused else f"{part}: {why}"
     return append(ledger, turn, "note", None, {"text": text, "part": part, "reason": why, **({} if refused else {"refused": False})})   # refused False: a note on a part that was accepted (the page told them apart by nothing; the coherence audit, 2026-11-22)
 
+# ---- two fixes after s087's turn 1 (2026-12-14, the operator: "Record a reply's findings before its ideas, so an idea can name a finding from the
+# same reply"; and an idea restated after a refusal of the harness's had no reading of the supervisor's). Each a switch of its own, off by default; a new
+# session of the arm supervised gets both from control.py. With both off, nothing changes.
+GROUND_RESTATED = {"on": False}   # --ground-restated on: a restated idea is read by the supervisor (gate 0), whoever refused its first statement
+FINDINGS_FIRST = {"on": False}    # --findings-first on: an answer's findings are recorded before its ideas (findings_first)
+
+def record_findings(t, ledger, turn):
+    """The findings of one answer, each recorded or left out with a note, in order: the id each one got, or None."""
+    text = lambda v: isinstance(v, str) and bool(v.strip())
+    kinds, of_run = _ref_kinds(ledger)
+    got = []
+    for f in t.get("findings") or []:
+        about = [of_run(a) for a in f["about"] if isinstance(a, str)] if isinstance(f, dict) and isinstance(f.get("about"), list) else []
+        bad = [a for a in about if kinds.get(a) not in RESTS]
+        if not isinstance(f, dict) or not text(f.get("text")):
+            _note(ledger, turn, "finding", "a finding needs text: one sentence, what the results do not explain, with its numbers")
+            got.append(None)
+        elif not about or bad:
+            _note(ledger, turn, "finding", "about must name the records it rests on: ids of evidence tables, simulations, checks, verdicts or readings in the ledger (for example E2, C3, T7)"
+                  + (f"; not such a record: {', '.join(map(str, bad))}" if bad else ""))
+            got.append(None)
+        else:
+            got.append(append(ledger, turn, "finding", None, {"about": list(dict.fromkeys(about)), "text": _flat(f["text"]), **finding_name(f)}))
+    return got
+
+def findings_first(t, ledger, turn):
+    """--findings-first on: the answer's findings are recorded before its ideas, so that an idea can name one (findings_in_whys then reads it as
+    the records it rests on). The answer names a new finding by the id it will get, in order (F4, F5 after F3). When one is left out with a note,
+    the ids after it are mapped to the ids they got, and an idea or a decision that names the one left out is told so."""
+    n0 = sum(r["type"] == "finding" for r in ledger)
+    got = record_findings(t, ledger, turn)
+    t["_findings_done"] = True
+    m = {f"F{n0 + k + 1}": g or f"F{n0 + k + 1} (a finding of this answer that was left out)" for k, g in enumerate(got)}
+    if any(k != v for k, v in m.items()):
+        for w in t.get("whys") or []:
+            if isinstance(w, dict) and isinstance(w.get("about"), list):
+                w["about"] = [m.get(a, a) if isinstance(a, str) else a for a in w["about"]]
+        for d in t.get("decisions") or []:
+            if isinstance(d, dict) and isinstance(d.get("id"), str):
+                d["id"] = m.get(d["id"], d["id"])
+    return t
+
 def settle_findings(t, ledger, turn, due_before, made, whys_made, goes_on=False):
     """The researcher's findings and decisions of one answer, after its other parts made their records (so that a decision can name a why,
     hypothesis, experiment or reading of this same answer). Each one the harness cannot use is left out with a note; nothing else is refused.
     due_before: the findings that needed a decision this turn; made: the readings and the experiment this answer produced (not used since a work
     decision without refs counts as worked on, not as looked at, 2026-11-22); whys_made: [(why id, the findings its about named)]."""
     text = lambda v: isinstance(v, str) and bool(v.strip())
-    kinds, of_run = _ref_kinds(ledger)
-    for f in t.get("findings") or []:
-        about = [of_run(a) for a in f["about"] if isinstance(a, str)] if isinstance(f, dict) and isinstance(f.get("about"), list) else []
-        bad = [a for a in about if kinds.get(a) not in RESTS]
-        if not isinstance(f, dict) or not text(f.get("text")):
-            _note(ledger, turn, "finding", "a finding needs text: one sentence, what the results do not explain, with its numbers")
-        elif not about or bad:
-            _note(ledger, turn, "finding", "about must name the records it rests on: ids of evidence tables, simulations, checks, verdicts or readings in the ledger (for example E2, C3, T7)"
-                  + (f"; not such a record: {', '.join(map(str, bad))}" if bad else ""))
-        else:
-            append(ledger, turn, "finding", None, {"about": list(dict.fromkeys(about)), "text": _flat(f["text"]), **finding_name(f)})
+    if not t.get("_findings_done"):   # --findings-first on: already recorded, before the answer's ideas (findings_first)
+        record_findings(t, ledger, turn)
     kinds, of_run = _ref_kinds(ledger)
     fs, done = finding_states(ledger), set()
     allowed = {"work": WORKS, "close": CLOSES + (("why",) if CLOSE_BY_IDEA["on"] else ()), "same_as": ("finding",)}   # --close-by-idea on: a close names an idea
@@ -5449,6 +5482,10 @@ def main():
                     "Default off. A session that is continued keeps its own")
     ap.add_argument("--shown-by-reading", choices=["on", "off"], help="a new session with --ideas on (the operator, 2026-12-13: \"A DIRECT MEASUREMENT COUNTS AS A TEST\"): "
                     "on: the researcher may name a reading on record that shows a guess holds; the supervisor answers in its next look; yes: the guess is shown by that reading")
+    ap.add_argument("--ground-restated", choices=["on", "off"], help="a new session (the operator, 2026-12-14, after s087): on: an idea restated after a refusal of the "
+                    "harness's is read by the supervisor too (gate 0), as every other idea; off: by the harness alone, as before. Default off. A session that is continued keeps its own")
+    ap.add_argument("--findings-first", choices=["on", "off"], help="a new session (the operator, 2026-12-14, after s087): on: an answer's findings are recorded before its "
+                    "ideas, so an idea can name a finding of the same answer; off: at the end of the turn, as before. Default off. A session that is continued keeps its own")
     ap.add_argument("--findings-all", choices=["on", "off"], help="a new session (the operator, 2026-12-13): on: the supervisor's looks raise as many findings as it "
                     "sees, the most important first (the one that concerns the largest part of the result on top), and the researcher is shown them in that order; "
                     "off: at most 2 a look, as before. Default off. A session that is continued keeps its own")
@@ -5587,6 +5624,12 @@ def main():
     if was and a.findings_all and (a.findings_all == "on") != kept_fa:
         ap.error(f"session {SID} works {'without' if kept_fa else 'with'} a cap of 2 on the supervisor's findings a look, so --findings-all {a.findings_all} does not apply to it")
     FINDINGS_ALL["on"] = kept_fa if was else a.findings_all == "on"
+    # the two fixes after s087 (2026-12-14): a new session takes --ground-restated and --findings-first; a continued one keeps its own
+    for sw, arg, key in ((GROUND_RESTATED, "ground_restated", "ground-restated"), (FINDINGS_FIRST, "findings_first", "findings-first")):
+        kept = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get(arg, False)) if was else None
+        if was and getattr(a, arg) and (getattr(a, arg) == "on") != kept:
+            ap.error(f"session {SID} works with --{key} {'on' if kept else 'off'}, not {getattr(a, arg)}")
+        sw["on"] = kept if was else getattr(a, arg) == "on"
     # a finding is closed only by a tested idea (2026-12-13): a new session takes --close-by-idea; a continued one keeps its own
     kept_cb = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("close_by_idea", False)) if was else None
     if was and a.close_by_idea and (a.close_by_idea == "on") != kept_cb:
@@ -5841,7 +5884,7 @@ def main():
         meta.write_text(json.dumps({"id": SID, "brief": brief["id"], "model": model, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                     "models": {"researcher": res_rec, **({"judge": dict(res_rec)} if arm == "hypotheses" and a.judge == "on" else {}),
                                                **({"supervisor": {"model": SUP["model"], "server": SERVERS[SUP["server"]], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), **({"temperature": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {})}} if arm == "supervised" else {})},
-                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}),
+                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}),
                                               "researcher": {"model": RES["model"], "server_id": RES["server"], **({"providers": RES["providers"], "draft_rule": "on OpenRouter the harness ends the draft at draft_tokens, as the model server does"} if RES["server"] == "openrouter" else {}), **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature: the flag temperature is not sent"} if not RES["takes_temperature"] else {})},
                                               **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0 if SUP["takes_temperature"] else None, **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {}), **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": ("follows, honest, consistent" if no_rival else "follows, honest, consistent, correct") if competitors else "rival and defect", **({"rulings": "none: the harness rules from the checks (the no-rival mode)"} if no_rival else {}), "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)
@@ -6317,6 +6360,8 @@ def main():
                 if nb_got is not None:   # and the notebook as it came
                     received["notebook"] = nb_got
                 if isinstance(parsed, dict):   # findings (2026-11-22): none given is none; a why about a finding is about the records it rests on
+                    if FINDINGS_FIRST["on"] and arm == "supervised" and mode in (None, "free"):   # --findings-first on: the answer's findings first, so its ideas can name them
+                        parsed = findings_first(findings_fill(parsed), ledger, turn)
                     parsed = findings_in_whys(findings_fill(parsed), ledger)
                 if arm == "supervised" and BATCH_FIRST and isinstance(parsed, dict) and mode in (None, "free"):
                     prefetch(parsed, mode)   # one request for the reply's new guesses and tests (stage 4 of the coherence audit, 2026-11-22)
