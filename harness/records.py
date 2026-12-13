@@ -210,14 +210,17 @@ def numeric_columns(record):
 
 
 def over_items(run_dir, record, tree, of, stat, where):
-    """One statistic over the items of a record that pass the filter. Returns a dict for the tool's answer, or a text beginning "error"."""
+    """One statistic over the items of a record that pass the filter. Returns a dict for the tool's answer, or a text beginning "error".
+    An instrument's record by port or by flow that this run keeps adds its columns to each item (I<k>_<column>; instrument_items)."""
     flt, bad = parse_where(where, record)
     if bad:
         return "error: " + bad
     names = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)} - {"abs", "min", "max"}
-    cols = numeric_columns(record)
+    extra = instrument_items(run_dir, record) if any(INSTR_COLUMN.match(x) for x in names) else {}
+    cols = numeric_columns(record) + sorted({c for v in extra.values() for c in v})
     if not names <= set(cols):
-        return f"error: {', '.join(sorted(names - set(cols)))}: not a number of the {record}. Its numbers: {', '.join(cols)}"
+        return (f"error: {', '.join(sorted(names - set(cols)))}: not a number of the {record}. Its numbers: {', '.join(cols)}"
+                + ("" if extra or not any(INSTR_COLUMN.match(x) for x in names) else f". No instrument's record by {record[:-1]} is kept for this simulation"))
     if stat not in ITEM_STATS:
         return f"error: over the {record}, stat is one of {', '.join(ITEM_STATS)}"
     funcs = {"abs": abs, "min": min, "max": max}
@@ -239,7 +242,7 @@ def over_items(run_dir, record, tree, of, stat, where):
             return funcs[n.func.id](*[val(a, row) for a in n.args])
         raise ValueError("that")
 
-    its = [it for it in items(run_dir, record) if keep(record, it, flt)]
+    its = [{**it, **extra.get(it["port" if record == "ports" else "flow"], {})} if extra else it for it in items(run_dir, record) if keep(record, it, flt)]
     if not its:
         return f"error: no {record[:-1]} passes the filter {where!r}"
     vals = [(it, val(tree, it)) for it in its]
@@ -268,6 +271,64 @@ def time_record(run_dir, name):
         return None
     lines = f.read_text().splitlines()
     return lines[0].split(","), [[float(x) for x in ln.split(",")] for ln in lines[1:] if ln.strip()]
+
+
+# ------------------------------------------------------------------------------------------------ an instrument's record (--instruments on)
+# An instrument I<k> (harness/instruments.py) that was proved on a run leaves its record in the run's folder: I<k>.csv (as the program wrote
+# it, a port's and a flow's row named as the ports and flows records name them) and I<k>.json (what the harness checked). Its columns are read
+# as I<k>_<column>: over the time beside the series, the flows' rates and the probe (at the same times), or over the ports or the flows beside
+# their own numbers, when its rows are the ports' or the flows'.
+INSTR = re.compile(r"^I[0-9]+$")
+INSTR_COLUMN = re.compile(r"^(I[0-9]+)_([a-z][a-z0-9_]*)$")
+
+
+def instruments_kept(run_dir):
+    """The instruments whose record this run keeps, in their order (I1, I2, ...)."""
+    return sorted((p.stem for p in Path(run_dir).glob("I*.csv") if INSTR.match(p.stem) and (Path(run_dir) / f"{p.stem}.json").is_file()), key=lambda n: int(n[1:]))
+
+
+def instrument_record(run_dir, name):
+    """(by, columns, rows) of an instrument's record kept in a run: by is "t" (rows over the time, floats), "port" or "flow" (a row per port or
+    flow, the first value its name); columns as the instrument named them, the first t, port or flow. None if the run keeps none."""
+    f = Path(run_dir) / f"{name}.csv"
+    if not INSTR.match(str(name)) or not f.is_file() or not (Path(run_dir) / f"{name}.json").is_file():
+        return None
+    lines = f.read_text().splitlines()
+    cols = lines[0].split(",")
+    by = cols[0] if cols[0] in ("port", "flow") else "t"
+    rows = []
+    for ln in lines[1:]:
+        if ln.strip():
+            v = ln.split(",")
+            rows.append(([v[0]] if by != "t" else [float(v[0])]) + [float(x) for x in v[1:]])
+    return by, cols, rows
+
+
+def proved(runs_dir):
+    """{name: (by, [its columns])} of every instrument proved on some simulation of the session (a record kept in a run's folder)."""
+    out = {}
+    for f in sorted(Path(runs_dir).glob("r[0-9]*/I*.csv")):
+        if INSTR.match(f.stem) and f.with_suffix(".json").is_file() and f.stem not in out:
+            cols = f.open().readline().strip().split(",")
+            out[f.stem] = (cols[0] if cols[0] in ("port", "flow") else "t", cols[1:])
+    return out
+
+
+def instrument_columns(runs_dir, by):
+    """The columns I<k>_<column> of the proved instruments whose rows are by (t, port or flow)."""
+    return [f"{n}_{c}" for n, (b, cols) in proved(runs_dir).items() if b == by for c in cols]
+
+
+def instrument_items(run_dir, record):
+    """{item name: {I<k>_<column>: value}} from the instruments this run keeps whose rows are the record's items (ports or flows)."""
+    out = {}
+    for n in instruments_kept(run_dir):
+        got = instrument_record(run_dir, n)
+        if got and got[0] == record[:-1]:
+            by, cols, rows = got
+            for r in rows:
+                out.setdefault(r[0], {}).update({f"{n}_{c}": x for c, x in zip(cols[1:], r[1:])})
+    return out
 
 
 def step_of(rows):

@@ -5,7 +5,8 @@
 Object.assign(EV, {
   // A record's name is a letter and a number: the letter says what kind of record it is, the number is its order among its kind in this session.
   // [the kind in plain words, what such a record is, who writes it]
-  ID_SAYS: { F: ['finding', 'one thing the results did not explain, raised by the researcher or the supervisor; it stays on the researcher’s list until it is closed', 'model'],
+  ID_SAYS: { I: ['instrument', 'the researcher’s own measuring code: C++ run inside the simulator while a stored simulation runs again; the supervisor reads it first, and its record is kept only if the simulation comes out the same', 'model'],
+             F: ['finding', 'one thing the results did not explain, raised by the researcher or the supervisor; it stays on the researcher’s list until it is closed', 'model'],
              A: ['decision on a finding', 'the researcher’s decision on a finding: worked on, parked, closed or the same as another', 'model'],
              Z: ['tally of the findings', 'at the end, for each finding: how it ended, how long it stayed open, and what looked at it', 'harness'], Y: ['guess of why', 'the AI’s informed guess of why a result came out as it did; a hypothesis comes from one', 'model'], J: ['judge’s reading', 'a second model call read a guess and the hypothesis said to come from it, and said whether testing the one would tell if the other is true; it can be wrong', 'harness'], K: ['guess looked at again', 'the AI looked at an earlier guess again in the light of later results', 'model'],
     H: ['hypothesis', 'a statement of the AI that a test can refute', 'model'], X: ['experiment', 'one batch of simulations', 'model'], S: ['simulation', 'one run of ns-3', 'simulator'],

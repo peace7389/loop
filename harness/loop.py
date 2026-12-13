@@ -20,7 +20,7 @@ import argparse, json, os, re, signal, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import requests
-import decision_rules, network, picture, rdma, records, thinking_cut, tools
+import decision_rules, instruments, network, picture, rdma, records, thinking_cut, tools
 
 ROOT = Path.home() / "project"
 H, OPERATOR, API = ROOT / "harness", ROOT / "checks/operator.jsonl", "http://127.0.0.1:18000/v1"
@@ -40,13 +40,13 @@ FREE_TURNS = 2  # once the budget is used up, this many more turns to look and t
 UNUSABLE = 3  # the loop stops after this many turns in a row without a usable answer (each turn is already two attempts)
 PREFIX = {"why": "Y", "rethink": "K", "judge": "J", "hypothesis": "H", "drop": "W", "experiment": "X", "simulation": "S", "evidence": "E", "check": "C", "verdict": "V", "report": "R",
           "malformed": "M", "note": "N", "draft": "D", "request": "Q", "result": "T", "turn": "U", "review": "G", "objection": "O",
-          "finding": "F", "decision": "A", "findings_end": "Z", "repair": "P", "notebook": "B", "shown_by_reading": "L"}   # findings (2026-11-22): a thing the results do not explain, the researcher's decision on one, the end tally
+          "finding": "F", "decision": "A", "findings_end": "Z", "repair": "P", "notebook": "B", "shown_by_reading": "L", "instrument": "I"}   # findings (2026-11-22): a thing the results do not explain, the researcher's decision on one, the end tally
 # who produced the content of a record, written into it as "by": the model (what it wrote), the simulator (what was
 # measured), the harness (what it computed, found or decided itself), the operator (the person; no record type is theirs yet)
 SOURCES = ("model", "harness", "simulator", "operator", "supervisor")   # supervisor: the second agent of the arm "supervised" (its reviews, and there the verdicts)
 BY = {"draft": "model", "why": "model", "rethink": "model", "judge": "harness", "hypothesis": "model", "drop": "model", "experiment": "model", "verdict": "model", "report": "model",
       "simulation": "simulator", "evidence": "harness", "check": "harness", "malformed": "harness", "note": "harness", "request": "model", "result": "harness", "turn": "harness", "review": "supervisor", "objection": "model",
-      "finding": "model", "decision": "model", "findings_end": "harness", "repair": "model", "notebook": "model", "shown_by_reading": "model"}
+      "finding": "model", "decision": "model", "findings_end": "harness", "repair": "model", "notebook": "model", "shown_by_reading": "model", "instrument": "model"}
 HIDDEN = ("draft", "scratch", "simulation", "request", "result", "turn", "judge", "finding", "decision", "findings_end")  # kept on disk, not replayed: what the model wrote before its answer, and the
                                              # simulation records (the evidence record has one line for each of them)
 # ---- a brief with a network whose structure the model may change (TOPOLOGY.md, stage 5): a simulation may carry "structure", a list of changes
@@ -206,8 +206,9 @@ def records_problem(m, n, brief):
             return f"measurement {n}: over the {over}, stat is one of {', '.join(records.ITEM_STATS)}"
         if any(m.get(k) is not None for k in ("t_from", "t_to", "level")):
             return f"measurement {n}: over the {over}, each item has one number per column: t_from, t_to and level are null"
-        if not used <= set(records.numeric_columns(over)):
-            return f"measurement {n}: {', '.join(sorted(used - set(records.numeric_columns(over))))} is not a number of the {over}. Its numbers: {', '.join(records.numeric_columns(over))}"
+        nums = records.numeric_columns(over) + (records.instrument_columns(tools._runs(), over[:-1]) if INSTRUMENTS["on"] else [])   # --instruments on: a proved instrument's record by port or by flow
+        if not used <= set(nums):
+            return f"measurement {n}: {', '.join(sorted(used - set(nums)))} is not a number of the {over}. Its numbers: {', '.join(nums)}"
         bad = records.parse_where(where, over)[1]
         return f"measurement {n}: {bad}" if bad else None
     if where not in (None, ""):
@@ -222,6 +223,9 @@ def records_problem(m, n, brief):
     timed = set(series) | {u for u in used if re.fullmatch(r"flow\d+_gbps", u)}
     if used <= timed or used <= set(fine):
         return None
+    mine = set(records.instrument_columns(tools._runs(), "t")) if INSTRUMENTS["on"] else set()   # --instruments on: a proved instrument's record over the time
+    if mine and used & mine and used <= timed | mine:
+        return None   # its rows must be at the series' times to combine with it: measure says so if they are not, and the rule is then not checked
     if used <= timed | set(fine):
         return (f"measurement {n}: of combines the probe's columns (a row every {tools.probe_every():g} s in an experiment) with the series' or the flows' rates (a row every "
                 "series step, 1 ms or more): arithmetic needs rows at the same times; measure each on its own")
@@ -673,6 +677,10 @@ def experiment(ledger, turn, parent, ex, zero=False):
     with OPERATOR.open("a") as f:  # the operator's line of each simulation run: session, run, scheduling policy, seconds. No tool reads that file
         for res in results.values():
             f.write(json.dumps({"session": SID, "id": res["id"], "policy": tools.POLICY, "seconds": res["seconds"]}) + "\n")
+    if INSTRUMENTS["on"] and own:   # --instruments on: an instrument its measurements name is proved on each of its simulations first, at once
+        ids = [(r["prior"]["body"].get("run_id") if r["prior"] and "metrics" in r["prior"]["body"] else (results.get(r["label"]) or {}).get("id") if "metrics" in (results.get(r["label"]) or {}) else None)
+               for r in runs if not r["twin"]]
+        attach_instruments(ledger, turn, xid, own, [i for i in dict.fromkeys(ids) if i])
     values, lines, made = {}, [], {}  # made: label -> the simulation record that holds its result
     for r in runs:
         changed = ", ".join(f"{k}={v}" for k, v in r["params"].items() if v != brief["knobs"][k]["default"]) or "defaults"
@@ -802,6 +810,9 @@ def shown(r, st):
     if t == "review" and b.get("gate") == "test_look":   # --test-look on (2026-12-13): the supervisor's look after the harness's ruling
         return (f"by the supervisor, its look at the ruling {b['verdict']} on {b['for']} (from the idea {b.get('idea')}), with the result in hand: {DECIDES_SAYS[b['decides']]}"
                 + (f" ({flat(b['part'])})" if b["decides"] == "part" and b.get("part") else "") + f". {flat(b['because'])}")
+    if t == "review" and b.get("gate") == "instrument":   # --instruments on: the supervisor's two questions before the build
+        return (f"by the supervisor of the instrument {b['for']}, before it was built: " + ("approved" if b["decision"] == "approved" else "SENT BACK, it was not built")
+                + f" (only reads: {'yes' if b.get('only_reads') else 'no'}; measures what it says: {'yes' if b.get('measures_what_it_says') else 'no'}). {flat(b.get('because'))}")
     if t == "review" and b.get("gate") == "ground" and b["decision"] == "sent_back":
         return (f"by the supervisor of a guess it did not accept (“{flat(b.get('guess'))[:200]}”" + (f", about the result “{flat(b['result'])[:200]}”" if b.get("result") else "") + f"): {GROUNDS_COMP.get(b['defect'], b['defect'])}. The records show: {flat(b['records_show'])} {flat(b['because'])}"
                 + (f" The nearest earlier guess: {flat(b['nearest_earlier'])}" if b.get("nearest_earlier") else ""))
@@ -834,6 +845,16 @@ def shown(r, st):
     if t == "note" and r.get("by") == "model" and b.get("requests"):
         return "a turn of requests only: " + "; ".join(f"{q.get('tool')}({json.dumps(q.get('args') or {})})" for q in b["requests"] if isinstance(q, dict))
     return json.dumps(b)
+
+def instrument_line(r, newest=False):
+    """An instrument record as the agents read it in the ledger (--instruments on)."""
+    b, flat = r["body"], lambda v: " ".join(str(v).split())
+    rep = b.get("reproduces")
+    head = (f"[{r['id']}] turn {r['turn']} instrument: says {flat(b.get('says'))!r}; every {b.get('every')} s; runs {', '.join(map(str, b.get('runs') or [])) or 'none'}; "
+            + (f"reproduces {json.dumps(rep)}" if isinstance(rep, dict) else f"no known number ({flat(b.get('none_because'))[:300]})"))
+    if newest:
+        return head + "; its code:\n    " + str(b.get("code")).replace("\n", "\n    ")
+    return head + f"; its code: {len(str(b.get('code')))} characters (kept in the ledger)"
 
 READINGS_ROOM = 40_000   # characters of readings given in full; past it, the older long ones are shortened (reading_forms)
 def reading(r, by, short=False):
@@ -884,6 +905,8 @@ def render(ledger, readings=True, rethinks=True, supervised=False):
             continue   # a note that holds only the observations of an answer none of whose parts was recorded
         if r["type"] == "result":
             out.append(forms[r["id"]])
+        elif r["type"] == "instrument":   # --instruments on: the newest one's code in full (to fix it), the earlier ones by their sentence
+            out.append(instrument_line(r, newest=r["id"] == next((q["id"] for q in reversed(ledger) if q["type"] == "instrument"), None)))
         elif r["type"] == "evidence" and PICTURE["on"]:   # --picture on: each simulation's line, and under it its picture
             out.append(f"[{r['id']}] turn {r['turn']} evidence " + evidence_pictured(r, ledger, seen))
         elif r["type"] not in HIDDEN:
@@ -1968,6 +1991,8 @@ def record_line(r, ledger):
     b = r["body"]
     if r["type"] == "evidence":
         return f"[{r['id']}] measured in {b['experiment']}:\n" + "\n".join("    " + l for l in b["lines"])
+    if r["type"] == "instrument":   # --instruments on: its code was the supervisor's to review before it was built
+        return instrument_line(r)
     if r["type"] == "simulation":
         return f"[{r['id']}] simulation {b.get('label')} {{{', '.join(f'{k}={v}' for k, v in (b.get('params') or {}).items())}}} | " + " ".join(f"{k}={v}" for k, v in (b.get("metrics") or {}).items())
     if r["type"] == "check":
@@ -4817,6 +4842,129 @@ def call(q):
     return s[:CAP] + (" ...[truncated]" if len(s) > CAP else "")
 
 
+# The instrument (--instruments on; the operator, 2026-12-13; plans/2026-12-13-instruments-design.md): the researcher's own measuring code.
+# One per answer (the field instrument). It is recorded as written (an instrument record, I1, I2, ...: its code, its sentence says, every,
+# runs, reproduces), then: the text check (instruments.check_text), the supervisor's review (two questions: does it only read, does it measure
+# what says says; a no sends it back, as with a test), the build and the listening runs on the stored simulations it names, under the sandbox
+# (instruments.prove: each run's own files must come out byte for byte as stored, and its known number must come out first). The outcome is a
+# reading (a request and a result, tool "instrument"), which both agents read in the ledger as any reading. A record kept is read by series
+# and measure (records.py), and a test's measurements may name its columns: the harness then proves it on the test's simulations first
+# (attach_instruments). It costs no simulation, as the probe. Off (the default): nothing of it in any text, every request as before.
+INSTRUMENTS = tools.INSTRUMENTS   # the same switch for the tools and the loop (set in main, as records.ON)
+INSTRUMENT_TEXT = " When no record holds what you need, write an instrument (see the brief's tools)."
+INSTRUMENT_REVIEW_TOKENS = 13000
+INSTRUMENT_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["only_reads", "measures_what_it_says", "because"], "properties": {
+    "only_reads": {"type": "boolean", "description": "true if the code only observes the events it is given and writes its own record (columns, row); false if anything in it could change what the simulation does"},
+    "measures_what_it_says": {"type": "boolean", "description": "true if its record measures what its sentence (says) says, with the events and values the header gives them"},
+    "because": {"type": "string", "description": "one or two sentences: what in the code your two answers rest on"}}}
+INSTRUMENT_ASK = ("A RESEARCHER'S INSTRUMENT, TO REVIEW BEFORE IT IS BUILT. An instrument is C++ that runs inside the simulator while a stored simulation runs "
+                  "again; the harness then checks that the simulation's own files come out byte for byte as stored, and keeps the instrument's record only "
+                  "then. Your review comes first and does not replace that check. Answer two questions about the code below. only_reads: does it only read "
+                  "(it observes the events it is given and writes its own record with columns() and row(); nothing in it changes what the simulation does)? "
+                  "measures_what_it_says: does its record measure what its sentence says? A no sends it back to the researcher.\n\n"
+                  "THE HEADER THE RESEARCHER WROTE AGAINST:\n{header}\nITS SENTENCE (says): {says}\nEVERY (seconds between ticks): {every}\n"
+                  "THE STORED SIMULATIONS IT IS TO RUN ON: {runs}\nTHE KNOWN NUMBER IT MUST GIVE FIRST: {rep}\n\nITS CODE:\n{code}\n")
+
+
+def instrument_review(model, brief, ins, ask_fn=None):
+    """The supervisor's review of an instrument before it is built: (its answer, what it was shown)."""
+    rep = ins.get("reproduces")
+    user = _system_for_supervisor(brief) + "\n" + INSTRUMENT_ASK.format(
+        header=instruments.HEADER.read_text(), says=" ".join(str(ins.get("says")).split()), every=ins.get("every"), runs=", ".join(map(str, ins.get("runs") or [])) or "none",
+        rep=json.dumps(rep) if isinstance(rep, dict) else f"none; the researcher's reason: {' '.join(str(ins.get('none_because')).split())}", code=str(ins.get("code")))
+    return (ask_fn or (lambda m, u, sc: supervise(m, u, sc, INSTRUMENT_REVIEW_TOKENS)))(model, user, INSTRUMENT_SCHEMA), user
+
+
+def instrument_step(model, brief, ledger, turn, parent, ins, log, ask_fn=None, prove=None):
+    """One instrument of an answer, from its record to its reading. Returns the reading's id (for TOOL RESULTS)."""
+    flat = lambda v: " ".join(str(v).split())
+    body = {k: ins.get(k) for k in ("says", "code", "every", "runs", "reproduces", "none_because")}
+    body["code"] = str(body["code"] or "")[:2 * instruments.MAX_CHARS]   # a longer text is refused below; the ledger keeps no more than twice the limit
+    iid = append(ledger, turn, "instrument", parent, body)
+    known = {x["id"] for x in tools.list_runs()}
+    label = {}   # a simulation's label -> its run id, the latest with that label (the try, 2026-12-13: 5 of 9 instruments named their runs by label)
+    for q in ledger:
+        if q["type"] == "simulation" and q["body"].get("run_id") in known and q["body"].get("label"):
+            label[str(q["body"]["label"]).strip().lower()] = q["body"]["run_id"]
+    named = [r.strip() for r in (ins.get("runs") or []) if isinstance(r, str) and r.strip()][:3]
+    lead = lambda r: next((x for x in [re.match(r"^(r[0-9]+)[_\-. ]", r)] if x and x.group(1) in known), None)   # "r001_dcqcn": a run id and more
+    as_run = lambda r: r if r in known else label.get(r.lower()) or (lead(r).group(1) if lead(r) else r)
+    runs = list(dict.fromkeys(as_run(r) for r in named))
+    qid = append(ledger, turn, "request", iid, {"tool": "instrument", "args": {"name": iid, "runs": runs, "every": ins.get("every")}})
+    got = {"text": instruments.check_text(body["code"])}
+    if any(r not in known and as_run(r) in known for r in named):
+        got["as"] = {r: as_run(r) for r in named if r not in known and as_run(r) in known}
+    if not got["text"]:
+        unknown = [r for r in runs if r not in known]
+        if not runs or unknown:
+            mine = {}
+            for q in ledger:
+                if q["type"] == "simulation" and q["body"].get("run_id") in known:
+                    mine.setdefault(q["body"]["run_id"], q["body"].get("label"))
+            have = "; its simulations so far: " + ", ".join(f"{k} ({v})" if v else k for k, v in sorted(mine.items())) if mine else ""
+            got["refused"] = (f"{', '.join(unknown)} is not a simulation of this session already run (an instrument runs on stored simulations; to have it on "
+                              f"a test's simulations, name its columns in the test's measurements once it is proved){have}" if unknown
+                              else "it names no stored simulation to run on (runs: 1 to 3 run ids or labels)" + have)
+        elif type(ins.get("every")) not in (int, float, type(None)) or (ins.get("every") is not None and not 1e-5 <= ins["every"] <= 1):
+            got["refused"] = "every is the seconds between ticks, from 0.00001 to 1, or null (no tick)"
+    if not got["text"] and not got.get("refused"):
+        stage("instrument_review", iid)
+        try:
+            d, saw = instrument_review(model, brief, ins, ask_fn)
+            ok = d.get("only_reads") is True and d.get("measures_what_it_says") is True
+            gid = append(ledger, turn, "review", iid, {"for": iid, "gate": "instrument", "only_reads": bool(d.get("only_reads")), "measures_what_it_says": bool(d.get("measures_what_it_says")),
+                                                       "because": flat(d.get("because"))[:1200], "decision": "approved" if ok else "sent_back"})
+            log(gid, "instrument", saw, d)
+            got["review"] = {"id": gid, "decision": "approved" if ok else "sent_back", "because": flat(d.get("because"))[:600]}
+        except (ValueError, KeyError, TypeError) as e:   # no review, no build: the decision's rule
+            got["refused"] = f"the supervisor's review could not be read ({type(e).__name__}); send it again"
+    if not got["text"] and not got.get("refused") and got["review"]["decision"] == "approved":
+        stage("instrument", iid)
+        got.update((prove or instruments.prove)(iid, body["code"], ins.get("every"), ins.get("reproduces"), [tools._dir(r) for r in runs], tools.same_files))
+    said = instruments.proof_said(iid, body["says"], got)
+    append(ledger, turn, "result", qid, {"tool": "instrument", "result": said, "instrument": iid,
+                                         "outcome": {k: v for k, v in got.items() if k in ("text", "refused", "build", "runs", "as") and v}})
+    return ledger[-1]["id"]
+
+
+def attach_instruments(ledger, turn, parent, own, run_ids, prove=None):
+    """A test's measurements that name an instrument's columns (I2_x): the harness proves that instrument on each of the test's simulations that
+    lacks its record, all at once, before they are measured; a note says where it was kept and where not (and why). Only an instrument proved
+    before on a stored simulation is run (its known number came out there)."""
+    names = sorted({m.group(1) for x in own for c in (tools.of_names(tools.of_tree(x.get("of"))) if isinstance(x.get("of"), str) else ()) for m in [records.INSTR_COLUMN.match(c)] if m},
+                   key=lambda n: int(n[1:]))
+    have = records.proved(tools._runs())
+    for n in names:
+        rec = next((r for r in ledger if r["type"] == "instrument" and r["id"] == n), None)
+        if not rec or n not in have:
+            append(ledger, turn, "note", parent, {"text": f"{n} has no record proved on a stored simulation: it was not run on this test's simulations, and the measurements that name it have no value"})
+            continue
+        dirs = [tools._dir(r) for r in run_ids if not (tools._dir(r) / f"{n}.csv").is_file()]
+        if not dirs:
+            continue
+        stage("instrument", n)
+        got = (prove or instruments.prove)(n, rec["body"]["code"], rec["body"].get("every"), rec["body"].get("reproduces"), dirs, tools.same_files)
+        if got.get("build") != "ok":
+            text = f"{n} did not build again for this test's simulations; the measurements that name it have no value"
+        else:
+            kept = [x["run"] for x in got["runs"] if x.get("kept")]
+            text = (f"the harness ran the instrument {n} on this test's simulations: " + (f"kept on {', '.join(kept)} (their own files came out byte for byte as when they ran)" if kept else "kept on none")
+                    + "".join(f"; {x['run']}: {x.get('why')}, its record thrown away" for x in got["runs"] if not x.get("kept")))
+        append(ledger, turn, "note", parent, {"text": text, "instrument": n, "outcome": got})
+
+
+def instruments_format(schema):
+    """The answer format with --instruments on: the field instrument (last), and a measurement's of says an instrument's columns may stand in it."""
+    schema = json.loads(json.dumps(schema))
+    schema["properties"]["instrument"] = instruments.format_part()
+    schema["required"] = list(schema.get("required") or []) + ["instrument"]
+    for ex in schema["properties"]["experiment"].get("anyOf") or []:
+        it = ((ex.get("properties") or {}).get("measurements") or {}).get("items")
+        if isinstance(it, dict) and "of" in it.get("properties", {}):
+            it["properties"]["of"]["description"] = it["properties"]["of"]["description"] + "; an instrument's columns as I<k>_<column> (over the time, or over the ports or the flows for its record by port or by flow)"
+    return schema
+
+
 # The researcher's notebook (the notebook sheet, part B; the operator, 2026-12-10: "Part B: yes, on the branch notebook"). With --notebook on
 # the answer form has one more part, notebook: free text in the researcher's own words, at most NOTEBOOK_MOST characters. The harness keeps each
 # one as a record of its own (type notebook, B1, B2, ...) as soon as the answer is read, before any part is checked: it is never reviewed or
@@ -5205,6 +5353,9 @@ def built_texts(schema, system, brief, arm, competitors, short, rival=True):
             raise ValueError(f"the instructions: the measurement's fields stand {system.count(RECORDS_AFTER)} times; --records on expects once")
         system = system.replace(RECORDS_AFTER, RECORDS_AFTER + RECORDS_TEXT)
         schema = records_format(schema)
+        if INSTRUMENTS["on"] and arm == "supervised":   # --instruments on (2026-12-13): one sentence after the records' one, and the answer's field
+            system = system.replace(RECORDS_AFTER + RECORDS_TEXT, RECORDS_AFTER + RECORDS_TEXT + INSTRUMENT_TEXT)
+            schema = instruments_format(schema)
     if CLOSE_BY_IDEA["on"] and IDEAS["on"] and arm == "supervised":   # --close-by-idea on (2026-12-13): the close clause of the findings' decisions
         if system.count(CLOSE_OLD) != 1:
             raise ValueError(f"the instructions: the close clause stands {system.count(CLOSE_OLD)} times; --close-by-idea on expects once")
@@ -5316,6 +5467,10 @@ def main():
     ap.add_argument("--test-look", choices=["on", "off"], help="a new session with --no-rival on and --ideas on (the operator, 2026-12-13): on: after the harness rules on each test, "
                     "the supervisor answers one question with the result in hand: does it decide the whole idea, only the prediction, or only a part of the idea (which part)? "
                     "The ideas list shows its answer beside the ruling, and an idea counts as failed or confirmed only when the answer is the whole idea. Default off. "
+                    "A session that is continued keeps its own")
+    ap.add_argument("--instruments", choices=["on", "off"], help="a new session of an RDMA brief with --records on, the arm supervised (the operator, 2026-12-13: "
+                    "plans/2026-12-13-instruments-design.md): on: the researcher may write its own measuring code (the answer's field instrument), which the supervisor reviews and "
+                    "the harness builds and proves under the sandbox (instruments.py, sandbox.py) before its record is kept and read by series and measure. Default off. "
                     "A session that is continued keeps its own")
     ap.add_argument("--look-for", choices=["on", "off"], help="the arm supervised, a new session (the operator, 2026-12-13): on: the researcher's instructions say, after the work's purpose, "
                     "what to look at in each run before explaining a result (LOOK_FOR_TEXT: over time from its start, by group, by single flow or server, bad events and when; "
@@ -5486,6 +5641,18 @@ def main():
         tools.TOOLS = tools.TOOLS_RECORDS
         if not was:   # a continued session keeps the tools' lines it was given (session.json)
             brief["tools"] = rdma.records_told(brief["tools"])
+    # the instrument (2026-12-13, the operator's decision and standing order): a new session takes --instruments; a continued one keeps its own
+    kept_in = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("instruments", False)) if was else None
+    if was and a.instruments and (a.instruments == "on") != kept_in:
+        ap.error(f"session {SID} works {'with' if kept_in else 'without'} instruments, so --instruments {a.instruments} does not apply to it")
+    instruments_on = kept_in if was else a.instruments == "on"
+    if instruments_on and not was and not (records_on and arm == "supervised"):   # a new session: no empty folder is left behind
+        (tools.SESSION / "runs").rmdir()
+        tools.SESSION.rmdir()
+        ap.error("--instruments on needs --records on (its record is read as the records are) and the arm supervised (the supervisor reviews each instrument)")
+    INSTRUMENTS["on"] = instruments_on
+    if instruments_on and not was:   # the tools' lines: the instrument's line and its header, beside series and measure
+        brief["tools"] = {**brief["tools"], "instrument": instruments.told()}
     competitors = arm == "supervised" and (json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("competitors", False) if was else COMPETITORS or no_rival)   # a session keeps what it started with; the no-rival mode works with the questions' boxes
     COMP["on"] = competitors
     notebook = json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("notebook") == "on" if was else a.notebook == "on"   # a session keeps what it started with
@@ -5672,7 +5839,7 @@ def main():
         meta.write_text(json.dumps({"id": SID, "brief": brief["id"], "model": model, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                     "models": {"researcher": res_rec, **({"judge": dict(res_rec)} if arm == "hypotheses" and a.judge == "on" else {}),
                                                **({"supervisor": {"model": SUP["model"], "server": SERVERS[SUP["server"]], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), **({"temperature": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {})}} if arm == "supervised" else {})},
-                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"records": True} if records_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}),
+                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}),
                                               "researcher": {"model": RES["model"], "server_id": RES["server"], **({"providers": RES["providers"], "draft_rule": "on OpenRouter the harness ends the draft at draft_tokens, as the model server does"} if RES["server"] == "openrouter" else {}), **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature: the flag temperature is not sent"} if not RES["takes_temperature"] else {})},
                                               **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0 if SUP["takes_temperature"] else None, **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {}), **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": ("follows, honest, consistent" if no_rival else "follows, honest, consistent, correct") if competitors else "rival and defect", **({"rulings": "none: the harness rules from the checks (the no-rival mode)"} if no_rival else {}), "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)
@@ -6115,6 +6282,7 @@ def main():
                 user += (f"\n\nNEW IDS: the {'guesses' if arm == 'supervised' else 'whys'} you write in this answer are recorded as Y{n_y_now + 1}, Y{n_y_now + 2}, ... and your new hypotheses "
                          f"as H{n_h_now + 1}, H{n_h_now + 2}, ..., in the order you write them: name them by these ids (in from_why, competes_with, revises, tests and decision rules).")
             last, parsed, err, content, refused = (ledger[-1]["id"] if ledger else None), None, None, "", []
+            ins = None   # --instruments on: the answer's instrument (set when an attempt's answer is read)
             again = ""   # the second attempt of a turn is told why the first could not be used (it was asked the very same thing before: a refused answer cost a whole reply and taught nothing)
             CALLS["turn"] = turn
             nb_shown = notebook_block(ledger)   # the notebook the LEDGER part ends with ("" without --notebook on)
@@ -6154,7 +6322,8 @@ def main():
                 rq = [] if mode not in (None, "free") else (parsed.get("requests") or [])[:LOOKS if arm == "supervised" else REQUESTS_MOST]   # a free turn may look too (s048, 2026-11-22)   # looking is cheap in the supervised arm: more requests in one turn
                 if any(r.startswith(WAIT) for _, r in no):  # said once; the note shows it, and the report is then taken as it comes
                     asked = need_now = True
-                if any(ok.values()) or rq or ((parsed.get("findings") or parsed.get("decisions")) and mode not in ("budget", "report")):   # in the last turns only the report is a usable reply (the coherence audit, 2026-11-22)  # something in the answer can be used: it is accepted, without the refused parts
+                ins = parsed.get("instrument") if INSTRUMENTS["on"] and mode in (None, "free") and isinstance(parsed.get("instrument"), dict) else None   # --instruments on: one per answer
+                if any(ok.values()) or rq or ins or ((parsed.get("findings") or parsed.get("decisions")) and mode not in ("budget", "report")):   # in the last turns only the report is a usable reply (the coherence audit, 2026-11-22)  # something in the answer can be used: it is accepted, without the refused parts
                     err = None
                     break
                 again = ("\n\nYOUR ANSWER TO THIS TURN COULD NOT BE USED, AND YOU ARE ASKED ONCE MORE. What the harness refused, and why: " + " | ".join(f"{part}: {why}" for part, why in no)) if no else ""
@@ -6200,6 +6369,8 @@ def main():
                 qid = append(ledger, turn, "request", last, {"tool": q.get("tool"), "args": q.get("args") or {}})
                 tid = append(ledger, turn, "result", qid, {"tool": q.get("tool"), "result": out})
                 pending.append(tid)
+            if ins:   # --instruments on: the answer's instrument, reviewed, built and proved; its outcome is a reading of this turn
+                pending.append(instrument_step(model, brief, ledger, turn, last, ins, sup_log))
             ex, report = ok["experiment"], ok["report"]
             if not (ok["rethink"] or ok["whys"] or ok.get("joined") or ok["hypotheses"] or ok["drop"] or ok.get("shown") or ok["verdicts"] or ok["objections"] or ex is not None or report is not None or br):  # only requests
                 tool_only += not staying   # turns that only look, not replies (the coherence audit, 2026-11-22: a turn's continued replies counted as turns)

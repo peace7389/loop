@@ -38,7 +38,10 @@ Object.assign(EV, {
       case 'verdict': { const sup = r.by === 'supervisor';
         return { what: (sup ? (b.after ? 'second ruling on ' : 'ruling on ') : r.by === 'harness' ? 'ruling from the checks on ' : 'verdict on ') + (b.for || ''), says: e(b.result || ''), ground: G([['because', T(b.because)], sup && b.shows && ['the checks show', T(b.shows)], sup && b.fair === false && ['not a fair test', e(EV.SUP_DEFECT[b.defect] || b.defect || '')], b.changed && ['changed by the harness', T(b.changed)],
           b.after && ['after the objection', ids([b.after])], b.answer && ['its answer to the objection', T(b.answer)], b.checks && ['the checks', ids(b.checks)], b.next && ['next', T(b.next)]]), more: sup ? EV.tnShown(r.id) : null }; }
-      case 'review': { if (b.gate === 'close') return { what: `confirms the close ${b.for || ''} of ${b.finding || ''}: does ${(b.ideas || []).join(', ') || 'the idea'} answer it?`, says: b.answer === 'yes' ? 'yes: the close stands' : `no: ${b.finding || 'the finding'} is open again`,
+      case 'review': {
+        if (b.gate === 'instrument') return { what: `reads the instrument ${b.for || ''} before it is built`, says: b.decision === 'approved' ? 'approved' : 'sent back',   // --instruments on (2026-12-13)
+          ground: G([['only reads', b.only_reads ? 'yes' : 'no'], ['measures what it says', b.measures_what_it_says ? 'yes' : 'no'], ['because', T(b.because)]]), more: EV.tnShown(r.id), warn: b.decision !== 'approved' };
+        if (b.gate === 'close') return { what: `confirms the close ${b.for || ''} of ${b.finding || ''}: does ${(b.ideas || []).join(', ') || 'the idea'} answer it?`, says: b.answer === 'yes' ? 'yes: the close stands' : `no: ${b.finding || 'the finding'} is open again`,
           ground: G([['because', T(b.because)]]), more: EV.tnShown(r.id), warn: false };   /* --close-by-idea (2026-12-13) */
         if (b.gate === 'park') return { what: `judges the park ${b.for || ''} of ${b.finding || ''}: does it stand?`, says: b.answer === 'yes' ? 'yes: it stands' : `no: ${b.finding || 'the finding'} is open again`,
           ground: G([['because', T(b.because)]]), more: EV.tnShown(r.id), warn: false };   /* --run-start (2026-12-13) */
@@ -53,6 +56,8 @@ Object.assign(EV, {
             !ground && ['the rival it weighed', T(b.rival)], !ground && b.rival_outcome && ['under that rival the rule would', e(b.rival_outcome === 'held' ? 'hold too' : 'fail')], !ground && ['it would doubt the test if', T(b.doubt_if)], !ground && (b.rules || []).length && ['the rules it read', (b.rules || []).map(q => `<code>${e(q)}</code>`).join(' ; ')]]),
           more: EV.tnShown(r.id), warn: !ok }; }
       case 'objection': return { what: 'objects to the ruling ' + (b.to || ''), says: '', ground: G([['because', T(b.because)]]) };
+      case 'instrument': return { what: 'writes an instrument (its own measuring code)', says: T(b.says), ground: G([['every', b.every == null ? '' : e(b.every + ' s')], ['to run on', e((b.runs || []).join(', '))], ['no known number because', T(b.none_because)]]),
+        more: ['its code', String(b.code || '')] };
       case 'request': return { what: 'asks to look', says: `${e(b.tool || '')}(${e(Object.entries(b.args || {}).filter(([, v]) => v != null).map(([k, v]) => `${k}: ${v}`).join(', '))})`, ground: [] };
       case 'result': { const t = String(b.result == null ? '' : b.result); return { what: 'returns what ' + (b.tool || 'the tool') + ' read', says: e(cut(t, 150)), ground: [], more: t.length > 150 ? ['all of it', t.slice(0, 6000) + (t.length > 6000 ? '\n… (' + (t.length - 6000) + ' more characters in the record)' : '')] : null, warn: /^error/.test(t) }; }
       case 'note': return r.by === 'model' ? { what: 'observations', says: T(b.observations || b.text), ground: [] } : EV_DATA.refusal(r) ? { what: 'refuses a part of the answer: ' + b.part, says: '', ground: G([['because', T(b.reason || b.text)], b.reason && b.text && b.text !== b.reason && ['what it told the researcher', T(b.text)]]), warn: true } : { what: 'note', says: T(b.text), ground: [] };
