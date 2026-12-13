@@ -1005,11 +1005,11 @@ def room(model, system, draft, max_tokens):
     REMOTE_DRAFT (remote_room), every other call up to draft_tokens."""
     if not draft:
         return max_tokens, 0
-    if model in REMOTE and system == SUPERVISOR:
+    if model in REMOTE and is_sup(system):
         return remote_room(max_tokens)
-    if LOCAL_DRAFT and system == SUPERVISOR and max_tokens > AGAIN_TOKENS:   # the supervisor on the model server, with a room of its own (2026-12-11); its follow-up question keeps its 1,000 (the operator, 2026-11-22)
+    if LOCAL_DRAFT and is_sup(system) and max_tokens > AGAIN_TOKENS:   # the supervisor on the model server, with a room of its own (2026-12-11); its follow-up question keeps its 1,000 (the operator, 2026-11-22)
         return remote_room(max_tokens, LOCAL_DRAFT)
-    return max_tokens, draft_tokens(max_tokens, system == SUPERVISOR)
+    return max_tokens, draft_tokens(max_tokens, is_sup(system))
 
 
 def room_text(model, system, draft, max_tokens):
@@ -1030,7 +1030,7 @@ def think_limit(system, draft, max_tokens, usage):
         return None
     if isinstance(usage, dict) and ("provider" in usage or "draft_limit" in usage):   # the limit the harness kept (OpenRouter; the model server since 2026-12-08)
         return usage.get("draft_limit") or None
-    return draft_tokens(max_tokens, system == SUPERVISOR) if THINK["limit"] else None
+    return draft_tokens(max_tokens, is_sup(system)) if THINK["limit"] else None
 
 
 QUIET = threading.local()   # .on: this thread's call is not the one live_call.json follows (calls made together)
@@ -1201,7 +1201,7 @@ def ask_remote(model, system, user, schema, draft, temperature, max_tokens):
     The draft is counted by the model server's tokenizer: for another family of model (DeepSeek) the count is close, not exact.
     So the draft is counted as it comes in; at its limit the request is ended and a second one asks for the answer at once, the draft so far given
     back as the model's own message and no new draft (end_gently; 2026-11-30: 11 of 11 such answers in the answer format)."""
-    who = SUP if system == SUPERVISOR else RES   # the supervisor, or the researcher (and the judge of the arm hypotheses: the researcher's model)
+    who = SUP if is_sup(system) else RES   # the supervisor, or the researcher (and the judge of the arm hypotheses: the researcher's model)
     key = os.environ.get("OPENROUTER_API_KEY")
     if not key:
         raise ModelServerError(f"OPENROUTER_API_KEY is not set: the {'supervisor' if who is SUP else 'researcher'}'s model is on OpenRouter")
@@ -1259,14 +1259,122 @@ def stage(step, about=None, round_no=None, by=None, again=False):
         pass
 
 
+# ---- one name: "idea" (--one-name on, needs --ideas on; the operator, 2026-12-13: "One name for one object. With --ideas on, the agents and the
+# page say "idea" everywhere they now say "guess", "guess of why" or "why" ... Define it once in the instructions: "an idea is your proposed cause
+# for a result". Keep the stored record type "why" and the ids Y1, Y2"). Made where a call is sent (called, called_together): every text an agent
+# is sent is renamed, and so are the fields of its answer format (NAME_KEYS); its answer comes back to the harness under the old names, so the
+# ledger, the checks and the page read it as before. calls.jsonl keeps what was sent and what the model wrote.
+ONE_NAME = {"on": False}
+NAME_DEFINE = ("3. whys: your guesses of why a result came out so.", "3. ideas: an idea is your proposed cause for a result.")
+NAME_KEYS = {"whys": "ideas", "guesses": "ideas", "guess": "idea", "from_why": "from_idea"}
+
+
+def _like(word, was):
+    return word.upper() if was.isupper() else word[0].upper() + word[1:] if was[0].isupper() else word
+
+
+NAME_RULES = [(re.compile(p), r) for p, r in (
+    (re.escape(NAME_DEFINE[0]), NAME_DEFINE[1]),
+    (r"guess what in it \(not directly visible\) makes it so, and test that guess", "propose an idea of what in it (not directly visible) makes it so, and test that idea"),
+    (r"\byou guess again\b", "you write another idea"),
+    (r" \(whys\)", ""),
+    (r"\b(guess|guesses|Guess|Guesses|GUESS|GUESSES)( of why| OF WHY)(?= (it|a|the|this|its|that)\b)",
+     lambda m: _like("ideas" if m.group(1).lower().endswith("es") else "idea", m.group(1)) + m.group(2)),
+    (r"\b(a|A) (guess|Guess|GUESS)(?: of why| OF WHY)?\b",
+     lambda m: ("AN" if m.group(1) == "A" and m.group(2).isupper() else "An" if m.group(1) == "A" else "an") + " " + _like("idea", m.group(2))),
+    (r"\b(guess|guesses|Guess|Guesses|GUESS|GUESSES)(?: of why| OF WHY)?\b",
+     lambda m: _like("ideas" if m.group(1).lower().endswith("es") else "idea", m.group(1))),
+    (r"\b(whys|Whys|WHYS)\b", lambda m: _like("ideas", m.group(1))),
+    (r"\bfrom_why\b", "from_idea"),
+    (r"\bthe why explains\b", "the idea explains"),
+    (r"\b(a|A) why whose\b", lambda m: ("An" if m.group(1) == "A" else "an") + " idea whose"),
+)]
+
+
+def named(text):
+    """text as an agent of a --one-name session is sent it; the same again changes nothing."""
+    if not isinstance(text, str):
+        return text
+    for p, r in NAME_RULES:
+        text = p.sub(r, text)
+    return text
+
+
+def name_schema(schema):
+    """An answer format with the fields of NAME_KEYS renamed and its descriptions in the one name. Refuses a format that already has a field of the
+    new name beside an old one (its answer could not be given back)."""
+    if isinstance(schema, list):
+        return [name_schema(x) for x in schema]
+    if not isinstance(schema, dict):
+        return named(schema) if isinstance(schema, str) else schema
+    out = {}
+    for k, v in schema.items():
+        if k == "properties" and isinstance(v, dict):
+            new = [NAME_KEYS.get(p, p) for p in v]
+            if len(set(new)) != len(new):
+                raise ValueError(f"one name: the answer format's fields {list(v)} would share a name")
+            out[k] = {NAME_KEYS.get(p, p): name_schema(x) for p, x in v.items()}
+        elif k == "required" and isinstance(v, list):
+            out[k] = [NAME_KEYS.get(p, p) for p in v]
+        elif k == "description" and isinstance(v, str):
+            out[k] = named(v)
+        elif k in ("enum", "pattern", "const", "type"):
+            out[k] = v
+        else:
+            out[k] = name_schema(v)
+    return out
+
+
+def unname(answer, schema):
+    """An answer written in the renamed format, given back under the format's own field names (the fields renamed at that place only)."""
+    if isinstance(answer, list):
+        return [unname(x, (schema or {}).get("items") or {}) for x in answer]
+    if not isinstance(answer, dict) or not isinstance(schema, dict):
+        return answer
+    opts = [schema] + [o for o in (schema.get("anyOf") or []) if isinstance(o, dict) and o.get("properties")]
+    props = next((o["properties"] for o in opts if isinstance(o.get("properties"), dict)), {})
+    back = {NAME_KEYS[p]: p for p in props if p in NAME_KEYS}
+    return {back.get(k, k): unname(v, props.get(back.get(k, k)) or {}) for k, v in answer.items()}
+
+
+NAMED_SUP = {}
+def is_sup(system):
+    """Whether system is the supervisor's instructions, also as a --one-name session sends them."""
+    if system == SUPERVISOR:
+        return True
+    if not ONE_NAME["on"]:
+        return False
+    if "text" not in NAMED_SUP:
+        NAMED_SUP["text"] = named(SUPERVISOR)
+    return system == NAMED_SUP["text"]
+
+
+def named_call(system, user, schema):
+    """(system, user, schema) as sent in a --one-name session; as given when it is off."""
+    if not ONE_NAME["on"]:
+        return system, user, schema
+    return named(system), named(user), name_schema(schema)
+
+
+def named_back(content, schema):
+    """The model's answer, under the format's own field names again (unchanged when it is off, or when it is no JSON: the caller says so)."""
+    if not ONE_NAME["on"]:
+        return content
+    try:
+        return json.dumps(unname(json.loads(content), schema), ensure_ascii=False)
+    except (TypeError, ValueError):
+        return content
+
+
 def called(agent, model, system, user, schema, draft, temperature, max_tokens):
     t0 = time.time()
     LIVE["call"] = {"n": CALLS["n"] + 1, "turn": CALLS["turn"], "agent": agent, "step": CALLS.get("step"), "started": time.strftime("%Y-%m-%dT%H:%M:%S"), "t0": t0, "reasoning": "", "answer": ""}   # step: as calls.jsonl has it (the coherence audit, 2026-11-22: it was spread into the call)
     LIVE["last"] = 0.0
     live_write()
     user = user + room_text(model, system, draft, max_tokens)   # every request says its room (2026-12-08); calls.jsonl keeps the request as sent
+    system, user, sent = named_call(system, user, schema)   # one name (2026-12-13): as sent; off: unchanged
     try:
-        content, reasoning, finish_reason, usage = ask(model, system, user, schema, draft, temperature, max_tokens)
+        content, reasoning, finish_reason, usage = ask(model, system, user, sent, draft, temperature, max_tokens)
     except Exception as e:
         live_write(done=True, error=f"{type(e).__name__}: {' '.join(str(e).split())[:300]}")
         raise
@@ -1282,7 +1390,7 @@ def called(agent, model, system, user, schema, draft, temperature, max_tokens):
                                 "thinking_limit": think_limit(system, draft, max_tokens, usage)}) + "\n")
     except (OSError, TypeError, ValueError):
         pass   # the record of a call never stops the session
-    return content, reasoning, finish_reason, usage
+    return named_back(content, schema), reasoning, finish_reason, usage
 
 def called_together(specs):
     """Several calls of the model made at once (2026-11-27): specs = [(agent, model, system, user, schema, draft, temperature, max_tokens, step)].
@@ -1298,6 +1406,8 @@ def called_together(specs):
     if not specs:
         return []
     specs = [(s[0], s[1], s[2], s[3] + room_text(s[1], s[2], s[5], s[7]), *s[4:]) for s in specs]   # every request says its room (2026-12-08)
+    own = [s[4] for s in specs]   # one name (2026-12-13): each answer is given back under its own format's names
+    specs = [(s[0], s[1], *named_call(s[2], s[3], s[4]), *s[5:]) for s in specs]
     first = specs[0]
     LIVE["call"] = {"n": CALLS["n"] + 1, "turn": CALLS["turn"], "agent": first[0], "step": first[8], "started": time.strftime("%Y-%m-%dT%H:%M:%S"), "t0": time.time(), "reasoning": "", "answer": "",
                     "together": len(specs)}
@@ -1309,8 +1419,8 @@ def called_together(specs):
         with ThreadPoolExecutor(len(specs)) as pool:
             got = list(pool.map(lambda x: one(*x), enumerate(specs)))
     out = []
-    for s, (r, t0, t1) in zip(specs, got):
-        out.append(r)
+    for s, sc, (r, t0, t1) in zip(specs, own, got):
+        out.append(r if isinstance(r, Exception) else (named_back(r[0], sc), *r[1:]))
         if isinstance(r, Exception):
             continue
         content, reasoning, finish_reason, usage = r
@@ -5019,6 +5129,9 @@ def main():
     ap.add_argument("--close-by-idea", choices=["on", "off"], help="a new session with --ideas on and --test-look or --shown-by-reading on (the operator, 2026-12-13): "
                     "on: a finding is closed only by a decision that names an idea the ideas list shows as confirmed or shown by a reading (else refused with a note that "
                     "says what is missing), and the supervisor confirms each close in its next look; on a no the finding is DUE again. Default off. A session that is continued keeps its own")
+    ap.add_argument("--one-name", choices=["on", "off"], help="a new session with --ideas on (2026-12-13): on: the agents are sent \"idea\" wherever "
+                    "they were sent \"guess\", \"guess of why\" or \"whys\" (texts and the answer format's fields; the answers come back under the old names). "
+                    "Default off. A session that is continued keeps its own")
     ap.add_argument("--trim", choices=["on", "off"], help="a new session of the arm supervised with --no-rival on (item (f) of the four-principles review, "
                     "2026-12-13): on: the instructions without what each turn or the brief says again, or what only explains how the supervisor works inside "
                     "(TRIM_CUTS). Default off. A session that is continued keeps its own")
@@ -5161,6 +5274,16 @@ def main():
         tools.SESSION.rmdir()
         ap.error("--trim on is for the arm supervised with --no-rival on: its cuts are made in those instructions")
     TRIM["on"] = trim_on
+    # one name (2026-12-13): a new session takes --one-name (with --ideas on); a continued one keeps its own
+    kept_on = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("one_name", False)) if was else None
+    if was and a.one_name and (a.one_name == "on") != kept_on:
+        ap.error(f"session {SID} works {'with' if kept_on else 'without'} one name for the ideas, so --one-name {a.one_name} does not apply to it")
+    one_on = kept_on if was else a.one_name == "on"
+    if one_on and not was and not ideas:   # a new session: no empty folder is left behind
+        (tools.SESSION / "runs").rmdir()
+        tools.SESSION.rmdir()
+        ap.error("--one-name on needs --ideas on: it names the ideas the supervisor tracks")
+    ONE_NAME["on"] = one_on
     if RUN_START["on"] and not was:   # the brief's description, as both agents read it and as session.json keeps it
         brief["description"] = brief["description"].rstrip() + RUN_START_SENTENCE
     # A + B (2026-12-13, the operator: "Build A + B, run the checks, start its session"): a new session of an RDMA brief takes --records; a continued one keeps its own
@@ -5363,7 +5486,7 @@ def main():
         meta.write_text(json.dumps({"id": SID, "brief": brief["id"], "model": model, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                     "models": {"researcher": res_rec, **({"judge": dict(res_rec)} if arm == "hypotheses" and a.judge == "on" else {}),
                                                **({"supervisor": {"model": SUP["model"], "server": SERVERS[SUP["server"]], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), **({"temperature": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {})}} if arm == "supervised" else {})},
-                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"records": True} if records_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}),
+                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"records": True} if records_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}),
                                               "researcher": {"model": RES["model"], "server_id": RES["server"], **({"providers": RES["providers"], "draft_rule": "on OpenRouter the harness ends the draft at draft_tokens, as the model server does"} if RES["server"] == "openrouter" else {}), **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature: the flag temperature is not sent"} if not RES["takes_temperature"] else {})},
                                               **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0 if SUP["takes_temperature"] else None, **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {}), **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": ("follows, honest, consistent" if no_rival else "follows, honest, consistent, correct") if competitors else "rival and defect", **({"rulings": "none: the harness rules from the checks (the no-rival mode)"} if no_rival else {}), "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)

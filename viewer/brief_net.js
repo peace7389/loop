@@ -493,6 +493,7 @@ const BRIEF_NET = {
         ${fl('the supervisor’s findings', EV.findingsAllField(), 'default: unticked · ticked: each look of the supervisor raises as many findings as it sees, the most important first (the one that concerns the largest part of the result on top), shown to the researcher in that order · unticked: at most 2 a look')}
         ${fl('closing a finding', EV.closeByIdeaField(), 'default: unticked · ticked: only by a decision that names an idea the ideas list shows as confirmed or shown by a reading (else refused, with what is missing); the supervisor confirms each close in its next look, and on a no the finding is due again · unticked: as before')}
         ${fl('the instructions', EV.trimField(), 'default: unticked · ticked: without what each turn or the brief says again, or what only explains how the supervisor works inside (the four-principles review, item f) · unticked: as before')}
+        ${fl('one name', EV.oneNameField(), 'default: unticked · ticked: the agents and this page say &quot;idea&quot; for &quot;guess&quot; and &quot;why&quot; (the records keep Y1, Y2) · unticked: as before')}
         ${fl('the researcher’s AI model', EV.modelField('res'), 'default: local, the model on this machine · or a model on OpenRouter')}
         ${fl('the supervisor’s AI model', EV.modelField('sup'), 'default: DeepSeek V4 Flash on OpenRouter · or local, the model on this machine · only with a supervisor')}</div>`;
     const nets = (N.ctx.st || {}).network_briefs || [];
