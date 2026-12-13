@@ -142,13 +142,14 @@ Object.assign(EV, {
   // the ideas with their standing, from the ledger (--ideas on, 2026-12-12): not tested (open), tested, given up (folded)
   ideasList(ideas) {
     const e = EV.e, s = x => e(String(x == null ? '' : x));
-    return [['not tested', 'Not tested'], ['tested', 'Tested'], ['given up', 'Given up']].map(([k, t]) => { const of = ideas.filter(i => i.standing === k);
+    // --test-look (2026-12-13): confirmed and failed, only by a result the supervisor said decides the whole idea
+    return [['not tested', 'Not tested'], ['tested', 'Tested'], ['confirmed', 'Confirmed (a result decided the whole idea)'], ['failed', 'Failed (a result decided the whole idea)'], ['given up', 'Given up']].map(([k, t]) => { const of = ideas.filter(i => i.standing === k);
       return of.length ? `<details class="rp-ideas" data-standing="${s(k)}"${k === 'not tested' ? ' open' : ''}><summary class="sm"><b>${t}</b> · ${of.length}</summary><ul>${of.map(i => `<li data-idea="${s(i.id)}"><b>${EV.link(String(i.id || ''))}</b> <span class="sm">${s(i.says)}</span><br><span class="sm">The result it explains:</span> <span data-own="model">${s(i.result)}</span><br><span class="sm">The guess:</span> <span data-own="model">${s(i.guess)}</span>${(i.joined || []).length ? `<br><span class="sm">said again and joined to it in turn ${i.joined.map(j => s(j.turn)).join(', ')}</span>` : ''}</li>`).join('')}</ul></details>` : ''; }).join('');
   },
   // the report card's short form of the ideas: the counts, and the ideas not tested
   ideasBrief(ideas) {
     const e = EV.e, n = k => ideas.filter(i => i.standing === k).length, nt = ideas.filter(i => i.standing === 'not tested');
-    return `<p class="sm" id="pr-ideas" data-exact="1">${ideas.length} guess${ideas.length === 1 ? '' : 'es'} of why: ${n('tested')} tested, ${n('not tested')} not tested, ${n('given up')} given up · <a data-act="open" data-t="report" data-id="report">each with its standing in the full final report</a></p>`
+    return `<p class="sm" id="pr-ideas" data-exact="1">${ideas.length} guess${ideas.length === 1 ? '' : 'es'} of why: ${n('confirmed') ? n('confirmed') + ' confirmed, ' : ''}${n('failed') ? n('failed') + ' failed, ' : ''}${n('tested')} tested, ${n('not tested')} not tested, ${n('given up')} given up · <a data-act="open" data-t="report" data-id="report">each with its standing in the full final report</a></p>`
       + (nt.length ? `<ul class="sm pr-ideas-nt">${nt.map(i => `<li data-idea="${e(String(i.id))}"><b>${EV.link(String(i.id || ''))}</b> not tested: <span data-own="model">${e(String(i.guess || ''))}</span></li>`).join('')}</ul>` : '');
   },
 
@@ -180,3 +181,6 @@ EV.citesOpen = EV.citesOpen || {};
 document.getElementById('ev').addEventListener('toggle', ev => { const d = ev.target; if (!d || !d.matches) return;
   if (d.matches('details.rp-evs[data-cites]') && EV.M) { EV.citesOpen[`${EV.M.id}:${d.dataset.cites}`] = d.open; EV.store('ev-cites', d.open ? '1' : '0'); }
   else if (d.matches('details#q-fold')) EV.store('ev-qlist', d.open ? '1' : '0'); }, true);
+// the supervisor's look after each test (--test-look, 2026-12-13): what a result decides of its idea, in the harness's words (loop.DECIDES_SAYS)
+EV.DECIDES_SAYS = { whole: 'it decides the whole idea', prediction: 'it decides only the prediction', part: 'it decides only a part of the idea' };
+EV.DECIDES_SHORT = { whole: 'the whole idea', prediction: 'only the prediction', part: 'a part of the idea' };
