@@ -1,1 +1,1 @@
-390ff53 2026-12-04 Probe: each leaf's data on each of its uplinks (leaf<j>_up_spine<k>_gbps), not only the sums by kind of cable
+da63518 2026-12-13 Probe: each switch port's own columns with --probePorts (queue, marks, pauses, data sent), after all the others
