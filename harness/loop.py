@@ -757,6 +757,9 @@ def shown(r, st):
     if t == "review" and b.get("gate") == "shown_by_reading":
         return (f"by the supervisor, on {b['for']} (does the reading {b['reading']} show that the guess {b['guess']} {SHOWS.get(b.get('shows'), 'holds')}?): "
                 f"{b['answer']}. {flat(b['because'])}")
+    if t == "review" and b.get("gate") == "close":   # --close-by-idea on (2026-12-13): the supervisor's confirmation of a close
+        return (f"by the supervisor, on the close {b['for']} of {b['finding']} (does {', '.join(b.get('ideas') or []) or 'the idea'} answer it?): {b['answer']}. {flat(b['because'])}"
+                + (" The finding is open again." if b["answer"] == "no" else ""))
     if t == "review" and b.get("gate") == "park":   # --run-start on (2026-12-13): the supervisor's judgement of a park
         return (f"by the supervisor, on the park {b['for']} of {b['finding']} (does it stand?): {b['answer']}. {flat(b['because'])}"
                 + (" The finding is open again." if b["answer"] == "no" else ""))
@@ -1867,6 +1870,8 @@ def record_line(r, ledger):
     if r["type"] == "review" and b.get("gate") == "shown_by_reading":
         return (f"[{r['id']}] the supervisor, on {b.get('for')} (does the reading {b.get('reading')} show that the guess {b.get('guess')} {SHOWS.get(b.get('shows'), 'holds')}?): "
                 f"{b.get('answer')}. {flat(b.get('because') or '')}")
+    if r["type"] == "review" and b.get("gate") == "close":   # --close-by-idea on (2026-12-13)
+        return f"[{r['id']}] the supervisor, on the close {b.get('for')} of {b.get('finding')} (does {', '.join(b.get('ideas') or []) or 'the idea'} answer it?): {b.get('answer')}. {flat(b.get('because') or '')}"
     if r["type"] == "review" and b.get("gate") == "park":   # --run-start on (2026-12-13)
         return f"[{r['id']}] the supervisor, on the park {b.get('for')} of {b.get('finding')} (does it stand?): {b.get('answer')}. {flat(b.get('because') or '')}"
     if r["type"] == "review" and b.get("gate") == "test_look":   # --test-look on (2026-12-13)
@@ -2516,8 +2521,9 @@ def take_parks(ledger, turn, parks, answers, saw, log):
     return out
 
 
-def look_extra(ledger, claims, parks):
-    """The parts added to the supervisor's look after a reply, and their answers' fields: the claims (--shown-by-reading on), the parks (--run-start on)."""
+def look_extra(ledger, claims, parks, closes=()):
+    """The parts added to the supervisor's look after a reply, and their answers' fields: the claims (--shown-by-reading on), the parks (--run-start on),
+    the closes (--close-by-idea on)."""
     text, props = [], {}
     if claims:
         text.append(shown_part(ledger, claims))
@@ -2525,7 +2531,96 @@ def look_extra(ledger, claims, parks):
     if parks:
         text.append(parks_part(ledger, parks))
         props["parks"] = PARK_ANSWERS
+    if closes:
+        text.append(closes_part(ledger, closes))
+        props["closes"] = CLOSE_ANSWERS
     return "\n\n".join(text), props
+
+
+# ---- a finding is closed only by a tested idea (--close-by-idea on; 2026-12-13, the operator: "A finding can be closed only when the decision names an
+# idea that answers it and that idea is tested (the second look says "the whole idea") or shown by a reading. A close that names only readings or runs
+# is refused, with a note that says what is missing. The supervisor confirms each closing in its look, yes or no with one sentence, as it does for
+# parks. On a no the finding returns as due."). A close names an idea (a Y id) the ideas list shows as confirmed (a test whose result, in the
+# supervisor's look, decides the whole idea, and it held) or shown by a reading; an idea that failed, is contradicted by a reading, given up, or only
+# tested does not answer a finding (the harness's reading of "tested (the second look says the whole idea)": an idea that answers a finding must hold).
+# The other records it names stay with it; its reason is kept. The supervisor's next look confirms each close that still stands: on a no the harness
+# opens the finding again (a decision "reopen", of: close), and an open finding is DUE at once. Needs --ideas on, and --test-look or --shown-by-reading
+# on (without them no idea could close a finding).
+CLOSE_BY_IDEA = {"on": False}
+CLOSE_OLD = "close: refs names the evidence, checks, rulings or readings that explain it."
+CLOSE_NEW = ("close: refs names the idea that answers it, one the IDEAS list shows as confirmed or shown by a reading, and reason says how (one sentence); "
+             "the supervisor confirms each close in its next look, and on a no the finding is DUE again.")
+CLOSE_QUALIFY = ("confirmed", "shown by a reading")
+CLOSE_ASK = ("FOR EACH CLOSE ABOVE (by its id, for example A12): does the idea answer the finding, that is, does it explain the measured result the "
+             "finding names, with the numbers on record? Answer yes or no, and one sentence.")
+CLOSE_ANSWERS = {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["close", "answer", "because"],
+                                            "properties": {"close": {"type": "string"}, "answer": {"type": "string", "enum": ["yes", "no"]}, "because": {"type": "string"}}}}
+CLOSE_IS = {"not tested": "is not tested", "tested": "is tested, but no look says a result decides the whole idea", "failed": "failed",
+            "contradicted by a reading": "is contradicted by a reading", "given up": "is given up"}
+
+
+def close_missing(ledger, refs):
+    """--close-by-idea on: "" when refs name an idea the ideas list shows as confirmed or shown by a reading; else the note that says what is missing."""
+    ideas = {i["id"]: i for i in idea_list(ledger)}
+    ys = [x for x in refs if x in ideas]
+    if any(ideas[y]["standing"] in CLOSE_QUALIFY for y in ys):
+        return ""
+    head = ("a finding is closed only by an idea that answers it, one the IDEAS list shows as confirmed (its test, in the supervisor's look, decides the "
+            "whole idea) or shown by a reading")
+    if not ys:
+        return head + f": this close names {'only ' + ', '.join(refs) if refs else 'nothing'} and no idea. Missing: the idea (its Y id) in refs"
+    open_ = any(ideas[y]["standing"] in ("not tested", "tested") for y in ys)
+    return (head + ": " + "; ".join(f"{y} {CLOSE_IS.get(ideas[y]['standing'], 'is ' + ideas[y]['standing'])}" for y in ys)
+            + (". Missing: a test of it whose result decides the whole idea, or a reading that shows it (shown_by_reading)" if open_ else ". Missing: an idea that holds"))
+
+
+def closes_pending(ledger):
+    """--close-by-idea on: the researcher's closes the supervisor has not confirmed or refused yet and that still stand, asked in its next look."""
+    judged = {r["body"].get("for") for r in ledger if r["type"] == "review" and r["body"].get("gate") == "close"}
+    last = {r["body"].get("for"): r["id"] for r in ledger if r["type"] == "decision"}
+    return [r for r in ledger if r["type"] == "decision" and r.get("by") == "model" and r["body"].get("action") == "close" and r["id"] not in judged
+            and last.get(r["body"].get("for")) == r["id"]]
+
+
+def closes_part(ledger, closes):
+    """--close-by-idea on: the part of the supervisor's look that asks about the closes: each with its finding, the ideas it names (the result each
+    explains, the idea, its standing), the other records it names and the researcher's reason; then the question."""
+    fs, ideas = finding_states(ledger), {i["id"]: i for i in idea_list(ledger)}
+    out = "THE RESEARCHER CLOSED THESE FINDINGS, each with an idea that answers it:\n"
+    for c in closes:
+        b, f = c["body"], fs.get(c["body"]["for"]) or {}
+        refs = list(b.get("refs") or [])
+        out += (f"== {c['id']} (turn {c['turn']}): THE CLOSE OF {b['for']} ==\nTHE FINDING {b['for']} (raised by {'the researcher' if f.get('by') == 'model' else 'you'} "
+                f"in turn {f.get('turn', '?')}): {_flat(f.get('text', ''))}\n"
+                + "".join(f"THE IDEA {y} (turn {ideas[y]['turn']}): the result it explains: {_flat(ideas[y]['result'])} The idea: {_flat(ideas[y]['guess'])} "
+                          f"Its standing: {_cut(ideas[y]['says'], 600)}\n" for y in refs if y in ideas)
+                + (f"ALSO NAMED: {', '.join(x for x in refs if x not in ideas)}\n" if any(x not in ideas for x in refs) else "")
+                + f"THE RESEARCHER: {_flat(b.get('reason')) or '(no reason given)'}\n")
+    return out + "\n" + CLOSE_ASK
+
+
+def take_closes(ledger, turn, closes, answers, saw, log):
+    """--close-by-idea on: the supervisor's answers on the closes, a review record each (gate close, parent the close). No: the finding is opened again
+    (a decision "reopen" by the harness, of: close). A close it did not answer stays pending."""
+    got = {}
+    for x in answers or []:
+        m = re.match(r"\s*(A\d+)\b", str(x.get("close") or "")) if isinstance(x, dict) else None
+        if m and x.get("answer") in ("yes", "no") and str(x.get("because") or "").strip():
+            got.setdefault(m.group(1), x)
+    out = []
+    for c in closes:
+        x = got.get(c["id"])
+        if x is None:
+            continue
+        fid, because = c["body"]["for"], " ".join(str(x["because"]).split())
+        gid = append(ledger, turn, "review", c["id"], {"gate": "close", "for": c["id"], "finding": fid, "ideas": [y for y in c["body"].get("refs") or [] if re.fullmatch(r"Y\d+", y)],
+                                                       "answer": x["answer"], "because": because}, by="supervisor")
+        log(gid, "close", saw, x)
+        out.append(gid)
+        last = [r for r in ledger if r["type"] == "decision" and r["body"].get("for") == fid]
+        if x["answer"] == "no" and last and last[-1]["id"] == c["id"]:
+            out.append(append(ledger, turn, "decision", fid, {"for": fid, "action": "reopen", "refs": [], "reason": because, "after": gid, "of": "close"}, by="harness"))
+    return out
 
 
 def rule_from_checks(ledger, xid, hid, contested=None, review=None):
@@ -3720,7 +3815,7 @@ def finding_states(ledger):
             f.pop("reopened", None)
             f["links"] = list(dict.fromkeys(f["links"] + [x for x in f["refs"] if x not in out]))
         elif r["type"] == "decision" and b.get("for") in out and b.get("action") == "reopen" and r.get("by") == "harness":   # --run-start on: a park that did not stand
-            out[b["for"]].update(status="open", since=r["turn"], refs=[], reason="", reopened={"review": b.get("after"), "because": b.get("reason") or ""})
+            out[b["for"]].update(status="open", since=r["turn"], refs=[], reason="", reopened={"review": b.get("after"), "because": b.get("reason") or "", "of": b.get("of") or "park"})
     return out
 
 def finding_reach(ledger, links):
@@ -3887,7 +3982,8 @@ def findings_block(ledger, turn, mode):
     done = [f for f in fs.values() if f["status"] in ("closed", "same_as")]
     due = [f["id"] for f in live if finding_due(f, ledger, turn)]
     never = [f["id"] for f in live if f["status"] != "parked" and not finding_looked(f, ledger)]
-    state = lambda f: {"open": f"open again: its park did not stand ({f['reopened']['review']}: {_flat(f['reopened']['because'])[:200]})" if f.get("reopened") else "open", "working": f"working on it since turn {f['since']} ({', '.join(f['refs'])})", "parked": f"parked in turn {f['since']} ({_flat(f['reason'])[:200]})"}[f["status"]]
+    state = lambda f: {"open": (f"open again: {'the supervisor did not confirm its close' if f['reopened'].get('of') == 'close' else 'its park did not stand'} ({f['reopened']['review']}: "
+                                  f"{_flat(f['reopened']['because'])[:200]})") if f.get("reopened") else "open", "working": f"working on it since turn {f['since']} ({', '.join(f['refs'])})", "parked": f"parked in turn {f['since']} ({_flat(f['reason'])[:200]})"}[f["status"]]
     lines = [f"[{f['id']}] raised by {who(f)} in turn {f['turn']}; {state(f)}{'; DUE' if f['id'] in due else ''}: {_flat(f['text'])[:400]} (about {', '.join(f['about'])})" for f in live]
     if done:
         lines.append("Closed: " + "; ".join(f"{f['id']} " + (f"same as {(f['refs'] or ['?'])[0]}" if f["status"] == "same_as" else f"in turn {f['since']} by {', '.join(f['refs'])}") + f" ({_flat(f['text'])[:80]})" for f in done))
@@ -3980,7 +4076,7 @@ def settle_findings(t, ledger, turn, due_before, made, whys_made, goes_on=False)
             append(ledger, turn, "finding", None, {"about": list(dict.fromkeys(about)), "text": _flat(f["text"]), **finding_name(f)})
     kinds, of_run = _ref_kinds(ledger)
     fs, done = finding_states(ledger), set()
-    allowed = {"work": WORKS, "close": CLOSES, "same_as": ("finding",)}
+    allowed = {"work": WORKS, "close": CLOSES + (("why",) if CLOSE_BY_IDEA["on"] else ()), "same_as": ("finding",)}   # --close-by-idea on: a close names an idea
     for d in t.get("decisions") or []:
         fid = d.get("id") if isinstance(d, dict) else None
         part, act = f"decision for {fid}", d.get("action") if isinstance(d, dict) else None
@@ -3999,6 +4095,9 @@ def settle_findings(t, ledger, turn, due_before, made, whys_made, goes_on=False)
             continue
         good = [x for x in dict.fromkeys(refs) if kinds.get(x) in allowed.get(act, ()) and x != fid]
         left = [x for x in dict.fromkeys(refs) if x not in good]
+        if act == "close" and CLOSE_BY_IDEA["on"] and (miss := close_missing(ledger, good)):   # --close-by-idea on (2026-12-13): only by a tested idea that answers it
+            _note(ledger, turn, part, miss + (f"; not usable here: {', '.join(left)}" if left else ""))
+            continue
         if act == "park":
             if not text(d.get("reason")):
                 _note(ledger, turn, part, "park needs a reason: why not now")
@@ -4017,7 +4116,7 @@ def settle_findings(t, ledger, turn, due_before, made, whys_made, goes_on=False)
         if left:
             _note(ledger, turn, part, f"left out of its refs, not records a {act} decision can name: {', '.join(left)}; the decision stands with {', '.join(good)}", refused=False)
         done.add(fid)
-        append(ledger, turn, "decision", fid, {"for": fid, "action": act, "refs": good[:1] if act == "same_as" else good, "reason": _flat(d.get("reason")) if act == "park" else ""})
+        append(ledger, turn, "decision", fid, {"for": fid, "action": act, "refs": good[:1] if act == "same_as" else good, "reason": _flat(d.get("reason")) if act == "park" or (act == "close" and CLOSE_BY_IDEA["on"]) else ""})
     for y, named in whys_made:   # a why about a finding works on it, unless this answer decided on that finding itself
         for fid in named:
             if fid in fs and fid not in done and fs[fid]["status"] not in ("closed", "same_as"):
@@ -4787,6 +4886,10 @@ def built_texts(schema, system, brief, arm, competitors, short, rival=True):
             raise ValueError(f"the instructions: the measurement's fields stand {system.count(RECORDS_AFTER)} times; --records on expects once")
         system = system.replace(RECORDS_AFTER, RECORDS_AFTER + RECORDS_TEXT)
         schema = records_format(schema)
+    if CLOSE_BY_IDEA["on"] and IDEAS["on"] and arm == "supervised":   # --close-by-idea on (2026-12-13): the close clause of the findings' decisions
+        if system.count(CLOSE_OLD) != 1:
+            raise ValueError(f"the instructions: the close clause stands {system.count(CLOSE_OLD)} times; --close-by-idea on expects once")
+        system = system.replace(CLOSE_OLD, CLOSE_NEW)
     if SHOWN["on"] and IDEAS["on"] and arm == "supervised":   # --shown-by-reading on (2026-12-13): a reading may show a guess holds; one sentence after the ideas' sentences
         if system.count(SHOWN_AFTER) != 1:
             raise ValueError(f"the instructions: the ideas' sentence ends {system.count(SHOWN_AFTER)} times; --shown-by-reading on expects once")
@@ -4871,6 +4974,9 @@ def main():
     ap.add_argument("--findings-all", choices=["on", "off"], help="a new session (the operator, 2026-12-13): on: the supervisor's looks raise as many findings as it "
                     "sees, the most important first (the one that concerns the largest part of the result on top), and the researcher is shown them in that order; "
                     "off: at most 2 a look, as before. Default off. A session that is continued keeps its own")
+    ap.add_argument("--close-by-idea", choices=["on", "off"], help="a new session with --ideas on and --test-look or --shown-by-reading on (the operator, 2026-12-13): "
+                    "on: a finding is closed only by a decision that names an idea the ideas list shows as confirmed or shown by a reading (else refused with a note that "
+                    "says what is missing), and the supervisor confirms each close in its next look; on a no the finding is DUE again. Default off. A session that is continued keeps its own")
     ap.add_argument("--run-start", choices=["on", "off"], help="a new session (the operator, 2026-12-13: \"THE START OF A RUN IS PART OF THE EXPERIMENT\"): on: the brief's "
                     "description says that what happens before measuring begins belongs to the explanation, and a park whose reason puts a finding before the measured window is refused")
     ap.add_argument("--test-look", choices=["on", "off"], help="a new session with --no-rival on and --ideas on (the operator, 2026-12-13): on: after the harness rules on each test, "
@@ -4990,6 +5096,16 @@ def main():
     if was and a.findings_all and (a.findings_all == "on") != kept_fa:
         ap.error(f"session {SID} works {'without' if kept_fa else 'with'} a cap of 2 on the supervisor's findings a look, so --findings-all {a.findings_all} does not apply to it")
     FINDINGS_ALL["on"] = kept_fa if was else a.findings_all == "on"
+    # a finding is closed only by a tested idea (2026-12-13): a new session takes --close-by-idea; a continued one keeps its own
+    kept_cb = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("close_by_idea", False)) if was else None
+    if was and a.close_by_idea and (a.close_by_idea == "on") != kept_cb:
+        ap.error(f"session {SID} works {'with' if kept_cb else 'without'} findings closed only by a tested idea, so --close-by-idea {a.close_by_idea} does not apply to it")
+    close_on = kept_cb if was else a.close_by_idea == "on"
+    if close_on and not was and not (ideas and (test_look_on or shown_on)):   # a new session: no empty folder is left behind
+        (tools.SESSION / "runs").rmdir()
+        tools.SESSION.rmdir()
+        ap.error("--close-by-idea on needs --ideas on, and --test-look on or --shown-by-reading on (an idea closes a finding when it is confirmed or shown by a reading)")
+    CLOSE_BY_IDEA["on"] = close_on
     if RUN_START["on"] and not was:   # the brief's description, as both agents read it and as session.json keeps it
         brief["description"] = brief["description"].rstrip() + RUN_START_SENTENCE
     # A + B (2026-12-13, the operator: "Build A + B, run the checks, start its session"): a new session of an RDMA brief takes --records; a continued one keeps its own
@@ -5192,7 +5308,7 @@ def main():
         meta.write_text(json.dumps({"id": SID, "brief": brief["id"], "model": model, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                     "models": {"researcher": res_rec, **({"judge": dict(res_rec)} if arm == "hypotheses" and a.judge == "on" else {}),
                                                **({"supervisor": {"model": SUP["model"], "server": SERVERS[SUP["server"]], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), **({"temperature": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {})}} if arm == "supervised" else {})},
-                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"records": True} if records_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}),
+                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"records": True} if records_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}),
                                               "researcher": {"model": RES["model"], "server_id": RES["server"], **({"providers": RES["providers"], "draft_rule": "on OpenRouter the harness ends the draft at draft_tokens, as the model server does"} if RES["server"] == "openrouter" else {}), **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature: the flag temperature is not sent"} if not RES["takes_temperature"] else {})},
                                               **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0 if SUP["takes_temperature"] else None, **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {}), **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": ("follows, honest, consistent" if no_rival else "follows, honest, consistent, correct") if competitors else "rival and defect", **({"rulings": "none: the harness rules from the checks (the no-rival mode)"} if no_rival else {}), "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)
@@ -5824,19 +5940,22 @@ def main():
                     then = [r for r in ledger if r["turn"] < turn or r["type"] in ("why", "hypothesis", "finding", "decision", "drop")]
                     claims = shown_pending(ledger) if SHOWN["on"] else []   # --shown-by-reading on: the claims not answered yet, asked in this same look
                     parks = parks_pending(ledger) if RUN_START["on"] else []   # --run-start on: the parks not judged yet, asked in this same look
+                    closes = closes_pending(ledger) if CLOSE_BY_IDEA["on"] else []   # --close-by-idea on: the closes not confirmed yet, asked in this same look
                     try:
                         stage("look", due[-1])
-                        if claims or parks:
-                            items, saw, got = sup_findings_of(model, brief, then, due, also=look_extra(ledger, claims, parks))
+                        if claims or parks or closes:
+                            items, saw, got = sup_findings_of(model, brief, then, due, also=look_extra(ledger, claims, parks, closes))
                         else:
                             items, saw = sup_findings_of(model, brief, then, due)
                         take_sup_findings(ledger, turn, items, due[-1])
                         sup_log(due[-1], "findings", saw, {"findings": items, "about": due, **({"readings": list(got.get("readings") or [])} if claims else {}),
-                                                           **({"parks": list(got.get("parks") or [])} if parks else {})})
+                                                           **({"parks": list(got.get("parks") or [])} if parks else {}), **({"closes": list(got.get("closes") or [])} if closes else {})})
                         if claims:
                             take_shown(ledger, turn, claims, got.get("readings"), saw, sup_log)
                         if parks:
                             take_parks(ledger, turn, parks, got.get("parks"), saw, sup_log)
+                        if closes:
+                            take_closes(ledger, turn, closes, got.get("closes"), saw, sup_log)
                     except Exception as e:   # its look is not needed to go on: a note, and the session goes on (also at a model server error, as the look at the baseline was)
                         append(ledger, turn, "note", due[-1], {"text": f"the supervisor's look at {', '.join(due)} could not be read ({type(e).__name__}): no finding of its own"})
             if report is not None and (ran_now := [r["id"] for r in ledger if r["turn"] == turn and r["type"] == "experiment" and r.get("by") != "harness"]):   # the coherence audit, 2026-11-22: a report with an experiment was taken before its results

@@ -3,7 +3,7 @@
 // The operator's own simulation and sweep, on the Operator tab, are in evidence_oprun.js.
 // ======================================================================================================
 Object.assign(EV, {
-  nw: { policy: 'share', budget: '', draft: 'on', tokens: '', temp: '', baseline: true, arm: 'supervised', resmodel: '', supmodel: '', notebook: 'off', norival: true, ideas: true, testlook: false, shownread: false, lookfor: false, runstart: false, findingsall: false, records: false, changefixed: true, picture: false },  // blocks 6 and 7 of the set-up page; a researcher and a supervisor is what the form starts with (2026-11-25, the operator)
+  nw: { policy: 'share', budget: '', draft: 'on', tokens: '', temp: '', baseline: true, arm: 'supervised', resmodel: '', supmodel: '', notebook: 'off', norival: true, ideas: true, testlook: false, shownread: false, lookfor: false, runstart: false, findingsall: false, closebyidea: false, records: false, changefixed: true, picture: false },  // blocks 6 and 7 of the set-up page; a researcher and a supervisor is what the form starts with (2026-11-25, the operator)
   briefs: {},  // brief id -> its file (null: it cannot be read), fetched once
   briefOf(id) { if (id && !(id in EV.briefs)) { EV.briefs[id] = undefined; EV.json(`../briefs/${id}.json`).then(b => { EV.briefs[id] = b; EV.draw(); }); } return EV.briefs[id]; },
   // who rules on a test (block 7 of the set-up page): one AI that judges its own tests, or a researcher and a supervisor, a second AI asked apart from it
@@ -42,6 +42,7 @@ Object.assign(EV, {
   // a reading on record may show an idea holds (2026-12-13, the operator; loop.py --shown-by-reading): a new session's choice, unticked unless ticked, only with ideas
   shownReadField() { const can = EV.nw.arm === 'supervised' && EV.nw.ideas; return `<label style="font-weight:400" title="Only with ideas tracked. Ticked: the researcher may say that a reading on record already shows one of its ideas holds, as a passed test of it would (also when it gives up a hypothesis as already readable). The supervisor answers yes or no, with one sentence, in its look after the next reply (no call of its own); yes: the idea's standing is shown by a reading, with the reading's id. Unticked: as before"><input type="checkbox" data-ch="nw" data-k="shownread"${EV.nw.shownread && can ? ' checked' : ''}${can ? '' : ' disabled'}> the researcher may name it, the supervisor answers</label>`; },
   // the start of a run is part of the experiment (2026-12-13, the operator; loop.py --run-start): a new session's choice, unticked unless ticked
+  closeByIdeaField() { const n = EV.nw, can = n.arm === 'supervised' && n.ideas && (n.testlook || n.shownread); return `<label style="font-weight:400" title="Only with ideas tracked and with the supervisor's look after each test or readings that show an idea. Ticked: a finding is closed only by a decision that names an idea the ideas list shows as confirmed or shown by a reading; a close that names only readings or runs is refused, with a note that says what is missing. The supervisor confirms each close in its look after the next reply, yes or no with one sentence; on a no the finding is due again. Unticked: as before"><input type="checkbox" data-ch="nw" data-k="closebyidea"${n.closebyidea && can ? ' checked' : ''}${can ? '' : ' disabled'}> only by a tested idea</label>`; },
   findingsAllField() { return `<label style="font-weight:400" title="Ticked: each look of the supervisor raises as many findings as it sees, listed with the most important first (the one that concerns the largest part of the result on top), and the researcher is shown them in that order. Unticked: at most 2 a look, as before"><input type="checkbox" data-ch="nw" data-k="findingsall"${EV.nw.findingsall ? ' checked' : ''}> as many as it sees</label>`; },
   runStartField() { return `<label style="font-weight:400" title="Ticked: the brief's description, as both agents read it, ends with one sentence: “What happens before measuring begins is part of the experiment: the start of each run belongs to the explanation.” A finding parked because it lies before the measured window is refused, and the harness says why. Unticked: as before"><input type="checkbox" data-ch="nw" data-k="runstart"${EV.nw.runstart ? ' checked' : ''}> it belongs to the explanation</label>`; },
   // what to look for (2026-12-13, the operator; loop.py --look-for): a new session's choice, unticked unless ticked, only with a supervisor
@@ -69,6 +70,7 @@ Object.assign(EV, {
     if (n.arm === 'supervised' && n.ideas && n.shownread === true) o.shown_by_reading = true;
     if (n.runstart === true) o.run_start = true;
     if (n.findingsall === true) o.findings_all = true;
+    if (n.arm === 'supervised' && n.ideas && (n.testlook || n.shownread) && n.closebyidea === true) o.close_by_idea = true;
     if (n.records === true) o.records = true;
     if (n.notebook === 'on') o.notebook = 'on';
     if (n.changefixed === true && EV.setupKind() === 'rdma') o.change_fixed = true;
@@ -128,7 +130,7 @@ Object.assign(EV, {
         N.filledFrom = EV.s.from; N.s = N.fromBrief(g); N.s.id = id; N.past = []; N.ahead = [];
         // the session's run settings too, as the two-host and the RDMA forms do (brief_rdma.js openFrom)
         const f = (EV.fromMeta && EV.fromMeta.flags) || {}, nw = EV.nw; nw.budget = ''; nw.draft = f.draft || 'on'; nw.tokens = f.max_tokens == null ? '' : String(f.max_tokens); nw.temp = f.temperature == null ? '' : String(f.temperature);
-        nw.baseline = f.baseline !== false && f.baseline !== 'off'; nw.arm = f.arm === 'supervised' ? 'supervised' : 'hypotheses'; nw.resmodel = EV.resModelOf(f); nw.supmodel = EV.supModelOf(f); nw.notebook = f.notebook === 'on' ? 'on' : 'off'; nw.norival = true; nw.ideas = true; nw.testlook = f.test_look === true; nw.lookfor = f.look_for === true; nw.shownread = f.shown_by_reading === true; nw.runstart = f.run_start === true; nw.findingsall = f.findings_all === true; nw.records = f.records === true;
+        nw.baseline = f.baseline !== false && f.baseline !== 'off'; nw.arm = f.arm === 'supervised' ? 'supervised' : 'hypotheses'; nw.resmodel = EV.resModelOf(f); nw.supmodel = EV.supModelOf(f); nw.notebook = f.notebook === 'on' ? 'on' : 'off'; nw.norival = true; nw.ideas = true; nw.testlook = f.test_look === true; nw.lookfor = f.look_for === true; nw.shownread = f.shown_by_reading === true; nw.runstart = f.run_start === true; nw.findingsall = f.findings_all === true; nw.closebyidea = f.close_by_idea === true; nw.records = f.records === true;
         N.s.msg = { text: `Filled in from session ${EV.s.from} (its brief ${g.id}); it is saved under a new name, with the session's settings of its agents.` }; N.sync(); N.draw(); }
       return mounted;
     }
@@ -156,8 +158,9 @@ EV.chg = Object.assign(EV.chg || {}, {
     n[k] = t.type === 'checkbox' ? t.checked : t.value;  // a field never draws the page again: it would lose the cursor to its neighbour
     if (k === 'draft') { const el = document.querySelector('#new-setup input[data-k=tokens]'); if (el) el.placeholder = n.draft === 'on' ? 32000 : 3000; }
     // the supervisor's look needs no rival, ideas and the arm supervised: its box follows them in place (the page is not drawn again); one that can no longer be used is unticked
-    if (k === 'norival' || k === 'ideas' || k === 'arm') { const can = n.arm === 'supervised' && !!n.norival && !!n.ideas; document.querySelectorAll('input[data-k="testlook"]').forEach(b => { b.disabled = !can; if (!can) b.checked = false; }); if (!can) n.testlook = false;
-      const can2 = n.arm === 'supervised' && !!n.ideas; document.querySelectorAll('input[data-k="shownread"]').forEach(b => { b.disabled = !can2; if (!can2) b.checked = false; }); if (!can2) n.shownread = false; } },
+    if (k === 'norival' || k === 'ideas' || k === 'arm' || k === 'testlook' || k === 'shownread') { const can = n.arm === 'supervised' && !!n.norival && !!n.ideas; document.querySelectorAll('input[data-k="testlook"]').forEach(b => { b.disabled = !can; if (!can) b.checked = false; }); if (!can) n.testlook = false;
+      const can2 = n.arm === 'supervised' && !!n.ideas; document.querySelectorAll('input[data-k="shownread"]').forEach(b => { b.disabled = !can2; if (!can2) b.checked = false; }); if (!can2) n.shownread = false;
+      const can3 = n.arm === 'supervised' && !!n.ideas && !!(n.testlook || n.shownread); document.querySelectorAll('input[data-k="closebyidea"]').forEach(b => { b.disabled = !can3; if (!can3) b.checked = false; }); if (!can3) n.closebyidea = false; } },
 });
 EV.inp = Object.assign(EV.inp || {}, { nw(t) { EV.chg.nw(t); } });  // as it is typed, so that a value that cannot be used is refused at once
 EV.act = Object.assign(EV.act || {}, {

@@ -38,7 +38,9 @@ Object.assign(EV, {
       case 'verdict': { const sup = r.by === 'supervisor';
         return { what: (sup ? (b.after ? 'second ruling on ' : 'ruling on ') : r.by === 'harness' ? 'ruling from the checks on ' : 'verdict on ') + (b.for || ''), says: e(b.result || ''), ground: G([['because', T(b.because)], sup && b.shows && ['the checks show', T(b.shows)], sup && b.fair === false && ['not a fair test', e(EV.SUP_DEFECT[b.defect] || b.defect || '')], b.changed && ['changed by the harness', T(b.changed)],
           b.after && ['after the objection', ids([b.after])], b.answer && ['its answer to the objection', T(b.answer)], b.checks && ['the checks', ids(b.checks)], b.next && ['next', T(b.next)]]), more: sup ? EV.tnShown(r.id) : null }; }
-      case 'review': { if (b.gate === 'park') return { what: `judges the park ${b.for || ''} of ${b.finding || ''}: does it stand?`, says: b.answer === 'yes' ? 'yes: it stands' : `no: ${b.finding || 'the finding'} is open again`,
+      case 'review': { if (b.gate === 'close') return { what: `confirms the close ${b.for || ''} of ${b.finding || ''}: does ${(b.ideas || []).join(', ') || 'the idea'} answer it?`, says: b.answer === 'yes' ? 'yes: the close stands' : `no: ${b.finding || 'the finding'} is open again`,
+          ground: G([['because', T(b.because)]]), more: EV.tnShown(r.id), warn: false };   /* --close-by-idea (2026-12-13) */
+        if (b.gate === 'park') return { what: `judges the park ${b.for || ''} of ${b.finding || ''}: does it stand?`, says: b.answer === 'yes' ? 'yes: it stands' : `no: ${b.finding || 'the finding'} is open again`,
           ground: G([['because', T(b.because)]]), more: EV.tnShown(r.id), warn: false };   /* --run-start (2026-12-13) */
         if (b.gate === 'shown_by_reading') return { what: `answers on ${b.for || ''}: does the reading ${b.reading || ''} show that the guess ${b.guess || ''} ${b.shows === 'wrong' ? 'is wrong' : 'holds'}?`, says: b.answer === 'yes' ? `yes: the guess stands as ${b.shows === 'wrong' ? 'contradicted' : 'shown'} by that reading` : 'no',
           ground: G([['because', T(b.because)]]), more: EV.tnShown(r.id), warn: false };
