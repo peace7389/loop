@@ -4431,7 +4431,11 @@ def record_findings(t, ledger, turn):
 def findings_first(t, ledger, turn):
     """--findings-first on: the answer's findings are recorded before its ideas, so that an idea can name one (findings_in_whys then reads it as
     the records it rests on). The answer names a new finding by the id it will get, in order (F4, F5 after F3). When one is left out with a note,
-    the ids after it are mapped to the ids they got, and an idea or a decision that names the one left out is told so."""
+    the ids after it are mapped to the ids they got, and an idea or a decision that names the one left out is told so. An answer with a finding that
+    rests on a record it has not made yet (a reading it asks for) keeps all its findings for the end of the turn, as before."""
+    kinds, of_run = _ref_kinds(ledger)
+    if any(isinstance(a, str) and a != "brief" and of_run(a) not in kinds for f in t.get("findings") or [] if isinstance(f, dict) and isinstance(f.get("about"), list) for a in f["about"]):
+        return t   # a finding rests on a record this answer has not made yet (a reading it asks for): its findings at the end of the turn, as before
     n0 = sum(r["type"] == "finding" for r in ledger)
     got = record_findings(t, ledger, turn)
     t["_findings_done"] = True
