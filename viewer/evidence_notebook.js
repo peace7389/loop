@@ -246,7 +246,7 @@ Object.assign(EV, {
     if (now.worth !== 'revised') { const g = EV.guessRefutedBy(w.id); if (g) now = { worth: 'refuted', by: g.v.id, turn: g.v.turn, ruling: g.how, own: g.own }; }
     return now; },
   whyPill(w) { const now = EV.whyNow(w), e = EV.e, word = EV.WHY_NOW[now.worth] + (now.worth === 'revised' || now.ruling ? ' by ' + now.by : '');
-    const how = now.ruling === 'fits' ? `refuted by the ruling ${now.by} in turn ${now.turn}: ${now.own === true ? 'a fair test of a hypothesis that follows from it gave a result that does not fit it' : now.own === false ? 'it competed for the result of a fair test, and the result does not fit it' : "a fair test's result did not fit it"}` : now.ruling === 'all' ? `refuted in turn ${now.turn}: every hypothesis from it was ruled refuted (the last by ${now.by})` : '';
+    const how = now.ruling === 'fits' ? `refuted by the ruling ${now.by} in turn ${now.turn}: ${now.own === true ? 'a fair test of a hypothesis that follows from it gave a result that does not fit it' : now.own === false ? 'it competed for the result of a fair test, and the result does not fit it' : "a fair test's result did not fit it"}` : now.ruling === 'all' ? `refuted in turn ${now.turn}: every hypothesis from it was ruled refuted (the last by ${now.by})` : now.ruling === 'whole' ? `failed in turn ${now.turn}: the ruling ${now.by} refuted a hypothesis from it, and the supervisor’s look says the result decides the whole idea` : '';
     return `<span class="pill" data-now="${e(now.worth)}" title="${e(how || (now.by ? `stated as “${EV.WHY_NOW[w.worth]}” in turn ${w.turn}; ${now.worth === 'revised' ? `replaced by the better guess ${now.by}` : `looked at again (${now.by})`} in turn ${now.turn}` : `as the AI stated it in turn ${w.turn}`))}">${e(word)}</span>`; },
   // The ruling that stands on a hypothesis at the step the page is at, as the harness reads it (loop.standing_ruling): its last ruling by the supervisor (by the harness in the no-rival mode), or,
   // after a second look that let the first ruling stand, the first one (a raw record)
@@ -257,6 +257,7 @@ Object.assign(EV, {
   // The ruling that refutes a guess, as the harness decides it (loop.guess_refutations, stage 5 of the coherence audit): a guess that does not fit the
   // result of a test its standing ruling found fair (how "fits"), or a guess every hypothesis of which was ruled refuted (how "all"); null: not refuted
   guessRefutedBy(y) { const M = EV.M; if (!M.supervised) return null; let out = null; const own = [];
+    if (((M.meta || {}).flags || {}).test_look) { const d = EV.ideaDecided().dec[y]; return d && d.st === 'failed' ? { v: M.byId[d.v], how: 'whole', own: true } : null; }   /* --test-look: only a whole-idea look fails an idea */
     M.hyps.forEach(h => { if (!EV.seen(h.id)) return; const v = EV.standRuling(h.id); if (h.from_why === y) own.push(v);
       if (!out && v && v.body.fair && !v.body.fits_contradicted && (v.body.fits || {})[y] === 'does not fit' && !EV.fitSpared(v.body, y)) out = { v, how: 'fits', own: v.body.follows == null ? null : h.from_why === y }; });
     if (!out && own.length && own.every(v => v && v.body.result === 'refuted')) out = { v: own[own.length - 1], how: 'all' };

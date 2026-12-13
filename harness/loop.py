@@ -753,9 +753,13 @@ def shown(r, st):
     if t == "drop":
         return f"{b['for']}: {flat(b['why'])}"
     if t == "shown_by_reading":   # --shown-by-reading on (2026-12-13): the researcher's claim
-        return f"{b['guess']} by the reading {b['reading']}: {flat(b['how'])}"
+        return f"the reading {b['reading']} shows that {b['guess']} {SHOWS.get(b.get('shows'), 'holds')}: {flat(b['how'])}"
     if t == "review" and b.get("gate") == "shown_by_reading":
-        return f"by the supervisor, on {b['for']} (does the reading {b['reading']} show that the guess {b['guess']} holds?): {b['answer']}. {flat(b['because'])}"
+        return (f"by the supervisor, on {b['for']} (does the reading {b['reading']} show that the guess {b['guess']} {SHOWS.get(b.get('shows'), 'holds')}?): "
+                f"{b['answer']}. {flat(b['because'])}")
+    if t == "review" and b.get("gate") == "park":   # --run-start on (2026-12-13): the supervisor's judgement of a park
+        return (f"by the supervisor, on the park {b['for']} of {b['finding']} (does it stand?): {b['answer']}. {flat(b['because'])}"
+                + (" The finding is open again." if b["answer"] == "no" else ""))
     if t == "experiment":
         sims = "; ".join(f"{x['label']} {{{', '.join(f'{k}={v}' for k, v in x['params'].items()) or 'defaults'}}}"
                          + ("".join(f" [{k}: asked {a}, used {u}]" for k, (a, u) in x["clamped"].items())) + (f" [{fixed_items_say(x['fixed'])}]" if x.get("fixed") else "") for x in b["runs"])
@@ -1858,9 +1862,13 @@ def record_line(r, ledger):
     if r["type"] == "result":   # in full, as the researcher's ledger holds it (until 2026-11-22: one line of 1,500 characters)
         return reading(r, {x["id"]: x for x in ledger})
     if r["type"] == "shown_by_reading":   # --shown-by-reading on (2026-12-13)
-        return f"[{r['id']}] the researcher names the reading {b.get('reading')} as showing that the guess {b.get('guess')} holds: {flat(b.get('how') or '')}"
+        return (f"[{r['id']}] the researcher names the reading {b.get('reading')} as showing that the guess {b.get('guess')} {SHOWS.get(b.get('shows'), 'holds')}: "
+                f"{flat(b.get('how') or '')}")
     if r["type"] == "review" and b.get("gate") == "shown_by_reading":
-        return f"[{r['id']}] the supervisor, on {b.get('for')} (does the reading {b.get('reading')} show that the guess {b.get('guess')} holds?): {b.get('answer')}. {flat(b.get('because') or '')}"
+        return (f"[{r['id']}] the supervisor, on {b.get('for')} (does the reading {b.get('reading')} show that the guess {b.get('guess')} {SHOWS.get(b.get('shows'), 'holds')}?): "
+                f"{b.get('answer')}. {flat(b.get('because') or '')}")
+    if r["type"] == "review" and b.get("gate") == "park":   # --run-start on (2026-12-13)
+        return f"[{r['id']}] the supervisor, on the park {b.get('for')} of {b.get('finding')} (does it stand?): {b.get('answer')}. {flat(b.get('because') or '')}"
     if r["type"] == "review" and b.get("gate") == "test_look":   # --test-look on (2026-12-13)
         return (f"[{r['id']}] the supervisor's look at the ruling {b.get('verdict')} on {b.get('for')} (the idea {b.get('idea')}): {DECIDES_SAYS.get(b.get('decides'), b.get('decides'))}"
                 + (f" ({flat(b['part'])})" if b.get("decides") == "part" and b.get("part") else "") + f". {flat(b.get('because') or '')}")
@@ -2324,18 +2332,23 @@ def look_of(ledger, vid):
 # answers in its look after a reply (sup_findings_of), the next one it makes (no call of its own): a review record (gate shown_by_reading, parent the
 # claim) with yes or no and one sentence. Yes: the guess stands as shown by that reading (idea_list). Needs --ideas on.
 SHOWN = {"on": False}
-SHOWN_AFTER = "testing one is your choice."   # the end of the ideas' sentences in the instructions (IDEAS_CHAIN): the one sentence goes after it
-# one sentence within the instructions limit of 10,500 characters (with --records on the next session's instructions had 10,373); the rest of what it
-# means stands in the field's description in the answer format, which the limit does not count (2026-12-13)
-SHOWN_TEXT = " If a reading on record already shows a guess holds, name both in shown_by_reading; the supervisor says whether it agrees."
-SHOWN_FIELD = {"type": "array", "description": ("readings on record that already show one of your guesses holds, as a passed test of it would (also when you give up a "
-                                                 "hypothesis as already readable): the supervisor is asked whether each does; if it agrees, the guess stands as shown by that reading; may be empty"),
-               "items": {"type": "object", "additionalProperties": False, "required": ["guess", "reading", "how"],
+SHOWN_AFTER = "testing one is your choice."   # the end of the ideas' sentences in the instructions (IDEAS_CHAIN): the rule goes after it
+# The rule in full stands in the instructions and counts under their limit of 10,500 characters (the operator, 2026-12-13: the answer format's
+# descriptions are not read by the model: on the local model server the format only constrains what it writes). The operator's answer of the same
+# evening: a reading may also show an idea wrong; with the supervisor's yes the standing is "contradicted by a reading".
+SHOWN_TEXT = (" A reading on record that already shows a guess holds, or that it is wrong, as a test of it would (also one for which you give up a hypothesis "
+              "as already readable), goes in shown_by_reading: guess, reading, shows (holds or wrong) and how (one sentence); if the supervisor agrees, "
+              "the guess stands as shown or contradicted by that reading.")
+SHOWS = {"holds": "holds", "wrong": "is wrong"}
+SHOWN_FIELD = {"type": "array", "description": "readings on record that already show a guess holds or is wrong; may be empty",
+               "items": {"type": "object", "additionalProperties": False, "required": ["guess", "reading", "shows", "how"],
                          "properties": {"guess": {"type": "string", "description": "the guess's id (for example Y3)"},
                                         "reading": {"type": "string", "description": "the reading's id (for example T5)"},
-                                        "how": {"type": "string", "description": "one sentence: which of the reading's numbers show that the guess holds"}}}}
-SHOWN_ASK = ("FOR EACH CLAIM ABOVE (an item of readings, by its id, for example L1): does the reading show that the guess holds, as a passed test of the guess "
-             "would? Answer yes or no, and one sentence. Yes only when the reading's own numbers show what the guess says, not only that they do not contradict it.")
+                                        "shows": {"type": "string", "enum": list(SHOWS), "description": "holds or wrong"},
+                                        "how": {"type": "string", "description": "one sentence: which of the reading's numbers show it"}}}}
+SHOWN_ASK = ("FOR EACH CLAIM ABOVE (by its id, for example L1): does the reading show what the researcher says, that the guess holds or that it is wrong, "
+             "as a test of the guess would? Answer yes or no, and one sentence. Yes only when the reading's own numbers show it, not only that they do not "
+             "contradict it (or do not support it).")
 SHOWN_ANSWERS = {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["claim", "answer", "because"],
                                             "properties": {"claim": {"type": "string"}, "answer": {"type": "string", "enum": ["yes", "no"]}, "because": {"type": "string"}}}}
 
@@ -2363,16 +2376,16 @@ def shown_pending(ledger):
 
 
 def shown_part(ledger, claims):
-    """--shown-by-reading on: the part of the supervisor's look that asks about the claims: each with the result its guess is about, the guess, the
-    reading in full (as the researcher's ledger holds it) and the researcher's sentence; then the question."""
+    """--shown-by-reading on: the part of the supervisor's look that asks about the claims: each with what it says (holds or is wrong), the result its
+    guess is about, the guess, the reading in full (as the researcher's ledger holds it) and the researcher's sentence; then the question."""
     by, forms, flat = {r["id"]: r for r in ledger}, reading_forms(ledger), lambda v: " ".join(str(v).split())
-    out = "THE RESEARCHER SAYS A READING ON RECORD ALREADY SHOWS THAT A GUESS HOLDS:\n"
+    out = "THE RESEARCHER SAYS A READING ON RECORD ALREADY SHOWS THAT A GUESS HOLDS, OR THAT IT IS WRONG:\n"
     for c in claims:
         b = c["body"]
         w = by.get(b["guess"]) or {"turn": "?", "body": {}}
-        out += (f"== {c['id']} (turn {c['turn']}): THE READING {b['reading']} AND THE GUESS {b['guess']} ==\nTHE RESULT the guess is about: {flat(w['body'].get('result'))}\n"
-                f"THE GUESS {b['guess']} (turn {w['turn']}): {flat(w['body'].get('guess'))}\nTHE READING {b['reading']}:\n{forms.get(b['reading'], '(not in the ledger)')}\n"
-                f"THE RESEARCHER: {flat(b['how'])}\n")
+        out += (f"== {c['id']} (turn {c['turn']}): THE READING {b['reading']} SHOWS THAT THE GUESS {b['guess']} {SHOWS.get(b.get('shows'), 'holds').upper()} ==\n"
+                f"THE RESULT the guess is about: {flat(w['body'].get('result'))}\nTHE GUESS {b['guess']} (turn {w['turn']}): {flat(w['body'].get('guess'))}\n"
+                f"THE READING {b['reading']}:\n{forms.get(b['reading'], '(not in the ledger)')}\nTHE RESEARCHER: {flat(b['how'])}\n")
     return out + "\n" + SHOWN_ASK
 
 
@@ -2389,27 +2402,58 @@ def take_shown(ledger, turn, claims, answers, saw, log):
         x = got.get(c["id"])
         if x is not None:
             gid = append(ledger, turn, "review", c["id"], {"gate": "shown_by_reading", "for": c["id"], "guess": c["body"]["guess"], "reading": c["body"]["reading"],
-                                                           "answer": x["answer"], "because": " ".join(str(x["because"]).split())}, by="supervisor")
+                                                           "shows": c["body"].get("shows", "holds"), "answer": x["answer"], "because": " ".join(str(x["because"]).split())},
+                         by="supervisor")
             log(gid, "shown_by_reading", saw, x)
             out.append(gid)
     return out
 
 
 def shown_by(ledger):
-    """--shown-by-reading on: {guess: {reading, claim, review, because}} for each guess a reading on record shows holds, as the supervisor agreed (its latest yes)."""
+    """--shown-by-reading on: {guess: {reading, claim, review, because, shows}}: the latest claim on each guess the supervisor agreed with (holds: the
+    guess is shown by the reading; wrong: contradicted by it)."""
     claims = {r["id"]: r for r in ledger if r["type"] == "shown_by_reading"}
     out = {}
     for r in ledger:
         if r["type"] == "review" and r["body"].get("gate") == "shown_by_reading" and r["body"].get("answer") == "yes" and r["body"].get("for") in claims:
             c = claims[r["body"]["for"]]
-            out[c["body"]["guess"]] = {"reading": c["body"]["reading"], "claim": c["id"], "review": r["id"], "because": r["body"].get("because")}
+            out[c["body"]["guess"]] = {"reading": c["body"]["reading"], "claim": c["id"], "review": r["id"], "because": r["body"].get("because"), "shows": c["body"].get("shows", "holds")}
     return out
+
+
+def shown_claims(ledger, y, final=False):
+    """--shown-by-reading on: every reading named for the guess y, with what the supervisor answered: agreed, not agreed, or (not answered) waiting for
+    its next look; at the final report: claimed, not checked (the operator, 2026-12-13: "A claim never answered is shown in the report as 'claimed,
+    not checked'")."""
+    ans = {r["body"].get("for"): r for r in ledger if r["type"] == "review" and r["body"].get("gate") == "shown_by_reading"}
+    out = []
+    for c in (r for r in ledger if r["type"] == "shown_by_reading" and r["body"].get("guess") == y):
+        a = ans.get(c["id"])
+        out.append({"claim": c["id"], "reading": c["body"]["reading"], "shows": c["body"].get("shows", "holds"),
+                    "status": ("claimed, not checked" if final else "waiting for the supervisor") if a is None else "agreed" if a["body"].get("answer") == "yes" else "not agreed",
+                    **({"review": a["id"], "because": a["body"].get("because") or ""} if a is not None else {})})
+    return out
+
+
+def shown_said(ledger, y, final=False):
+    """--shown-by-reading on: the readings named for the guess y that the supervisor did not agree with, or has not answered yet, in words ("" if none)."""
+    out = []
+    for c in shown_claims(ledger, y, final):
+        head = f"the reading {c['reading']} named as showing it {SHOWS.get(c['shows'], 'holds')} ({c['claim']})"
+        if c["status"] == "not agreed":
+            out.append(f"{head}: the supervisor: no, {_cut(c['because'], 160)}")
+        elif c["status"] in ("claimed, not checked", "waiting for the supervisor"):
+            out.append(f"{head}: " + ("claimed, not checked" if c["status"] == "claimed, not checked" else "the supervisor has not answered yet"))
+    return "; ".join(out)
 
 
 # ---- the start of a run is part of the experiment (--run-start on; 2026-12-13, the operator: "Say in the brief's description that what happens before
 # measuring begins belongs to the explanation. "Before the measured window" is not accepted as a reason to park a finding. The harness refuses such a
 # park and says why."). The sentence goes at the end of the brief's description, which both agents read (a new session's; session.json keeps it);
-# a park whose reason puts the finding before the measured window is refused with RUN_START_REFUSED (settle_findings).
+# a park whose reason puts the finding before the measured window is refused with RUN_START_REFUSED (settle_findings). The operator's answer of the
+# same evening: "Let the supervisor judge each park in its look, yes or no with one sentence. Keep the text pattern as a first, quick refusal": every
+# park that passes the pattern is asked in the supervisor's next look (no call of its own); no: the harness opens the finding again (a decision
+# "reopen" by the harness), and it is due at once.
 RUN_START = {"on": False}
 RUN_START_SENTENCE = " What happens before measuring begins is part of the experiment: the start of each run belongs to the explanation."
 BEFORE_WINDOW = re.compile(r"\b(?:before|outside|prior to|ahead of|precede\w*)\s+(?:the\s+|its\s+|our\s+|each\s+)?(?:measur\w*|\d+(?:\.\d+)?\s*ms\b)|\bpre-?measur\w*|\bunmeasured\b"
@@ -2417,6 +2461,11 @@ BEFORE_WINDOW = re.compile(r"\b(?:before|outside|prior to|ahead of|precede\w*)\s
 RUN_START_REFUSED = ("a finding is not parked because it lies before the measured window: what happens before measuring begins belongs to the explanation "
                      "(the brief's description says so). Work on it (a reading of the run's start, for example a series from 0 ms), close it with what explains it, "
                      "or park it for another reason")
+PARK_ASK = ("FOR EACH PARK ABOVE (by its id, for example A12): does it stand? It does not stand when its reason sets the finding aside because it happens "
+            "before measuring begins or outside the measured window, in any words: what happens before measuring begins belongs to the explanation. "
+            "Answer yes (it stands) or no, and one sentence.")
+PARK_ANSWERS = {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["park", "answer", "because"],
+                                           "properties": {"park": {"type": "string"}, "answer": {"type": "string", "enum": ["yes", "no"]}, "because": {"type": "string"}}}}
 
 
 def before_window(reason):
@@ -2424,18 +2473,59 @@ def before_window(reason):
     return bool(BEFORE_WINDOW.search(str(reason or "")))
 
 
-def shown_said(ledger, y):
-    """--shown-by-reading on: the readings named for the guess y that the supervisor did not agree show it holds, or has not answered yet, in words ("" if none)."""
-    claims = [r for r in ledger if r["type"] == "shown_by_reading" and r["body"].get("guess") == y]
-    ans = {r["body"].get("for"): r["body"] for r in ledger if r["type"] == "review" and r["body"].get("gate") == "shown_by_reading"}
+def parks_pending(ledger):
+    """--run-start on: the researcher's parks the supervisor has not judged yet and that still stand (no later decision on their finding), asked in its
+    next look."""
+    judged = {r["body"].get("for") for r in ledger if r["type"] == "review" and r["body"].get("gate") == "park"}
+    last = {r["body"].get("for"): r["id"] for r in ledger if r["type"] == "decision"}
+    return [r for r in ledger if r["type"] == "decision" and r.get("by") == "model" and r["body"].get("action") == "park" and r["id"] not in judged
+            and last.get(r["body"].get("for")) == r["id"]]
+
+
+def parks_part(ledger, parks):
+    """--run-start on: the part of the supervisor's look that asks about the parks: each with its finding and the researcher's reason; then the question."""
+    fs = finding_states(ledger)
+    out = "THE RESEARCHER PARKED THESE FINDINGS (set aside for now):\n"
+    for p in parks:
+        b, f = p["body"], fs.get(p["body"]["for"]) or {}
+        out += (f"== {p['id']} (turn {p['turn']}): THE PARK OF {b['for']} ==\nTHE FINDING {b['for']} (raised by {'the researcher' if f.get('by') == 'model' else 'you'} "
+                f"in turn {f.get('turn', '?')}): {_flat(f.get('text', ''))}\nTHE REASON: {_flat(b.get('reason', ''))}\n")
+    return out + "\n" + PARK_ASK
+
+
+def take_parks(ledger, turn, parks, answers, saw, log):
+    """--run-start on: the supervisor's answers on the parks, a review record each (gate park, parent the park). No: the finding is opened again (a
+    decision "reopen" by the harness), unless a later decision of the researcher already stands on it. A park it did not answer stays pending."""
+    got = {}
+    for x in answers or []:
+        m = re.match(r"\s*(A\d+)\b", str(x.get("park") or "")) if isinstance(x, dict) else None
+        if m and x.get("answer") in ("yes", "no") and str(x.get("because") or "").strip():
+            got.setdefault(m.group(1), x)
     out = []
-    for c in claims:
-        a = ans.get(c["id"])
-        if a is None:
-            out.append(f"the reading {c['body']['reading']} named as showing it holds ({c['id']}): the supervisor has not answered yet")
-        elif a.get("answer") == "no":
-            out.append(f"the reading {c['body']['reading']} named as showing it holds ({c['id']}): the supervisor: no, {_cut(a.get('because'), 160)}")
-    return "; ".join(out)
+    for p in parks:
+        x = got.get(p["id"])
+        if x is None:
+            continue
+        fid, because = p["body"]["for"], " ".join(str(x["because"]).split())
+        gid = append(ledger, turn, "review", p["id"], {"gate": "park", "for": p["id"], "finding": fid, "answer": x["answer"], "because": because}, by="supervisor")
+        log(gid, "park", saw, x)
+        out.append(gid)
+        last = [r for r in ledger if r["type"] == "decision" and r["body"].get("for") == fid]
+        if x["answer"] == "no" and last and last[-1]["id"] == p["id"]:
+            out.append(append(ledger, turn, "decision", fid, {"for": fid, "action": "reopen", "refs": [], "reason": because, "after": gid}, by="harness"))
+    return out
+
+
+def look_extra(ledger, claims, parks):
+    """The parts added to the supervisor's look after a reply, and their answers' fields: the claims (--shown-by-reading on), the parks (--run-start on)."""
+    text, props = [], {}
+    if claims:
+        text.append(shown_part(ledger, claims))
+        props["readings"] = SHOWN_ANSWERS
+    if parks:
+        text.append(parks_part(ledger, parks))
+        props["parks"] = PARK_ANSWERS
+    return "\n\n".join(text), props
 
 
 def rule_from_checks(ledger, xid, hid, contested=None, review=None):
@@ -2849,7 +2939,7 @@ def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervi
         ok["shown"], kinds_now = [], {r["id"]: r["type"] for r in ledger}
         asked = {(r["body"].get("guess"), r["body"].get("reading")) for r in ledger if r["type"] == "shown_by_reading"}
         for c in t.get("shown_by_reading") or []:
-            part = f"shown_by_reading {c.get('guess')} by {c.get('reading')}" if isinstance(c, dict) else "shown_by_reading"
+            part = f"shown_by_reading {c.get('guess')} by {c.get('reading')}" if isinstance(c, dict) else "shown_by_reading"   # what it says (holds or wrong) is checked below
             if mode == "report":
                 no.append((part, only))
             elif not isinstance(c, dict) or kinds_now.get(c.get("guess")) != "why":
@@ -2858,12 +2948,14 @@ def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervi
                 no.append((part, f"{c['guess']} was given up"))
             elif kinds_now.get(c.get("reading")) != "result":
                 no.append((part, "reading must be a reading on record, by its id (for example T5)"))
+            elif c.get("shows") not in SHOWS:
+                no.append((part, "shows must be holds or wrong"))
             elif not text(c.get("how")):
                 no.append((part, "say in one sentence which of the reading's numbers show that the guess holds"))
             elif (c["guess"], c["reading"]) in asked:
                 no.append((part, f"the reading {c['reading']} was named for {c['guess']} before"))
             else:
-                ok["shown"].append({"guess": c["guess"], "reading": c["reading"], "how": " ".join(c["how"].split())})
+                ok["shown"].append({"guess": c["guess"], "reading": c["reading"], "shows": c["shows"], "how": " ".join(c["how"].split())})
                 asked.add((c["guess"], c["reading"]))
     known, kinds = len([r for r in ledger if r["type"] == "hypothesis"]), {r["id"]: r["type"] for r in ledger}
     for i in range(len(ok["verdicts"])):  # a verdict given in this same answer can be cited: the id it is about to get
@@ -3625,6 +3717,9 @@ def finding_states(ledger):
         elif r["type"] == "decision" and b.get("for") in out and b.get("action") in ACTIONS:
             f = out[b["for"]]
             f.update(status=ACTIONS[b["action"]], since=r["turn"], refs=list(b.get("refs") or []), reason=b.get("reason") or "")
+            f.pop("reopened", None)
+        elif r["type"] == "decision" and b.get("for") in out and b.get("action") == "reopen" and r.get("by") == "harness":   # --run-start on: a park that did not stand
+            out[b["for"]].update(status="open", since=r["turn"], refs=[], reason="", reopened={"review": b.get("after"), "because": b.get("reason") or ""})
             f["links"] = list(dict.fromkeys(f["links"] + [x for x in f["refs"] if x not in out]))
     return out
 
@@ -3661,14 +3756,18 @@ def _cut(v, n):
     return v if len(v) <= n else v[:n - 1].rstrip() + "…"
 
 
-def idea_list(ledger):
-    """--ideas on (2026-12-12, the operator: "The harness shows the standing ideas at the top of every turn, like the findings: each with the result it explains
+def idea_list(ledger, final=False):
+    """final: as the final report shows it (--shown-by-reading on: a claim never answered is "claimed, not checked").
+    --ideas on (2026-12-12, the operator: "The harness shows the standing ideas at the top of every turn, like the findings: each with the result it explains
     and its standing (not tested; tested, held or failed; given up, with the reason)"). Every guess of the researcher, in order: id, turn, about, result, guess,
     standing (not tested | tested | given up), says (the standing in words), tests (each hypothesis from it: its ruling and whether its rules held or failed),
     joined (the guesses said again and joined to it)."""
     ws, drops, refuted_by = why_states(ledger), {r["body"]["for"]: r for r in ledger if r["type"] == "drop"}, guess_refutations(ledger)
     decided = idea_decided(ledger) if TEST_LOOK["on"] else {}
-    by_reading = shown_by(ledger) if SHOWN["on"] else {}   # --shown-by-reading on: the guesses a reading shows hold, as the supervisor agreed
+    by_reading = shown_by(ledger) if SHOWN["on"] else {}   # --shown-by-reading on: the guesses a reading shows hold or wrong, as the supervisor agreed
+    # with both on, the latest of the two decides: a whole-idea look (where its review stands in the ledger) or an agreed reading (its review)
+    at = {r["id"]: i for i, r in enumerate(ledger)}
+    look_at = {r["body"].get("verdict"): i for i, r in enumerate(ledger) if r["type"] == "review" and r["body"].get("gate") == "test_look"} if by_reading else {}
     hyps = [r for r in ledger if r["type"] == "hypothesis"]
     joined = {}
     for r in ledger:
@@ -3708,21 +3807,23 @@ def idea_list(ledger):
             standing, says = "given up", f"given up in turn {drops[y]['turn']}: {_cut(drops[y]['body'].get('why'), 200)}" + (f" (it was tested: {tested})" if tested else "")
         elif w.get("worth") == "revised":
             standing, says = "given up", f"given up: replaced by {w.get('as')}, which revises it" + (f" (it was tested: {tested})" if tested else "")
-        elif TEST_LOOK["on"] and y in decided:   # --test-look on: confirmed or failed only by a result that, in the supervisor's look, decides the whole idea
+        elif TEST_LOOK["on"] and y in decided and not (y in by_reading and at[by_reading[y]["review"]] > look_at.get(decided[y][0], -1)):
+            # --test-look on: confirmed or failed only by a result that, in the supervisor's look, decides the whole idea
             standing, says = decided[y][1], f"{decided[y][1]}: " + tested
-        elif y in by_reading:   # --shown-by-reading on: a reading on record shows it holds, as the supervisor agreed (its hypotheses given up as already readable no longer leave it not tested)
+        elif y in by_reading:   # --shown-by-reading on: a reading on record shows it holds or wrong, as the supervisor agreed (its hypotheses given up as already readable no longer leave it not tested)
             sb = by_reading[y]
-            standing, says = "shown by a reading", (f"shown by a reading: {sb['reading']} ({sb['claim']}; the supervisor: yes, {_cut(sb['because'], 160)})"
-                                                    + (f"; tested: {tested}" if tested else ""))
+            word = "shown by a reading" if sb["shows"] == "holds" else "contradicted by a reading"
+            standing, says = word, f"{word}: {sb['reading']} ({sb['claim']}; the supervisor: yes, {_cut(sb['because'], 160)})" + (f"; tested: {tested}" if tested else "")
         elif ruled:
             standing, says = "tested", "tested: " + tested
         else:
             rest = "; ".join(f"{x['hypothesis']} {x['outcome']}" for x in tests)
             standing, says = "not tested", "not tested" + (f" ({rest})" if rest else "")
-        if SHOWN["on"] and (more := shown_said(ledger, y)):   # --shown-by-reading on: a reading named that the supervisor did not agree shows it, or has not answered on
+        if SHOWN["on"] and (more := shown_said(ledger, y, final)):   # --shown-by-reading on: a reading named that the supervisor did not agree with, or has not answered on
             says += f"; {more}"
+        named = shown_claims(ledger, y, final) if SHOWN["on"] else []
         out.append({"id": y, "turn": r["turn"], "about": list(b.get("about") or []), "result": b.get("result"), "guess": b.get("guess"), "standing": standing, "says": says,
-                    "tests": tests, "joined": joined.get(y, []), **({"shown_by": by_reading[y]} if y in by_reading else {})})
+                    "tests": tests, "joined": joined.get(y, []), **({"shown_by": by_reading[y]} if y in by_reading else {}), **({"readings": named} if named else {})})
     return out
 
 
@@ -3743,7 +3844,7 @@ def ideas_block(ledger):
     lines = [f"[{i['id']}] {i['says']}." + (f" The guess: {_cut(i['guess'], 120)}" if i["standing"] == "given up" else   # given up: in brief (each guess stands in full in the ledger)
                                             f" The result it explains: {_cut(i['result'], 160)} (about {', '.join(i['about']) or 'the brief'}). The guess: {_cut(i['guess'], 200)}")
              + (f" Said again and joined to it in turn {', '.join(str(j['turn']) for j in i['joined'])}." if i["joined"] else "") for i in ideas]
-    shown_ = " shown by a reading (a reading on record that, as the supervisor agreed, shows it holds);" if SHOWN["on"] else ""   # --shown-by-reading on
+    shown_ = " shown or contradicted by a reading (a reading on record that, as the supervisor agreed, shows it holds or is wrong);" if SHOWN["on"] else ""   # --shown-by-reading on
     if TEST_LOOK["on"]:   # --test-look on: the standings as the supervisor's looks decide them
         return ("IDEAS (your guesses of why, each with its standing: not tested; tested (each ruling with the supervisor's answer: whether its result decides the whole "
                 f"idea, only the prediction, or only a part of it); confirmed or failed (only by a result that decides the whole idea);{shown_} given up. Testing one is your choice):\n"
@@ -3772,7 +3873,7 @@ def ideas_in_report(report, ledger):
             vids = [x for x in dict.fromkeys(c.get("evidence") or []) if isinstance(x, str) and (by.get(x) or {}).get("type") == "verdict"]
             c = {**c, "rulings": [ruling(x) for x in vids]}
         claims.append(c)
-    return {**report, "claims": claims, "ideas": [{k: i[k] for k in ("id", "turn", "about", "result", "guess", "standing", "says", "tests", "joined", "shown_by") if k in i} for i in idea_list(ledger)]}
+    return {**report, "claims": claims, "ideas": [{k: i[k] for k in ("id", "turn", "about", "result", "guess", "standing", "says", "tests", "joined", "shown_by", "readings") if k in i} for i in idea_list(ledger, final=True)]}
 
 
 def findings_block(ledger, turn, mode):
@@ -3786,7 +3887,7 @@ def findings_block(ledger, turn, mode):
     done = [f for f in fs.values() if f["status"] in ("closed", "same_as")]
     due = [f["id"] for f in live if finding_due(f, ledger, turn)]
     never = [f["id"] for f in live if f["status"] != "parked" and not finding_looked(f, ledger)]
-    state = lambda f: {"open": "open", "working": f"working on it since turn {f['since']} ({', '.join(f['refs'])})", "parked": f"parked in turn {f['since']} ({_flat(f['reason'])[:200]})"}[f["status"]]
+    state = lambda f: {"open": f"open again: its park did not stand ({f['reopened']['review']}: {_flat(f['reopened']['because'])[:200]})" if f.get("reopened") else "open", "working": f"working on it since turn {f['since']} ({', '.join(f['refs'])})", "parked": f"parked in turn {f['since']} ({_flat(f['reason'])[:200]})"}[f["status"]]
     lines = [f"[{f['id']}] raised by {who(f)} in turn {f['turn']}; {state(f)}{'; DUE' if f['id'] in due else ''}: {_flat(f['text'])[:400]} (about {', '.join(f['about'])})" for f in live]
     if done:
         lines.append("Closed: " + "; ".join(f"{f['id']} " + (f"same as {(f['refs'] or ['?'])[0]}" if f["status"] == "same_as" else f"in turn {f['since']} by {', '.join(f['refs'])}") + f" ({_flat(f['text'])[:80]})" for f in done))
@@ -4072,7 +4173,8 @@ def findings_for_supervisor(ledger):
 
 def sup_findings_of(model, brief, ledger, xid, ask_fn=None, also=None):
     """The supervisor's look at the results of an experiment no ruling covers (the baseline, an explore experiment): (findings, what it was shown).
-    also (--shown-by-reading on): the part that asks about the researcher's claims (shown_part), added at the end; then (findings, shown, its answers)."""
+    also (--shown-by-reading or --run-start on): (text, fields) of look_extra, the text added at the end and the fields to its answer; then (findings,
+    shown, the whole answer)."""
     xids = list(xid) if isinstance(xid, (list, tuple)) else [xid]
     seen = set()   # --picture on: the results asked about come with their pictures, each once
     if LOOK_AFTER_REPLY:   # the experiments of earlier turns, after the researcher's reply to them; ledger: what stood when that reply was given, and what the reply itself stated
@@ -4081,10 +4183,11 @@ def sup_findings_of(model, brief, ledger, xid, ask_fn=None, also=None):
                 + guesses_text(ledger).replace(" (a competing cause may already be one of them)", "")
                 + f"THE FINDINGS SO FAR:\n{findings_for_supervisor(ledger)}\n\n" + SUP_FINDINGS_ASK
                 + " Only about the results you are asked about. A result that one of the guesses above is about is not unexplained in this sense, whether or not that guess has been tested.")
-        if also is not None:   # --shown-by-reading on: the claims, in this same call
-            user += "\n\n" + also
-            d = (ask_fn or supervise)(model, user, {**FINDINGS_SCHEMA, "required": ["findings", "readings"], "properties": {**FINDINGS_SCHEMA["properties"], "readings": SHOWN_ANSWERS}})
-            return list(d.get("findings") or [])[:SUP_FINDINGS], user, list(d.get("readings") or [])
+        if also is not None:   # --shown-by-reading or --run-start on: the claims and the parks, in this same call
+            text, props = also
+            user += "\n\n" + text
+            d = (ask_fn or supervise)(model, user, {**FINDINGS_SCHEMA, "required": ["findings", *props], "properties": {**FINDINGS_SCHEMA["properties"], **props}})
+            return list(d.get("findings") or [])[:SUP_FINDINGS], user, d
         d = (ask_fn or supervise)(model, user, FINDINGS_SCHEMA)
         return list(d.get("findings") or [])[:SUP_FINDINGS], user
     user = (_system_for_supervisor(brief) + f"\nWHAT HAS JUST BEEN MEASURED ({xid}):\n{_measured(ledger, xid, pictures=True)}\n\nWHAT WAS MEASURED BEFORE:\n"
@@ -5694,16 +5797,20 @@ def main():
                     looked.update(due)
                     then = [r for r in ledger if r["turn"] < turn or r["type"] in ("why", "hypothesis", "finding", "decision", "drop")]
                     claims = shown_pending(ledger) if SHOWN["on"] else []   # --shown-by-reading on: the claims not answered yet, asked in this same look
+                    parks = parks_pending(ledger) if RUN_START["on"] else []   # --run-start on: the parks not judged yet, asked in this same look
                     try:
                         stage("look", due[-1])
-                        if claims:
-                            items, saw, answers = sup_findings_of(model, brief, then, due, also=shown_part(ledger, claims))
+                        if claims or parks:
+                            items, saw, got = sup_findings_of(model, brief, then, due, also=look_extra(ledger, claims, parks))
                         else:
                             items, saw = sup_findings_of(model, brief, then, due)
                         take_sup_findings(ledger, turn, items, due[-1])
-                        sup_log(due[-1], "findings", saw, {"findings": items, "about": due, **({"readings": answers} if claims else {})})
+                        sup_log(due[-1], "findings", saw, {"findings": items, "about": due, **({"readings": list(got.get("readings") or [])} if claims else {}),
+                                                           **({"parks": list(got.get("parks") or [])} if parks else {})})
                         if claims:
-                            take_shown(ledger, turn, claims, answers, saw, sup_log)
+                            take_shown(ledger, turn, claims, got.get("readings"), saw, sup_log)
+                        if parks:
+                            take_parks(ledger, turn, parks, got.get("parks"), saw, sup_log)
                     except Exception as e:   # its look is not needed to go on: a note, and the session goes on (also at a model server error, as the look at the baseline was)
                         append(ledger, turn, "note", due[-1], {"text": f"the supervisor's look at {', '.join(due)} could not be read ({type(e).__name__}): no finding of its own"})
             if report is not None and (ran_now := [r["id"] for r in ledger if r["turn"] == turn and r["type"] == "experiment" and r.get("by") != "harness"]):   # the coherence audit, 2026-11-22: a report with an experiment was taken before its results

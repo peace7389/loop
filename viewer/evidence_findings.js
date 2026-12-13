@@ -21,13 +21,13 @@
 // ======================================================================================================
 Object.assign(EV, {
   FND_STATE: { open: 'open', working: 'worked on', parked: 'parked', closed: 'closed', same_as: 'the same as another' },
-  FND_ACT: { work: 'worked on', park: 'parked', close: 'closed', same_as: 'the same as' },
+  FND_ACT: { work: 'worked on', park: 'parked', close: 'closed', same_as: 'the same as', reopen: 'open again: its park did not stand' },   /* reopen: by the harness, --run-start (2026-12-13) */
   // every finding of the open session, with its decisions, the hypotheses linked to it and the harness's tally at the end; made once per session
   fndAll() {
     const M = EV.M; if (!M) return []; if (M._find) return M._find;
     const recs = M.recs || [], fs = recs.filter(r => r.type === 'finding').map(r => ({ id: r.id, by: r.by === 'supervisor' ? 'supervisor' : 'model', turn: r.turn, text: (r.body || {}).text || '', name: (r.body || {}).name || '',
       about: (r.body || {}).about || [], from: (r.body || {}).from || r.parent || null, decisions: [] })), byF = Object.fromEntries(fs.map(f => [f.id, f]));
-    recs.forEach(r => { const b = r.body || {}; if (r.type === 'decision' && byF[b.for]) byF[b.for].decisions.push({ id: r.id, turn: r.turn, action: b.action, refs: b.refs || [], reason: b.reason || '', auto: b.auto || '' }); });
+    recs.forEach(r => { const b = r.body || {}; if (r.type === 'decision' && byF[b.for]) byF[b.for].decisions.push({ id: r.id, turn: r.turn, action: b.action, refs: b.refs || [], reason: b.reason || '', auto: b.auto || '', after: b.after || '' }); });
     const end = [...recs].reverse().find(r => r.type === 'findings_end'), endRow = end ? Object.fromEntries(((end.body || {}).findings || []).map(x => [x.id, x])) : {};
     fs.forEach(f => {
       f.end = endRow[f.id] || null; f.endId = end ? end.id : null;
@@ -49,7 +49,7 @@ Object.assign(EV, {
   // a finding as it stood at the step the page is at: its status, since when, and its stretches [first turn, last turn (both drawn whole), status]:
   // in each turn's column as that turn's decisions left it; the turn that closed it keeps the status it was closed from
   fndNow(f, last) {
-    const ST = { work: 'working', park: 'parked', close: 'closed', same_as: 'same_as' }, ds = f.decisions.filter(d => EV.seen(d.id)), shut = s => s === 'closed' || s === 'same_as';
+    const ST = { work: 'working', park: 'parked', close: 'closed', same_as: 'same_as', reopen: 'open' }, ds = f.decisions.filter(d => EV.seen(d.id)), shut = s => s === 'closed' || s === 'same_as';
     let st = 'open', from = f.turn; ds.forEach(d => { st = ST[d.action] || st; from = Math.max(from, d.turn); });
     const done = shut(st), endT = done ? from : Math.max(last, from), segs = []; let cur = 'open';
     for (let t = f.turn; t <= endT; t++) {
@@ -105,12 +105,12 @@ Object.assign(EV, {
   fndCard(id) {
     const M = EV.M, e = EV.e, f = EV.fndAll().find(q => q.id === id); if (!f) return '<p class="sm">Nothing to open.</p>';
     const last = Math.max(0, ...(M.turns || []).map(t => t.n)), now = EV.fndNow(f, last), links = ids => ids.map(x => (M.byId[x] ? EV.link(x) : e(x))).join(', ');
-    const who = f.by === 'supervisor' ? 'the supervisor' : 'the researcher', ST = { work: 'working', park: 'parked', close: 'closed', same_as: 'closed' };
+    const who = f.by === 'supervisor' ? 'the supervisor' : 'the researcher', ST = { work: 'working', park: 'parked', close: 'closed', same_as: 'closed', reopen: 'open' };
     const sw = st => `<svg class="f-key f-sw" width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><rect class="fbar fb-${st === 'closed' ? 'working' : st}" x="1" y="1" width="${st === 'closed' ? 17 : 20}" height="8" rx="2"/>${st === 'closed' ? '<path class="fb-cap" d="M18.5,0 V10"/>' : ''}</svg>`;
     const turnsOpen = f.end && EV.seen(f.endId) ? f.end.turns_open : (now.done ? now.since : last) - f.turn;
     const steps = [`<li><span class="f-t">turn ${e(f.turn)}</span>${sw('open')}<span class="f-what"><b>raised</b> by ${who}${f.from ? ` <span class="sm">· from ${links([f.from])}</span>` : ''}</span></li>`]
       .concat(f.decisions.filter(d => EV.seen(d.id)).map(d => `<li><span class="f-t">turn ${e(d.turn)}</span>${sw(ST[d.action] || 'open')}<span class="f-what"><b>${e(d.action === 'same_as' ? 'the same as' : EV.FND_ACT[d.action] || d.action)}</b>`
-        + `${d.refs.length ? ` ${d.action === 'park' ? '' : d.action === 'same_as' ? '' : 'by '}${links(d.refs)}` : ''}${d.reason ? ` <span class="f-why" data-own="model">“${e(d.reason)}”</span>` : ''}${d.auto ? ` <span class="sm" title="${e(d.auto)}">· noted by the harness</span>` : ''}</span></li>`));
+        + `${d.refs.length ? ` ${d.action === 'park' ? '' : d.action === 'same_as' ? '' : 'by '}${links(d.refs)}` : ''}${d.reason ? ` <span class="f-why" data-own="${d.action === 'reopen' ? 'supervisor' : 'model'}">“${e(d.reason)}”</span>` : ''}${d.after ? ` <span class="sm">· the supervisor’s answer ${links([d.after])}</span>` : ''}${d.auto ? ` <span class="sm" title="${e(d.auto)}">· noted by the harness</span>` : ''}</span></li>`));
     if (!now.done && !(f.end && EV.seen(f.endId)) && last > now.since) steps.push(`<li class="f-now"><span class="f-t">turn ${e(last)}</span>${sw(now.status)}<span class="f-what sm">still ${e(EV.FND_STATE[now.status])}, nothing new on it since turn ${e(now.since)}</span></li>`);
     const end = f.end && EV.seen(f.endId) ? (f.end.never_looked_at ? '<p class="f-end"><b class="warnc">Never looked at</b>: no reading, check or result reached it in the whole session.</p>' : `<p class="f-end sm">Looked at by ${links(f.end.looked_at || [])}.</p>`) : '';
     const hyps = f.hyps.map(h => { const H = M.hypById[h], st = H.state || 'open', t = EV.hshort(H);

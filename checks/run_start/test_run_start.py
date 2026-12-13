@@ -6,8 +6,10 @@ R2  the brief: the sentence at the end of the description, as the researcher and
     on every brief); off: the description as it was
 R3  a scripted session with --run-start on (real ns-3, two-hosts-open-2, no rival, ideas): session.json keeps the description with the sentence
     and the flag; the first requests of both agents have it; turn 2 parks F1 "before the measured window": refused, with the note that says why;
-    F2 parked for another reason: accepted; F1 closed in turn 3; the report accepted
-R4  the same script with --run-start off: the description as the brief's, both parks accepted (as before)
+    F2 parked for another reason: accepted by the pattern, then judged by the supervisor in that turn's look (the operator's answer of
+    2026-12-13: "Let the supervisor judge each park in its look"): its no opens F2 again (a decision "reopen" by the harness), due in turn 3,
+    where the researcher reads why; F1 and F2 closed in turn 3; the report accepted
+R4  the same script with --run-start off: the description as the brief's, both parks accepted (as before), no park judged
 R5  a continued session keeps its own: --run-start off on R3's session is refused"""
 import json, os, re, shutil, subprocess, sys
 from pathlib import Path
@@ -84,15 +86,19 @@ ANS = [turn(findings=[{"about": ["E0"], "text": "TCP's goodput is far below the 
             hypotheses=[{"from_why": "Y1", "text": "UDP goodput rises with its part"}],
             experiment={"kind": "test", "tests": ["H1"], "question": "", "runs": [d("a", 0.3), d("b", 0.7)], "measurements": [],
                         "decision_rules": [{"for": "H1", "decision_rule": "udp_goodput_bps@b > udp_goodput_bps@a"}]}),
-       turn(decisions=[{"id": "F1", "action": "park", "refs": [], "reason": BEFORE}, {"id": "F2", "action": "park", "refs": [], "reason": "the part first"}]),
-       turn(decisions=[{"id": "F1", "action": "close", "refs": ["E0"], "reason": ""}]),
+       turn(decisions=[{"id": "F1", "action": "park", "refs": [], "reason": BEFORE}, {"id": "F2", "action": "park", "refs": [], "reason": "the part first"}],
+            hypotheses=[{"from_why": "Y1", "text": "UDP goodput at the part 0.7 is above 1 Gbps"}]),   # a step: the turn ends, and the supervisor looks at X1
+       turn(decisions=[{"id": "F1", "action": "close", "refs": ["E0"], "reason": ""}, {"id": "F2", "action": "close", "refs": ["E0"], "reason": ""}]),
        turn(report=REPORT)]
 
 
-def session(name, sid, on):
+NO_A1 = {"findings": [], "parks": [{"park": "A1", "answer": "no", "because": "the script's supervisor: this park does not stand"}]}
+
+
+def session(name, sid, on, sup=None):
     h = home(name)
     f = SCR / f"{sid}.answers.json"
-    f.write_text(json.dumps({"answers": ANS, "supervisor": {}}))
+    f.write_text(json.dumps({"answers": ANS, "supervisor": sup or {}}))
     env = {**os.environ, "HOME": str(h), "SCRIPTED_SET": json.dumps({"BATCH_FIRST": False}), "NR_UNEXPECTED": str(SCR / f"{sid}.unexpected.jsonl"), "PYTHONDONTWRITEBYTECODE": "1"}
     r = subprocess.run([PY, "-I", str(TREE / "checks/no_rival/scripted_nr.py"), str(f), "--brief", "two-hosts-open-2", "--session", sid, "--budget", "8", "--arm", "supervised",
                         "--no-rival", "on", "--ideas", "on", *(["--run-start", "on"] if on else [])], env=env, capture_output=True, text=True, timeout=3000)
@@ -110,7 +116,7 @@ plain = tools.load_brief("two-hosts-open-2")["description"]
 SENT = loop.RUN_START_SENTENCE.strip()
 
 print("R3  A SESSION WITH --run-start on")
-h3, led, meta, users, sup, unexp = session("on", "rs1", True)
+h3, led, meta, users, sup, unexp = session("on", "rs1", True, {"extras": [NO_A1]})
 say(meta.get("how") == "done by the model" and meta.get("flags", {}).get("run_start") is True and not unexp,
     f"the session ran to its report (how: {meta.get('how')}; flags run_start {meta.get('flags', {}).get('run_start')}; unexpected requests: {unexp[:120] or 'none'})")
 say(meta.get("given", {}).get("description") == plain.rstrip() + loop.RUN_START_SENTENCE, "session.json keeps the description with the sentence at its end")
@@ -119,15 +125,22 @@ n2 = [r for r in of(led, "note", 2) if r["body"].get("part") == "decision for F1
 dec2 = [(r["body"]["for"], r["body"]["action"]) for r in of(led, "decision", 2)]
 say(any(loop.RUN_START_REFUSED in json.dumps(r["body"]) for r in n2) and ("F1", "park") not in dec2, f"turn 2: F1's park refused with the note that says why ({len(n2)} note)")
 say(("F2", "park") in dec2, f"turn 2: F2 parked for another reason, accepted ({dec2})")
-say(("F1", "close") in [(r["body"]["for"], r["body"]["action"]) for r in of(led, "decision", 3)] and of(led, "report"), "turn 3: F1 closed; the report accepted")
+pk = [r for r in led if r["type"] == "review" and r["body"].get("gate") == "park"]
+ro = [r for r in led if r["type"] == "decision" and r["body"].get("action") == "reopen"]
+say([(r["turn"], r["parent"], r["body"]["finding"], r["body"]["answer"], r["by"]) for r in pk] == [(2, "A1", "F2", "no", "supervisor")]
+    and any("THE PARK OF F2" in x and loop.PARK_ASK in x for x in sup), f"turn 2's look judged F2's park A1 (asked with its finding and reason): {[(r['id'], r['body']['answer']) for r in pk]}")
+say([(r["turn"], r["by"], r["body"]["for"], r["body"].get("after")) for r in ro] == [(2, "harness", "F2", pk[0]["id"] if pk else None)], f"its no opens F2 again: a decision reopen by the harness {[r['id'] for r in ro]}")
+say(len(users) >= 3 and "[F2] raised by you in turn 1; open again: its park did not stand (" in users[2] and "; DUE" in users[2].split("[F2]", 1)[1].split("\n", 1)[0]
+    and f"by the supervisor, on the park A1 of F2 (does it stand?): no." in users[2], "turn 3's request: F2 open again and due, with the supervisor's sentence in the ledger")
+say(("F1", "close") in [(r["body"]["for"], r["body"]["action"]) for r in of(led, "decision", 3)] and of(led, "report"), "turn 3: F1 and F2 closed; the report accepted")
 say(len(users) >= 3 and loop.RUN_START_REFUSED[:60] in users[2], "the researcher reads the refusal in its next request")
 
 print("R4  THE SAME SCRIPT WITH --run-start off")
 h4, led4, meta4, users4, sup4, unexp4 = session("off", "rs0", False)
 say(meta4.get("given", {}).get("description") == plain and "run_start" not in meta4.get("flags", {}) and SENT not in users4[0] and SENT not in sup4[0],
     "the description as the brief's, no flag, neither agent reads the sentence")
-say(("F1", "park") in [(r["body"]["for"], r["body"]["action"]) for r in of(led4, "decision", 2)] and not any(loop.RUN_START_REFUSED in json.dumps(r["body"]) for r in of(led4, "note")),
-    "F1's park accepted, as before")
+say(("F1", "park") in [(r["body"]["for"], r["body"]["action"]) for r in of(led4, "decision", 2)] and not any(loop.RUN_START_REFUSED in json.dumps(r["body"]) for r in of(led4, "note"))
+    and not any(r["type"] == "review" and r["body"].get("gate") == "park" for r in led4) and not any(loop.PARK_ASK in x for x in sup4), "F1's park accepted, as before; no park is judged")
 
 print("R5  A CONTINUED SESSION")
 r = subprocess.run([PY, str(h3 / "project/harness/loop.py"), "--session", "rs1", "--arm", "supervised", "--run-start", "off", "--budget", "8"], env={**os.environ, "HOME": str(h3), "PYTHONDONTWRITEBYTECODE": "1"},

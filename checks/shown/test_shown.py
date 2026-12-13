@@ -9,11 +9,13 @@ S5  the answer (sort_out), on s085's ledger: a claim accepted; refused: not a gu
     twice, the last turn's report-only answer; off: the field is not read
 S6  the look: the claims asked in the supervisor's look after a reply (the same call, its answer format with readings); the answers recorded
     (a review each, gate shown_by_reading, parent the claim); an unanswered or unreadable answer leaves its claim waiting for the next look
-S7  the ideas: Y3 (its only hypothesis H4 given up in s085 as "already readable" from T5) stands as shown by a reading; a no leaves it not
-    tested, with the answer in its line; given up still comes first; the report's ideas carry shown_by; off: the standings as before
+S7  the ideas: Y3 (its only hypothesis H4 given up in s085 as "already readable" from T5) stands as shown by a reading; a reading that shows a
+    guess wrong: contradicted by a reading; with the second look on, the later of a whole-idea look and an agreed reading decides; a no leaves it
+    not tested, with the answer in its line; given up still comes first; the report: shown_by and each reading named, a claim never answered
+    "claimed, not checked"; off: the standings as before
 S8  the ledger as the agents read it: the claim and the answer, for the researcher and for the supervisor
 S9  a scripted session (real ns-3, two-hosts-open-2, no rival): a claim in turn 2 is answered in that turn's look; the next request lists
-    the idea as shown by the reading; the report's ideas say so"""
+    the idea as shown by the reading; a claim in the last turn (no look after it) is "claimed, not checked" in the report"""
 import json, os, re, shutil, subprocess, sys
 from pathlib import Path
 
@@ -167,8 +169,8 @@ for bid in ("long-cable-compare-3", "two-hosts-open-2"):
     yf, sf = built(bid, False, False)
     say(sn == sf and yn == yf, f"{bid}: without ideas the switch changes nothing")
 NEXT, BEFORE = built("long-cable-compare-3", True, True, rec=True)[1], built("long-cable-compare-3", True, False, rec=True)[1]
-say(len(NEXT) <= 10500, f"the researcher's instructions for the next session (long-cable-compare-3: no rival, ideas, look-for, records, shown-by-reading; the picture, "
-    f"change-fixed, test-look and run-start do not change them): {len(NEXT):,} characters ({len(BEFORE):,} without shown-by-reading), within the limit of 10,500")
+print(f"  .... the researcher's instructions (long-cable-compare-3: no rival, ideas, look-for, records, shown-by-reading): {len(NEXT):,} characters "
+      f"({len(BEFORE):,} without shown-by-reading); the limit of 10,500 is checked with the trim on (checks/trim/test_trim.py)")
 
 print("S5  THE ANSWER")
 brief = {**tools.load_brief("long-cable-compare-3"), **tools.MANIFEST}
@@ -180,13 +182,14 @@ say("Y3" in ys and "Y3" not in gu and any(r["id"] == "W1" and r["body"]["for"] =
     and next(r for r in FULL if r["id"] == "H4")["body"]["from_why"] == "Y3" and next(i for i in loop.idea_list(FULL) if i["id"] == "Y3")["standing"] == "not tested",
     "s085: Y3's only hypothesis H4 was given up as already readable (W1, turn 3), so Y3 stands not tested; given up: " + ", ".join(gu))
 HOW = "T5 shows the cross-site senders' goodput below the within-site senders', as Y3 says."
-items = [{"guess": "Y3", "reading": "T5", "how": HOW}, {"guess": "H4", "reading": "T5", "how": "x"}, {"guess": gu[0], "reading": "T5", "how": "x"},
-         {"guess": "Y4", "reading": "E1", "how": "x"}, {"guess": "Y4", "reading": "T6", "how": "  "}, {"guess": "Y3", "reading": "T5", "how": "again"}, "not an object"]
+items = [{"guess": "Y3", "reading": "T5", "shows": "holds", "how": HOW}, {"guess": "H4", "reading": "T5", "shows": "holds", "how": "x"}, {"guess": gu[0], "reading": "T5", "shows": "holds", "how": "x"},
+         {"guess": "Y4", "reading": "E1", "shows": "holds", "how": "x"}, {"guess": "Y4", "reading": "T6", "shows": "maybe", "how": "x"}, {"guess": "Y4", "reading": "T6", "shows": "wrong", "how": "  "},
+         {"guess": "Y3", "reading": "T5", "shows": "wrong", "how": "again"}, "not an object"]
 ok, no = loop.sort_out({"observations": "read", "shown_by_reading": items}, brief, FULL, 0, supervised=True)
-say(ok.get("shown") == [{"guess": "Y3", "reading": "T5", "how": HOW}], f"accepted: {ok.get('shown')}")
+say(ok.get("shown") == [{"guess": "Y3", "reading": "T5", "shows": "holds", "how": HOW}], f"accepted: {ok.get('shown')}")
 mine = [(p, w) for p, w in no if p.startswith("shown_by_reading")]
 want = [("shown_by_reading H4 by T5", "guess must be one of your guesses on record"), (f"shown_by_reading {gu[0]} by T5", "was given up"),
-        ("shown_by_reading Y4 by E1", "reading must be a reading on record"), ("shown_by_reading Y4 by T6", "say in one sentence"),
+        ("shown_by_reading Y4 by E1", "reading must be a reading on record"), ("shown_by_reading Y4 by T6", "shows must be holds or wrong"), ("shown_by_reading Y4 by T6", "say in one sentence"),
         ("shown_by_reading Y3 by T5", "was named for Y3 before"), ("shown_by_reading", "guess must be one of your guesses")]
 say(len(mine) == len(want) and all(p == wp and wr in w for (p, w), (wp, wr) in zip(mine, want)), "refused, each with its reason: " + " | ".join(f"{p}: {w[:40]}" for p, w in mine))
 ok_r, no_r = loop.sort_out({"observations": "read", "shown_by_reading": items[:1]}, brief, FULL, 0, mode="report", supervised=True)
@@ -199,13 +202,13 @@ loop.SHOWN["on"] = True
 print("S6  THE LOOK")
 L = [dict(r) for r in FULL]
 n0 = len(L)
-c1 = loop.append(L, 13, "shown_by_reading", "Y3", {"guess": "Y3", "reading": "T5", "how": HOW})
-c2 = loop.append(L, 13, "shown_by_reading", "Y4", {"guess": "Y4", "reading": "T6", "how": "T6 shows the queue at the receivers' ports, as Y4 says."})
+c1 = loop.append(L, 13, "shown_by_reading", "Y3", {"guess": "Y3", "reading": "T5", "shows": "holds", "how": HOW})
+c2 = loop.append(L, 13, "shown_by_reading", "Y4", {"guess": "Y4", "reading": "T6", "shows": "holds", "how": "T6 shows the queue at the receivers' ports, as Y4 says."})
 say((c1, c2) == ("L1", "L2") and [r["by"] for r in L[n0:]] == ["model", "model"] and L[n0]["parent"] == "Y3", f"the claims are records {c1} and {c2}, by the researcher, parent the guess")
 say([c["id"] for c in loop.shown_pending(L)] == ["L1", "L2"], "both wait for the supervisor's next look")
 part = loop.shown_part(L, loop.shown_pending(L))
 y3, flat = ys["Y3"]["body"], lambda v: " ".join(str(v).split())
-say(part.startswith("THE RESEARCHER SAYS A READING ON RECORD ALREADY SHOWS THAT A GUESS HOLDS:\n== L1 (turn 13): THE READING T5 AND THE GUESS Y3 ==")
+say(part.startswith("THE RESEARCHER SAYS A READING ON RECORD ALREADY SHOWS THAT A GUESS HOLDS, OR THAT IT IS WRONG:\n== L1 (turn 13): THE READING T5 SHOWS THAT THE GUESS Y3 HOLDS ==")
     and f"THE RESULT the guess is about: {flat(y3['result'])}" in part and f"THE GUESS Y3 (turn 2): {flat(y3['guess'])}" in part
     and f"THE READING T5:\n{loop.reading_forms(L)['T5']}" in part and f"THE RESEARCHER: {HOW}" in part and part.endswith(loop.SHOWN_ASK),
     "the part asks about each claim: the result, the guess, the reading in full (as the researcher's ledger holds it), the researcher's sentence, then the question")
@@ -216,7 +219,8 @@ def stand_in(model, user, schema, max_tokens=None):
                                          {"claim": "L9", "answer": "yes", "because": "no such claim"}, {"claim": "L2", "answer": "maybe", "because": "x"}]}
 due = [r["id"] for r in FULL if r["type"] == "experiment" and r["turn"] == 12] or [r["id"] for r in FULL if r["type"] == "experiment"][-1:]
 then = [r for r in L if r["turn"] < 13 or r["type"] in ("why", "hypothesis", "finding", "decision", "drop")]
-items_, saw, answers = loop.sup_findings_of("m", brief, then, due, ask_fn=stand_in, also=part)
+items_, saw, whole = loop.sup_findings_of("m", brief, then, due, ask_fn=stand_in, also=loop.look_extra(L, loop.shown_pending(L), []))
+answers = whole["readings"]
 u, sch = asked[-1]
 say(len(asked) == 1 and u.endswith("\n\n" + part) and sch["required"] == ["findings", "readings"] and sch["properties"]["readings"] == loop.SHOWN_ANSWERS
     and sch["properties"]["findings"] == loop.FINDINGS_SCHEMA["properties"]["findings"] and items_ == [] and saw == u,
@@ -227,14 +231,14 @@ logged = []
 got = loop.take_shown(L, 13, loop.shown_pending(L), answers, saw, lambda *a: logged.append(a))
 rv = [r for r in L if r["type"] == "review" and r["body"].get("gate") == "shown_by_reading"]
 say(len(got) == 1 and len(rv) == 1 and rv[0]["parent"] == "L1" and rv[0]["by"] == "supervisor" and rv[0]["body"] == {"gate": "shown_by_reading", "for": "L1", "guess": "Y3", "reading": "T5",
-    "answer": "yes", "because": "T5's numbers show the cross-site senders below the within-site ones."}, f"the answer on L1: a review {got} (gate shown_by_reading, parent L1) {rv[0]['body'] if rv else ''}")
+    "shows": "holds", "answer": "yes", "because": "T5's numbers show the cross-site senders below the within-site ones."}, f"the answer on L1: a review {got} (gate shown_by_reading, parent L1) {rv[0]['body'] if rv else ''}")
 say(len(logged) == 1 and logged[0][0] == got[0] and logged[0][1] == "shown_by_reading" and logged[0][2] == saw, "kept beside the ledger with what the look was shown (supervisor.jsonl)")
 say([c["id"] for c in loop.shown_pending(L)] == ["L2"], "L2's answer was neither yes nor no, and L9 is no claim: L2 waits for the next look")
 
 print("S7  THE IDEAS")
 ideas = {i["id"]: i for i in loop.idea_list(L)}
 say(ideas["Y3"]["standing"] == "shown by a reading" and ideas["Y3"]["says"].startswith("shown by a reading: T5 (L1; the supervisor: yes, T5's numbers show")
-    and ideas["Y3"]["shown_by"] == {"reading": "T5", "claim": "L1", "review": got[0], "because": "T5's numbers show the cross-site senders below the within-site ones."},
+    and ideas["Y3"]["shown_by"] == {"reading": "T5", "claim": "L1", "review": got[0], "because": "T5's numbers show the cross-site senders below the within-site ones.", "shows": "holds"},
     "Y3 (H4 given up as already readable): " + ideas["Y3"]["says"][:150])
 say(ideas["Y4"]["standing"] != "shown by a reading" and "the reading T6 named as showing it holds (L2): the supervisor has not answered yet" in ideas["Y4"]["says"],
     "Y4: its claim waits, and its line says so: ..." + ideas["Y4"]["says"][-110:])
@@ -252,21 +256,44 @@ plain = loop.idea_list(FULL)
 say(loop.idea_list(L) == plain[:0] + loop.idea_list(L) and [{k: v for k, v in i.items()} for i in loop.idea_list(L)] == plain, "off: the claims and answers change no standing and no line (the list is s085's)")
 loop.SHOWN["on"] = True
 blk = loop.ideas_block(L)
-say(blk.startswith("IDEAS (your guesses of why, each with its standing: not tested; tested, held or failed; shown by a reading (a reading on record that, as the supervisor agreed, shows it holds); given up. Testing one is your choice):\n")
+say(blk.startswith("IDEAS (your guesses of why, each with its standing: not tested; tested, held or failed; shown or contradicted by a reading (a reading on record that, as the supervisor agreed, shows it holds or is wrong); given up. Testing one is your choice):\n")
     and "[Y3] shown by a reading: T5 (L1; the supervisor: yes," in blk, "the IDEAS block names the standing; Y3's line")
 loop.SHOWN["on"] = False
 say(loop.ideas_block(FULL).startswith("IDEAS (your guesses of why, each with its standing: not tested; tested, held or failed; given up. Testing one is your choice):\n"), "off: the header as before")
 loop.TEST_LOOK["on"], loop.SHOWN["on"] = True, True
 say(loop.ideas_block(L).startswith("IDEAS (your guesses of why, each with its standing: not tested; tested (each ruling with the supervisor's answer: whether its result decides the whole "
-                                   "idea, only the prediction, or only a part of it); confirmed or failed (only by a result that decides the whole idea); shown by a reading (a reading on record that, as the supervisor agreed, shows it holds); given up."),
+                                   "idea, only the prediction, or only a part of it); confirmed or failed (only by a result that decides the whole idea); shown or contradicted by a reading (a reading on record that, as the supervisor agreed, shows it holds or is wrong); given up."),
     "with the second look on too: both in the header")
 loop.TEST_LOOK["on"] = False
 rep = loop.ideas_in_report({"claims": []}, L)
 say([i["id"] for i in rep["ideas"] if "shown_by" in i] == ["Y3"] and next(i for i in rep["ideas"] if i["id"] == "Y3")["shown_by"]["reading"] == "T5", "the report's ideas: Y3 carries shown_by, no other")
+r4 = next(i for i in rep["ideas"] if i["id"] == "Y4")
+say(r4["readings"] == [{"claim": "L2", "reading": "T6", "shows": "holds", "status": "claimed, not checked"}] and "(L2): claimed, not checked" in r4["says"],
+    "the report: a claim never answered is \"claimed, not checked\" (Y4: " + r4["says"][-70:] + ")")
+Lw = [dict(r) for r in L]
+cw = loop.append(Lw, 14, "shown_by_reading", "Y4", {"guess": "Y4", "reading": "T7", "shows": "wrong", "how": "T7 shows no queue at the receivers' ports."})
+gw = loop.take_shown(Lw, 14, [next(r for r in Lw if r["id"] == cw)], [{"claim": cw, "answer": "yes", "because": "T7's queues stay at 0 KB."}], "x", lambda *a: None)
+iw = {i["id"]: i for i in loop.idea_list(Lw)}
+say(iw["Y4"]["standing"] == "contradicted by a reading" and iw["Y4"]["says"].startswith(f"contradicted by a reading: T7 ({cw}; the supervisor: yes, T7's queues stay at 0 KB.)"),
+    "a reading that shows a guess wrong, agreed: contradicted by a reading: " + iw["Y4"]["says"][:110])
+# with the second look on: a whole-idea look on H3's ruling V3 (Y1 confirmed), then an agreed reading that shows Y1 wrong (later: contradicted), then a later
+# whole-idea refutation (later again: failed)
+loop.TEST_LOOK["on"] = True
+v3 = next(r for r in Lw if r["id"] == "V3")
+Lk = Lw + [{"id": "G901", "turn": 14, "type": "review", "by": "supervisor", "parent": "V3", "body": {"gate": "test_look", "for": "H3", "verdict": "V3", "idea": "Y1", "decides": "whole", "part": "", "because": "x"}}]
+st1 = next(i for i in loop.idea_list(Lk) if i["id"] == "Y1")["standing"]
+ck = loop.append(Lk, 15, "shown_by_reading", "Y1", {"guess": "Y1", "reading": "T5", "shows": "wrong", "how": "T5 shows it wrong."})
+loop.take_shown(Lk, 15, [next(r for r in Lk if r["id"] == ck)], [{"claim": ck, "answer": "yes", "because": "agreed"}], "x", lambda *a: None)
+st2 = next(i for i in loop.idea_list(Lk) if i["id"] == "Y1")["standing"]
+Lk2 = Lk + [{"id": "V901", "turn": 16, "type": "verdict", "by": "harness", "parent": "H1", "body": {"for": "H1", "experiment": "X1", "result": "refuted", "because": "a rule failed (C1)", "checks": ["C1"], "follows": "pass"}},
+            {"id": "G902", "turn": 16, "type": "review", "by": "supervisor", "parent": "V901", "body": {"gate": "test_look", "for": "H1", "verdict": "V901", "idea": "Y1", "decides": "whole", "part": "", "because": "x"}}]
+st3 = next(i for i in loop.idea_list(Lk2) if i["id"] == "Y1")["standing"]
+say((v3["body"]["result"], st1, st2, st3) == ("supported", "confirmed", "contradicted by a reading", "failed"), f"with the second look on, the later decides: V3's whole-idea look {st1}, then an agreed reading {st2}, then a later whole-idea refutation {st3}")
+loop.TEST_LOOK["on"] = False
 
 print("S8  THE LEDGER AS THE AGENTS READ IT")
 text = loop.render(L, supervised=True)
-say(f"[L1] turn 13 shown_by_reading Y3 by the reading T5: {HOW}" in text, "the researcher reads its claim: [L1] turn 13 shown_by_reading Y3 by the reading T5: ...")
+say(f"[L1] turn 13 shown_by_reading the reading T5 shows that Y3 holds: {HOW}" in text, "the researcher reads its claim: [L1] turn 13 shown_by_reading the reading T5 shows that Y3 holds: ...")
 say(f"[{got[0]}] turn 13 review by the supervisor, on L1 (does the reading T5 show that the guess Y3 holds?): yes. T5's numbers show" in text, "and the supervisor's answer")
 say(loop.record_line(next(r for r in L if r["id"] == "L1"), L) == f"[L1] the researcher names the reading T5 as showing that the guess Y3 holds: {HOW}"
     and loop.record_line(rv[0], L).startswith(f"[{got[0]}] the supervisor, on L1 (does the reading T5 show that the guess Y3 holds?): yes."), "the supervisor's own view of both")
@@ -285,8 +312,8 @@ if "--no-s9" not in sys.argv:
                 hypotheses=[{"from_why": "Y1", "text": "UDP goodput rises with its part"}], requests=[{"tool": "metrics", "args": {"run_id": "r001"}}],
                 experiment={"kind": "test", "tests": ["H1"], "question": "", "runs": [d("a", 0.3), d("b", 0.7)], "measurements": [],
                             "decision_rules": [{"for": "H1", "decision_rule": "udp_goodput_bps@b > udp_goodput_bps@a"}]}),
-           turn(shown_by_reading=[{"guess": "Y2", "reading": "T1", "how": "T1 shows TCP's goodput filling the rest of the link."}]),
-           turn(report=REPORT)]
+           turn(shown_by_reading=[{"guess": "Y2", "reading": "T1", "shows": "holds", "how": "T1 shows TCP's goodput filling the rest of the link."}]),
+           turn(report=REPORT, shown_by_reading=[{"guess": "Y1", "reading": "T1", "shows": "holds", "how": "T1 shows UDP's goodput at about half of the link."}])]
     f = SCR / "sb1.answers.json"
     f.write_text(json.dumps({"answers": ANS, "supervisor": {}}))
     env9 = {**os.environ, "HOME": str(h9), "SCRIPTED_SET": json.dumps({"BATCH_FIRST": False}), "NR_UNEXPECTED": str(SCR / "sb1.unexpected.jsonl"), "PYTHONDONTWRITEBYTECODE": "1"}
@@ -304,15 +331,19 @@ if "--no-s9" not in sys.argv:
         f"the session ran to its report (how: {meta.get('how')}; flags shown_by_reading {meta.get('flags', {}).get('shown_by_reading')}; unexpected requests: {unexpected[:120] or 'none'})")
     cl = [r for r in led if r["type"] == "shown_by_reading"]
     rv9 = [r for r in led if r["type"] == "review" and r["body"].get("gate") == "shown_by_reading"]
-    say([(r["id"], r["turn"], r["body"]["guess"], r["body"]["reading"]) for r in cl] == [("L1", 2, "Y2", "T1")], f"turn 2's claim recorded: {[(r['id'], r['turn']) for r in cl]}")
+    say([(r["id"], r["turn"], r["body"]["guess"], r["body"]["reading"], r["body"]["shows"]) for r in cl] == [("L1", 2, "Y2", "T1", "holds"), ("L2", 3, "Y1", "T1", "holds")],
+        f"the claims of turns 2 and 3 recorded: {[(r['id'], r['turn']) for r in cl]}")
     say(len(rv9) == 1 and rv9[0]["turn"] == 2 and rv9[0]["parent"] == "L1" and rv9[0]["body"]["answer"] == "yes", f"answered yes in turn 2's look: {[(r['id'], r['turn'], r['body']['answer']) for r in rv9]}")
     looks = [x for x in sup if "THE RESULTS YOU ARE ASKED ABOUT" in x]
-    say(sum("THE RESEARCHER SAYS A READING ON RECORD ALREADY SHOWS THAT A GUESS HOLDS" in x for x in sup) == 1 and any("== L1 (turn 2): THE READING T1 AND THE GUESS Y2 ==" in x for x in looks),
+    say(sum("THE RESEARCHER SAYS A READING ON RECORD ALREADY SHOWS THAT A GUESS HOLDS" in x for x in sup) == 1 and any("== L1 (turn 2): THE READING T1 SHOWS THAT THE GUESS Y2 HOLDS ==" in x for x in looks),
         f"the supervisor was asked once, inside a look ({len(sup)} requests, {len(looks)} looks)")
     say(len(users) >= 3 and "[Y2] shown by a reading: T1 (L1; the supervisor: yes," in users[2] and loop.SHOWN_TEXT.strip() not in users[2], "turn 3's request lists Y2 as shown by the reading T1")
     rep9 = next((r["body"] for r in led if r["type"] == "report"), {})
     y2 = next((i for i in rep9.get("ideas") or [] if i["id"] == "Y2"), {})
     say(y2.get("standing") == "shown by a reading" and (y2.get("shown_by") or {}).get("reading") == "T1", f"the report's ideas: Y2 {y2.get('standing')} by {(y2.get('shown_by') or {}).get('reading')}")
+    y1 = next((i for i in rep9.get("ideas") or [] if i["id"] == "Y1"), {})
+    say([c.get("status") for c in y1.get("readings") or []] == ["claimed, not checked"] and "(L2): claimed, not checked" in y1.get("says", ""),
+        f"turn 3's claim (no look after the last reply): \"claimed, not checked\" in the report ({y1.get('standing')})")
     fmt = json.loads((S9 / "format_sent.json").read_text()) if (S9 / "format_sent.json").is_file() else {}
     sysf = S9 / "system_sent.txt"
     say("shown_by_reading" in json.dumps(fmt) and (not sysf.is_file() or loop.SHOWN_TEXT in sysf.read_text()), "the format sent has the field" + ("" if not sysf.is_file() else " and the instructions the sentence"))

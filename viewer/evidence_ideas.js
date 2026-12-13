@@ -31,32 +31,59 @@ Object.assign(EV, {
     const revised = new Set(recs.filter(r => seen(r) && r.type === 'why' && r.body && r.body.revises).map(r => r.body.revises));
     const dropOf = {}; recs.forEach(r => { if (seen(r) && r.type === 'drop' && r.body && r.body.for && !(r.body.for in dropOf)) dropOf[r.body.for] = r; });
     const checksOf = h => recs.filter(r => seen(r) && r.type === 'check' && (r.body || {}).for === h);
-    const OUT = { supported: 'held', refuted: 'failed' };
+    const OUT = { supported: 'held', refuted: 'failed' }, fl = (M.meta || {}).flags || {}, TL = !!fl.test_look, D = EV.ideaDecided();
+    // --shown-by-reading (2026-12-13), as loop.shown_by and shown_claims: the readings named for each idea, with the supervisor's answer; the latest agreed one stands
+    const named = {}, shownBy = {}, ans = {}, ended = !!M.ended && EV.s.step == null;
+    if (fl.shown_by_reading) { recs.forEach(r => { const b = r.body || {}; if (seen(r) && r.type === 'review' && b.gate === 'shown_by_reading') ans[b.for] = r; });
+      recs.forEach(r => { const b = r.body || {}; if (!seen(r) || r.type !== 'shown_by_reading') return; const a = ans[r.id];
+        (named[b.guess] = named[b.guess] || []).push({ claim: r.id, reading: b.reading, shows: b.shows || 'holds', turn: r.turn, review: a ? a.id : null, because: a ? a.body.because || '' : '',
+          status: !a ? (ended ? 'claimed, not checked' : 'waiting for the supervisor') : a.body.answer === 'yes' ? 'agreed' : 'not agreed' }); });
+      recs.forEach((r, i) => { const b = r.body || {}; const c = b.for && M.byId[b.for];
+        if (seen(r) && r.type === 'review' && b.gate === 'shown_by_reading' && b.answer === 'yes' && c && c.type === 'shown_by_reading') shownBy[c.body.guess] = { reading: c.body.reading, claim: c.id, review: r.id, at: i, turn: r.turn, because: b.because || '', shows: c.body.shows || 'holds' }; }); }
     const v = recs.filter(r => r.type === 'why' && seen(r)).map(r => {
       const y = r.id, b = r.body || {}, hs = M.hyps.filter(h => h.from_why === y && EV.seen(h.id)), tests = [];
       hs.forEach(h => { const ru = EV.standRuling(h.id);
-        if (ru) tests.push({ hyp: h.id, ruling: ru.id, turn: ru.turn, result: ru.body.result, outcome: OUT[ru.body.result] || 'not decided', checks: checksOf(h.id) });
+        if (ru) tests.push({ hyp: h.id, ruling: ru.id, turn: ru.turn, result: ru.body.result, outcome: OUT[ru.body.result] || 'not decided', checks: checksOf(h.id),
+          ...(TL && OUT[ru.body.result] ? { look: D.look[ru.id] ? { id: D.look[ru.id].id, decides: D.look[ru.id].body.decides, part: D.look[ru.id].body.part || '' } : null } : {}) });
         else if (dropOf[h.id]) tests.push({ hyp: h.id, ruling: null, turn: dropOf[h.id].turn, result: 'dropped', outcome: 'given up before its test', drop: dropOf[h.id].id, checks: [] });
         else tests.push({ hyp: h.id, ruling: null, turn: null, result: 'open', outcome: 'not tested yet', checks: [] }); });
       const own = tests.filter(t => t.ruling).map(t => t.ruling), g = revised.has(y) ? null : EV.guessRefutedBy(y);
       const rival = g && !own.includes(g.v.id) ? { hyp: g.v.body.for, ruling: g.v.id, turn: g.v.turn } : null;
       const w = st[y] || {}, gone = w.worth === 'dropped' ? { kind: 'dropped', turn: w.turn, id: w.id, why: w.why } : w.worth === 'revised' ? { kind: 'revised', turn: w.turn, id: w.id, as: w.as } : null;
-      const ruled = tests.filter(t => t.ruling).length + (rival ? 1 : 0), standing = gone ? 'given up' : ruled ? 'tested' : 'not tested';
+      const ruled = tests.filter(t => t.ruling).length + (rival ? 1 : 0), dec = TL ? D.dec[y] : null, sb = shownBy[y];
+      /* as loop.idea_list: given up first; then, with both on, the later of a whole-idea look and an agreed reading */
+      const standing = gone ? 'given up' : dec && !(sb && sb.at > (D.at[dec.v] ?? -1)) ? dec.st : sb ? (sb.shows === 'wrong' ? 'contradicted by a reading' : 'shown by a reading') : ruled ? 'tested' : 'not tested';
       const joins = recs.filter(q => seen(q) && q.type === 'note' && q.body && q.body.joined && typeof q.body.joined === 'object' && q.body.joined.to === y)
         .map(q => ({ id: q.id, turn: q.turn, by: q.body.joined.by, words: q.body.joined.guess }));
       const reviews = recs.filter(q => seen(q) && q.type === 'review' && (q.body || {}).gate === 'ground' && q.body.for === y);
       const claims = EV.repNow() ? (M.claims || []).filter(c => (c.hyps || []).some(h => hs.some(x => x.id === h))).map(c => c.n) : null;
-      const turns = tests.filter(t => t.ruling).map(t => t.turn).concat(rival ? [rival.turn] : []), firstTest = turns.length ? Math.min(...turns) : null;
-      return { id: y, turn: r.turn, guess: b.guess || '', result: b.result || '', about: b.about || [], hyps: hs.map(h => h.id), tests, rival, gone, standing, joins, reviews, claims, firstTest };
+      const turns = tests.filter(t => t.ruling).map(t => t.turn).concat(rival ? [rival.turn] : [], sb ? [sb.turn] : []), firstTest = turns.length ? Math.min(...turns) : null;
+      return { id: y, turn: r.turn, guess: b.guess || '', result: b.result || '', about: b.about || [], hyps: hs.map(h => h.id), tests, rival, gone, standing, joins, reviews, claims, firstTest,
+        decided: dec || null, shownBy: sb || null, readings: named[y] || [] };
     });
     M._ideas = { k: key, v };
     return v;
   },
   ideaOf(id) { return EV.ideaAll().find(i => i.id === id) || null; },
+  // --test-look (2026-12-13), as loop.idea_decided: {idea: {v, st}} from the standing rulings on its hypotheses whose supervisor's look says the result
+  // decides the whole idea, the latest such ruling (supported: confirmed; refuted: failed); and where the look at each ruling stands in the records
+  ideaDecided() {
+    const M = EV.M, key = String(EV.s.step); if (M._dec && M._dec.k === key) return M._dec.v;
+    const recs = M.recs || [], pos = {}, look = {}, at = {}, dec = {};
+    recs.forEach((r, i) => { pos[r.id] = i; const b = r.body || {}; if (EV.seen(r.id) && r.type === 'review' && b.gate === 'test_look') { at[b.verdict] = i; if (r.by === 'supervisor') look[b.verdict] = r; } });
+    if (((M.meta || {}).flags || {}).test_look) M.hyps.forEach(h => { if (!EV.seen(h.id) || !h.from_why) return; const v = EV.standRuling(h.id), lk = v && look[v.id];
+      if (lk && lk.body.decides === 'whole' && (v.body.result === 'supported' || v.body.result === 'refuted') && (!dec[h.from_why] || pos[v.id] > pos[dec[h.from_why].v]))
+        dec[h.from_why] = { v: v.id, st: v.body.result === 'supported' ? 'confirmed' : 'failed' }; });
+    M._dec = { k: key, v: { dec, at, pos, look } };
+    return M._dec.v;
+  },
   // the idea's course in words: its tests, its failure as a rival, its repeats, its end (the harness says the same in the idea's "says")
   ideaSays(i, html, noTests) {
     const e = EV.e, L = x => (html ? EV.link(x) : e(x)), out = [];
-    if (!noTests) i.tests.forEach(t => out.push(t.ruling ? `${L(t.hyp)} ${e(t.outcome)} (${L(t.ruling)}, turn ${e(t.turn)})` : t.drop ? `${L(t.hyp)} given up before its test (turn ${e(t.turn)})` : `${L(t.hyp)} not tested yet`));
+    const LOOK = { whole: 'decides the whole idea', prediction: 'decides only the prediction', part: 'decides only a part of the idea' };   /* --test-look: the supervisor's answer beside the ruling */
+    const look = t => !('look' in t) ? '' : !t.look ? '; the supervisor’s look: none' : `; the supervisor: ${e(LOOK[t.look.decides] || t.look.decides)}${t.look.decides === 'part' && t.look.part ? ` (${e(t.look.part)})` : ''}`;
+    if (!noTests) i.tests.forEach(t => out.push(t.ruling ? `${L(t.hyp)} ${e(t.outcome)} (${L(t.ruling)}, turn ${e(t.turn)}${look(t)})` : t.drop ? `${L(t.hyp)} given up before its test (turn ${e(t.turn)})` : `${L(t.hyp)} not tested yet`));
+    (i.readings || []).forEach(c => out.push(`the reading ${L(c.reading)} named in ${L(c.claim)} as showing it ${c.shows === 'wrong' ? 'is wrong' : 'holds'}: ${c.status === 'agreed' ? `the supervisor agreed (${L(c.review)})` : c.status === 'not agreed' ? `the supervisor did not agree (${L(c.review)})${c.because ? `: <span data-own="supervisor">${e(c.because)}</span>` : ''}` : e(c.status)}`));
     if (i.rival) out.push(`failed as the rival in the test of ${L(i.rival.hyp)} (${L(i.rival.ruling)}, turn ${e(i.rival.turn)}: the result does not fit it)`);
     if (i.joins.length) out.push(`said again ${i.joins.length === 1 ? 'once' : i.joins.length + ' times'} (turn ${i.joins.map(j => e(j.turn)).join(', ')}), joined to it`);
     if (i.gone) out.push(i.gone.kind === 'revised' ? `replaced in turn ${e(i.gone.turn)} by the newer idea ${L(i.gone.as)}, which revises it` : `given up in turn ${e(i.gone.turn)}${i.gone.why ? `: <span data-own="model">${e(i.gone.why)}</span>` : ''}`);
@@ -66,13 +93,17 @@ Object.assign(EV, {
   ideaEnd(i) {
     if (i.gone) return i.gone.kind === 'revised' ? `replaced: ${i.gone.as}` : 'given up';
     if (i.standing === 'not tested') return 'not tested';
+    if (i.standing === 'confirmed' || i.standing === 'failed') return i.standing;   /* --test-look: decided by a whole-idea look */
+    if (i.shownBy && i.standing !== 'tested') return `${i.standing === 'contradicted by a reading' ? 'contradicted' : 'shown'}: ${i.shownBy.reading}`;
     const o = new Set(i.tests.filter(t => t.ruling).map(t => t.outcome)), w = [o.has('held') ? 'held' : '', o.has('failed') ? 'failed' : '', o.has('not decided') ? 'not decided' : ''].filter(Boolean);
     return w.length ? w.join(', ') + (i.rival ? ', rival: failed' : '') : 'rival: failed';
   },
   // the lane: o = { cols, colX, NW, GX, y0 (the top of the lane), last (the last turn drawn), endX (the answer's column, or null), small }
   ideaLane(o) {
     const all = EV.ideaAll(); if (!all.length) return { h: 0, svg: '' };
-    const e = EV.e, M = EV.M, { cols, colX, NW, GX } = o, RH = 28, BT = 15, BH = 7, HH = 26, f = ['tested', 'not tested', 'given up'].includes(EV.s.ideaF) ? EV.s.ideaF : 'all';
+    /* the standings in the harness's order (loop.idea_list); the three first always have a button, the others when an idea has them (--test-look, --shown-by-reading) */
+    const STANDS = ['confirmed', 'failed', 'shown by a reading', 'contradicted by a reading', 'tested', 'not tested', 'given up'], BASE = ['tested', 'not tested', 'given up'];
+    const e = EV.e, M = EV.M, { cols, colX, NW, GX } = o, RH = 28, BT = 15, BH = 7, HH = 26, f = STANDS.includes(EV.s.ideaF) ? EV.s.ideaF : 'all';
     const show = f === 'all' ? all : all.filter(i => i.standing === f);
     const xL = t => { if (t <= 0) return 6; const i = cols.indexOf(t); if (i >= 0) return colX(t); const after = cols.findIndex(c => c > t);
       if (after < 0) return colX(cols[cols.length - 1]) + Math.min(GX * 0.6, (t - cols[cols.length - 1]) * GX * 0.3);
@@ -84,7 +115,7 @@ Object.assign(EV, {
     let hx = 6;
     const word = (t, cls) => { const s = `<text class="${cls}" x="${hx}" y="${y0 + 12}">${e(t)}</text>`; hx += Math.round(t.length * 6.3) + 8; return s; };
     const chip = (k, label) => { const w = Math.round(label.length * 6.1) + 16, on = f === k && k !== 'all', s = `<g class="il-f${on ? ' on' : ''}" data-act="ideaf" data-id="${e(on ? 'all' : k)}" data-wd="l:key-ifilter" tabindex="0" role="button" aria-pressed="${on}"><rect x="${hx}" y="${y0}" width="${w}" height="17" rx="8.5"/><text x="${(hx + w / 2).toFixed(1)}" y="${y0 + 12.5}">${e(label)}</text></g>`; hx += w + 6; return s; };
-    const head = `<g class="il-h">${word('Ideas', 'il-title')}${word(`${all.length} · each a proposed cause for a result:`, 'il-n')}${chip('tested', `${n('tested')} tested`)}${chip('not tested', `${n('not tested')} not tested`)}${chip('given up', `${n('given up')} given up`)}`
+    const head = `<g class="il-h">${word('Ideas', 'il-title')}${word(`${all.length} · each a proposed cause for a result:`, 'il-n')}${STANDS.filter(k => BASE.includes(k) || n(k)).map(k => chip(k, `${n(k)} ${k}`)).join('')}`
       + (f === 'all' ? '' : `${word(`showing only those ${f}`, 'il-n')}${chip('all', `show all ${all.length}`)}`) + '</g>';
     const yR = y0 + HH, steps = M.recStep || {};
     const rows = show.map((i, k) => {
@@ -161,7 +192,7 @@ Object.assign(EV.LEGEND_SAYS = EV.LEGEND_SAYS || {}, {
   'key-igone': ['given up', 'the end of an idea’s bar', 'The researcher gave the idea up, with a reason, or replaced it with a newer idea that revises it (→ its id after the end).'],
   'key-igo': ['still standing', 'the end of an idea’s bar', 'The idea was not given up: its bar runs on to the last turn.'],
   'key-iend': ['at the end', 'the column of the answer', 'How the idea stands at the end of the session, and the claims of the final report that cite it: a claim cites an idea when it cites a ruling or a check on a hypothesis that comes from it (the rule the harness writes beside each claim). An idea that was never tested cannot be cited.'],
-  'key-ifilter': ['show only some ideas', 'a button above the ideas', 'Shows only the ideas that are tested, not tested or given up; the lane then says which it shows. The same button again, or “show all”, shows them all.'],
+  'key-ifilter': ['show only some ideas', 'a button above the ideas', 'Shows only the ideas of one standing: tested, not tested or given up, and, where a session has them, confirmed or failed (the supervisor’s look says the result decides the whole idea) and shown or contradicted by a reading (the supervisor agreed); the lane then says which it shows. The same button again, or “show all”, shows them all.'],
 });
 EV.act = Object.assign(EV.act || {}, { ideaf(id) { EV.s.ideaF = id; EV.draw(); } });
 // pointing at an idea's bar lights its hypotheses, their simulations and its findings; pointing at a hypothesis lights its idea's bar. The handlers of the
