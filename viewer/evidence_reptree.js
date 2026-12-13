@@ -35,7 +35,7 @@
     const R = (t.reasons || []).map((b, i) => branch(b, (A.reasons || [])[i] || {}, i)).join('');
     const out = t.ruled_out ? `<div class="rt-out" data-rt="ruled_out"><div class="rt-rh"><b title="The idea the researcher says the records ruled out">Ruled out:</b> <b>${EV.link(t.ruled_out.idea)}</b>${lab((A.ruled_out || {}).standing || 'not tested')}</div>${why(t.ruled_out.idea)}${leaves(t.ruled_out, A.ruled_out || {})}</div>` : '';
     const sm = A.sum || {}, sum = `<p class="sm rt-sum" title="Added by the harness: the shares need not add up to the size; the sum is shown, never refused">The shares add up to <b>${fmt(sm.shares)}</b>${unit} of the size ${fmt(sm.size)}${sm.per_cent != null ? ` (<b>${sm.per_cent}%</b>)` : ''}.</p>`;
-    const p = rep.prediction || {}, rec = rep.recommendation || {}, diff = o => Object.keys(o || {}).filter(k => String(o[k]) !== String(rec[k])), pr = M.predictionRun;
+    const p = rep.prediction || {}, rec = rep.recommendation || {}, diff = o => Object.keys(o || {}).filter(k => String(o[k]) !== String(rec[k])), pr = (EV.files || {}).prediction;
     const pk = diff(p.params), pw = (pk.length ? pk : Object.keys(p.params || {})).map(k => `${EV.label(k, (kn[k] || {}).meaning)} ${e(fmt(p.params[k]))}`).join(', ');
     const pred = `<div data-rt="prediction"><h3>The prediction</h3><p>${pw}${pk.length ? ' <span class="sm">(the rest as recommended)</span>' : ''}: <b>${e(p.output || '')} ${e(fmt(p.value))}</b></p>
       <p class="sm">${pr ? `Run once after the session: <b>${e(fmt(pr.value))}</b> (${e(pr.run || '')})` : 'Not run yet: the operator runs it once after the session and puts the result here.'}</p></div>`;
