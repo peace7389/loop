@@ -291,4 +291,5 @@ byte the base's; the proof on stored runs 318 s); ev_in_page.py PASS (the form f
 there: it did not); the stored requests of s080-s085 rebuilt by this tree byte for byte (313 of 313, and s085 51 of 51, 0 of 421 ledger
 records differing); the page checks board, evidence, lean, polish, views PASS (polish after the code box took the page's note size), words
 all but the drawing time (426 ms against 400 under a load of about 119; main drew in 505 and 522 ms under the same load).
-Not merged: a session with it runs model-written code, which the operator has kept for themself to start.
+Not merged, no session: the standing order ends this item at the build ("design, the try on stored states, then build"); a session with
+it would be the first to run model-written code inside a session, so its start is left to the operator.
