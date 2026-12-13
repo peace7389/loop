@@ -1,7 +1,7 @@
 """A session for the page check of the supervisor's look (ev_look_page.py): a copy of a stored session with no rival and ideas (s085 by
 default) whose session.json says test_look true, with the supervisor's look after each of the harness's rulings, written by the harness's own
 test_look (stand-in answers, each kind at least once: V3 the whole idea, so Y1 is confirmed; V7 the whole idea, so Y12 fails), each right
-after its ruling; the final report's ideas computed again with the switch on. Nothing of the source session is changed.
+after its ruling; the final report's ideas computed again with the switch on, in the ledger and in report.json. Nothing of the source session is changed.
     python3 -I make_look_session.py SCRATCH_PROJECT NEW_ID [SOURCE_ID]   (run with HOME set to the scratch home)"""
 import json, shutil, sys
 from pathlib import Path
@@ -51,6 +51,8 @@ rep = next((q for q in reversed(out) if q["type"] == "report"), None)
 if rep is not None:
     rep["body"] = loop.ideas_in_report(rep["body"], out)
 (D / "ledger.jsonl").write_text("".join(json.dumps(r) + "\n" for r in out))
+if (D / "report.json").is_file():   # the page reads the report from report.json too
+    (D / "report.json").write_text(json.dumps(loop.ideas_in_report(json.loads((D / "report.json").read_text()), out), indent=1))
 with (D / loop.SUPERVISOR_FILE).open("a") as f:
     for x in logged:
         f.write(json.dumps(x) + "\n")
