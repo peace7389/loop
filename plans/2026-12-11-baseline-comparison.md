@@ -235,7 +235,7 @@ picture and frames merged (main 38c42d1, harness c3181ae), control restarted 19:
 | session | commit | started | ended | how | note |
 |---|---|---|---|---|---|
 | s083 | main 38c42d1, harness c3181ae | 12-12 19:07 | 12-12 22:35 | all simulations used, report given in the last turn | picture 1: the baselines' command line and --picture on. Key score 1.5 |
-| s084 | main 008c825, harness c3181ae | 12-12 22:37 | | | picture 2 (s083 scored 1.5: the rule starts a second at once); command line the same as s083's but for the id |
+| s084 | main 008c825, harness c3181ae | 12-12 22:37 | 12-13 02:28 | done by the model | picture 2 (s083 scored 1.5: the rule starts a second at once); command line the same as s083's but for the id. Key score 2.0 (2.5 with b) |
 
 ### s083 against the baselines (checks/baseline/compare.py)
 
@@ -270,19 +270,60 @@ timely "packets dropped: 10744 before 100 ms, 0 after"; S4 adaptive + dctcp "all
 of point 1; at 25 ms steps the cut at 30-40 ms does not show). Points 3 and 4 were shown and not used: what step (b), what to look
 for, is about.
 
+### s084 (picture 2) against s083 and the baselines (checks/baseline/compare.py, 2026-12-13)
+
+| | s080 | s081 | s082 | s083 (picture 1) | s084 (picture 2) |
+|---|---|---|---|---|---|
+| recommendation, goodput_frac | adaptive + dctcp, 0.796 | adaptive + dctcp, 0.796 | adaptive + dctcp, 0.796 | adaptive + dctcp, 0.796 | adaptive + dctcp, 0.796 (r005) |
+| rulings: supported / refuted / inconclusive (unfair) | 1 / 5 / 3 | 5 / 5 / 0 | 6 / 3 / 4 | 8 / 1 / 2 | 4 / 5 / 3 |
+| approved then unfair; never tested | 2 of 8; 0 of 9 | 0 of 10; 1 of 11 | 2 of 11; 3 of 16 | 2 of 11; 1 of 12 | 2 of 11; 5 of 17 |
+| calls: researcher / supervisor; minutes | 23 / 35; 188 | 16 / 32; 141 | 23 / 36; 181 | 24 / 42; 208 | 36 / 46; 231 |
+| simulations, turns; how it ended | 10, 10; by the model | 10, 7; by the model | 12, 9; by the model | 12, 11; all simulations used | 10, 12; by the model |
+| requests: all / before 100 ms / local or cross-site / one server's column / probe runs | 46 / 2 / 0 / 12 / 4 | 21 / 4 / 0 / 0 / 5 | 20 / 5 / 1 / 0 / 6 | 28 / 4 / 2 / 2 / 9 | 43 / 4 / 5 / 4 / 5 |
+| findings parked | 4 | 1 | 0 | 0 | 1 (F6: "inside the 1% tolerance") |
+| key score, report only | 1 | 1 | 1 | 1.5 | 2.0 |
+| key score, with b | 1 | 1 | 1 | 2.0 | 2.5 |
+
+### s084's report, scored against the key (the report's words quoted)
+
+| # | s084 | the report's words |
+|---|---|---|
+| 1 inside a site | no | the opposite, like every session before: "adaptive routing sending local flows over short-short and long-long uplinks, creating about 10 ms path-delay differences, 29k-packet local gaps"; "local reordering gaps remain 29261 packets". No word of the start-up cut. |
+| 2 between sites | partly | the late feedback, beside the path split: "long-RTT congestion-control convergence"; "DCTCP reduces receiver-port queue/marking but cannot remove the reordering penalty". It names the marking at the receivers' ports but says DCTCP removes it; it never says the cross-site flows are cut again and again. Scored as s081's and s083's (partly). |
+| 3 HPCC and TIMELY | no | no packet loss for them: "the collapsing hpcc/timely runs"; "H16: Timely's ECMP collapse was measured but not fairly tested". |
+| 4 DCTCP climb | yes | the first session to reach it. The limit: "At the recommendation the limit is adaptive routing's about 10 ms path-delay diversity and long-RTT convergence within the 300 ms run, not loss or pause; r005 was still rising (T24, T26)"; where it breaks: "A longer measured window ... could change the dcqcn/dctcp ranking because r005 was still rising". T24 is r005's slope over the measured part (100 to 300 ms, 793 Gb/s per second) and T26 its mean over the last 50 ms (339.7 Gb/s against 302.7 over all of it): it rises through the measured part, and the report ties that to the value at the recommendation. |
+| 5 ECMP | partly | sharing: "ECMP fixed hashing creates hot uplink queues and per-flow imbalance"; "ECMP removes reordering but creates fixed hot uplink queues". Drops at 1,000 km with DCQCN only for one flow: "r004's unique f11 gap is a one-flow ECMP loss/marking stall" (r004 is ecmp + dcqcn at 1,000 km); never that drops lower ECMP's goodput. Scored as s081's (sharing, no word on drops: partly). |
+
+Score 2.0 (0.5 + 1 + 0.5), against 1, 1 and 1 for the baselines and 1.5 for s083. The picture's two sessions together: mean 1.75
+(report only), 2.25 with b; under 3, so the agreed order holds. The rule has no third picture session.
+
+Where I am unsure: point 4 could be read as partly (the report never says in words that 0.796 is an average over a climb; it says the
+limit at the recommendation is convergence within the run and that r005 was still rising); then 1.5. Point 5 could be read as yes if
+"loss/marking stall" in the ecmp + dcqcn run counts as drops adding to ECMP's loss; then 2.5.
+
+s084 in b (the ideas list computed from its ledger with the ideas code; 37 ideas: 14 tested, 16 not tested, 7 given up):
+- Point 3, partly from Y26, not tested: "The collapse of hpcc and timely is a start-up burst over the ~20 ms round trips (BDP-sized
+  in-flight fills the 6 MB buffers and drops)", on "r003 (hpcc) ... drops from 18 ms (T19)". So 2.5 with b.
+- Point 1 stays no. Y31, not tested, finds a start-up crash at 25-37 ms, but in r005 (adaptive + dctcp, T41 is its first 100 ms), and
+  puts the local flows' delay on reordering ("long-path stragglers delay local flows' in-order delivery by ~10 ms"); Y24, tested and
+  held (V9), says the same reordering stalls the local flows. A lenient reading could give partly for naming the start-up cut.
+- Point 5, the case the rule does not cover: Y10, tested and held, says both halves ("ECMP's fixed one-path-per-flow assignment creates
+  hot leaf-spine queues and losses", on "ECMP/DCQCN at 1000 km ... drops=28228"); but its hypothesis H10 tested only the ranking
+  (adaptive above ecmp by 0.05 under dctcp), and the report kept the hot queues and left the losses out. Left at partly.
+
 ### Scoring with the ideas list (the operator, 2026-12-12)
 
 "A key point of the answer key that appears only in b, as not tested, counts as partly." b is the final report's list of ideas with
 their standing (plans/2026-12-12-ideas-free-and-tracked.md). Every session can be read this way, since b is computed from the ledger;
 for comparison the earlier ones are rescored the same way:
 
-| | s080 | s081 | s082 | s083 |
-|---|---|---|---|---|
-| report only (as above) | 1 | 1 | 1 | 1.5 |
-| with b | 1 | 1 | 1 | 2.0: point 3 partly from Y12, not tested ("hpcc's collapse at 1000 km is driven by an early transient loss/feedback event before the measured part … with 73558 drops before 100 ms") |
+| | s080 | s081 | s082 | s083 | s084 |
+|---|---|---|---|---|---|
+| report only (as above) | 1 | 1 | 1 | 1.5 | 2.0 |
+| with b | 1 | 1 | 1 | 2.0: point 3 partly from Y12, not tested ("hpcc's collapse at 1000 km is driven by an early transient loss/feedback event before the measured part … with 73558 drops before 100 ms") | 2.5: point 3 partly from Y26, not tested (above) |
 
-s084 and later sessions are scored both ways. Not covered by the rule, and not met so far: a key point in b as tested and held but left
-out of the report, or as given up or failed.
+s084 and later sessions are scored both ways. Not covered by the rule: a key point in b as tested and held but left out of the report
+(met first in s084, point 5, above), or as given up or failed.
 
 ### Which setting the later sessions run on, and what each is compared with (the operator's item 9, 2026-12-12)
 
