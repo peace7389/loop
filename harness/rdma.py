@@ -285,7 +285,9 @@ def probe_columns(b):
     cols = [f"{k}_{m}" for k in ("to_server", "up_short", "up_long", "down_short", "down_long") for m in ("qmax_kb", "qmean_kb", "marked", "paused") if k != "to_server" or m != "paused"]
     # each leaf's uplinks one by one, after its four sums (2026-12-04, the operator: "add each leaf's rate per uplink, not only the sums by kind")
     cols += [f"leaf{j}_{m}" for j in range(leaves) for m in ("up_short_gbps", "up_long_gbps", "in_short_gbps", "in_long_gbps") + tuple(f"up_spine{k}_gbps" for k in range(v.get("spines") or 0))]
-    return cols + [f"server{i}_{m}" for i in range(leaves * per) for m in ("marked", "notices", "in_gbps")]
+    cols += [f"server{i}_{m}" for i in range(leaves * per) for m in ("marked", "notices", "in_gbps")]
+    import records   # A + B (--records on, 2026-12-13): each switch port's own columns after all the others (the program's --probePorts)
+    return cols + (records.port_columns(b) if records.ON["on"] else [])
 
 
 def kind(name):
@@ -559,4 +561,31 @@ def tools_told(tools):
                       "series(run_id, every_n, probe=true, t_from, t_to, columns)")
     if "grep_trace" in t:
         t["grep_trace"] = "grep_trace: not available for this system (its simulator writes no packet trace)"
+    import records
+    if records.ON["on"]:   # A + B (2026-12-13, plans/2026-12-12-measurement-design.md): the records every run writes, and each switch port's own columns
+        t = records_told(t)
+    return t
+
+
+def records_told(t):
+    """The tools' lines with --records on: series and measure read the records flow_rate, flows and ports; measure also over the flows or the
+    ports, with a filter; the probe has each switch port's own columns and answers from a record kept at the step asked or a finer one."""
+    import records
+    t = dict(t)
+    if "series" in t:
+        t["series"] = (t["series"].replace("series(run_id, every_n, probe, t_from, t_to, columns)", "series(run_id, every_n, probe, t_from, t_to, columns, record, where)")
+                       + ". record: series (left out), probe (as probe=true), flow_rate, flows or ports; where: with flows or ports, only the items a filter keeps (as in measure). "
+                       "THE RECORDS every simulation writes, beside the series: flow_rate (a row at the series' times): " + records.FLOW_RATE_MEANING
+                       + ". flows (a row per flow): " + "; ".join(f"{c}: {m}" for c, m in records.FLOWS_COLUMNS.items())
+                       + ". ports (a row per link end): " + "; ".join(f"{c}: {m}" for c, m in records.PORTS_COLUMNS.items()))
+    if "measure" in t:
+        t["measure"] = (t["measure"].replace("measure(run_id, of, stat, t_from, t_to, level)", "measure(run_id, of, stat, t_from, t_to, level, over, where)")
+                        + ". over: time (left out), flows or ports. Over the time, of may combine columns of the series, flow_rate and the probe where their rows have the "
+                        "same times (the probe at the series' step). Over flows or ports: one statistic over the items, of a column of that record or arithmetic over its "
+                        "columns (stat: " + ", ".join(records.ITEM_STATS) + "; min and max also say which item; t_from, t_to and level do not apply); where: a filter on "
+                        "the items, key=value[,value...] parts joined by ; (flows: class, leaf, server; ports: kind, leaf, spine, server), for example kind=up_long or "
+                        "class=cross_site; leaf=L2")
+    if "probe" in t:
+        t["probe"] = (t["probe"] + ". Each switch port's own columns too: " + records.PORT_COLUMNS_SAY + ". A record this simulation keeps at the step asked or a finer one "
+                      "answers without running again; the answer names its own step")
     return t

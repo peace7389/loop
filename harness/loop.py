@@ -20,7 +20,7 @@ import argparse, json, os, re, signal, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import requests
-import decision_rules, network, picture, rdma, thinking_cut, tools
+import decision_rules, network, picture, rdma, records, thinking_cut, tools
 
 ROOT = Path.home() / "project"
 H, OPERATOR, API = ROOT / "harness", ROOT / "checks/operator.jsonl", "http://127.0.0.1:18000/v1"
@@ -122,7 +122,7 @@ def outputs_of(edits, brief=None):
     """The measures of the brief's network with these changes made (the brief's own where there is none), and the measurements the experiment
     in hand defines itself: a decision rule and a need may name those like any measure."""
     b = brief or tools.describe_system()
-    own = {n: f"your own measurement: {m['stat']} of {m['of']}" for n, m in MEASURES.items()}
+    own = {n: f"your own measurement: {m['stat']} of {m['of']}" + (f" over the {m['over']}" + (f" where {m['where']}" if m.get("where") else "") if m.get("over") in records.ITEM_RECORDS else "") for n, m in MEASURES.items()}
     return {**(network.outputs(built(b, edits)) if edits else tools.outputs(b)), **own}
 
 
@@ -163,6 +163,11 @@ def measurement_problem(ex, brief):
         if not (isinstance(n, str) and re.fullmatch(r"[a-z][a-z0-9_]{1,30}", n)) or n in outs or n in seen:
             return f"a measurement needs a name of its own: 2 to 31 lower-case letters, digits and _, beginning with a letter, not the name of an output and not used twice ({n!r})"
         seen.add(n)
+        if records.ON["on"] and tools.is_rdma(brief):   # A + B (2026-12-13): over the time or over the flows or the ports, with a filter
+            bad = records_problem(m, n, brief)
+            if bad:
+                return bad
+            continue
         if m.get("stat") not in tools.MEASURE_STATS:
             return f"measurement {n}: stat must be one of {', '.join(tools.MEASURE_STATS)}"
         if m["stat"] in tools.LEVEL_STATS and type(m.get("level")) not in (int, float):
@@ -180,6 +185,80 @@ def measurement_problem(ex, brief):
                     + f". What {l if len(designs) > 1 or l != designs[0][0] else 'a simulation'} records: the series (every {'0.001 s or more' if tools.is_rdma(brief) else '0.1 s'}): {', '.join(series)}. "
                     f"The probe (every {tools.probe_every():g} s; it only listens): {', '.join(fine)}")
     return None
+
+
+def records_problem(m, n, brief):
+    """What is wrong with an experiment's measurement with --records on (A + B, 2026-12-13), or None. over: time (the series and the flows' rates,
+    which have the same times; or the probe on its own: an experiment's probe has a row every tools.probe_every() seconds) or flows or ports
+    (one statistic over those items, where: a filter)."""
+    over, where = m.get("over") or "time", m.get("where")
+    if over not in ("time",) + records.ITEM_RECORDS:
+        return f"measurement {n}: over is time, flows or ports"
+    try:
+        tree = tools.of_tree(m.get("of"))
+    except SyntaxError:
+        return f"measurement {n}: of must be a column or arithmetic over columns (+ - * /, parentheses, abs, min, max)"
+    if not tools._plain_of(tree):
+        return f"measurement {n}: of must be a column or arithmetic over columns (+ - * /, parentheses, abs, min, max)"
+    used = tools.of_names(tree)
+    if over in records.ITEM_RECORDS:
+        if m.get("stat") not in records.ITEM_STATS:
+            return f"measurement {n}: over the {over}, stat is one of {', '.join(records.ITEM_STATS)}"
+        if any(m.get(k) is not None for k in ("t_from", "t_to", "level")):
+            return f"measurement {n}: over the {over}, each item has one number per column: t_from, t_to and level are null"
+        if not used <= set(records.numeric_columns(over)):
+            return f"measurement {n}: {', '.join(sorted(used - set(records.numeric_columns(over))))} is not a number of the {over}. Its numbers: {', '.join(records.numeric_columns(over))}"
+        bad = records.parse_where(where, over)[1]
+        return f"measurement {n}: {bad}" if bad else None
+    if where not in (None, ""):
+        return f"measurement {n}: where filters the items of flows or ports (over: flows or ports); over the time it is null"
+    if m.get("stat") not in tools.MEASURE_STATS:
+        return f"measurement {n}: over the time, stat is one of {', '.join(tools.MEASURE_STATS)}"
+    if m["stat"] in tools.LEVEL_STATS and type(m.get("level")) not in (int, float):
+        return f"measurement {n}: {m['stat']} needs level, the number to compare with"
+    if any(m.get(k) is not None and type(m.get(k)) not in (int, float) for k in ("t_from", "t_to")) or (type(m.get("t_from")) in (int, float) and type(m.get("t_to")) in (int, float) and m["t_to"] <= m["t_from"]):
+        return f"measurement {n}: t_from and t_to are seconds of the simulation (or null: the measured seconds), t_from before t_to"
+    series, fine = rdma.record_columns(brief)
+    timed = set(series) | {u for u in used if re.fullmatch(r"flow\d+_gbps", u)}
+    if used <= timed or used <= set(fine):
+        return None
+    if used <= timed | set(fine):
+        return (f"measurement {n}: of combines the probe's columns (a row every {tools.probe_every():g} s in an experiment) with the series' or the flows' rates (a row every "
+                "series step, 1 ms or more): arithmetic needs rows at the same times; measure each on its own")
+    return (f"measurement {n}: {', '.join(sorted(used - timed - set(fine)))} is not recorded. Over the time: the series ({', '.join(series)}), the flows' rates (flow<i>_gbps), "
+            f"the probe ({records.say_columns(fine)})")
+
+
+def records_format(schema):
+    """The answer format with --records on: an experiment's measurement has over and where, and the statistics over items (A + B, 2026-12-13)."""
+    schema = json.loads(json.dumps(schema))
+    for ex in schema["properties"]["experiment"].get("anyOf") or []:
+        it = ((ex.get("properties") or {}).get("measurements") or {}).get("items")
+        if not isinstance(it, dict):
+            continue
+        it["properties"]["stat"]["enum"] = list(it["properties"]["stat"].get("enum") or tools.MEASURE_STATS) + [k for k in records.ITEM_STATS if k not in tools.MEASURE_STATS]
+        it["properties"]["of"]["description"] = RECORDS_OF
+        it["properties"]["over"] = {"type": "string", "enum": ["time", *records.ITEM_RECORDS], "description": RECORDS_OVER}
+        it["properties"]["where"] = {"type": ["string", "null"], "description": RECORDS_WHERE}
+        it["required"] = [k for k in it["required"] if k not in ("over", "where")] + ["over", "where"]
+    return schema
+
+
+def needs_probe(own, brief):
+    """Whether an experiment's own measurements read the probe (with --records off: any measurement does)."""
+    if not records.ON["on"]:
+        return bool(own)
+    series = set(rdma.record_columns(brief)[0])
+    for m in own:
+        if (m.get("over") or "time") != "time":
+            continue
+        try:
+            used = tools.of_names(tools.of_tree(m.get("of")))
+        except SyntaxError:
+            return True
+        if not all(u in series or re.fullmatch(r"flow\d+_gbps", u) for u in used):
+            return True
+    return False
 
 
 def design_key(clean, edits):
@@ -540,13 +619,14 @@ def experiment(ledger, turn, parent, ex, zero=False):
                  rid="X0" if zero else None, by="harness" if zero else None)
     fresh = [r for r in runs if not r["prior"] and not r["twin"]]
     stage("sims", xid)
-    results = dict(zip((r["label"] for r in fresh), tools.run_many([r["params"] for r in fresh], [r["structure"] for r in fresh], probe=tools.probe_every() if own else picture.PROBE_S if PICTURE["on"] else None,
+    results = dict(zip((r["label"] for r in fresh), tools.run_many([r["params"] for r in fresh], [r["structure"] for r in fresh], probe=tools.probe_every() if needs_probe(own, brief) else picture.PROBE_S if PICTURE["on"] else None,
                                                                 **({"fixed": [{x["setting"]: x["value"] for x in r.get("fixed") or []} for r in fresh]} if FIXED["on"] else {}))))
+    which = {}   # {run_id: {name: the item}}: min or max over the flows or the ports (--records on)
     def measured(run_id):
         """The experiment's own measurements of one simulation: {name: value}. A simulation that ran earlier has no finer record yet: the harness
         runs it again with the probe, and uses that record only if the result is the same."""
         out = {}
-        if own and "probe.csv" not in [p.name for p in tools._dir(run_id).iterdir()]:
+        if needs_probe(own, brief) and "probe.csv" not in [p.name for p in tools._dir(run_id).iterdir()]:
             try:   # one that fails gives no finer record: its measurements are left out, and its rules say "not checked" (the coherence audit, 2026-11-22)
                 said = tools.probe(run_id)
             except Exception as e:
@@ -555,12 +635,15 @@ def experiment(ledger, turn, parent, ex, zero=False):
                 return {}
         for m in own:
             try:   # each measurement on its own: one that fails leaves the others (the coherence audit, 2026-11-22)
-                said = tools.measure(run_id, m["of"], m["stat"], m.get("t_from"), m.get("t_to"), m.get("level"))
+                said = (tools.measure_r(run_id, m["of"], m["stat"], m.get("t_from"), m.get("t_to"), m.get("level"), over=m.get("over"), where=m.get("where")) if records.ON["on"]
+                        else tools.measure(run_id, m["of"], m["stat"], m.get("t_from"), m.get("t_to"), m.get("level")))
             except Exception as e:
                 said = f"error: {type(e).__name__}"
             v = json.loads(said).get("value") if said.startswith("{") else None
             if v is not None:
                 out[m["name"]] = v
+                if said.startswith("{") and json.loads(said).get("which"):   # min or max over the flows or the ports (--records on): which item
+                    which.setdefault(run_id, {})[m["name"]] = json.loads(said)["which"]
         return out
     if PICTURE["on"]:   # each fresh simulation's picture, from its own files, right after it ran (--picture on)
         for res in results.values():
@@ -599,6 +682,8 @@ def experiment(ledger, turn, parent, ex, zero=False):
                 except Exception as e:
                     mine, body["measured_error"] = {}, f"{type(e).__name__}: {' '.join(str(e).split())[:200]}"
                 body["metrics"], body["own"] = {**body["metrics"], **mine}, sorted(mine)   # own: which of its measures the experiment defined itself
+                if which.get(body["run_id"]):   # --records on: min or max over the flows or the ports also says which item
+                    body["which"] = which[body["run_id"]]
         sid = append(ledger, turn, "simulation", xid, body, rid="S0" if zero else None)
         made[r["label"]] = ledger[-1]
         if "same_as" in body:
@@ -606,7 +691,7 @@ def experiment(ledger, turn, parent, ex, zero=False):
                                                        "nothing was run again, and it is not counted against the budget", "simulation": sid, "same_as": first["id"]})
         if "metrics" in body:
             values[r["label"]] = body["metrics"]
-            lines.append(f"{r['label']} {body['run_id']} {changed} | " + " ".join(f"{k}={body['metrics'][k]}" for k in (body["metrics"] if "structure" in body else evidence_measures() + list(body.get("own") or [])) if k in body["metrics"])
+            lines.append(f"{r['label']} {body['run_id']} {changed} | " + " ".join(f"{k}={body['metrics'][k]}" + (f" ({body['which'][k]})" if k in (body.get("which") or {}) else "") for k in (body["metrics"] if "structure" in body else evidence_measures() + list(body.get("own") or [])) if k in body["metrics"])
                          + (f" (the result of {first['id']}: same settings and seed, not run again)" if "same_as" in body else ""))
         else:
             lines.append(f"{r['label']} {body['run_id']} {changed} | FAILED: {' '.join(body['error'].split())[:300]}")
@@ -1436,6 +1521,17 @@ LOOKS = 6   # the arm "supervised": the most requests in one turn, and the most 
 COMPETITORS = True   # the arm "supervised": a decision rule names the guess it competes with, and the supervisor reviews and rules with three questions (stage 5 of the coherence audit, 2026-11-22; a session keeps what it started with)
 IDEAS = {"on": False}   # --ideas on (2026-12-12, the operator: "IDEAS ARE FREE AND TRACKED"): no chain rule, a guess said again is joined to the one it repeats, the ideas
                          # are listed with their standing at the top of every turn and in the final report, which also gets the rulings its claims cite (set in main, as COMP)
+# A + B (2026-12-13, the operator: "Build A + B"; plans/2026-12-12-measurement-design.md): with --records on, an experiment's measurement may
+# also be over the flows or the ports, with a filter; the instructions say so in one sentence after the measurement's fields (RECORDS_TEXT), and
+# the answer format has over and where. Off: every text as before, byte for byte.
+RECORDS_TEXT = (" With the records of every simulation (the tools series and measure name them in the brief): over (time, or flows or ports: one statistic "
+                "over those items, stat min, max, mean, sum, p05, p50, p95, of a column of that record or arithmetic over its columns; t_from, t_to and level null) "
+                "and where (a filter on the items, as measure takes it; null: all of them).")
+RECORDS_AFTER = "and level (the number time_above and the like compare with; null otherwise)."
+RECORDS_OF = ("over the time: a column a simulation records over time, or arithmetic over columns of the series and the flows' rates (flow<i>_gbps), or of the probe; "
+              "over flows or ports: a column of that record, or arithmetic over its columns")
+RECORDS_OVER = "time: a statistic over the window of a record over time; flows or ports: one statistic over those items, each with one number per column"
+RECORDS_WHERE = "with flows or ports: a filter on the items, key=value[,value...] parts joined by ; (flows: class, leaf, server; ports: kind, leaf, spine, server); null: all of them"
 LOOK_FOR = {"on": False}   # --look-for on (2026-12-13, the operator): LOOK_FOR_TEXT in the researcher's instructions, after the work's purpose (set in main, as IDEAS)
 LOOK_FOR_TEXT = ("Before you explain a result, look at each run in four ways. Over time, from its very start: is it settled or still changing? By group: does the total "
                  "hide groups that differ? By single flow or server: is one far from the rest? For bad events: when and where, and did any happen before measuring began? "
@@ -4272,6 +4368,11 @@ def built_texts(schema, system, brief, arm, competitors, short, rival=True):
             raise ValueError("the findings' text: the chain's remark is not there once")
         system = system.replace(" (the chain's rule still holds for the records it rests on)", "")
         schema["properties"]["drop"] = {**schema["properties"]["drop"], "description": "open hypotheses you give up without a verdict, and guesses you give up (by their id, for example Y3); may be empty"}
+    if records.ON["on"] and tools.is_rdma(brief):   # --records on (2026-12-13): one sentence on over and where, after the measurement's fields
+        if system.count(RECORDS_AFTER) != 1:
+            raise ValueError(f"the instructions: the measurement's fields stand {system.count(RECORDS_AFTER)} times; --records on expects once")
+        system = system.replace(RECORDS_AFTER, RECORDS_AFTER + RECORDS_TEXT)
+        schema = records_format(schema)
     if LOOK_FOR["on"] and arm == "supervised":   # --look-for on (2026-12-13): what to look at in each run, a paragraph after the work's purpose
         if system.count(LOOK_FOR_AFTER) != 1:
             raise ValueError(f"the instructions: the end of the purpose's paragraph stands {system.count(LOOK_FOR_AFTER)} times; --look-for on expects once")
@@ -4342,6 +4443,10 @@ def main():
     ap.add_argument("--picture", choices=["on", "off"], help="a new session of an RDMA brief (the operator, 2026-12-11): on: each simulation runs with the probe (every 1 ms unless its "
                     "experiment asks for a finer one) and its record keeps its picture (goodput over time, drops and the longest queues before and after measuring, each flow), "
                     "which both agents read under its line without asking; the supervisor only for the simulations at hand. Default off. A session that is continued keeps its own")
+    ap.add_argument("--records", choices=["on", "off"], help="a new session of an RDMA brief (the operator, 2026-12-13: A + B of plans/2026-12-12-measurement-design.md): on: "
+                    "series and measure also read what every simulation writes (flow_rate, flows, ports; records.py), measure takes a statistic over the flows or the ports with a "
+                    "filter, and the probe has each switch port's own columns (the program's --probePorts) and answers from a record kept at the step asked or a finer one. "
+                    "Default off. A session that is continued keeps its own")
     ap.add_argument("--look-for", choices=["on", "off"], help="the arm supervised, a new session (the operator, 2026-12-13): on: the researcher's instructions say, after the work's purpose, "
                     "what to look at in each run before explaining a result (LOOK_FOR_TEXT: over time from its start, by group, by single flow or server, bad events and when; "
                     "the rows over time, not one number). The supervisor's texts do not change. Default off. A session that is continued keeps its own")
@@ -4425,6 +4530,20 @@ def main():
         tools.SESSION.rmdir()
         ap.error("--look-for on is for the arm supervised only: its sentences stand in that arm's instructions")
     LOOK_FOR["on"] = look_for
+    # A + B (2026-12-13, the operator: "Build A + B, run the checks, start its session"): a new session of an RDMA brief takes --records; a continued one keeps its own
+    kept_rc = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("records", False)) if was else None
+    if was and a.records and (a.records == "on") != kept_rc:
+        ap.error(f"session {SID} works {'with' if kept_rc else 'without'} the records of every simulation, so --records {a.records} does not apply to it")
+    records_on = kept_rc if was else a.records == "on"
+    if records_on and not tools.is_rdma(brief):   # a new session: no empty folder is left behind
+        (tools.SESSION / "runs").rmdir()
+        tools.SESSION.rmdir()
+        ap.error("--records on is for an RDMA network only: its records are what that simulator writes")
+    records.ON["on"] = records_on
+    if records_on:
+        tools.TOOLS = tools.TOOLS_RECORDS
+        if not was:   # a continued session keeps the tools' lines it was given (session.json)
+            brief["tools"] = rdma.records_told(brief["tools"])
     competitors = arm == "supervised" and (json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("competitors", False) if was else COMPETITORS or no_rival)   # a session keeps what it started with; the no-rival mode works with the questions' boxes
     COMP["on"] = competitors
     notebook = json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("notebook") == "on" if was else a.notebook == "on"   # a session keeps what it started with
@@ -4611,7 +4730,7 @@ def main():
         meta.write_text(json.dumps({"id": SID, "brief": brief["id"], "model": model, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                     "models": {"researcher": res_rec, **({"judge": dict(res_rec)} if arm == "hypotheses" and a.judge == "on" else {}),
                                                **({"supervisor": {"model": SUP["model"], "server": SERVERS[SUP["server"]], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), **({"temperature": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {})}} if arm == "supervised" else {})},
-                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}),
+                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"records": True} if records_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}),
                                               "researcher": {"model": RES["model"], "server_id": RES["server"], **({"providers": RES["providers"], "draft_rule": "on OpenRouter the harness ends the draft at draft_tokens, as the model server does"} if RES["server"] == "openrouter" else {}), **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature: the flag temperature is not sent"} if not RES["takes_temperature"] else {})},
                                               **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0 if SUP["takes_temperature"] else None, **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {}), **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": ("follows, honest, consistent" if no_rival else "follows, honest, consistent, correct") if competitors else "rival and defect", **({"rulings": "none: the harness rules from the checks (the no-rival mode)"} if no_rival else {}), "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)
