@@ -316,6 +316,7 @@ Object.assign(EV, {
       <p class="hp-q" data-own="model">${e(w.guess)}</p>
       ${line('It saw', `<span data-own="model">${e(w.result)}</span>`, 'hp-clamp')}${w.unseen ? line('Not visible', `<span data-own="model">${e(w.unseen)}</span>`, 'hp-clamp') : ''}
       ${became.length ? line('Became of it', became.join('<br>')) : ''}
+      ${EV.ideaPop ? EV.ideaPop(id, line) : ''}
       ${line('Hypotheses', hs.length ? hs.map(h => `<span class="hp-chip">${e(h.id)}</span> <span data-own="model">${e(cut(h.question || h.text, 76))}</span> <span class="sm">· ${e(state(h))}</span>`).join('<br>') : none(now.worth === 'verify' ? 'none comes from it yet' : 'none came from it'))}
       ${EV.repNow() ? line('Claims', cl.length ? cl.map(q => `<span class="hp-chip">claim ${q.n}</span> <span data-own="model">${e(cut(q.text, 70))}</span>`).join('<br>') : none('no claim of the final report rests on it')) : ''}
       <p class="sm hp-foot">The chain: a result, this guess of why, the hypotheses from it, their tests, the report’s claims. Click to open the guess.</p></div>`;
@@ -403,7 +404,7 @@ Object.assign(EV, {
         ${row('What became of it', (ks.length || by ? '' : `<p>Not looked at again since it was stated: it stands as “${e(EV.WHY_NOW[now.worth])}”.</p>`)
           + ks.map(k => `<p data-again="${e(k.id)}">${EV_ICON.rethink} turn ${k.turn}: looked at again in the light of ${(k.in_light_of || []).map(EV.link).join(', ')}: now <span class="pill">${e(EV.WHY_NOW[k.now] || k.now)}</span> <span data-own="model">${e(k.because)}</span></p>`).join('')
           + (by ? `<p>turn ${by.turn}: replaced by the better guess ${EV.whyLink(by.id)}: <span data-own="model">${e(by.guess)}</span></p>` : ''))}
-        ${row('Hypotheses from it', hs.length ? hs.map(h => `<p>${EV.link(h.id)} <span data-own="model">${e(h.question || h.text)}</span> <span class="sm">· ${e(state(h))}</span></p>`).join('') : '<p class="sm">No hypothesis came from this guess.</p>')}</div>`;
+        ${row('Hypotheses from it', hs.length ? hs.map(h => `<p>${EV.link(h.id)} <span data-own="model">${e(h.question || h.text)}</span> <span class="sm">· ${e(state(h))}</span></p>`).join('') : '<p class="sm">No hypothesis came from this guess.</p>')}${EV.ideaRows ? EV.ideaRows(id, row) : ''}</div>`;
   },
 });
 EV.nbRefsOpen = EV.nbRefsOpen || {};  // the turns whose alike refusals are shown one by one: "<session>:<turn>" -> true
