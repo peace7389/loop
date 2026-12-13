@@ -2,7 +2,7 @@
 Run as scripted.py is run (HOME set to a scratch home whose project/ holds the harness, the briefs and a link to ns-3.49):
     HOME=<scratch>/home python3 -I scripted_nr.py ANSWERS.json --brief ID --session ID --arm supervised --no-rival on [any loop.py flag]
 ANSWERS.json: {"answers": [the researcher's answers, in order: replies, repairs, restatements],
-               "supervisor": {"review": {"H1": [round 1, round 2, ...], ...}, "ground": [...], "findings": [...]}}
+               "supervisor": {"review": {"H1": [round 1, round 2, ...], ...}, "ground": [...], "findings": [...], "extras": [...], "looks": [...]}}
 The supervisor's answers are taken by kind: a review of a test from the list of its hypothesis (named in the request), a reading of a new guess
 and a look for findings from their own lists, each in order; when a list is used up: a review that passes every box, a sound guess, no finding.
 The batched first review is answered item by item from the same lists. Any other request (a ruling, a follow-up question on Correct, a request
@@ -33,6 +33,15 @@ def supervisor(user, schema):
     if need == ["findings"]:
         q = NR.get("findings") or []
         return q.pop(0) if q else {"findings": []}
+    if need[:1] == ["findings"] and len(need) > 1:   # its look with the researcher's claims (readings, --shown-by-reading) and parks (--run-start), 2026-12-13: the next of "extras", else yes to each
+        q = NR.get("extras") or []
+        if q:
+            return q.pop(0)
+        return {"findings": [], **({"readings": [{"claim": c, "answer": "yes", "because": "the script's supervisor: the reading's numbers show it"} for c in re.findall(r"^== (L\d+) \(turn", user, flags=re.M)]} if "readings" in need else {}),
+                **({"parks": [{"park": a, "answer": "yes", "because": "the script's supervisor: the reason is not the start of the run"} for a in re.findall(r"^== (A\d+) \(turn \d+\): THE PARK OF", user, flags=re.M)]} if "parks" in need else {})}
+    if need == ["decides", "part", "because"]:   # its look after a test (--test-look, 2026-12-13): the next of "looks", else the whole idea
+        q = NR.get("looks") or []
+        return q.pop(0) if q else {"decides": "the whole idea", "part": "", "because": "the script's supervisor: the result decides the whole idea"}
     if need == ["never_tested_claims", "tested_decided", "same", "because"]:
         return {"never_tested_claims": "the script's reading", "tested_decided": "the script's reading", "same": True, "because": "the script's supervisor confirms the pair"}
     if "records_show" in need:

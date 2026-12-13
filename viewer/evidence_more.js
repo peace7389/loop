@@ -85,6 +85,7 @@ Object.assign(EV, {
   reportBody() {
     const M = EV.M, S = EV.s, e = EV.e, rep = M.report, m = M.meta || {};
     if (!rep) return `<h2>${EV_ICON.report} ${EV.term('Final report', 'Final report')}</h2><p class="sm">${EV.nr}: ${M.ended ? 'the session ended without one' + (m.how ? ` (${e(m.how)})` : '') : 'the session is still running'}.</p>`;
+    if (rep.tree && EV.treeReport) return EV.treeReport();   /* the new final report (--report-tree, 2026-12-13) */
     const kn = (M.brief && M.brief.knobs) || {}, g = (M.brief && M.brief.goal) || {}, rec = rep.recommendation, X = EV.expRows(rep), lines = EV.repLines;
     const same = (a, b) => (typeof a === 'number' || typeof b === 'number' ? Number(a) === Number(b) : EV.knNum(a) === EV.knNum(b) || String(a) === String(b));
     // a block is written as [key, title, body, note, class]; they are numbered in the order shown, once all are known
@@ -137,18 +138,20 @@ Object.assign(EV, {
     const e = EV.e, R = c.rulings, s = x => e(String(x == null ? '' : x));
     if (!Array.isArray(R)) return '';
     if (!R.length) return '<p class="sm rp-rul mut" data-rulings="0">It cites no ruling.</p>';
-    return `<ul class="sm rp-rul" data-rulings="${R.length}">${R.map(r => `<li data-ruling="${s(r.ruling)}"><b>${EV.link(String(r.ruling || ''))}</b> ${s(r.result)} on ${EV.link(String(r.hypothesis || ''))}: <span data-own="model">${s(r.text)}</span>${(r.rules || []).map(q => `<br>its rule ${EV.link(String(q.check || ''))} <b>${s(q.outcome)}</b>: <code>${s(q.rule)}</code>${q.with_numbers ? ` → <code>${s(q.with_numbers)}</code>` : ''}`).join('') || '<br><span class="mut">no rule recorded</span>'}</li>`).join('')}</ul>`;
+    return `<ul class="sm rp-rul" data-rulings="${R.length}">${R.map(r => `<li data-ruling="${s(r.ruling)}"><b>${EV.link(String(r.ruling || ''))}</b> ${s(r.result)} on ${EV.link(String(r.hypothesis || ''))}: <span data-own="model">${s(r.text)}</span>${(r.rules || []).map(q => `<br>its rule ${EV.link(String(q.check || ''))} <b>${s(q.outcome)}</b>: <code>${s(q.rule)}</code>${q.with_numbers ? ` → <code>${s(q.with_numbers)}</code>` : ''}`).join('') || '<br><span class="mut">no rule recorded</span>'}${r.decides ? `<br><span data-own="supervisor" title="The supervisor's look after the test, with the result in hand (--test-look): whether the result decides the whole idea, only the prediction, or only a part of it; the idea counts as confirmed or failed only on the whole idea">the supervisor: ${s((EV.DECIDES_SAYS || {})[r.decides] || r.decides)}${r.decides === 'part' && r.part ? ` (${s(r.part)})` : ''}</span>` : ''}</li>`).join('')}</ul>`;
   },
   // the ideas with their standing, from the ledger (--ideas on, 2026-12-12): not tested (open), tested, given up (folded)
   ideasList(ideas) {
     const e = EV.e, s = x => e(String(x == null ? '' : x));
-    return [['not tested', 'Not tested'], ['tested', 'Tested'], ['given up', 'Given up']].map(([k, t]) => { const of = ideas.filter(i => i.standing === k);
-      return of.length ? `<details class="rp-ideas" data-standing="${s(k)}"${k === 'not tested' ? ' open' : ''}><summary class="sm"><b>${t}</b> · ${of.length}</summary><ul>${of.map(i => `<li data-idea="${s(i.id)}"><b>${EV.link(String(i.id || ''))}</b> <span class="sm">${s(i.says)}</span><br><span class="sm">The result it explains:</span> <span data-own="model">${s(i.result)}</span><br><span class="sm">The guess:</span> <span data-own="model">${s(i.guess)}</span>${(i.joined || []).length ? `<br><span class="sm">said again and joined to it in turn ${i.joined.map(j => s(j.turn)).join(', ')}</span>` : ''}</li>`).join('')}</ul></details>` : ''; }).join('');
+    // --test-look (2026-12-13): confirmed and failed, only by a result the supervisor said decides the whole idea
+    /* --shown-by-reading (2026-12-13): shown by a reading on record, as the supervisor agreed */
+    return [['not tested', 'Not tested'], ['tested', 'Tested'], ['confirmed', 'Confirmed (a result decided the whole idea)'], ['failed', 'Failed (a result decided the whole idea)'], ['shown by a reading', 'Shown by a reading (the supervisor agreed)'], ['contradicted by a reading', 'Contradicted by a reading (the supervisor agreed)'], ['given up', 'Given up']].map(([k, t]) => { const of = ideas.filter(i => i.standing === k);
+      return of.length ? `<details class="rp-ideas" data-standing="${s(k)}"${k === 'not tested' ? ' open' : ''}><summary class="sm"><b>${t}</b> · ${of.length}</summary><ul>${of.map(i => `<li data-idea="${s(i.id)}"><b>${EV.link(String(i.id || ''))}</b> <span class="sm">${s(i.says)}</span><br><span class="sm">The result it explains:</span> <span data-own="model">${s(i.result)}</span><br><span class="sm">The guess:</span> <span data-own="model">${s(i.guess)}</span>${(i.readings || []).map(c => `<br><span class="sm" data-claim="${s(c.claim)}" data-claim-status="${s(c.status)}">the reading ${EV.link(String(c.reading || ''))} named in ${EV.link(String(c.claim || ''))} as showing it ${c.shows === 'wrong' ? 'is wrong' : 'holds'}: ${c.status === 'agreed' ? `the supervisor agreed (${EV.link(String(c.review || ''))})` : c.status === 'not agreed' ? `<span class="warnc">the supervisor did not agree</span> (${EV.link(String(c.review || ''))})` : `<b>${s(c.status)}</b>`}</span>`).join('')}${(i.joined || []).length ? `<br><span class="sm">said again and joined to it in turn ${i.joined.map(j => s(j.turn)).join(', ')}</span>` : ''}</li>`).join('')}</ul></details>` : ''; }).join('');
   },
   // the report card's short form of the ideas: the counts, and the ideas not tested
   ideasBrief(ideas) {
     const e = EV.e, n = k => ideas.filter(i => i.standing === k).length, nt = ideas.filter(i => i.standing === 'not tested');
-    return `<p class="sm" id="pr-ideas" data-exact="1">${ideas.length} guess${ideas.length === 1 ? '' : 'es'} of why: ${n('tested')} tested, ${n('not tested')} not tested, ${n('given up')} given up · <a data-act="open" data-t="report" data-id="report">each with its standing in the full final report</a></p>`
+    return `<p class="sm" id="pr-ideas" data-exact="1">${ideas.length} guess${ideas.length === 1 ? '' : 'es'} of why: ${n('confirmed') ? n('confirmed') + ' confirmed, ' : ''}${n('failed') ? n('failed') + ' failed, ' : ''}${n('shown by a reading') ? n('shown by a reading') + ' shown by a reading, ' : ''}${n('contradicted by a reading') ? n('contradicted by a reading') + ' contradicted by a reading, ' : ''}${n('tested')} tested, ${n('not tested')} not tested, ${n('given up')} given up · <a data-act="open" data-t="report" data-id="report">each with its standing in the full final report</a></p>`
       + (nt.length ? `<ul class="sm pr-ideas-nt">${nt.map(i => `<li data-idea="${e(String(i.id))}"><b>${EV.link(String(i.id || ''))}</b> not tested: <span data-own="model">${e(String(i.guess || ''))}</span></li>`).join('')}</ul>` : '');
   },
 
@@ -180,3 +183,6 @@ EV.citesOpen = EV.citesOpen || {};
 document.getElementById('ev').addEventListener('toggle', ev => { const d = ev.target; if (!d || !d.matches) return;
   if (d.matches('details.rp-evs[data-cites]') && EV.M) { EV.citesOpen[`${EV.M.id}:${d.dataset.cites}`] = d.open; EV.store('ev-cites', d.open ? '1' : '0'); }
   else if (d.matches('details#q-fold')) EV.store('ev-qlist', d.open ? '1' : '0'); }, true);
+// the supervisor's look after each test (--test-look, 2026-12-13): what a result decides of its idea, in the harness's words (loop.DECIDES_SAYS)
+EV.DECIDES_SAYS = { whole: 'it decides the whole idea', prediction: 'it decides only the prediction', part: 'it decides only a part of the idea' };
+EV.DECIDES_SHORT = { whole: 'the whole idea', prediction: 'only the prediction', part: 'a part of the idea' };

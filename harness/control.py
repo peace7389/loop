@@ -14,7 +14,7 @@ It replaces the plain file server. Start it with:  python3 harness/control.py   
                        The brief (default two-hosts-open) gives the fixed settings and the ranges.
   GET  /api/models     the AI models an agent may be given (2026-12-01): the model server's own (local) and OpenRouter's that keep an answer
                        format and can be asked for a draft, each with its price; whether this server has the OpenRouter key (yes or no only)
-  POST /api/session    {brief, budget, draft, max_tokens, temperature, policy, baseline, session, arm, researcher_model, supervisor_model, notebook, no_rival, change_fixed, picture, ideas, look_for, records}: starts loop.py with those flags,
+  POST /api/session    {brief, budget, draft, max_tokens, temperature, policy, baseline, session, arm, researcher_model, supervisor_model, notebook, no_rival, change_fixed, picture, ideas, look_for, test_look, shown_by_reading, run_start, findings_all, close_by_idea, trim, one_name, report_tree, records, instruments}: starts loop.py with those flags,
                        returns the session id (budget = simulations). Up to six loops run side by side. policy "random": the
                        server chooses share or cap and lists the session in checks/random.json; its policy is then left out
                        of the session list until the session is scored.
@@ -697,9 +697,40 @@ def start_session(body, who=None):
     look_for = body.get("look_for")   # what to look for (2026-12-13): a new session of the arm supervised only; left out or false: off
     if look_for not in (None, False, True) or (look_for and arm != "supervised"):
         raise Refused(400, "look_for is true or false, and true only with the arm supervised (the researcher's instructions say what to look at in each run before explaining a result)")
+    test_look = body.get("test_look")   # the supervisor's look after each test (2026-12-13): a new session with no_rival and ideas only; left out or false: off
+    if test_look not in (None, False, True) or (test_look and not (no_rival and ideas)):
+        raise Refused(400, "test_look is true or false, and true only with no_rival and ideas (after the harness rules on each test, the supervisor says whether "
+                           "its result decides the whole idea, only the prediction, or only a part of it)")
+    shown_by_reading = body.get("shown_by_reading")   # a reading on record may show a guess holds (2026-12-13): a new session with ideas only; left out or false: off
+    if shown_by_reading not in (None, False, True) or (shown_by_reading and not ideas):
+        raise Refused(400, "shown_by_reading is true or false, and true only with ideas (the researcher may name a reading on record that shows a guess holds; "
+                           "the supervisor answers in its next look)")
+    run_start = body.get("run_start")   # the start of a run is part of the experiment (2026-12-13): a new session; left out or false: off
+    if run_start not in (None, False, True):
+        raise Refused(400, "run_start is true or false (the brief's description says that what happens before measuring begins belongs to the explanation, "
+                           "and a park whose reason puts a finding before the measured window is refused)")
+    findings_all = body.get("findings_all")   # the supervisor's findings without a cap (2026-12-13): a new session; left out or false: off
+    if findings_all not in (None, False, True):
+        raise Refused(400, "findings_all is true or false (the supervisor's looks raise as many findings as it sees, the most important first; off: at most 2 a look)")
+    close_by_idea = body.get("close_by_idea")   # a finding is closed only by a tested idea (2026-12-13): a new session with ideas, and test_look or shown_by_reading
+    if close_by_idea not in (None, False, True) or (close_by_idea and not (ideas and (test_look or shown_by_reading))):
+        raise Refused(400, "close_by_idea is true or false, and true only with ideas and with test_look or shown_by_reading (a finding is closed only by an idea "
+                           "confirmed or shown by a reading; the supervisor confirms each close)")
+    trim = body.get("trim")   # the trimmed instructions (2026-12-13): a new session of the arm supervised without rivals; left out or false: off
+    if trim not in (None, False, True) or (trim and not (body.get("arm") == "supervised" and no_rival)):
+        raise Refused(400, "trim is true or false, and true only for the arm supervised with no_rival (the instructions without what each turn or the brief says again)")
+    one_name = body.get("one_name")   # one name, "idea" (2026-12-13): a new session with ideas; left out or false: off
+    if one_name not in (None, False, True) or (one_name and not ideas):
+        raise Refused(400, "one_name is true or false, and true only with ideas (the agents are sent \"idea\" for \"guess\" and \"why\")")
+    report_tree = body.get("report_tree")   # the new final report (2026-12-13): a new session of the arm supervised without rivals, with ideas
+    if report_tree not in (None, False, True) or (report_tree and not (body.get("arm") == "supervised" and no_rival and ideas)):
+        raise Refused(400, "report_tree is true or false, and true only for the arm supervised with no_rival and ideas (the new final report)")
     records_on = body.get("records")   # A + B (2026-12-13): a new session of an RDMA brief only (loop.py refuses another kind); left out or false: off
     if records_on not in (None, False, True):
         raise Refused(400, "records is true or false (an RDMA network: series and measure also read each flow's rate, the flows and the ports, and the probe each switch port)")
+    instruments_on = body.get("instruments")   # the instrument (2026-12-13): a new session with records and the arm supervised only (loop.py refuses others); left out or false: off
+    if instruments_on not in (None, False, True):
+        raise Refused(400, "instruments is true or false (the researcher's own measuring code, reviewed by the supervisor and proved by the harness; needs records)")
     if arm not in (None, "hypotheses", "supervised", "plain"):
         raise Refused(400, "arm is supervised (a researcher and a supervisor, a second AI that reviews each test and rules on its checks), hypotheses (one AI that judges its own tests) or plain (no hypothesis format); left out: hypotheses")
     change_fixed = body.get("change_fixed")   # the mode in which a simulation may change fixed settings, each with a reason (2026-12-11): a new session of an RDMA brief only; left out or false: off
@@ -754,7 +785,7 @@ def start_session(body, who=None):
         flags = {"session": sid, "brief": brief, "budget": budget, "draft": draft, "max-tokens": tokens, "temperature": temp, "policy": chosen, "baseline": "on" if base else "off", "arm": arm if sid_given is None and arm not in (None, "hypotheses") else None, "researcher-model": res_model if sid_given is None else None, "supervisor-model": sup_model if sid_given is None and arm == "supervised" else None,
                  "notebook": "on" if sid_given is None and notebook == "on" else None,
                  **({"no-rival": "on"} if no_rival and sid_given is None else {}), **({"change-fixed": "on"} if change_fixed and sid_given is None else {}),
-                 **({"picture": "on"} if picture and sid_given is None else {}), **({"ideas": "on"} if ideas and sid_given is None else {}), **({"look-for": "on"} if look_for and sid_given is None else {}), **({"records": "on"} if records_on and sid_given is None else {})}   # an existing session keeps its own arm, its own notebook, its no-rival mode, its change_fixed, its pictures, its ideas and its what to look for
+                 **({"picture": "on"} if picture and sid_given is None else {}), **({"ideas": "on"} if ideas and sid_given is None else {}), **({"look-for": "on"} if look_for and sid_given is None else {}), **({"test-look": "on"} if test_look and sid_given is None else {}), **({"shown-by-reading": "on"} if shown_by_reading and sid_given is None else {}), **({"run-start": "on"} if run_start and sid_given is None else {}), **({"findings-all": "on"} if findings_all and sid_given is None else {}), **({"close-by-idea": "on"} if close_by_idea and sid_given is None else {}), **({"trim": "on"} if trim and sid_given is None else {}), **({"one-name": "on"} if one_name and sid_given is None else {}), **({"report-tree": "on"} if report_tree and sid_given is None else {}), **({"records": "on"} if records_on and sid_given is None else {}), **({"instruments": "on"} if instruments_on and sid_given is None else {})}   # an existing session keeps its own arm, its own notebook, its no-rival mode, its change_fixed, its pictures, its ideas and its what to look for
         cmd = LOOP + [x for k, v in flags.items() if v is not None for x in (f"--{k}", str(v))]
         with log.open("a") as f:
             f.write(" ".join(cmd) + "\n")
