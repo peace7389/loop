@@ -25,7 +25,9 @@ the harness). It is s088's command line (trim on) plus --prediction-source, --nu
 - s089 running (started 00:23, pid 3934790). When it ends: file it, score it blind, review it, report the operator's four points
   (prediction sent back and what the researcher did; untested label; idle-tail notes; last-turn safeguard note).
 - Then the second run of the same setup starts at once (rule 5: two runs before judging).
-- Blind re-score of s080-s085, s087, s088 running (eight scorers, 2026-12-15 ~00:50).
+- Blind re-score DONE 01:00 (eight scorers, one report each; verdicts in ~/research/tools/autopilot/blind/scores/). The blind scorer is
+  stricter than I was by 0.25 a session on average (0.19 with b); it differs from me on 5 of 8 by half a point, in both directions
+  (s087 up, the rest down). With blind scores the baselines' mean is 0.83 (1.17 with b); s085, s087, s088: 2.0, 2.5, 2.0 (2.0, 2.5, 2.5).
 - Hold-out key check: re-run one row of long-cable-length's key (one simulation) before the first hold-out session.
 
 ## The rules (the operator's plan with the agreed amendments)
@@ -68,12 +70,12 @@ Scores: report only (with b). "Mine" from plans/2026-12-11-baseline-comparison.m
 
 | session | brief | setup | mine | blind | what changed | what happened |
 |---|---|---|---|---|---|---|
-| s080-s082 | compare-3 | baselines | 1, 1, 1 (1, 1, 1) | | | |
-| s083, s084 | compare-3 | picture | 1.5 (2.0), 2.0 (2.5) | | | |
-| s085 | compare-3 | + no-rival, ideas, look-for | 2.5 (2.5) | | | |
+| s080-s082 | compare-3 | baselines | 1, 1, 1 (1, 1, 1) | 0.5, 1, 1 (1.5, 1, 1) | | |
+| s083, s084 | compare-3 | picture | 1.5 (2.0), 2.0 (2.5) | 1.0 (1.5), 1.5 (2.0) | | |
+| s085 | compare-3 | + no-rival, ideas, look-for | 2.5 (2.5) | 2.0 (2.0) | | |
 | s086 | compare-3 | s085 + records | no report | | | stopped after 8 calls |
-| s087 | compare-3 | 12-14 order | 2.0 (2.5) | | | |
-| s088 | compare-3 | s087 + both 12-14 fixes, trim | 2.5 (3.0) | | | reviewed: B1-B7 |
+| s087 | compare-3 | 12-14 order | 2.0 (2.5) | 2.5 (2.5) | | |
+| s088 | compare-3 | s087 + both 12-14 fixes, trim | 2.5 (3.0) | 2.0 (2.5) | | reviewed: B1-B7 |
 | s089 | compare-3 | s088 + B1, B2, B3, B5 | | | autopilot 1 | running |
 
 ## Queue of planned changes
