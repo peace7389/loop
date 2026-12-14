@@ -31,7 +31,11 @@ the harness). It is s088's command line (trim on) plus --prediction-source, --nu
 - Blind re-score DONE 01:00 (eight scorers, one report each; verdicts in ~/research/tools/autopilot/blind/scores/). The blind scorer is
   stricter than I was by 0.25 a session on average (0.19 with b); it differs from me on 5 of 8 by half a point, in both directions
   (s087 up, the rest down). With blind scores the baselines' mean is 0.83 (1.17 with b); s085, s087, s088: 2.0, 2.5, 2.0 (2.0, 2.5, 2.5).
-- Hold-out key check: re-run one row of long-cable-length's key (one simulation) before the first hold-out session.
+- Hold-out key check: the 25 km row (checks/keys/long-cable-length/runs/r008) running again since ~00:55 (key_row.py).
+- Hold-out start body ready: checks/autopilot/body_holdout.json (= s089's with brief long-cable-length); the command differs from
+  s089's only in --brief, and loop.py accepts it (checks/autopilot/probe_body.py: scratch home, model check stubbed; it now stops its
+  whole process group: a first try left one dry-run simulation running, stopped at once).
+- After a session: `python3 -I checks/autopilot/four_points.py SID` (the operator's four points, records only).
 
 ## The rules (the operator's plan with the agreed amendments)
 
