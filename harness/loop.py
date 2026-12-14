@@ -3831,7 +3831,10 @@ def tree_problem(rep, brief, ids, ledger, of_run=lambda x: x):
             return "report.prediction.params has a value outside its allowed range"
     except (ValueError, TypeError) as e:
         return f"report.prediction.params has a value that cannot be read: {e}"
-    ran = next((r["id"] for r in ledger if r["type"] == "simulation" and all(same_value(v, (r["body"].get("params") or {}).get(k)) for k, v in p["params"].items())), None)
+    # a simulation that changed a fixed setting is not the predicted case, which runs on the brief's fixed settings (checks/report_tree/run_prediction.py):
+    # the knobs alone took one for it (B6 of s088's review, the operator, 2026-12-14; the same as compare.py's in 56ef123 and the practical answer's in 7fea150)
+    ran = next((r["id"] for r in ledger if r["type"] == "simulation" and not r["body"].get("fixed_changed")
+                and all(same_value(v, (r["body"].get("params") or {}).get(k)) for k, v in p["params"].items())), None)
     if ran:
         return f"report.prediction: this case was already run ({ran}): choose one no simulation has run yet"
     return None
