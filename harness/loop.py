@@ -5934,6 +5934,10 @@ def main():
         (tools.SESSION / "runs").rmdir()
         tools.SESSION.rmdir()
         ap.error("--number-context on needs --report-tree on (it adds to the new final report)")
+    if nc_on and not was and not tools.is_rdma(brief):   # each run's congestion control and measured part: an RDMA network's
+        (tools.SESSION / "runs").rmdir()
+        tools.SESSION.rmdir()
+        ap.error("--number-context on is for a brief of an RDMA network only (it reads each run's congestion control and measured part)")
     NUMBER_CONTEXT["on"] = nc_on
     # B3 of s088's review (2026-12-14): a new session takes --untested-label; a continued one keeps its own
     kept_ul = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("untested_label", False)) if was else None

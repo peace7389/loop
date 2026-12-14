@@ -39,6 +39,8 @@ loop.NUMBER_CONTEXT["on"] = False
 print("B2.4  START AND SERVER")
 code, err, left = start(["--brief", "long-cable-compare-3", "--arm", "supervised", "--no-rival", "on", "--ideas", "on", "--number-context", "on", "--budget", "1"])
 say(code != 0 and "--number-context on needs --report-tree on" in err and not left, "--number-context on without --report-tree: refused, no folder left")
+code, err, left = start(["--brief", "harness_fixed", "--arm", "supervised", "--no-rival", "on", "--ideas", "on", "--report-tree", "on", "--number-context", "on", "--budget", "1"])
+say(code != 0 and "--number-context on is for a brief of an RDMA network only" in err and not left, "--number-context on with a brief of no RDMA network: refused, no folder left")
 base = {"brief": "long-cable-compare-3", "arm": "supervised", "no_rival": True, "ideas": True}
 o = server({"on": {**base, "report_tree": True, "number_context": True}, "without the tree": {**base, "number_context": True},
             "not a boolean": {**base, "report_tree": True, "number_context": "on"}, "left out": {**base, "report_tree": True}})
