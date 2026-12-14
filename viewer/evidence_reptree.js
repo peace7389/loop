@@ -28,8 +28,10 @@
     const unit = g.measure ? ` ${e(g.measure)}` : '', size = Number(t.size) || 0;
     const lab = (st) => { const [c, w] = ST[st] || ['none', st]; return `<span class="rt-lab" data-c="${c}" title="${e(`Its standing in the ledger: ${st}. ${w}.`)}">${e(st)}</span>`; };
     const why = y => { const w = (M.whys || []).find(q => q.id === y); return w ? `<p class="sm" data-own="model">${EV.hl(w.guess || w.body && w.body.guess || '')}</p>` : ''; };
+    const runW = r => `${r.run}${r.cc ? ' ' + r.cc : ''}${r.window ? `, ${fmt(r.window[0])}–${fmt(r.window[1])} s${r.part === 'measured part' ? ' (its measured part)' : ''}` : ''}`;
+    const runsOf = x => (x.runs || []).length ? ` <span class="rt-known" title="The run each number of this record comes from, with its congestion control and the time window the number covers (added by the harness, --number-context)">· ${e(x.runs.map(runW).join('; '))}</span>` : '';
     const leaves = (b, a) => !(b.evidence || []).length ? `<p class="rt-ns" title="No record is named under this branch: the harness marks it not supported">not supported: no record named</p>`
-      : `<ul class="rt-ev">${b.evidence.map((x, i) => { const k = ((a.evidence || [])[i] || {}).known || ''; return `<li data-leaf="${e(x.record)}">${EV.link(x.record)} <span data-own="model">${EV.hl(x.says)}</span>${k ? ` <span class="rt-known" title="How this record is known, from the ledger (added by the harness)">· ${e(k)}</span>` : ''}</li>`; }).join('')}</ul>`;
+      : `<ul class="rt-ev">${b.evidence.map((x, i) => { const k = ((a.evidence || [])[i] || {}).known || ''; return `<li data-leaf="${e(x.record)}">${EV.link(x.record)} <span data-own="model">${EV.hl(x.says)}</span>${k ? ` <span class="rt-known" title="How this record is known, from the ledger (added by the harness)">· ${e(k)}</span>` : ''}${runsOf((a.evidence || [])[i] || {})}</li>`; }).join('')}</ul>`;
     const branch = (b, a, i) => `<div class="rt-r" data-rt="reason" data-idea="${e(b.idea)}"><div class="rt-rh"><b>${EV.link(b.idea)}</b>
         <span class="rt-share" title="${e('The part of the surprise this reason explains, as the researcher states it, in the unit of the size')}">${fmt(b.share)}${unit}${size ? ` (${Math.round(100 * b.share / size)}%)` : ''}</span>${lab(a.standing || 'not tested')}</div>${why(b.idea)}${leaves(b, a)}</div>`;
     const R = (t.reasons || []).map((b, i) => branch(b, (A.reasons || [])[i] || {}, i)).join('');
@@ -54,7 +56,7 @@
       <h4>Every idea, with its standing</h4>${Array.isArray(rep.ideas) && EV.ideasList ? EV.ideasList(rep.ideas) || '' : ''}
       <h4>Open questions</h4>${(ap.open_questions || []).length ? `<ul class="sm">${ap.open_questions.map(q => `<li>${ids(q)}</li>`).join('')}</ul>` : '<p class="sm mut">none</p>'}</details>`;
     return `<div class="rp rt" id="rp"><h2>${EV_ICON.report} ${EV.term('Final report', 'Final report')} <small>turn ${M.repRec ? M.repRec.turn : EV.nr} · ${EV.link((M.repRec || {}).id || '')}</small></h2>
-      <div class="rt-top" data-rt="surprise"><h3>The surprise</h3><p data-own="model">${ids(rep.surprise)}</p><p class="sm">Its size: <span class="rt-size">${fmt(t.size)}${unit}</span></p></div>
+      <div class="rt-top" data-rt="surprise"><h3>The surprise</h3><p data-own="model">${ids(rep.surprise)}</p>${(A.surprise_numbers || []).some(x => x.records.length) ? `<p class="sm" data-rt="surprise-numbers" title="Each number of the surprise with the records that hold it, their run, congestion control and time window (added by the harness, --number-context)">Its numbers: ${A.surprise_numbers.filter(x => x.records.length).map(x => `<b>${e(x.number)}</b> ${x.records.map(r => `${EV.link(r.record)} (${e(runW(r))})`).join(', ')}`).join(' · ')}</p>` : ''}<p class="sm">Its size: <span class="rt-size">${fmt(t.size)}${unit}</span></p></div>
       <div class="rt-kids">${R}</div>${out}${sum}<div class="rt-two">${pred}${les}</div>${recB}${app}</div>`;
   };
 })();
