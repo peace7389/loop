@@ -4278,6 +4278,34 @@ def look_said(x):
     return "; the supervisor: " + DECIDES_SAYS[x["decides"]] + (f" ({x['part']})" if x["decides"] == "part" and x.get("part") else "")
 
 
+# B4 of s088's review (--untested-list on; the operator, 2026-12-14): Y12 and Y17 were never tested although simulations were left, and the guess
+# joined to Y34 in turn 11 (N41) lost its own wording. With the switch on, each turn's message lists, before the budget, the open findings
+# (open or being worked on) whose ideas, as the decisions on them name them, have no test yet; and the ideas list shows each joined guess's own
+# words under the idea it joined ("also stated as"). Only in turns that still take tests (not the last).
+UNTESTED_LIST = {"on": False}
+
+
+def untested_behind(ledger):
+    """The open findings whose ideas have no test: [(finding id, its name, [the untested ideas the decisions on it named])]."""
+    ideas = {i["id"]: i for i in idea_list(ledger)}
+    names = {r["id"]: (r.get("body") or {}).get("name") or "" for r in ledger if r["type"] == "finding"}
+    out = []
+    for f in finding_states(ledger).values():
+        ys = [y for y in f["links"] if (ideas.get(y) or {}).get("standing") == "not tested"] if f["status"] in ("open", "working") else []
+        if ys:
+            out.append((f["id"], names.get(f["id"], ""), ys))
+    return out
+
+
+def untested_part(ledger, mode):
+    """B4 (a): the line before the budget, or "" (switch off, none, or a last turn)."""
+    rows = untested_behind(ledger) if UNTESTED_LIST["on"] and mode in (None, "free") else []
+    if not rows:
+        return ""
+    return ("UNTESTED IDEAS BEHIND OPEN FINDINGS (named by your decisions on the findings; no hypothesis has tested them yet; testing one is your choice): "
+            + "; ".join(f"{f}{f' ({_cut(n, 60)})' if n else ''}: {', '.join(ys)}" for f, n, ys in rows) + ".\n\n")
+
+
 def ideas_block(ledger):
     """--ideas on: the list at the top of every turn, under the findings: each guess with the result it explains and its standing."""
     ideas = idea_list(ledger)
@@ -4285,7 +4313,8 @@ def ideas_block(ledger):
         return "IDEAS: none so far. A guess of why (whys) may be written in any turn, from any record or the brief.\n\n"
     lines = [f"[{i['id']}] {i['says']}." + (f" The guess: {_cut(i['guess'], 120)}" if i["standing"] == "given up" else   # given up: in brief (each guess stands in full in the ledger)
                                             f" The result it explains: {_cut(i['result'], 160)} (about {', '.join(i['about']) or 'the brief'}). The guess: {_cut(i['guess'], 200)}")
-             + (f" Said again and joined to it in turn {', '.join(str(j['turn']) for j in i['joined'])}." if i["joined"] else "") for i in ideas]
+             + ((" Also stated as: " + "; ".join(f"“{_cut(j['guess'], 200)}” (turn {j['turn']}, joined to it)" for j in i["joined"]) + ".") if i["joined"] and UNTESTED_LIST["on"] else   # B4 (b)
+                f" Said again and joined to it in turn {', '.join(str(j['turn']) for j in i['joined'])}." if i["joined"] else "") for i in ideas]
     shown_ = " shown or contradicted by a reading (a reading on record that, as the supervisor agreed, shows it holds or is wrong);" if SHOWN["on"] else ""   # --shown-by-reading on
     if TEST_LOOK["on"]:   # --test-look on: the standings as the supervisor's looks decide them
         return ("IDEAS (your guesses of why, each with its standing: not tested; tested (each ruling with the supervisor's answer: whether its result decides the whole "
@@ -5500,6 +5529,9 @@ def main():
     ap.add_argument("--report-tree", choices=["on", "off"], help="a new session of the arm supervised with --no-rival and --ideas on (2026-12-13): on: "
                     "the new final report (the surprise, the explanation as a tree of ideas with their shares and records, a prediction, the lesson; the "
                     "harness adds how each record is known, the sum, the best measured settings and an appendix). Default off. A session that is continued keeps its own")
+    ap.add_argument("--untested-list", choices=["on", "off"], help="a new session with --ideas on (B4 of s088's review, the operator, 2026-12-14): on: each "
+                    "turn's message lists, before the budget, the open findings whose ideas have no test, and the ideas list shows each joined guess's own "
+                    "words. Default off. A session that is continued keeps its own")
     ap.add_argument("--one-name", choices=["on", "off"], help="a new session with --ideas on (2026-12-13): on: the agents are sent \"idea\" wherever "
                     "they were sent \"guess\", \"guess of why\" or \"whys\" (texts and the answer format's fields; the answers come back under the old names). "
                     "Default off. A session that is continued keeps its own")
@@ -5675,6 +5707,16 @@ def main():
         tools.SESSION.rmdir()
         ap.error("--report-tree on is for the arm supervised with --no-rival on and --ideas on: its reasons are ideas with their standing")
     REPORT_TREE["on"] = tree_on
+    # B4 of s088's review (2026-12-14): a new session takes --untested-list; a continued one keeps its own
+    kept_ut = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("untested_list", False)) if was else None
+    if was and a.untested_list and (a.untested_list == "on") != kept_ut:
+        ap.error(f"session {SID} works {'with' if kept_ut else 'without'} the list of untested ideas, so --untested-list {a.untested_list} does not apply to it")
+    ut_on = kept_ut if was else a.untested_list == "on"
+    if ut_on and not was and not (arm == "supervised" and ideas):   # a new session: no empty folder is left behind
+        (tools.SESSION / "runs").rmdir()
+        tools.SESSION.rmdir()
+        ap.error("--untested-list on is for the arm supervised with --ideas on (it lists ideas and their findings)")
+    UNTESTED_LIST["on"] = ut_on
     if RUN_START["on"] and not was:   # the brief's description, as both agents read it and as session.json keeps it
         brief["description"] = brief["description"].rstrip() + RUN_START_SENTENCE
     # A + B (2026-12-13, the operator: "Build A + B, run the checks, start its session"): a new session of an RDMA brief takes --records; a continued one keeps its own
@@ -5889,7 +5931,7 @@ def main():
         meta.write_text(json.dumps({"id": SID, "brief": brief["id"], "model": model, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                     "models": {"researcher": res_rec, **({"judge": dict(res_rec)} if arm == "hypotheses" and a.judge == "on" else {}),
                                                **({"supervisor": {"model": SUP["model"], "server": SERVERS[SUP["server"]], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), **({"temperature": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {})}} if arm == "supervised" else {})},
-                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}),
+                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"untested_list": True} if UNTESTED_LIST["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}),
                                               "researcher": {"model": RES["model"], "server_id": RES["server"], **({"providers": RES["providers"], "draft_rule": "on OpenRouter the harness ends the draft at draft_tokens, as the model server does"} if RES["server"] == "openrouter" else {}), **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature: the flag temperature is not sent"} if not RES["takes_temperature"] else {})},
                                               **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0 if SUP["takes_temperature"] else None, **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {}), **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": ("follows, honest, consistent" if no_rival else "follows, honest, consistent, correct") if competitors else "rival and defect", **({"rulings": "none: the harness rules from the checks (the no-rival mode)"} if no_rival else {}), "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)
@@ -6298,7 +6340,7 @@ def main():
             shown = {**brief, "how_to_run": HOW_TO_RUN["plain" if arm == "plain" else "other"]} if "how_to_run" in brief else brief
             if not asks_budget and shown["limits"].get("simulations") != budget:   # v2 (C9; s059: "limits": {"simulations": 20} beside "12 granted so far", in an arm that cannot ask for more)
                 shown = {**shown, "limits": {**shown["limits"], "simulations": budget}}
-            user = findings_block(ledger, turn, mode) + (ideas_block(ledger) if IDEAS["on"] else "") + (f"BRIEF:\n{json.dumps(shown, indent=1)}\n\n{settings_part(brief)}{fixed_part(brief)}SIMULATION BUDGET: " + (f"used up. THIS IS THE LAST TURN: no experiment is accepted{' and budget_request is no longer possible' if asks_budget else ''}. "
+            user = findings_block(ledger, turn, mode) + (ideas_block(ledger) if IDEAS["on"] else "") + (f"BRIEF:\n{json.dumps(shown, indent=1)}\n\n{settings_part(brief)}{fixed_part(brief)}{untested_part(ledger, mode)}SIMULATION BUDGET: " + (f"used up. THIS IS THE LAST TURN: no experiment is accepted{' and budget_request is no longer possible' if asks_budget else ''}. "
                     + last_ask if mode == "budget" else
                     f"closed. THIS IS THE LAST TURN: the last {UNUSABLE} turns gave no usable answer, so the session ends now. Only the final report (report) is accepted in this turn; "
                     "write it from what the ledger holds." if mode == "report" else
