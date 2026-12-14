@@ -736,7 +736,7 @@ def measure(run_id, of, stat="mean", t_from=None, t_to=None, level=None):
         value = {"mean": mean, "min": srt[0], "max": srt[-1], "std": (sum((x - mean) ** 2 for x in xs) / n) ** 0.5, "first": xs[0], "last": xs[-1], "p05": pct(0.05), "p50": pct(0.5), "p95": pct(0.95),
                  "slope": sum((t - tm) * (x - mean) for t, x in zip(ts, xs)) / den if den else 0.0, "rate": (xs[-1] - xs[0]) / (ts[-1] - ts[0]) if ts[-1] > ts[0] else 0.0}[stat]
         value = round(value, 6)
-    return json.dumps({"run": run_id, "of": str(of), "stat": stat, **({"level": level} if level is not None else {}), "from_s": lo, "to_s": hi, "samples": len(xs), "value": value,
+    return _with_idle({"run": run_id, "of": str(of), "stat": stat, **({"level": level} if level is not None else {}), "from_s": lo, "to_s": hi, "samples": len(xs), "value": value,
                        "note": "computed by the harness from the series this simulation recorded when it ran: nothing was simulated again" if source == "series.csv" else
                                "computed by the harness from the probe's record of this simulation (the same simulation run again with trace sinks that only listen, its result unchanged)"})
 
@@ -956,7 +956,7 @@ def _measure_rows(run_id, of, tree, data, stat, t_from, t_to, level, note):
         value = {"mean": mean, "min": srt[0], "max": srt[-1], "std": (sum((x - mean) ** 2 for x in xs) / n) ** 0.5, "first": xs[0], "last": xs[-1], "p05": pct(0.05), "p50": pct(0.5), "p95": pct(0.95),
                  "slope": sum((t - tm) * (x - mean) for t, x in zip(ts, xs)) / den if den else 0.0, "rate": (xs[-1] - xs[0]) / (ts[-1] - ts[0]) if ts[-1] > ts[0] else 0.0}[stat]
         value = round(value, 6)
-    return json.dumps({"run": run_id, "of": str(of), "stat": stat, **({"level": level} if level is not None else {}), "from_s": lo, "to_s": hi, "samples": len(xs), "value": value, "note": note})
+    return _with_idle({"run": run_id, "of": str(of), "stat": stat, **({"level": level} if level is not None else {}), "from_s": lo, "to_s": hi, "samples": len(xs), "value": value, "note": note})
 
 
 def grep_trace(run_id, pattern, limit=50):
@@ -976,4 +976,37 @@ def list_runs():
 
 TOOLS = {"describe_system": describe_system, "metrics": metrics, "series": series, "measure": measure, "probe": probe, "grep_trace": grep_trace, "list_runs": list_runs}
 TOOLS_RECORDS = {**TOOLS, "series": series_r, "measure": measure_r}   # --records on (loop.py puts it in TOOLS's place)
+# B5 of s088's review (--idle-note on; the operator, 2026-12-14): r010 and r011 ran 1 s, and every one of their flows had all its data before then
+# (r011 by 0.825 s), so their averages over the measured part count time in which nothing was left to send. With the switch on, the run's record
+# and each of measure's readings over time say when the last flow finished, when that is before the end of their window.
+IDLE_NOTE = {"on": False}   # loop.py sets it
+
+
+def flows_done_s(run_id):
+    """When the last flow of the run had all its data at the receiver (flows.csv's data_done_us), in seconds, if every flow did; else None."""
+    import csv
+    try:
+        with open(_runs() / str(run_id) / "flows.csv", newline="") as f:
+            done = [float(r["data_done_us"]) for r in csv.DictReader(f)]
+    except (OSError, KeyError, ValueError, TypeError):
+        return None
+    return round(max(done) / 1e6, 6) if done and min(done) >= 0 else None
+
+
+def idle_say(run_id, end_s):
+    """The note for a number of the run whose window ends at end_s: {"all_done_s", "idle_s", "say"} when every flow finished before end_s, else None."""
+    done = flows_done_s(run_id)
+    if done is None or end_s is None or done >= float(end_s) - 1e-9:
+        return None
+    idle = round(float(end_s) - done, 6)
+    return {"all_done_s": done, "idle_s": idle, "say": f"every flow of {run_id} had all its data by {done:.3f} s, so the last {idle:.3f} s of this window "
+                                                        f"(to {float(end_s):g} s) had nothing left to send: an average over it counts that time"}
+
+
+def _with_idle(out):
+    """A reading over time, as JSON, with the idle note when the switch is on and every flow finished before the reading's window ended."""
+    n = idle_say(out["run"], out.get("to_s")) if IDLE_NOTE["on"] else None
+    return json.dumps({**out, "idle": {k: n[k] for k in ("all_done_s", "idle_s")}, "note": f"{out.get('note', '')} NOTE: {n['say']}".strip()} if n else out)
+
+
 INSTRUMENTS = {"on": False}   # --instruments on (loop.py sets it): an instrument's records are read as well (records.instrument_record)
