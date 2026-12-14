@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visitors</title>
+<!-- The owner's visitor dashboard (2026-12-14, the operator: "track who accessed the address and performed what actions, like a Google
+     Analytics style dashboard, and only I can view that"). control.py gives this page and /api/visitors to the owner alone (the account that
+     runs the server, connected from this machine); anyone else gets "not found". Numbers: harness/traffic.py. Every name, address, browser
+     and site shown here comes from visitors, so it is put in as text only (textContent), never as HTML. -->
+<style>
+:root { color-scheme: light;
+  --f-note: 12px; --f-sec: 13px; --f-text: 14px; --f-card: 16px; --f-page: 20px;
+  --surface-0: #f4f4f2; --surface-1: #fcfcfb; --border: #dddcd6; --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #686762; --grid: #e6e5e0;
+  --series-1: #2a78d6; --critical: #d03b3b; --good: #0ca30c; --live: #087688; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark;
+  --surface-0: #121211; --surface-1: #1a1a19; --border: #383835; --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8f8e86; --grid: #2b2b29;
+  --series-1: #3987e5; --live: #5fd0e0; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface-0); color: var(--text-primary); font: var(--f-text)/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 14px 20px 48px; }
+header { display: flex; align-items: baseline; gap: 6px 14px; flex-wrap: wrap; }
+h1 { font-size: var(--f-page); margin: 0; }
+h2 { font-size: var(--f-card); margin: 0 0 8px; }
+a { color: inherit; }
+.sec { color: var(--text-secondary); font-size: var(--f-sec); }
+.muted { color: var(--text-muted); font-size: var(--f-note); }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+.filters .gap { flex: 1; }
+button { font: inherit; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 4px 12px; cursor: pointer; }
+button.on { background: var(--text-primary); color: var(--surface-1); font-weight: 600; }
+button:focus-visible, [tabindex]:focus-visible, input:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+label.check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.newnote { display: none; align-items: center; gap: 8px; border: 1px solid var(--live); border-radius: 999px; padding: 2px 4px 2px 12px; font-size: var(--f-sec); }
+.newnote.show { display: inline-flex; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; min-width: 0; }
+.kpis { display: grid; grid-template-columns: minmax(220px, 1.4fr) repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.tile { margin: 0; cursor: help; }
+.tile .label { color: var(--text-secondary); font-size: var(--f-sec); }
+.tile .value { font-size: 28px; font-weight: 600; line-height: 1.15; margin: 2px 0; }
+.tile.hero .value { font-size: 52px; line-height: 1.05; }
+.tile .sub { color: var(--text-muted); font-size: var(--f-note); }
+.live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--live); margin-right: 4px; vertical-align: 1px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 12px; }
+.grid2 .card { margin-bottom: 0; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { font-size: var(--f-sec); color: var(--text-secondary); font-weight: 600; white-space: nowrap; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.barcell { width: 30%; vertical-align: middle; }
+td.name { min-width: 150px; }
+.bar { height: 8px; border-radius: 4px; background: var(--series-1); min-width: 2px; }
+.chip { display: inline-block; border: 1px solid var(--border); border-radius: 999px; padding: 0 8px; margin: 1px 3px 1px 0; font-size: var(--f-note); white-space: nowrap; }
+.ok { color: var(--good); } .no { color: var(--critical); }
+.scroll { overflow-x: auto; }
+.empty { color: var(--text-muted); padding: 8px 0; }
+.tip { position: fixed; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.14); font-size: var(--f-sec); display: none; z-index: 10; max-width: 280px; }
+.tip strong { font-size: var(--f-text); }
+#chart { position: relative; }
+#chart svg { display: block; width: 100%; }
+#chart .tick { fill: var(--text-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+#chart .gridline { stroke: var(--grid); stroke-width: 1; }
+#chart .bar-mark { fill: var(--series-1); }
+#chart .hit { fill: transparent; cursor: default; }
+#chart .hit:hover + .bar-mark, #chart .bar-mark.lift { fill: color-mix(in srgb, var(--series-1) 72%, var(--surface-1)); }
+.busy { opacity: .55; transition: opacity .2s; }
+.denied { max-width: 560px; margin: 80px auto; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header>
+    <h1>Visitors</h1>
+    <span class="sec" title="This page and its numbers are given only to the account that runs the page server, connected from this machine (your SSH tunnel). Visitors through the public link, the campus network, personal links and other accounts of this machine get 'not found'.">🔒 only you can open this page</span>
+    <a class="sec" href="/viewer/">← back to the page</a>
+  </header>
+
+  <div class="filters" role="toolbar" aria-label="What the numbers cover">
+    <span class="sec">Time</span>
+    <button data-days="0" title="Since midnight, by the hour">Today</button>
+    <button data-days="7" title="Today and the 7 days before it">7 days</button>
+    <button data-days="30" title="Today and the 30 days before it">30 days</button>
+    <button data-days="all" title="Everything recorded">All</button>
+    <label class="check" title="Your own requests (your account, from this machine) are left out unless this is ticked"><input type="checkbox" id="me"> include my own visits</label>
+    <label class="check" title="Programs (link previews such as WhatsApp's, scripts, search engines) are left out unless this is ticked, as Google Analytics leaves out bots"><input type="checkbox" id="bots"> include programs</label>
+    <span class="gap"></span>
+    <span class="newnote" id="newnote" role="status"><span id="newtext">New activity</span><button id="newbtn">Update</button></span>
+    <span class="muted" id="updated"></span>
+    <button id="refresh" title="Ask the server for the newest numbers">Refresh</button>
+  </div>
+
+  <main id="main">
+    <section class="kpis" id="kpis" aria-label="Totals"></section>
+    <section class="card">
+      <h2 id="chart-title">Visitors per day</h2>
+      <div id="chart"></div>
+      <div style="margin-top:6px"><button id="tabletoggle" aria-expanded="false">Show as a table</button></div>
+      <div id="charttable" class="scroll" hidden></div>
+    </section>
+    <section class="grid2" id="tops"></section>
+    <section class="card" style="margin-top:12px">
+      <h2>Recent visits</h2>
+      <div class="sec" style="margin-bottom:6px">One row per visit, newest first. A visit is the requests of one person (an account or a personal link) or of one address and browser, until 30 minutes pass without one.</div>
+      <div class="scroll" id="visits"></div>
+    </section>
+    <section class="card">
+      <h2>Actions</h2>
+      <div class="sec" style="margin-bottom:6px">Everything someone asked the page to do (start or stop a session, save a brief, a review…), done or refused. Over the public link and the campus network the page is view-only, so there every action is refused.</div>
+      <div class="scroll" id="actions"></div>
+    </section>
+    <p class="muted" id="foot"></p>
+  </main>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+"use strict";
+const S = { days: "7", me: false, bots: false, data: null, timer: null };
+const $ = (id) => document.getElementById(id);
+
+// every visitor-given text goes in as text: el("td", {class: "num"}, "3"), children may be nodes or strings
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else e.setAttribute(k, v === true ? "" : String(v));
+  }
+  for (const k of kids.flat()) if (k !== null && k !== undefined && k !== false) e.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return e;
+}
+const SVG = "http://www.w3.org/2000/svg";
+function sv(tag, attrs) { const e = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v); return e; }
+
+const fmt = (n) => (n === null || n === undefined) ? "–" : n >= 10000 ? (n / 1000).toFixed(n >= 100000 ? 0 : 1) + "K" : n.toLocaleString("en-US");
+const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : (many || one + "s")}`;
+const DAYNAME = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short" });
+const SHORTDAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+const WHEN = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+let REGION = null; try { REGION = new Intl.DisplayNames(["en"], { type: "region" }); } catch (e) {}
+function country(code) {
+  if (!code || code === "unknown") return "unknown";
+  try { return `${REGION ? REGION.of(code) : code} (${code})`; } catch (e) { return code; }
+}
+function ago(iso) {
+  const s = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (s < 90) return "just now"; if (s < 3600) return `${Math.round(s / 60)} min ago`; if (s < 86400 * 2) return `${Math.round(s / 3600)} h ago`;
+  return `${Math.round(s / 86400)} days ago`;
+}
+function minutes(m) { return m < 1 ? "under 1 min" : m < 60 ? `${Math.round(m)} min` : `${Math.floor(m / 60)} h ${Math.round(m % 60)} min`; }
+
+const VIA = {
+  "public link": ["🌐", "The public address (the Cloudflare tunnel): anyone on the internet. Address and country are the visitor's own."],
+  "campus or VPN": ["🏫", "Straight to this machine's address, from the Technion network or its VPN."],
+  "this machine": ["💻", "From this machine itself: a browser here, or an SSH tunnel like yours. The account is known."],
+  "this machine (network address)": ["🖥", "A program on this machine that used the machine's own network address (not the tunnel: no visitor address came with it)."],
+  "older log (address not kept)": ["🗂", "From the older log (before every request was recorded): visitors through the public link and programs on this machine both appear there as this machine's own address; the visitor's own address was not kept."],
+};
+const DEVICE = { computer: "💻", phone: "📱", tablet: "📱", program: "🤖", unknown: "❔" };
+function via(name) {
+  const [icon, says] = VIA[name] || ["❔", name];
+  return el("span", { title: says }, `${icon} ${name}`);
+}
+
+// ---------------------------------------------------------------- loading
+async function load(quiet) {
+  const url = `/api/visitors?days=${encodeURIComponent(S.days)}&me=${S.me ? 1 : 0}&bots=${S.bots ? 1 : 0}`;
+  if (!quiet) $("main").classList.add("busy");
+  try {
+    const r = await fetch(url, { cache: "no-store" });
+    if (r.status === 404) return denied();
+    const d = await r.json();
+    if (quiet) {   // the minute's check: never redraws by itself (the page does not move); it says what is new and offers the update
+      if (S.data && d.last_ts !== S.data.last_ts) {
+        $("newtext").textContent = `New activity since ${new Date(S.data.now).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}` + (d.totals.now ? ` · ${plural(d.totals.now, "visitor")} here now` : "");
+        $("newnote").classList.add("show");
+        S.pending = d;
+      }
+      return;
+    }
+    S.data = d; S.pending = null;
+    $("newnote").classList.remove("show");
+    render(d);
+  } catch (e) {
+    $("updated").textContent = "could not reach the server: " + e.message;
+  } finally {
+    $("main").classList.remove("busy");
+  }
+}
+function denied() {
+  clearInterval(S.timer);
+  $("app").replaceChildren(el("div", { class: "card denied" }, el("h2", { text: "Not found" }),
+    el("p", { class: "sec", text: "This page is for the page's owner only." }), el("a", { href: "/viewer/", text: "← to the page" })));
+}
+
+// ---------------------------------------------------------------- drawing
+function render(d) {
+  document.querySelectorAll("[data-days]").forEach((b) => { b.classList.toggle("on", b.dataset.days === S.days); b.setAttribute("aria-pressed", b.dataset.days === S.days); });
+  $("updated").textContent = `updated ${new Date(d.now).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
+  kpis(d.totals, d.programs_left_out);
+  chart(d);
+  tops(d);
+  visits(d.visits);
+  actions(d.actions);
+  $("foot").textContent = (d.full_log_since
+    ? `Every request is recorded since ${WHEN.format(new Date(d.full_log_since))}. Before that, the older log kept only the first request of each hour and every page opened, so visits from then show fewer pages and no time on the page.`
+    : "Every request is recorded from the next one on; until then the numbers come from the older log, which kept only the first request of each hour and every page opened.")
+    + " Time on the page comes from the page's own check, once a minute while it is open. Your own visits are " + (d.include_me ? "included" : "left out")
+    + "; programs (link previews, scripts) are " + (d.include_programs ? "included." : "left out.");
+}
+
+function tile(label, value, sub, says, hero) {
+  return el("figure", { class: "card tile" + (hero ? " hero" : ""), title: says, tabindex: 0 },
+    el("div", { class: "label", text: label }), el("div", { class: "value", text: value }), sub ? el("div", { class: "sub" }, sub) : null);
+}
+function kpis(t, programs) {
+  const here = el("span", {}, t.now ? [el("span", { class: "live-dot", "aria-hidden": "true" }), `${plural(t.now, "visitor")} here now`] : "nobody here now",
+    programs ? el("div", { title: "Link previews (a chat app fetching the address to show a preview), scripts and search engines. Tick 'include programs' to count them." }, `🤖 ${plural(programs, "program")} not counted`) : null);
+  $("kpis").replaceChildren(
+    tile("Visitors", fmt(t.visitors), here, "Different people or addresses that opened the page: a person by account or personal link, anyone else by address and browser. 'Here now': a request in the last 5 minutes.", true),
+    tile("Visits", fmt(t.visits), "a visit ends after 30 min without a request", "A visit: the requests of one visitor until 30 minutes pass without one."),
+    tile("Pages opened", fmt(t.pages), "the page loaded or reloaded", "Each time a visitor loaded the page (or another .html page of it)."),
+    tile("Time per visit", minutes(t.minutes_per_visit), "on average", "From the first to the last request of a visit; an open page checks in once a minute."),
+    tile("Sessions looked at", fmt(t.sessions_looked_at), "research sessions opened", "Different research sessions whose files a visitor's page read."),
+    tile("Actions", t.refused ? `${fmt(t.done)} done` : fmt(t.done), t.refused ? el("span", {}, el("span", { class: "no", "aria-hidden": "true" }, "⛔ "), `${fmt(t.refused)} refused`) : "none refused",
+      "Things someone asked the page to do. Over the public link and the campus network the page is view-only: every such request is refused."),
+  );
+}
+
+function chart(d) {
+  const hourly = d.range_days === 0 && d.hours;
+  const pts = hourly ? d.hours.map((h) => ({ x: `${String(h.hour).padStart(2, "0")}:00`, full: `${String(h.hour).padStart(2, "0")}:00–${String(h.hour).padStart(2, "0")}:59 today`, v: h.visitors }))
+                     : d.days.map((x) => ({ x: SHORTDAY.format(new Date(x.day + "T12:00")), full: DAYNAME.format(new Date(x.day + "T12:00")), v: x.visitors, visits: x.visits, pages: x.pages }));
+  $("chart-title").textContent = hourly ? "Visitors by the hour, today" : "Visitors per day";
+  const box = $("chart");
+  const W = Math.max(320, box.clientWidth || 800), H = 220, L = 40, R = 8, T = 10, B = 26;
+  const pw = W - L - R, ph = H - T - B;
+  const max = Math.max(1, ...pts.map((p) => p.v));
+  const step = Math.max(1, Math.ceil(max / 4));
+  const top = step * Math.ceil(max / step);
+  const y = (v) => T + ph - (v / top) * ph;
+  const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": `${$("chart-title").textContent}: ${pts.map((p) => `${p.full} ${p.v}`).join(", ")}` });
+  for (let v = 0; v <= top; v += step) {
+    svg.append(sv("line", { class: "gridline", x1: L, x2: W - R, y1: y(v), y2: y(v) }));
+    const t = sv("text", { class: "tick", x: L - 6, y: y(v) + 4, "text-anchor": "end" }); t.textContent = v; svg.append(t);
+  }
+  const band = pw / Math.max(1, pts.length);
+  const bw = Math.max(2, Math.min(24, band - 2));
+  const every = Math.max(1, Math.ceil(52 / band));
+  pts.forEach((p, i) => {
+    const cx = L + band * i + band / 2;
+    let bar = null;
+    const hit = sv("rect", { class: "hit", x: L + band * i, y: T, width: band, height: ph, tabindex: 0, "aria-label": `${p.full}: ${plural(p.v, "visitor")}` });
+    const show = (ev) => {
+      bar && bar.classList.add("lift");
+      const lines = [el("strong", { text: plural(p.v, "visitor") })];
+      if (p.visits !== undefined) lines.push(el("div", { class: "sec", text: `${plural(p.visits, "visit")} · ${plural(p.pages, "page")} opened` }));
+      lines.push(el("div", { class: "muted", text: p.full }));
+      tipAt(lines, ev, hit);
+    };
+    const hide = () => { bar && bar.classList.remove("lift"); tipOff(); };
+    hit.addEventListener("pointermove", show); hit.addEventListener("focus", show);
+    hit.addEventListener("pointerleave", hide); hit.addEventListener("blur", hide);
+    svg.append(hit);
+    if (p.v > 0) {   // a column: 4px rounded at its end, square at the baseline
+      const h = y(0) - y(p.v), r = Math.min(4, h, bw / 2), x0 = cx - bw / 2, y0 = y(p.v), yb = y(0);
+      bar = sv("path", { class: "bar-mark", d: `M${x0},${yb} V${y0 + r} Q${x0},${y0} ${x0 + r},${y0} H${x0 + bw - r} Q${x0 + bw},${y0} ${x0 + bw},${y0 + r} V${yb} Z`, "pointer-events": "none" });
+      svg.append(bar);
+    }
+    if (i % every === 0) { const t = sv("text", { class: "tick", x: cx, y: H - 8, "text-anchor": "middle" }); t.textContent = p.x; svg.append(t); }
+  });
+  box.replaceChildren(svg);
+  // the same numbers as a table
+  const rows = pts.map((p) => el("tr", {}, el("td", { text: p.full }), el("td", { class: "num", text: fmt(p.v) }),
+    p.visits !== undefined ? el("td", { class: "num", text: fmt(p.visits) }) : null, p.pages !== undefined ? el("td", { class: "num", text: fmt(p.pages) }) : null));
+  $("charttable").replaceChildren(el("table", {}, el("thead", {}, el("tr", {}, el("th", { text: hourly ? "hour" : "day" }), el("th", { class: "num", text: "visitors" }),
+    hourly ? null : el("th", { class: "num", text: "visits" }), hourly ? null : el("th", { class: "num", text: "pages opened" }))), el("tbody", {}, rows)));
+}
+
+function tipAt(lines, ev, target) {
+  const tip = $("tip");
+  tip.replaceChildren(...lines);
+  tip.style.display = "block";
+  let x, yy;
+  if (ev && ev.clientX !== undefined && ev.type !== "focus") { x = ev.clientX + 14; yy = ev.clientY + 14; }
+  else { const b = target.getBoundingClientRect(); x = b.left + b.width / 2; yy = b.top + 20; }
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  if (x + tw > innerWidth - 8) x = Math.max(8, x - tw - 28);
+  if (yy + th > innerHeight - 8) yy = Math.max(8, yy - th - 28);
+  tip.style.left = x + "px"; tip.style.top = yy + "px";
+}
+function tipOff() { $("tip").style.display = "none"; }
+
+function rank(title, says, rows, total, name) {
+  const body = rows.length ? el("table", {}, el("thead", {}, el("tr", {}, el("th", { text: "" }), el("th", { text: "" }), el("th", { class: "num", text: "visitors" }), el("th", { class: "num", text: "share" }))),
+    el("tbody", {}, rows.slice(0, 12).map((r) => {
+      const share = total ? r.visitors / total : 0;
+      return el("tr", { title: `${r.name}: ${plural(r.visitors, "visitor")} (${Math.round(share * 100)}%)` },
+        el("td", { class: "name" }, name ? name(r.name) : r.name),
+        el("td", { class: "barcell" }, el("div", { class: "bar", style: `width:${Math.max(2, share * 100)}%`, "aria-hidden": "true" })),
+        el("td", { class: "num", text: fmt(r.visitors) }), el("td", { class: "num", text: `${Math.round(share * 100)}%` }));
+    }))) : el("div", { class: "empty", text: "nothing yet" });
+  return el("section", { class: "card" }, el("h2", { text: title }), el("div", { class: "sec", style: "margin-bottom:6px", text: says }), body);
+}
+function tops(d) {
+  const total = d.totals.visitors;
+  const sessions = d.sessions.length ? el("table", {}, el("thead", {}, el("tr", {}, el("th", { text: "session" }), el("th", { class: "num", text: "visitors" }), el("th", { class: "num", text: "files read" }))),
+    el("tbody", {}, d.sessions.slice(0, 12).map((s) => el("tr", { title: `${s.name}: opened by ${plural(s.visitors, "visitor")}; its page read ${plural(s.views, "file")}` },
+      el("td", { text: s.name }), el("td", { class: "num", text: fmt(s.visitors) }), el("td", { class: "num", text: fmt(s.views) })))))
+    : el("div", { class: "empty", text: "no research session opened yet" });
+  $("tops").replaceChildren(
+    rank("How they came", "By which address they reached the page.", d.via, total, via),
+    rank("Countries", "Only the public link reports a country (Cloudflare's); the campus network and this machine show 'unknown'.", d.countries, total, country),
+    rank("Devices", "From the browser's own description. 🤖 programs: link previews, scripts, search engines.", d.devices, total, (n) => `${DEVICE[n] || "❔"} ${n}`),
+    rank("Browsers and link previews", "A link preview (WhatsApp, Telegram…) means the address was pasted into a chat there.", d.browsers, total),
+    rank("Systems", "The operating system the browser reports.", d.systems, total),
+    rank("Came from", "The site a visitor clicked the address on, when the browser says so ('none': typed, bookmarked or opened from an app).", d.referrers, total),
+    el("section", { class: "card" }, el("h2", { text: "Research sessions looked at" }), el("div", { class: "sec", style: "margin-bottom:6px", text: "Which sessions visitors opened on the page, most visitors first." }), sessions),
+  );
+}
+
+function visits(vs) {
+  if (!vs.length) return $("visits").replaceChildren(el("div", { class: "empty", text: "no visits in this time" }));
+  const head = el("tr", {}, ...["when", "visitor", "came by", "device", "time on the page", "pages", "sessions looked at", "actions"].map((h, i) => el("th", { class: i === 4 || i === 5 ? "num" : null, text: h })));
+  const rows = vs.map((v) => {
+    const who = el("td", {}, el("div", { text: v.visitor }), v.who && v.ip !== "127.0.0.1" ? el("div", { class: "muted", text: v.ip }) : null,
+      v.country ? el("div", { class: "muted", text: country(v.country) }) : null);
+    const dev = el("td", { title: `${v.device}, ${v.browser} on ${v.system}` }, `${DEVICE[v.device] || "❔"} ${v.browser}`, el("div", { class: "muted", text: v.system }));
+    const sess = el("td", {}, v.sessions.length ? [...v.sessions.slice(0, 6).map((s) => el("span", { class: "chip", text: s })), v.sessions.length > 6 ? el("span", { class: "muted", text: ` +${v.sessions.length - 6} more` }) : null] : el("span", { class: "muted", text: "–" }));
+    const act = el("td", {}, v.actions.length ? v.actions.map((a) => el("div", { title: `${a.ts}: ${a.what} (${a.path}) — ${a.result}` },
+      el("span", { class: a.result === "done" ? "ok" : "no", "aria-hidden": "true" }, a.result === "done" ? "✓ " : "⛔ "), `${a.what}${a.id ? " " + a.id : ""} — ${a.result}`)) : el("span", { class: "muted", text: "–" }));
+    const when = el("td", { title: `from ${v.start} to ${v.end}` }, WHEN.format(new Date(v.start)), el("div", { class: "muted", text: ago(v.end) }),
+      v.old_log ? el("span", { class: "chip", title: "From the older log: it kept only the first request of each hour and every page opened, so this visit's pages and time on the page are incomplete.", text: "older log" }) : null,
+      v.ref ? el("div", { class: "muted", title: "came from this site", text: "from " + v.ref }) : null);
+    return el("tr", {}, when, who, el("td", {}, via(v.via)), dev, el("td", { class: "num", text: v.old_log ? "not known" : minutes(v.minutes) }),
+      el("td", { class: "num", text: fmt(v.pages) }), sess, act);
+  });
+  $("visits").replaceChildren(el("table", {}, el("thead", {}, head), el("tbody", {}, rows)));
+}
+
+function actions(as) {
+  if (!as.length) return $("actions").replaceChildren(el("div", { class: "empty", text: "no actions in this time" }));
+  const head = el("tr", {}, ...["when", "who", "came by", "asked to", "result", "concerning"].map((h) => el("th", { text: h })));
+  $("actions").replaceChildren(el("table", {}, el("thead", {}, head), el("tbody", {}, as.map((a) => el("tr", {},
+    el("td", { title: a.ts, text: WHEN.format(new Date(a.ts)) }), el("td", { text: a.visitor }), el("td", {}, via(a.via)), el("td", { title: a.path, text: a.what }),
+    el("td", {}, el("span", { class: a.result === "done" ? "ok" : "no", "aria-hidden": "true" }, a.result === "done" ? "✓ " : "⛔ "), a.result),
+    el("td", { text: a.id || "–" }))))));
+}
+
+// ---------------------------------------------------------------- controls
+document.querySelectorAll("[data-days]").forEach((b) => b.addEventListener("click", () => { S.days = b.dataset.days; load(); }));
+$("me").addEventListener("change", (e) => { S.me = e.target.checked; load(); });
+$("bots").addEventListener("change", (e) => { S.bots = e.target.checked; load(); });
+$("refresh").addEventListener("click", () => load());
+$("newbtn").addEventListener("click", () => { if (S.pending) { S.data = S.pending; S.pending = null; $("newnote").classList.remove("show"); render(S.data); } else load(); });
+$("tabletoggle").addEventListener("click", (e) => { const t = $("charttable"); t.hidden = !t.hidden; e.target.setAttribute("aria-expanded", !t.hidden); e.target.textContent = t.hidden ? "Show as a table" : "Hide the table"; });
+let resizeT = null; addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => S.data && chart(S.data), 150); });
+load();
+S.timer = setInterval(() => load(true), 60000);
+</script>
+</body>
+</html>

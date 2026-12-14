@@ -80,6 +80,11 @@ as the owner does: starts sessions (one at a time, like everybody), stops any se
 reviews. Each thing done is noted with the name and "(by link)". The key travels over plain HTTP, so it is as safe
 as the network it crosses; a line taken out of checks/access.json ends its link at once. The file is not in git, not
 in an export, and is given to nobody over HTTP. Without a key a visitor from the network can only look, as before.
+The visitor dashboard (since 2026-12-14, the operator: "track who accessed the address and performed what actions, like a Google
+Analytics style dashboard, and only I can view that"). Every request (but the page's static files) is a line in checks/traffic.jsonl
+(harness/traffic.py: address, country and visitor address through the public tunnel, account, what was asked, the answer's code); that
+file, visits.jsonl and people.jsonl are readable by this account only (mode 600). viewer/visitors.html and GET /api/visitors are given to
+the owner alone (owner(): the account that runs this server, from this machine); anyone else, a personal link included, gets "not found".
 Without --network on the server listens on 127.0.0.1 only, as it always did (the scratch copies of the checks do).
 
 drafts.jsonl and calls.jsonl are given to nobody as files over HTTP; what they hold is read through /api/agents, by the page viewer/agents.html. Everything else under the project folder is readable by
@@ -89,7 +94,7 @@ Python standard library only."""
 import argparse, csv, http.server, itertools, json, os, pwd, random, re, shutil, signal, socket, subprocess, sys, threading, time, urllib.parse
 from pathlib import Path
 import urllib.request
-import export_session, rdma, session_figures, tools
+import export_session, rdma, session_figures, tools, traffic
 
 ROOT, H, CHECKS = tools.ROOT, tools.HARNESS, tools.ROOT / "checks"
 BIN = tools.NS3 / "build/scratch/two-hosts/ns3.49-two-hosts-optimized"
@@ -849,6 +854,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         """Whether the connection comes from this machine itself (a browser here, or an SSH tunnel), not from the network."""
         return self.client_address[0] == "127.0.0.1"
 
+    def owner(self):
+        """Whether the one who asks is the owner: the account that runs this server, connected from this machine itself. Not another account
+        of this machine, not a personal link: the visitor dashboard is the owner's alone (2026-12-14, the operator: "only I can view that")."""
+        return self.local() and self.person() == OWNER
+
+    def log_request(self, code="-", size="-"):
+        """The server's own line on its terminal, and one line in checks/traffic.jsonl (harness/traffic.py) for the visitor dashboard."""
+        super().log_request(code, size)
+        traffic.record(self, getattr(code, "value", code), self.person)
+
     def key(self):
         """The key of a personal link the request shows (its cookie, or ?key= in its address), if it is one that holds; else None."""
         shown = [c.split("=", 1)[1].strip() for c in (self.headers.get("Cookie") or "").split(";") if c.strip().startswith("th_key=")]
@@ -868,8 +883,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         from the network gets the page's own material only (OPEN_TO_NETWORK), never the list of accounts or the exports."""
         path = urllib.parse.unquote(self.path.split("?")[0].split("#")[0])
         parts = [p for p in path.split("/") if p]
-        if parts and parts[-1].lower() in ("drafts.jsonl", "calls.jsonl", "access.json"):
+        if parts and parts[-1].lower() in ("drafts.jsonl", "calls.jsonl", "access.json", "traffic.jsonl"):
             self.send_error(404, "not given out by this server")
+            return None
+        if parts and parts[-1].lower() == "visitors.html" and not self.owner():   # the visitor dashboard: the owner's alone
+            self.send_error(404, "not found")
             return None
         if "key=" in self.path and not self.local():  # a personal link, opened: the key goes into a cookie of this browser and out of the address
             q = urllib.parse.urlparse(self.path)
@@ -902,6 +920,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         visited(self)
         you, trusted = self.person(), not self.local() and self.key() is not None
+        if self.path.split("?")[0] == "/api/visitors":   # the visitor dashboard's numbers (harness/traffic.py): the owner's alone; anyone else: not found
+            if not self.owner():
+                return self.answer(404, {"error": "not found"})
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            days = (q.get("days") or ["7"])[0]
+            return self.answer(200, traffic.summary(None if days == "all" else max(0, min(3650, int(days) if days.isdigit() else 7)), OWNER,
+                                                    include_me=(q.get("me") or ["0"])[0] == "1", include_programs=(q.get("bots") or ["0"])[0] == "1"))
         if self.path.split("?")[0] == "/api/status":
             return self.answer(200, status(you, self.local(), trusted))
         if self.path.split("?")[0] == "/api/sessions":
@@ -965,6 +990,8 @@ def main():
     ap.add_argument("--network", choices=["on", "off"], default="off", help="on: also answer on the machine's network address, to look only (no POST, the page's own material only). Default off: 127.0.0.1 alone")
     a = ap.parse_args()
     SERVING.update(port=a.port, network=a.network == "on")
+    for f in (traffic.TRAFFIC, VISITS, PEOPLE):   # addresses and account names: readable by this account only (the home folder is open to its group)
+        traffic.private(f)
     srv = http.server.ThreadingHTTPServer(("0.0.0.0" if a.network == "on" else HOST, a.port), Handler)
     print(f"control.py: http://{HOST}:{a.port}/viewer/  (files of {ROOT}; run by {OWNER}; every account of this machine may use the page; one session at a time)"
           + (f"; to look only, from the network: http://{socket.getfqdn()}:{a.port}/viewer/" if a.network == "on" else ""), flush=True)

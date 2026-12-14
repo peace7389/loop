@@ -3,6 +3,7 @@
 checks/access.json
 checks/people.jsonl
 checks/visits.jsonl
+checks/traffic.jsonl
 checks/exports
 sessions
 ns-3.49
