@@ -3889,7 +3889,7 @@ def tree_in_report(report, ledger, brief):
     m, d = g.get("measure"), g.get("direction")
     sims = [r for r in ledger if r["type"] == "simulation" and type((r["body"].get("metrics") or {}).get(m)) in (int, float)]
     rec = report.get("recommendation") or {}
-    at_rec = [s for s in sims if all(same_value(v, (s["body"].get("params") or {}).get(k)) for k, v in rec.items())]
+    at_rec = [s for s in sims if not s["body"].get("fixed_changed") and all(same_value(v, (s["body"].get("params") or {}).get(k)) for k, v in rec.items())]   # the recommendation is on the brief's fixed settings (s087: S20 changed kmaxKb)
     best, cases = [], set()   # the three best distinct cases (a case run again counts once)
     for s_ in sorted(sims, key=lambda s: s["body"]["metrics"][m], reverse=d != "min") if m else []:
         case = json.dumps({k: float(v) if type(v) in (int, float) else v for k, v in (s_["body"].get("params") or {}).items()}, sort_keys=True)
@@ -3903,7 +3903,8 @@ def tree_in_report(report, ledger, brief):
              "practical": {"measure": m, "direction": d,
                            "at_recommendation": {"simulation": at_rec[-1]["id"], "value": at_rec[-1]["body"]["metrics"][m]} if at_rec else None,
                            "best": [{"simulation": s["id"], "value": s["body"]["metrics"][m],
-                                     "differs": {k: (s["body"].get("params") or {}).get(k) for k in brief["knobs"] if not same_value(rec.get(k), (s["body"].get("params") or {}).get(k))}}
+                                     "differs": {k: (s["body"].get("params") or {}).get(k) for k in brief["knobs"] if not same_value(rec.get(k), (s["body"].get("params") or {}).get(k))},
+                                     **({"fixed_changed": {k: v[1] for k, v in s["body"]["fixed_changed"].items()}} if s["body"].get("fixed_changed") else {})}
                                     for s in best]},
              "appendix": {"findings": [{"id": f, "text": s.get("name") or s.get("text"), "status": s["status"]} for f, s in fs.items() if f not in named],
                           "open_questions": list(report.get("open_questions") or [])}}
