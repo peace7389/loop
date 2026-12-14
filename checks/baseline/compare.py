@@ -11,8 +11,11 @@ def one(sid):
         p = json.loads((r / 'params.json').read_text()); mt = json.loads((r / 'metrics.json').read_text()) if (r / 'metrics.json').is_file() else {}
         ev[r.name] = (p, mt.get('goodput_frac'))
     at = None
+    changed = {r['body'].get('run_id') for r in sims if r['body'].get('fixed_changed')}   # runs that changed a fixed setting (--change-fixed on) are not the recommendation's case (2026-12-14: s087 r013, s088 r011)
     if isinstance(rec, dict):
         for rid, (p, g) in ev.items():
+            if rid in changed:
+                continue
             eq = lambda x, y: (float(x) == float(y)) if all(str(z).replace('.', '', 1).isdigit() for z in (x, y)) else str(x) == str(y)
             if all(eq(p.get(k), v) for k, v in rec.items() if k != 'crossSiteKm') and float(p.get('crossSiteKm', 0)) == 1000.0:
                 at = (rid, g)

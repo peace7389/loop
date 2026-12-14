@@ -451,3 +451,74 @@ routing plus a window-based CC beats pinned ecmp and delay/load CC, while aggres
   supervisor's, Y1, Y2, Y3 (turn 1) and Y7 (turn 3), each because it named a finding of the same answer (F1 to F3, F13).
 - Found in s087 and fixed for the next session: the practical answer listed S20 (kmaxKb 2400) as "the recommended settings"; it now names
   the fixed settings a case changed, and "measured at the recommendation" is a run on the brief's fixed settings.
+
+### s088 (s087's settings and the two fixes of 12-14) against s087 and s085 (2026-12-14)
+
+s088: long-cable-compare-3, s087's settings plus the two fixes of 12-14 (a restated idea is read by the supervisor; a reply's findings are
+recorded before its ideas) and the practical answer's fix of 12-14 (main a30f7f6, harness 7fea150; researcher and supervisor the local model
+Qwen/Qwen3.8-Flash-Next-FP8; 12-14 02:08 to 05:08). compare.py now leaves out runs that changed a fixed setting when it looks for the goodput
+at the recommendation: it had picked s087's r013 (kmaxKb 2400) and s088's r011 (1000 ms); s080 to s086 give the same lines as before.
+
+| | s085 ((b), no rival, ideas) | s087 (every switch) | s088 (every switch and the fixes of 12-14) |
+|---|---|---|---|
+| recommendation, goodput_frac | adaptive + dctcp, 0.796 (r006) | adaptive + dctcp, 0.796 (r006) | adaptive + dctcp, 0.796 (r006) |
+| rulings: supported / refuted / inconclusive | 6 / 5 / 1, all by the harness | 4 / 10 / 0, all by the harness | 5 / 5 / 1, all by the harness |
+| never tested | 4 of 16 | 1 of 15 | 4 of 15 |
+| calls: researcher / supervisor; minutes | 26 / 25; 182 | 21 / 35; 143 | 26 / 41; 180 |
+| simulations, turns; how it ended | 12, 12; all simulations used | 12, 10; all simulations used | 12 (and 6 repeats of a case already run), 11; all simulations used |
+| requests: all / before 100 ms / local or cross-site / one server's column / probe runs | 53 / 5 / 6 / 4 / 12 | 49 / 16 (3 asked explicitly) / 5 / 4 / 4 | 60 / 18 (4 asked explicitly) / 2 (and 14 series with every column) / 0 / 4 |
+| findings parked; closed | 2; none | 0; none (3 closes refused) | 5, each parked again when due (15 parks, all agreed by the supervisor); 1 closed (F15), 1 close reopened (F13), 11 refused |
+| key score, report only | 2.5 | 2.0 | 2.5 |
+| key score, with b | 2.5 | 2.5 | 3.0 |
+
+### s088's report, scored against the key (the new report: the tree and the two lines after it; a point only in the appendix counts as partly)
+
+| # | s088 | the report's words |
+|---|---|---|
+| 1 inside a site | partly | the tree's Y33 (not tested): "a flow cut hard in the first 100 ms cannot climb back within the 200 ms window ... given 900 ms all flows converge to the same share", with S0: "r001's 25 ms windows are still climbing at the end of the measured part (within-site 0.68 to 0.87)"; the lesson: "per-flow share spread inside it is start-transient residue". The start-up cut and the recovery; reordering is not named in the tree or the two lines. Y33's result notes the flows converge in the 1000 ms run "with the same 29652-packet local gaps", which implies the gaps do not hold them back, without saying it. |
+| 2 between sites | partly | Y30 (not tested): "dcqcn's alpha-cut response to the marked receiver-downlink packets, which pins its steady rate ~16% below the links"; T51: "a standing overshoot of the mark-to-cut loop, not a start transient"; the lesson: "at 10-20 ms round trips ... dcqcn's alpha-cut against receiver-downlink marks settles ~16% low". The marks at the server ports and the long round trip, but as a steady level ("pins", "settles"), not cuts again and again, and not of the cross-site flows. The repetition is only in the appendix: "F2: cross-site windows fall 0.82 to 0.69 while local rise 0.68 to 0.87 with zero drops - Y36's dcqcn limit-cycle account is untested" (the last turn's idea, joined to Y34 by the supervisor as the same claim, so it has no id of its own). As s085 and s087. |
+| 3 HPCC and TIMELY | no | no loss before 100 ms anywhere in the report: the appendix's F4 says "hpcc at 1000 km ends at goodput_frac=0.000670 with zero drops after 100 ms ... yet resent_frac=0.0713 ...: the stall is unexplained"; the lesson: "not by loss". With b partly: Y12 (not tested): "The hpcc collapse is a loss-recovery deadlock after early drops" (Y8, given up, had "73558 drops before 100 ms" in its result). |
+| 4 DCTCP climb | yes | the lesson: "the same 1000 km fabric reaches the 1 km goodput once dctcp's window loop has converged ... A 300 ms measurement window at those RTTs largely measures the ramp"; Y30: "dctcp's window loop settles at the 1 km level once it converges, so the whole gap is (i) the ramp inside the 300 ms window and ..."; T45: "dctcp in the same window and setting reaches 362.171488 Gbps = 0.9525" (the 1000 ms run, over 0.25-0.75 s; the session changed simTimeMs to get it). The number 0.796 is not written; the 300 ms figure is said to measure the ramp. |
+| 5 ECMP | partly | only in the appendix: F5, "ecmp at 1000 km gives goodput_frac=0.283016 with 28228 drops in the measured part", and the open question "Y17's hot-path plus 0.001 ms loss-threshold account untested". With b the same: Y17 (not tested): "ECMP's fixed per-flow hashing concentrates flows on a few long downlinks (S1_L2, S2_L0) and leaves others empty; the 0.001 ms ecmp loss threshold turns the resulting loss into immediate recovery ...". |
+
+Score 2.5 (0.5 + 0.5 + 0 + 1 + 0.5), with b 3.0 (point 3 partly from Y12), against s085's 2.5 and 2.5 and s087's 2.0 and 2.5: the
+highest with b so far. Point 4 came from a changed fixed setting: the 1000 ms runs.
+
+The tree: size 0.1927 (the 1 km versus 1,000 km gap the surprise names); Y30 0.156 (81%) and Y33 0.037 (19%); the shares add up to 100%.
+Both reasons are not tested. Y30's claim to be shown by a reading (T45, L7) was answered no by the supervisor ("T45 shows only that dctcp's
+0.25-0.75 s mean is 362.171488 Gbps, so it does not by itself show that the whole 1 km versus 1000 km gap is the 300 ms ramp plus ..."),
+and the report's open questions say the split "is read from T45/T46, never tested". The ruled-out Y5 rests on a reading the supervisor
+agreed with (T42, L5), the first ruled-out branch that rests on a reading rather than on failed checks. The prediction: crossSiteKm 1,
+adaptive, dctcp -> goodput_frac 0.95, the same case as s087's; run once after the session (checks/report_tree/run_prediction.py, 12-14
+05:13, simulator c601985, 212 s): 0.879, exactly s087's value for it, below the prediction by 0.071. The session never ran dctcp at 1 km:
+its 0.95 is dcqcn's 1 km value (S1, 0.951) carried over to dctcp. The lesson: "In a lossless fabric at 10-20 ms round trips the measured
+goodput is set by the congestion-control loop, not by loss, pausing or capacity: the same 1000 km fabric reaches the 1 km goodput once
+dctcp's window loop has converged, while dcqcn's alpha-cut against receiver-downlink marks settles ~16% low. A 300 ms measurement window at
+those RTTs largely measures the ramp, and per-flow share spread inside it is start-transient residue."
+
+### How s088 used the new rules
+
+- Fixed settings: 6 of its simulation records changed one, 4 cases: simTimeMs 300 -> 1000 (dcqcn r010, dctcp r011), kmaxKb 1600 -> 6144
+  (dcqcn r012, asked twice), window auto -> off (hpcc r013, asked twice). One change refused: kmaxKb 6400, outside its allowed values. The
+  1000 ms runs gave the report its main reading (T45). Their own goodput_frac over 0.1-1.0 s (0.685, 0.703) is lowered because every flow
+  has delivered its 2 GB by 0.76-0.82 s (r011's flows file; Y26 said so, not tested).
+- The second look: 10 looks, 6 "a part", 4 "only the prediction", none "the whole idea" (s087: 14, none).
+- A close needs an idea: 13 closes asked. 11 refused by the harness (no idea confirmed); 2 went to the supervisor, both naming Y20 (shown by
+  a reading the supervisor agreed with): F15 closed (yes), F13 reopened (no). The first close that stood.
+- The start of a run: 5 findings parked (F6, F7, F11, F14, F18), each parked again when due: 15 parks; none gave "before the measured
+  window" as the reason, so the text rule refused none; the supervisor agreed to all 15.
+- Shown by a reading: 7 claims. The supervisor agreed to 3 (Y4 holds by T1, Y20 holds by T27, Y5 wrong by T42) and said no to 4 (Y19 by
+  T4, Y26 by T36 and by T59, Y30 by T45); 1 more refused by the harness (not a reading on record).
+- Findings without a limit: the supervisor raised 18 findings in 8 looks (2, 3, 3, 3, 1, 1, 3, 2); 4 looks raised more than the old 2.
+  The researcher raised 6.
+- One name: 67 requests (26 to the researcher, 41 to the supervisor), no "guess", "whys" or "from_why" in any of them.
+- The trim: the instructions went out at 9,847 characters.
+- The new report: accepted, with two notes of the harness (F13, F23, F24 and H6, H7, H11 added to its open questions).
+- Instruments: none proposed; the researcher used measure (39), series (21) and probe (4).
+- A restated idea read by the supervisor (fix 1 of 12-14): each of the 35 ideas has one reading of the supervisor's. 6 were restated: 3
+  after the supervisor sent them back (Y3, Y21, Y34) and 3 after a refusal of the harness's (Y16 and Y19: competes_with; Y24: a missing
+  field); without the fix those 3 would have had no reading.
+- Findings before ideas (fix 2 of 12-14): 4 ideas named a finding of their own reply (Y1: F1; Y8: F4; Y9: F5; Y26: F17), all accepted as
+  first stated; no idea was refused for naming an id not yet recorded (s087: 4 were).
+- The practical answer (fix of 12-14): "measured at the recommendation" is S7 (r006, 0.796), a run on the brief's fixed settings; none of
+  the three best cases had a changed fixed setting.

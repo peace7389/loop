@@ -1,0 +1,14 @@
+{
+ "session": "s088",
+ "params": {
+  "crossSiteKm": 1.0,
+  "routing": "adaptive",
+  "ccMode": "dctcp"
+ },
+ "clamped": {},
+ "output": "goodput_frac",
+ "predicted": 0.95,
+ "value": 0.8793350296,
+ "run": "one simulation after the session, 12-14 05:13, simulator c601985, 212 s",
+ "folder": "checks/confirm/s088/prediction"
+}
