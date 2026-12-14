@@ -950,8 +950,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 return self.answer(404, {"error": "not found"})
             q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
             days = (q.get("days") or ["7"])[0]
+            focus = [tuple(f.split(":", 1)) for f in q.get("focus", [])[:6] if ":" in f and f.split(":", 1)[0] in traffic.FOCUS + traffic.FOCUS_ALSO]
             return self.answer(200, traffic.summary(None if days == "all" else max(0, min(3650, int(days) if days.isdigit() else 7)), OWNER,
-                                                    include_me=(q.get("me") or ["0"])[0] == "1", include_programs=(q.get("bots") or ["0"])[0] == "1"))
+                                                    include_me=(q.get("me") or ["0"])[0] == "1", include_programs=(q.get("bots") or ["0"])[0] == "1",
+                                                    focus=[(f, v[:300]) for f, v in focus]))
         if self.path.split("?")[0] == "/api/status":
             return self.answer(200, status(you, self.local(), trusted))
         if self.path.split("?")[0] == "/api/sessions":

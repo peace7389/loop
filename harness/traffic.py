@@ -260,7 +260,8 @@ def events(h, raw, who):
 
 CLOUD = re.compile(r"amazon|\baws\b|google|microsoft|azure|digitalocean|\bovh|hetzner|linode|akamai|cloudflare|oracle|alibaba|tencent|contabo|vultr|"
                    r"choopa|scaleway|leaseweb|m247|datacamp|hostinger|godaddy|ionos|hosting|data ?cent(er|re)|\bservers?\b|colocation|fastly|zscaler|"
-                   r"cdn77|packet ?hub|clouvider|psychz|quadranet|tzulo|g-core|gcore|constant|vpn", re.I)
+                   r"cdn77|packet ?hub|clouvider|psychz|quadranet|tzulo|g-core|gcore|constant|vpn|teraswitch|frantech|hivelocity|datapacket|worldstream|"
+                   r"stark industries|aeza|\bcloud\b|cogent|choopa|nocix|sharktech|limestone|serverion|hostroyale|pfcloud", re.I)
 _GEO = {"readers": None, "tried": 0.0, "file": None}
 _GLOCK = threading.Lock()
 
@@ -576,9 +577,14 @@ def _browsers(rows):
     return out
 
 
-def summary(days, owner, include_me=False, include_programs=False):
+FOCUS = ("via", "country", "device", "browser", "system", "ref", "city", "org", "network", "lang", "screen", "tz", "newret", "sysv")
+FOCUS_ALSO = ("visitor", "session")   # a visitor's own key; a research session the visit opened
+
+
+def summary(days, owner, include_me=False, include_programs=False, focus=None):
     """What the dashboard shows for the last `days` days (0: today only; None: everything). owner: the account that runs the server;
-    its own requests are left out unless include_me; programs (link previews, scripts, search engines) unless include_programs."""
+    its own requests are left out unless include_me; programs (link previews, scripts, search engines) unless include_programs.
+    focus: [(field, value)] of FOCUS or FOCUS_ALSO: only the visits that match all of them are counted."""
     now = datetime.now()
     since = datetime(2000, 1, 1) if days is None else (now.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=days))
     rows, first = _rows()     # everything: whether a visitor is new needs their first visit ever
@@ -688,6 +694,35 @@ def summary(days, owner, include_me=False, include_programs=False):
     def vkey(k):
         return "|".join(str(x) for x in k)
 
+    def place(v):
+        g = v["geo"]
+        if v["via"] == "older log (address not kept)":
+            return "address not kept"
+        if g.get("city") or g.get("region"):
+            return ", ".join(x for x in (g.get("city"), g.get("region") if g.get("region") != g.get("city") else None) if x) + (f" ({v['country']})" if v["country"] else "")
+        return "unknown"
+
+    def lang(v):
+        return v["langs"][0].split("-")[0].lower() if v["langs"] else "unknown"
+
+    old = "older log (address not kept)"
+    for v in visits:   # what a visit is, by each breakdown of the dashboard (the same values its cards count, and a focus picks)
+        v["vals"] = {"via": v["via"], "country": v["country"] or "unknown", "device": v["device"], "browser": v["browser"], "system": v["system"],
+                     "ref": v["ref"] or "none", "city": place(v), "org": "address not kept" if v["via"] == old else v["geo"].get("org") or "unknown",
+                     "network": "address not kept" if v["via"] == old else domain(v["host"]) if v["host"] else "no name", "lang": lang(v),
+                     "screen": (v["env"] or {}).get("screen") or "not reported", "tz": (v["env"] or {}).get("tz") or "not reported",
+                     "newret": "new" if v["new"] else "returning", "sysv": v["sysv"] or "unknown"}
+
+    # a focus (2026-12-14, the operator: "select visitor or origin to focus on their behaviors"): only the visits that match every
+    # field and value given; everything below (totals, days, cards, tables) is counted from those alone
+    for field, value in focus or ():
+        if field == "visitor":
+            visits = [v for v in visits if vkey(v["visitor"]) == value]
+        elif field == "session":
+            visits = [v for v in visits if value in v["sessions"]]
+        elif field in FOCUS:
+            visits = [v for v in visits if v["vals"].get(field) == value]
+
     def once(v):   # a page load that the page itself also reported as a view: once
         st = v["steps"]
         return [s for i, s in enumerate(st) if not (s["kind"] == "load" and any(x["kind"] == "view" and x["text"] == s["text"]
@@ -754,24 +789,9 @@ def summary(days, owner, include_me=False, include_programs=False):
     def top(counter_of_visitors):
         return [{"name": k, "visitors": len(vs)} for k, vs in sorted(counter_of_visitors.items(), key=lambda kv: (-len(kv[1]), str(kv[0])))]
 
-    def place(v):
-        g = v["geo"]
-        if v["via"] == "older log (address not kept)":
-            return "address not kept"
-        if g.get("city") or g.get("region"):
-            return ", ".join(x for x in (g.get("city"), g.get("region") if g.get("region") != g.get("city") else None) if x) + (f" ({v['country']})" if v["country"] else "")
-        return "unknown"
-
-    def lang(v):
-        return v["langs"][0].split("-")[0].lower() if v["langs"] else "unknown"
-
-    groups = {name: defaultdict(set) for name in ("via", "country", "device", "browser", "system", "ref", "city", "org", "network", "lang", "screen", "tz", "newret", "sysv")}
+    groups = {name: defaultdict(set) for name in FOCUS}
     for v in visits:
-        vals = {"via": v["via"], "country": v["country"] or "unknown", "device": v["device"], "browser": v["browser"], "system": v["system"],
-                "ref": v["ref"] or "none", "city": place(v), "org": "address not kept" if v["via"] == "older log (address not kept)" else v["geo"].get("org") or "unknown",
-                "network": "address not kept" if v["via"] == "older log (address not kept)" else domain(v["host"]) if v["host"] else "no name", "lang": lang(v), "screen": (v["env"] or {}).get("screen") or "not reported",
-                "tz": (v["env"] or {}).get("tz") or "not reported", "newret": "new" if v["new"] else "returning", "sysv": v["sysv"] or "unknown"}
-        for name, val in vals.items():
+        for name, val in v["vals"].items():
             groups[name][val].add(v["visitor"])
 
     view_people, view_opens, view_secs, view_depth = defaultdict(set), Counter(), defaultdict(list), defaultdict(list)
@@ -826,7 +846,7 @@ def summary(days, owner, include_me=False, include_programs=False):
     actions = sorted([{**a, "visitor": label(v), "via": v["via"]} for v in visits for a in v["actions"]], key=lambda a: a["ts"], reverse=True)
     new_visitors = {v["visitor"] for v in visits if v["new"]}
     return {
-        "range_days": days, "since": since.isoformat(timespec="seconds"), "now": now.isoformat(timespec="seconds"), "include_me": include_me,
+        "range_days": days, "focus": [list(f) for f in focus or ()], "since": since.isoformat(timespec="seconds"), "now": now.isoformat(timespec="seconds"), "include_me": include_me,
         "include_programs": include_programs, "programs_left_out": 0 if include_programs else len(programs),
         "full_log_since": first.isoformat(timespec="seconds") if first else None, "geo_db": _GEO["file"], "names_pending": asking,
         "totals": {"visitors": len(visitors), "new_visitors": len(new_visitors), "returning_visitors": len(visitors - new_visitors),
