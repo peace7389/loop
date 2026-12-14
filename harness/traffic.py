@@ -608,7 +608,8 @@ def summary(days, owner, include_me=False, include_programs=False, focus=None):
             kind, browser, system = device(r["ua"])
             v = {"visitor": k, "start": r["t"], "end": r["t"], "ip": r["ip"], "ips": [], "via": r["via"], "country": r.get("country"), "who": r.get("who"),
                  "device": kind, "browser": browser, "system": system, "ua": r["ua"], "pages": 0, "views": 0, "clicks": 0, "requests": 0,
-                 "sessions": Counter(), "actions": [], "ref": r.get("ref"), "old": r["old"], "lang": None, "env": None, "steps": [], "active": 0, "timed": False, "at": None}
+                 "sessions": Counter(), "actions": [], "ref": r.get("ref"), "old": r["old"], "lang": None, "env": None, "steps": [], "active": 0, "timed": False, "at": None,
+                 "ran": False}
             visits.append(v)
             open_[k] = v
         v["end"] = max(v["end"], r["t"])
@@ -619,6 +620,8 @@ def summary(days, owner, include_me=False, include_programs=False, focus=None):
         v["ref"] = v["ref"] or r.get("ref")
         if r.get("sid") and (r.get("ev") == "view" if r["m"] == "EV" else is_page(r) or r["old"]):   # a session opened: its page loaded or its view opened (not the page's own background reads)
             v["sessions"][r["sid"]] += 1
+        if r["m"] == "EV" or r["path"].startswith("/api/"):   # the page's script reported, or the page asked the server something: it ran
+            v["ran"] = True
         if r["m"] == "EV":
             ev, e = r.get("ev"), r.get("e") or {}
             if ev == "env":
@@ -658,6 +661,18 @@ def summary(days, owner, include_me=False, include_programs=False, focus=None):
             v["actions"].append(a)
             v["steps"].append({"t": r["t"], "kind": "action", "text": f"{a['what']}: {a['result']}", "result": a["result"], "on": v["at"]})
 
+    # Since the page reports itself (track.js), a visit that never ran the page (no report from it, no question to the server) is a program
+    # under a browser's name: a link checker or a scanner that only downloads the page. 12-14 evening: 18 of 27 'browsers' were such
+    # (data centres, Tor exits, a 2014 Firefox), arriving in a burst when the address was shared. A person by account or link stays a person.
+    reported = min((r["t"] for r in rows if r["m"] == "EV"), default=None)
+    # A visit from this server's own network address (not the tunnel, no account) is a program here too: no outside visitor has that address.
+    for v in visits:
+        if v["device"] == "program" or v["who"] or v["old"]:
+            continue
+        if v["via"] == "this machine (network address)":
+            v["device"], v["program_why"] = "program", "server"
+        elif reported and v["start"] >= reported and not v["ran"]:
+            v["device"], v["program_why"] = "program", "never ran"
     first_visit = {}
     for v in visits:
         first_visit.setdefault(v["visitor"], v["start"])
@@ -739,7 +754,7 @@ def summary(days, owner, include_me=False, include_programs=False, focus=None):
                 "visitor": label(v), "ip": v["ip"], "ips": [x for x in v["ips"] if x != v["ip"]][:5], "via": v["via"], "country": v["country"], "who": v["who"],
                 "browser_id": v["visitor"][1][:6] if v["visitor"][0] == "browser" else None, "new": v["new"],
                 "city": g.get("city"), "region": g.get("region"), "org": g.get("org"), "asn": g.get("asn"), "cloud": g.get("cloud", False),
-                "host": v["host"], "host_ok": v["host_ok"], "device": v["device"], "browser": v["browser"], "system": v["system"],
+                "host": v["host"], "host_ok": v["host_ok"], "device": v["device"], "program_why": v.get("program_why"), "browser": v["browser"], "system": v["system"],
                 "sysv": v["sysv"], "bver": v["bver"], "model": v["model"], "langs": v["langs"], "screen": env.get("screen"), "vp": env.get("vp"),
                 "dpr": env.get("dpr"), "tz": env.get("tz"), "dark": env.get("dark"), "touch": env.get("touch"),
                 "pages": v["pages"], "views": v["views"], "clicks": v["clicks"], "requests": v["requests"],

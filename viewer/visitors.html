@@ -366,7 +366,7 @@ function tile(label, value, sub, says, hero) {
 function kpis(t, programs) {
   const here = el("span", {}, el("div", { text: `${fmt(t.new_visitors)} new · ${fmt(t.returning_visitors)} returning` }),
     el("div", {}, t.now ? [el("span", { class: "live-dot", "aria-hidden": "true" }), `${plural(t.now, "visitor")} here now`] : "nobody here now"),
-    programs ? el("div", { title: "Link previews (a chat app fetching the address to show a preview), scripts and search engines. Tick 'include programs' to count them." }, `🤖 ${plural(programs, "program")} not counted`) : null);
+    programs ? el("div", { title: "Link previews (a chat app fetching the address to show a preview), scripts, search engines, and 'browsers' that only downloaded the page and never ran it (link checkers and scanners that call themselves Chrome or Firefox). Tick 'include programs' to count them." }, `🤖 ${plural(programs, "program")} not counted`) : null);
   $("kpis").replaceChildren(
     tile("Visitors", fmt(t.visitors), here, "Different people or browsers that opened the page. New: their first visit ever is in this time. Here now: the page open, and its tab in front, in the last 5 minutes.", true),
     tile("Visits", fmt(t.visits), "a visit ends after 30 min without a request", "A visit: the requests of one visitor until 30 minutes pass without one."),
@@ -489,7 +489,7 @@ function whereCards(d) {
 function useCards(d) {
   const t = d.totals.visitors, r = () => useCards(S.data);
   $("use").replaceChildren(
-    rank({ id: "device", field: "device", col: "device", title: "Devices", says: "From the browser's own description. 🤖 programs: link previews, scripts, search engines.", name: (n) => `${DEVICE[n] || "❔"} ${n}` }, d.devices, t, r),
+    rank({ id: "device", field: "device", col: "device", title: "Devices", says: "From the browser's own description. 🤖 programs: link previews, scripts, search engines, and 'browsers' that downloaded the page but never ran it (link checkers).", name: (n) => `${DEVICE[n] || "❔"} ${n}` }, d.devices, t, r),
     rank({ id: "browser", field: "browser", col: "browser", title: "Browsers and link previews", says: "A link preview (WhatsApp, Telegram…) means the address was pasted into a chat there." }, d.browsers, t, r),
     rank({ id: "sysv", field: "sysv", col: "system", title: "Systems", says: "With its version where the browser tells it (Chrome does; Safari says every Mac is macOS 10.15)." }, d.systems, t, r),
     rank({ id: "lang", field: "lang", col: "language", title: "Languages", says: "The language each visitor's browser asks for first.", name: language }, d.languages, t, r),
@@ -582,6 +582,8 @@ function facts(v) {
     ["Place", place || v.country ? `${place}${place && v.country ? ", " : ""}${v.country ? country(v.country) : ""}${place ? " (approximate)" : ""}` : null],
     ["Came by", via(v.via)],
     ["Device", `${DEVICE[v.device] || "❔"} ${deviceLine(v)}`],
+    ["Program", v.program_why === "never ran" ? "It calls itself a browser, but it only downloaded the page and never ran it: no report from the page, no question to the server. People's browsers run the page; link checkers and scanners do not."
+      : v.program_why === "server" ? "It came from this server's own network address, which no outside visitor has: a program running on this server (a check, a test)." : null],
     ["Screen", v.screen ? `${v.screen.replace("x", " × ")}${v.dpr ? ` at ${v.dpr}× pixels` : ""}${v.vp ? `; window ${v.vp.replace("x", " × ")}` : ""}` : null],
     ["Time zone", v.tz],
     ["Languages", v.langs && v.langs.length ? v.langs.map(language).join(", ") : null],
