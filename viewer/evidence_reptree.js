@@ -42,7 +42,8 @@
     const les = `<div data-rt="lesson"><h3>The lesson</h3><p data-own="model">${EV.hl(rep.lesson || '')}</p></div>`;
     const P = A.practical || {}, line = o => Object.keys(o || {}).map(k => `${EV.label(k, (kn[k] || {}).meaning)} ${e(fmt(o[k]))}`).join(', ');
     const atRec = P.at_recommendation ? `measured at these settings: <b>${e(fmt(P.at_recommendation.value))}</b> ${e(P.measure || '')} (${EV.link(P.at_recommendation.simulation)})` : 'never run at exactly these settings';
-    const best = (P.best || []).map(b => `<li>${EV.link(b.simulation)}: <b>${e(fmt(b.value))}</b>${Object.keys(b.differs || {}).length ? ` · differs from the recommendation in ${line(b.differs)}` : ' · the recommended settings'}</li>`).join('');
+    const best = (P.best || []).map(b => { const fx = Object.keys(b.fixed_changed || {}), fxs = fx.length ? ` · with ${fx.length === 1 ? 'a fixed setting' : 'fixed settings'} changed: ${line(b.fixed_changed)}` : '';
+      return `<li>${EV.link(b.simulation)}: <b>${e(fmt(b.value))}</b>${Object.keys(b.differs || {}).length ? ` · differs from the recommendation in ${line(b.differs)}` : fx.length ? ' · the recommended knobs' : ' · the recommended settings'}${fxs}</li>`; }).join('');
     const recB = `<div class="rt-rec" data-rt="recommendation"><h3>Recommended</h3><p>${line(rec)} <span class="sm">· ${atRec}</span></p>
       ${best ? `<p class="sm" title="Added by the harness, from the simulations">The best measured ${e(P.measure || '')} in this session:</p><ul class="sm">${best}</ul>` : ''}</div>`;
     const ap = A.appendix || {}, fl = (ap.findings || []).map(f => `<li>${EV.link(f.id)} <span class="sm">(${e(f.status)})</span> ${EV.hl(f.text || '')}</li>`).join('');
