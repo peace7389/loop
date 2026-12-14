@@ -37,6 +37,7 @@
     const R = (t.reasons || []).map((b, i) => branch(b, (A.reasons || [])[i] || {}, i)).join('');
     const out = t.ruled_out ? `<div class="rt-out" data-rt="ruled_out"><div class="rt-rh"><b title="The idea the researcher says the records ruled out">Ruled out:</b> <b>${EV.link(t.ruled_out.idea)}</b>${lab((A.ruled_out || {}).standing || 'not tested')}</div>${why(t.ruled_out.idea)}${leaves(t.ruled_out, A.ruled_out || {})}</div>` : '';
     const sm = A.sum || {}, sum = `<p class="sm rt-sum" title="Added by the harness: the shares need not add up to the size; the sum is shown, never refused">The shares add up to <b>${fmt(sm.shares)}</b>${unit} of the size ${fmt(sm.size)}${sm.per_cent != null ? ` (<b>${sm.per_cent}%</b>)` : ''}.</p>`;
+    const AX = A.explanation || {}, untested = AX.label ? `<p class="sm" data-rt="untested" title="Added by the harness: the reasons whose ideas were never tested carry more than half of the shares (--untested-label; a label, never a refusal)"><span aria-hidden="true">⚠</span> <b>Explanation untested</b>: ${AX.per_cent}% of the shares rest on ${AX.untested.map(EV.link).join(', ')}, never tested.</p>` : '';
     const p = rep.prediction || {}, rec = rep.recommendation || {}, diff = o => Object.keys(o || {}).filter(k => String(o[k]) !== String(rec[k])), pr = (EV.files || {}).prediction;
     const pk = diff(p.params), pw = (pk.length ? pk : Object.keys(p.params || {})).map(k => `${EV.label(k, (kn[k] || {}).meaning)} ${e(fmt(p.params[k]))}`).join(', ');
     const AP = A.prediction || {}, src = (p.from || p.how ? `<p class="sm" title="Where the researcher says the number comes from (--prediction-source)">From ${p.from ? `<b>${EV.link(p.from)}</b>` : 'no idea named'}: <span data-own="model">${EV.hl(p.how || '')}</span></p>` : '')
@@ -57,6 +58,6 @@
       <h4>Open questions</h4>${(ap.open_questions || []).length ? `<ul class="sm">${ap.open_questions.map(q => `<li>${ids(q)}</li>`).join('')}</ul>` : '<p class="sm mut">none</p>'}</details>`;
     return `<div class="rp rt" id="rp"><h2>${EV_ICON.report} ${EV.term('Final report', 'Final report')} <small>turn ${M.repRec ? M.repRec.turn : EV.nr} · ${EV.link((M.repRec || {}).id || '')}</small></h2>
       <div class="rt-top" data-rt="surprise"><h3>The surprise</h3><p data-own="model">${ids(rep.surprise)}</p>${(A.surprise_numbers || []).some(x => x.records.length) ? `<p class="sm" data-rt="surprise-numbers" title="Each number of the surprise with the records that hold it, their run, congestion control and time window (added by the harness, --number-context)">Its numbers: ${A.surprise_numbers.filter(x => x.records.length).map(x => `<b>${e(x.number)}</b> ${x.records.map(r => `${EV.link(r.record)} (${e(runW(r))})`).join(', ')}`).join(' · ')}</p>` : ''}<p class="sm">Its size: <span class="rt-size">${fmt(t.size)}${unit}</span></p></div>
-      <div class="rt-kids">${R}</div>${out}${sum}<div class="rt-two">${pred}${les}</div>${recB}${app}</div>`;
+      <div class="rt-kids">${R}</div>${out}${sum}${untested}<div class="rt-two">${pred}${les}</div>${recB}${app}</div>`;
   };
 })();

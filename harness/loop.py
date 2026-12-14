@@ -3897,6 +3897,11 @@ def numbers_traced(text, ledger):
                 found.append({"record": r["id"], "of": hits[0], **ctx})
         out.append({"number": tok, "records": found})
     return out
+# B3 of s088's review (--untested-label on; the operator, 2026-12-14): s088's tree gave 81% of its shares to Y30 and 19% to Y33, and neither was
+# tested. Each reason already shows its idea's standing (2026-12-13); now, when the reasons whose ideas were never tested carry more than half of the
+# shares, the harness labels the report "explanation untested". A label only: the report is never refused for it.
+UNTESTED_LABEL = {"on": False}
+UNTESTED = ("not tested",)   # the standings of an idea never tested (a given-up idea counts too when it had no test)
 
 
 def tree_format(rp, outputs):
@@ -4067,6 +4072,12 @@ def tree_in_report(report, ledger, brief):
                                          f"case only in {near[0]['setting']} ({near[0]['theirs']} instead of {near[0]['yours']}). The researcher's how: “{quoted}”") if near else None}
     if NUMBER_CONTEXT["on"]:   # B2 (--number-context on): the surprise's numbers with the records that hold them
         added["surprise_numbers"] = numbers_traced(report.get("surprise"), ledger)
+    if UNTESTED_LABEL["on"]:   # B3 (--untested-label on): how much of the explanation rests on ideas never tested
+        untested = [b for b in added["reasons"] if b["standing"] in UNTESTED or (b["standing"] == "given up" and not (ideas.get(b["idea"]) or {}).get("tests"))]
+        part = round(sum(r["share"] for r in t["reasons"] if r["idea"] in {b["idea"] for b in untested}), 6)
+        added["explanation"] = {"untested": [b["idea"] for b in untested], "untested_share": part, "shares": round(total, 6),
+                                "per_cent": round(100 * part / total) if total else None,
+                                "label": "explanation untested" if total and part > total / 2 else None}
     return {**report, "added": added}
 
 
@@ -5668,6 +5679,9 @@ def main():
     ap.add_argument("--number-context", choices=["on", "off"], help="a new session with --report-tree on (B2 of s088's review, the operator, 2026-12-14): on: "
                     "the harness adds to each record of the report's tree its runs' congestion control and time window, and traces the surprise's numbers "
                     "to the records that hold them. Default off. A session that is continued keeps its own")
+    ap.add_argument("--untested-label", choices=["on", "off"], help="a new session with --report-tree on (B3 of s088's review, the operator, 2026-12-14): on: "
+                    "when the reasons whose ideas were never tested carry more than half of the tree's shares, the report is labeled \"explanation untested\" "
+                    "(a label, never a refusal). Default off. A session that is continued keeps its own")
     ap.add_argument("--one-name", choices=["on", "off"], help="a new session with --ideas on (2026-12-13): on: the agents are sent \"idea\" wherever "
                     "they were sent \"guess\", \"guess of why\" or \"whys\" (texts and the answer format's fields; the answers come back under the old names). "
                     "Default off. A session that is continued keeps its own")
@@ -5863,6 +5877,16 @@ def main():
         tools.SESSION.rmdir()
         ap.error("--number-context on needs --report-tree on (it adds to the new final report)")
     NUMBER_CONTEXT["on"] = nc_on
+    # B3 of s088's review (2026-12-14): a new session takes --untested-label; a continued one keeps its own
+    kept_ul = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("untested_label", False)) if was else None
+    if was and a.untested_label and (a.untested_label == "on") != kept_ul:
+        ap.error(f"session {SID} works {'with' if kept_ul else 'without'} the untested label, so --untested-label {a.untested_label} does not apply to it")
+    ul_on = kept_ul if was else a.untested_label == "on"
+    if ul_on and not was and not tree_on:   # a new session: no empty folder is left behind
+        (tools.SESSION / "runs").rmdir()
+        tools.SESSION.rmdir()
+        ap.error("--untested-label on needs --report-tree on (it labels the new final report)")
+    UNTESTED_LABEL["on"] = ul_on
     if RUN_START["on"] and not was:   # the brief's description, as both agents read it and as session.json keeps it
         brief["description"] = brief["description"].rstrip() + RUN_START_SENTENCE
     # A + B (2026-12-13, the operator: "Build A + B, run the checks, start its session"): a new session of an RDMA brief takes --records; a continued one keeps its own
@@ -6077,7 +6101,7 @@ def main():
         meta.write_text(json.dumps({"id": SID, "brief": brief["id"], "model": model, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                     "models": {"researcher": res_rec, **({"judge": dict(res_rec)} if arm == "hypotheses" and a.judge == "on" else {}),
                                                **({"supervisor": {"model": SUP["model"], "server": SERVERS[SUP["server"]], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), **({"temperature": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {})}} if arm == "supervised" else {})},
-                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"prediction_source": True} if PRED_SOURCE["on"] else {}), **({"number_context": True} if NUMBER_CONTEXT["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}),
+                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"prediction_source": True} if PRED_SOURCE["on"] else {}), **({"number_context": True} if NUMBER_CONTEXT["on"] else {}), **({"untested_label": True} if UNTESTED_LABEL["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}),
                                               "researcher": {"model": RES["model"], "server_id": RES["server"], **({"providers": RES["providers"], "draft_rule": "on OpenRouter the harness ends the draft at draft_tokens, as the model server does"} if RES["server"] == "openrouter" else {}), **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature: the flag temperature is not sent"} if not RES["takes_temperature"] else {})},
                                               **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0 if SUP["takes_temperature"] else None, **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {}), **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": ("follows, honest, consistent" if no_rival else "follows, honest, consistent, correct") if competitors else "rival and defect", **({"rulings": "none: the harness rules from the checks (the no-rival mode)"} if no_rival else {}), "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)
