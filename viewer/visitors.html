@@ -82,6 +82,8 @@ tr.detail > td { background: var(--surface-2); padding: 10px 14px 14px; }
 .steps .t { color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .steps .more { color: var(--text-muted); }
 .vhead { font-weight: 600; margin: 0 0 4px; font-size: var(--f-sec); }
+input[type=search] { font: inherit; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; }
+button.who { border: none; background: none; padding: 0; text-align: left; text-decoration: underline dotted; text-underline-offset: 3px; }
 .visit + .visit { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); }
 </style>
 </head>
@@ -128,6 +130,17 @@ tr.detail > td { background: var(--surface-2); padding: 10px 14px 14px; }
     <section class="grid3" id="use"></section>
 
     <h2 class="part">What they did</h2>
+    <section class="card" id="logcard">
+      <h2>Who clicked what</h2>
+      <div class="sec" style="margin-bottom:6px">Every click, newest first: when, who, on which page, and the visible name of what they clicked. Tick to add the pages they opened and what they asked the page to do. Click a visitor to see only theirs.</div>
+      <div class="filters" style="margin:4px 0 8px" role="search">
+        <input id="logq" type="search" placeholder="filter: an address, a place, a network, a page, a word clicked" aria-label="Filter the list" style="flex:0 1 380px">
+        <label class="check" title="Also list each page or view they opened"><input type="checkbox" id="logviews"> pages opened</label>
+        <label class="check" title="Also list what they asked the page to do (start a session, save…), done or refused"><input type="checkbox" id="logactions" checked> actions</label>
+        <span class="muted" id="logcount" role="status"></span>
+      </div>
+      <div class="scroll" id="log"></div>
+    </section>
     <section class="grid3" id="did"></section>
     <section class="card" style="margin-top:12px">
       <h2>Recent visits</h2>
@@ -243,6 +256,7 @@ function render(d) {
   whereCards(d);
   useCards(d);
   didCards(d);
+  logTable(d);
   visits(d.visits);
   actions(d.actions);
   $("foot").replaceChildren(
@@ -406,6 +420,40 @@ function didCards(d) {
   );
 }
 
+// ---------------------------------------------------------------- who clicked what, on which page, when
+const LOG = { q: "", views: false, actions: true, shown: 200 };
+function whatText(x) {
+  if (x.kind === "click") return /^(ticked|unticked|chose) /.test(x.text) ? x.text : `clicked “${x.text}”`;
+  if (x.kind === "view") return "opened this page";
+  if (x.kind === "load") return "loaded this page";
+  return `asked to ${x.text}`;
+}
+function logTable(d) {
+  const all = d.log || [], q = LOG.q.trim().toLowerCase();
+  const rows = all.filter((x) => (x.kind === "click" || (LOG.views && (x.kind === "view" || x.kind === "load")) || (LOG.actions && x.kind === "action"))
+    && (!q || [x.visitor, x.ip, x.place, x.org, x.host, x.on, x.text, x.dev, x.browser_id && "#" + x.browser_id].some((f) => f && String(f).toLowerCase().includes(q))));
+  const clicks = rows.filter((x) => x.kind === "click").length;
+  $("logcount").textContent = `${plural(clicks, "click")}${rows.length > clicks ? `, ${plural(rows.length - clicks, "other line")}` : ""}${q ? " match" : ""}`
+    + (d.log_total > all.length ? ` (the newest ${fmt(all.length)} of ${fmt(d.log_total)} lines are here)` : "");
+  if (!rows.length) return $("log").replaceChildren(el("div", { class: "empty", text: q ? "nothing matches the filter" : "no clicks reported in this time" }));
+  const heads = ["when", "who", "on which page", "what"];
+  const body = rows.slice(0, LOG.shown).map((x) => {
+    const [icon, says] = x.kind === "action" ? [x.result === "done" ? "✓" : "⛔", "an action: " + (x.result || "")] : (STEP[x.kind] || ["•", x.kind]);
+    const name = el("button", { class: "who", title: `Only ${x.visitor}'s lines` }, x.visitor);
+    name.addEventListener("click", () => { $("logq").value = x.who || x.ip === "127.0.0.1" ? x.visitor : x.ip; LOG.q = $("logq").value; LOG.shown = 200; logTable(S.data); });
+    const about = [x.place, x.org].filter(Boolean).join(" · ");
+    return el("tr", { title: [x.t, x.dev && `device: ${x.dev}`, x.host && `network name: ${x.host}`, `came by: ${x.via}`, x.browser_id && `browser #${x.browser_id}`].filter(Boolean).join("\n") },
+      el("td", { class: "num", style: "text-align:left" }, WHEN.format(new Date(x.t)), el("div", { class: "muted", text: ago(x.t) })),
+      el("td", {}, name, x.new ? el("span", { class: "chip", title: "Their first visit ever", text: " 🆕 new" }) : null,
+        about ? el("div", { class: "muted" }, x.cloud ? el("span", { title: CLOUD_SAYS }, "☁ ") : null, about) : null),
+      el("td", { class: "name", text: x.on || "–" }),
+      el("td", { class: "name" }, el("span", { "aria-hidden": "true", title: says }, icon + " "), whatText(x)));
+  });
+  const more = rows.length > LOG.shown ? el("button", { style: "margin-top:8px" }, `Show ${fmt(Math.min(200, rows.length - LOG.shown))} more`) : null;
+  if (more) more.addEventListener("click", () => { LOG.shown += 200; logTable(S.data); });
+  $("log").replaceChildren(el("table", {}, el("thead", {}, el("tr", {}, heads.map((h) => el("th", { text: h })))), el("tbody", {}, body)), more || "");
+}
+
 // ---------------------------------------------------------------- a visit in full: what is known of the visitor, and each step
 function placeText(v) { return [v.city, v.region !== v.city ? v.region : null].filter(Boolean).join(", "); }
 function hostNode(name, ok) {
@@ -531,6 +579,10 @@ document.querySelectorAll("[data-days]").forEach((b) => b.addEventListener("clic
 $("me").addEventListener("change", (e) => { S.me = e.target.checked; load(); });
 $("bots").addEventListener("change", (e) => { S.bots = e.target.checked; load(); });
 $("refresh").addEventListener("click", () => load());
+let logT = null;
+$("logq").addEventListener("input", (e) => { clearTimeout(logT); logT = setTimeout(() => { LOG.q = e.target.value; LOG.shown = 200; S.data && logTable(S.data); }, 150); });
+$("logviews").addEventListener("change", (e) => { LOG.views = e.target.checked; LOG.shown = 200; S.data && logTable(S.data); });
+$("logactions").addEventListener("change", (e) => { LOG.actions = e.target.checked; LOG.shown = 200; S.data && logTable(S.data); });
 $("newbtn").addEventListener("click", () => { if (S.pending) { S.data = S.pending; S.pending = null; $("newnote").classList.remove("show"); render(S.data); } else load(); });
 $("tabletoggle").addEventListener("click", (e) => { const t = $("charttable"); t.hidden = !t.hidden; e.target.setAttribute("aria-expanded", !t.hidden); e.target.textContent = t.hidden ? "Show as a table" : "Hide the table"; });
 let resizeT = null; addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => S.data && chart(S.data), 150); });

@@ -86,14 +86,14 @@
     const now = Date.now();
     if (label === lastClick && now - lastClickT < 400) return;   // a double click: once
     lastClick = label; lastClickT = now;
-    add({ ev: "click", label: label.slice(0, 80), tag: el.tagName.toLowerCase() });
+    add({ ev: "click", label: label.slice(0, 80), tag: el.tagName.toLowerCase(), view: where() });
   }, true);
   document.addEventListener("change", (ev) => {   // a choice in a list: which choice (the page's own words)
     const t = ev.target;
     if (!t || !t.matches || !t.matches("select")) return;
     const o = t.selectedOptions && t.selectedOptions[0], l = t.closest("label") || (t.labels && t.labels[0]);
     const of = pick(t.getAttribute("aria-label")) || pick(t.getAttribute("title")) || (l ? name(l) : "");
-    add({ ev: "click", label: `chose “${pick(o && o.text).slice(0, 40)}”${of ? " in " + of.slice(0, 30) : ""}`, tag: "select" });
+    add({ ev: "click", label: `chose “${pick(o && o.text).slice(0, 40)}”${of ? " in " + of.slice(0, 30) : ""}`, tag: "select", view: where() });
   }, true);
 
   addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; measure(); }); }, { passive: true, capture: true });

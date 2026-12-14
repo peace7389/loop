@@ -204,6 +204,8 @@ def _event(e):
             return None
     elif k == "click":
         out["label"] = _text(e.get("label"), 80) or "(no visible name)"
+        if e.get("view") is not None:
+            out["view"] = _view(e.get("view"))     # the view of the page the click was made on
         tag = _text(e.get("tag"), 12)
         out["tag"] = tag.lower() if tag and re.fullmatch(r"[A-Za-z0-9\-]+", tag) else None
     elif k not in ("hide", "back"):
@@ -600,7 +602,7 @@ def summary(days, owner, include_me=False, include_programs=False):
             kind, browser, system = device(r["ua"])
             v = {"visitor": k, "start": r["t"], "end": r["t"], "ip": r["ip"], "ips": [], "via": r["via"], "country": r.get("country"), "who": r.get("who"),
                  "device": kind, "browser": browser, "system": system, "ua": r["ua"], "pages": 0, "views": 0, "clicks": 0, "requests": 0,
-                 "sessions": Counter(), "actions": [], "ref": r.get("ref"), "old": r["old"], "lang": None, "env": None, "steps": [], "active": 0, "timed": False}
+                 "sessions": Counter(), "actions": [], "ref": r.get("ref"), "old": r["old"], "lang": None, "env": None, "steps": [], "active": 0, "timed": False, "at": None}
             visits.append(v)
             open_[k] = v
         v["end"] = max(v["end"], r["t"])
@@ -617,7 +619,8 @@ def summary(days, owner, include_me=False, include_programs=False):
                 v["env"] = v["env"] or e
             elif ev == "view":
                 v["views"] += 1
-                v["steps"].append({"t": r["t"], "kind": "view", "text": view_name(e.get("view")), "view": e.get("view")})
+                v["at"] = view_name(e.get("view"))
+                v["steps"].append({"t": r["t"], "kind": "view", "text": v["at"], "view": e.get("view")})
             elif ev == "time":
                 v["active"] += e.get("s") or 0
                 v["timed"] = True
@@ -631,7 +634,8 @@ def summary(days, owner, include_me=False, include_programs=False):
                 v["steps"].append({"t": r["t"], "kind": "item", "text": e.get("item")})
             elif ev == "click":
                 v["clicks"] += 1
-                v["steps"].append({"t": r["t"], "kind": "click", "text": e.get("label"), "tag": e.get("tag")})
+                v["steps"].append({"t": r["t"], "kind": "click", "text": e.get("label"), "tag": e.get("tag"),
+                                   "on": view_name(e["view"]) if e.get("view") else v["at"]})
             elif ev in ("hide", "back"):
                 if not (v["steps"] and v["steps"][-1]["kind"] == ev):
                     v["steps"].append({"t": r["t"], "kind": ev})
@@ -640,12 +644,13 @@ def summary(days, owner, include_me=False, include_programs=False):
         if is_page(r):
             v["pages"] += 1
             addr = r["path"] + ("?" + r["q"] if r.get("q") else "")
-            v["steps"].append({"t": r["t"], "kind": "load", "text": view_name(addr), "view": _view(addr)})
+            v["at"] = view_name(addr)
+            v["steps"].append({"t": r["t"], "kind": "load", "text": v["at"], "view": _view(addr)})
         if r["m"] == "POST":
             a = {"ts": r["ts"], "what": ACTION_NAMES.get(r["path"], r["path"]), "path": r["path"],
                  "result": "done" if r.get("code") and r["code"] < 400 else ("refused" if r.get("code") else "unknown")}
             v["actions"].append(a)
-            v["steps"].append({"t": r["t"], "kind": "action", "text": f"{a['what']}: {a['result']}", "result": a["result"]})
+            v["steps"].append({"t": r["t"], "kind": "action", "text": f"{a['what']}: {a['result']}", "result": a["result"], "on": v["at"]})
 
     first_visit = {}
     for v in visits:
@@ -683,13 +688,13 @@ def summary(days, owner, include_me=False, include_programs=False):
     def vkey(k):
         return "|".join(str(x) for x in k)
 
+    def once(v):   # a page load that the page itself also reported as a view: once
+        st = v["steps"]
+        return [s for i, s in enumerate(st) if not (s["kind"] == "load" and any(x["kind"] == "view" and x["text"] == s["text"]
+                                                                                 and 0 <= (x["t"] - s["t"]).total_seconds() <= 30 for x in st[i + 1:i + 8]))]
+
     def steps(v):
-        out, st = [], v["steps"]
-        for i, s in enumerate(st):   # a page load that the page itself also reported as a view: once
-            if s["kind"] == "load" and any(x["kind"] == "view" and x["text"] == s["text"] and 0 <= (x["t"] - s["t"]).total_seconds() <= 30 for x in st[i + 1:i + 8]):
-                continue
-            out.append({k: (x.isoformat(timespec="seconds") if k == "t" else x) for k, x in s.items() if k != "view"})
-        return out[:150]
+        return [{k: (x.isoformat(timespec="seconds") if k == "t" else x) for k, x in s.items() if k != "view"} for s in once(v)][:150]
 
     def vjson(v, n):
         env = v["env"] or {}
@@ -707,6 +712,20 @@ def summary(days, owner, include_me=False, include_programs=False):
 
     ordered = sorted(visits, key=lambda v: v["end"], reverse=True)
     vis_json = [vjson(v, n) for n, v in enumerate(ordered[:300])]
+
+    # who clicked what, on which view, when: every click, view opened and action of the time chosen, newest first
+    log = []
+    for v in visits:
+        g = v["geo"]
+        who = {"visitor": label(v), "who": v["who"], "key": vkey(v["visitor"]), "ip": v["ip"], "via": v["via"], "new": v["new"],
+               "place": ", ".join(x for x in (g.get("city"), v["country"]) if x) or None, "org": g.get("org"), "cloud": g.get("cloud", False),
+               "host": v["host"], "device": v["device"], "dev": " · ".join(x for x in (v["model"], v["sysv"], v["bver"]) if x),
+               "browser_id": v["visitor"][1][:6] if v["visitor"][0] == "browser" else None}
+        for s in once(v):
+            if s["kind"] in ("click", "action", "view", "load"):
+                log.append({"t": s["t"].isoformat(timespec="seconds"), "kind": s["kind"], "text": s["text"], "result": s.get("result"),
+                            "on": s.get("on") if s["kind"] in ("click", "action") else s["text"], **who})
+    log.sort(key=lambda x: x["t"], reverse=True)
 
     visitors = {v["visitor"] for v in visits}
     by_day = defaultdict(lambda: {"visitors": set(), "visits": 0, "pages": 0, "new": set()})
@@ -830,6 +849,7 @@ def summary(days, owner, include_me=False, include_programs=False):
                   for k, vs in sorted(view_people.items(), key=lambda kv: (-len(kv[1]), -view_opens[kv[0]]))][:40],
         "clicks": [{"name": k, "visitors": len(vs), "clicks": click_n[k]} for k, vs in sorted(click_people.items(), key=lambda kv: (-len(kv[1]), -click_n[kv[0]]))][:40],
         "people": people_rows,
+        "log": log[:3000], "log_total": len(log),
         "visits": vis_json,
         "actions": actions[:200],
         "last_ts": rows[-1]["ts"] if rows else None,
