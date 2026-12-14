@@ -3771,6 +3771,60 @@ TREE_ITEM = ("7. report: null until you can answer the task; then the final repo
              "tested states the same claim, \"H4: same claim as H9\"). The harness adds how each record is known, the sum of the shares, the best measured "
              "settings, and an appendix with the other findings and every idea.")
 TREE_REASONS = (2, 4)
+# B1 of s088's review (--prediction-source on; the operator, 2026-12-14): s087 and s088 both predicted DCQCN's 1 km result (0.951, r002) for DCTCP at
+# 1 km, measured afterwards at 0.879. The prediction now says where its number comes from: from (the idea in the tree) and how (one sentence deriving
+# the number from records named by their ids), both required by the answer format and refused when empty. A predicted number within MATCH_NEAR of a
+# stored simulation that differs from the predicted case in exactly one setting (all of its settings compared, params.json) is sent back once in a
+# session, at the first attempt, with the reason; after that it is accepted, and if it still matches, the report carries a label for the reader that
+# quotes the researcher's how (at most HOW_QUOTED characters). The case stays unrun: only the operator runs it (checks/report_tree/run_prediction.py).
+PRED_SOURCE = {"on": False, "sent": False}   # sent: the matching question was asked in this session (as WAIT, once)
+MATCH_NEAR, HOW_QUOTED = 0.01, 300
+MATCH_SAID = "report.prediction: your number "   # the start of the matching refusal (the loop marks it asked)
+TREE_ITEM_SOURCE_OLD = "value (the number you expect)), lesson"
+TREE_ITEM_SOURCE_NEW = ("value (the number you expect), from (the idea in the tree the number comes from, its Y id) and how (one sentence: how the "
+                        "number follows from records you name by their ids)), lesson")
+
+
+def case_settings(params, brief):
+    """Every setting of the predicted case: the brief's fixed settings and knob defaults, then the prediction's knobs (the case runs on the brief's)."""
+    return {**rdma.values(brief), **params} if tools.is_rdma(brief) else {**{k: s.get("default") for k, s in brief["knobs"].items()}, **params}
+
+
+def run_settings(r):
+    """A simulation record's settings as its run stored them (runs/<id>/params.json), else as the record holds them."""
+    f = tools.SESSION / "runs" / str(r["body"].get("run_id")) / "params.json" if tools.SESSION and r["body"].get("run_id") else None
+    try:
+        return json.loads(f.read_text()) if f and f.is_file() else dict(r["body"].get("params") or {})
+    except (OSError, ValueError):
+        return dict(r["body"].get("params") or {})
+
+
+def prediction_matches(p, ledger, brief):
+    """The stored simulations whose result for the predicted output is within MATCH_NEAR of the predicted value and whose settings differ from the
+    predicted case in exactly one: [{simulation, run, value, setting, theirs, yours}]."""
+    if not isinstance(p, dict) or type(p.get("value")) not in (int, float) or not isinstance(p.get("params"), dict):
+        return []
+    case, out = case_settings(p["params"], brief), []
+    for r in ledger:
+        m = (r["body"].get("metrics") or {}) if r["type"] == "simulation" else {}
+        v = m.get(p.get("output")) if isinstance(m, dict) else None
+        if type(v) not in (int, float) or abs(v - p["value"]) > MATCH_NEAR + 1e-12:
+            continue
+        own = run_settings(r)
+        diff = [k for k in sorted(set(case) | set(own)) if not same_value(case.get(k), own.get(k))]
+        if len(diff) == 1:
+            out.append({"simulation": r["id"], "run": r["body"].get("run_id"), "value": v, "setting": diff[0], "theirs": own.get(diff[0]), "yours": case.get(diff[0])})
+    return out
+
+
+def match_words(p, x):
+    return (f"{MATCH_SAID}{p['value']:g} matches {x['run']}'s {x['value']:.3g} ({x['simulation']}), which differs from your predicted case only in "
+            f"{x['setting']} ({x['theirs']} instead of {x['yours']}): say in how why {x['setting']} makes no difference, or change the number")
+
+
+def match_asked(ledger):
+    """Whether the matching question was already asked in this session: in memory, or in the ledger of a session continued (a refusal's note)."""
+    return PRED_SOURCE["sent"] or any(MATCH_SAID in json.dumps(r["body"]) for r in ledger if r["type"] in ("note", "malformed"))
 # LAST_TRY (part of --report-tree; the operator, 2026-12-14, after s088's review): the new form's check refused a report in any turn, the last one too,
 # and two refusals in a last turn (modes budget and report) left the session without a report. The operator's rule of 2026-12-04 ("on the last turn
 # accept the report with a note") reached only A3's three parts. Now the first attempt of a last turn is refused as before, so the researcher sees why
@@ -3792,6 +3846,11 @@ def tree_format(rp, outputs):
                "params": json.loads(json.dumps(props["recommendation"])), "output": {"type": "string", "enum": list(outputs)}, "value": {"type": "number"}}},
            "lesson": {"type": "string", "description": "one or two sentences: what this teaches beyond this system"},
            "recommendation": props["recommendation"]}
+    if PRED_SOURCE["on"]:   # B1 (--prediction-source on): where the number comes from, required while the model writes
+        pr = new["prediction"]
+        pr["properties"]["from"] = {"type": "string", "pattern": "^Y[0-9]+$", "description": "the idea in the tree the number comes from, by its Y id"}
+        pr["properties"]["how"] = {"type": "string", "description": "one sentence: how the number follows from records you name by their ids"}
+        pr["required"] = pr["required"] + ["from", "how"]
     for k in ("structure", "beyond_brief"):
         if k in props:
             new[k] = props[k]
@@ -3844,6 +3903,17 @@ def tree_problem(rep, brief, ids, ledger, of_run=lambda x: x):
                 and all(same_value(v, (r["body"].get("params") or {}).get(k)) for k, v in p["params"].items())), None)
     if ran:
         return f"report.prediction: this case was already run ({ran}): choose one no simulation has run yet"
+    if PRED_SOURCE["on"]:   # B1 (--prediction-source on): where the number comes from
+        named = {b.get("idea") for _, b in branches}
+        if p.get("from") not in named:
+            return f"report.prediction.from must name the idea in the tree its number comes from, by its Y id (one of {', '.join(sorted(x for x in named if x))})"
+        run_ids = {r["body"].get("run_id") for r in ledger if r["type"] == "simulation"}   # a run may be named by its run id (r002) as by its record's (S1)
+        cited = [x for x in re.findall(r"\b[A-Za-z]+\d+\b", p.get("how") or "") if x in ids or of_run(x) in ids or x in run_ids]
+        if not text(p.get("how")) or not cited:
+            return "report.prediction.how must be one sentence saying how the number follows from records you name by their ids (for example S1, T4)"
+        near = prediction_matches(p, ledger, brief)
+        if near and not match_asked(ledger):   # asked once in a session, at the first attempt; after that the report is taken, with the label
+            return match_words(p, near[0])
     return None
 
 
@@ -3918,6 +3988,14 @@ def tree_in_report(report, ledger, brief):
                                     for s in best]},
              "appendix": {"findings": [{"id": f, "text": s.get("name") or s.get("text"), "status": s["status"]} for f, s in fs.items() if f not in named],
                           "open_questions": list(report.get("open_questions") or [])}}
+    p = report.get("prediction")
+    if PRED_SOURCE["on"] and isinstance(p, dict):   # B1 (--prediction-source on): where the number comes from, and the label when it still matches
+        near = prediction_matches(p, ledger, brief)
+        how = " ".join(str(p.get("how") or "").split())
+        quoted = how if len(how) <= HOW_QUOTED else how[:HOW_QUOTED - 1].rstrip() + "…"
+        added["prediction"] = {"from": p.get("from"), "how": how, "matches": near,
+                               "label": (f"{p['value']:g} matches {near[0]['run']}'s {near[0]['value']:.3g} ({near[0]['simulation']}), which differs from the predicted "
+                                         f"case only in {near[0]['setting']} ({near[0]['theirs']} instead of {near[0]['yours']}). The researcher's how: “{quoted}”") if near else None}
     return {**report, "added": added}
 
 
@@ -5440,7 +5518,10 @@ def built_texts(schema, system, brief, arm, competitors, short, rival=True):
     if REPORT_TREE["on"] and arm == "supervised" and not rival:   # --report-tree on (2026-12-13): item 7 in the new form
         if len(TREE_ITEM_AT.findall(system)) != 1:
             raise ValueError("--report-tree on: item 7 of the instructions is not found once")
-        system = TREE_ITEM_AT.sub(lambda _m: TREE_ITEM, system)
+        item = TREE_ITEM.replace(TREE_ITEM_SOURCE_OLD, TREE_ITEM_SOURCE_NEW) if PRED_SOURCE["on"] else TREE_ITEM   # B1 (--prediction-source on)
+        if PRED_SOURCE["on"] and TREE_ITEM.count(TREE_ITEM_SOURCE_OLD) != 1:
+            raise ValueError("--prediction-source on: the prediction's part of item 7 is not found once")
+        system = TREE_ITEM_AT.sub(lambda _m: item, system)
     if TRIM["on"] and arm == "supervised" and not rival:   # --trim on (2026-12-13): last, on the assembled instructions
         system = trimmed(system)
     return schema, system
@@ -5510,6 +5591,9 @@ def main():
     ap.add_argument("--report-tree", choices=["on", "off"], help="a new session of the arm supervised with --no-rival and --ideas on (2026-12-13): on: "
                     "the new final report (the surprise, the explanation as a tree of ideas with their shares and records, a prediction, the lesson; the "
                     "harness adds how each record is known, the sum, the best measured settings and an appendix). Default off. A session that is continued keeps its own")
+    ap.add_argument("--prediction-source", choices=["on", "off"], help="a new session with --report-tree on (B1 of s088's review, the operator, 2026-12-14): on: "
+                    "the prediction also gives from (the idea in the tree) and how (one sentence from named records); a number within 0.01 of a stored simulation "
+                    "one setting away is sent back once, then labeled for the reader. Default off. A session that is continued keeps its own")
     ap.add_argument("--one-name", choices=["on", "off"], help="a new session with --ideas on (2026-12-13): on: the agents are sent \"idea\" wherever "
                     "they were sent \"guess\", \"guess of why\" or \"whys\" (texts and the answer format's fields; the answers come back under the old names). "
                     "Default off. A session that is continued keeps its own")
@@ -5685,6 +5769,16 @@ def main():
         tools.SESSION.rmdir()
         ap.error("--report-tree on is for the arm supervised with --no-rival on and --ideas on: its reasons are ideas with their standing")
     REPORT_TREE["on"] = tree_on
+    # B1 of s088's review (2026-12-14): a new session takes --prediction-source; a continued one keeps its own
+    kept_ps = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("prediction_source", False)) if was else None
+    if was and a.prediction_source and (a.prediction_source == "on") != kept_ps:
+        ap.error(f"session {SID} works {'with' if kept_ps else 'without'} the prediction's source, so --prediction-source {a.prediction_source} does not apply to it")
+    ps_on = kept_ps if was else a.prediction_source == "on"
+    if ps_on and not was and not tree_on:   # a new session: no empty folder is left behind
+        (tools.SESSION / "runs").rmdir()
+        tools.SESSION.rmdir()
+        ap.error("--prediction-source on needs --report-tree on (it is a part of the new final report's prediction)")
+    PRED_SOURCE["on"] = ps_on
     if RUN_START["on"] and not was:   # the brief's description, as both agents read it and as session.json keeps it
         brief["description"] = brief["description"].rstrip() + RUN_START_SENTENCE
     # A + B (2026-12-13, the operator: "Build A + B, run the checks, start its session"): a new session of an RDMA brief takes --records; a continued one keeps its own
@@ -5899,7 +5993,7 @@ def main():
         meta.write_text(json.dumps({"id": SID, "brief": brief["id"], "model": model, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                     "models": {"researcher": res_rec, **({"judge": dict(res_rec)} if arm == "hypotheses" and a.judge == "on" else {}),
                                                **({"supervisor": {"model": SUP["model"], "server": SERVERS[SUP["server"]], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), **({"temperature": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {})}} if arm == "supervised" else {})},
-                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}),
+                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"prediction_source": True} if PRED_SOURCE["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}),
                                               "researcher": {"model": RES["model"], "server_id": RES["server"], **({"providers": RES["providers"], "draft_rule": "on OpenRouter the harness ends the draft at draft_tokens, as the model server does"} if RES["server"] == "openrouter" else {}), **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature: the flag temperature is not sent"} if not RES["takes_temperature"] else {})},
                                               **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0 if SUP["takes_temperature"] else None, **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {}), **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": ("follows, honest, consistent" if no_rival else "follows, honest, consistent, correct") if competitors else "rival and defect", **({"rulings": "none: the harness rules from the checks (the no-rival mode)"} if no_rival else {}), "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)
@@ -6384,6 +6478,8 @@ def main():
                 rq = [] if mode not in (None, "free") else (parsed.get("requests") or [])[:LOOKS if arm == "supervised" else REQUESTS_MOST]   # a free turn may look too (s048, 2026-11-22)   # looking is cheap in the supervised arm: more requests in one turn
                 if any(r.startswith(WAIT) for _, r in no):  # said once; the note shows it, and the report is then taken as it comes
                     asked = need_now = True
+                if PRED_SOURCE["on"] and any(r.startswith(MATCH_SAID) for _, r in no):   # B1: the matching question is asked once in a session
+                    PRED_SOURCE["sent"] = True
                 ins = parsed.get("instrument") if INSTRUMENTS["on"] and mode in (None, "free") and isinstance(parsed.get("instrument"), dict) else None   # --instruments on: one per answer
                 if any(ok.values()) or rq or ins or ((parsed.get("findings") or parsed.get("decisions")) and mode not in ("budget", "report")):   # in the last turns only the report is a usable reply (the coherence audit, 2026-11-22)  # something in the answer can be used: it is accepted, without the refused parts
                     err = None

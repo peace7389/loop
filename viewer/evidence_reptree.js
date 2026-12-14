@@ -37,7 +37,9 @@
     const sm = A.sum || {}, sum = `<p class="sm rt-sum" title="Added by the harness: the shares need not add up to the size; the sum is shown, never refused">The shares add up to <b>${fmt(sm.shares)}</b>${unit} of the size ${fmt(sm.size)}${sm.per_cent != null ? ` (<b>${sm.per_cent}%</b>)` : ''}.</p>`;
     const p = rep.prediction || {}, rec = rep.recommendation || {}, diff = o => Object.keys(o || {}).filter(k => String(o[k]) !== String(rec[k])), pr = (EV.files || {}).prediction;
     const pk = diff(p.params), pw = (pk.length ? pk : Object.keys(p.params || {})).map(k => `${EV.label(k, (kn[k] || {}).meaning)} ${e(fmt(p.params[k]))}`).join(', ');
-    const pred = `<div data-rt="prediction"><h3>The prediction</h3><p>${pw}${pk.length ? ' <span class="sm">(the rest as recommended)</span>' : ''}: <b>${e(p.output || '')} ${e(fmt(p.value))}</b></p>
+    const AP = A.prediction || {}, src = (p.from || p.how ? `<p class="sm" title="Where the researcher says the number comes from (--prediction-source)">From ${p.from ? `<b>${EV.link(p.from)}</b>` : 'no idea named'}: <span data-own="model">${EV.hl(p.how || '')}</span></p>` : '')
+      + (AP.label ? `<p class="sm" data-rt="prediction-label" title="Added by the harness: the predicted number matches a stored simulation that differs from the predicted case in one setting only (--prediction-source)"><span aria-hidden="true">⚠</span> ${EV.hl(AP.label)}</p>` : '');
+    const pred = `<div data-rt="prediction"><h3>The prediction</h3><p>${pw}${pk.length ? ' <span class="sm">(the rest as recommended)</span>' : ''}: <b>${e(p.output || '')} ${e(fmt(p.value))}</b></p>${src}
       <p class="sm">${pr ? `Run once after the session: <b>${e(fmt(pr.value))}</b> (${e(pr.run || '')})` : 'Not run yet: the operator runs it once after the session and puts the result here.'}</p></div>`;
     const les = `<div data-rt="lesson"><h3>The lesson</h3><p data-own="model">${EV.hl(rep.lesson || '')}</p></div>`;
     const P = A.practical || {}, line = o => Object.keys(o || {}).map(k => `${EV.label(k, (kn[k] || {}).meaning)} ${e(fmt(o[k]))}`).join(', ');
