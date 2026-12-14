@@ -85,6 +85,9 @@ Analytics style dashboard, and only I can view that"). Every request (but the pa
 (harness/traffic.py: address, country and visitor address through the public tunnel, account, what was asked, the answer's code); that
 file, visits.jsonl and people.jsonl are readable by this account only (mode 600). viewer/visitors.html and GET /api/visitors are given to
 the owner alone (owner(): the account that runs this server, from this machine); anyone else, a personal link included, gets "not found".
+Then ("Do it all for maximum clarity"): the page's first answer to a browser gives it a visitor cookie (loop_vid, a random number), and
+the page reports what is opened and clicked in it (viewer/track.js, POST /api/beacon: the one POST a view-only visitor may make; it is
+only written down, rate-limited per address, and nothing typed is sent). No log file of visitors or people is given out over HTTP.
 Without --network on the server listens on 127.0.0.1 only, as it always did (the scratch copies of the checks do).
 
 drafts.jsonl and calls.jsonl are given to nobody as files over HTTP; what they hold is read through /api/agents, by the page viewer/agents.html. Everything else under the project folder is readable by
@@ -839,6 +842,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         # a file of the page: the browser asks each time whether it has changed, so that nobody keeps reading an old copy of the page after a change
         if not any(h.lower().startswith(b"cache-control") for h in getattr(self, "_headers_buffer", [])):
             self.send_header("Cache-Control", "no-cache")
+        if self.command == "GET" and urllib.parse.urlparse(self.path).path in traffic.PAGE_PATHS[1:] and not traffic.vid_of(self):
+            # the visitor cookie (harness/traffic.py): one random number per browser, so that one person on two networks is one visitor
+            self.send_header("Set-Cookie", f"loop_vid={os.urandom(8).hex()}; Path=/; Max-Age=31536000; SameSite=Lax")
         super().end_headers()
 
     def answer(self, code, obj):
@@ -861,8 +867,27 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def log_request(self, code="-", size="-"):
         """The server's own line on its terminal, and one line in checks/traffic.jsonl (harness/traffic.py) for the visitor dashboard."""
-        super().log_request(code, size)
+        if not self.path.startswith("/api/beacon"):   # the page's reports: in the traffic log (written by beacon()), not on the terminal
+            super().log_request(code, size)
         traffic.record(self, getattr(code, "value", code), self.person)
+
+    def beacon(self):
+        """POST /api/beacon: what the page reports a visitor opened and clicked (viewer/track.js). From everyone, the view-only included:
+        it is only written down (harness/traffic.py events()), from this server's own page, at most 16 KB, rate-limited per address."""
+        origin, host = self.headers.get("Origin"), self.headers.get("Host", "")
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            n = -1
+        if origin and origin.split("://")[-1] != host:
+            code = 403
+        elif not 0 < n <= traffic.BEACON_MAX:
+            code = 413 if n > traffic.BEACON_MAX else 400
+        else:
+            code = traffic.events(self, self.rfile.read(n), self.person())
+        self.send_response(code)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def key(self):
         """The key of a personal link the request shows (its cookie, or ?key= in its address), if it is one that holds; else None."""
@@ -883,7 +908,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         from the network gets the page's own material only (OPEN_TO_NETWORK), never the list of accounts or the exports."""
         path = urllib.parse.unquote(self.path.split("?")[0].split("#")[0])
         parts = [p for p in path.split("/") if p]
-        if parts and parts[-1].lower() in ("drafts.jsonl", "calls.jsonl", "access.json", "traffic.jsonl"):
+        if parts and parts[-1].lower() in ("drafts.jsonl", "calls.jsonl", "access.json", "traffic.jsonl", "rdns.json", "visits.jsonl", "people.jsonl"):
             self.send_error(404, "not given out by this server")
             return None
         if parts and parts[-1].lower() == "visitors.html" and not self.owner():   # the visitor dashboard: the owner's alone
@@ -951,6 +976,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_POST(self):
+        if self.path.split("?")[0] == "/api/beacon":
+            return self.beacon()
         visited(self)
         try:
             trusted = not self.local() and self.key() is not None

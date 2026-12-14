@@ -60,7 +60,7 @@ def make(sid, operator, row):
         data["chart"] = "chart.umd.min.js"
     (out / "export_data.js").write_text("// One session's files as text, for the page beside it (made by harness/export_session.py). No draft is in here.\nwindow.EV_EXPORT = "
                                         + json.dumps(data) + ";\n")
-    html = (viewer / "index.html").read_text()
+    html = (viewer / "index.html").read_text().replace('<script src="track.js" defer></script>\n', "")   # the visitor reports: only on the server
     listed = re.search(r"\[('adrs_view\.js'.*?)\]\.reduce", html, re.S)  # the page's own list of scripts: the data first, the two left out removed
     names = ["export_data.js"] + [n for n in re.findall(r"'([^']+\.js)'", listed.group(1)) if n not in LEFT_OUT]
     (out / "index.html").write_text(html.replace(listed.group(1), ", ".join(f"'{n}'" for n in names)))

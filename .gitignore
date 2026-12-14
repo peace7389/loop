@@ -12,5 +12,6 @@ checks/access.json
 checks/visits.jsonl
 # every request with its address and country, for the owner's visitor dashboard (harness/traffic.py, 2026-12-14): not in git
 checks/traffic.jsonl
+checks/rdns.json
 # the worktrees of Claude Code's build workers (2026-12-11: snapshot.sh staged two of them as embedded repositories)
 .claude/worktrees/

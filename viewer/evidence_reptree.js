@@ -14,10 +14,10 @@
 .rt-r:before{content:'';position:absolute;top:-16px;left:50%;height:14px;border-left:2px solid #999}
 .rt-out{border:1px dashed #999;border-radius:8px;padding:8px 10px;margin-top:12px;opacity:.9}
 .rt-rh{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.rt-share{font-weight:600}
-.rt-lab{font-size:.8em;padding:1px 6px;border-radius:9px;border:1px solid currentColor}
+.rt-lab{font-size:var(--f-note);padding:1px 6px;border-radius:9px;border:1px solid currentColor}
 .rt-lab[data-c=ok]{color:var(--rt-ok)}.rt-lab[data-c=no]{color:var(--rt-no)}.rt-lab[data-c=mid]{color:var(--rt-mid)}.rt-lab[data-c=none]{color:var(--rt-none)}
-.rt-ns{font-size:.8em;color:var(--rt-no);font-weight:600}
-.rt-ev{margin:6px 0 0;padding-left:18px}.rt-ev li{margin:3px 0}.rt-known{font-size:.85em;opacity:.8}
+.rt-ns{font-size:var(--f-note);color:var(--rt-no);font-weight:600}
+.rt-ev{margin:6px 0 0;padding-left:18px}.rt-ev li{margin:3px 0}.rt-known{font-size:var(--f-note);opacity:.8}
 .rt-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.rt-two>div{border:1px solid #bbb;border-radius:8px;padding:8px 10px}
 .rt-rec{margin-top:10px}.rt-app{margin-top:10px}`;
   const fmt = v => typeof v === 'number' ? String(+v.toPrecision(4)) : String(v);
