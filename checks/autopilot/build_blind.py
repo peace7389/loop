@@ -1,0 +1,41 @@
+"""Blind scoring inputs (autopilot, 2026-12-15): for each session, only what the researcher wrote in its final report, plus the ideas list (b)
+with each idea's standing, plus which key points count (compare.py); every harness addition removed (added, rulings, the ideas the harness
+attached), and the prediction's from and how (they reveal --prediction-source). Each file gets a neutral name; the map stays private.
+Drafts are never read (sessions are copied without drafts.jsonl; draft records in the ledger are skipped by type).
+    python3 -I build_blind.py SCRATCH_DIR SID [SID ...]"""
+import json, random, subprocess, sys
+from pathlib import Path
+sys.path.insert(0, "/home/chunguck.kim/project/checks/after_s088")
+from common import setup, session  # noqa: E402
+
+OUT = Path("/home/chunguck.kim/research/tools/autopilot/blind")
+OLD = ("goal", "recommendation", "expected", "limit", "explanation", "holds_when", "breaks_when", "claims", "open_questions", "no_difference")
+TREE = ("surprise", "tree", "prediction", "lesson", "recommendation", "open_questions")
+scr, sids = sys.argv[1], sys.argv[2:]
+loop, tools, rdma = setup(scr)
+mp = json.loads((OUT / "map.json").read_text()) if (OUT / "map.json").is_file() else {}
+used = set(mp.values())
+for sid in sids:
+    meta, led, rep, brief = session(loop, tools, rdma, sid)
+    keys = TREE if "tree" in rep else OLD
+    mine = {}
+    for k in keys:
+        v = rep.get(k)
+        if k == "claims" and isinstance(v, list):
+            v = [{kk: vv for kk, vv in c.items() if kk != "rulings"} for c in v if isinstance(c, dict)]
+        if k == "prediction" and isinstance(v, dict):
+            v = {kk: vv for kk, vv in v.items() if kk not in ("from", "how")}
+        if k == "open_questions":
+            v = list(v or []) + list(rep.get("settled_by_another_test") or [])   # the researcher's own lines the harness moved
+        if v not in (None, "", [], {}):
+            mine[k] = v
+    ideas = [{"id": i["id"], "standing": i["standing"], "the result it explains": i.get("result"), "the guess": i.get("guess"),
+              "standing in words": (i.get("says") or "")[:400]} for i in loop.idea_list(led, final=True)]
+    cmp = json.loads(subprocess.run(["/home/chunguck.kim/miniforge3/bin/python3", "-I", "/home/chunguck.kim/project/checks/baseline/compare.py", sid],
+                                    capture_output=True, text=True, env={"HOME": "/home/chunguck.kim"}).stdout.splitlines()[0])
+    counts = cmp["key points that count (the session ran the setting)"]
+    name = mp.get(sid) or next(n for n in (f"R{random.randint(100, 999)}" for _ in range(10000)) if n not in used)
+    used.add(name); mp[sid] = name
+    (OUT / f"{name}.json").write_text(json.dumps({"report": mine, "ideas (b)": ideas, "key points that count": counts}, indent=1, ensure_ascii=False))
+    print(f"{name}: report parts {list(mine)}, ideas {len(ideas)}, counting {[k for k, v in counts.items() if v]}")
+(OUT / "map.json").write_text(json.dumps(mp, indent=1))
