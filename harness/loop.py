@@ -3768,6 +3768,74 @@ TREE_ITEM = ("7. report: null until you can answer the task; then the final repo
              "tested states the same claim, \"H4: same claim as H9\"). The harness adds how each record is known, the sum of the shares, the best measured "
              "settings, and an appendix with the other findings and every idea.")
 TREE_REASONS = (2, 4)
+# B2 of s088's review (--number-context on; the operator, 2026-12-14): s088's headline set DCTCP at 1,000 km (0.9525, averaged over 0.25-0.75 s)
+# against DCQCN at 1 km (0.951, over 0.1-0.3 s). Where the harness adds how each record of the tree is known, it now adds each record's runs with
+# their congestion control and the time window its number covers (a reading's own window, else the run's measured part); and for the surprise, each
+# number in it with the records that hold it.
+NUMBER_CONTEXT = {"on": False}
+
+
+def _result_of(body):
+    """A result record's tool answer as a dict (it is stored as JSON text, at times twice), else None."""
+    x = body.get("result")
+    for _ in range(3):
+        if isinstance(x, dict):
+            return x
+        try:
+            x = json.loads(x) if isinstance(x, str) else None
+        except ValueError:
+            return None
+    return x if isinstance(x, dict) else None
+
+
+def run_context(run, window=None):
+    """A run's congestion control and the window a number of it covers: the given one (a reading's), else the run's measured part."""
+    try:
+        own = json.loads((tools.SESSION / "runs" / str(run) / "params.json").read_text())
+    except (OSError, ValueError, TypeError):
+        own = {}
+    part = [float(own.get("measureFromMs", rdma.SETTINGS["measureFromMs"][5])) / 1000, float(own.get("simTimeMs", rdma.SETTINGS["simTimeMs"][5])) / 1000] if own else None
+    return {"run": run, "cc": own.get("ccMode"), "window": [float(window[0]), float(window[1])] if window else part, "part": "chosen" if window else "measured part"}
+
+
+def record_context(r):
+    """The runs a record's numbers come from, each with its congestion control and window: a simulation's own run; a reading's run and window; an
+    evidence table's runs. [] for a record of no run (a ruling, a check)."""
+    t, b = r.get("type"), r.get("body") or {}
+    if t == "simulation" and b.get("run_id"):
+        return [run_context(b["run_id"])]
+    if t == "result":
+        res = _result_of(b) or {}
+        if res.get("run"):
+            w = (res["from_s"], res["to_s"]) if type(res.get("from_s")) in (int, float) and type(res.get("to_s")) in (int, float) else None
+            return [run_context(res["run"], w)]
+    if t == "evidence":
+        return [run_context(x) for x in dict.fromkeys(re.findall(r"\br\d{3,}\b", " ".join(map(str, b.get("lines") or []))))]
+    return []
+
+
+def numbers_traced(text, ledger):
+    """Each number of text written with three decimals or more, with the records that hold it (a simulation's output or a reading's value, equal
+    when rounded as written) and their runs' context: [{number, records: [{record, of, ...run_context}]}]."""
+    out = []
+    for tok in dict.fromkeys(re.findall(r"(?<![\w.])\d+\.\d{3,}(?!\w|\.\d)", text or "")):
+        d, v, found, seen = len(tok.split(".")[1]), float(tok), [], set()
+        for r in ledger:
+            if r["type"] == "simulation":
+                m = r["body"].get("metrics") or {}
+                hits = [k for k, x in (m.items() if isinstance(m, dict) else []) if type(x) in (int, float) and round(x, d) == round(v, d)]
+                ctx = run_context(r["body"].get("run_id")) if hits else None
+            elif r["type"] == "result":
+                res = _result_of(r["body"]) or {}
+                hits = [str(res.get("of") or "value")] if type(res.get("value")) in (int, float) and round(res["value"], d) == round(v, d) else []
+                ctx = (record_context(r) or [None])[0] if hits else None
+            else:
+                continue
+            if hits and ctx and (ctx["run"], tuple(ctx["window"] or ())) not in seen:   # a run returned again is one source
+                seen.add((ctx["run"], tuple(ctx["window"] or ())))
+                found.append({"record": r["id"], "of": hits[0], **ctx})
+        out.append({"number": tok, "records": found})
+    return out
 
 
 def tree_format(rp, outputs):
@@ -3880,7 +3948,8 @@ def tree_in_report(report, ledger, brief):
 
     def branch(b):
         i = ideas.get(b["idea"]) or {}
-        ev = [{"record": x["record"], "known": known(x["record"], b["idea"])} for x in b.get("evidence") or []]
+        ev = [{"record": x["record"], "known": known(x["record"], b["idea"]), **({"runs": record_context(by.get(x["record"]) or {})} if NUMBER_CONTEXT["on"] else {})}
+              for x in b.get("evidence") or []]   # B2 (--number-context on): each record's runs, congestion control and window
         return {"idea": b["idea"], "standing": i.get("standing", "not tested"), "says": i.get("says", ""), "supported": bool(ev), "evidence": ev}
 
     t = report["tree"]
@@ -3908,6 +3977,8 @@ def tree_in_report(report, ledger, brief):
                                     for s in best]},
              "appendix": {"findings": [{"id": f, "text": s.get("name") or s.get("text"), "status": s["status"]} for f, s in fs.items() if f not in named],
                           "open_questions": list(report.get("open_questions") or [])}}
+    if NUMBER_CONTEXT["on"]:   # B2 (--number-context on): the surprise's numbers with the records that hold them
+        added["surprise_numbers"] = numbers_traced(report.get("surprise"), ledger)
     return {**report, "added": added}
 
 
@@ -5500,6 +5571,9 @@ def main():
     ap.add_argument("--report-tree", choices=["on", "off"], help="a new session of the arm supervised with --no-rival and --ideas on (2026-12-13): on: "
                     "the new final report (the surprise, the explanation as a tree of ideas with their shares and records, a prediction, the lesson; the "
                     "harness adds how each record is known, the sum, the best measured settings and an appendix). Default off. A session that is continued keeps its own")
+    ap.add_argument("--number-context", choices=["on", "off"], help="a new session with --report-tree on (B2 of s088's review, the operator, 2026-12-14): on: "
+                    "the harness adds to each record of the report's tree its runs' congestion control and time window, and traces the surprise's numbers "
+                    "to the records that hold them. Default off. A session that is continued keeps its own")
     ap.add_argument("--one-name", choices=["on", "off"], help="a new session with --ideas on (2026-12-13): on: the agents are sent \"idea\" wherever "
                     "they were sent \"guess\", \"guess of why\" or \"whys\" (texts and the answer format's fields; the answers come back under the old names). "
                     "Default off. A session that is continued keeps its own")
@@ -5675,6 +5749,16 @@ def main():
         tools.SESSION.rmdir()
         ap.error("--report-tree on is for the arm supervised with --no-rival on and --ideas on: its reasons are ideas with their standing")
     REPORT_TREE["on"] = tree_on
+    # B2 of s088's review (2026-12-14): a new session takes --number-context; a continued one keeps its own
+    kept_nc = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("number_context", False)) if was else None
+    if was and a.number_context and (a.number_context == "on") != kept_nc:
+        ap.error(f"session {SID} works {'with' if kept_nc else 'without'} the numbers' context, so --number-context {a.number_context} does not apply to it")
+    nc_on = kept_nc if was else a.number_context == "on"
+    if nc_on and not was and not tree_on:   # a new session: no empty folder is left behind
+        (tools.SESSION / "runs").rmdir()
+        tools.SESSION.rmdir()
+        ap.error("--number-context on needs --report-tree on (it adds to the new final report)")
+    NUMBER_CONTEXT["on"] = nc_on
     if RUN_START["on"] and not was:   # the brief's description, as both agents read it and as session.json keeps it
         brief["description"] = brief["description"].rstrip() + RUN_START_SENTENCE
     # A + B (2026-12-13, the operator: "Build A + B, run the checks, start its session"): a new session of an RDMA brief takes --records; a continued one keeps its own
@@ -5889,7 +5973,7 @@ def main():
         meta.write_text(json.dumps({"id": SID, "brief": brief["id"], "model": model, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                     "models": {"researcher": res_rec, **({"judge": dict(res_rec)} if arm == "hypotheses" and a.judge == "on" else {}),
                                                **({"supervisor": {"model": SUP["model"], "server": SERVERS[SUP["server"]], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), **({"temperature": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {})}} if arm == "supervised" else {})},
-                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}),
+                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"number_context": True} if NUMBER_CONTEXT["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}),
                                               "researcher": {"model": RES["model"], "server_id": RES["server"], **({"providers": RES["providers"], "draft_rule": "on OpenRouter the harness ends the draft at draft_tokens, as the model server does"} if RES["server"] == "openrouter" else {}), **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature: the flag temperature is not sent"} if not RES["takes_temperature"] else {})},
                                               **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0 if SUP["takes_temperature"] else None, **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {}), **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": ("follows, honest, consistent" if no_rival else "follows, honest, consistent, correct") if competitors else "rival and defect", **({"rulings": "none: the harness rules from the checks (the no-rival mode)"} if no_rival else {}), "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)
