@@ -1,1 +1,1 @@
-da63518 2026-12-13 Probe: each switch port's own columns with --probePorts (queue, marks, pauses, data sent), after all the others
+c601985 2026-12-13 Merge instrument into fixes: the researcher's measuring library (--instrument) for the live build

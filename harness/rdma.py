@@ -7,11 +7,12 @@ AI (knobs), as in a brief of the two-host system. One simulation = one run of th
 the measured part of the simulation, from measureFromMs to the end), series.csv (the record over time) and summary.json and the files
 beside it (for a person). flows.csv, ports.csv and summary.json (every flow's paths and their delays, every port's pauses) are for a person only:
 no tool gives them to the AI (2026-12-01, the operator: "Don't show the AI per-flow path delays"); the AI reads metrics.json and series.csv."""
-import json, math, re
+import json, math, os, re
 from pathlib import Path
 
-HOME = Path("/home/chunguck.kim/rdma/ns3-rdma")   # Jakob's simulator with our changes and the setup program (its own git: the private GitHub
-# repository peace7389/ns3-rdma-ooo; moved from /research on 2026-12-02, that storage being over its quota)
+HOME = Path(os.environ.get("RDMA_SIM", "/home/chunguck.kim/rdma/ns3-rdma"))   # Jakob's simulator with our changes and the setup program
+# (its own git: the private GitHub repository peace7389/ns3-rdma-ooo; moved from /research on 2026-12-02, that storage being over its quota).
+# RDMA_SIM (as in rdma-sim/sync.sh) names another place: the Docker image builds it from stock ns-3.43 and rdma-sim/ (2026-12-14)
 BIN = HOME / "build/scratch/longcable/ns3.43-longcable-optimized"
 LIB = HOME / "build/lib"
 RUN_TIMEOUT = 3600   # seconds for all the simulations of one experiment (they run at once): one run of a 16-server network takes minutes

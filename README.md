@@ -64,6 +64,11 @@ transcripts (`drafts.jsonl`, `calls.jsonl`), and the server's visit log (`checks
 project at `~/project` with ns-3 built in `~/project/ns-3.49`, and a model served at `http://127.0.0.1:18000/v1`,
 so the Python parts read here but do not run without those.
 
+## Docker image
+
+`ghcr.io/peace7389/loop` is the harness with its three simulators built in, made on GitHub from this repository and pushed only when
+its simulators give the stored results. How to run it, and what stays outside (the models, keys, sessions): `docs/DOCKER.md`.
+
 ## Using the page together (a lab)
 
 The control server answers only on `127.0.0.1` of the machine it runs on. Everybody who has an account on that machine

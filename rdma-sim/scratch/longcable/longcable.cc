@@ -53,6 +53,8 @@
 #include <cmath>
 #include <cstdio>
 #include <deque>
+#include <dlfcn.h>
+#include <type_traits>
 #include <filesystem>
 #include <fstream>
 #include <functional>
@@ -463,12 +465,17 @@ OnQpComplete(Ptr<RdmaQueuePair> q)
         g_flows[it->second].qpDoneUs = Simulator::Now().GetNanoSeconds() / 1000.0;
 }
 
+static void InstrOnDone(uint32_t f); // --instrument (below): the receiver has all of the flow's data
+
 static void
 OnRxDataComplete(uint32_t sip, uint32_t dip, uint16_t sport, uint16_t dport)
 {
     auto it = g_flowKey.find(FlowKey((sip >> 8) & 0xffff, (dip >> 8) & 0xffff, sport));
     if (it != g_flowKey.end())
+    {
         g_flows[it->second].dataDoneUs = Simulator::Now().GetNanoSeconds() / 1000.0;
+        InstrOnDone(it->second);
+    }
 }
 
 // Every packet a switch forwards (SwitchNode::s_forwardHook): for feedback (ACK 0xFC, NACK 0xFD),
@@ -1642,6 +1649,486 @@ WriteSummaryJson(double wall)
               << g_outDir << "/summary.json" << std::endl;
 }
 
+// ---------------------------------------------------------------- instrument (--instrument)
+// The researcher's own measuring code (2026-12-13, ~/project plans/2026-12-13-instruments-design.md): a library the harness builds from
+// its text (~/project harness/instrument.h, instrument_prelude.h) and loads here, inside the harness's sandbox (harness/sandbox.py). Its
+// events are trace sinks on what this program and the probe listen to anyway, and two switch hooks that only listen
+// (SwitchNode::s_passHook, s_noRoomHook); each is given copied numbers, never the simulation's objects. Its record is
+// instrument.csv (--instrumentOut) and instrument.json (rows, cut, error). Without --instrument none of it exists.
+namespace instr_abi // the library's side is instrument_prelude.h, namespace instr: the same layout
+{
+struct Port
+{
+    int id, kind, leaf, spine, server;
+};
+struct Pkt
+{
+    int flow, bytes;
+    bool data, ack, nack, notice;
+};
+struct Flow
+{
+    int id, src, dst;
+    bool cross;
+    double bytes;
+};
+struct Api
+{
+    int (*ports)();
+    int (*flows)();
+    const Port* (*port)(int);
+    const Flow* (*flow)(int);
+    double (*queued)(int);
+    int (*paused)(int);
+    double (*delivered)(int);
+    double (*sent)(int);
+    void (*columns)(const char*);
+    void (*row)(const double*, int);
+    void (*fail)(const char*);
+};
+} // namespace instr_abi
+
+namespace
+{
+std::string g_instrPath;                    // --instrument: the library (empty: none)
+double g_instrEvery = 0;                    // --instrumentEvery: seconds between two ticks (0: no tick)
+std::string g_instrOut = "instrument.csv";  // --instrumentOut: the record's file in the output folder
+struct InstrLib
+{
+    void (*start)() = nullptr;
+    void (*tick)(double) = nullptr;
+    void (*enqueue)(double, const instr_abi::Port*, const instr_abi::Pkt*) = nullptr;
+    void (*dequeue)(double, const instr_abi::Port*, const instr_abi::Pkt*) = nullptr;
+    void (*mark)(double, const instr_abi::Port*) = nullptr;
+    void (*drop)(double, const instr_abi::Port*, const instr_abi::Pkt*) = nullptr;
+    void (*pause)(double, const instr_abi::Port*, int) = nullptr;
+    void (*send)(double, const instr_abi::Flow*, const instr_abi::Pkt*, int) = nullptr;
+    void (*forward)(double, const instr_abi::Port*, const instr_abi::Port*, const instr_abi::Pkt*) = nullptr;
+    void (*done)(double, const instr_abi::Flow*) = nullptr;
+    void (*end)(double) = nullptr;
+} g_instr;
+bool g_instrOn = false;                     // loaded, and not stopped by a misuse
+std::vector<instr_abi::Port> g_instrPorts;  // by g_devs index: the ports record's row
+std::vector<instr_abi::Flow> g_instrFlows;
+std::vector<SwitchMmu*> g_instrMmu;         // by g_devs index: the switch's buffer (null for a server's port)
+std::vector<uint64_t> g_instrMaxSent;       // per flow: the highest byte its sender had put on the cable (below it: a resend)
+std::vector<char> g_instrDone;
+FILE* g_instrFile = nullptr;
+int g_instrCols = -1;                       // -1: columns() not called yet
+int g_instrItem = 0;                        // 0: a record over the time (first column t); 1: one row per port; 2: per flow
+double g_instrTickT = 0;                    // when the last tick ran
+double g_instrLastT = -1;
+uint64_t g_instrRows = 0;
+bool g_instrCut = false;
+std::string g_instrError;                   // the first misuse or exception: the record stops there
+std::vector<std::string> g_instrEvents;
+const uint64_t INSTR_MAX_ROWS = 100000;
+const int INSTR_MAX_COLS = 64;
+Callback<void, uint32_t, uint32_t> g_instrPrevMark;
+} // namespace
+
+static void
+InstrFail(const char* why)
+{
+    if (g_instrError.empty())
+        g_instrError = why;
+    g_instrOn = false;
+}
+
+static int
+InstrPortCount()
+{
+    return (int)g_instrPorts.size();
+}
+
+static int
+InstrFlowCount()
+{
+    return (int)g_instrFlows.size();
+}
+
+static const instr_abi::Port*
+InstrPort(int id)
+{
+    static const instr_abi::Port none{-1, -1, -1, -1, -1};
+    return id >= 0 && (size_t)id < g_instrPorts.size() ? &g_instrPorts[id] : &none;
+}
+
+static const instr_abi::Flow*
+InstrFlow(int id)
+{
+    static const instr_abi::Flow none{-1, -1, -1, false, 0};
+    return id >= 0 && (size_t)id < g_instrFlows.size() ? &g_instrFlows[id] : &none;
+}
+
+static double
+InstrQueued(int d)
+{
+    if (d < 0 || (size_t)d >= g_instrMmu.size() || !g_instrMmu[d])
+        return 0;
+    uint64_t q = 0;
+    for (uint32_t c = 1; c < SwitchMmu::qCnt; c++)
+        q += g_instrMmu[d]->egress_bytes[g_devs[d].ifIdx][c];
+    return (double)q;
+}
+
+static int
+InstrPaused(int d)
+{
+    return d >= 0 && (size_t)d < g_devs.size() && g_devs[d].pausedSince >= 0 ? 1 : 0;
+}
+
+static double
+InstrDelivered(int f)
+{
+    return f >= 0 && (size_t)f < g_flows.size() && g_flows[f].rx ? (double)g_flows[f].rx->ReceiverNextExpectedSeq : 0.0;
+}
+
+static double
+InstrSent(int f)
+{
+    return f >= 0 && (size_t)f < g_flows.size() ? (double)g_flows[f].txWireBytes : 0.0;
+}
+
+static void
+InstrColumns(const char* names)
+{
+    if (!g_instrOn)
+        return;
+    if (g_instrCols >= 0)
+        return InstrFail("columns() was called twice");
+    std::string s(names ? names : ""), cur;
+    std::vector<std::string> cols;
+    for (size_t i = 0; i <= s.size(); i++)
+        if (i == s.size() || s[i] == ',')
+        {
+            cols.push_back(cur);
+            cur.clear();
+        }
+        else if (s[i] != ' ')
+            cur += s[i];
+    std::set<std::string> seen;
+    for (const auto& c : cols)
+    {
+        bool ok = !c.empty() && c.size() <= 40 && c[0] >= 'a' && c[0] <= 'z' && seen.insert(c).second;
+        for (char ch : c)
+            ok = ok && ((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '_');
+        if (!ok)
+            return InstrFail("columns(): each name is lower-case letters, digits and _ (starting with a letter, at most 40), each once");
+    }
+    if (cols.size() < 2 || cols.size() > (size_t)INSTR_MAX_COLS)
+        return InstrFail("columns(): from 2 to 64 names");
+    if (cols[0] != "t" && cols[0] != "port" && cols[0] != "flow")
+        return InstrFail("columns(): the first is t (a record over the time), port or flow (one row each)");
+    g_instrItem = cols[0] == "t" ? 0 : cols[0] == "port" ? 1 : 2;
+    g_instrCols = (int)cols.size();
+    for (size_t i = 0; i < cols.size(); i++)
+        fprintf(g_instrFile, "%s%s", i ? "," : "", cols[i].c_str());
+    fprintf(g_instrFile, "\n");
+}
+
+static void
+InstrRow(const double* v, int n)
+{
+    if (!g_instrOn)
+        return;
+    if (g_instrCols < 0)
+        return InstrFail("row() before columns()");
+    if (n != g_instrCols)
+        return InstrFail("row(): as many values as columns");
+    if (g_instrRows >= INSTR_MAX_ROWS)
+    {
+        g_instrCut = true;
+        return;
+    }
+    if (g_instrItem == 0)
+    {
+        if (!(v[0] >= g_instrLastT))
+            return InstrFail("row(): in a record over the time, t never goes back");
+        g_instrLastT = v[0];
+    }
+    else
+    {
+        double n = g_instrItem == 1 ? (double)g_instrPorts.size() : (double)g_instrFlows.size();
+        if (!(v[0] >= 0 && v[0] < n && v[0] == std::floor(v[0])))
+            return InstrFail(g_instrItem == 1 ? "row(): the first value is a port's id (0 to ports() - 1)"
+                                              : "row(): the first value is a flow's id (0 to flows() - 1)");
+    }
+    for (int i = 0; i < n; i++)
+    {
+        if (std::isfinite(v[i]))
+            fprintf(g_instrFile, "%s%.10g", i ? "," : "", v[i]);
+        else
+            fprintf(g_instrFile, "%s", i ? "," : "");
+    }
+    fprintf(g_instrFile, "\n");
+    g_instrRows++;
+}
+
+static double
+InstrNow()
+{
+    return Simulator::Now().GetSeconds();
+}
+
+static instr_abi::Pkt
+InstrPktOf(const CustomHeader& ch, uint32_t bytes)
+{
+    instr_abi::Pkt k{-1, (int)bytes, ch.l3Prot == 0x11, ch.l3Prot == 0xFC, ch.l3Prot == 0xFD, ch.l3Prot == 0xFF};
+    if (k.data)
+    {
+        auto it = g_flowKey.find(FlowKey((ch.sip >> 8) & 0xffff, (ch.dip >> 8) & 0xffff, ch.udp.sport));
+        if (it != g_flowKey.end())
+            k.flow = (int)it->second;
+    }
+    else if (k.ack || k.nack || k.notice)
+    { // feedback goes from the data's receiver (sip) back to its sender (dip)
+        auto it = g_fbFlow.find(((uint64_t)ch.dip << 32) | ch.sip);
+        if (it != g_fbFlow.end())
+            k.flow = (int)it->second;
+    }
+    return k;
+}
+
+static instr_abi::Pkt
+InstrPktOf(Ptr<const Packet> p)
+{
+    CustomHeader ch(CustomHeader::L2_Header | CustomHeader::L3_Header | CustomHeader::L4_Header);
+    p->PeekHeader(ch);
+    return InstrPktOf(ch, p->GetSize());
+}
+
+static int
+InstrDevOf(uint32_t node, uint32_t ifIdx)
+{
+    auto it = g_devIndex.find({node, ifIdx});
+    return it == g_devIndex.end() ? -1 : (int)it->second;
+}
+
+static void
+InstrOnEnqueue(uint32_t d, Ptr<const Packet> p, uint32_t qIndex)
+{
+    if (!g_instrOn || qIndex == 0)
+        return;
+    instr_abi::Pkt k = InstrPktOf(p);
+    g_instr.enqueue(InstrNow(), &g_instrPorts[d], &k);
+}
+
+static void
+InstrOnDequeue(uint32_t d, Ptr<const Packet> p, uint32_t qIndex)
+{
+    if (!g_instrOn || qIndex == 0)
+        return;
+    instr_abi::Pkt k = InstrPktOf(p);
+    g_instr.dequeue(InstrNow(), &g_instrPorts[d], &k);
+}
+
+static void
+InstrOnMark(uint32_t node, uint32_t ifIdx)
+{
+    if (!g_instrPrevMark.IsNull())
+        g_instrPrevMark(node, ifIdx);
+    int d = InstrDevOf(node, ifIdx);
+    if (g_instrOn && g_instr.mark && d >= 0)
+        g_instr.mark(InstrNow(), &g_instrPorts[d]);
+}
+
+static void
+InstrOnNoRoom(uint32_t node, uint32_t inIf, uint32_t outIf, const CustomHeader& ch, uint32_t bytes)
+{
+    int d = InstrDevOf(node, inIf);
+    if (!g_instrOn || d < 0)
+        return;
+    instr_abi::Pkt k = InstrPktOf(ch, bytes);
+    g_instr.drop(InstrNow(), &g_instrPorts[d], &k);
+}
+
+static void
+InstrOnPass(uint32_t node, uint32_t inIf, uint32_t outIf, const CustomHeader& ch, uint32_t bytes)
+{
+    int a = InstrDevOf(node, inIf), b = InstrDevOf(node, outIf);
+    if (!g_instrOn || a < 0 || b < 0)
+        return;
+    instr_abi::Pkt k = InstrPktOf(ch, bytes);
+    g_instr.forward(InstrNow(), &g_instrPorts[a], &g_instrPorts[b], &k);
+}
+
+static void
+InstrOnPfc(uint32_t d, uint32_t type)
+{
+    if (g_instrOn)
+        g_instr.pause(InstrNow(), &g_instrPorts[d], type == 1 ? 1 : 0);
+}
+
+static void
+InstrOnSend(Ptr<const Packet> p, Ptr<RdmaQueuePair> qp)
+{
+    if (!g_instrOn)
+        return;
+    auto it = g_qpToFlow.find(PeekPointer(qp)); // OnQpDequeue, connected before, has registered it
+    if (it == g_qpToFlow.end())
+        return;
+    uint32_t f = it->second;
+    bool resend = qp->snd_nxt <= g_instrMaxSent[f];
+    g_instrMaxSent[f] = std::max(g_instrMaxSent[f], qp->snd_nxt);
+    instr_abi::Pkt k{(int)f, (int)p->GetSize(), true, false, false, false};
+    g_instr.send(InstrNow(), &g_instrFlows[f], &k, resend ? 1 : 0);
+}
+
+// called by OnRxDataComplete: the receiver has all of flow f's data
+static void
+InstrOnDone(uint32_t f)
+{
+    if (!g_instrOn || !g_instr.done || f >= g_instrDone.size() || g_instrDone[f])
+        return;
+    g_instrDone[f] = 1;
+    g_instr.done(InstrNow(), &g_instrFlows[f]);
+}
+
+static void
+InstrTick()
+{
+    if (!g_instrOn)
+        return;
+    g_instrTickT = InstrNow();
+    g_instr.tick(g_instrTickT);
+    Time step = NanoSeconds((uint64_t)llround(g_instrEvery * 1e9));
+    if (Simulator::Now() + step <= SimEnd())
+        Simulator::Schedule(step, &InstrTick);
+}
+
+// after the network, the flows, the routes and the probe are set up, before the simulation runs
+static void
+InstrumentStart()
+{
+    void* h = dlopen(g_instrPath.c_str(), RTLD_NOW | RTLD_LOCAL);
+    if (!h)
+        Fail(std::string("--instrument: ") + dlerror());
+    auto init = (void (*)(const instr_abi::Api*))dlsym(h, "instr_init");
+    if (!init)
+        Fail("--instrument: the library has no instr_init");
+    static const instr_abi::Api api{&InstrPortCount, &InstrFlowCount, &InstrPort, &InstrFlow, &InstrQueued, &InstrPaused,
+                                    &InstrDelivered, &InstrSent, &InstrColumns, &InstrRow, &InstrFail};
+    auto sym = [&](const char* name, auto& fn) {
+        fn = (std::remove_reference_t<decltype(fn)>)dlsym(h, (std::string("instr_") + name).c_str());
+        if (fn)
+            g_instrEvents.push_back(name);
+    };
+    sym("start", g_instr.start);
+    sym("tick", g_instr.tick);
+    sym("enqueue", g_instr.enqueue);
+    sym("dequeue", g_instr.dequeue);
+    sym("mark", g_instr.mark);
+    sym("drop", g_instr.drop);
+    sym("pause", g_instr.pause);
+    sym("send", g_instr.send);
+    sym("forward", g_instr.forward);
+    sym("done", g_instr.done);
+    sym("end", g_instr.end);
+    if (g_instr.tick && !(g_instrEvery >= 1e-5 && g_instrEvery <= g_simTimeMs / 1000.0))
+        Fail("--instrumentEvery: a step in seconds of at least 1e-5 and at most the simulated time, for tick");
+    g_instrFile = fopen((g_outDir + "/" + g_instrOut).c_str(), "w");
+    if (!g_instrFile)
+        Fail("--instrumentOut: cannot write " + g_outDir + "/" + g_instrOut);
+    // the ports: the ports record's rows (g_devs order); leaves and spines numbered by node id, as the probe does
+    std::vector<char> isLeaf(g_nodes.size(), 0);
+    for (auto& di : g_devs)
+        if (!g_isSwitch[di.node] && g_isSwitch[di.peer])
+            isLeaf[di.peer] = 1;
+    std::vector<int> leafIdx(g_nodes.size(), -1), spineIdx(g_nodes.size(), -1);
+    int nl = 0, ns = 0;
+    for (uint32_t n = 0; n < g_nodes.size(); n++)
+        if (isLeaf[n])
+            leafIdx[n] = nl++;
+        else if (g_isSwitch[n])
+            spineIdx[n] = ns++;
+    g_instrPorts.assign(g_devs.size(), instr_abi::Port{-1, -1, -1, -1, -1});
+    g_instrMmu.assign(g_devs.size(), nullptr);
+    for (uint32_t d = 0; d < g_devs.size(); d++)
+    {
+        const DevInfo& di = g_devs[d];
+        instr_abi::Port& p = g_instrPorts[d];
+        p.id = (int)d;
+        int ck = CableKind(di);
+        uint32_t a = di.node, b = di.peer;
+        if (!g_isSwitch[a])
+            p.server = (int)a, p.leaf = leafIdx[b];
+        else if (isLeaf[a])
+        {
+            p.leaf = leafIdx[a];
+            if (!g_isSwitch[b])
+                p.kind = 0, p.server = (int)b;
+            else
+                p.kind = ck == 2 ? 2 : 1, p.spine = spineIdx[b];
+        }
+        else
+        {
+            p.spine = spineIdx[a];
+            p.leaf = leafIdx[b];
+            if (isLeaf[b])
+                p.kind = ck == 2 ? 4 : 3;
+        }
+        if (g_isSwitch[a])
+            g_instrMmu[d] = PeekPointer(DynamicCast<SwitchNode>(g_nodes[a])->m_mmu);
+    }
+    g_instrFlows.clear();
+    for (uint32_t i = 0; i < g_flows.size(); i++)
+        g_instrFlows.push_back(instr_abi::Flow{(int)i, (int)g_flows[i].src, (int)g_flows[i].dst, i < g_flowCross.size() && g_flowCross[i] == 1,
+                                               (double)g_flows[i].size});
+    g_instrMaxSent.assign(g_flows.size(), 0);
+    g_instrDone.assign(g_flows.size(), 0);
+    g_instrOn = true;
+    init(&api);
+    // only the events the library has are listened to
+    for (uint32_t d = 0; d < g_devs.size(); d++)
+    {
+        const DevInfo& di = g_devs[d];
+        if (g_isSwitch[di.node] && g_instr.enqueue)
+            di.dev->TraceConnectWithoutContext("QbbEnqueue", MakeBoundCallback(&InstrOnEnqueue, d));
+        if (g_isSwitch[di.node] && g_instr.dequeue)
+            di.dev->TraceConnectWithoutContext("QbbDequeue", MakeBoundCallback(&InstrOnDequeue, d));
+        if (g_instr.pause)
+            di.dev->TraceConnectWithoutContext("QbbPfc", MakeBoundCallback(&InstrOnPfc, d));
+        if (!g_isSwitch[di.node] && g_instr.send)
+            di.dev->TraceConnectWithoutContext("RdmaQpDequeue", MakeCallback(&InstrOnSend));
+    }
+    if (g_instr.mark)
+    {
+        g_instrPrevMark = SwitchNode::s_markHook;
+        SwitchNode::s_markHook = MakeCallback(&InstrOnMark);
+    }
+    if (g_instr.drop)
+        SwitchNode::s_noRoomHook = MakeCallback(&InstrOnNoRoom);
+    if (g_instr.forward)
+        SwitchNode::s_passHook = MakeCallback(&InstrOnPass);
+    if (g_instr.start && g_instrOn)
+        g_instr.start();
+    if (g_instr.tick)
+        Simulator::Schedule(NanoSeconds((uint64_t)llround(g_instrEvery * 1e9)), &InstrTick);
+}
+
+// after the simulation: the tick at its end (an event at the stop time itself does not run), end(), the record's summary
+static void
+InstrumentFinish()
+{
+    double endS = SimEnd().GetSeconds();
+    if (g_instrOn && g_instr.tick && g_instrTickT + g_instrEvery <= endS + 1e-12) // the tick due at the end did not run
+        g_instr.tick(endS);
+    if (g_instrOn && g_instr.end)
+        g_instr.end(endS);
+    if (g_instrFile)
+        fclose(g_instrFile);
+    std::ofstream o(g_outDir + "/instrument.json");
+    std::string err;
+    for (char c : g_instrError)
+        err += c == '"' || c == '\\' ? ' ' : c;
+    o << "{\"rows\": " << g_instrRows << ", \"cut\": " << (g_instrCut ? "true" : "false") << ", \"columns\": " << g_instrCols
+      << ", \"error\": " << (err.empty() ? "null" : "\"" + err + "\"") << ", \"events\": [";
+    for (size_t i = 0; i < g_instrEvents.size(); i++)
+        o << (i ? ", " : "") << "\"" << g_instrEvents[i] << "\"";
+    o << "]}\n";
+}
+
 int
 main(int argc, char* argv[])
 {
@@ -1657,6 +2144,9 @@ main(int argc, char* argv[])
     // not a Flag: summary.json lists the settings of the simulation, and the probe changes none of them
     cmd.AddValue("probe", "probe.csv and probe.json, a finer record that only listens: seconds between two rows (0: none)", g_probeS);
     cmd.AddValue("probePorts", "with --probe: also each switch port's own columns in probe.csv, after the others (0: no, 1: yes)", g_probePorts);
+    cmd.AddValue("instrument", "the researcher's own measuring code: a library the harness built (empty: none)", g_instrPath);
+    cmd.AddValue("instrumentEvery", "with --instrument: seconds between two of its ticks", g_instrEvery);
+    cmd.AddValue("instrumentOut", "with --instrument: its record's file in the output folder", g_instrOut);
     Flag(cmd, "spines", "fat tree: spine switches", g_spines);
     Flag(cmd, "leaves", "fat tree: leaf switches", g_leaves);
     Flag(cmd, "hostsPerLeaf", "fat tree: servers per leaf", g_hostsPerLeaf);
@@ -2086,6 +2576,8 @@ main(int argc, char* argv[])
     SwitchNode::s_forwardHook = MakeCallback(&OnForward);
     if (g_probeS > 0)
         ProbeStart();
+    if (!g_instrPath.empty())
+        InstrumentStart();
     if (g_testDropFlow >= 0 && (uint64_t)g_testDropFlow < g_flows.size())
         SwitchNode::s_dropHook = MakeCallback(&OnTestDrop);
     Simulator::Run();
@@ -2098,6 +2590,8 @@ main(int argc, char* argv[])
     g_series.close();
     if (g_probeS > 0)
         ProbeFinish();
+    if (!g_instrPath.empty())
+        InstrumentFinish();
 
     // ---- results
     int64_t endNs = SimEnd().GetNanoSeconds();

@@ -247,6 +247,10 @@ class SwitchNode : public Node
     // scratch/longcable/ --probe: when set, told of each data packet this switch marks (node id, egress port),
     // after the mark is set. It only listens.
     static Callback<void, uint32_t, uint32_t> s_markHook;
+    // scratch/longcable/ --instrument: when set, told of every packet this switch passes (node id, ingress port, egress port,
+    // header, bytes), and of each it has no room for (the same, after it is counted in m_dropAdmissionPkts). They only listen.
+    static Callback<void, uint32_t, uint32_t, uint32_t, const CustomHeader&, uint32_t> s_passHook;
+    static Callback<void, uint32_t, uint32_t, uint32_t, const CustomHeader&, uint32_t> s_noRoomHook;
 
     static TypeId GetTypeId(void);
     SwitchNode();

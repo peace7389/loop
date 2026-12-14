@@ -123,6 +123,8 @@ SwitchNode::SetFatTreeAdaptiveShort()
 Callback<void, uint32_t, uint32_t, uint32_t, const CustomHeader&> SwitchNode::s_forwardHook;
 Callback<bool, uint32_t, const CustomHeader&> SwitchNode::s_dropHook;
 Callback<void, uint32_t, uint32_t> SwitchNode::s_markHook;
+Callback<void, uint32_t, uint32_t, uint32_t, const CustomHeader&, uint32_t> SwitchNode::s_passHook;
+Callback<void, uint32_t, uint32_t, uint32_t, const CustomHeader&, uint32_t> SwitchNode::s_noRoomHook;
 
 void
 SwitchNode::SetFeedbackRouting(uint32_t mode)
@@ -955,6 +957,8 @@ SwitchNode::SendToDev(Ptr<Packet> p, CustomHeader& ch)
         uint32_t inDev = t.GetFlowId();
         if (!s_forwardHook.IsNull())
             s_forwardHook(GetId(), inDev, (uint32_t)idx, ch);
+        if (!s_passHook.IsNull())
+            s_passHook(GetId(), inDev, (uint32_t)idx, ch, p->GetSize());
         if (qIndex != 0)
         { // not highest priority
             if (m_mmu->CheckIngressAdmission(inDev, qIndex, p->GetSize()) &&
@@ -967,6 +971,8 @@ SwitchNode::SendToDev(Ptr<Packet> p, CustomHeader& ch)
             {
                 m_dropAdmissionPkts[inDev]++;
                 m_dropAdmissionBytes[inDev] += p->GetSize();
+                if (!s_noRoomHook.IsNull())
+                    s_noRoomHook(GetId(), inDev, (uint32_t)idx, ch, p->GetSize());
                 return; // Drop
             }
             if (m_bubbleEnabled && qIndex == m_bubbleQIndex)

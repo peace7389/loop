@@ -1,0 +1,15 @@
+# Never in the image: people's access keys and visits (not in git either), the sessions (mounted instead), the local ns-3 tree (the image
+# builds its own from the stock release), git's history, and caches.
+checks/access.json
+checks/people.jsonl
+checks/visits.jsonl
+checks/exports
+sessions
+ns-3.49
+*.tar.bz2
+.git
+.claude
+**/__pycache__
+*.pcap
+flowmon.xml
+harness/loop.log
