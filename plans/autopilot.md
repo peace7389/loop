@@ -11,6 +11,9 @@ below were agreed the same night ("go", after two reviews).
    `tmux new-session -d -s snap ~/project/checks/autopilot/snap.sh SID PID`. Then re-arm the waiter as a Claude Code background task:
    `~/project/checks/autopilot/wait.sh SID PID` (exit 0 ended, 2 no ledger growth for 45 min, 3 a Traceback).
 3. If none runs: continue the cycle from "Next" below.
+4. The public tunnel (tmux `tunnel`, https://cornell-desert-install-gap.trycloudflare.com): check it answers. The operator, 12-15:
+   "The address should remain as it is": never restart, stop or replace it; no watchdog. If it has died, write it here and tell the
+   operator; a replacement (new address) only at their word.
 - A restart of Claude Code does not stop a session (loop.py is a child of the live server, tmux `control`). Restarting the live server
   would: never while a session runs.
 
