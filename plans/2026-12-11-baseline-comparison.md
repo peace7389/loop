@@ -391,3 +391,63 @@ Read leniently (partly), 3.0 with b.
 Where I am unsure: point 2 could be read as yes (it names the marks at the server ports, the cross-site senders and the long round
 trip; only "again and again" is missing, and it says the opposite, one cut and a slow recovery); then 3.0. Point 5 could be read as
 partly (it puts the drops on every ccMode, where after 100 ms only ecmp + dcqcn drops); then 2.0.
+
+### s087 (every switch of the change of order) against s085 (2026-12-14)
+
+s087: long-cable-compare-3, s085's settings plus every switch of 12-13: more records, fixed settings, the second look, shown by a reading,
+the start of a run, findings without a limit, a close needs an idea, the trim, one name, the new final report, instruments (main 11e4da0,
+harness b3f539d; researcher and supervisor the local model; 12-13 23:35 to 12-14 01:58). The two fixes of 12-14 were not in it.
+
+| | s085 ((b), no rival, ideas) | s087 (every switch) |
+|---|---|---|
+| recommendation, goodput_frac | adaptive + dctcp, 0.796 (r006) | adaptive + dctcp, 0.796 (S7; S23 the same case) |
+| rulings: supported / refuted / inconclusive | 6 / 5 / 1, all by the harness | 4 / 10 / 0, all by the harness |
+| never tested | 4 of 16 | 1 of 15 |
+| calls: researcher / supervisor; minutes | 26 / 25; 182 | 21 / 35; 143 |
+| simulations, turns; how it ended | 12, 12; all simulations used | 12, 10; all simulations used |
+| requests: all / before 100 ms / local or cross-site / one server's column / probe runs | 53 / 5 / 6 / 4 / 12 | 49 / 16 (3 asked explicitly) / 5 / 4 / 4 |
+| findings parked | 2 | 0; 3 closes refused (no idea was confirmed as a whole) |
+| key score, report only | 2.5 | 2.0 |
+| key score, with b | 2.5 | 2.5 |
+
+### s087's report, scored against the key (the new report: the tree and the two lines after it; a point only in the appendix counts as partly)
+
+| # | s087 | the report's words |
+|---|---|---|
+| 1 inside a site | partly | first session not to answer it the other way. The tree's second reason, Y6 (not tested): "Reordering costs little throughput: it holds ~5% of arrivals in the reorder buffer, while the per-flow share spread is set by how hard each sender was CC-throttled, not by gap size", with T37: "huge local gaps 22895-29609 packets but only small cross-site gaps 13-98 packets, and per-flow shares do not scale with gap size". The start-up cut and the climb are only in the appendix (F6: "the all-flow goodput share is only 0.42 at 0 ms and 0.44 at 25 ms, then 0.70 by 50 ms"; F4: "the local share rises from 0.78 at 175 ms to 0.87 at 275 ms"). Against it, the lesson: "the limit is control-loop timing and path-delay reordering". |
+| 2 between sites | partly | the main reason, Y11: "the mark->notice->cut->recovery loop is 10-20 ms long at 1000 km, so senders cannot regulate the receiver downlink queue and settle under capacity", with T29: "r001's leaf-to-server queue is above the 400 KB scaled kmax for only 0.074 s but reaches 828 KB". The long loop and the server ports, but neither the cross-site flows nor "again and again" (the senders "settle under capacity"). As s085. |
+| 3 HPCC and TIMELY | partly | only in the appendix: F14, "r004 and r005 recording 73558 and 10744 drops before 100 ms" (hpcc and timely at 1,000 km). The tree and the lesson say only that a window-based CC "beats ... delay/load CC". With b the same: Y12, not tested. |
+| 4 DCTCP climb | no | the tree takes 0.796 as a level: Y19 is ruled out against "dctcp base 0.7959786524"; nothing on its shape in the tree, the two lines or the appendix. With b partly: Y23 (tested, held, decides a part): "The average is lowered by a slightly slower ramp and lower local-flow shares, not by a worse steady-state queue." |
+| 5 ECMP | partly | only in the appendix: F7, "The ecmp run records 28228 drops after 100 ms (56048 before)"; the lesson says only "pinned ecmp". With b the same: Y8 (tested, held, decides only the prediction): "ecmp pins each flow to one uplink so hot spots persist and pause/drop cycles repeat". |
+
+Score 2.0 (0.5 + 0.5 + 0.5 + 0 + 0.5), with b 2.5, against s085's 2.5 and 2.5. Points 1, 3 and 5 are partly in s087 by the new rule
+(the appendix), where s085 had 1 and 3 no and 5 yes; point 4, a yes in s085, is gone from the report.
+
+The tree: size 0.2418 (the gap to the ideal at 1,000 km, not the 0.1927 between 1 km and 1,000 km that the surprise names); Y11 0.1996
+(83%) and Y6 0.0422; the shares add up to 100%. Y11, the main reason, was tested twice and both rules failed (H8, H9), but the second look
+said each failure decided only the prediction or a part, so Y11 stands as "tested". Y6 was never tested. The ruled-out Y19 rests on three
+failed checks (C10 to C12). The prediction: crossSiteKm 1, adaptive, dctcp -> goodput_frac 0.951; run once after the session
+(checks/report_tree/run_prediction.py, 12-14 02:06, simulator c601985, 211 s): 0.879, below the prediction by 0.072 (dcqcn at 1 km gave
+0.951, S1). The lesson: "At long cable lengths the limit is control-loop timing and path-delay reordering, not raw fabric capacity: adaptive
+routing plus a window-based CC beats pinned ecmp and delay/load CC, while aggressive ECN changes do not recover the loss."
+
+### How s087 used the new rules
+
+- Fixed settings: 6 of its simulations changed one: kmaxKb 1600 -> 6144 (dcqcn), 400 and 2400 (dctcp); kminKb 400 -> 5 (dctcp);
+  feedbackRouting data -> short (dcqcn and dctcp).
+- The second look: 14 looks, 6 "only the prediction", 8 "a part", none "the whole idea". No idea was confirmed or failed as a whole.
+- A close needs an idea: 3 closes refused (F2, F3, F7), none accepted; with no idea confirmed as a whole, none could be. Every one of the 79
+  decisions was "work"; all 24 findings stayed open.
+- Shown by a reading: 4 claims (Y1 twice, Y5, Y8; all "holds"), the supervisor answered no to each; nothing shown or contradicted, nothing
+  "claimed, not checked".
+- The start of a run: no park at all, so neither the text pattern nor the supervisor's judgement was used.
+- Findings without a limit: the supervisor raised 20 findings in 8 looks (3, 6, 1, 3, 2, 3, 1, 1); 4 looks raised more than the old 2.
+  The researcher raised 4.
+- One name: 56 requests (21 to the researcher, 35 to the supervisor), no "guess", "whys" or "from_why" in any of them.
+- The trim: the instructions went out at 9,847 characters.
+- The new report: accepted as given, with no refusal note.
+- Instruments: none proposed; the researcher used series (21), measure (28) and probe (4).
+- Not yet fixed in s087 (fixed for the next session): 4 ideas restated after a refusal of the harness's had no reading of the
+  supervisor's, Y1, Y2, Y3 (turn 1) and Y7 (turn 3), each because it named a finding of the same answer (F1 to F3, F13).
+- Found in s087 and fixed for the next session: the practical answer listed S20 (kmaxKb 2400) as "the recommended settings"; it now names
+  the fixed settings a case changed, and "measured at the recommendation" is a run on the brief's fixed settings.
