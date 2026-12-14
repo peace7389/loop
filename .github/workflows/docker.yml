@@ -32,10 +32,17 @@ jobs:
       - name: the simulators give the stored results
         run: docker run --rm -v "$PWD/sessions:/home/loop/project/sessions:ro" loop:test python3 docker/smoke.py
       - name: the instrument sandbox holds inside the container
-        run: >-
-          docker run --rm loop:test bash -c 'mkdir -p /tmp/scratch_sb &&
-          gcc -O1 -pthread -o /tmp/scratch_sb/hostile checks/instruments/hostile.c &&
-          python3 -I checks/instruments/sandbox_check.py /tmp/scratch_sb/run /tmp/scratch_sb/hostile'
+        # its result lines also as annotations: they are public, the job's log is shown to the repository's admins only
+        run: |
+          set +e
+          out=$(docker run --rm loop:test bash -c 'mkdir -p /tmp/scratch_sb &&
+            gcc -O1 -pthread -o /tmp/scratch_sb/hostile checks/instruments/hostile.c &&
+            python3 -I checks/instruments/sandbox_check.py /tmp/scratch_sb/run /tmp/scratch_sb/hostile' 2>&1); rc=$?
+          echo "$out"
+          level=$([ $rc = 0 ] && echo notice || echo error)
+          echo "$out" | grep -E 'FAIL|^PASS|sandbox:|rror' | head -9 | while IFS= read -r l; do echo "::$level title=sandbox check::$l"; done
+          [ $rc = 0 ] || echo "$out" | tail -3 | while IFS= read -r l; do echo "::error title=sandbox check (end)::$l"; done
+          exit $rc
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
