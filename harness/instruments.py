@@ -348,16 +348,31 @@ def proof_said(name, says, got):
 
 
 # ------------------------------------------------------------------------------------------------ what the agents are told
-def told():
-    """The tool's line (the BRIEF's tools, beside series and measure): what an instrument is, the header, what happens to it."""
-    return ("Your own measuring code, run inside the simulator while a stored simulation runs again: the answer's field instrument (null when you "
-            "write none). C++ written against this header, which is all there is:\n" + HEADER.read_text() +
+# B7 of s088's review (--instrument-example on; the operator, 2026-12-14): in s088's turn 2 the researcher was unsure whether an instrument belongs
+# to an experiment, judged it complex and never came back to it. With the switch on, the tool's line says plainly what the field is, and ends with
+# one short worked example (checks/after_s088/test_b7.py passes its code through check_text).
+PLAIN_START = ("Your own measuring code, in the answer's own field instrument (null when you write none), apart from any experiment: it names 1 to 3 "
+               "stored simulations by their run ids, each is run again with it listening, and it costs no simulation of the budget. ")
+EXAMPLE_CODE = ("std::map<int, double> b;\n"
+                "void start() { columns(\"flow,long_bytes\"); }\n"
+                "void forward(double t, const Port& in, const Port& out, const Pkt& k) { if (out.kind == 2 && k.data && k.flow >= 0) b[k.flow] += k.bytes; }\n"
+                "void end(double t) { for (int f = 0; f < flows(); f++) row({(double) f, b[f]}); }\n")
+EXAMPLE = (" An example, the data bytes of each flow sent up the long cables in r011: says \"data bytes of each flow sent up the long cables\", runs "
+           "[\"r011\"], every null, reproduces null, none_because \"no record of the run counts a flow's bytes on the long cables\", code:\n" + EXAMPLE_CODE
+           + "Its record is then read as I1_long_bytes, over the flows.")
+
+
+def told(plain=False):
+    """The tool's line (the BRIEF's tools, beside series and measure): what an instrument is, the header, what happens to it. plain: B7's words
+    and example (--instrument-example on)."""
+    return ((PLAIN_START if plain else "Your own measuring code, run inside the simulator while a stored simulation runs again: the answer's field instrument (null when you "
+            "write none). ") + "C++ written against this header, which is all there is:\n" + HEADER.read_text() +
             "Before it runs, the supervisor reads it: does it only read, and does it measure what its sentence (says) says? A no comes back to you. "
             "Then it is built (an error comes back at the next turn) and each run named is simulated again with it (about 4 minutes): the run's own "
             "files must come out byte for byte as stored, or its record is thrown away. Where its record can give a number the run already has "
             "(series, flow_rate, flows, ports), name it in reproduces: the record must give that number first. In a record by port or by flow, a "
             "column named as a number of the ports or flows record (pauses, drop_pkts, sent_bytes; pkts_sent, resent_pkts, ...) is checked the same "
-            "way: it must equal the run's own at every port or flow." + READ_TOLD)
+            "way: it must equal the run's own at every port or flow." + READ_TOLD + (EXAMPLE if plain else ""))
 
 
 READ_TOLD = (" A record kept is read as the others: series(run_id, record=\"I1\"), and measure with its columns as I1_<column> (over the time; over "
