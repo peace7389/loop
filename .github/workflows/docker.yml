@@ -30,7 +30,7 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: the simulators give the stored results
-        run: docker run --rm -v "$PWD/sessions:/home/loop/project/sessions:ro" loop:test python3 docker/smoke.py
+        run: docker run --rm -e GITHUB_ACTIONS -v "$PWD/sessions:/home/loop/project/sessions:ro" loop:test python3 docker/smoke.py
       - name: the instrument sandbox holds inside the container
         # its result lines also as annotations: they are public, the job's log is shown to the repository's admins only
         run: |
