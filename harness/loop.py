@@ -3143,12 +3143,13 @@ def trim(ex, brief, ledger):
     needs = [{**n, "simulations": [l for l in n.get("simulations") or [] if l in left_labels]} for n in ex.get("needs") or [] if isinstance(n, dict) and n.get("for") in tests]
     return {**ex, "runs": kept, "decision_rules": rules, "tests": tests, "needs": needs, "control": ex.get("control") if ex.get("control") in left_labels else None}, cuts
 
-def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervised=False, ground=None, short=False, restate=None):
+def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervised=False, ground=None, short=False, restate=None, second=False):
     """The parts of an answer that can be used, and the parts that cannot, each with the reason: (ok, refused).
     ok = {verdicts, drop, hypotheses, experiment, report, budget_request}; refused = [(part, reason), ...].
     A refused part is left out and the rest is accepted. mode: None for an ordinary turn; "budget" for the last turn
     after the budget is used up (no experiment); "report" for a last turn that accepts only the final report; "free" for one of the FREE_TURNS
-    after the budget is used up: an ordinary turn whose experiment may use only simulations already run, and no budget_request."""
+    after the budget is used up: an ordinary turn whose experiment may use only simulations already run, and no budget_request.
+    second: the turn's second attempt (a last turn's report the new form's check refuses is then accepted with a note, see LAST_TRY)."""
     free, mode = mode == "free", (None if mode == "free" else mode)
     text = lambda v: isinstance(v, str) and bool(v.strip())
     st, checked = states(ledger)
@@ -3574,6 +3575,8 @@ def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervi
         waiting = sorted((h for h in checked if st.get(h) == "open"), key=lambda h: int(h[1:]))  # tested, and not judged even by this answer
         if REPORT_TREE["on"] and supervised:   # the new final report (2026-12-13): its own check, and A3's three parts are gone
             why, lacks = tree_problem(report, brief, set(kinds), ledger), []
+            if why and second and mode in ("budget", "report"):   # LAST_TRY: a last turn's second attempt keeps its report, with a note
+                ok["report_note"], why = why, None
         else:
             why = check_report(report, brief, set(kinds), ledger, lean=supervised)  # the ledger's ids, and those of the verdicts accepted from this same answer
             lacks = report_lacks(report) if supervised and not why else []   # A3 (2026-12-08)
@@ -3768,6 +3771,10 @@ TREE_ITEM = ("7. report: null until you can answer the task; then the final repo
              "tested states the same claim, \"H4: same claim as H9\"). The harness adds how each record is known, the sum of the shares, the best measured "
              "settings, and an appendix with the other findings and every idea.")
 TREE_REASONS = (2, 4)
+# LAST_TRY (part of --report-tree; the operator, 2026-12-14, after s088's review): the new form's check refused a report in any turn, the last one too,
+# and two refusals in a last turn (modes budget and report) left the session without a report. The operator's rule of 2026-12-04 ("on the last turn
+# accept the report with a note") reached only A3's three parts. Now the first attempt of a last turn is refused as before, so the researcher sees why
+# and can mend it, and its second attempt is accepted with a note saying what the check found (sort_out, second; the loop writes the note).
 
 
 def tree_format(rp, outputs):
@@ -6370,7 +6377,7 @@ def main():
                     parsed = findings_in_whys(findings_fill(parsed), ledger)
                 if arm == "supervised" and BATCH_FIRST and isinstance(parsed, dict) and mode in (None, "free"):
                     prefetch(parsed, mode)   # one request for the reply's new guesses and tests (stage 4 of the coherence audit, 2026-11-22)
-                ok, no = sort_out(parsed, brief, ledger, max(0, budget - sims), mode, insist=not asked, judge=judge, supervised=arm == "supervised", ground=ground_fn if arm == "supervised" else None, short=short, restate=restate_fn if arm == "supervised" and RESTATE_GUESSES else None)
+                ok, no = sort_out(parsed, brief, ledger, max(0, budget - sims), mode, insist=not asked, judge=judge, supervised=arm == "supervised", ground=ground_fn if arm == "supervised" else None, short=short, restate=restate_fn if arm == "supervised" and RESTATE_GUESSES else None, second=_attempt > 0)
                 rq = [] if mode not in (None, "free") else (parsed.get("requests") or [])[:LOOKS if arm == "supervised" else REQUESTS_MOST]   # a free turn may look too (s048, 2026-11-22)   # looking is cheap in the supervised arm: more requests in one turn
                 if any(r.startswith(WAIT) for _, r in no):  # said once; the note shows it, and the report is then taken as it comes
                     asked = need_now = True
@@ -6579,9 +6586,16 @@ def main():
                 if IDEAS["on"]:   # --ideas on (2026-12-12): beside each claim the rulings it cites, and the ideas with their standing, from the ledger
                     report = ideas_in_report(report, ledger)
                 if REPORT_TREE["on"]:   # --report-tree on (2026-12-13): what the harness adds to the new final report
-                    report = tree_in_report(report, ledger, brief)
+                    try:
+                        report = tree_in_report(report, ledger, brief)
+                    except Exception as e:   # LAST_TRY: a report kept although its check refused it may lack what the additions read; it is kept without them
+                        if not ok.get("report_note"):
+                            raise
+                        report = {**report, "added": {"not_added": f"{type(e).__name__}: {' '.join(str(e).split())[:200]}"}}
                 if ok.get("report_lacks"):   # A3 (2026-12-08): a last turn's report without them, accepted all the same
                     _note(ledger, turn, "report", f"accepted without {' and '.join(ok['report_lacks'])}: this is the last turn, and a report refused here would leave the session without one", refused=False)
+                if ok.get("report_note"):   # LAST_TRY: the new form's report of a last turn's second attempt, accepted although its check refused it
+                    _note(ledger, turn, "report", f"accepted although {ok['report_note']}: this is the last turn's second attempt, and a report refused here would leave the session without one", refused=False)
             if report is None and seen and seen[0]:   # an answer none of whose parts made a record (each was refused): its observations are kept all the same
                 append(ledger, turn, "note", last, {"observations": seen.pop()}, by="model")
             if report is not None:  # accepted (sort_out): the ledger, report.json, and the session is over
