@@ -31,8 +31,10 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
-- s090 RUNNING (started 11:24, pid 935628; snap in tmux, waiter armed; flags identical to s089's; main ea5a542 + the live server
-  restarted 11:23 for the visitor map). s090 (second run of s089's setup + B1's wider label): when it ends: file it, score it blind (the blind score counts), review it, the
+- s090 started 11:24 (pid 935628), STOPPED 12:22 in its fourth turn (KeyError: 'window' in trim, a harness fault with --change-fixed);
+  fixed + checked + merged (HISTORY), then CONTINUED from its records (POST session s090; body in the scratchpad: session, draft on,
+  temperature 0.3, policy share, baseline true). Counts as the second run if it ends with a report (one crash; a second session in a row
+  without a report would be a stop rule). s090 (second run of s089's setup + B1's wider label): when it ends: file it, score it blind (the blind score counts), review it, the
   four points (`four_points.py`); then judge s089's setup on its two runs (rule 5).
 - Then s091 is the hold-out (every third session; body_holdout.json, with s090's setup), its first run = its baseline.
 - Then s092 and s093: the setup + --shown-same-answer (first in the queue below); s094 hold-out; and so on.
@@ -94,7 +96,7 @@ Scores: report only (with b). "Mine" from plans/2026-12-11-baseline-comparison.m
 | s087 | compare-3 | 12-14 order | 2.0 (2.5) | 2.5 (2.5) | | |
 | s088 | compare-3 | s087 + both 12-14 fixes, trim | 2.5 (3.0) | 2.0 (2.5) | | reviewed: B1-B7 |
 | s089 | compare-3 | s088 + B1, B2, B3, B5 | 1.5 (1.5) | 1.5 (1.5) | autopilot 1 | ended 03:48, 11 turns, 12 sims; B1 sent back once (0.95 = r002's 0.951), then 0.94 escaped the 0.01 match; recommendation dcqcn kmin 1600/kmax 3200 0.840; filed 17594f9 |
-| s090 | compare-3 | s089's (second run) + B1 label after a send-back | | | autopilot 2 | running |
+| s090 | compare-3 | s089's (second run) + B1 label after a send-back | | | autopilot 2 | stopped 12:22 in turn 4 (KeyError, fixed), continued |
 
 ## Queue of planned changes
 
