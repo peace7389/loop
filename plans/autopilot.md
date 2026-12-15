@@ -10,12 +10,36 @@ below were agreed the same night ("go", after two reviews).
 2. If one runs: `tmux ls` must show `snap` (the 15-minute committer, `checks/autopilot/snap.sh SID PID`); start it if missing:
    `tmux new-session -d -s snap ~/project/checks/autopilot/snap.sh SID PID`. Then re-arm the waiter as a Claude Code background task:
    `~/project/checks/autopilot/wait.sh SID PID` (exit 0 ended, 2 no ledger growth for 45 min, 3 a Traceback).
-3. If none runs: continue the cycle from "Next" below.
+3. If none runs: the runner (tmux `runner`, below) starts the next one by itself; read `checks/autopilot/runner.log` and whether
+   `checks/autopilot/PAUSE` exists (its text says why). Never start a session by hand while the runner is up (the server refuses a
+   second one anyway). Then continue the cycle from "Next" below (filing, the next setup).
 4. The public tunnel (tmux `tunnel`, https://cornell-desert-install-gap.trycloudflare.com): check it answers. The operator, 12-15:
    "The address should remain as it is": never restart, stop or replace it; no watchdog. If it has died, write it here and tell the
    operator; a replacement (new address) only at their word.
 - A restart of Claude Code does not stop a session (loop.py is a child of the live server, tmux `control`). Restarting the live server
   would: never while a session runs.
+
+## The runner (from 2026-12-15 16:47)
+
+The operator, 12-15: "How could I make sure all reserved sessions go without interruption" -> "Do most secure and fast option" ->
+"Make sure everything keeps going [without] human intervention". Until then a session started only if a Claude Code conversation was
+open with its waiter armed: s089 -> s090 lost 7.5 h; s091's end (16:19) was caught only because the operator happened to ask something.
+- `checks/autopilot/runner.py` in tmux `runner` (a loop restarts it if it exits). Every 30 s, when no session runs, it starts the next
+  one 60 s after a clean end (10 min after an unclean one): the first file in `checks/autopilot/queue/` (600, moved to queue/started/
+  with the id), else `checks/autopilot/current_setup.json`, the current setup, as its hold-out every third session (neither of the last
+  two autopilot sessions a hold-out). It starts that session's committer (tmux `snap-SID`) and logs to `checks/autopilot/runner.log`.
+- It only starts what the plan allows (check_body: the two briefs, known switches on/off, trim on, the fixed settings; no session /
+  budget / researcher_model). A queued file it refuses goes to queue/refused/. Model server down, disk under 20 GB, live server down:
+  it waits and goes on by itself.
+- It writes PAUSE and starts nothing when: a session was stopped by hand; two autopilot sessions in a row ended uncleanly (the stop
+  rule); a file it reads could be changed by another account. Deleting PAUSE lets it go on (that session does not pause it again).
+- A session with no ledger growth for 90 min (normal pauses up to 16 min in s085-s091) is stopped through the server and counts as unclean.
+- **My part**: keep current_setup.json equal to the current setup (change it when a setup is judged), put a planned session in queue/
+  when it differs, create PAUSE before a merge or a restart of the live server and delete it after, file every session it started.
+- Checks: `checks/autopilot/test_runner.py` (stand-in server, scratch project: 46 checks, all pass 12-15).
+- Security, 12-15 16:40: `~/project` was writable by the whole "domain users" group (the home folder lets the group in, the umask is
+  002). `chmod -R g-w,o-w ~/project` done (every file was this account's). Still open: the live server runs with umask 002, so the files
+  it writes for a session are group-writable again: restart it with `umask 022` in a gap (PAUSE first, tmux `control`).
 
 ## Current setup
 
@@ -46,6 +70,7 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 - s090 ENDED 14:33 (report in turn 11, 12 simulations, 11 turns); filed: blind 0.5 (1.5), mine 0.5 (1.0); review in
   plans/2026-12-11-baseline-comparison.md ("s090 ..."); s089's setup judged (above).
 - s092 RUNNING since 16:21 (pid 1417805): kept setup (body_s092.json), its second run; snap in tmux `snap`, the waiter armed.
+  After it, the runner starts s093 (current_setup.json = body_s092.json, main brief), then s094 as the hold-out, by itself.
   --shown-same-answer still has no server field, so it moves one session on (plan below).
 - s091 ENDED 16:19 (8 turns, 12 sims, report given in the last turn); TO FILE: blind score with the hold-out checklist, review.
   It had been RUNNING since 14:34 (pid 1248784): the hold-out (body_holdout.json, s090's setup), its first run = its baseline. snap in tmux `snap`,

@@ -15,3 +15,9 @@ checks/traffic.jsonl
 checks/rdns.json
 # the worktrees of Claude Code's build workers (2026-12-11: snapshot.sh staged two of them as embedded repositories)
 .claude/worktrees/
+# the autopilot runner's own state (checks/autopilot/runner.py, 2026-12-15): its log, a pause and what it stopped or paused for
+checks/autopilot/PAUSE
+checks/autopilot/runner.log
+checks/autopilot/runner_stopped.json
+checks/autopilot/runner_paused_for
+checks/autopilot/queue/

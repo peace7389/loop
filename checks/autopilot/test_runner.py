@@ -1,0 +1,135 @@
+"""Checks of checks/autopilot/runner.py against a stand-in server and a scratch project (nothing real starts).
+    ~/miniforge3/bin/python3 test_runner.py SCRATCH_DIR     (TPORT: a free port for the stand-in, default 8657)"""
+import http.server, json, os, shutil, subprocess, sys, threading, time
+from pathlib import Path
+RUNNER = "/home/chunguck.kim/project/checks/autopilot/runner.py"
+ROOT = Path(sys.argv[1]); PORT = int(os.environ.get("TPORT", "8657"))
+S = {"status": {}, "code": 200, "answer": {"id": "s093", "pid": 4242}, "model": True, "posts": []}
+class H(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def send(self, code, obj):
+        b = json.dumps(obj).encode(); self.send_response(code); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(b)
+    def do_GET(self):
+        if self.path == "/api/status": return self.send(200, {"control": True, "session": S["status"]})
+        if self.path == "/v1/models": return self.send(200, {"data": [{"id": "m"}]}) if S["model"] else self.send(500, {"err": 1})
+        self.send(404, {})
+    def do_POST(self):
+        b = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        if self.path == "/api/stop":
+            S.setdefault("stops", []).append(b); return self.send(200, {"stopped": b.get("session")})
+        S["posts"].append(b)
+        self.send(S["code"], S["answer"] if S["code"] == 200 else {"error": "refused"})
+srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
+GOOD = json.load(open("/home/chunguck.kim/project/checks/autopilot/body_s092.json"))
+FAILS = []
+def setup(sessions=(("s091", "long-cable-length", "clean"), ("s092", "long-cable-compare-3", "clean")), queue=(), current=GOOD, old=True):
+    shutil.rmtree(ROOT, ignore_errors=True)
+    p = ROOT / "project"; a = p / "checks/autopilot"; a.mkdir(parents=True, mode=0o755); (p / "checks/sessions").mkdir(); os.chmod(p / "checks", 0o755)
+    for x in (ROOT, p): os.chmod(x, 0o755)
+    for sid, brief, end in sessions:
+        d = p / "sessions" / sid; d.mkdir(parents=True); (d / "session.json").write_text(json.dumps({"id": sid, "brief": brief}))
+        if end != "noreport": (d / "report.json").write_text("{}")
+        line = {"clean": f"stopped: session {sid}, all simulations used, report given in the last turn, 12 simulations, 8 turns, ledger x",
+                "model": f"stopped: session {sid}, done by the model, 10 simulations, 10 turns, ledger x",
+                "noreport": f"stopped: session {sid}, all simulations used, report given in the last turn, 12 simulations, 8 turns, ledger x",
+                "outside": f"stopped: session {sid}, stopped from outside, 3 simulations, 2 turns, ledger x",
+                "crash": "Traceback (most recent call last):\nKeyError: 'x'"}[end]
+        lf = p / "checks/sessions" / f"{sid}.log"; lf.write_text(f"cmd\nsession {sid}\n{line}\n")
+        if old: os.utime(lf, (time.time() - 300, time.time() - 300))
+    q = a / "queue"; q.mkdir(mode=0o700)
+    for name, body in queue:
+        (q / name).write_text(json.dumps(body)); os.chmod(q / name, 0o600)
+    if current is not None:
+        (a / "current_setup.json").write_text(json.dumps(current)); os.chmod(a / "current_setup.json", 0o644)
+    S.update(status={}, code=200, answer={"id": "s093", "pid": 4242}, model=True, posts=[])
+    return p
+def run(p, server=f"http://127.0.0.1:{PORT}", **extra):
+    env = {**os.environ, "RUNNER_PROJECT": str(p), "RUNNER_SERVER": server, "RUNNER_MODEL": f"http://127.0.0.1:{PORT}/v1/models",
+           "RUNNER_SNAP": "touch {project}/snap-{sid}-{pid}", **extra}
+    r = subprocess.run([sys.executable, "-I", RUNNER, "--once"], env=env, capture_output=True, text=True, timeout=60)
+    return r.stdout.strip().splitlines()[-1] if r.stdout.strip() else "NO OUTPUT " + r.stderr[-300:]
+def say(name, ok, extra=""):
+    print(("PASS " if ok else "FAIL ") + name + (f"  [{extra}]" if extra else "")); ok or FAILS.append(name)
+paused = lambda p: (p / "checks/autopilot/PAUSE").read_text().strip() if (p / "checks/autopilot/PAUSE").exists() else ""
+
+p = setup(); S["status"] = {"id": "s092", "running": True}; out = run(p)
+say("R1 a session running: nothing started", out == "s092 running" and not S["posts"] and not paused(p), out)
+a = dict(GOOD, number_context=False); b = dict(GOOD, brief="long-cable-length")
+p = setup(queue=(("01_a.json", a), ("02_b.json", b))); out = run(p)
+q = p / "checks/autopilot/queue"
+say("R2 clean end: the first queued file starts, moves to started/, its committer runs", out == "started s093" and S["posts"] == [a]
+    and not (q / "01_a.json").exists() and (q / "started/01_a.s093.json").exists() and (q / "02_b.json").exists() and (p / "snap-s093-4242").exists()
+    and "STARTED s093" in (p / "checks/autopilot/runner.log").read_text(), out)
+say("R2b log and queue are the owner's alone", oct((p / "checks/autopilot/runner.log").stat().st_mode & 0o777) == "0o600" and oct((q / "started").stat().st_mode & 0o777) == "0o700")
+p = setup(sessions=(("s091", "long-cable-length", "clean"), ("s092", "long-cable-compare-3", "model"))); out = run(p)
+say("R2c 'done by the model' counts as clean", out == "started s093" and len(S["posts"]) == 1, out)
+p = setup(sessions=(("s091", "long-cable-length", "clean"), ("s092", "long-cable-compare-3", "outside"))); out = run(p)
+say("R3 newest stopped by hand: PAUSE, nothing started", out == "paused" and not S["posts"] and "by hand" in paused(p), paused(p)[20:100])
+(p / "checks/autopilot/PAUSE").unlink(); out = run(p)
+say("R3b PAUSE deleted by a person: the next one starts, the same session does not pause it again", out == "started s093" and len(S["posts"]) == 1, out)
+for end in ("noreport", "crash"):
+    p = setup(sessions=(("s091", "long-cable-length", "clean"), ("s092", "long-cable-compare-3", end))); out = run(p)
+    say(f"R3c one unclean end ({end}), 5 min ago: waits for the 10 min grace, no PAUSE", "10 min after" in out and not S["posts"] and not paused(p), out[:90])
+    out = run(p, RUNNER_GRACE="200")
+    say(f"R3d one unclean end ({end}), grace over: the next starts", out == "started s093" and len(S["posts"]) == 1, out)
+p = setup(sessions=(("s091", "long-cable-length", "crash"), ("s092", "long-cable-compare-3", "noreport"))); out = run(p, RUNNER_GRACE="0")
+say("R3e two unclean ends in a row: PAUSE (stop rule)", out == "paused" and not S["posts"] and "two sessions in a row" in paused(p), paused(p)[20:120])
+(p / "checks/autopilot/PAUSE").unlink(); out = run(p, RUNNER_GRACE="0")
+say("R3f PAUSE deleted: goes on", out == "started s093", out)
+p = setup(sessions=(("s091", "long-cable-length", "clean"), ("s092", "long-cable-compare-3", "outside")))
+(p / "checks/autopilot/runner_stopped.json").write_text('["s092"]'); out = run(p, RUNNER_GRACE="0")
+say("R3g stopped by the runner itself (stuck): not 'by hand', the next starts", out == "started s093" and not paused(p), out)
+p = setup(sessions=(("s091", "long-cable-length", "clean"), ("s092", "long-cable-compare-3", "clean"), ("s093", "someone-elses-brief", "outside")))
+S["answer"] = {"id": "s094", "pid": 1}; out = run(p)
+say("R3h a colleague's session of another brief stopped by hand: not counted, the next starts", out == "started s094" and not paused(p), out)
+p = setup(); (p / "checks/autopilot/PAUSE").write_text("merge"); out = run(p)
+say("R4 PAUSE present: nothing started, PAUSE kept", out == "paused" and not S["posts"] and paused(p) == "merge", out)
+p = setup(); out = run(p)
+say("R5 queue empty, last two not both main (s091 is a hold-out): current setup on the main brief", out == "started s093" and S["posts"] == [GOOD], str(S["posts"][:1])[:60])
+p = setup(sessions=(("s092", "long-cable-compare-3", "clean"), ("s093", "long-cable-compare-3", "clean"))); out = run(p)
+say("R5b queue empty, last two main: the hold-out", out == "started s093" and S["posts"] == [dict(GOOD, brief="long-cable-length")], str(S["posts"][:1])[:60])
+for name, body in (("trim off", dict(GOOD, trim=False)), ("continue a session", dict(GOOD, session="s050")), ("another brief", dict(GOOD, brief="long-cable-compare-4")),
+                   ("temperature", dict(GOOD, temperature=0.7)), ("budget", dict(GOOD, budget=40)), ("researcher model", dict(GOOD, researcher_model="x")),
+                   ("supervisor not local", dict(GOOD, supervisor_model="deepseek")), ("switch not on/off", dict(GOOD, ideas="yes")), ("not an object", [GOOD])):
+    p = setup(queue=(("01_x.json", body),)); out = run(p)
+    q = p / "checks/autopilot/queue"
+    ok1 = out == "set aside" and not S["posts"] and (q / "refused/01_x.json").exists() and not paused(p)
+    out2 = run(p)
+    say(f"R6 queued file not allowed ({name}): set aside, then the current setup starts", ok1 and out2 == "started s093" and S["posts"] == [GOOD], out)
+p = setup(current=dict(GOOD, trim=False)); out = run(p)
+say("R6a current_setup.json not allowed: waits, no PAUSE, nothing started", out.startswith("waiting: current_setup") and not S["posts"] and not paused(p), out[:80])
+p = setup(queue=(("01_x.json", GOOD),)); os.chmod(p / "checks/autopilot/queue/01_x.json", 0o620); out = run(p)
+say("R6b queued file writable by the group: PAUSE (security)", out == "paused" and not S["posts"] and "someone else" in paused(p), paused(p)[20:120])
+p = setup(); os.chmod(p / "checks/autopilot", 0o775); out = run(p)
+say("R6c the runner's folder writable by the group: PAUSE (security)", out == "paused" and not S["posts"], paused(p)[20:120])
+p = setup(); os.chmod(p / "checks/autopilot/current_setup.json", 0o664); out = run(p)
+say("R6d current_setup.json writable by the group: PAUSE (security)", out == "paused" and not S["posts"], paused(p)[20:120])
+p = setup(); S["model"] = False; out = run(p)
+say("R7 model server not answering: waits, no PAUSE", out.startswith("waiting: the local model") and not S["posts"] and not paused(p), out[:60])
+p = setup(queue=(("01_a.json", GOOD),)); S["code"] = 409; out = run(p)
+say("R8 409 (someone else's session): waits, file kept, no PAUSE", out.startswith("waiting: the server says") and (p / "checks/autopilot/queue/01_a.json").exists() and not paused(p), out[:60])
+p = setup(old=False); out = run(p)
+say("R9 newest ended under 60 s ago: settling", "1 min after" in out and not S["posts"], out)
+p = setup(current=None); out = run(p)
+say("R10 nothing planned: waits, no PAUSE", out.startswith("waiting: the queue is empty") and not S["posts"] and not paused(p), out)
+p = setup(queue=(("01_a.json", GOOD),)); S["code"] = 400; out = run(p)
+say("R11 server refuses a queued file (400): set aside, no PAUSE", out == "set aside" and (p / "checks/autopilot/queue/refused/01_a.json").exists() and not paused(p), out)
+p = setup(); S["code"] = 400; out = run(p)
+say("R11b server refuses the current setup (400): waits, no PAUSE", out.startswith("waiting: the server refused") and not paused(p), out[:60])
+p = setup(); out = run(p, server="http://127.0.0.1:9")
+say("R12 live server down: waits, no PAUSE", out.startswith("waiting: the live server") and not paused(p), out[:50])
+p = setup(); S["answer"] = {"error": "x"}; out = run(p)
+say("R13 answer without id/pid: PAUSE", out == "paused" and "no session id" in paused(p), paused(p)[20:100])
+# stuck: in this process, two rounds with the ledger unchanged and STUCK=0
+p = setup(); led = p / "sessions/s092/ledger.jsonl"; led.write_text("x\n")
+os.environ.update(RUNNER_PROJECT=str(p), RUNNER_SERVER=f"http://127.0.0.1:{PORT}", RUNNER_MODEL=f"http://127.0.0.1:{PORT}/v1/models", RUNNER_STUCK="0")
+sys.path.insert(0, "/home/chunguck.kim/project/checks/autopilot"); import importlib, runner; importlib.reload(runner); runner.QUEUE.mkdir(mode=0o700, exist_ok=True)
+S["status"] = {"id": "s092", "running": True}; S["stops"] = []
+o1 = runner.round_(); o2 = runner.round_()
+say("R15 a session stuck past the limit: stopped through the server, noted as the runner's own stop", o1 == "s092 running" and o2 == "s092 stopped (stuck)"
+    and S["stops"] == [{"session": "s092"}] and json.loads((p / "checks/autopilot/runner_stopped.json").read_text()) == ["s092"], f"{o1} / {o2}")
+led.write_text("x\ny\n"); S["stops"] = []; o3 = runner.round_()
+say("R15b a session whose ledger grows: not stopped", o3 == "s092 running" and not S["stops"], o3)
+for f in ("body_s092.json", "body_s089.json", "body_holdout.json"):
+    say(f"R14 the real {f} passes the body check", runner.check_body(json.load(open(f"/home/chunguck.kim/project/checks/autopilot/{f}"))) is None)
+print(f"{len(FAILS)} failed" if FAILS else "all passed"); srv.shutdown()

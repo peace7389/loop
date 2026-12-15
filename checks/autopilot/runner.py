@@ -1,0 +1,296 @@
+"""Start the planned sessions one after another, without Claude Code or a person (the operator, 2026-12-15: "How could I make sure all
+reserved sessions go without interruption" -> "Do most secure and fast option" -> "Make sure everything keeps going [without] human
+intervention"). Runs in tmux `runner` inside a loop that restarts it; survives restarts of Claude Code and the Mac being off.
+
+Every 30 s, when no session runs: the next session starts 60 s after a clean end, 10 min after an unclean one (crash, no report, stuck):
+  1. the first file in checks/autopilot/queue/ (name order), moved to queue/started/ with the session id once it has started;
+  2. with the queue empty, checks/autopilot/current_setup.json: the current approved setup, never anything new; every third session
+     its hold-out (the same body with brief long-cable-length: when neither of the last two sessions was a hold-out).
+Then it starts the session's 15-minute committer (snap.sh in tmux snap-SID) and writes a line to checks/autopilot/runner.log.
+
+What it does on trouble (it never starts anything the plan does not allow):
+  - two autopilot sessions in a row ended uncleanly (the operator's stop rule), a session was stopped by hand (a person's decision), or
+    a file it reads could be changed by someone else (security): it writes checks/autopilot/PAUSE with the reason and starts nothing
+    until PAUSE is deleted;
+  - a queued file the plan does not allow (check_body) or the server refuses: moved to queue/refused/, the next one is used;
+  - the model server (GPUs 6 and 7) down, under 20 GB free, the live server not answering, current_setup.json refused, an error in
+    this script: written to the log once, tried again (every 30 s; a refused setup every 10 min); nothing starts meanwhile;
+  - a session with no ledger growth for 90 min (normal pauses: up to 16 min in s085-s091; Claude's waiter warns at 45): stopped through
+    the server, counted as unclean.
+To hold it (a merge, a server restart): create PAUSE (any text); to go on: delete PAUSE. Stop it: tmux kill-session -t runner.
+    python3 -I runner.py [--once]      (--once: one round, for the checks)
+Settings for the checks only: RUNNER_PROJECT, RUNNER_SERVER, RUNNER_MODEL, RUNNER_SNAP, RUNNER_SETTLE, RUNNER_GRACE, RUNNER_STUCK."""
+import json, os, re, shlex, shutil, stat, subprocess, sys, time, traceback, urllib.error, urllib.request
+from pathlib import Path
+
+P = Path(os.environ.get("RUNNER_PROJECT", Path.home() / "project"))
+A = P / "checks/autopilot"
+QUEUE, PAUSE, LOG, CURRENT, OWN = A / "queue", A / "PAUSE", A / "runner.log", A / "current_setup.json", A / "runner_stopped.json"
+PAUSED_FOR = A / "runner_paused_for"   # the session a pause was about: once PAUSE is deleted, that session does not pause it again
+SERVER = os.environ.get("RUNNER_SERVER", "http://127.0.0.1:8600")
+MODEL = os.environ.get("RUNNER_MODEL", "http://127.0.0.1:18000/v1/models")
+SNAP = os.environ.get("RUNNER_SNAP", "tmux new-session -d -s snap-{sid} {project}/checks/autopilot/snap.sh {sid} {pid}")
+SETTLE = int(os.environ.get("RUNNER_SETTLE", "60"))
+GRACE = int(os.environ.get("RUNNER_GRACE", "600"))
+STUCK = int(os.environ.get("RUNNER_STUCK", "5400"))
+EVERY = 30
+MAIN, HOLDOUT = "long-cable-compare-3", "long-cable-length"
+CLEAN = ("done by the model", "all simulations used, report given in the last turn")
+BY_HAND = "stopped from outside"
+# what a start file may hold: the switches of the approved setups (control.py's POST /api/session), each on or off, and the fixed
+# settings at the values every autopilot session used. Left out on purpose: session (that continues an old one), budget, max_tokens,
+# researcher_model (all change what is compared); a new switch is added here by hand, deliberately.
+SWITCHES = {"baseline", "no_rival", "change_fixed", "picture", "ideas", "look_for", "test_look", "shown_by_reading", "run_start",
+            "findings_all", "close_by_idea", "trim", "one_name", "report_tree", "records", "instruments", "prediction_source",
+            "number_context", "untested_label", "idle_note", "untested_list", "instrument_example"}
+FIXED = {"draft": "on", "temperature": 0.3, "policy": "share", "arm": "supervised", "supervisor_model": "local"}
+ME = os.getuid()
+STATE = {"said": None, "size": None, "changed": time.time(), "watching": None, "retry_after": 0}
+
+
+def log(text):
+    line = f"{time.strftime('%m-%d %H:%M:%S')} {text}"
+    print(line, flush=True)
+    fd = os.open(LOG, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+    with os.fdopen(fd, "a") as f:
+        f.write(line + "\n")
+
+
+def say_once(text):
+    """A waiting state, written to the log when it begins (not every 30 s)."""
+    if STATE["said"] != text:
+        STATE["said"] = text
+        log(text)
+    return text
+
+
+def pause(reason, about=None):
+    if about:
+        fd = os.open(PAUSED_FOR, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w") as f:
+            f.write(about)
+    fd = os.open(PAUSE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {reason}\n")
+    log(f"PAUSED: {reason}")
+    return "paused"
+
+
+def not_mine_alone(x):
+    st = x.stat()
+    if st.st_uid != ME or st.st_mode & (stat.S_IWGRP | stat.S_IWOTH):
+        return f"{x} could be changed by someone else (owner {st.st_uid}, mode {oct(st.st_mode & 0o777)})"
+    return None
+
+
+def check_body(body):
+    if not isinstance(body, dict):
+        return "not a JSON object"
+    if body.get("brief") not in (MAIN, HOLDOUT):
+        return f"brief {body.get('brief')!r} is not one of the autopilot's two"
+    extra = set(body) - SWITCHES - set(FIXED) - {"brief"}
+    if extra:
+        return f"settings the runner does not start: {sorted(extra)}"
+    bad = [k for k in SWITCHES & set(body) if not isinstance(body[k], bool)]
+    bad += [k for k, v in FIXED.items() if body.get(k) != v]
+    if bad:
+        return f"values not as the plan allows: {sorted(bad)}"
+    if body.get("trim") is not True:
+        return "trim is not on (the plan: keep --trim on)"
+    return None
+
+
+def get(url, timeout=10):
+    with urllib.request.urlopen(url, timeout=timeout) as r:
+        return json.loads(r.read())
+
+
+def post(path, body, timeout=60):
+    req = urllib.request.Request(SERVER + path, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}, method="POST")
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read())
+
+
+def brief_of(d):
+    try:
+        return json.loads((d / "session.json").read_text()).get("brief")
+    except (OSError, ValueError):
+        return None
+
+
+def autopilot_sessions():
+    """Session folders of the two autopilot briefs, oldest first (a colleague's session of another brief is not counted)."""
+    ds = [d for d in (P / "sessions").iterdir() if re.fullmatch(r"s\d+", d.name) and (d / "session.json").is_file()]
+    return [d for d in sorted(ds, key=lambda d: int(d.name[1:])) if brief_of(d) in (MAIN, HOLDOUT)]
+
+
+def ending(sid):
+    """'clean', 'by hand' (stopped from outside, not by this runner) or 'unclean', with the words of the loop's last line."""
+    logf = P / "checks/sessions" / f"{sid}.log"
+    head = f"stopped: session {sid}, "
+    lines = [l for l in logf.read_text(errors="replace").splitlines() if l.startswith(head)] if logf.is_file() else []
+    if not lines:
+        return "unclean", "no stopped line in its log"
+    how = lines[-1][len(head):]
+    if any(how.startswith(c + ", ") for c in CLEAN):
+        return ("clean", how[:60]) if (P / "sessions" / sid / "report.json").is_file() else ("unclean", "no report.json")
+    if how.startswith(BY_HAND + ", ") and sid not in own_stops():
+        return "by hand", how[:60]
+    return "unclean", how[:80]
+
+
+def own_stops():
+    try:
+        return set(json.loads(OWN.read_text()))
+    except (OSError, ValueError):
+        return set()
+
+
+def queued():
+    return sorted(f for f in QUEUE.glob("*.json") if f.is_file())
+
+
+def set_aside(f, why):
+    (QUEUE / "refused").mkdir(mode=0o700, exist_ok=True)
+    f.rename(QUEUE / "refused" / f.name)
+    log(f"SET ASIDE {f.name} (queue/refused/): {why}")
+
+
+def watch(s):
+    """A running session: note when its ledger last grew; stop it through the server after STUCK seconds without growth."""
+    sid = s.get("id")
+    led = P / "sessions" / str(sid) / "ledger.jsonl"
+    size = led.stat().st_size if led.is_file() else 0
+    if STATE["watching"] != sid or size != STATE["size"]:
+        STATE.update(watching=sid, size=size, changed=time.time())
+        return f"{sid} running"
+    if time.time() - STATE["changed"] < STUCK:
+        return f"{sid} running"
+    stopped = own_stops() | {sid}
+    fd = os.open(OWN, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        json.dump(sorted(stopped), f)
+    try:
+        post("/api/stop", {"session": sid})
+        log(f"STOPPED {sid}: no ledger growth for {STUCK // 60} min (counts as an unclean end)")
+    except (OSError, ValueError) as e:
+        log(f"could not stop {sid} ({e}); trying again")
+        return f"{sid} stuck"
+    STATE["changed"] = time.time()
+    return f"{sid} stopped (stuck)"
+
+
+def round_():
+    if PAUSE.exists():
+        return "paused"
+    for x in (Path(__file__).resolve(), Path(__file__).resolve().parent, A, QUEUE, *queued(), *([CURRENT] if CURRENT.exists() else [])):
+        why = not_mine_alone(x)
+        if why:
+            return pause(why)
+    try:
+        st = get(SERVER + "/api/status")
+    except (OSError, ValueError) as e:
+        return say_once(f"waiting: the live server does not answer ({str(e)[:80]})")
+    s = st.get("session") or {}
+    if s.get("running"):
+        return watch(s)
+    ds = autopilot_sessions()
+    if ds:
+        kinds = [ending(d.name) for d in ds[-2:]]
+        newest, (kind, how) = ds[-1].name, kinds[-1]
+        cleared = PAUSED_FOR.is_file() and PAUSED_FOR.read_text().strip() == newest   # a person deleted the PAUSE about it
+        if kind == "by hand" and not cleared:
+            return pause(f"{newest} was stopped by hand ({how}): a person's decision, so nothing more starts until PAUSE is deleted", newest)
+        if len(kinds) == 2 and all(k == "unclean" for k, _ in kinds) and not cleared:
+            return pause(f"two sessions in a row ended uncleanly ({ds[-2].name}: {kinds[0][1]}; {newest}: {how}): the operator's stop rule", newest)
+        logf = P / "checks/sessions" / f"{newest}.log"
+        wait = SETTLE if kind == "clean" or cleared else GRACE   # a person who deleted the PAUSE about it wants it to go on
+        if logf.is_file() and time.time() - logf.stat().st_mtime < wait:
+            return say_once(f"{newest} ended ({kind}: {how}); the next starts {wait // 60} min after its end")
+    try:
+        models = get(MODEL)
+        if not models.get("data"):
+            raise ValueError("no model listed")
+    except (OSError, ValueError) as e:
+        return say_once(f"waiting: the local model server does not answer ({str(e)[:80]})")
+    free = shutil.disk_usage(P).free
+    if free < 20 * 2 ** 30:
+        return say_once(f"waiting: under 20 GB free on the project's disk ({free / 2 ** 30:.1f} GB)")
+    q = queued()
+    if q:
+        f = q[0]
+        try:
+            body = json.loads(f.read_text())
+        except ValueError as e:
+            set_aside(f, f"not JSON ({e})")
+            return "set aside"
+        where = "queue"
+    elif CURRENT.is_file():
+        if time.time() < STATE["retry_after"]:
+            return "waiting: current_setup.json was refused; trying again later"
+        f, where = CURRENT, "current setup"
+        try:
+            body = json.loads(f.read_text())
+        except ValueError as e:
+            return say_once(f"waiting: current_setup.json is not JSON ({e})")
+        if isinstance(body, dict) and len(ds) >= 2 and HOLDOUT not in [brief_of(d) for d in ds[-2:]]:
+            body, where = {**body, "brief": HOLDOUT}, "current setup, hold-out (every third session)"
+    else:
+        return say_once("waiting: the queue is empty and there is no current_setup.json")
+    why = check_body(body)
+    if why:
+        if f != CURRENT:
+            set_aside(f, why)
+            return "set aside"
+        STATE["retry_after"] = time.time() + 600
+        return say_once(f"waiting: current_setup.json is not as the plan allows: {why}")
+    try:
+        got = post("/api/session", body)
+    except urllib.error.HTTPError as e:
+        text = e.read().decode(errors="replace")[:300]
+        if e.code == 409:
+            return say_once(f"waiting: the server says a session is running: {text}")
+        if f != CURRENT:
+            set_aside(f, f"the server refused it ({e.code}): {text}")
+            return "set aside"
+        STATE["retry_after"] = time.time() + 600
+        return say_once(f"waiting: the server refused current_setup.json ({e.code}): {text}")
+    except (OSError, ValueError) as e:
+        return say_once(f"waiting: no answer to the start ({str(e)[:80]})")
+    sid, pid = got.get("id"), got.get("pid")
+    if not (isinstance(sid, str) and re.fullmatch(r"s\d+", sid) and isinstance(pid, int)):
+        return pause(f"the server's answer to {f.name} has no session id and pid: {str(got)[:200]}")
+    if f != CURRENT:
+        (QUEUE / "started").mkdir(mode=0o700, exist_ok=True)
+        f.rename(QUEUE / "started" / f"{f.stem}.{sid}.json")
+    STATE["said"] = None
+    log(f"STARTED {sid} (pid {pid}) from {f.name} [{where}], brief {body['brief']}")
+    cmd = [x.format(sid=sid, pid=pid, project=P) for x in shlex.split(SNAP)]
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+    log(f"committer for {sid}: {'started' if r.returncode == 0 else 'FAILED ' + (r.stderr or r.stdout)[-200:]}")
+    return f"started {sid}"
+
+
+def main():
+    os.umask(0o077)
+    QUEUE.mkdir(mode=0o700, exist_ok=True)
+    once = "--once" in sys.argv
+    if not once:
+        log(f"runner up (pid {os.getpid()}): server {SERVER}")
+    last = None
+    while True:
+        try:
+            now = round_()
+        except Exception as e:
+            now = say_once(f"runner error, trying again: {type(e).__name__}: {e} | {traceback.format_exc(limit=2)[-300:]}")
+        if once:
+            print(now)
+            return
+        if now != last and not now.endswith("running"):
+            print(time.strftime("%H:%M:%S"), now, flush=True)
+        last = now
+        time.sleep(EVERY)
+
+
+if __name__ == "__main__":
+    main()
