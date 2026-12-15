@@ -1,0 +1,1302 @@
+{
+ "surprise": "The cable length alone decides the measure: goodput_frac 0.9509 at 1 km (r002) versus 0.7582 at 1000 km (r001), a 0.193 gap, with drops=0, resent_frac=0 and sent_gbps only about 7 Gb/s above goodput, so nothing is lost - the senders simply do not fill the pipes. Worse, every change that makes DCQCN cut earlier or deeper made it worse (kminKb=50 0.7025, rateOnFirstCnp=0.5 0.6251, ewmaGain=0.25 0.7832, ewmaGain=0.0039 0.7382) and only raising minRateMbps to 1000 helped (0.7910); the opposite drift of the two classes in F2 is the visible face of this.",
+ "tree": {
+  "size": 0.1927,
+  "reasons": [
+   {
+    "idea": "Y4",
+    "share": 0.11,
+    "evidence": [
+     {
+      "record": "T7",
+      "says": "cross-site flows have rtt_us 10011.7 and within-site 20001.7 at 1000 km, versus ~20 us paths at 1 km."
+     },
+     {
+      "record": "T8",
+      "says": "in the measured part all marks and the only large queue are at leaf-to-server ports (828 KB, 3.6% marked) while uplinks sit at 2 KB."
+     },
+     {
+      "record": "T12",
+      "says": "sent_gbps runs about 290-295 against goodput 288, so the shortfall is underfill, not loss."
+     },
+     {
+      "record": "S2",
+      "says": "at 1 km the same receiver-egress queue is only 123 KB and goodput_frac is 0.951, so the queue and the deficit both scale with RTT."
+     }
+    ]
+   },
+   {
+    "idea": "Y2",
+    "share": 0.05,
+    "evidence": [
+     {
+      "record": "T7",
+      "says": "every within-site flow mixes 10.1 us and 10000.1 us equal-cost paths and shows gaps of 22895-29609 packets with ~10 ms gap age, while equal-path cross-site flows show 13-98."
+     }
+    ]
+   },
+   {
+    "idea": "Y13",
+    "share": 0.03,
+    "evidence": [
+     {
+      "record": "T21",
+      "says": "flow14 sits at exactly 0.096 Gb/s (the minRateMbps=100 payload floor) at six measured times while flow9 holds 22-24 Gb/s."
+     },
+     {
+      "record": "S10",
+      "says": "raising minRateMbps to 1000 lifts goodput_frac from 0.7582 to 0.7910, the only change in the session that helped."
+     }
+    ]
+   },
+   {
+    "idea": "Y29",
+    "share": 0.0027,
+    "evidence": [
+     {
+      "record": "S21",
+      "says": "the 600 ms run gives 0.786004 with 100-200 ms mean 301.27 and 200-300 ms 300.16 Gb/s, so the level is an equilibrium, not a climb."
+     }
+    ]
+   }
+  ],
+  "ruled_out": {
+   "idea": "Y28",
+   "evidence": [
+    {
+     "record": "S21",
+     "says": "doubling the run to 600 ms at the best floor gives goodput_frac 0.786004, below the 300 ms run's 0.790953, so the deficit is not unfinished convergence."
+    },
+    {
+     "record": "E10",
+     "says": "gp_late 289.0 Gb/s is 12.3 Gb/s below gp_early 301.3 Gb/s, so there is no upward drift to wait for."
+    }
+   ]
+  }
+ },
+ "prediction": {
+  "params": {
+   "crossSiteKm": 500,
+   "routing": "adaptive",
+   "ccMode": "dcqcn"
+  },
+  "output": "goodput_frac",
+  "value": 0.85
+ },
+ "lesson": "At 10-20 ms round trips a lossless network loses throughput through control-loop delay, not loss: a mark acts only after a full RTT of overshoot at the receiver egress, senders end up underfilled and some pinned at the rate floor, so the useful lever is the floor, while any change that cuts earlier or deeper costs more than it saves.",
+ "recommendation": {
+  "crossSiteKm": 1000,
+  "routing": "adaptive",
+  "ccMode": "dcqcn"
+ },
+ "open_questions": [
+  "F2: local_frac climbs to 0.87 while cross_site_frac falls from 0.82 to 0.69 in r001 - Y27's class-transfer account never tested.",
+  "F3: queues of 754-877 KB yet every paused_frac 0 - Y23's unpausable-receiver-egress account never accepted by a reading or test.",
+  "F4: why leaf-to-server queues (877/828 KB) exceed all fabric queues - Y14 never tested.",
+  "F6: flow14 pinned at the 0.096 Gb/s floor six times while flow9 runs full - Y13's pinning mechanism never directly tested.",
+  "F7: hpcc's collapse to 0.00067 with 73558 startup drops - Y16/Y20's BDP over-injection never tested.",
+  "F8: ecmp's 28228 measured drops and paused_server 0.084 - Y17's hot-uplink account never tested (F10 same episode).",
+  "F9: feedbackRouting=short's 0.5718 with four flows at share 0.00 and reorder at 262143 - Y18 never tested.",
+  "F11: max_gap_cross_pkts 36 (kminKb=50) vs 303 (floor 1000) vs 98 (default) - Y30's queue-to-gap mapping untested.",
+  "F12: goodput_frac dips to 0.7572 at floor 2500 between 0.7910 and 0.7772 - Y26's startup-luck account untested.",
+  "F13: paused_frac 1.8e-05 only at floor 2500 - untested.",
+  "F14: slowest flow changes from flow15 to flow3 across floors - untested.",
+  "F15: ewmaGain=0.0039 loses 0.020 goodput_frac and 0.033 cross_site_frac - Y21/Y25 untested.",
+  "F16: ewmaGain=0.25 raises cross_site_frac to 0.7760 but drops local_frac to 0.7905 and slowest to 0.4781 - Y27 untested (F17 same).",
+  "F19: nonzero pauses in the 600 ms run with drops=0 - Y30 untested (F20, F21, F22 same episode).",
+  "H13: whether dctcp's path-BDP window also collapses at 1000 km (only hpcc was run); never tested.",
+  "H8: the floor gain was measured (+0.033) but the test was ruled inconclusive, so no formal verdict exists for it.",
+  "F5: In r001, leaf2 sends 90.12 Gb/s on its uplinks while leaf0, leaf1, and leaf3 send 70.76-72.81 Gb/s, and leaf3 receives 84.84 Gb/s while the other leaves receive 71.41-74.28 Gb/s, leaving the leaf-level traffic imbalance unexplained. (not resolved; added by the harness: the report did not name it)",
+  "F18: In floor1g_first05 the summary slowest_flow_frac=0.478899 is below every flow share in the flow table, whose lowest listed share is f15=0.50, leaving the slowest-flow value unexplained. (not resolved; added by the harness: the report did not name it)",
+  "H1: In r001 the within-site flows whose paths mix a short and a long uplink are exactly the ones with gaps above 20000 packets, and no cross-site flow has a gap above 1000 packets. (never tested: given up in turn 2; added by the harness: the report did not name it)",
+  "H6: At crossSiteKm=1000 with routing=adaptive and ccMode=dcqcn, raising rateAiMbps from 5 to 50 raises goodput_frac by more than 0.05 over the default run. (never tested: given up in turn 4; added by the harness: the report did not name it)"
+ ],
+ "expected": {},
+ "no_difference": [],
+ "holds_when": "",
+ "breaks_when": "",
+ "settled_by_another_test": [],
+ "claims": [],
+ "ideas": [
+  {
+   "id": "Y1",
+   "turn": 1,
+   "about": [
+    "E0"
+   ],
+   "result": "r001: cross_site_frac=0.733 vs local_frac=0.784, and cross_site_frac falls from 0.82 at 125 ms to 0.69 at 275 ms while local_frac climbs to 0.87.",
+   "guess": "The 1000 km cross-site cables add ~10 ms one-way delay, so cross-site flows need a much larger bandwidth-delay product in flight; with adaptive routing they spread over uplinks whose queues build on the long cables (754 KB spine-to-leaf queues), and the congestion signal arrives one RTT late, so cross-site senders overshoot and then oscillate, losing throughput late in the run.",
+   "standing": "given up",
+   "says": "given up: replaced by Y4, which revises it (it was tested: H2 failed (V1: refuted; the supervisor: it decides only the prediction))",
+   "tests": [
+    {
+     "hypothesis": "H2",
+     "ruling": "V1",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "prediction",
+     "part": "",
+     "look": "G8"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y2",
+   "turn": 1,
+   "about": [
+    "E0"
+   ],
+   "result": "r001: within-site flows show gaps of 22895-29609 packets while cross-site flows show gaps of 13-98 packets, with drops=0 and resent_frac=0.",
+   "guess": "Adaptive routing sends different packets of the same flow over uplinks whose one-way delays differ by up to 5000 us (1 km vs 1000 km), so at the receiver the fast copies pile up behind a missing slow-copy packet: the gap equals the delay difference times the flow rate, which for a local flow mixing a short and a long path is tens of thousands of 1000-byte packets at 25 Gb/s.",
+   "standing": "shown by a reading",
+   "says": "shown by a reading: T7 (L1; the supervisor: yes, T7 shows that every within-site flow has path_delay_min_us=10.1 and path_delay_max_us=10000.1 with max_gap_pkts 22895-29609 and max_gap_age_ms near 10 ms, whil\u2026)",
+   "tests": [
+    {
+     "hypothesis": "H1",
+     "ruling": null,
+     "result": "dropped",
+     "outcome": "given up before its test"
+    }
+   ],
+   "joined": [],
+   "shown_by": {
+    "reading": "T7",
+    "claim": "L1",
+    "review": "G21",
+    "because": "T7 shows that every within-site flow has path_delay_min_us=10.1 and path_delay_max_us=10000.1 with max_gap_pkts 22895-29609 and max_gap_age_ms near 10 ms, while every cross-site flow has path_delay_min_us=path_delay_max_us=5005.1 with max_gap_pkts only 13-98, matching Y2's prediction that path-delay variation causes the large gaps.",
+    "shows": "holds"
+   },
+   "readings": [
+    {
+     "claim": "L1",
+     "reading": "T7",
+     "shows": "holds",
+     "status": "agreed",
+     "review": "G21",
+     "because": "T7 shows that every within-site flow has path_delay_min_us=10.1 and path_delay_max_us=10000.1 with max_gap_pkts 22895-29609 and max_gap_age_ms near 10 ms, while every cross-site flow has path_delay_min_us=path_delay_max_us=5005.1 with max_gap_pkts only 13-98, matching Y2's prediction that path-delay variation causes the large gaps."
+    }
+   ]
+  },
+  {
+   "id": "Y3",
+   "turn": 1,
+   "about": [
+    "E0"
+   ],
+   "result": "r001: local_frac=0.784, slowest_flow_frac=0.631, drops=0, resent_frac=0, paused_frac=0 everywhere.",
+   "guess": "Nothing is lost or paused, so the shortfall of goodput_frac from 1.0 is entirely rate control: DCQCN's multiplicative cuts (alpha, rateDecreaseUs=4 us) push senders below their fair share, and the slowest flows are the ones whose paths share a congested uplink.",
+   "standing": "given up",
+   "says": "given up: replaced by Y5, which revises it",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y4",
+   "turn": 2,
+   "about": [
+    "E0",
+    "T7",
+    "T8",
+    "T12"
+   ],
+   "result": "At 1000 km both classes sit near 0.73-0.78 while at 1 km both reach 0.95, with drops=0, resent_frac=0 and sent_gbps (295) only slightly above goodput (288), i.e. the senders underfill.",
+   "guess": "RTT drives it: cross-site flows have RTT 10 ms and within-site flows 20 ms (they use the 10000 us long-long path half the time), so after a mark a sender keeps injecting for a whole RTT and overshoots the leaf-to-server queue past the 400 KB full-mark point (828 KB seen), taking repeated cuts (rateDecreaseUs=4 us); the network itself is idle.",
+   "standing": "tested",
+   "says": "tested: H7 failed (V5: refuted; the supervisor: it decides only the prediction)",
+   "tests": [
+    {
+     "hypothesis": "H7",
+     "ruling": "V5",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "prediction",
+     "part": "",
+     "look": "G34"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y5",
+   "turn": 2,
+   "about": [
+    "T3",
+    "T4",
+    "T12",
+    "E0"
+   ],
+   "result": "r001 goodput rises from 279.4 Gb/s (100-150 ms) to 298.4 Gb/s (250-300 ms) and is still climbing at the end, while r002 is flat at 0.95 from 25 ms on.",
+   "guess": "The recovery side is the binding limit: DCQCN adds rateAiMbps=5 every rpTimerUs=1500, about 3.3 Gb/s per second, so a flow cut to ~10 Gb/s needs over a second to climb back and the 300 ms run ends mid-ramp; the shortfall is a convergence limit, not a steady-state one.",
+   "standing": "given up",
+   "says": "given up: replaced by Y10, which revises it",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y6",
+   "turn": 2,
+   "about": [
+    "T7",
+    "E0"
+   ],
+   "result": "Within-site flows lose 0.784 and cross-site 0.733 at 1000 km, and only the within-site ones reorder by 22895-29609 packets with ~10 ms gap age.",
+   "guess": "Adaptive per-packet spread over uplinks of 10 us and 10000 us one-way delay is itself the cost for within-site flows: it reorders them by ~10 ms and gives them a 20 ms RTT; with ecmp each flow keeps one uplink, so no flow both reorders and pays the long RTT.",
+   "standing": "tested",
+   "says": "tested: H5 failed (V4: refuted; the supervisor: it decides only the prediction)",
+   "tests": [
+    {
+     "hypothesis": "H5",
+     "ruling": "V4",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "prediction",
+     "part": "",
+     "look": "G20"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y7",
+   "turn": 2,
+   "about": [
+    "S0",
+    "S2",
+    "T8"
+   ],
+   "result": "Leaf-to-server queues are the largest (877 KB before, 828 KB after measuring) while uplink queues are 2 KB and spine-to-leaf 73-105 KB, and 100% of the marks are at leaf-to-server ports.",
+   "guess": "Under this permutation each server receives exactly one flow, so the leaf-to-server port is that flow's own bottleneck and the only place a queue builds; adaptive routing keeps uplink queues near empty by least-queue choice, so all congestion signalling comes from the receiver egress.",
+   "standing": "given up",
+   "says": "given up: replaced by Y11, which revises it; the reading T8 named as showing it holds (L2): the supervisor: no, T8 shows that to_server ports have the largest queues and all marks, but it does not show that each server receives exactly one flow, that the leaf-to-server p\u2026",
+   "tests": [],
+   "joined": [],
+   "readings": [
+    {
+     "claim": "L2",
+     "reading": "T8",
+     "shows": "holds",
+     "status": "not agreed",
+     "review": "G22",
+     "because": "T8 shows that to_server ports have the largest queues and all marks, but it does not show that each server receives exactly one flow, that the leaf-to-server port is each flow's own bottleneck, or that adaptive routing keeps uplink queues near empty by least-queue choice."
+    }
+   ]
+  },
+  {
+   "id": "Y8",
+   "turn": 2,
+   "about": [
+    "T1",
+    "T2",
+    "T11",
+    "T9",
+    "T10"
+   ],
+   "result": "Queues peak at 873 KB before and 799 KB after measuring, yet only 3 pauses occur in the whole run and drops=0, although a long cable needs 45780 KB of headroom and gets 1024 KB.",
+   "guess": "PFC's threshold (free buffer 6 MB divided by 2^pfcShift=8, about 750 KB) sits above ECN's full-mark point (400 KB at 25 Gb/s), so DCQCN throttles senders before a port is told to pause; the 1024 KB headroom cap, 45 times short of what a 1000 km cable needs, would cause heavy losses if a pause ever did happen.",
+   "standing": "given up",
+   "says": "given up: replaced by Y15, which revises it",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y9",
+   "turn": 2,
+   "about": [
+    "E0",
+    "T7",
+    "T8",
+    "T12"
+   ],
+   "result": "At 1000 km adaptive DCQCN gives goodput_frac=0.758, local flows have 20 ms RTT and 828 KB receiver queues, sent_gbps is only about 7 Gb/s above goodput, and all marks are at leaf-to-server ports.",
+   "guess": "The shortfall is feedback delay and receiver-queue overshoot: with feedbackRouting=data, congestion feedback can take the 10 ms long path, and DCQCN's ECN response cuts only after the receiver egress queue has overshot; short acknowledgement routing or a per-hop-load cc mode should reduce that overshoot.",
+   "standing": "tested",
+   "says": "tested: H3 failed (V2: refuted; the supervisor: it decides only the prediction); H4 failed (V3: refuted; the supervisor: it decides only the prediction)",
+   "tests": [
+    {
+     "hypothesis": "H3",
+     "ruling": "V2",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "prediction",
+     "part": "",
+     "look": "G18"
+    },
+    {
+     "hypothesis": "H4",
+     "ruling": "V3",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "prediction",
+     "part": "",
+     "look": "G19"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y10",
+   "turn": 3,
+   "about": [
+    "T3",
+    "T4",
+    "T12",
+    "T8",
+    "E0"
+   ],
+   "result": "At 1000 km goodput climbs only from 279.4 Gb/s (100-150 ms) to 298.4 Gb/s (250-300 ms) with marks only at receiver egress (3.6% of packets), drops=0 and resent_frac=0, while at 1 km the fraction is flat at 0.95 from 25 ms on.",
+   "guess": "The measured fraction is a frozen startup collapse: with a 10-20 ms RTT a mark acts a full RTT late, so during each overshoot a flow is cut repeatedly (a notice at most every 50 us, rateDecreaseUs=4 us) far below its drain rate, and DCQCN's additive increase (rateAiMbps=5 every rpTimerUs=1500, about 3.3 Gb/s per second) cannot climb back inside 300 ms.",
+   "standing": "given up",
+   "says": "given up: replaced by Y28, which revises it",
+   "tests": [
+    {
+     "hypothesis": "H6",
+     "ruling": null,
+     "result": "dropped",
+     "outcome": "given up before its test"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y11",
+   "turn": 3,
+   "about": [
+    "T8"
+   ],
+   "result": "In r001 T8, server notices are receiver-side counts; grouped by the leaf to which the receiving server is attached, they are: leaf0 (servers 0-3) 20,945; leaf1 (servers 4-7) 48,681; leaf2 (servers 8-11) 7,745; leaf3 (servers 12-15) 73,273. The same probe's leaf up_short+up_long egress totals are leaf0 70.756 Gb/s, leaf1 72.813 Gb/s, leaf2 90.119 Gb/s, and leaf3 72.077 Gb/s. The new fact is that these receiver-side notice sums and sender-side leaf egress totals are mismatched: leaf2's attached receivers saw the fewest notices but leaf2 sent the most, and leaf3's attached receivers saw the most notices but leaf3 sent less.",
+   "guess": "This mismatch is what receiver-side ECN signalling plus a sender/receiver flow permutation would produce: server<i>_notices counts marks on flows arriving at server i, so summing them by attached leaf measures congestion on flows terminating at that leaf, whereas leaf<j>_up_short+up_long measures the aggregate rate of flows originating at leaf j. Thus leaf2's high egress and low attached-server notice sum, and leaf3's lower egress and high attached-server notice sum, indicate that the leaf-level imbalance is governed by which flows each leaf originates and where their receivers are marked, not by the receiver-side notice sum at the sending leaf or by topology alone.",
+   "standing": "given up",
+   "says": "given up: replaced by Y31, which revises it",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y12",
+   "turn": 3,
+   "about": [
+    "T8",
+    "T18",
+    "T19",
+    "T1",
+    "T2",
+    "E0"
+   ],
+   "result": "T1 shows max_queue_kb=873.242 KB before 0.1 s and T2 shows max_queue_kb=799.273 KB in the measured part; T8's measured part shows to_server_qmax=828.039 KB, while the measured pausable leaf-to-spine port kinds are up_short/up_long=2.055 KB, down_short=104.789 KB, and down_long=72.941 KB. New in the cited records: E0's picture shows a spine-to-leaf long queue of 754 KB before 100 ms, and T18/T19 show 3 pauses and 5340.64 us at L1_S3. Thus the ~750 KB pause level is reached by leaf-to-server queues and at least one spine-to-leaf long queue, and pausable ports did pause; the largest measured queues are still leaf-to-server.",
+   "guess": "A leaf's port to a server is never paused because a server sends no pause frames, so PFC cannot act on the congested receiver egress; the 754 KB spine-to-leaf queue and the L1_S3 pauses show that pausable ports can and did pause, so the zero server-port pause fraction despite ~800 KB leaf-to-server queues is due specifically to server egress being unpausable, not to every pausable port staying below threshold.",
+   "standing": "not tested",
+   "says": "not tested; the reading T8 named as showing it holds (L3): the supervisor: no, T8 shows to_server_qmax=828.039 KB and no to_server paused column, but its measured-part paused values for pausable port kinds are all 0, so T8 alone does not\u2026",
+   "tests": [],
+   "joined": [],
+   "readings": [
+    {
+     "claim": "L3",
+     "reading": "T8",
+     "shows": "holds",
+     "status": "not agreed",
+     "review": "G35",
+     "because": "T8 shows to_server_qmax=828.039 KB and no to_server paused column, but its measured-part paused values for pausable port kinds are all 0, so T8 alone does not show that pausable ports can and did pause or that the server-port zero pause is due specifically to being unpausable."
+    }
+   ]
+  },
+  {
+   "id": "Y13",
+   "turn": 3,
+   "about": [
+    "T21",
+    "E0"
+   ],
+   "result": "In r001 flow14 sits at 0.096 Gb/s (the minRateMbps=100 payload floor) at 0.111, 0.161, 0.201, 0.231, 0.261 and 0.291 s and near 23 Gb/s in between, while flow9 stays at 22-24 Gb/s and flow4 climbs only 11.9 to 17.8 Gb/s over 200 ms.",
+   "guess": "A CNP burst (at most one notice per 50 us per flow, a cut allowed every 4 us) drives some flows down to the minRate floor, where they wait for the increase ramp (3.3 Gb/s/s additive, 33 Gb/s/s hyper) to climb back; the class averages of F2 are a mixture of pinned and near-full flows, not a uniform shortfall.",
+   "standing": "tested",
+   "says": "tested: H8 not decided (V6: inconclusive); H9 failed (V7: refuted; the supervisor: it decides only the prediction); H10 failed (V8: refuted; the supervisor: it decides only the prediction); H11 failed (V9: refuted; the supervisor: it decides only the prediction)",
+   "tests": [
+    {
+     "hypothesis": "H8",
+     "ruling": "V6",
+     "result": "inconclusive",
+     "outcome": "not decided"
+    },
+    {
+     "hypothesis": "H9",
+     "ruling": "V7",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "prediction",
+     "part": "",
+     "look": "G43"
+    },
+    {
+     "hypothesis": "H10",
+     "ruling": "V8",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "prediction",
+     "part": "",
+     "look": "G44"
+    },
+    {
+     "hypothesis": "H11",
+     "ruling": "V9",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "prediction",
+     "part": "",
+     "look": "G49"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y14",
+   "turn": 3,
+   "about": [
+    "T8",
+    "T20",
+    "S2",
+    "T7",
+    "S0"
+   ],
+   "result": "In r001 the leaf-to-server queues are the largest (877 KB before, 828 KB measured, all 260100 marks) while up_short/up_long queues are 2.05 KB, although T20 shows each of the 16 servers receives exactly one flow; at 1 km the same queues are only 123 KB (S2).",
+   "guess": "Each leaf-to-server port drains exactly one flow at 25 Gb/s and is fed by four uplinks that adaptive routing keeps near empty by least-queue choice, so it is the only place a flow's arrival can exceed its own drain; the queue there is what the sender injects before a mark acts, which is why it is 828 KB at 10-20 ms RTT and 123 KB at the ~20 us RTT of the 1 km run.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y15",
+   "turn": 4,
+   "about": [
+    "T16",
+    "T17",
+    "T18",
+    "T19",
+    "E0"
+   ],
+   "result": "In r001 paused_frac outputs are 0.0, whole-run pauses are 3 at L1_S3, and max_queue_kb exceeded 750 KB for only 0.007 s starting at 0.022 s.",
+   "guess": "The PFC pause level is about 750 KB; the measured 100-300 ms part stayed below it, so the measured pause fractions are zero, while the few pre-measurement pauses occurred before the measured window.",
+   "standing": "given up",
+   "says": "given up: replaced by Y23, which revises it",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y16",
+   "turn": 4,
+   "about": [
+    "E2",
+    "S5",
+    "brief"
+   ],
+   "result": "r004 ccMode=hpcc gives goodput_frac=0.000670, 73558 drops before 100 ms, resent_frac=0.0713, and measured queues at most 3 KB.",
+   "guess": "HPCC's auto BDP window and 10 ms feedback let senders inject far more than the 6 MB switch buffer and 1024 KB capped headroom can hold on 1000 km cables, so startup drops stall recovery and senders remain near floor.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y17",
+   "turn": 4,
+   "about": [
+    "E2",
+    "S6",
+    "brief"
+   ],
+   "result": "r005 routing=ecmp gives drops=28228 after measuring, paused_server_frac=0.0843, paused_long_frac=0.0266, paused_short_frac=0.0129, and measured spine-to-leaf short queues of 1858 KB exceeding leaf-to-server 1465 KB.",
+   "guess": "ECMP fixes each flow to one uplink, creating persistent hot leaf-spine links; PFC pauses and insufficient long-cable headroom then cause drops, and the largest queues move from receiver egress to those hot uplinks.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y18",
+   "turn": 4,
+   "about": [
+    "E2",
+    "S4",
+    "brief"
+   ],
+   "result": "r003 feedbackRouting=short gives goodput_frac=0.5718, slowest_flow_frac=0.0007, four flows at share 0.00, max_reorder_pkts=262143, and 2060 drops before measuring.",
+   "guess": "Shortest-path acknowledgements concentrate feedback on short cables and decouple it from data paths, causing feedback loss or misordering, incorrect sender cuts, reorder-buffer saturation, and stalled flows.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y19",
+   "turn": 5,
+   "about": [
+    "E0",
+    "E3",
+    "E4",
+    "E5"
+   ],
+   "result": "max_gap_cross_pkts is 98 in r001, 36 in r006, 303 in r007, 131 in r008 and 109 in r009; the cited records also show r007 cross-site gaps 303/297/281 for f8/f12/f14 and default r001 f2 gap 98, so the r007 top-gap flows are not the three largest default cross-site gaps.",
+   "guess": "A cross-site flow's gap is the queueing-delay spread between the equal-delay uplinks adaptive routing spreads it over, so it scales with the bytes the flow keeps in flight: floor changes alter how much traffic is pinned and queued on hot uplinks, so minRateMbps=1000 can widen the hot-uplink spread, raising the floor further changes the pinned-flow mix and can lower the maximum gap, while kminKb=50 marks from 12.5 KB and keeps queues small, shrinking the gap.",
+   "standing": "given up",
+   "says": "given up: replaced by Y30, which revises it",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y20",
+   "turn": 5,
+   "about": [
+    "E2",
+    "S5",
+    "brief"
+   ],
+   "result": "ccMode=hpcc at 1000 km collapsed to goodput_frac=0.00067 with 73558 startup drops, while DCQCN's rate-based control holds 0.758 with no drops.",
+   "guess": "At 10-20 ms RTT any control that sizes its sending window to the path BDP (window=auto) puts 31-62 MB per flow in flight against a 6 MB switch buffer, so it over-injects and loses; DCQCN's rate limit, which does not scale with RTT, is what keeps the long-cable run lossless.",
+   "standing": "not tested",
+   "says": "not tested (H13 given up before its test)",
+   "tests": [
+    {
+     "hypothesis": "H13",
+     "ruling": null,
+     "result": "dropped",
+     "outcome": "given up before its test"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y21",
+   "turn": 6,
+   "about": [
+    "E6",
+    "S15",
+    "E0"
+   ],
+   "result": "r010 (ewmaGain=0.0039) gives goodput_frac=0.7382 with max_gap_cross_pkts=5382 (98 in r001), measured queues 1959 KB spine-to-leaf long and 1405 KB leaf-to-server, and paused_long=0.0026, paused_short=0.00078, paused_server=0.00012, while r001 has all pauses 0 and 828 KB.",
+   "guess": "alpha is what turns marks into cuts: with a 16x smaller gain senders barely cut, so during the 10-20 ms feedback delay they keep injecting, queues pass the ~750 KB pause level (PFC appears) and the queueing-delay spread on the equal-delay uplinks widens cross-site gaps to 5382 packets; cut depth, not cut frequency, is what keeps the long-cable run lossless.",
+   "standing": "tested",
+   "says": "tested: H12 failed (V10: refuted; the supervisor: it decides only the prediction)",
+   "tests": [
+    {
+     "hypothesis": "H12",
+     "ruling": "V10",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "prediction",
+     "part": "",
+     "look": "G57"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y22",
+   "turn": 6,
+   "about": [
+    "E5",
+    "S10",
+    "S12",
+    "S13"
+   ],
+   "result": "Across minRateMbps=1000/2500/5000 (r007/r008/r009) goodput_frac is 0.7910/0.7572/0.7772, the slowest flow is flow15 (0.5908), flow15 (0.5170), flow3 (0.5933, flow15 0.60), measured leaf-to-server max queues 971/938/798 KB, with drops=0 and resent_frac=0 in all three.",
+   "guess": "The floor only sets how fast a flow still injects once cut, so its aggregate effect is a shallow optimum (1000 Mbps fills the underfill without extra marks); the remaining 0.02-0.03 spread and the change of slowest flow between flow15 and flow3 come from which flows the seed's start times and cut history hit hardest, not from a systematic floor effect.",
+   "standing": "given up",
+   "says": "given up: replaced by Y26, which revises it",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y23",
+   "turn": 6,
+   "about": [
+    "T35",
+    "T27",
+    "T8",
+    "T18",
+    "T19",
+    "E0"
+   ],
+   "result": "In r001's measured part to_server_qmax exceeds 750 KB for only 0.004 s and typically sits at 60-600 KB, while the pausable kinds are up 2.05 KB, down_short 104.8 KB, down_long 72.9 KB, and all three paused_frac outputs are 0.",
+   "guess": "The pause level (~750 KB) is exceeded in the measured window only at leaf-to-server ports, which cannot be paused because a server sends no pause frames; every pausable port kind stayed far below the level, so the measured pause fractions are zero, and the 3 pauses at L1_S3 belong to the pre-measurement startup.",
+   "standing": "not tested",
+   "says": "not tested; the reading T8 named as showing it holds (L4): the supervisor: no, T8 shows the measured queue maxima and zero pause shares, but not the 0.004 s above 750 KB nor that the three L1_S3 pauses occurred before measurement.",
+   "tests": [],
+   "joined": [],
+   "readings": [
+    {
+     "claim": "L4",
+     "reading": "T8",
+     "shows": "holds",
+     "status": "not agreed",
+     "review": "G67",
+     "because": "T8 shows the measured queue maxima and zero pause shares, but not the 0.004 s above 750 KB nor that the three L1_S3 pauses occurred before measurement."
+    }
+   ]
+  },
+  {
+   "id": "Y24",
+   "turn": 7,
+   "about": [
+    "T34",
+    "S10",
+    "T8"
+   ],
+   "result": "In r007 (minRateMbps=1000) cross-site flows still fall to 0.952 Gb/s, the floor payload, at several measured times and cross_site_frac=0.7533199472 while the measured leaf-to-server queue reaches 971 KB.",
+   "guess": "rateOnFirstCnp=1 keeps a sender at full rate through its first congestion notice, so with 10-20 ms feedback the first mark does not stop the receiver-egress overshoot; a 50% first cut would reduce that overshoot and the later repeated cuts.",
+   "standing": "tested",
+   "says": "tested: H14 failed (V11: refuted; the supervisor: it decides only the prediction)",
+   "tests": [
+    {
+     "hypothesis": "H14",
+     "ruling": "V11",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "prediction",
+     "part": "",
+     "look": "G60"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y25",
+   "turn": 8,
+   "about": [
+    "E6",
+    "S15",
+    "T46",
+    "T47",
+    "T48"
+   ],
+   "result": "r010 (ewmaGain=0.0039) has cross_site_frac=0.6999 vs base 0.7326 while local_frac is 0.7765 vs 0.7839, with paused_long=0.0026 (paused_short 0.00078), measured spine-to-leaf long queue 1959 KB, and sent_gbps mean 281.99 vs about 295 in r001.",
+   "guess": "With alpha barely moving, cuts stay shallow, so standing queues build on the long spine-to-leaf cables and the only measured PFC pauses fall on exactly those long cables; cross-site flows lose service to queueing and pauses while the local class, half of whose paths are short, is barely touched.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y26",
+   "turn": 8,
+   "about": [
+    "E5",
+    "T37",
+    "T38",
+    "S12",
+    "S13"
+   ],
+   "result": "In r008 flow15 climbs 9.15\u219215.16 Gb/s and in r009 flow3 climbs 10.94\u219217.00 Gb/s over 100-291 ms, both about 32 Gb/s/s = rateHaiMbps 50 Mbps per rpTimerUs 1.5 ms, while other flows sit at 21-23 Gb/s; goodput_frac is 0.7910/0.7572/0.7772 at floors 1000/2500/5000 with slowest flow flow15/flow15/flow3.",
+   "guess": "A flow pinned at the floor in startup needs (25-floor)/33 Gb/s/s, about 0.6-0.7 s, to climb back, longer than the run, so the slowest flows are simply those the seed's start times pinned early; which flow that is, and the 0.02-0.03 goodput spread between floors, is startup luck and not a systematic floor effect.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y27",
+   "turn": 8,
+   "about": [
+    "E7",
+    "S17",
+    "S10"
+   ],
+   "result": "r011 (ewmaGain=0.25 at floor 1 Gb/s) has cross_site_frac 0.7760 and max_gap_cross_pkts 207 versus r007's 0.7533 and 303, while local_frac falls 0.8286\u21920.7905, slowest_flow_frac 0.5908\u21920.4781 and goodput_frac 0.7910\u21920.7832; its 175 ms picture shows local 0.67 against cross 0.81.",
+   "guess": "A 4x stronger alpha gain deepens every cut; the 20 ms-RTT local flows overshoot the receiver egress most and are cut hardest, so the weakest local flows sink further and the fabric capacity they vacate is taken by the faster-recovering cross-site flows, moving the two class fractions in opposite directions.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y28",
+   "turn": 8,
+   "about": [
+    "T43",
+    "T44",
+    "T3",
+    "T4",
+    "E8",
+    "S19"
+   ],
+   "result": "In r001 local_gbps rises at +205 Gb/s/s while cross_site_gbps falls at -55 Gb/s/s over 50-300 ms and goodput climbs 279.4\u2192298.4 Gb/s between the first and last 50 ms; r012 (first-cut 50%) climbs monotonically 0.44\u21920.74 with its receiver queue emptied to 11 KB.",
+   "guess": "At 10-20 ms RTT the run never leaves its startup: flows pinned by the startup overshoot climb back at only ~33 Gb/s/s, and the local class recovers mainly by taking service from the cross-site class that recovered first, so goodput_frac at 1000 km is a partially-recovered average and every change that cuts earlier or deeper (kminKb=50, rateOnFirstCnp=0.5, ewmaGain=0.25) costs more than it saves.",
+   "standing": "given up",
+   "says": "given up: replaced by Y29, which revises it (it was tested: H15 failed (V12: refuted; the supervisor: it decides only the prediction))",
+   "tests": [
+    {
+     "hypothesis": "H15",
+     "ruling": "V12",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "prediction",
+     "part": "",
+     "look": "G66"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y29",
+   "turn": 9,
+   "about": [
+    "E9",
+    "S21",
+    "T3",
+    "T4",
+    "S10"
+   ],
+   "result": "r013 (600 ms, floor 1 Gb/s) gives goodput_frac=0.786004 with 100-200 ms mean 301.27 Gb/s and 200-300 ms 300.16 Gb/s, against r007's 0.790953 at 300 ms, so the extra 300 ms changed nothing.",
+   "guess": "The 1000 km run is not a startup still climbing but a stable limit cycle: every RTT-delayed mark cuts a flow and the ~33 Gb/s/s ramp refills it, so the class averages oscillate around ~0.79 indefinitely; the deficit is that equilibrium, not unfinished convergence.",
+   "standing": "tested",
+   "says": "tested: H16 failed (V13: refuted; the supervisor: it decides only the prediction)",
+   "tests": [
+    {
+     "hypothesis": "H16",
+     "ruling": "V13",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "prediction",
+     "part": "",
+     "look": "G73"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y30",
+   "turn": 9,
+   "about": [
+    "E0",
+    "E4",
+    "E7",
+    "T8",
+    "T50",
+    "S15",
+    "S21"
+   ],
+   "result": "max_gap_cross_pkts tracks the measured spine-to-leaf long-cable queue in bytes almost one for one: r001 72.9 KB/98 pkts, r007 303 KB/303, r011 213.7 KB/207, r006 40/36, r008 137/131, r009 97/109, r012 15/11; only the shallow-cut runs exceed it (r010 1959 KB/5382, r013 1475 KB/4647).",
+   "guess": "A cross-site flow's gap is the bytes one of its packets waits behind on the congested spine-to-leaf long-cable port: adaptive routing keeps the uplinks empty, so the delay spread between its equal-delay paths is that queue, and at 1 KB packets and 25 Gb/s the receiver sees about queue-KB packets ahead of the missing one; PFC pauses on those cables (r010, r013) add delay beyond the queue itself.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": [
+    {
+     "turn": 10,
+     "by": "supervisor",
+     "guess": "The same RTT-delayed mark/ramp cycle occasionally overshoots past the ~750 KB pause level on the long cables; a PFC pause there stalls a flow for the pause plus the 10 ms feedback, which widens gaps to thousands of packets and dips one 25 ms bin, while the pause is short enough that the capped 1024 KB headroom still loses nothing.",
+     "note": "N35"
+    }
+   ]
+  },
+  {
+   "id": "Y31",
+   "turn": 9,
+   "about": [
+    "T20",
+    "T8",
+    "E0"
+   ],
+   "result": "In r001 leaf2 originates flows f8-f11 with shares 0.87/0.93/0.86/0.89 (sum 3.55) and puts 90.1 Gb/s on its uplinks, while leaf3 terminates three of those same flows (f9,f10,f11) plus f2 and receives 84.8 Gb/s; the other leaves originate/terminate flows summing to ~2.9-3.0 shares and carry 70-73 Gb/s.",
+   "guess": "Leaf-level up and in totals are simply the sums of the per-flow shares of the four flows each leaf originates or terminates, so the imbalance is the per-flow cut spread produced by the RTT-delayed mark/ramp cycle, not a topological or notice-placement effect.",
+   "standing": "not tested",
+   "says": "not tested; the reading T20 named as showing it holds (L6): the supervisor: no, T20 only lists per-flow shares and endpoints; it does not contain the leaf-level up/in totals or notice sums needed to show that those totals are just share su\u2026",
+   "tests": [],
+   "joined": [],
+   "readings": [
+    {
+     "claim": "L6",
+     "reading": "T20",
+     "shows": "holds",
+     "status": "not agreed",
+     "review": "G75",
+     "because": "T20 only lists per-flow shares and endpoints; it does not contain the leaf-level up/in totals or notice sums needed to show that those totals are just share sums or to rule out topology or notice placement."
+    }
+   ]
+  },
+  {
+   "id": "Y32",
+   "turn": 10,
+   "about": [
+    "T55",
+    "E8",
+    "S19"
+   ],
+   "result": "In r012 the summary slowest_flow_frac=0.478899 is exactly flow0's share 0.478899 in the flows table, whose picture rows read 0.48 (f0) and 0.50 (f15).",
+   "guess": "There is no contradiction: the picture rounds each share to two decimals, and the slowest flow is flow0 (cross-site) at 0.478899, equal to the summary value.",
+   "standing": "shown by a reading",
+   "says": "shown by a reading: T55 (L5; the supervisor: yes, T55 lists flow0 share 0.478899, exactly the summary slowest_flow_frac and below flow15's 0.497183, so the apparent picture discrepancy is rounding.)",
+   "tests": [],
+   "joined": [],
+   "shown_by": {
+    "reading": "T55",
+    "claim": "L5",
+    "review": "G74",
+    "because": "T55 lists flow0 share 0.478899, exactly the summary slowest_flow_frac and below flow15's 0.497183, so the apparent picture discrepancy is rounding.",
+    "shows": "holds"
+   },
+   "readings": [
+    {
+     "claim": "L5",
+     "reading": "T55",
+     "shows": "holds",
+     "status": "agreed",
+     "review": "G74",
+     "because": "T55 lists flow0 share 0.478899, exactly the summary slowest_flow_frac and below flow15's 0.497183, so the apparent picture discrepancy is rounding."
+    }
+   ]
+  }
+ ],
+ "added": {
+  "reasons": [
+   {
+    "idea": "Y4",
+    "standing": "tested",
+    "says": "tested: H7 failed (V5: refuted; the supervisor: it decides only the prediction)",
+    "supported": true,
+    "evidence": [
+     {
+      "record": "T7",
+      "known": "a reading",
+      "runs": []
+     },
+     {
+      "record": "T8",
+      "known": "a reading",
+      "runs": [
+       {
+        "run": "r001",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       }
+      ]
+     },
+     {
+      "record": "T12",
+      "known": "a reading",
+      "runs": []
+     },
+     {
+      "record": "S2",
+      "known": "a measurement",
+      "runs": [
+       {
+        "run": "r002",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "idea": "Y2",
+    "standing": "shown by a reading",
+    "says": "shown by a reading: T7 (L1; the supervisor: yes, T7 shows that every within-site flow has path_delay_min_us=10.1 and path_delay_max_us=10000.1 with max_gap_pkts 22895-29609 and max_gap_age_ms near 10 ms, whil\u2026)",
+    "supported": true,
+    "evidence": [
+     {
+      "record": "T7",
+      "known": "shown by a reading: it shows that Y2 holds, the supervisor agreed",
+      "runs": []
+     }
+    ]
+   },
+   {
+    "idea": "Y13",
+    "standing": "tested",
+    "says": "tested: H8 not decided (V6: inconclusive); H9 failed (V7: refuted; the supervisor: it decides only the prediction); H10 failed (V8: refuted; the supervisor: it decides only the prediction); H11 failed (V9: refuted; the supervisor: it decides only the prediction)",
+    "supported": true,
+    "evidence": [
+     {
+      "record": "T21",
+      "known": "a reading",
+      "runs": []
+     },
+     {
+      "record": "S10",
+      "known": "a measurement",
+      "runs": [
+       {
+        "run": "r007",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "idea": "Y29",
+    "standing": "tested",
+    "says": "tested: H16 failed (V13: refuted; the supervisor: it decides only the prediction)",
+    "supported": true,
+    "evidence": [
+     {
+      "record": "S21",
+      "known": "a measurement",
+      "runs": [
+       {
+        "run": "r013",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.6
+        ],
+        "part": "measured part"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "ruled_out": {
+   "idea": "Y28",
+   "standing": "given up",
+   "says": "given up: replaced by Y29, which revises it (it was tested: H15 failed (V12: refuted; the supervisor: it decides only the prediction))",
+   "supported": true,
+   "evidence": [
+    {
+     "record": "S21",
+     "known": "a measurement",
+     "runs": [
+      {
+       "run": "r013",
+       "cc": "dcqcn",
+       "window": [
+        0.1,
+        0.6
+       ],
+       "part": "measured part"
+      }
+     ]
+    },
+    {
+     "record": "E10",
+     "known": "a measurement",
+     "runs": [
+      {
+       "run": "r013",
+       "cc": "dcqcn",
+       "window": [
+        0.1,
+        0.6
+       ],
+       "part": "measured part"
+      }
+     ]
+    }
+   ]
+  },
+  "sum": {
+   "shares": 0.1927,
+   "size": 0.1927,
+   "per_cent": 100
+  },
+  "practical": {
+   "measure": "goodput_frac",
+   "direction": "max",
+   "at_recommendation": {
+    "simulation": "S14",
+    "value": 0.7582313144
+   },
+   "best": [
+    {
+     "simulation": "S2",
+     "value": 0.950908586,
+     "differs": {
+      "crossSiteKm": 1.0
+     }
+    },
+    {
+     "simulation": "S10",
+     "value": 0.7909531432,
+     "differs": {},
+     "fixed_changed": {
+      "minRateMbps": 1000
+     }
+    },
+    {
+     "simulation": "S21",
+     "value": 0.7860040723,
+     "differs": {},
+     "fixed_changed": {
+      "minRateMbps": 1000,
+      "simTimeMs": 600
+     }
+    }
+   ]
+  },
+  "appendix": {
+   "findings": [
+    {
+     "id": "F1",
+     "text": "In r001 the within-site flows show gaps of 22895-29609 packets (max_reorder_pkts=29609) while cross-site flows show gaps of only 13-98 packets, yet drops=0 and resent_frac=0; the large gaps are unexplained.",
+     "status": "closed"
+    },
+    {
+     "id": "F3",
+     "text": "In r001 the longest queue before measuring is 754 KB on spine-to-leaf long cables and 365 KB on short ones, but every paused_frac output is 0.0 and drops=0; the queues never trigger pause.",
+     "status": "parked"
+    },
+    {
+     "id": "F4",
+     "text": "The measured result that leaf-to-server queues are the largest both before measuring (877 KB) and after measuring (828 KB), exceeding spine-to-leaf queues (754 KB before, 105/73 KB after) and leaf-to-spine queues (2 KB), is unexplained.",
+     "status": "parked"
+    },
+    {
+     "id": "F5",
+     "text": "In r001, leaf2 sends 90.12 Gb/s on its uplinks while leaf0, leaf1, and leaf3 send 70.76-72.81 Gb/s, and leaf3 receives 84.84 Gb/s while the other leaves receive 71.41-74.28 Gb/s, leaving the leaf-level traffic imbalance unexplained.",
+     "status": "working"
+    },
+    {
+     "id": "F6",
+     "text": "In r001 flow14 delivers exactly 0.096 Gb/s (= minRateMbps 100 as payload) at six separate times spread ~40-50 ms apart while flow9 delivers 22-24 Gb/s throughout, so flows are either pinned at the rate floor or near full rate rather than uniformly short.",
+     "status": "parked"
+    },
+    {
+     "id": "F7",
+     "text": "In r004 ccMode=hpcc, 73558 packets dropped before 100 ms and every flow share is 0.00 over the measured part with goodput_frac=0.000670075, while all queues after 100 ms are at most 3 KB; the near-zero measured goodput and pre-measure drops are unexplained.",
+     "status": "parked"
+    },
+    {
+     "id": "F8",
+     "text": "In r005 routing=ecmp, drops=28228 after measuring and paused_server_frac=0.0843428125, paused_long_frac=0.02658083594, paused_short_frac=0.01291572938, while r001 has drops=0 and all paused_frac=0; the onset of drops and pauses is unexplained.",
+     "status": "parked"
+    },
+    {
+     "id": "F9",
+     "text": "In r003 feedbackRouting=short, goodput_frac=0.5717628416, slowest_flow_frac=0.0007002112, max_reorder_pkts=262143, and flows f0, f4, f6, f7 have share 0.00, while r001 has goodput_frac=0.7582313144 and slowest_flow_frac=0.631141088; the degradation is unexplained.",
+     "status": "parked"
+    },
+    {
+     "id": "F10",
+     "text": "In r005 after measuring, spine-to-leaf short queues reach 1858 KB and leaf-to-spine short queues reach 1092 KB, exceeding leaf-to-server 1465 KB; the largest queue is no longer at server egress.",
+     "status": "same_as"
+    },
+    {
+     "id": "F11",
+     "text": "In r006 kminKb=50 max_gap_cross_pkts is 36, but in r007 minRateMbps=1000 it is 303 (flows f8/f12/f14 gaps 303/297/281), versus 98 in r001, while max_gap_local_pkts remains 27462/29053; the cross-site gap response is unexplained.",
+     "status": "parked"
+    },
+    {
+     "id": "F12",
+     "text": "Across minRateMbps=1000, 2500, and 5000, goodput_frac is 0.7909531432, 0.7572103484, and 0.7771610024, local_frac is 0.8285863392, 0.7687809808, and 0.8101550888, and slowest_flow_frac is 0.5907560704, 0.5169814144, and 0.5932808704, leaving the dip at 2500 unexplained.",
+     "status": "parked"
+    },
+    {
+     "id": "F13",
+     "text": "In minRateMbps=2500, paused_long_frac=1.7666875e-05 and paused_short_frac=1.9603125e-06 while minRateMbps=1000 and 5000 have paused_frac=0 and all three have drops=0, leaving the tiny measured pauses at 2500 unexplained.",
+     "status": "parked"
+    },
+    {
+     "id": "F14",
+     "text": "At minRateMbps=5000 the slowest flow is flow3 at 0.593281 while flow15 is 0.60, whereas flow15 is slowest at 0.590756 and 0.516981 for minRateMbps=1000 and 2500, leaving the slowest-flow identity change unexplained.",
+     "status": "parked"
+    },
+    {
+     "id": "F15",
+     "text": "In ewmaLow, goodput_frac=0.7381928184, cross_site_frac=0.6998730872 and slowest_flow_frac=0.5193210624 are below base r001's 0.7582313144, 0.732552836 and 0.631141088, while local_frac=0.7765125496 is close to base 0.7839097928.",
+     "status": "parked"
+    },
+    {
+     "id": "F16",
+     "text": "In floor1g_ewma25, cross_site_frac rises to 0.7760029608 and max_gap_cross_pkts falls to 207 relative to floor1g's 0.7533199472 and 303, while local_frac falls to 0.790471748, slowest_flow_frac falls to 0.4781163264, and goodput_frac falls to 0.7832373544 with drops=0 and paused_frac=0.",
+     "status": "parked"
+    },
+    {
+     "id": "F17",
+     "text": "In floor1g_ewma25 the measured local_frac series dips to 0.67 at 175 ms while cross_site_frac is 0.81 and all-flow goodput is 0.74, whereas floor1g at the same time has local_frac 0.82, cross_site_frac 0.75, and all-flow goodput 0.79.",
+     "status": "same_as"
+    },
+    {
+     "id": "F18",
+     "text": "In floor1g_first05 the summary slowest_flow_frac=0.478899 is below every flow share in the flow table, whose lowest listed share is f15=0.50, leaving the slowest-flow value unexplained.",
+     "status": "working"
+    },
+    {
+     "id": "F19",
+     "text": "In long600, the measured paused_long_frac=0.0017659995, paused_short_frac=0.000756344375, and paused_server_frac=9.333525e-05 are all nonzero while drops=0 and resent_frac=0, whereas floor1g has all paused_frac=0.",
+     "status": "parked"
+    },
+    {
+     "id": "F20",
+     "text": "In long600, the after-measure leaf-to-spine queues reach 307 KB on both short and long cables, versus 2 KB in floor1g, with drops=0 and resent_frac=0.",
+     "status": "parked"
+    },
+    {
+     "id": "F21",
+     "text": "In long600, max_gap_cross_pkts=4647 versus 303 in floor1g, while max_reorder_pkts remains 29580 and drops=0 and resent_frac=0.",
+     "status": "parked"
+    },
+    {
+     "id": "F22",
+     "text": "In long600, the all-flow goodput share dips to 0.65 in the 525-550 ms bin (local 0.63, cross 0.67) after earlier measured bins of 0.77-0.84, with drops=0 and resent_frac=0.",
+     "status": "parked"
+    }
+   ],
+   "open_questions": [
+    "F2: local_frac climbs to 0.87 while cross_site_frac falls from 0.82 to 0.69 in r001 - Y27's class-transfer account never tested.",
+    "F3: queues of 754-877 KB yet every paused_frac 0 - Y23's unpausable-receiver-egress account never accepted by a reading or test.",
+    "F4: why leaf-to-server queues (877/828 KB) exceed all fabric queues - Y14 never tested.",
+    "F6: flow14 pinned at the 0.096 Gb/s floor six times while flow9 runs full - Y13's pinning mechanism never directly tested.",
+    "F7: hpcc's collapse to 0.00067 with 73558 startup drops - Y16/Y20's BDP over-injection never tested.",
+    "F8: ecmp's 28228 measured drops and paused_server 0.084 - Y17's hot-uplink account never tested (F10 same episode).",
+    "F9: feedbackRouting=short's 0.5718 with four flows at share 0.00 and reorder at 262143 - Y18 never tested.",
+    "F11: max_gap_cross_pkts 36 (kminKb=50) vs 303 (floor 1000) vs 98 (default) - Y30's queue-to-gap mapping untested.",
+    "F12: goodput_frac dips to 0.7572 at floor 2500 between 0.7910 and 0.7772 - Y26's startup-luck account untested.",
+    "F13: paused_frac 1.8e-05 only at floor 2500 - untested.",
+    "F14: slowest flow changes from flow15 to flow3 across floors - untested.",
+    "F15: ewmaGain=0.0039 loses 0.020 goodput_frac and 0.033 cross_site_frac - Y21/Y25 untested.",
+    "F16: ewmaGain=0.25 raises cross_site_frac to 0.7760 but drops local_frac to 0.7905 and slowest to 0.4781 - Y27 untested (F17 same).",
+    "F19: nonzero pauses in the 600 ms run with drops=0 - Y30 untested (F20, F21, F22 same episode).",
+    "H13: whether dctcp's path-BDP window also collapses at 1000 km (only hpcc was run); never tested.",
+    "H8: the floor gain was measured (+0.033) but the test was ruled inconclusive, so no formal verdict exists for it.",
+    "F5: In r001, leaf2 sends 90.12 Gb/s on its uplinks while leaf0, leaf1, and leaf3 send 70.76-72.81 Gb/s, and leaf3 receives 84.84 Gb/s while the other leaves receive 71.41-74.28 Gb/s, leaving the leaf-level traffic imbalance unexplained. (not resolved; added by the harness: the report did not name it)",
+    "F18: In floor1g_first05 the summary slowest_flow_frac=0.478899 is below every flow share in the flow table, whose lowest listed share is f15=0.50, leaving the slowest-flow value unexplained. (not resolved; added by the harness: the report did not name it)",
+    "H1: In r001 the within-site flows whose paths mix a short and a long uplink are exactly the ones with gaps above 20000 packets, and no cross-site flow has a gap above 1000 packets. (never tested: given up in turn 2; added by the harness: the report did not name it)",
+    "H6: At crossSiteKm=1000 with routing=adaptive and ccMode=dcqcn, raising rateAiMbps from 5 to 50 raises goodput_frac by more than 0.05 over the default run. (never tested: given up in turn 4; added by the harness: the report did not name it)"
+   ]
+  },
+  "surprise_numbers": [
+   {
+    "number": "0.9509",
+    "records": [
+     {
+      "record": "S2",
+      "of": "goodput_frac",
+      "run": "r002",
+      "cc": "dcqcn",
+      "window": [
+       0.1,
+       0.3
+      ],
+      "part": "measured part"
+     }
+    ]
+   },
+   {
+    "number": "0.7582",
+    "records": [
+     {
+      "record": "S0",
+      "of": "goodput_frac",
+      "run": "r001",
+      "cc": "dcqcn",
+      "window": [
+       0.1,
+       0.3
+      ],
+      "part": "measured part"
+     }
+    ]
+   },
+   {
+    "number": "0.193",
+    "records": []
+   },
+   {
+    "number": "0.7025",
+    "records": [
+     {
+      "record": "S8",
+      "of": "goodput_frac",
+      "run": "r006",
+      "cc": "dcqcn",
+      "window": [
+       0.1,
+       0.3
+      ],
+      "part": "measured part"
+     }
+    ]
+   },
+   {
+    "number": "0.6251",
+    "records": [
+     {
+      "record": "S19",
+      "of": "goodput_frac",
+      "run": "r012",
+      "cc": "dcqcn",
+      "window": [
+       0.1,
+       0.3
+      ],
+      "part": "measured part"
+     }
+    ]
+   },
+   {
+    "number": "0.7832",
+    "records": [
+     {
+      "record": "S17",
+      "of": "goodput_frac",
+      "run": "r011",
+      "cc": "dcqcn",
+      "window": [
+       0.1,
+       0.3
+      ],
+      "part": "measured part"
+     }
+    ]
+   },
+   {
+    "number": "0.0039",
+    "records": []
+   },
+   {
+    "number": "0.7382",
+    "records": [
+     {
+      "record": "S15",
+      "of": "goodput_frac",
+      "run": "r010",
+      "cc": "dcqcn",
+      "window": [
+       0.1,
+       0.3
+      ],
+      "part": "measured part"
+     }
+    ]
+   },
+   {
+    "number": "0.7910",
+    "records": [
+     {
+      "record": "S10",
+      "of": "goodput_frac",
+      "run": "r007",
+      "cc": "dcqcn",
+      "window": [
+       0.1,
+       0.3
+      ],
+      "part": "measured part"
+     }
+    ]
+   }
+  ],
+  "explanation": {
+   "untested": [],
+   "untested_share": 0,
+   "shares": 0.1927,
+   "per_cent": 0,
+   "label": null
+  }
+ }
+}
