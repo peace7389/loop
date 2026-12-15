@@ -16,3 +16,4 @@ Traceback (most recent call last):
 KeyError: 'window'
 /home/chunguck.kim/miniforge3/bin/python3 /home/chunguck.kim/project/harness/loop.py --session s090 --draft on --temperature 0.3 --policy share --baseline on
 session s090 (brief long-cable-compare-3): /home/chunguck.kim/project/sessions/s090
+stopped: session s090, all simulations used, report given in the last turn, 12 simulations, 11 turns, ledger /home/chunguck.kim/project/sessions/s090/ledger.jsonl
