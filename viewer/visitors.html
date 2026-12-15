@@ -873,7 +873,9 @@ function people(d) {
       el("td", {}, `${DEVICE[p.device] || "❔"} ${[p.model, p.system].filter(Boolean).join(" · ")}`, el("div", { class: "muted", text: p.browser || "" })),
       el("td", { title: p.first_ever, text: WHEN.format(new Date(p.first_ever)) }),
       el("td", { title: p.last, text: ago(p.last) }),
-      el("td", { class: "num", text: fmt(p.visits) }), el("td", { class: "num", text: minutes(p.minutes) }),
+      el("td", { class: "num", text: fmt(p.visits) }),
+      el("td", { class: "num", title: "From their first to their last request. A tab left open in the background keeps asking the server, so this goes on growing; the line below is the time the tab was in front." },
+        minutes(p.minutes), p.visit_ids.some((n) => byId.has(n) && byId.get(n).active_s !== null) ? el("div", { class: "muted", title: "the time the page's tab was the one in front", text: `in front ${secs(p.active_s)}` }) : null),
       el("td", { class: "num", text: fmt(p.views) }), el("td", { class: "num", text: fmt(p.clicks) }));
     const detail = () => {
       const vs = p.visit_ids.map((n) => byId.get(n)).filter(Boolean);
