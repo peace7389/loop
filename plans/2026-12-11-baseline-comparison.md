@@ -615,3 +615,63 @@ congestion-control ramps dominate, and ECN thresholds must be raised to avoid ov
 - Findings before ideas (fix 2 of 12-14): not met; no idea named a finding of its own reply.
 - Findings due and not decided: 40 refusals "no decision for F..., which was due this turn", 37 of them in turn 9, where the researcher
   answered three times: the first two answers (requests and readings) had no decisions (14 refusals each), the third left 9 undecided.
+
+### s090 (s089's settings again, the second run; B1's label widened) against s089, s088 and s087 (2026-12-15, autopilot)
+
+s090: long-cable-compare-3, s089's start body (checks/autopilot/body_s089.json); B1's label after a send-back widened (the operator, 12-15),
+which changes only the report. 11:24 to 12:22 (main ea5a542), stopped in its fourth turn by a harness fault (KeyError: 'window' in trim,
+with --change-fixed; fixed in 31e1ffc, HISTORY), continued from its records 12:37 to 14:33. Researcher and supervisor the local model
+Qwen/Qwen3.8-Flash-Next-FP8.
+
+| | s088 | s089 | s090 |
+|---|---|---|---|
+| recommendation, goodput_frac | adaptive + dctcp, 0.796 (r006) | adaptive + dcqcn, 0.758 (r001); thresholds raised beside it 0.840 (r011) | adaptive + dcqcn, 0.758 (r001), nothing beside it; on the brief's settings dctcp ran 0.796 (r007); the session's best, kminKb 1600 and kmaxKb 6144, 0.849 (r012), is not in the recommendation |
+| rulings: supported / refuted / inconclusive | 5 / 5 / 1 | 5 / 9 / 0 | 4 / 9 / 1, all by the harness |
+| never tested | 4 of 15 | 5 of 19 | 3 of 17 (H7, H8, H9) |
+| calls: researcher / supervisor; minutes | 26 / 41; 180 | 33 / 48; 206 | 23 / 40; 173 (58 before the stop, 115 after) |
+| simulations, turns; how it ended | 12, 11; all used | 12 (and 5 repeats), 11; all used | 12 (and 4 repeats), 11; all used; the report given and accepted in turn 11 |
+| second looks: whole idea / a part / only the prediction | 10 looks, none the whole idea | 0 / 5 / 9 | 0 / 4 / 9 |
+| key score, report only (mine; blind) | 2.5; 2.0 | 1.5; 1.5 | 0.5; 0.5 |
+| key score, with b (mine; blind) | 3.0; 2.5 | 1.5; 1.5 | 1.0; 1.5 |
+
+### s090's report, scored against the key
+
+| # | s090 | the report's words |
+|---|---|---|
+| 1 inside a site | no | nothing on a start-up cut or a climb back, and nothing saying reordering does not limit the local flows: the tree's Y12 evidence S0 "Local class share rises to 0.87 while cross-site share falls to 0.65 during the measured part"; F2 "local gaps up to 29609 packets with no drops/resends is not closed" (an open question). The ramp idea Y15 ("the 1000 km startup burst cuts them ... at 300 ms they are still mid-ramp") is the report's ruled_out (H14 failed; the supervisor: it decides only the prediction). With b no. |
+| 2 between sites | partly | the surprise: "The cap is not loss or pause but ECN-driven rate control at the receiver egress"; the tree's Y6 (tested, H5 held): "kmin ... is so low that ordinary fan-in bursts from up to four spines mark packets; DCQCN then cuts repeatedly ... and parks senders near 76%". Repeated cuts by marks at the server ports; not the late feedback and not said of the cross-site flows. The long round trip was in Y3 ("DCQCN's control loop ... is slow compared to the ~10 ms cross-site RTT"), given up after H2 failed (only the prediction) and H4 held, replaced by Y15. |
+| 3 HPCC and TIMELY | no | the report gives them no loss: F6 "hpcc resent_frac=0.0713 with drops=0 and zero measured shares is not closed", F7 "timely reorder-buffer saturation with almost no measured resends". With b: I read no (the drop counts before 100 ms are only in Y10 and Y11, both given up); the blind scorer partly, from Y21 and Y16 (not tested), which place a hole at start-up ("after the startup hole"). |
+| 4 DCTCP climb | no | nothing on adaptive + dctcp at 1,000 km (r007, 0.796) or its shape. With b no. |
+| 5 ECMP | no | ECMP is not in the report. With b partly: Y4 (not tested) "two flows hashing to one uplink demand 50 Gb/s on a 25 Gb/s cable, driving queues to 1.1-1.9 MB, PFC and drops". |
+
+Mine 0.5 (0 + 0.5 + 0 + 0 + 0), with b 1.0; blind (R515) 0.5, with b 1.5: the same points, except point 3 with b. The blind score counts.
+
+The tree: size 0.192677 (the 1 km versus 1,000 km gap); Y6 0.091 (47%, tested), Y13 0.06 (31%, not tested), Y12 0.041677 (22%, not tested):
+B3's label "explanation untested" (53%). The prediction: crossSiteKm 1, adaptive, dctcp -> 0.935, from Y13, how: "dctcp should avoid the
+1000 km receiver-egress marking that parks senders; ccMode should matter only slightly, leaving it near but below dcqcn's 0.950909." The same
+case has run three times after sessions (12-14 twice, 12-15 08:41, simulator c601985): 0.879; not run again (the same settings, fixed seed).
+0.935 is 0.056 above it, and its how names dcqcn's 1 km result as the anchor.
+
+### The switches of s089's setup in s090
+
+- **B1** (`--prediction-source`): not sent back; 0.935 is 0.016 from r005's 0.951, outside the 0.01; the widened label needs a send-back
+  first, so no label (added.prediction: matches [], label null). The number is still dcqcn's 1 km result moved a little (s087 and s088 0.95,
+  s089 0.94, s090 0.935; the run 0.879).
+- **B2** (`--number-context`): the surprise's two numbers traced (0.758231 to S0, r001, dcqcn, 0.1-0.3 s; 0.950909 to S5, r005, the same).
+- **B3** (`--untested-label`): on, 53%.
+- **B5** (`--idle-note`): not met (four_points: 0 of 18 simulations; r013 ran 600 ms and its flows did not finish).
+- **The last-turn safeguard**: not met; the report was accepted at the first attempt with three notes of the harness (N41-N43: H8 and H9
+  named as the same claim as tested hypotheses; the supervisor did not confirm either).
+
+### How s090 used the rules (only what differs from s089)
+
+- No instrument proposed (s089: 3).
+- Fixed settings: 6 of the 12 simulations changed one: ecn off (r009, 0.004, 70,965 drops in the measured part), window off (hpcc r010,
+  0.015), holdSender no (timely r011, 0.001), kminKb 1600 (r008, 0.814), kminKb 1600 and kmaxKb 6144 (r012, 0.849), the same at 600 ms
+  (r013, 0.835: the late window below the early one, the evidence for ruling out Y15).
+- Shown by a reading: 2 claims went to the supervisor (L1: Y1 by T1, no; L2: Y16 by T45, no). 5 were refused by the harness: N3 (not a
+  reading on record) and N4, N19, N20, N21, each naming an idea stated in the same answer (Y10 in turn 3; Y18, Y19, Y20 in turn 9), the
+  refusal --shown-same-answer removes (s089: 3, N48-N50).
+- An idea with a prediction-only failure given up for a revision that keeps only a part (queue item 2): Y3 (H2 failed, only the prediction;
+  H4 held) replaced by Y15, which dropped the long round trip, the missing third of point 2. Y10 and Y11 (the drops before 100 ms, point 3)
+  were given up after H11 and H12 failed on "a part of the idea" (the stall); their revisions Y21 and Y22 dropped the drop counts.

@@ -26,18 +26,31 @@ From s090 on, B1's label also covers a number moved after the send-back (the ope
 matched run (its value, record or run id), or if the number stays within 0.05 of it ... This only adds a label, so it can go into s090").
 Only the report changes; the setup counts as s089's (s090 is its second run).
 
+**s089's setup judged on its two runs (14:40, after s090):** blind 1.5 (1.5) and 0.5 (1.5), mean 1.0 (1.5), against the kept setup's s088
+2.0 (2.5) and s087 2.5 (2.5). Report only, s090 is 1.5 below s088 and the mean a whole point below; with b no difference counts. Per change:
+- B1 (--prediction-source, the one change to how the researcher works that acted) **off from s092**: its problem did not shrink. The
+  prediction for 1 km dctcp is still dcqcn's 1 km 0.951 moved a little (s087, s088 0.95; s089 0.94 after the send-back; s090 0.935, its how
+  naming "dcqcn's 0.950909"); the run gives 0.879. Two sessions, no effect (rule: turn off). It also costs 143 characters of instructions.
+- B2 (--number-context) and B3 (--untested-label) kept: they add to the report only (the blind scorer never sees them) and did their job in
+  both runs (numbers traced to their runs and windows; "explanation untested" 58% and 53%).
+- B5 (--idle-note) kept: not met in either run (it needs a run whose flows all finish before the window ends), so no evidence either way; it
+  changes nothing the researcher sees unless it fires.
+- The kept setup stays s088's (for the stop rule: s090 is the first session at least a point below its 2.0; two more in a row would stop).
+- Hold-out s091 runs s090's setup as it was (B1 on); it started before the judgement.
+
 **The operator, 12-15 ~11:00: "make sure a session is running and the waiter is armed before you end every reply."** s089 ended 03:48 and
 nothing ran until about 08:36. A session ending comes first (file it, start the next at once); merges go in the gap, quickly.
 
 ## Next
 
-- s090 started 11:24 (pid 935628), STOPPED 12:22 in its fourth turn (KeyError: 'window' in trim, a harness fault with --change-fixed);
-  fixed + checked + merged (HISTORY), then CONTINUED from its records (POST session s090; body in the scratchpad: session, draft on,
-  temperature 0.3, policy share, baseline true). Counts as the second run if it ends with a report (one crash; a second session in a row
-  without a report would be a stop rule). s090 (second run of s089's setup + B1's wider label): when it ends: file it, score it blind (the blind score counts), review it, the
-  four points (`four_points.py`); then judge s089's setup on its two runs (rule 5).
-- Then s091 is the hold-out (every third session; body_holdout.json, with s090's setup), its first run = its baseline.
-- Then s092 and s093: the setup + --shown-same-answer (first in the queue below); s094 hold-out; and so on.
+- s090 ENDED 14:33 (report in turn 11, 12 simulations, 11 turns); filed: blind 0.5 (1.5), mine 0.5 (1.0); review in
+  plans/2026-12-11-baseline-comparison.md ("s090 ..."); s089's setup judged (above).
+- s091 RUNNING since 14:34 (pid 1248784): the hold-out (body_holdout.json, s090's setup), its first run = its baseline. snap in tmux `snap`,
+  the waiter armed. When it ends: file it, score it blind with the hold-out's own checklist, review it.
+- Then s092 and s093: the kept setup (s088's command + B2, B3, B5; B1 off) + --shown-same-answer (first in the queue below); s094 hold-out.
+  --shown-same-answer needs the server's field and its box first (the helper that built them on branch shown-same-form was stopped by the
+  operator 12-15 ~11:40; I asked whether to build them myself and have no answer yet). If there is still no answer when s091 ends, s092
+  runs the kept setup without the new switch (its second run: s088's setup ran once) and --shown-same-answer moves one session on.
 - s089: filed 17594f9 (mine 1.5 / 1.5); blind score: see the table.
 - Blind re-score DONE 01:00 (eight scorers, one report each; verdicts in ~/research/tools/autopilot/blind/scores/). The blind scorer is
   stricter than I was by 0.25 a session on average (0.19 with b); it differs from me on 5 of 8 by half a point, in both directions
@@ -96,7 +109,8 @@ Scores: report only (with b). "Mine" from plans/2026-12-11-baseline-comparison.m
 | s087 | compare-3 | 12-14 order | 2.0 (2.5) | 2.5 (2.5) | | |
 | s088 | compare-3 | s087 + both 12-14 fixes, trim | 2.5 (3.0) | 2.0 (2.5) | | reviewed: B1-B7 |
 | s089 | compare-3 | s088 + B1, B2, B3, B5 | 1.5 (1.5) | 1.5 (1.5) | autopilot 1 | ended 03:48, 11 turns, 12 sims; B1 sent back once (0.95 = r002's 0.951), then 0.94 escaped the 0.01 match; recommendation dcqcn kmin 1600/kmax 3200 0.840; filed 17594f9 |
-| s090 | compare-3 | s089's (second run) + B1 label after a send-back | | | autopilot 2 | stopped 12:22 in turn 4 (KeyError, fixed), continued |
+| s090 | compare-3 | s089's (second run) + B1 label after a send-back | 0.5 (1.0) | 0.5 (1.5) | autopilot 2 | stopped 12:22 in turn 4 (KeyError, fixed), continued 12:37, ended 14:33: 11 turns, 12 sims, report accepted in turn 11; recommendation adaptive + dcqcn 0.758 with nothing beside it (best of the session 0.849 with kmin 1600/kmax 6144); prediction 0.935 for 1 km dctcp (run 0.879), not sent back (0.016 from 0.951); lost points 3 and 5 against s088; s089's setup judged: B1 off |
+| s091 | length (hold-out) | s090's | | | autopilot 3 | started 14:34 (pid 1248784) |
 
 ## Queue of planned changes
 
@@ -105,13 +119,17 @@ otherwise ... Record your reasons in autopilot.md." One per setup, each run twic
 
 1. **--shown-same-answer** (merged 12-15, off). s089 N48-N50: three readings that showed guesses of the same answer were refused as "not on
    record" and never offered again. The operator's change: a claim on a guess that was joined to another idea is refused with that reason,
-   not redirected. Reason first: built and checked; it removes a refusal the researcher could not avoid.
+   not redirected. Reason first: built and checked; it removes a refusal the researcher could not avoid. s090 again: 4 such refusals
+   (N4: Y10 in turn 3; N19-N21: Y18, Y19, Y20 in turn 9), so the evidence keeps it first.
    Before s092: the server's field shown_same_answer and its box on New session (loop.py has the flag; control.py does not send it yet).
 2. **Keep an idea open when its only failed tests decided only the prediction** (to build). Checked in the records: every case is a
    revision by the researcher after such a test, and the revision keeps only a part. s089: Y14 ("both are still climbing at run end",
    DCTCP's climb) failed H10 (G38: decides only the prediction), then Y16 "revises" it with only the marking part. s088: Y15, Y23 and Y29
    (the hpcc/timely drops stall) the same way (V8, V6, V9). A test that failed only on its predicted number says nothing about the
    mechanism. Plan: with the switch on, such an idea is not closed by a revision; it stays open beside the new one, with a note saying why.
+   s090: Y3 (the long round trip, the missing third of point 2) failed H2 (only the prediction) and held H4, then was replaced by Y15, which
+   dropped it. Y10 and Y11 (drops before 100 ms, point 3) were given up after tests that decided "a part" (the stall), and the revisions
+   dropped the drop counts: a case the plan as written does not cover (only prediction-only failures).
 3. **Show reorder gaps against the 262,144 limit** (to build). s089's main reason misread them.
 4. **B4** (--untested-list; merged, off).
 5. **B7** (--instrument-example; merged, off).
