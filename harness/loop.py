@@ -3100,7 +3100,7 @@ def trim(ex, brief, ledger):
         return None, cuts + [("experiment", "no design of this experiment is left, so nothing is run")]
     for k in ex.get("varied") or []:
         if len({dict(key[r["label"]][0])[k] for r in runs}) == 1:
-            return None, cuts + [("experiment", f"`{k}` is listed as varied but has the single value `{clean[runs[0]['label']][k]}` in every design")]
+            return None, cuts + [("experiment", f"`{k}` is listed as varied but has the single value `{dict(key[runs[0]['label']][0])[k]}` in every design")]   # the value as compared (s090 crashed here, 2026-12-15: a fixed setting such as window is in key, not in clean)
     labels, rules, refused = [r["label"] for r in ex["runs"]], ex.get("decision_rules") or [], set()
     every = {k: v for r in ex["runs"] for k, v in outputs_of(edits_of(r)).items()}
     named = [decision_rules.names(d["decision_rule"], every, labels) for d in rules]
@@ -4178,7 +4178,16 @@ def still_varied(ex):
         return ex
     runs = [r for r in ex.get("runs") or [] if isinstance(r, dict)]
     takes = lambda k: len({json.dumps((r.get("params") or {}).get(k), sort_keys=True) for r in runs})
-    return {**ex, "varied": [k for k in ex["varied"] if not isinstance(k, str) or k not in {q for r in runs for q in (r.get("params") or {})} or takes(k) > 1]}
+    in_params = {q for r in runs for q in (r.get("params") or {})}
+    def keep(k):
+        if not isinstance(k, str):
+            return True
+        if k in in_params:
+            return takes(k) > 1
+        if FIXED["on"] and k in FIXED["open"]:   # --change-fixed on: a fixed setting is changed in a design's fixed list, not in params; compared as trim
+            return len({json.dumps(as_run(r).get(k), sort_keys=True, default=str) for r in runs}) > 1   # compares it (s090 stopped, 2026-12-15: the
+        return True                                                                                    # design that changed window was removed)
+    return {**ex, "varied": [k for k in ex["varied"] if keep(k)]}
 
 
 def without_tests(ex, gone):
