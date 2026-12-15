@@ -753,7 +753,7 @@ def shown(r, st):
     if t == "why":
         w = st.get(r["id"]) if isinstance(st.get(r["id"]), dict) else {"worth": b["worth"]}   # its standing now, which a rethink or a later why may have changed
         now = STANDING[w["worth"]] + (f" as {w['as']}" if w.get("as") else "") + (f" by the ruling {w['by']}" + (", which found that it does not fit the result of a fair test" if w.get("through") == "fit" else " on a hypothesis that follows from it") + ": no new hypothesis is accepted from it" + ((", and no guess may name it as another explanation of the same result" if not COMP["rival"] else ", and no guess or test may name it as a competitor") if COMP["on"] else "") + "; a new guess may revise it" if w.get("by") else "") + (f"; stated before the results of {', '.join(w['stale'][:3])}: rethink it before a new hypothesis comes from it" if w.get("stale") else "") + ("; no hypothesis has come from it yet" if w.get("idle") else "")
-        return (f"[{now}] " + (f"revises {b['revises']}: " if b.get("revises") else "") + (f"competes with {b['competes_with']}: " if b.get("competes_with") else "") + f"about {', '.join(b['about'])}: {flat(b['result'])} | guess: {flat(b['guess'])}"
+        return (f"[{now}] " + (f"revises {b['revises']}: " if b.get("revises") else "") + (f"beside {b['beside']}, which stays open: " if b.get("beside") else "") + (f"competes with {b['competes_with']}: " if b.get("competes_with") else "") + f"about {', '.join(b['about'])}: {flat(b['result'])} | guess: {flat(b['guess'])}"
                 + (f" | not visible: {flat(b['unseen'])}" if b.get("unseen") else "") + (f" | for the goal: {flat(b['matters'])}" if b.get("matters") else "") + (f" | {flat(b['reason'])}" if b.get("reason") else "")
                 + (f" [restated in the same turn: first not accepted by the {b['restated'].get('by')}: {flat(b['restated'].get('reason'))[:240]}" + (f"; accepted as contested: {flat('; '.join(b['contested']))[:240]}" if b.get("contested") else "") + "]" if b.get("restated") else ""))   # 2026-11-22
     if t == "rethink":
@@ -2470,6 +2470,42 @@ def look_of(ledger, vid):
                  and r["body"].get("verdict") == vid), None)
 
 
+# --keep-open (queue item 2 after s089; the operator, 2026-12-15: "keep an idea open when its only failed tests decided only the prediction (s089 lost
+# DCTCP's climb, Y14, this way; s088 lost the drops)"). In every case on record the idea was closed by the researcher's own revision after such a test,
+# and the revision kept only a part of it (s089 Y14 -> Y16; s088 Y15 -> Y27, Y23 -> Y28, Y29 -> Y35). With it on (needs --test-look on), a new guess that
+# revises such an idea is recorded beside it: the old one stays open (worth verifying), the new one keeps the pointer as "beside", and a note says why.
+# A give-up (drop) is left as it is: it carries the researcher's own reason.
+KEEP_OPEN = {"on": False}
+
+
+def kept_open(ledger, y):
+    """--keep-open on: [{hypothesis, ruling, look}] for y's failed tests when every one of them, in the supervisor's look, decides only the prediction
+    and none of y's tests decided the whole idea; else None (then a revision closes it, as before)."""
+    fails = []
+    for h in ledger:
+        if h["type"] != "hypothesis" or h["body"].get("from_why") != y:
+            continue
+        v = standing_ruling(ledger, h["id"])
+        if v is None or v["body"].get("result") not in ("supported", "refuted"):
+            continue
+        lk = look_of(ledger, v["id"])
+        if not lk or lk.get("decides") == "whole":
+            return None
+        if v["body"]["result"] == "refuted":
+            if lk.get("decides") != "prediction":
+                return None
+            fails.append({"hypothesis": h["id"], "ruling": v["id"], "look": next(q["id"] for q in reversed(ledger) if q["type"] == "review" and q["body"] is lk)})
+    return fails or None
+
+
+def kept_open_words(old, new, kept):
+    """The note to the researcher when --keep-open keeps old open beside new."""
+    hs = ", ".join(x["hypothesis"] for x in kept)
+    looks = ", ".join(x["look"] for x in kept)
+    return (f"{old} stays open: its only failed test{'s' if len(kept) > 1 else ''}, {hs}, decided only the prediction (the supervisor's look {looks}), not "
+            f"its mechanism; {new} is recorded beside it, not in its place. Test {old}'s mechanism, or give it up with a reason")
+
+
 # ---- a reading on record may show a guess holds (--shown-by-reading on; 2026-12-13, the operator: "A DIRECT MEASUREMENT COUNTS AS A TEST. When the
 # researcher says that a reading on record decides an idea, and the supervisor agrees, the idea's standing becomes "shown by a reading", with the reading's
 # id. The supervisor answers in a call it already makes, with yes or no and one sentence. A hypothesis given up as "already readable" then no longer leaves
@@ -3436,7 +3472,9 @@ def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervi
         if supervised and COMP["on"] and w.get("competes_with") in ahead:
             forward.append((new, w["competes_with"]))
         fresh.add(new)
-        if w.get("revises"):
+        if w.get("revises") and KEEP_OPEN["on"] and (kept := kept_open(ledger, w["revises"])):   # --keep-open on: recorded beside it, the old one stays open
+            w["beside"], w["kept_open"], w["revises"] = w["revises"], kept, None
+        elif w.get("revises"):
             stand[w["revises"]], revised_as[w["revises"]] = "revised", new
     ahead.clear()
     for part, c in shown_later:   # --shown-same-answer on: a claim on a guess of this answer, now that the guesses are sorted out
@@ -5786,6 +5824,9 @@ def main():
     ap.add_argument("--shown-same-answer", choices=["on", "off"], help="a new session with --shown-by-reading on (after s089, 2026-12-15): on: a claim that a reading shows "
                     "a guess may name a guess of the same answer, by the id it is to get; it is checked once the answer's guesses are sorted out and recorded after "
                     "its guess; off: only guesses already on record, as before. Default off. A session that is continued keeps its own")
+    ap.add_argument("--keep-open", choices=["on", "off"], help="a new session with --test-look on (after s089, 2026-12-15): on: a guess that revises an idea "
+                    "whose only failed tests decided only the prediction (the supervisor's look) is recorded beside it, and the idea stays open, with a note; off: "
+                    "a revision closes the idea it revises, as before. Default off. A session that is continued keeps its own")
     ap.add_argument("--findings-all", choices=["on", "off"], help="a new session (the operator, 2026-12-13): on: the supervisor's looks raise as many findings as it "
                     "sees, the most important first (the one that concerns the largest part of the result on top), and the researcher is shown them in that order; "
                     "off: at most 2 a look, as before. Default off. A session that is continued keeps its own")
@@ -5950,7 +5991,7 @@ def main():
         ap.error(f"session {SID} works {'without' if kept_fa else 'with'} a cap of 2 on the supervisor's findings a look, so --findings-all {a.findings_all} does not apply to it")
     FINDINGS_ALL["on"] = kept_fa if was else a.findings_all == "on"
     # the two fixes after s087 (2026-12-14): a new session takes --ground-restated and --findings-first; a continued one keeps its own
-    for sw, arg, key in ((GROUND_RESTATED, "ground_restated", "ground-restated"), (FINDINGS_FIRST, "findings_first", "findings-first"), (SHOWN_SAME, "shown_same_answer", "shown-same-answer")):
+    for sw, arg, key in ((GROUND_RESTATED, "ground_restated", "ground-restated"), (FINDINGS_FIRST, "findings_first", "findings-first"), (SHOWN_SAME, "shown_same_answer", "shown-same-answer"), (KEEP_OPEN, "keep_open", "keep-open")):
         kept = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get(arg, False)) if was else None
         if was and getattr(a, arg) and (getattr(a, arg) == "on") != kept:
             ap.error(f"session {SID} works with --{key} {'on' if kept else 'off'}, not {getattr(a, arg)}")
@@ -5959,6 +6000,10 @@ def main():
         (tools.SESSION / "runs").rmdir()
         tools.SESSION.rmdir()
         ap.error("--shown-same-answer on needs --shown-by-reading on (it is about those claims)")
+    if KEEP_OPEN["on"] and not was and not test_look_on:   # after s089 (2026-12-15); a new session: no empty folder is left behind
+        (tools.SESSION / "runs").rmdir()
+        tools.SESSION.rmdir()
+        ap.error("--keep-open on needs --test-look on (it acts on the supervisor's look after each test)")
     # a finding is closed only by a tested idea (2026-12-13): a new session takes --close-by-idea; a continued one keeps its own
     kept_cb = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("close_by_idea", False)) if was else None
     if was and a.close_by_idea and (a.close_by_idea == "on") != kept_cb:
@@ -6265,7 +6310,7 @@ def main():
         meta.write_text(json.dumps({"id": SID, "brief": brief["id"], "model": model, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                     "models": {"researcher": res_rec, **({"judge": dict(res_rec)} if arm == "hypotheses" and a.judge == "on" else {}),
                                                **({"supervisor": {"model": SUP["model"], "server": SERVERS[SUP["server"]], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), **({"temperature": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {})}} if arm == "supervised" else {})},
-                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"shown_same_answer": True} if SHOWN_SAME["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"prediction_source": True} if PRED_SOURCE["on"] else {}), **({"number_context": True} if NUMBER_CONTEXT["on"] else {}), **({"untested_label": True} if UNTESTED_LABEL["on"] else {}), **({"untested_list": True} if UNTESTED_LIST["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"instrument_example": True} if example_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}), **({"idle_note": True} if IDLE_NOTE["on"] else {}),
+                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"shown_same_answer": True} if SHOWN_SAME["on"] else {}), **({"keep_open": True} if KEEP_OPEN["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"prediction_source": True} if PRED_SOURCE["on"] else {}), **({"number_context": True} if NUMBER_CONTEXT["on"] else {}), **({"untested_label": True} if UNTESTED_LABEL["on"] else {}), **({"untested_list": True} if UNTESTED_LIST["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"instrument_example": True} if example_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}), **({"idle_note": True} if IDLE_NOTE["on"] else {}),
                                               "researcher": {"model": RES["model"], "server_id": RES["server"], **({"providers": RES["providers"], "draft_rule": "on OpenRouter the harness ends the draft at draft_tokens, as the model server does"} if RES["server"] == "openrouter" else {}), **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature: the flag temperature is not sent"} if not RES["takes_temperature"] else {})},
                                               **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0 if SUP["takes_temperature"] else None, **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {}), **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": ("follows, honest, consistent" if no_rival else "follows, honest, consistent, correct") if competitors else "rival and defect", **({"rulings": "none: the harness rules from the checks (the no-rival mode)"} if no_rival else {}), "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)
@@ -6847,9 +6892,11 @@ def main():
             for w in ok["whys"]:
                 fb = next((r["id"] for r in reversed(ledger) if r["type"] == "review" and r["body"].get("missing") and w.get("competes_with")
                            and next((q["body"].get("from_why") for q in ledger if q["type"] == "hypothesis" and q["id"] == r["body"].get("for")), None) == w["competes_with"]), None) if competitors else None
-                last = append(ledger, turn, "why", last, {k: w[k] for k in ("about", "result", "guess", "unseen", "matters", "worth", "reason")} | ({"revises": w["revises"]} if w.get("revises") else {})
+                last = append(ledger, turn, "why", last, {k: w[k] for k in ("about", "result", "guess", "unseen", "matters", "worth", "reason")} | ({"revises": w["revises"]} if w.get("revises") else {}) | ({"beside": w["beside"]} if w.get("beside") else {})
                               | ({"competes_with": w["competes_with"]} if w.get("competes_with") else {}) | ({"from_feedback": fb} if fb else {}) | ({"ground": w["ground"]} if w.get("ground") else {}) | ({"restated": w["restated"]} if w.get("restated") else {}) | ({"contested": w["contested"]} if w.get("contested") else {}) | obs())
                 made_whys.append(last)
+                if w.get("kept_open"):   # --keep-open on: the idea it revises stays open; the researcher is told why
+                    append(ledger, turn, "note", w["beside"], {"text": kept_open_words(w["beside"], last, w["kept_open"]), "kept_open": {"idea": w["beside"], "beside": last, "tests": w["kept_open"]}})
                 if w.get("ground"):   # the supervisor's reading of the records this guess cites
                     k = gkey(w)
                     ground_written.add(k)
