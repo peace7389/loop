@@ -47,6 +47,10 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   plans/2026-12-11-baseline-comparison.md ("s090 ..."); s089's setup judged (above).
 - s091 RUNNING since 14:34 (pid 1248784): the hold-out (body_holdout.json, s090's setup), its first run = its baseline. snap in tmux `snap`,
   the waiter armed. When it ends: file it, score it blind with the hold-out's own checklist, review it.
+  Hold-out blind scoring ready (14:55): build_blind.py gives a long-cable-length session the key's checklist of 7 as its points (item 6,
+  adaptive_short, counts only if the session ran it); the scorer reads ~/research/tools/autopilot/blind/KEY_length.md (the key's
+  good_answer and checklist word for word, KEY.md's rules) instead of KEY.md. Tried on s077 in a scratch folder (7 items count; the real
+  name map untouched).
 - Then s092 and s093: the kept setup (s088's command + B2, B3, B5; B1 off) + --shown-same-answer (first in the queue below); s094 hold-out.
   --shown-same-answer needs the server's field and its box first (the helper that built them on branch shown-same-form was stopped by the
   operator 12-15 ~11:40; I asked whether to build them myself and have no answer yet). If there is still no answer when s091 ends, s092
