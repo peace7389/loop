@@ -70,8 +70,9 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 - s090 ENDED 14:33 (report in turn 11, 12 simulations, 11 turns); filed: blind 0.5 (1.5), mine 0.5 (1.0); review in
   plans/2026-12-11-baseline-comparison.md ("s090 ..."); s089's setup judged (above).
-- s093 RUNNING since 19:40 (pid 1754037), started by the runner from current_setup.json; committer tmux `snap-s093`, the waiter armed.
-  s094 = the hold-out (the runner, every third). TO FILE: s091 and s092 (blind scores, reviews).
+- s094 RUNNING since 22:19 (pid 2027401): the hold-out, started by the runner (61 s after s093's end); committer tmux `snap-s094`,
+  the waiter armed. TO FILE: s091, s092, s093 (blind scores, reviews). s092 + s093 are the kept setup's 2nd and 3rd runs: judge it.
+- s093 ENDED 22:18 cleanly (10 turns, 12 sims, report); started by the runner 19:40.
 - s092 ENDED 19:38 cleanly (11 turns, 12 sims, report). It had been running since 16:21 (pid 1417805): kept setup (body_s092.json), its second run.
   After it, the runner starts s093 (current_setup.json = body_s092.json, main brief), then s094 as the hold-out, by itself.
   --shown-same-answer still has no server field, so it moves one session on (plan below).
@@ -147,7 +148,8 @@ Scores: report only (with b). "Mine" from plans/2026-12-11-baseline-comparison.m
 | s090 | compare-3 | s089's (second run) + B1 label after a send-back | 0.5 (1.0) | 0.5 (1.5) | autopilot 2 | stopped 12:22 in turn 4 (KeyError, fixed), continued 12:37, ended 14:33: 11 turns, 12 sims, report accepted in turn 11; recommendation adaptive + dcqcn 0.758 with nothing beside it (best of the session 0.849 with kmin 1600/kmax 6144); prediction 0.935 for 1 km dctcp (run 0.879), not sent back (0.016 from 0.951); lost points 3 and 5 against s088; s089's setup judged: B1 off |
 | s091 | length (hold-out) | s090's | | | autopilot 3 | started 14:34 (pid 1248784), ended 16:19: 8 turns, 12 sims, report given in the last turn; to file |
 | s092 | compare-3 | kept setup (s088's + B2, B3, B5; B1 off), body_s092.json; --shown-same-answer not in the server yet, so without it | | | autopilot 4 | started 16:21 (pid 1417805), ended 19:38: 11 turns, 12 sims, report given in the last turn; to file |
-| s093 | compare-3 | kept setup (current_setup.json = body_s092.json), its third run | | | autopilot 5 | started 19:40:16 by the runner (pid 1754037), the first it started |
+| s093 | compare-3 | kept setup (current_setup.json = body_s092.json), its third run | | | autopilot 5 | started 19:40:16 by the runner (pid 1754037), the first it started; ended 22:18 cleanly: 10 turns, 12 sims, report; to file |
+| s094 | length (hold-out) | kept setup on the hold-out (the runner, every third) | | | autopilot 6 | started 22:19:33 by the runner (pid 2027401) |
 
 ## Queue of planned changes
 
