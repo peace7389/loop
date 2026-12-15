@@ -641,6 +641,8 @@ def summary(days, owner, include_me=False, include_programs=False, focus=None):
                         break
             elif ev == "item":
                 v["steps"].append({"t": r["t"], "kind": "item", "text": e.get("item")})
+            elif ev == "click" and e.get("tag") == "select" and not str(e.get("label") or "").startswith("chose "):
+                pass   # the click that opened a list, reported before 2026-12-15 beside the choice made in it: the choice alone is the click
             elif ev == "click":
                 v["clicks"] += 1
                 v["steps"].append({"t": r["t"], "kind": "click", "text": e.get("label"), "tag": e.get("tag"),

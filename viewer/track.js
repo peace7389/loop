@@ -78,6 +78,7 @@
     const lab = t.closest("label");
     if (lab && !t.matches("input") && (lab.control || lab.querySelector("input"))) return;   // its box's own click follows: counted there
     const el = t.closest(CONTROL) || t.closest("[title]") || t;   // the control clicked, before any hover text inside it
+    if (el.matches("select")) return;   // a list: opening it is no choice; the choice is counted once, by "change" below (2026-12-15: it was counted twice)
     let label = name(el);
     if (el.matches("input[type=checkbox],input[type=radio]")) {
       const l = el.closest("label") || (el.labels && el.labels[0]);
