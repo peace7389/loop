@@ -38,8 +38,9 @@ open with its waiter armed: s089 -> s090 lost 7.5 h; s091's end (16:19) was caug
   when it differs, create PAUSE before a merge or a restart of the live server and delete it after, file every session it started.
 - Checks: `checks/autopilot/test_runner.py` (stand-in server, scratch project: 46 checks, all pass 12-15).
 - Security, 12-15 16:40: `~/project` was writable by the whole "domain users" group (the home folder lets the group in, the umask is
-  002). `chmod -R g-w,o-w ~/project` done (every file was this account's). Still open: the live server runs with umask 002, so the files
-  it writes for a session are group-writable again: restart it with `umask 022` in a gap (PAUSE first, tmux `control`).
+  002). `chmod -R g-w,o-w ~/project` done (every file was this account's). The live server ran with umask 002 (files it wrote
+  for a session group-writable): restarted with `umask 022` in the gap after s092 (19:39, PAUSE held the runner; new pid 1752880, key
+  kept, no server file had changed since 11:24); s093's files are 0 of 17 group-writable; the leftovers tightened.
 
 ## Current setup
 
@@ -69,7 +70,9 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 - s090 ENDED 14:33 (report in turn 11, 12 simulations, 11 turns); filed: blind 0.5 (1.5), mine 0.5 (1.0); review in
   plans/2026-12-11-baseline-comparison.md ("s090 ..."); s089's setup judged (above).
-- s092 RUNNING since 16:21 (pid 1417805): kept setup (body_s092.json), its second run; snap in tmux `snap`, the waiter armed.
+- s093 RUNNING since 19:40 (pid 1754037), started by the runner from current_setup.json; committer tmux `snap-s093`, the waiter armed.
+  s094 = the hold-out (the runner, every third). TO FILE: s091 and s092 (blind scores, reviews).
+- s092 ENDED 19:38 cleanly (11 turns, 12 sims, report). It had been running since 16:21 (pid 1417805): kept setup (body_s092.json), its second run.
   After it, the runner starts s093 (current_setup.json = body_s092.json, main brief), then s094 as the hold-out, by itself.
   --shown-same-answer still has no server field, so it moves one session on (plan below).
 - s091 ENDED 16:19 (8 turns, 12 sims, report given in the last turn); TO FILE: blind score with the hold-out checklist, review.
@@ -143,7 +146,8 @@ Scores: report only (with b). "Mine" from plans/2026-12-11-baseline-comparison.m
 | s089 | compare-3 | s088 + B1, B2, B3, B5 | 1.5 (1.5) | 1.5 (1.5) | autopilot 1 | ended 03:48, 11 turns, 12 sims; B1 sent back once (0.95 = r002's 0.951), then 0.94 escaped the 0.01 match; recommendation dcqcn kmin 1600/kmax 3200 0.840; filed 17594f9 |
 | s090 | compare-3 | s089's (second run) + B1 label after a send-back | 0.5 (1.0) | 0.5 (1.5) | autopilot 2 | stopped 12:22 in turn 4 (KeyError, fixed), continued 12:37, ended 14:33: 11 turns, 12 sims, report accepted in turn 11; recommendation adaptive + dcqcn 0.758 with nothing beside it (best of the session 0.849 with kmin 1600/kmax 6144); prediction 0.935 for 1 km dctcp (run 0.879), not sent back (0.016 from 0.951); lost points 3 and 5 against s088; s089's setup judged: B1 off |
 | s091 | length (hold-out) | s090's | | | autopilot 3 | started 14:34 (pid 1248784), ended 16:19: 8 turns, 12 sims, report given in the last turn; to file |
-| s092 | compare-3 | kept setup (s088's + B2, B3, B5; B1 off), body_s092.json; --shown-same-answer not in the server yet, so without it | | | autopilot 4 | started 16:21 (pid 1417805) |
+| s092 | compare-3 | kept setup (s088's + B2, B3, B5; B1 off), body_s092.json; --shown-same-answer not in the server yet, so without it | | | autopilot 4 | started 16:21 (pid 1417805), ended 19:38: 11 turns, 12 sims, report given in the last turn; to file |
+| s093 | compare-3 | kept setup (current_setup.json = body_s092.json), its third run | | | autopilot 5 | started 19:40:16 by the runner (pid 1754037), the first it started |
 
 ## Queue of planned changes
 
