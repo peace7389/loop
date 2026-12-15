@@ -42,7 +42,7 @@ BY_HAND = "stopped from outside"
 # researcher_model (all change what is compared); a new switch is added here by hand, deliberately.
 SWITCHES = {"baseline", "no_rival", "change_fixed", "picture", "ideas", "look_for", "test_look", "shown_by_reading", "run_start",
             "findings_all", "close_by_idea", "trim", "one_name", "report_tree", "records", "instruments", "prediction_source",
-            "number_context", "untested_label", "idle_note", "untested_list", "instrument_example"}
+            "number_context", "untested_label", "idle_note", "untested_list", "instrument_example", "keep_open"}   # keep_open: queue item 2 (12-16)
 FIXED = {"draft": "on", "temperature": 0.3, "policy": "share", "arm": "supervised", "supervisor_model": "local"}
 ME = os.getuid()
 STATE = {"said": None, "size": None, "changed": time.time(), "watching": None, "retry_after": 0}
