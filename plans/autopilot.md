@@ -72,7 +72,7 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   plans/2026-12-11-baseline-comparison.md ("s090 ..."); s089's setup judged (above).
 - s094 RUNNING since 22:19 (pid 2027401): the hold-out, started by the runner (61 s after s093's end); committer tmux `snap-s094`,
   the waiter armed.
-- FILED 22:4x: s091 blind 5.0 of 7 (the hold-out's baseline), s092 1.5 (2.0), s093 2.5 (2.5) (scores in ~/research/tools/autopilot/blind/scores/:
+- FILED 22:22: s091 blind 5.0 of 7 (the hold-out's baseline), s092 1.5 (2.0), s093 2.5 (2.5) (scores in ~/research/tools/autopilot/blind/scores/:
   R132, R455, R824; mine not scored). **The kept setup judged on three runs**: s088 2.0 (2.5), s092 1.5 (2.0), s093 2.5 (2.5), mean 2.0 (2.33);
   it stays the setup to beat; the stop rule's count is 0. With B1 off, s093 again predicts dcqcn's 0.951 for 1 km dctcp (as s087, s088):
   the problem B1 targeted is unchanged either way (B1 off stands).
