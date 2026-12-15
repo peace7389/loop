@@ -293,7 +293,8 @@ def real_address(ip):
 
 @functools.lru_cache(maxsize=8192)
 def geo(ip):
-    """{city, region, country, org, asn, cloud} of an address from the offline databases; {} when not known."""
+    """{city, region, country, lat, lon, org, asn, cloud} of an address from the offline databases; {} when not known. lat, lon: the place the
+    database gives (degrees, 2 decimals: about a kilometre; the database's own place is a town or a provider's hub, not the visitor's house)."""
     if not real_address(ip):
         try:
             a = ipaddress.ip_address(ip or "")
@@ -308,6 +309,9 @@ def geo(ip):
             out["city"] = (c.get("city") or {}).get("names", {}).get("en")
             out["region"] = ((c.get("subdivisions") or [{}])[0]).get("names", {}).get("en")
             out["country"] = (c.get("country") or {}).get("iso_code")
+            loc = c.get("location") or {}
+            if isinstance(loc.get("latitude"), (int, float)) and isinstance(loc.get("longitude"), (int, float)):
+                out["lat"], out["lon"] = round(loc["latitude"], 2), round(loc["longitude"], 2)
         a = asn.get(ip) if asn else None
         if a:
             out["org"] = a.get("autonomous_system_organization")
@@ -851,6 +855,45 @@ def summary(days, owner, include_me=False, include_programs=False, focus=None):
         p["sessions"] = [s for s, _ in p["sessions"].most_common(8)]
         p["new"] = p["first_ever"] >= since.isoformat()
 
+    # where they came from, for the map (2026-12-15, the operator: "a map showing where visitors come from"; "when I click a point it should
+    # show relevant visitor information"): one point per place (the Cities card's own name for it, which is also its focus value), at the
+    # address database's latitude and longitude; of each visitor there, what they did in their visits from that place
+    pts, placed = {}, set()
+    for n, v in enumerate(ordered):
+        g = v["geo"]
+        if v["via"] == old or g.get("lat") is None or g.get("lon") is None:
+            continue
+        placed.add(v["visitor"])
+        name = v["vals"]["city"]
+        pt = pts.setdefault(name, {"name": name, "city": g.get("city"), "region": g.get("region"), "country": v["country"], "lat": g["lat"], "lon": g["lon"],
+                                   "visits": 0, "who": {}})
+        pt["visits"] += 1
+        w = pt["who"].setdefault(vkey(v["visitor"]), {"key": vkey(v["visitor"]), "visitor": label(v), "new": False, "first_ever": first_visit[v["visitor"]].isoformat(timespec="seconds"),
+                                                      "last": v["end"].isoformat(timespec="seconds"), "orgs": [], "cloud": False, "hosts": [], "device": v["device"],
+                                                      "dev": " · ".join(x for x in (v["model"], v["sysv"], v["bver"]) if x) or f"{v['browser']} on {v['system']}",
+                                                      "browser_id": v["visitor"][1][:6] if v["visitor"][0] == "browser" else None, "via": v["via"],
+                                                      "visits": 0, "minutes": 0.0, "views": 0, "clicks": 0, "sessions": Counter(), "visit_ids": []})
+        w["visits"] += 1
+        w["new"] = w["new"] or v["new"]
+        w["minutes"] += (v["end"] - v["start"]).total_seconds() / 60
+        w["views"] += v["views"] or v["pages"]
+        w["clicks"] += v["clicks"]
+        w["sessions"].update(v["sessions"])
+        w["cloud"] = w["cloud"] or bool(g.get("cloud"))
+        for f, x in (("orgs", g.get("org")), ("hosts", v["host"])):
+            if x and x not in w[f]:
+                w[f].append(x)
+        if n < 300:
+            w["visit_ids"].append(n)
+    places = []
+    for pt in pts.values():
+        who = sorted(pt.pop("who").values(), key=lambda w: w["last"], reverse=True)
+        for w in who:
+            w["minutes"], w["sessions"] = round(w["minutes"], 1), [s for s, _ in w["sessions"].most_common(8)]
+        places.append({**pt, "visitors": len(who), "cloud_visitors": sum(1 for w in who if w["cloud"]), "new_visitors": sum(1 for w in who if w["new"]),
+                       "people": who[:60]})
+    places.sort(key=lambda x: (-x["visitors"], x["name"]))
+
     hours = None
     if days == 0:   # today: by the hour a visit began
         ph = defaultdict(set)
@@ -879,6 +922,7 @@ def summary(days, owner, include_me=False, include_programs=False, focus=None):
         "via": top(groups["via"]), "countries": top(groups["country"]), "devices": top(groups["device"]), "browsers": top(groups["browser"]),
         "systems": top(groups["sysv"]), "referrers": top(groups["ref"]), "cities": top(groups["city"]),
         "orgs": [{**o, "cloud": bool(CLOUD.search(o["name"]))} for o in top(groups["org"])],
+        "places": places, "no_point": len({v["visitor"] for v in visits} - placed),   # visitors with no visit the map can place
         "networks": top(groups["network"]), "languages": top(groups["lang"]), "screens": top(groups["screen"]), "timezones": top(groups["tz"]),
         "newret": top(groups["newret"]),
         "views": [{"name": k, "visitors": len(vs), "opens": view_opens[k], "avg_s": round(sum(view_secs[k]) / len(view_secs[k])) if view_secs[k] else None,

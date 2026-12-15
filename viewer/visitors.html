@@ -13,10 +13,10 @@
 :root { color-scheme: light;
   --f-note: 12px; --f-sec: 13px; --f-text: 14px; --f-card: 16px; --f-page: 20px;
   --surface-0: #f4f4f2; --surface-1: #fcfcfb; --surface-2: #f1f0ec; --border: #dddcd6; --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #686762; --grid: #e6e5e0;
-  --series-1: #2a78d6; --critical: #d03b3b; --good: #0ca30c; --live: #087688; }
+  --series-1: #2a78d6; --series-2: #f47230; --critical: #d03b3b; --good: #0ca30c; --live: #087688; }
 @media (prefers-color-scheme: dark) { :root { color-scheme: dark;
   --surface-0: #121211; --surface-1: #1a1a19; --surface-2: #222220; --border: #383835; --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8f8e86; --grid: #2b2b29;
-  --series-1: #3987e5; --live: #5fd0e0; } }
+  --series-1: #3987e5; --series-2: #e76624; --live: #5fd0e0; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--surface-0); color: var(--text-primary); font: var(--f-text)/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
 .wrap { max-width: 1320px; margin: 0 auto; padding: 14px 20px 48px; }
@@ -92,6 +92,36 @@ button.focus { border-radius: 999px; padding: 0 6px; font-size: var(--f-note); m
 tr.pick { cursor: pointer; } tr.pick:hover > td { background: var(--surface-2); }
 tr.picked > td { background: color-mix(in srgb, var(--live) 12%, var(--surface-1)); font-weight: 600; }
 .visit + .visit { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); }
+.mapgrid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(280px, 1fr); gap: 12px 16px; align-items: start; }
+@media (max-width: 900px) { .mapgrid { grid-template-columns: 1fr; } }
+.mapbox { position: relative; border: 1px solid var(--grid); border-radius: 10px; overflow: hidden; background: var(--surface-1); }
+#map svg { display: block; width: 100%; height: auto; cursor: grab; touch-action: none; user-select: none; }
+#map svg.drag { cursor: grabbing; }
+#map .land { fill: color-mix(in srgb, var(--text-primary) 9%, var(--surface-1)); }
+#map .borders { fill: none; stroke: var(--surface-1); stroke-width: 0.7; vector-effect: non-scaling-stroke; }
+#map .pt { fill: var(--series-1); stroke: var(--surface-1); stroke-width: 2; pointer-events: none; }
+#map .pt.cloud { fill: var(--surface-1); stroke: var(--series-2); stroke-width: 2.5; }
+#map .pt.mixed { stroke: var(--series-2); stroke-width: 2.5; }
+#map .ring { fill: none; stroke: var(--text-primary); stroke-width: 2; pointer-events: none; }
+#map .hitpt { fill: transparent; pointer-events: none; }
+#map .hitpt:focus { outline: none; }
+#map .hitpt:focus-visible + .pt { stroke: var(--text-primary); stroke-width: 3; }
+.mapzoom { position: absolute; right: 8px; top: 8px; display: flex; gap: 4px; }
+.mapzoom button { padding: 2px 10px; background: color-mix(in srgb, var(--surface-1) 88%, transparent); }
+.maplegend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin: 0 0 8px; font-size: var(--f-sec); color: var(--text-secondary); }
+.maplegend span { display: inline-flex; align-items: center; gap: 6px; cursor: help; }
+.maplegend svg { display: block; }
+.maplegend .pt { fill: var(--series-1); stroke: none; } .maplegend .pt.cloud { fill: var(--surface-1); stroke: var(--series-2); stroke-width: 2.5; }
+.maplegend .pt.mixed { fill: var(--series-1); stroke: var(--series-2); stroke-width: 2.5; }
+.mapside { max-height: 600px; overflow: auto; font-size: var(--f-sec); }
+.mapside h3 { font-size: var(--f-card); margin: 0 0 2px; }
+.mapside .placeline { color: var(--text-secondary); margin: 0 0 8px; }
+.mapside .tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.mapside .person { border-top: 1px solid var(--grid); padding: 8px 0; }
+.mapside .person .name { font-weight: 600; font-size: var(--f-text); }
+.mapside .person > div { margin-top: 2px; }
+.mapside .journey { grid-template-columns: 1fr; }
+.mapside button.open { font-size: var(--f-sec); }
 </style>
 </head>
 <body>
@@ -132,6 +162,22 @@ tr.picked > td { background: color-mix(in srgb, var(--live) 12%, var(--surface-1
       <div class="sec" style="margin-bottom:6px">One row per visitor: a person by account or personal link; anyone else by their browser (the page gives each browser a random number, so the same browser on another network is the same visitor), else by address and browser. Click a heading to sort, a row for each of their visits step by step, 🔍 to see only them on the whole page.</div>
       <div class="scroll" id="people"></div>
     </section>
+    <section class="card" id="mapcard">
+      <h2>Where they come from</h2>
+      <div class="sec" style="margin-bottom:6px">One point per place, from each visitor's internet address (the address database on this server; nothing is sent anywhere). The place is approximate: a town or the provider's nearest hub, never a street. Click a point to see who came from there and what they did; drag to move the map, double-click or + to zoom in. The same places as a table: the Cities card below.</div>
+      <div class="maplegend" id="maplegend"></div>
+      <div class="mapgrid">
+        <div class="mapbox">
+          <div id="map"></div>
+          <div class="mapzoom" role="toolbar" aria-label="Zoom of the map">
+            <button id="zin" title="Zoom in (or double-click the map where you want to look closer)" aria-label="zoom in">+</button>
+            <button id="zout" title="Zoom out" aria-label="zoom out">−</button>
+            <button id="zfit" title="Show every point">every point</button>
+          </div>
+        </div>
+        <aside class="mapside" id="mapside" aria-live="polite" aria-label="Who came from the place picked on the map"></aside>
+      </div>
+    </section>
     <section class="grid3" id="where"></section>
 
     <h2 class="part">What they use</h2>
@@ -170,7 +216,8 @@ tr.picked > td { background: color-mix(in srgb, var(--live) 12%, var(--surface-1
 const Q = new URLSearchParams(location.search);
 const S = { days: ["0", "7", "30", "all"].includes(Q.get("days")) ? Q.get("days") : "7", me: Q.get("me") === "1", bots: Q.get("bots") === "1",
   focus: Q.getAll("focus").map((x) => { const i = x.indexOf(":"); return i > 0 ? { f: x.slice(0, i), v: x.slice(i + 1) } : null; }).filter(Boolean),
-  data: null, timer: null, open: new Set(), sort: {}, all: new Set(), labels: {} };
+  data: null, timer: null, open: new Set(), sort: {}, all: new Set(), labels: {},
+  map: { world: null, failed: false, place: null, z: 0, tx: 0, ty: 0, open: new Set() } };   // map: its outline, the place picked, its zoom (0: not set yet) and offset
 // what is chosen (time, ticks, focus), as the page's own address and as the question to the server
 function query() {
   const q = new URLSearchParams({ days: S.days });
@@ -298,6 +345,12 @@ function focusBar(d) {
   bar.replaceChildren(el("span", { class: "sec", text: "Only:" }), ...chips, S.focus.length > 1 ? all : "", el("span", { class: "muted", text: `${plural(d.totals.visitors, "visitor")}, ${plural(d.totals.visits, "visit")}` }));
 }
 
+$("zin").addEventListener("click", () => S.map.world && zoomAt(2, S.map.world.w / 2, S.map.world.h / 2));
+$("zout").addEventListener("click", () => S.map.world && zoomAt(0.5, S.map.world.w / 2, S.map.world.h / 2));
+$("zfit").addEventListener("click", () => { if (S.map.world && S.data) { fitPoints(S.data); drawMap(S.data); } });
+let mapResize = 0;
+addEventListener("resize", () => { clearTimeout(mapResize); mapResize = setTimeout(() => S.data && S.map.world && drawMap(S.data), 150); });
+
 // ---------------------------------------------------------------- loading
 async function load(quiet) {
   const url = "/api/visitors?" + query();
@@ -341,6 +394,7 @@ function render(d) {
   kpis(d.totals, d.programs_left_out);
   chart(d);
   people(d);
+  mapCard(d);
   whereCards(d);
   useCards(d);
   didCards(d);
@@ -355,6 +409,7 @@ function render(d) {
     " Place and network come from the address, with an offline database on the server (no address is sent anywhere for it); the city is approximate, often the provider's nearest hub. ",
     d.geo_db ? el("a", { href: "https://db-ip.com", target: "_blank", rel: "noopener", text: "IP Geolocation by DB-IP" }) : "No address database is installed on this server, so place and network are unknown.",
     d.geo_db ? ` (${d.geo_db}).` : "",
+    " The map: Natural Earth's countries (public domain), drawn on this server's own copy (Equal Earth projection).",
     " Network name: the name the address's owner gave it (reverse DNS); ✓ when that name leads back to the same address, ? when it does not (anyone can give their address any name).",
     ` Your own visits are ${d.include_me ? "included" : "left out"}; programs (link previews, scripts) are ${d.include_programs ? "included." : "left out."}`);
 }
@@ -472,6 +527,177 @@ function rank(sp, rows, total, redraw) {
 }
 function card(title, says, ...body) {
   return el("section", { class: "card" }, el("h2", { text: title }), el("div", { class: "sec", style: "margin-bottom:6px", text: says }), ...body);
+}
+
+// ---------------------------------------------------------------- the map (2026-12-15, the operator: "a map showing where visitors come from";
+// "when I click a point it should show relevant visitor information"). The outline is the page's own file (viewer/world.json, made by
+// checks/visitors/make_world.py), so the map asks no other site for anything. Equal Earth projection, as the outline was drawn.
+const EE = { A1: 1.340264, A2: -0.081106, A3: 0.000893, A4: 0.003796, M: Math.sqrt(3) / 2 };
+function project(lon, lat, w) {
+  const lam = lon * Math.PI / 180, t = Math.asin(EE.M * Math.sin(lat * Math.PI / 180)), t2 = t * t, t6 = t2 * t2 * t2;
+  const x = lam * Math.cos(t) / (EE.M * (EE.A1 + 3 * EE.A2 * t2 + t6 * (7 * EE.A3 + 9 * EE.A4 * t2)));
+  const y = t * (EE.A1 + EE.A2 * t2 + t6 * (EE.A3 + EE.A4 * t2));
+  return [w.k * x + w.x0, -w.k * y + w.y0];
+}
+const ZMAX = 24;
+function ptRadius(n) { return Math.min(16, 4 + 2.6 * Math.sqrt(n - 1)); }   // in screen pixels: 8 px across for one visitor, larger for more
+function kindOf(p) { return p.cloud_visitors === p.visitors ? "cloud" : p.cloud_visitors ? "mixed" : "people"; }
+const KIND_SAYS = {
+  people: "Visitors on ordinary networks: home, office, university or mobile. The point is near where they are.",
+  cloud: "☁ Every visitor here came through a data centre, cloud or VPN company: the point is where that company's computers are, not where the person is.",
+  mixed: "Some visitors here came through a data centre, cloud or VPN company (☁), the others on ordinary networks.",
+};
+function mapLegend() {
+  const dot = (cls, r, label, says) => el("span", { title: says }, (() => { const g = sv("svg", { width: 2 * r + 6, height: 2 * r + 6, "aria-hidden": "true" });
+    g.append(sv("circle", { class: "pt " + cls, cx: r + 3, cy: r + 3, r })); return g; })(), label);
+  $("maplegend").replaceChildren(
+    dot("", 5, "ordinary network", KIND_SAYS.people),
+    dot("cloud", 5, "☁ data centre, cloud or VPN only", KIND_SAYS.cloud),
+    dot("mixed", 5, "both", KIND_SAYS.mixed),
+    el("span", { title: "The area of a point grows with the number of different visitors from that place: one visitor is the smallest point." },
+      (() => { const g = sv("svg", { width: 50, height: 2 * ptRadius(10) + 4, "aria-hidden": "true" });
+        g.append(sv("circle", { class: "pt", cx: 7, cy: ptRadius(10) + 2, r: ptRadius(1) }), sv("circle", { class: "pt", cx: 32, cy: ptRadius(10) + 2, r: ptRadius(10) })); return g; })(),
+      "1 visitor … 10"));
+}
+async function mapCard(d) {
+  const M = S.map;
+  mapLegend();
+  if (!M.world && !M.failed) {
+    try { const r = await fetch("/viewer/world.json"); M.world = r.ok ? await r.json() : null; M.failed = !r.ok; } catch (e) { M.failed = true; }
+    if (S.data !== d) return;   // newer numbers came in meanwhile: they draw the map
+  }
+  if (M.place && !d.places.some((p) => p.name === M.place)) M.place = null;
+  drawMap(d);
+  mapSide(d);
+}
+function fitPoints(d) {   // the zoom and offset that show every point (the whole world when there is none)
+  const M = S.map, w = M.world;
+  const xy = d.places.map((p) => project(p.lon, p.lat, w));
+  if (!xy.length) { M.z = 1; M.tx = 0; M.ty = 0; return; }
+  let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const [x, y] of xy) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const pad = 60, z = Math.max(1, Math.min(ZMAX, 6, Math.min(w.w / (x1 - x0 + 2 * pad), w.h / (y1 - y0 + 2 * pad))));
+  M.z = z; M.tx = w.w / 2 - z * (x0 + x1) / 2; M.ty = w.h / 2 - z * (y0 + y1) / 2;
+  clampView();
+}
+function clampView() {   // the world never leaves the frame entirely
+  const M = S.map, w = M.world, m = 80;
+  M.tx = Math.min(m, Math.max(w.w - w.w * M.z - m, M.tx));
+  M.ty = Math.min(m, Math.max(w.h - w.h * M.z - m, M.ty));
+}
+function zoomAt(f, cx, cy) {   // zoom by f around the frame point (cx, cy)
+  const M = S.map, z = Math.max(1, Math.min(ZMAX, M.z * f)), k = z / M.z;
+  M.tx = cx - k * (cx - M.tx); M.ty = cy - k * (cy - M.ty); M.z = z;
+  clampView();
+  drawMap(S.data);
+}
+function drawMap(d) {
+  const M = S.map, box = $("map"), w = M.world;
+  if (!w) return box.replaceChildren(el("div", { class: "empty", style: "padding:12px", text: M.failed ? "The world outline (viewer/world.json) could not be loaded: the places are in the Cities card below." : "loading the map…" }));
+  if (!M.z) fitPoints(d);
+  const ppu = (box.clientWidth || 800) / w.w;   // screen pixels per frame unit: points keep their pixel size at every zoom
+  const svg = sv("svg", { viewBox: `0 0 ${w.w} ${w.h}`, role: "group", "aria-label": `Map: ${plural(d.places.length, "place")}, ${plural(d.places.reduce((n, p) => n + p.visitors, 0), "visitor")}` });
+  const world = sv("g", { transform: `translate(${M.tx},${M.ty}) scale(${M.z})`, "aria-hidden": "true" });
+  world.append(sv("path", { class: "land", d: w.land }), sv("path", { class: "borders", d: w.borders }));
+  svg.append(world);
+  const pts = sv("g", {});
+  const order = d.places.slice().sort((a, b) => b.visitors - a.visitors);   // the larger first: a smaller point beside it is drawn on top
+  const marks = [];
+  let picked = null;
+  for (const p of order) {
+    const [x, y] = project(p.lon, p.lat, w), X = M.z * x + M.tx, Y = M.z * y + M.ty, r = ptRadius(p.visitors) / ppu;
+    if (X < -20 || Y < -20 || X > w.w + 20 || Y > w.h + 20) continue;
+    const kind = kindOf(p), on = p.name === M.place;
+    // the keyboard's stop for the point (Tab, then Enter or Space); the mouse picks by the nearest edge (below), so a small point beside a
+    // large one never takes the large one's middle (2026-12-15: a click on Toronto's middle opened Windsor)
+    const key = sv("circle", { class: "hitpt", cx: X, cy: Y, r: r + 2 / ppu, tabindex: 0, role: "button", "aria-pressed": on,
+      "aria-label": `${p.name}${p.country ? ", " + country(p.country) : ""}: ${plural(p.visitors, "visitor")}${p.cloud_visitors ? `, ${p.cloud_visitors} through a data centre, cloud or VPN` : ""}` });
+    const dot = sv("circle", { class: "pt" + (kind === "people" ? "" : " " + kind), cx: X, cy: Y, r, "data-place": p.name });
+    const m = { p, X, Y, r, kind, on, key };
+    key.addEventListener("focus", () => show(m, null)); key.addEventListener("blur", tipOff);
+    key.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); M.refocus = p.name; pick(m); } });
+    pts.append(key, dot); marks.push(m);
+    if (on) picked = sv("circle", { class: "ring", cx: X, cy: Y, r: r + 4 / ppu });
+  }
+  if (picked) pts.append(picked);
+  svg.append(pts);
+  function show(m, ev) {
+    const p = m.p;
+    tipAt([el("strong", { text: p.name }), p.country ? el("div", { class: "sec", text: country(p.country) }) : null,
+      el("div", { text: `${plural(p.visitors, "visitor")}${p.new_visitors ? ` (${fmt(p.new_visitors)} new)` : ""} · ${plural(p.visits, "visit")}` }),
+      m.kind !== "people" ? el("div", { class: "sec", text: KIND_SAYS[m.kind] }) : null,
+      el("div", { class: "muted", text: m.on ? "Shown beside the map (click again to close)" : "Click to see who they are" })].filter(Boolean), ev, m.key);
+  }
+  function pick(m) { M.place = m.on ? null : m.p.name; tipOff(); drawMap(S.data); mapSide(S.data); }
+  function near(e) {   // the point whose edge is nearest the pointer, within 6 px of it (inside a point: that point)
+    const b = svg.getBoundingClientRect(), u = b.width / w.w, fx = (e.clientX - b.left) / u, fy = (e.clientY - b.top) / u;
+    let best = null, bs = 6 / u;
+    for (const m of marks) { const sc = Math.hypot(m.X - fx, m.Y - fy) - m.r; if (sc <= bs) { best = m; bs = sc; } }
+    return best;
+  }
+  // moving: drag the map; zoom: double-click (in), the buttons (no wheel: the wheel scrolls the page, as everywhere else on it)
+  let start = null, hov = null;
+  svg.addEventListener("pointerdown", (e) => { start = { x: e.clientX, y: e.clientY, tx: M.tx, ty: M.ty }; M.moved = false; });
+  svg.addEventListener("pointermove", (e) => {
+    if (start && (e.buttons & 1)) {
+      const dx = (e.clientX - start.x) / ppu, dy = (e.clientY - start.y) / ppu;
+      if (!M.moved && Math.hypot(dx * ppu, dy * ppu) < 4) return;
+      if (!M.moved) { M.moved = true; svg.setPointerCapture(e.pointerId); svg.classList.add("drag"); svg.style.cursor = ""; tipOff(); }
+      M.tx = start.tx + dx; M.ty = start.ty + dy; clampView();
+      world.setAttribute("transform", `translate(${M.tx},${M.ty}) scale(${M.z})`);
+      pts.setAttribute("transform", `translate(${M.tx - start.tx},${M.ty - start.ty})`);
+      return;
+    }
+    const m = near(e);
+    svg.style.cursor = m ? "pointer" : "";
+    if (m) show(m, e); else if (hov) tipOff();
+    hov = m;
+  });
+  svg.addEventListener("pointerleave", () => { if (hov) tipOff(); hov = null; });
+  const end = () => { if (start && M.moved) { svg.classList.remove("drag"); drawMap(S.data); } start = null; setTimeout(() => { M.moved = false; }, 0); };
+  svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+  svg.addEventListener("click", (e) => { if (M.moved || e.detail > 1) return; const m = near(e); if (m) pick(m); });   // the second click of a double click: zoom only
+  svg.addEventListener("dblclick", (e) => { const b = svg.getBoundingClientRect(); zoomAt(2, (e.clientX - b.left) / ppu, (e.clientY - b.top) / ppu); });
+  box.replaceChildren(svg);
+  if (M.refocus) { const k = marks.find((m) => m.p.name === M.refocus); M.refocus = null; if (k) k.key.focus({ preventScroll: true }); }
+}
+function mapSide(d) {
+  const M = S.map, side = $("mapside"), p = d.places.find((x) => x.name === M.place);
+  if (!p) {
+    const none = d.no_point ? ` ${plural(d.no_point, "visitor")} ${d.no_point === 1 ? "has" : "have"} no point: an address the database does not know, or from the older log, which did not keep addresses.` : "";
+    return side.replaceChildren(el("p", { class: "sec", text: d.places.length ? `Click a point to see who came from there and what they did.${none}` : `No visitor in this time has a place on the map.${none}` }));
+  }
+  const byId = new Map(d.visits.map((v) => [v.id, v]));
+  const onlyHere = el("button", { title: focused("city", p.name) ? "See everyone on the whole page again" : "See only the visitors from this place on the whole page: every number and table" },
+    focused("city", p.name) ? "🔍 ✕ everyone again" : "🔍 only this place");
+  onlyHere.addEventListener("click", () => focusOn("city", p.name, null, onlyHere));
+  const close = el("button", { title: "Close this and unmark the point" }, "✕ close");
+  close.addEventListener("click", () => { M.place = null; drawMap(S.data); mapSide(S.data); });
+  const kind = kindOf(p);
+  const people = p.people.map((w) => {
+    const key = "m:" + p.name + "|" + w.key, open = M.open.has(key);
+    const tog = el("button", { class: "open", "aria-expanded": open, title: "Each of their visits from this place, step by step" }, open ? "▾ their visits from here, step by step" : "▸ their visits from here, step by step");
+    tog.addEventListener("click", () => { open ? M.open.delete(key) : M.open.add(key); mapSide(S.data); });
+    const vs = w.visit_ids.map((n) => byId.get(n)).filter(Boolean);
+    return el("div", { class: "person" },
+      el("div", {}, el("span", { class: "name", text: w.visitor }), focusButton(w.key, w.visitor), w.new ? el("span", { class: "chip", title: "Their first visit ever is in this time", text: " 🆕 new" }) : null,
+        w.browser_id ? el("span", { class: "muted", title: "The page's random number for this browser: the same browser on any network", text: ` browser #${w.browser_id}` }) : null),
+      el("div", {}, w.cloud ? el("span", { title: CLOUD_SAYS }, "☁ ") : null, w.orgs.join(", ") || "network not known",
+        w.hosts.length ? el("div", { class: "muted", text: w.hosts.join(", ") }) : null),
+      el("div", { title: w.device }, `${DEVICE[w.device] || "❔"} ${w.dev}`),
+      el("div", { text: `${plural(w.visits, "visit")} from here · ${minutes(w.minutes)} · ${plural(w.views, "view")} · ${plural(w.clicks, "click")}` }),
+      el("div", { class: "muted", title: `first visit ever ${w.first_ever}; last seen ${w.last}`, text: `first came ${WHEN.format(new Date(w.first_ever))} · last seen ${ago(w.last)}` }),
+      w.sessions.length ? el("div", {}, el("span", { class: "muted", text: "looked at " }), ...w.sessions.map((s) => el("span", { class: "chip", title: "a research session they opened", text: s }))) : null,
+      el("div", {}, tog),
+      open ? (vs.length ? el("div", {}, vs.slice(0, 10).map(journey)) : el("div", { class: "empty", text: "their visits from here are older than the 300 the page keeps at hand" })) : null);
+  });
+  side.replaceChildren(
+    el("h3", { text: p.name }),
+    el("p", { class: "placeline" }, p.country ? country(p.country) + " · " : "", `${plural(p.visitors, "visitor")}${p.new_visitors ? ` (${fmt(p.new_visitors)} new)` : ""} · ${plural(p.visits, "visit")}`,
+      kind !== "people" ? el("div", { class: "muted", text: KIND_SAYS[kind] }) : null),
+    el("div", { class: "tools" }, onlyHere, close),
+    ...people,
+    p.people.length < p.visitors ? el("p", { class: "muted", text: `and ${p.visitors - p.people.length} more: “only this place” lists every one of them in the Visitors table` }) : null);
 }
 
 function whereCards(d) {
