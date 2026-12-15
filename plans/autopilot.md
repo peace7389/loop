@@ -22,12 +22,20 @@ below were agreed the same night ("go", after two reviews).
 Brief long-cable-compare-3. Start body: `checks/autopilot/body_s089.json` (POST http://127.0.0.1:8600/api/session; the id is given by
 the harness). It is s088's command line (trim on) plus --prediction-source, --number-context, --untested-label and --idle-note;
 --untested-list and --instrument-example off. Supervisor local (Qwen/Qwen3.8-Flash-Next-FP8 on GPUs 6 and 7).
+From s090 on, B1's label also covers a number moved after the send-back (the operator, 12-15: "label the prediction if its how cites the
+matched run (its value, record or run id), or if the number stays within 0.05 of it ... This only adds a label, so it can go into s090").
+Only the report changes; the setup counts as s089's (s090 is its second run).
+
+**The operator, 12-15 ~11:00: "make sure a session is running and the waiter is armed before you end every reply."** s089 ended 03:48 and
+nothing ran until about 08:36. A session ending comes first (file it, start the next at once); merges go in the gap, quickly.
 
 ## Next
 
-- s089 running (started 00:23, pid 3934790). When it ends: file it, score it blind, review it, report the operator's four points
-  (prediction sent back and what the researcher did; untested label; idle-tail notes; last-turn safeguard note).
-- Then the second run of the same setup starts at once (rule 5: two runs before judging).
+- s090 (second run of s089's setup + B1's wider label): when it ends: file it, score it blind (the blind score counts), review it, the
+  four points (`four_points.py`); then judge s089's setup on its two runs (rule 5).
+- Then s091 is the hold-out (every third session; body_holdout.json, with s090's setup), its first run = its baseline.
+- Then s092 and s093: the setup + --shown-same-answer (first in the queue below); s094 hold-out; and so on.
+- s089: filed 17594f9 (mine 1.5 / 1.5); blind score: see the table.
 - Blind re-score DONE 01:00 (eight scorers, one report each; verdicts in ~/research/tools/autopilot/blind/scores/). The blind scorer is
   stricter than I was by 0.25 a session on average (0.19 with b); it differs from me on 5 of 8 by half a point, in both directions
   (s087 up, the rest down). With blind scores the baselines' mean is 0.83 (1.17 with b); s085, s087, s088: 2.0, 2.5, 2.0 (2.0, 2.5, 2.5).
@@ -84,12 +92,26 @@ Scores: report only (with b). "Mine" from plans/2026-12-11-baseline-comparison.m
 | s086 | compare-3 | s085 + records | no report | | | stopped after 8 calls |
 | s087 | compare-3 | 12-14 order | 2.0 (2.5) | 2.5 (2.5) | | |
 | s088 | compare-3 | s087 + both 12-14 fixes, trim | 2.5 (3.0) | 2.0 (2.5) | | reviewed: B1-B7 |
-| s089 | compare-3 | s088 + B1, B2, B3, B5 | | | autopilot 1 | running |
+| s089 | compare-3 | s088 + B1, B2, B3, B5 | 1.5 (1.5) | 1.5 (1.5) | autopilot 1 | ended 03:48, 11 turns, 12 sims; B1 sent back once (0.95 = r002's 0.951), then 0.94 escaped the 0.01 match; recommendation dcqcn kmin 1600/kmax 3200 0.840; filed 17594f9 |
+| s090 | compare-3 | s089's (second run) + B1 label after a send-back | | | autopilot 2 | running |
 
 ## Queue of planned changes
 
-- B4 (--untested-list) and B7 (--instrument-example): built and merged, off. Candidates for a later setup, one at a time (B4 changes how
-  the researcher works; B7 too).
+The operator, 12-15: "pick one change to how the researcher works per setup from the queue, in this order unless the evidence says
+otherwise ... Record your reasons in autopilot.md." One per setup, each run twice; reasons below, updated as sessions come in.
+
+1. **--shown-same-answer** (merged 12-15, off). s089 N48-N50: three readings that showed guesses of the same answer were refused as "not on
+   record" and never offered again. The operator's change: a claim on a guess that was joined to another idea is refused with that reason,
+   not redirected. Reason first: built and checked; it removes a refusal the researcher could not avoid.
+   Before s092: the server's field shown_same_answer and its box on New session (loop.py has the flag; control.py does not send it yet).
+2. **Keep an idea open when its only failed tests decided only the prediction** (to build). Checked in the records: every case is a
+   revision by the researcher after such a test, and the revision keeps only a part. s089: Y14 ("both are still climbing at run end",
+   DCTCP's climb) failed H10 (G38: decides only the prediction), then Y16 "revises" it with only the marking part. s088: Y15, Y23 and Y29
+   (the hpcc/timely drops stall) the same way (V8, V6, V9). A test that failed only on its predicted number says nothing about the
+   mechanism. Plan: with the switch on, such an idea is not closed by a revision; it stays open beside the new one, with a note saying why.
+3. **Show reorder gaps against the 262,144 limit** (to build). s089's main reason misread them.
+4. **B4** (--untested-list; merged, off).
+5. **B7** (--instrument-example; merged, off).
 
 ## Proposals waiting for the operator
 
