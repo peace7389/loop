@@ -3376,7 +3376,7 @@ def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervi
             if standing_guess(y, w):
                 return y
         return None
-    why_list, forward = t.get("whys") or [], []   # forward: (the id a guess got, a later guess of this answer it competes with, by the id that one was to get)
+    why_list, forward, joined_pid = t.get("whys") or [], [], {}   # forward: (the id a guess got, a later guess of this answer it competes with, by the id that one was to get); joined_pid: a guess of this answer joined to another, by the id it was to get
     for k_w, w in enumerate(why_list):
         pid = f"Y{n_why + k_w + 1}"
         why_map[pid] = None
@@ -3395,7 +3395,7 @@ def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervi
             continue
         if IDEAS["on"] and supervised and isinstance(w, dict) and (same := said_again(w)):   # --ideas on: the same words as a guess on the list
             ok["joined"].append({"to": same, "guess": w, "by": "harness"})
-            why_map[pid] = same
+            why_map[pid] = joined_pid[pid] = same
             continue
         why, by, g = why_problem(w)
         if why and restate is not None and isinstance(w, dict) and text(w.get("guess")):
@@ -3425,7 +3425,7 @@ def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervi
             continue
         if IDEAS["on"] and supervised and isinstance(g, dict) and g.get("defect") == "repeats" and (to := joined_to(g, w)):   # --ideas on: said again, in other words
             ok["joined"].append({"to": to, "guess": w, "by": "supervisor", "ground": {k: g[k] for k in ("records_show", "nearest_earlier", "defect", "because")}})
-            why_map[pid] = to
+            why_map[pid] = joined_pid[pid] = to
             continue
         if ground is not None and g is not None:
             w = {**w, "ground": {k: g[k] for k in ("records_show", "nearest_earlier", "defect", "because")} | {"warning": bool(g.get("warning"))} | ({"unread": True} if g.get("unread") else {})}   # kept with the guess: what the supervisor read in the records
@@ -3441,7 +3441,10 @@ def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervi
     ahead.clear()
     for part, c in shown_later:   # --shown-same-answer on: a claim on a guess of this answer, now that the guesses are sorted out
         got = why_map.get(c["guess"])
-        if not got:
+        if c["guess"] in joined_pid:   # the operator, 2026-12-15: refused, not redirected (it would credit the idea it was joined to)
+            no.append((part, f"{c['guess']} is your new guess number {int(c['guess'][1:]) - n_why} of this answer, which was joined to {joined_pid[c['guess']]} as saying "
+                             f"again what it says, so it has no id of its own: if the reading shows {joined_pid[c['guess']]}, name {joined_pid[c['guess']]} in a later answer"))
+        elif not got:
             no.append((part, f"{c['guess']} is your new guess number {int(c['guess'][1:]) - n_why} of this answer, which was not accepted (its note says why): "
                              "no reading can show it in this answer"))
         elif got in given_up:
@@ -3853,6 +3856,33 @@ def match_words(p, x):
             f"{x['setting']} ({x['theirs']} instead of {x['yours']}): say in how why {x['setting']} makes no difference, or change the number")
 
 
+MATCH_KEPT = 0.05   # after s089 (the operator, 2026-12-15): a number moved after the send-back is still labelled if it stays this close to the matched run
+SENT_RE = re.compile(r"your number \S+ matches (\S+)'s \S+ \((\w+)\), which differs from your predicted case only in (\S+) \((.*?) instead of (.*?)\):")
+
+
+def sent_back_match(ledger, output):
+    """The run the matching question named (the last one asked in this session), from its note: {simulation, run, value, setting, theirs,
+    yours}, the value as the simulation's record holds it; None if the question was not asked or its run is not on record."""
+    for r in reversed(ledger):
+        if r["type"] not in ("note", "malformed"):
+            continue
+        m = SENT_RE.search(json.dumps(r["body"], ensure_ascii=False).replace('\\"', '"'))
+        if not m or MATCH_SAID not in json.dumps(r["body"]):
+            continue
+        sim = next((x for x in ledger if x["type"] == "simulation" and x["id"] == m.group(2)), None)
+        v = ((sim or {}).get("body", {}).get("metrics") or {}).get(output)
+        return {"simulation": m.group(2), "run": m.group(1), "value": v, "setting": m.group(3), "theirs": m.group(4), "yours": m.group(5)} if type(v) in (int, float) else None
+    return None
+
+
+def cites_match(how, x):
+    """Whether the prediction's how names the matched run: its run id, its record id, or its value (a number in the how with at least two
+    decimals that the run's value rounds to)."""
+    if re.search(rf"\b({re.escape(str(x['run']))}|{re.escape(str(x['simulation']))})\b", how):
+        return True
+    return any(round(x["value"], len(n.split(".")[1])) == float(n) for n in re.findall(r"\d+\.\d{2,}", how))
+
+
 def match_asked(ledger):
     """Whether the matching question was already asked in this session: in memory, or in the ledger of a session continued (a refusal's note)."""
     return PRED_SOURCE["sent"] or any(MATCH_SAID in json.dumps(r["body"]) for r in ledger if r["type"] in ("note", "malformed"))
@@ -4098,9 +4128,19 @@ def tree_in_report(report, ledger, brief):
         near = prediction_matches(p, ledger, brief)
         how = " ".join(str(p.get("how") or "").split())
         quoted = how if len(how) <= HOW_QUOTED else how[:HOW_QUOTED - 1].rstrip() + "…"
-        added["prediction"] = {"from": p.get("from"), "how": how, "matches": near,
-                               "label": (f"{p['value']:g} matches {near[0]['run']}'s {near[0]['value']:.3g} ({near[0]['simulation']}), which differs from the predicted "
-                                         f"case only in {near[0]['setting']} ({near[0]['theirs']} instead of {near[0]['yours']}). The researcher's how: “{quoted}”") if near else None}
+        label = (f"{p['value']:g} matches {near[0]['run']}'s {near[0]['value']:.3g} ({near[0]['simulation']}), which differs from the predicted "
+                 f"case only in {near[0]['setting']} ({near[0]['theirs']} instead of {near[0]['yours']}). The researcher's how: “{quoted}”") if near else None
+        sent = sent_back_match(ledger, p.get("output")) if type(p.get("value")) in (int, float) else None
+        kept = None
+        if sent and not near:   # after s089 (the operator, 2026-12-15): the number was moved after the send-back; it keeps a label if its how still names
+            cites, close = cites_match(how, sent), abs(p["value"] - sent["value"]) <= MATCH_KEPT + 1e-12   # the matched run, or it stays within 0.05 of it
+            kept = {**sent, "cites": cites, "within": close}
+            if cites or close:
+                why = " and ".join(x for x in ("its how names that run" if cites else "", f"it is within {MATCH_KEPT:g} of it" if close else "") if x)
+                label = (f"{p['value']:g} was given after the number was sent back for matching {sent['run']}'s {sent['value']:.3g} ({sent['simulation']}), "
+                         f"which differs from the predicted case only in {sent['setting']} ({sent['theirs']} instead of {sent['yours']}); {why}. "
+                         f"The researcher's how: “{quoted}”")
+        added["prediction"] = {"from": p.get("from"), "how": how, "matches": near, **({"sent_back": kept} if kept else {}), "label": label}
     if NUMBER_CONTEXT["on"]:   # B2 (--number-context on): the surprise's numbers with the records that hold them
         added["surprise_numbers"] = numbers_traced(report.get("surprise"), ledger)
     if UNTESTED_LABEL["on"]:   # B3 (--untested-label on): how much of the explanation rests on ideas never tested

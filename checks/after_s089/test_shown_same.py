@@ -5,8 +5,9 @@ answer's guesses are sorted out, names the id its guess got, and is recorded aft
 S1  off: s089's last answer of turn 9 (answers.jsonl), sorted out on s089's records before it: the three claims refused with N48-N50's reasons,
     the other six accepted as L4-L9 were (guess, reading), the guesses as recorded (Y30-Y34, the third joined to Y17; the supervisor's
     reading is a stand-in that joins that one, as N51 did, and accepts the rest)
-S2  on: the same answer: all nine accepted, the three on the answer's guesses marked to be recorded after them (the one named Y32 is on Y17:
-    by position it is the third new guess, which the supervisor joined to Y17 in s089, N51); everything else as with off
+S2  on: the same answer: eight accepted, the two on the answer's recorded guesses marked to be recorded after them; the one named Y32 (by
+    position the third new guess, which the supervisor joined to Y17 in s089, N51) refused with that reason, not redirected (the operator,
+    2026-12-15); everything else as with off
 S3  on: the answer's first new guess left out (no guess text): the claim on it refused, saying it was not accepted; the claim on the second
     new guess names the id that guess got (Y30)
 S4  start: loop.py takes the switch; session.json's flags get it; a continued session keeps its own; on without --shown-by-reading is refused;
@@ -100,13 +101,15 @@ say(len(ok0["whys"]) == 5 and [w["guess"] for w in ok0["whys"]] == [Y[f"Y{n0 + i
 print("S2  ON: THE SAME ANSWER")
 ok1, no1 = run(True, name="r1.jsonl")
 got1 = [(c["guess"], c["reading"], bool(c.get("_after_guesses"))) for c in ok1["shown"]]
-say(sorted((g, r) for g, r, _ in got1) == sorted(claims_real + [("Y30", "T47"), ("Y31", "T40"), ("Y17", "T44")]),
-    f"all nine accepted: {[(g, r) for g, r, _ in got1]}")
-say([(g, r) for g, r, a in got1 if a] == [("Y30", "T47"), ("Y31", "T40"), ("Y17", "T44")] and not any(a for g, r, a in got1 if (g, r) in claims_real),
-    "the three on the answer's own guesses, and only they, wait to be recorded after the guesses; the one named Y32 (the third new guess, "
-    "joined to Y17) is on Y17, as a hypothesis's from_why would be")
-say(not [p for p, _ in no1 if p.startswith("shown_by_reading")] and [x for x in no0 if not x[0].startswith("shown_by_reading")] == no1,
-    f"no claim refused; every other refusal as with off ({len(no1)})")
+say(sorted((g, r) for g, r, _ in got1) == sorted(claims_real + [("Y30", "T47"), ("Y31", "T40")]),
+    f"eight accepted: {[(g, r) for g, r, _ in got1]}")
+say([(g, r) for g, r, a in got1 if a] == [("Y30", "T47"), ("Y31", "T40")] and not any(a for g, r, a in got1 if (g, r) in claims_real),
+    "the two on the answer's own recorded guesses, and only they, wait to be recorded after the guesses")
+ref1 = {p: r for p, r in no1 if p.startswith("shown_by_reading")}
+say(list(ref1) == ["shown_by_reading Y32 by T44"] and "joined to Y17" in ref1["shown_by_reading Y32 by T44"],
+    f"the one named Y32 (by position the third new guess, joined to Y17) refused, not redirected (the operator, 2026-12-15): {ref1}")
+say([x for x in no0 if not x[0].startswith("shown_by_reading")] == [x for x in no1 if not x[0].startswith("shown_by_reading")],
+    f"every other refusal as with off ({len(no1) - len(ref1)})")
 say(strip(ok0) == strip(ok1), "every other accepted part as with off")
 
 print("S3  ON: THE FIRST NEW GUESS LEFT OUT")
@@ -114,11 +117,11 @@ t = json.loads(json.dumps(answer))
 t["whys"][0] = {**t["whys"][0], "guess": ""}
 ok2, no2 = run(True, t, "r2.jsonl")
 ref2 = {p: r for p, r in no2 if p.startswith("shown_by_reading")}
-say(list(ref2) == ["shown_by_reading Y30 by T47"] and "new guess number 1 of this answer, which was not accepted" in ref2["shown_by_reading Y30 by T47"],
+say(sorted(ref2) == ["shown_by_reading Y30 by T47", "shown_by_reading Y32 by T44"] and "new guess number 1 of this answer, which was not accepted" in ref2["shown_by_reading Y30 by T47"],
     f"the claim on it refused: {ref2}")
 got2 = [(c["guess"], c["reading"]) for c in ok2["shown"] if c.get("_after_guesses")]
-say(got2 == [("Y30", "T40"), ("Y17", "T44")] and ok2["whys"][0]["guess"] == Y["Y31"]["guess"],
-    f"the second new guess got Y30, and the claim on it (named Y31) names Y30; the joined one stays on Y17: {got2}")
+say(got2 == [("Y30", "T40")] and ok2["whys"][0]["guess"] == Y["Y31"]["guess"] and "joined to Y17" in ref2.get("shown_by_reading Y32 by T44", ""),
+    f"the second new guess got Y30, and the claim on it (named Y31) names Y30; the one on the joined guess refused: {got2}")
 
 print("S4  START AND RECORDING")
 src = (TREE / "harness/loop.py").read_text()
