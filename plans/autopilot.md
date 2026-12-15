@@ -70,8 +70,14 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 - s090 ENDED 14:33 (report in turn 11, 12 simulations, 11 turns); filed: blind 0.5 (1.5), mine 0.5 (1.0); review in
   plans/2026-12-11-baseline-comparison.md ("s090 ..."); s089's setup judged (above).
-- s094 RUNNING since 22:19 (pid 2027401): the hold-out, started by the runner (61 s after s093's end); committer tmux `snap-s094`,
-  the waiter armed.
+- s095 RUNNING since 01:03:54 (pid 2300199): the kept setup's fourth run, started by the runner 61 s after s094's end; committer tmux
+  `snap-s095`, the waiter armed.
+- FILED 01:10: s094 (the hold-out on the kept setup) blind 4.0 of 7 (4.0), score in blind/scores/R418.json; s091 (s090's setup, B1 on)
+  had 5.0 (5.0). Lost: point 4 (the rule taken from the description: s094 tested it at 275 km, measured gap 8132 under 8192 with no
+  resends, called it refuted and fitted about 29 packets per km) and point 5 (the fitted rule not tested on another buffer; s091 tested
+  its rule on 2,048 and 4,096). One run each, a check only (no fix is designed from this key). s097, the next hold-out on the same
+  setup, shows whether the kept setup is below s091's there; if it is, B1 off is the only difference to weigh.
+  Records only (four_points.py): no send-back, explanation 11% untested (Y13), no idle or safeguard notes.
 - FILED 22:22: s091 blind 5.0 of 7 (the hold-out's baseline), s092 1.5 (2.0), s093 2.5 (2.5) (scores in ~/research/tools/autopilot/blind/scores/:
   R132, R455, R824; mine not scored). **The kept setup judged on three runs**: s088 2.0 (2.5), s092 1.5 (2.0), s093 2.5 (2.5), mean 2.0 (2.33);
   it stays the setup to beat; the stop rule's count is 0. With B1 off, s093 again predicts dcqcn's 0.951 for 1 km dctcp (as s087, s088):
@@ -156,7 +162,8 @@ Scores: report only (with b). "Mine" from plans/2026-12-11-baseline-comparison.m
 | s091 | length (hold-out) | s090's | | 5.0 of 7 (5.0) | autopilot 3 | started 14:34 (pid 1248784), ended 16:19: 8 turns, 12 sims, report given in the last turn; the hold-out's baseline: yes on reordering past the buffer, the rule and its test; recommendation adaptive at 1 km, reorderPkts 8192 |
 | s092 | compare-3 | kept setup (s088's + B2, B3, B5; B1 off), body_s092.json; --shown-same-answer not in the server yet, so without it | | 1.5 (2.0) | autopilot 4 | started 16:21 (pid 1417805), ended 19:38: 11 turns, 12 sims, report given in the last turn; recommendation the default itself (adaptive + dcqcn 1,000 km); point 1 ruled out the climb; point 4 not run |
 | s093 | compare-3 | kept setup (current_setup.json = body_s092.json), its third run | | 2.5 (2.5) | autopilot 5 | started 19:40:16 by the runner (pid 1754037), the first it started; ended 22:18 cleanly: 10 turns, 12 sims, report ("explanation untested"); recommendation adaptive + dctcp 1,000 km; prediction 0.951 for 1 km dctcp = dcqcn's 1 km number again (run 0.879) |
-| s094 | length (hold-out) | kept setup on the hold-out (the runner, every third) | | | autopilot 6 | started 22:19:33 by the runner (pid 2027401) |
+| s094 | length (hold-out) | kept setup on the hold-out (the runner, every third) | | 4.0 of 7 (4.0) | autopilot 6 | started 22:19:33 by the runner (pid 2027401), ended 01:02:53 cleanly: 10 turns, 12 sims, report given in the last turn; 1.0 below s091: points 4 and 5 yes -> partly (it ruled out the rule from the description at 275 km, gap 8132 against 8192, and fitted about 29 packets per km, not tested on another buffer); recommendation adaptive at 1 km, reorderPkts 8192 |
+| s095 | compare-3 | kept setup (current_setup.json), its fourth run | | | autopilot 7 | started 01:03:54 by the runner (pid 2300199), 61 s after s094's end |
 
 ## Queue of planned changes
 
