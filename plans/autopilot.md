@@ -31,7 +31,8 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
-- s090 (second run of s089's setup + B1's wider label): when it ends: file it, score it blind (the blind score counts), review it, the
+- s090 RUNNING (started 11:24, pid 935628; snap in tmux, waiter armed; flags identical to s089's; main ea5a542 + the live server
+  restarted 11:23 for the visitor map). s090 (second run of s089's setup + B1's wider label): when it ends: file it, score it blind (the blind score counts), review it, the
   four points (`four_points.py`); then judge s089's setup on its two runs (rule 5).
 - Then s091 is the hold-out (every third session; body_holdout.json, with s090's setup), its first run = its baseline.
 - Then s092 and s093: the setup + --shown-same-answer (first in the queue below); s094 hold-out; and so on.
