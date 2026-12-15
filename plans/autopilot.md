@@ -45,7 +45,10 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 - s090 ENDED 14:33 (report in turn 11, 12 simulations, 11 turns); filed: blind 0.5 (1.5), mine 0.5 (1.0); review in
   plans/2026-12-11-baseline-comparison.md ("s090 ..."); s089's setup judged (above).
-- s091 RUNNING since 14:34 (pid 1248784): the hold-out (body_holdout.json, s090's setup), its first run = its baseline. snap in tmux `snap`,
+- s092 RUNNING since 16:21 (pid 1417805): kept setup (body_s092.json), its second run; snap in tmux `snap`, the waiter armed.
+  --shown-same-answer still has no server field, so it moves one session on (plan below).
+- s091 ENDED 16:19 (8 turns, 12 sims, report given in the last turn); TO FILE: blind score with the hold-out checklist, review.
+  It had been RUNNING since 14:34 (pid 1248784): the hold-out (body_holdout.json, s090's setup), its first run = its baseline. snap in tmux `snap`,
   the waiter armed. When it ends: file it, score it blind with the hold-out's own checklist, review it.
   Hold-out blind scoring ready (14:55): build_blind.py gives a long-cable-length session the key's checklist of 7 as its points (item 6,
   adaptive_short, counts only if the session ran it); the scorer reads ~/research/tools/autopilot/blind/KEY_length.md (the key's
@@ -114,7 +117,8 @@ Scores: report only (with b). "Mine" from plans/2026-12-11-baseline-comparison.m
 | s088 | compare-3 | s087 + both 12-14 fixes, trim | 2.5 (3.0) | 2.0 (2.5) | | reviewed: B1-B7 |
 | s089 | compare-3 | s088 + B1, B2, B3, B5 | 1.5 (1.5) | 1.5 (1.5) | autopilot 1 | ended 03:48, 11 turns, 12 sims; B1 sent back once (0.95 = r002's 0.951), then 0.94 escaped the 0.01 match; recommendation dcqcn kmin 1600/kmax 3200 0.840; filed 17594f9 |
 | s090 | compare-3 | s089's (second run) + B1 label after a send-back | 0.5 (1.0) | 0.5 (1.5) | autopilot 2 | stopped 12:22 in turn 4 (KeyError, fixed), continued 12:37, ended 14:33: 11 turns, 12 sims, report accepted in turn 11; recommendation adaptive + dcqcn 0.758 with nothing beside it (best of the session 0.849 with kmin 1600/kmax 6144); prediction 0.935 for 1 km dctcp (run 0.879), not sent back (0.016 from 0.951); lost points 3 and 5 against s088; s089's setup judged: B1 off |
-| s091 | length (hold-out) | s090's | | | autopilot 3 | started 14:34 (pid 1248784) |
+| s091 | length (hold-out) | s090's | | | autopilot 3 | started 14:34 (pid 1248784), ended 16:19: 8 turns, 12 sims, report given in the last turn; to file |
+| s092 | compare-3 | kept setup (s088's + B2, B3, B5; B1 off), body_s092.json; --shown-same-answer not in the server yet, so without it | | | autopilot 4 | started 16:21 (pid 1417805) |
 
 ## Queue of planned changes
 
