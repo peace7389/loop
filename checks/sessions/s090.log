@@ -14,3 +14,5 @@ Traceback (most recent call last):
     return None, cuts + [("experiment", f"`{k}` is listed as varied but has the single value `{clean[runs[0]['label']][k]}` in every design")]
                                                                                                ~~~~~~~~~~~~~~~~~~~~~~~^^^
 KeyError: 'window'
+/home/chunguck.kim/miniforge3/bin/python3 /home/chunguck.kim/project/harness/loop.py --session s090 --draft on --temperature 0.3 --policy share --baseline on
+session s090 (brief long-cable-compare-3): /home/chunguck.kim/project/sessions/s090
