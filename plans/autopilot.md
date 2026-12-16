@@ -74,7 +74,9 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   ended without a report: the harness refused its last report (beyond_brief named E ids) and asked nothing more; that report scores
   5.5 of 7 blind (R532, labeled "s097 (refused report)"), above s091's 5.0. Fix on branch last-turn-report (99a984b: E ids read as
   their simulations; LAST_REPORT asks a last turn once more when its report was refused), every check passing; MERGE when s100 ends.
-  Then queue item 2 (F3 of the review: 26 of 55 tests failed only on their pass mark), on a branch, behind a switch.
+  Then queue item 2 (F3 of the review: 26 of 55 tests failed only on their pass mark), on a branch, behind a switch. Before its
+  byte-for-byte check: the replay tool must leave instrument records out of the stand-in's copies (s095's replay shows a false
+  difference in turn 9; review, F1 "Checked").
 - s100 RUNNING since 18:09:39 (pid 4009335): the hold-out on the kept setup, started by the runner after the visitor-dashboard
   deploy; committer tmux `snap-s100`, the waiter armed. When it ends: file it, check it for s097's gap, score it blind (KEY_length),
   then merge last-turn-report (PAUSE first, delete it after).
