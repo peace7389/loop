@@ -78,10 +78,12 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   --keep-open in loop.py, its server field keep_open and its box on New session, checks; d643172 the runner's start file may hold
   keep_open), built 12-16 01:11-01:14 and never written here; not merged. It and item 1's box (branch shown-same-form, 5acbee4) wait for
   the operator's answer to my question of 12-15 11:33 (asked again 12-16 evening): the operator had stopped the helper building them. Ready for a
-  yes: branch keep-open-3 (pushed) = keep-open-2 + main + last-turn-report, both merges clean; every check passes on it (the Python
-  checks with instruments; the page checks board, form_box, form_six, lean, rdmaform, words, form_keep_open 17/17, usable, polish, mine,
-  map; replays with the switches off byte for byte for s096, s098, s099, s097 76/77 as on last-turn-report). With a yes: merge main into
-  it again, merge it in a gap (server + runner restart: runner.py's SWITCHES), keep_open in current_setup.json. The replay tool's fault with instrument sessions is FIXED (12-16 evening): s095 replays 79 of 79 through the pre-merge harness, 78 of 79 through today's main (the merged fix's own change).
+  yes: branch keep-open-3 (pushed) = keep-open-2 + main + last-turn-report, both merges clean; every check passes on it: the Python checks with
+  instruments; the page checks on a copy of the branch's own files (board, form_box, form_six, lean, rdmaform, form_keep_open
+  17/17, usable, polish, mine, map; words 36/36 on its second run: its first run once found no hover box in s024's notebook, which
+  did not happen again on the branch or on main; a first side-by-side run was void, my script served main's files on both ports);
+  replays with the switches off byte for byte for s096, s098, s099, s097 76/77 as on last-turn-report. With a yes: merge main into
+  it again (brings the replay fix: replay s095 too), merge it in a gap (server + runner restart: runner.py's SWITCHES), keep_open in current_setup.json. The replay tool's fault with instrument sessions is FIXED (12-16 evening): s095 replays 79 of 79 through the pre-merge harness, 78 of 79 through today's main (the merged fix's own change).
 - s101 RUNNING since 20:30:00 (pid 81723): compare-3, the kept setup's eighth run, the first with LAST_REPORT; committer `snap-s101`,
   the waiter armed. When it ends: file it, score it blind (KEY.md).
 - s100 ENDED 20:28:34 cleanly and FILED: blind 5.0 of 7 (5.0), score in blind/scores/R397.json; no report refused (not s097's gap).
