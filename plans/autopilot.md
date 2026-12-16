@@ -81,8 +81,7 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   yes: branch keep-open-3 (pushed) = keep-open-2 + main + last-turn-report, both merges clean; every check passes on it (the Python
   checks with instruments; the page checks board, form_box, form_six, lean, rdmaform, words, form_keep_open 17/17, usable, polish, mine,
   map; replays with the switches off byte for byte for s096, s098, s099, s097 76/77 as on last-turn-report). With a yes: merge main into
-  it again, merge it in a gap (server + runner restart: runner.py's SWITCHES), keep_open in current_setup.json. Before the byte-for-byte check: the replay tool must leave instrument records out of the stand-in's copies (s095's replay shows a false
-  difference in turn 9; review, F1 "Checked").
+  it again, merge it in a gap (server + runner restart: runner.py's SWITCHES), keep_open in current_setup.json. The replay tool's fault with instrument sessions is FIXED (12-16 evening): s095 replays 79 of 79 through the pre-merge harness, 78 of 79 through today's main (the merged fix's own change).
 - s101 RUNNING since 20:30:00 (pid 81723): compare-3, the kept setup's eighth run, the first with LAST_REPORT; committer `snap-s101`,
   the waiter armed. When it ends: file it, score it blind (KEY.md).
 - s100 ENDED 20:28:34 cleanly and FILED: blind 5.0 of 7 (5.0), score in blind/scores/R397.json; no report refused (not s097's gap).

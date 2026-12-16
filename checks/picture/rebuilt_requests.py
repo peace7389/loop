@@ -1,12 +1,18 @@
 """The operator, 2026-12-12: "Merge picture (off by default). Before that, show me one check: with every switch off, the requests rebuilt for s080
 to s082 are byte for byte what those sessions were sent."
 
-A stored session is driven again through a harness, with the command line its log shows (every switch off). Two things are replaced, nothing else:
+A stored session is driven again through a harness, with the command line its log shows (every switch off). Three things are replaced, nothing else:
   the model      the k-th call the harness makes gets the k-th answer of the session's calls.jsonl (its answer, thinking, finish reason and token
                  counts, handed back as the model's and never printed);
   the simulator  when the harness starts the simulator for runs/<id>, the session's own result files of runs/<id> are copied into the folder
                  the harness gave it (params.json is the harness's own, compared with the stored one; probe.csv and probe.json only when the
-                 command asks for the probe).
+                 command asks for the probe). An instrument's record kept in a run's folder (I<k>.csv, I<k>.json) is not copied: it was
+                 written there later, when the instrument was proved;
+  the proof      when the harness proves an instrument (instruments.prove), nothing is built or run: the outcome is the one the session recorded
+                 for that instrument on those runs (the instrument tool's result, or the note of a test's simulations), and the records that
+                 proof kept are copied into the runs' folders. A proof the session did not make stops the drive (2026-12-16: s095's replay
+                 differed in turn 9: a measurement naming I1's column, refused in the session (N38) before I1 was proved later in that turn,
+                 was accepted, because I1's records had been copied with r001's files).
 Every request the harness builds is compared, byte for byte, with the one calls.jsonl kept: the instructions (system) and the request (user, its room
 line included), and the model, thinking on or off, temperature and most tokens. The ledger the drive writes is compared with the stored one, record by
 record without the time stamp; draft records are skipped by their type, unread. Only the first differing position of a request and a short stretch of
@@ -14,14 +20,14 @@ the request around it are printed.
 
 Run in a scratch home (rebuilt_requests.sh makes one):
   HOME=<scratch>/home python3 -I rebuilt_requests.py STORED_SESSION_DIR OUT.json -- <loop.py's flags as the session's log shows them>"""
-import json, shutil, subprocess as _sp, sys, types
+import copy, json, re, shutil, subprocess as _sp, sys, types
 from pathlib import Path
 
 assert "scratch" in str(Path.home()), "run in a scratch home only (HOME must be one)"
 STORED, OUT = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
 FLAGS = sys.argv[sys.argv.index("--") + 1:]
 sys.path.insert(0, str(Path.home() / "project/harness"))
-import loop, tools  # noqa: E402
+import loop, tools, instruments  # noqa: E402
 
 rec = [json.loads(l) for l in open(STORED / "calls.jsonl") if l.strip()]
 meta = json.loads((STORED / "session.json").read_text())
@@ -49,6 +55,7 @@ class Proc:
 
 
 RECORDS = ("probe.csv", "probe.json", "picture_probe.csv", "picture_probe.json")   # a listener's records, kept by the session under these names
+INSTR_FILE = re.compile(r"I\d+\.(csv|json)")   # an instrument's record, kept in a run's folder when the instrument was proved there (after the run)
 
 
 def step_of(p):
@@ -75,7 +82,7 @@ def simulate(cmd, **_k):
     s["params_same"] = (None if out.name in ("_plain", "_listen") else   # the run beside the first: the harness writes it no params.json
                         (out / "params.json").is_file() and (src / "params.json").is_file() and (out / "params.json").read_bytes() == (src / "params.json").read_bytes())
     for f in src.iterdir():
-        if f.is_file() and f.name != "params.json" and f.name not in RECORDS:
+        if f.is_file() and f.name != "params.json" and f.name not in RECORDS and not INSTR_FILE.fullmatch(f.name):
             shutil.copyfile(f, out / f.name)
     if every is not None:   # the record at the step asked; else the one the session kept (a later probe of the run replaced the record of this step:
         # s080 r005 ran with a 10 us probe for X3's measurement, and the researcher's probe at 1 ms replaced it; X3's measurement reads the series)
@@ -90,6 +97,32 @@ def simulate(cmd, **_k):
                 break
     sims.append(s)
     return Proc(0 if (src / "metrics.json").is_file() else 1)
+
+
+STORED_LEDGER = [json.loads(l) for l in open(STORED / "ledger.jsonl") if l.strip()]
+proofs = []
+
+
+def stored_prove(name, code, every, reproduces, run_dirs, same_files, **_k):
+    """The stand-in for instruments.prove: the first outcome the session recorded for this instrument and not used yet (a build that failed, or
+    one on exactly these runs), and the records it kept copied into the runs' folders. Nothing is built or run."""
+    dirs = {Path(d).name: Path(d) for d in run_dirs}
+    for r in STORED_LEDGER:
+        b = r.get("body") if isinstance(r.get("body"), dict) else {}
+        o = b.get("outcome") if isinstance(b.get("outcome"), dict) else {}
+        if (r.get("type") not in ("result", "note") or b.get("instrument") != name or "build" not in o or r["id"] in [x["record"] for x in proofs]
+                or (o["build"] == "ok" and [x.get("run") for x in o.get("runs") or []] != list(dirs))):
+            continue
+        for x in o.get("runs") or []:
+            if x.get("kept"):
+                for ext in (".csv", ".json"):
+                    shutil.copyfile(STORED / "runs" / x["run"] / f"{name}{ext}", dirs[x["run"]] / f"{name}{ext}")
+        proofs.append({"instrument": name, "runs": list(dirs), "record": r["id"], "kept": [x["run"] for x in o.get("runs") or [] if x.get("kept")]})
+        return {"build": o["build"], "runs": copy.deepcopy(o.get("runs") or [])}
+    raise RuntimeError(f"the drive proves {name} on {', '.join(dirs) or 'no run'}, which the stored session did not: the replay stops here")
+
+
+instruments.prove = stored_prove
 
 
 def no_post(*a, **k):
@@ -152,7 +185,7 @@ a, b = records(STORED / "ledger.jsonl"), (records(mine) if mine and mine.is_file
 ledger_diff = [i for i in range(max(len(a), len(b))) if (a[i] if i < len(a) else None) != (b[i] if i < len(b) else None)]
 result = {"session": meta["id"], "harness": str(Path(loop.__file__).parent), "ended": ended, "stored_calls": len(rec), "rebuilt_calls": len(got),
           "requests_same": sum(1 for c in calls if c.get("differ") == {}), "calls": [c for c in calls if c.get("differ") != {}],
-          "simulations": sims, "ledger_records": [len(a), len(b)], "ledger_differ_at": ledger_diff[:20],
+          "simulations": sims, "instrument_proofs": proofs, "ledger_records": [len(a), len(b)], "ledger_differ_at": ledger_diff[:20],
           "ledger_differ": [{"i": i, "stored_type": (a[i] if i < len(a) else {}).get("type"), "rebuilt_type": (b[i] if i < len(b) else {}).get("type"),
                              "keys": sorted(k for k in set((a[i] if i < len(a) else {})) | set((b[i] if i < len(b) else {})) if (a[i] if i < len(a) else {}).get(k) != (b[i] if i < len(b) else {}).get(k))}
                             for i in ledger_diff[:5]]}
