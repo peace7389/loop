@@ -73,14 +73,18 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   2.5, 2.0, 2.0, 1.5, 2.5, mean 2.0 (sd 0.38), with b 2.43; a change says something against them at 3.5 or more. s097 (the hold-out)
   ended without a report: the harness refused its last report (beyond_brief named E ids) and asked nothing more; that report scores
   5.5 of 7 blind (R532, labeled "s097 (refused report)"), above s091's 5.0. Fix on branch last-turn-report (99a984b: E ids read as
-  their simulations; LAST_REPORT asks a last turn once more when its report was refused), every check passing; MERGE when s100 ends.
+  their simulations; LAST_REPORT asks a last turn once more when its report was refused), every check passing; MERGED 20:29 in the gap after s100 (main 91358a3; no restart: a session loads loop.py at its start), live from s101.
   Queue item 2 (F3 of the review: 26 of 55 tests failed only on their pass mark) is ALREADY BUILT: branch keep-open-2 (a84067d
   --keep-open in loop.py, its server field keep_open and its box on New session, checks; d643172 the runner's start file may hold
   keep_open), built 12-16 01:11-01:14 and never written here; not merged. It and item 1's box (branch shown-same-form, 5acbee4) wait for
-  the operator's answer to my question of 12-15 11:33 (asked again 12-16 evening): the operator had stopped the helper building them. With a
-  yes: merge main and last-turn-report into keep-open-2, run its checks again, merge it in a gap (server restart), keep_open in
-  current_setup.json. Before the byte-for-byte check: the replay tool must leave instrument records out of the stand-in's copies (s095's replay shows a false
+  the operator's answer to my question of 12-15 11:33 (asked again 12-16 evening): the operator had stopped the helper building them. Ready for a
+  yes: branch keep-open-3 (pushed) = keep-open-2 + main + last-turn-report, both merges clean; every check passes on it (the Python
+  checks with instruments; the page checks board, form_box, form_six, lean, rdmaform, words, form_keep_open 17/17, usable, polish, mine,
+  map; replays with the switches off byte for byte for s096, s098, s099, s097 76/77 as on last-turn-report). With a yes: merge main into
+  it again, merge it in a gap (server + runner restart: runner.py's SWITCHES), keep_open in current_setup.json. Before the byte-for-byte check: the replay tool must leave instrument records out of the stand-in's copies (s095's replay shows a false
   difference in turn 9; review, F1 "Checked").
+- s101 RUNNING since 20:30:00 (pid 81723): compare-3, the kept setup's eighth run, the first with LAST_REPORT; committer `snap-s101`,
+  the waiter armed. When it ends: file it, score it blind (KEY.md).
 - s100 RUNNING since 18:09:39 (pid 4009335): the hold-out on the kept setup, started by the runner after the visitor-dashboard
   deploy; committer tmux `snap-s100`, the waiter armed. When it ends: file it, check it for s097's gap, score it blind (KEY_length),
   then merge last-turn-report (PAUSE first, delete it after).
