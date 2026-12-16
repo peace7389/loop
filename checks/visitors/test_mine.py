@@ -8,7 +8,7 @@ T2  "🙋 me" on the first browser row: it leaves the table, the visits and the 
 T3  "undo": the row is back, nothing marked
 T4  marked again, then "include my own visits": the row is back with "🙋 you" and "not me", and its visits carry "🙋 you"
 T5  "not me": nothing marked; no page error throughout"""
-import asyncio, sys
+import asyncio, json, sys
 from pathlib import Path
 from playwright.async_api import async_playwright
 
@@ -51,6 +51,7 @@ async def main():
         t0 = d["totals"]
         await pg.locator("#people").scroll_into_view_if_needed()
         top0 = await pg.evaluate("document.getElementById('people').getBoundingClientRect().top")
+        label_me = await row.locator("button", has_text="🙋 me").get_attribute("aria-label")   # the button's own name: two rows may show the same address
         await row.locator("button", has_text="🙋 me").click()
         await pg.wait_for_selector("#people [role=status]", timeout=60000)
         await settle()
@@ -70,7 +71,7 @@ async def main():
         d = await pg.evaluate("S.data")
         say(any(x["key"] == key for x in d["people"]) and d["totals"]["visitors"] == t0["visitors"], f"T3 undo: back {any(x['key'] == key for x in d['people'])}, visitors {d['totals']['visitors']}")
 
-        await pg.locator("#people tbody tr.row", has=pg.locator(f"td:first-child > span:text-is({name!r})")).locator("button", has_text="🙋 me").click()
+        await pg.locator(f"#people tbody tr.row button[aria-label={json.dumps(label_me)}]").click()   # (2026-12-16: by the shown name, a browser and an address-only visitor with that same address were both found)
         await pg.wait_for_function("S.data && S.data.marked_mine === 1", timeout=60000)
         await pg.locator("#me").check()
         await pg.wait_for_function("S.data && S.data.include_me", timeout=60000)
