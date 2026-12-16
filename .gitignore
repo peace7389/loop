@@ -13,6 +13,8 @@ checks/visits.jsonl
 # every request with its address and country, for the owner's visitor dashboard (harness/traffic.py, 2026-12-14): not in git
 checks/traffic.jsonl
 checks/rdns.json
+checks/visitors_mine.json
+checks/visitors_mine.tmp
 # the worktrees of Claude Code's build workers (2026-12-11: snapshot.sh staged two of them as embedded repositories)
 .claude/worktrees/
 # the autopilot runner's own state (checks/autopilot/runner.py, 2026-12-15): its log, a pause and what it stopped or paused for

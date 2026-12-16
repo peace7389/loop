@@ -930,7 +930,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         from the network gets the page's own material only (OPEN_TO_NETWORK), never the list of accounts or the exports."""
         path = urllib.parse.unquote(self.path.split("?")[0].split("#")[0])
         parts = [p for p in path.split("/") if p]
-        if parts and parts[-1].lower() in ("drafts.jsonl", "calls.jsonl", "access.json", "traffic.jsonl", "rdns.json", "visits.jsonl", "people.jsonl"):
+        if parts and parts[-1].lower() in ("drafts.jsonl", "calls.jsonl", "access.json", "traffic.jsonl", "rdns.json", "visits.jsonl", "people.jsonl", "visitors_mine.json"):
             self.send_error(404, "not given out by this server")
             return None
         if parts and parts[-1].lower() == "visitors.html" and not self.owner():   # the visitor dashboard: the owner's alone
@@ -1022,6 +1022,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 raise Refused(400, "the request is not JSON")
             if not isinstance(body, dict):
                 raise Refused(400, "the request must be a JSON object")
+            if self.path == "/api/visitors/mine":   # the visitor dashboard's "this is me" (harness/traffic.py mark_mine): the owner's alone, as the dashboard;
+                if not self.owner():                # not noted in checks/operator.jsonl, which is public on GitHub
+                    raise Refused(404, "no such endpoint")
+                result = traffic.mark_mine(body.get("key"), bool(body.get("mine")))
+                if result is None:
+                    raise Refused(400, "not a visitor of the dashboard")
+                return self.answer(200, result)
             do = {"/api/run": lambda: operator_run(body), "/api/session": lambda: start_session(body, who), "/api/stop": lambda: stop_session(body, who, trusted), "/api/brief": lambda: save_brief(body), "/api/sweep": lambda: start_sweep(body), "/api/review": lambda: save_review(body), "/api/judge": lambda: save_judgement(body), "/api/export": lambda: export(body)}.get(self.path)
             m = re.fullmatch(r"/api/sweep/([^/]+)/stop", self.path)
             if m:
@@ -1041,7 +1048,7 @@ def main():
     ap.add_argument("--network", choices=["on", "off"], default="off", help="on: also answer on the machine's network address, to look only (no POST, the page's own material only). Default off: 127.0.0.1 alone")
     a = ap.parse_args()
     SERVING.update(port=a.port, network=a.network == "on")
-    for f in (traffic.TRAFFIC, VISITS, PEOPLE):   # addresses and account names: readable by this account only (the home folder is open to its group)
+    for f in (traffic.TRAFFIC, VISITS, PEOPLE, traffic.MINE):   # addresses and account names: readable by this account only (the home folder is open to its group)
         traffic.private(f)
     srv = http.server.ThreadingHTTPServer(("0.0.0.0" if a.network == "on" else HOST, a.port), Handler)
     print(f"control.py: http://{HOST}:{a.port}/viewer/  (files of {ROOT}; run by {OWNER}; every account of this machine may use the page; one session at a time)"

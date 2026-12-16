@@ -35,6 +35,7 @@ TRAFFIC = ROOT / "checks" / "traffic.jsonl"
 VISITS = ROOT / "checks" / "visits.jsonl"
 PEOPLE = ROOT / "checks" / "people.jsonl"
 RDNS = ROOT / "checks" / "rdns.json"
+MINE = ROOT / "checks" / "visitors_mine.json"   # visitors the owner marked as themselves (their phone, their laptop): mode 600, not in git
 GEOIP = Path(os.environ.get("TRAFFIC_GEOIP") or Path.home() / "tools" / "geoip")
 LOCK = threading.Lock()
 STATIC = (".js", ".css", ".png", ".svg", ".ico", ".jpg", ".jpeg", ".gif", ".woff", ".woff2", ".ttf", ".map")
@@ -581,13 +582,42 @@ def _browsers(rows):
     return out
 
 
+def mine():
+    """The visitors the owner marked as themselves on the dashboard (2026-12-16, the operator, of their own iPhone and MacBook through the
+    public link: "I dont need to check this two"): {visitor key: when it was marked}. Left out with the owner's own visits."""
+    try:
+        d = json.loads(MINE.read_text())
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+
+
+def mark_mine(key, yes):
+    """Mark a visitor (its key as the dashboard gives it, e.g. "browser|<the page's random number>") as the owner, or take the mark off."""
+    if not isinstance(key, str) or not re.fullmatch(r"(browser\|[0-9a-f]{16,32}|address\|[0-9a-fA-F.:]{2,45}\|.{0,400})", key):
+        return None
+    with LOCK:
+        d = mine()
+        if yes:
+            d[key] = datetime.now().isoformat(timespec="seconds")
+        else:
+            d.pop(key, None)
+        tmp = MINE.with_suffix(".tmp")
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w") as f:
+            json.dump(d, f, indent=1)
+        os.replace(tmp, MINE)
+    return {"key": key, "mine": bool(yes), "marked": len(d)}
+
+
 FOCUS = ("via", "country", "device", "browser", "system", "ref", "city", "org", "network", "lang", "screen", "tz", "newret", "sysv")
 FOCUS_ALSO = ("visitor", "session")   # a visitor's own key; a research session the visit opened
 
 
 def summary(days, owner, include_me=False, include_programs=False, focus=None):
     """What the dashboard shows for the last `days` days (0: today only; None: everything). owner: the account that runs the server;
-    its own requests are left out unless include_me; programs (link previews, scripts, search engines) unless include_programs.
+    its own requests, and the visitors it marked as itself (mine()), are left out unless include_me; programs (link previews, scripts,
+    search engines) unless include_programs.
     focus: [(field, value)] of FOCUS or FOCUS_ALSO: only the visits that match all of them are counted."""
     now = datetime.now()
     since = datetime(2000, 1, 1) if days is None else (now.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=days))
@@ -603,6 +633,9 @@ def summary(days, owner, include_me=False, include_programs=False, focus=None):
             return ("person", r["who"])
         vid = r.get("vid") or linked.get(i)
         return ("browser", vid) if vid else ("address", r["ip"], r["ua"])
+
+    def vkey(k):
+        return "|".join(str(x) for x in k)
 
     visits, open_ = [], {}
     for i, r in enumerate(rows):
@@ -679,6 +712,11 @@ def summary(days, owner, include_me=False, include_programs=False, focus=None):
             v["device"], v["program_why"] = "program", "server"
         elif reported and v["start"] >= reported and not v["ran"]:
             v["device"], v["program_why"] = "program", "never ran"
+    marked = mine()
+    for v in visits:
+        v["mine"] = vkey(v["visitor"]) in marked
+    if not include_me:
+        visits = [v for v in visits if not v["mine"]]
     first_visit = {}
     for v in visits:
         first_visit.setdefault(v["visitor"], v["start"])
@@ -711,9 +749,6 @@ def summary(days, owner, include_me=False, include_programs=False, focus=None):
         if v["who"]:
             return v["who"]
         return "address not kept" if v["via"] == "older log (address not kept)" else v["ip"]
-
-    def vkey(k):
-        return "|".join(str(x) for x in k)
 
     def place(v):
         g = v["geo"]
@@ -764,7 +799,7 @@ def summary(days, owner, include_me=False, include_programs=False, focus=None):
                 "sysv": v["sysv"], "bver": v["bver"], "model": v["model"], "langs": v["langs"], "screen": env.get("screen"), "vp": env.get("vp"),
                 "dpr": env.get("dpr"), "tz": env.get("tz"), "dark": env.get("dark"), "touch": env.get("touch"),
                 "pages": v["pages"], "views": v["views"], "clicks": v["clicks"], "requests": v["requests"],
-                "sessions": [s for s, _ in v["sessions"].most_common()], "actions": v["actions"], "ref": v["ref"], "old_log": v["old"], "steps": steps(v)}
+                "sessions": [s for s, _ in v["sessions"].most_common()], "actions": v["actions"], "ref": v["ref"], "old_log": v["old"], "steps": steps(v), "mine": v["mine"]}
 
     ordered = sorted(visits, key=lambda v: v["end"], reverse=True)
     vis_json = [vjson(v, n) for n, v in enumerate(ordered[:300])]
@@ -838,7 +873,7 @@ def summary(days, owner, include_me=False, include_programs=False, focus=None):
                                                 "pages": 0, "ips": set(), "visit_ids": [], "place": place(v), "org": v["geo"].get("org"), "host": v["host"],
                                                 "device": v["device"], "browser": v["bver"], "system": v["sysv"], "model": v["model"],
                                                 "browser_id": v["visitor"][1][:6] if v["visitor"][0] == "browser" else None, "via": v["via"],
-                                                "country": v["country"], "sessions": Counter()})
+                                                "country": v["country"], "sessions": Counter(), "mine": v["mine"]})
         p["visits"] += 1
         p["minutes"] += (v["end"] - v["start"]).total_seconds() / 60
         p["active_s"] += v["active"]
@@ -907,6 +942,7 @@ def summary(days, owner, include_me=False, include_programs=False, focus=None):
     new_visitors = {v["visitor"] for v in visits if v["new"]}
     return {
         "range_days": days, "focus": [list(f) for f in focus or ()], "since": since.isoformat(timespec="seconds"), "now": now.isoformat(timespec="seconds"), "include_me": include_me,
+        "marked_mine": len(mine()),
         "include_programs": include_programs, "programs_left_out": 0 if include_programs else len(programs),
         "full_log_since": first.isoformat(timespec="seconds") if first else None, "geo_db": _GEO["file"], "names_pending": asking,
         "totals": {"visitors": len(visitors), "new_visitors": len(new_visitors), "returning_visitors": len(visitors - new_visitors),
