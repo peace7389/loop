@@ -138,7 +138,7 @@ tr.picked > td { background: color-mix(in srgb, var(--live) 12%, var(--surface-1
     <button data-days="7" title="Today and the 7 days before it">7 days</button>
     <button data-days="30" title="Today and the 30 days before it">30 days</button>
     <button data-days="all" title="Everything recorded">All</button>
-    <label class="check" title="Your own requests (your account, from this machine) are left out unless this is ticked"><input type="checkbox" id="me"> include my own visits</label>
+    <label class="check" title="Your own requests (your account, from this machine) and the browsers you marked 🙋 as yours in the Visitors table are left out unless this is ticked"><input type="checkbox" id="me"> include my own visits<span id="memarked"></span></label>
     <label class="check" title="Programs (link previews such as WhatsApp's, scripts, search engines) are left out unless this is ticked, as Google Analytics leaves out bots"><input type="checkbox" id="bots"> include programs</label>
     <span class="gap"></span>
     <span class="newnote" id="newnote" role="status"><span id="newtext">New activity</span><button id="newbtn">Update</button></span>
@@ -159,7 +159,7 @@ tr.picked > td { background: color-mix(in srgb, var(--live) 12%, var(--surface-1
     <h2 class="part">Who they are</h2>
     <section class="card">
       <h2>Visitors</h2>
-      <div class="sec" style="margin-bottom:6px">One row per visitor: a person by account or personal link; anyone else by their browser (the page gives each browser a random number, so the same browser on another network is the same visitor), else by address and browser. Click a heading to sort, a row for each of their visits step by step, 🔍 to see only them on the whole page.</div>
+      <div class="sec" style="margin-bottom:6px">One row per visitor: a person by account or personal link; anyone else by their browser (the page gives each browser a random number, so the same browser on another network is the same visitor), else by address and browser. Click a heading to sort, a row for each of their visits step by step, 🔍 to see only them on the whole page, 🙋 me if it is your own phone or laptop (it is then left out like your own visits).</div>
       <div class="scroll" id="people"></div>
     </section>
     <section class="card" id="mapcard">
@@ -391,6 +391,7 @@ function render(d) {
   document.querySelectorAll("[data-days]").forEach((b) => { b.classList.toggle("on", b.dataset.days === S.days); b.setAttribute("aria-pressed", b.dataset.days === S.days); });
   $("updated").textContent = `updated ${HM.format(new Date(d.now))}` + (d.names_pending ? ` · ${plural(d.names_pending, "network name")} still being looked up: Refresh in a moment` : "");
   focusBar(d);
+  $("memarked").textContent = d.marked_mine ? ` (and ${plural(d.marked_mine, "browser")} marked 🙋 as you)` : "";
   kpis(d.totals, d.programs_left_out);
   chart(d);
   people(d);
@@ -411,7 +412,7 @@ function render(d) {
     d.geo_db ? ` (${d.geo_db}).` : "",
     " The map: Natural Earth's countries (public domain), drawn on this server's own copy (Equal Earth projection).",
     " Network name: the name the address's owner gave it (reverse DNS); ✓ when that name leads back to the same address, ? when it does not (anyone can give their address any name).",
-    ` Your own visits are ${d.include_me ? "included" : "left out"}; programs (link previews, scripts) are ${d.include_programs ? "included." : "left out."}`);
+    ` Your own visits${d.marked_mine ? " (your account, and the browsers marked 🙋 as you)" : ""} are ${d.include_me ? "included" : "left out"}; programs (link previews, scripts) are ${d.include_programs ? "included." : "left out."}`);
 }
 
 function tile(label, value, sub, says, hero) {
@@ -858,8 +859,40 @@ function openRows(rows, cols, redraw) {
   return out;
 }
 
+// "this is me" (2026-12-16, the operator, of their own phone and laptop through the public link: "I dont need to check this two"): a browser
+// marked as the owner's is left out like the owner's own visits; "include my own visits" shows it again, with "not me" to take the mark off
+function meButton(p) {
+  if (p.key.startsWith("person|")) return null;
+  const name = p.browser_id ? `browser #${p.browser_id}` : p.visitor;
+  const b = el("button", { class: "focus", title: p.mine ? `Not me: count ${name} as a visitor again` : `This is me (my phone, my laptop…): leave ${name} out of every number from now on, like your own visits. Tick 'include my own visits' to see it again.`,
+    "aria-label": p.mine ? `${name} is not me` : `${name} is me` }, p.mine ? "not me" : "🙋 me");
+  b.addEventListener("click", (e) => { e.stopPropagation(); markMine(p.key, !p.mine, name, b); });
+  return b;
+}
+async function markMine(key, yes, name, from) {
+  const box = from && from.closest("[id]");
+  try {
+    const r = await fetch("/api/visitors/mine", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key, mine: yes }) });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `the server answered ${r.status}`);
+    S.mineNote = { key, yes, name };
+  } catch (e) {
+    S.mineNote = { key, yes: !yes, name, failed: e.message };
+  }
+  S.anchor = box ? { id: box.id, top: box.getBoundingClientRect().top } : null;
+  load();
+}
+function mineNote() {
+  const n = S.mineNote;
+  if (!n) return null;
+  if (n.failed) return el("div", { class: "sec", role: "status", style: "margin-bottom:6px", text: `Could not change ${n.name}: ${n.failed}` });
+  const undo = el("button", { title: n.yes ? `Count ${n.name} as a visitor again` : `Mark ${n.name} as you again` }, "undo");
+  undo.addEventListener("click", () => markMine(n.key, !n.yes, n.name, undo));
+  return el("div", { class: "sec", role: "status", style: "margin-bottom:6px" },
+    n.yes ? `🙋 ${n.name} is counted as you now: left out of every number, like your own visits${S.me ? " (shown here because 'include my own visits' is ticked)" : "; tick 'include my own visits' to see it again"}. ` : `${n.name} counts as a visitor again. `, undo);
+}
+
 function people(d) {
-  if (!d.people.length) return $("people").replaceChildren(el("div", { class: "empty", text: "no visitors in this time" }));
+  if (!d.people.length) return $("people").replaceChildren(...[mineNote(), el("div", { class: "empty", text: "no visitors in this time" })].filter(Boolean));
   const byId = new Map(d.visits.map((v) => [v.id, v]));
   const cols = [{ h: "visitor", key: (p) => p.visitor }, { h: "where", key: (p) => p.place !== "unknown" ? p.place : p.country }, { h: "network", key: (p) => p.org },
     { h: "device", key: (p) => [p.model, p.system].filter(Boolean).join(" ") }, { h: "first came", time: true, key: (p) => p.first_ever }, { h: "last seen", time: true, key: (p) => p.last },
@@ -867,6 +900,7 @@ function people(d) {
   const rows = sorted("people", cols, d.people, { i: 5, dir: -1 }).map((p) => {
     const tr = el("tr", { title: `Click for each visit of ${p.visitor}` },
       el("td", {}, el("span", { text: p.visitor }), focusButton(p.key, p.visitor), p.new ? el("span", { class: "chip", title: "Their first visit ever is in this time", text: " 🆕 new" }) : null,
+        p.mine ? el("span", { class: "chip", title: "You marked this browser as yours: left out unless 'include my own visits' is ticked", text: "🙋 you" }) : null, meButton(p),
         p.browser_id ? el("div", { class: "muted", title: "The page's random number for this browser: the same browser on any network", text: `browser #${p.browser_id}${p.ips > 1 ? ` · ${p.ips} addresses` : ""}` }) : null),
       el("td", {}, p.place && p.place !== "unknown" ? p.place : (p.country ? country(p.country) : "unknown"), el("div", { class: "muted" }, via(p.via))),
       el("td", { class: "name" }, p.org || "–", p.host ? el("div", { class: "muted", text: p.host }) : null),
@@ -884,7 +918,7 @@ function people(d) {
     return ["p:" + p.key, tr, detail];
   });
   const redraw = () => people(S.data);
-  $("people").replaceChildren(el("table", {}, el("thead", {}, sortHead("people", cols, redraw)), el("tbody", {}, openRows(rows, cols.length, redraw))));
+  $("people").replaceChildren(...[mineNote(), el("table", {}, el("thead", {}, sortHead("people", cols, redraw)), el("tbody", {}, openRows(rows, cols.length, redraw)))].filter(Boolean));
 }
 
 function visits(vs) {
@@ -895,6 +929,7 @@ function visits(vs) {
     { h: "actions", num: true, key: (v) => v.actions.length }];
   const rows = sorted("visits", cols, vs, { i: 0, dir: -1 }).map((v) => {
     const who = el("td", {}, el("span", { text: v.visitor }), focusButton(v.key, v.visitor), v.new ? el("span", { class: "chip", title: "Their first visit ever", text: " 🆕 new" }) : null,
+      v.mine ? el("span", { class: "chip", title: "You marked this browser as yours (Visitors table, 🙋 me): left out unless 'include my own visits' is ticked", text: "🙋 you" }) : null,
       v.who && v.ip !== "127.0.0.1" ? el("div", { class: "muted", text: v.ip }) : null);
     const where = el("td", { class: "name" }, placeText(v) || (v.country ? country(v.country) : "–"), v.org ? el("div", { class: "muted" }, v.cloud ? el("span", { title: CLOUD_SAYS }, "☁ ") : null, v.org) : null);
     const dev = el("td", { title: `${v.device}: ${deviceLine(v)}${v.screen ? ", screen " + v.screen : ""}` }, `${DEVICE[v.device] || "❔"} ${v.bver || v.browser}`, el("div", { class: "muted", text: [v.model, v.sysv || v.system].filter(Boolean).join(" · ") }));
