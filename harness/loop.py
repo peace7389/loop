@@ -3637,7 +3637,8 @@ def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervi
         fix = lambda b: {**b, "evidence": [{**x, "record": of_run(x["record"])} if isinstance(x, dict) and isinstance(x.get("record"), str) else x for x in b["evidence"]]} if isinstance(b, dict) and isinstance(b.get("evidence"), list) else b
         report = {**report, "tree": {**t_, **({"reasons": [fix(b) for b in t_["reasons"]]} if isinstance(t_.get("reasons"), list) else {}), **({"ruled_out": fix(t_["ruled_out"])} if "ruled_out" in t_ else {})}}
     if FIXED["on"] and isinstance(report, dict) and isinstance(report.get("beyond_brief"), list):   # the mode: and in beyond_brief's evidence
-        report = {**report, "beyond_brief": [{**x, "evidence": list(dict.fromkeys(of_run(a) for a in x["evidence"]))} if isinstance(x, dict) and isinstance(x.get("evidence"), list) else x for x in report["beyond_brief"]]}
+        sims_of = evidence_sims(ledger)   # s097 (2026-12-16): an evidence record (E id) names the simulations of its experiment, as the tree's leaves may
+        report = {**report, "beyond_brief": [{**x, "evidence": list(dict.fromkeys(s for a in x["evidence"] for s in sims_of.get(of_run(a), [of_run(a)])))} if isinstance(x, dict) and isinstance(x.get("evidence"), list) else x for x in report["beyond_brief"]]}
     if report is None:
         if t.get("done") and not mode:
             no.append(("done", "done needs the final report: fill report, or set done to false"))
@@ -3924,6 +3925,28 @@ def cites_match(how, x):
 def match_asked(ledger):
     """Whether the matching question was already asked in this session: in memory, or in the ledger of a session continued (a refusal's note)."""
     return PRED_SOURCE["sent"] or any(MATCH_SAID in json.dumps(r["body"]) for r in ledger if r["type"] in ("note", "malformed"))
+
+
+def evidence_sims(ledger):
+    """Each evidence record's id (E...) with the ids of its experiment's simulations (S..., the simulation records whose parent is that experiment)."""
+    by_exp = {}
+    for r in ledger or []:
+        if r.get("type") == "simulation" and r.get("parent"):
+            by_exp.setdefault(r["parent"], []).append(r["id"])
+    return {r["id"]: by_exp[r["body"]["experiment"]] for r in ledger or [] if r.get("type") == "evidence" and isinstance(r.get("body"), dict)
+            and r["body"].get("experiment") in by_exp}
+
+
+def report_asked_again(ok, no, mode, attempt):
+    """LAST_REPORT (2026-12-16, after s097; a part of LAST_TRY, so of --report-tree): whether a last turn's first attempt is asked once more
+    because its report was refused, although other parts of that answer could be used. In the last turns only the report counts (the
+    coherence audit, 2026-11-22), and LAST_TRY keeps the report of the second attempt; without this, an answer whose whys were accepted
+    ended the session without a report at its first attempt. Not when the report waits for verdicts (WAIT): that answer is accepted as
+    before, and one more last turn follows."""
+    return (REPORT_TREE["on"] and mode in ("budget", "report") and attempt == 0 and ok.get("report") is None and any(part == "report" for part, _ in no)
+            and not any(why.startswith(WAIT) for _, why in no))
+
+
 # LAST_TRY (part of --report-tree; the operator, 2026-12-14, after s088's review): the new form's check refused a report in any turn, the last one too,
 # and two refusals in a last turn (modes budget and report) left the session without a report. The operator's rule of 2026-12-04 ("on the last turn
 # accept the report with a note") reached only A3's three parts. Now the first attempt of a last turn is refused as before, so the researcher sees why
@@ -6798,7 +6821,7 @@ def main():
                 if PRED_SOURCE["on"] and any(r.startswith(MATCH_SAID) for _, r in no):   # B1: the matching question is asked once in a session
                     PRED_SOURCE["sent"] = True
                 ins = parsed.get("instrument") if INSTRUMENTS["on"] and mode in (None, "free") and isinstance(parsed.get("instrument"), dict) else None   # --instruments on: one per answer
-                if any(ok.values()) or rq or ins or ((parsed.get("findings") or parsed.get("decisions")) and mode not in ("budget", "report")):   # in the last turns only the report is a usable reply (the coherence audit, 2026-11-22)  # something in the answer can be used: it is accepted, without the refused parts
+                if (any(ok.values()) or rq or ins or ((parsed.get("findings") or parsed.get("decisions")) and mode not in ("budget", "report"))) and not report_asked_again(ok, no, mode, _attempt):   # in the last turns only the report is a usable reply (the coherence audit, 2026-11-22)  # something in the answer can be used: it is accepted, without the refused parts
                     err = None
                     break
                 again = ("\n\nYOUR ANSWER TO THIS TURN COULD NOT BE USED, AND YOU ARE ASKED ONCE MORE. What the harness refused, and why: " + " | ".join(f"{part}: {why}" for part, why in no)) if no else ""
