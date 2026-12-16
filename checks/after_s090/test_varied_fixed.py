@@ -15,11 +15,13 @@ from common import say, setup, session, end, REAL  # noqa: E402
 
 loop, tools, rdma = setup(sys.argv[1])
 meta, led, rep, brief = session(loop, tools, rdma, "s090")
+led = led[:next(i for i, r in enumerate(led) if r["type"] == "turn" and r["turn"] == 4) + 1]   # the ledger as it stood at the stop (s090 was continued since)
 loop.FIXED["open"] = meta["flags"]["fixed_open"]   # the fixed settings s090 may change, as main sets them
 for k, name in (("prediction_source", "PRED_SOURCE"), ("number_context", "NUMBER_CONTEXT"), ("untested_label", "UNTESTED_LABEL"), ("idle_note", "IDLE_NOTE")):
     getattr(loop, name)["on"] = bool(meta["flags"].get(k))
 calls = [json.loads(l) for l in open(REAL / "sessions/s090/calls.jsonl")]
-parsed = json.loads([c for c in calls if c.get("agent") == "researcher"][-1]["answer"])
+# the reply of turn 4 (the stop): since s090 was continued (12:37) its last researcher call is a later turn's, so the reply is picked by its turn
+parsed = json.loads([c for c in calls if c.get("agent") == "researcher" and c.get("turn") == 4 and (c.get("step") or {}).get("step") == "reply"][-1]["answer"])
 quiet = lambda w: {"records_show": "", "nearest_earlier": "none", "defect": "none", "because": "", "refuse": False, "warning": False}
 left = max(0, meta["flags"]["budget"] - sum(r["type"] == "simulation" for r in led))
 
