@@ -85,9 +85,8 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   difference in turn 9; review, F1 "Checked").
 - s101 RUNNING since 20:30:00 (pid 81723): compare-3, the kept setup's eighth run, the first with LAST_REPORT; committer `snap-s101`,
   the waiter armed. When it ends: file it, score it blind (KEY.md).
-- s100 RUNNING since 18:09:39 (pid 4009335): the hold-out on the kept setup, started by the runner after the visitor-dashboard
-  deploy; committer tmux `snap-s100`, the waiter armed. When it ends: file it, check it for s097's gap, score it blind (KEY_length),
-  then merge last-turn-report (PAUSE first, delete it after).
+- s100 ENDED 20:28:34 cleanly and FILED: blind 5.0 of 7 (5.0), score in blind/scores/R397.json; no report refused (not s097's gap).
+  The hold-outs so far: s091 5.0 (s090's setup), s094 4.0, s097 no report (its refused report 5.5), s100 5.0.
 - s090 ENDED 14:33 (report in turn 11, 12 simulations, 11 turns); filed: blind 0.5 (1.5), mine 0.5 (1.0); review in
   plans/2026-12-11-baseline-comparison.md ("s090 ..."); s089's setup judged (above).
 - s095 ENDED 04:57 (filed with s096-s099, above).
@@ -187,7 +186,8 @@ Scores: report only (with b). "Mine" from plans/2026-12-11-baseline-comparison.m
 | s097 | length (hold-out) | kept setup on the hold-out | | no report (its refused report: 5.5 of 7) | autopilot 9 | started 08:18:28, ended 11:50: 13 turns, 12 sims, "all simulations used, no usable report": the last report refused for beyond_brief's E ids, and no second attempt because its ideas were usable (harness gap; fixed on branch last-turn-report 99a984b) |
 | s098 | compare-3 | kept setup, its sixth run | | 1.5 (2.0) | autopilot 10 | started 12:00:45, ended 14:59 cleanly: 12 turns, 12 sims, report given in the last turn; point 1's idea (Y4/Y9) failed three tests on its pass marks only and was revised away; recommendation adaptive + dctcp; prediction 0.95 for 1 km dctcp |
 | s099 | compare-3 | kept setup, its seventh run | | 2.5 (2.5) | autopilot 11 | started 15:01:15, ended 18:08 cleanly: 10 turns, 12 sims, report given in the last turn ("explanation untested"); Y11 held point 2 whole, was never tested and was revised away in turn 8; point 4 partly (measureFromMs 400); recommendation adaptive + dctcp; prediction 0.95 |
-| s100 | length (hold-out) | kept setup on the hold-out | | | autopilot 12 | started 18:09:39 by the runner (pid 4009335) |
+| s100 | length (hold-out) | kept setup on the hold-out | | 5.0 of 7 (5.0) | autopilot 12 | started 18:09:39 by the runner (pid 4009335), ended 20:28:34 cleanly: 9 turns, 12 sims, report given in the last turn ("explanation untested": Y19, Y20); points 3, 4 and 5 yes (the onset rule found and tested on a 1,024-packet buffer at 100 km), 1, 2, 6 and 7 partly (the early loss put down to congestion control, never tested: Y19; adaptive_short's crossover left unsettled); recommendation adaptive at 1 km, reorderPkts 8192; prediction 0.615 for adaptive_short at 500 km; the supervisor's looks: part 7, prediction 3; one same-answer refusal (N13); no report refused |
+| s101 | compare-3 | kept setup, its eighth run; the first with LAST_REPORT (main 91358a3) | | | autopilot 13 | started 20:30:00 by the runner (pid 81723) |
 
 ## Queue of planned changes
 
