@@ -1,2 +1,4 @@
 {"run": "r001", "every": 0.001, "same_result": true, "ts": "2026-12-16T08:39:14", "kept": "the listening run beside the simulation when it ran"}
 {"run": "r003", "every": 0.001, "same_result": true, "ts": "2026-12-16T08:39:14", "kept": "the listening run beside the simulation when it ran"}
+{"run": "r007", "every": 0.001, "same_result": true, "ts": "2026-12-16T09:40:03", "kept": "the listening run beside the simulation when it ran"}
+{"run": "r002", "every": 0.001, "same_result": true, "ts": "2026-12-16T09:40:03", "kept": "the listening run beside the simulation when it ran"}
