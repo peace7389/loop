@@ -1,0 +1,39 @@
+{
+ "name": "I1",
+ "every": 0.001,
+ "reproduces": {
+  "of": "pkts_sent",
+  "stat": "sum",
+  "where": null,
+  "equals": {
+   "record": "flows",
+   "of": "pkts_sent",
+   "stat": "sum",
+   "where": null
+  }
+ },
+ "known": {
+  "ok": true,
+  "its": 10202185.0,
+  "known": 10202185.0,
+  "why": null
+ },
+ "same_named": [
+  {
+   "column": "pkts_sent",
+   "items": 16,
+   "ok": true,
+   "worst": null
+  }
+ ],
+ "unchanged": true,
+ "seconds": 245.4,
+ "rows": 16,
+ "cut": false,
+ "events": [
+  "start",
+  "send",
+  "forward",
+  "end"
+ ]
+}
