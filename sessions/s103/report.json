@@ -1,0 +1,1197 @@
+{
+ "surprise": "goodput_frac does not fade with cable length: it holds at 0.87 out to K=200 and then falls off a cliff, losing 0.16 between K=250 and K=320 (F12/F2 sit inside this drop). At K=1000 the within-site flows, whose own cable is 1 km, deliver only 0.216 of ideal while the flows that actually cross the 1000 km cable still deliver 0.726.",
+ "tree": {
+  "size": 0.4804,
+  "reasons": [
+   {
+    "idea": "Y12",
+    "share": 0.26,
+    "evidence": [
+     {
+      "record": "E1",
+      "says": "within-site max gap is 3050/11661/20624/28482 packets at K=100/400/700/1000, i.e. 0.91-0.99 of 31.25*(K-1), while cross-site gaps stay <=200 at every K."
+     },
+     {
+      "record": "C1",
+      "says": "the predicted gap 31.25*(K-1) held at K=200 (5907, between 4500 and 7500)."
+     },
+     {
+      "record": "C4",
+      "says": "the rule's onset K = reorderPkts/31.25 + 1 = 263 was tested on K=250 and K=320, settings not used to derive it: local_frac 0.817 vs 0.607, resent_frac 0 vs 0.120."
+     }
+    ]
+   },
+   {
+    "idea": "Y16",
+    "share": 0.11,
+    "evidence": [
+     {
+      "record": "T28",
+      "says": "the 8 local flows re-sent a mean of 3269 packets per go_back, i.e. a whole in-flight window per gap, not one packet."
+     },
+     {
+      "record": "T29",
+      "says": "all 4,139,349 resent packets sit on local flows while drops=0, so the 40.4% resend share is reordering cost, not loss recovery."
+     },
+     {
+      "record": "E2",
+      "says": "at K=200, halving reorderPkts 8192->4096 (gap 5907 > buffer) moved local_frac 0.901->0.420 and resent_frac 0->0.273."
+     }
+    ]
+   },
+   {
+    "idea": "Y11",
+    "share": 0.11,
+    "evidence": [
+     {
+      "record": "E1",
+      "says": "cross_site_frac falls 0.948/0.856/0.780/0.774/0.726 at K=1/100/400/700/1000 with cross gaps <=200, drops 0 and no pauses, so the decline tracks the growing feedback delay, not reordering."
+     },
+     {
+      "record": "E2",
+      "says": "at K=1000 adaptive and adaptive_short give the same 0.7255/0.7257 although their local behaviour and queues differ completely, so the cross-site ceiling is routing-insensitive."
+     },
+     {
+      "record": "T23",
+      "says": "r008 reaches the same 0.7257 with a 230 KB receiver queue and 0.028% marks, so the ceiling is the DCQCN equilibrium over the ~10 ms loop rather than one big queue."
+     }
+    ]
+   }
+  ],
+  "ruled_out": {
+   "idea": "Y4",
+   "evidence": [
+    {
+     "record": "T1",
+     "says": "the 8 long cables carry 158.5 of their 200 Gb/s with drops 0 and paused_long 0.0003 while cross_site_frac is 0.7255, so the inter-site cut is not saturated."
+    },
+    {
+     "record": "E1",
+     "says": "at K=1 the same 8 inter-site cables deliver cross_site_frac 0.948, so the topology's cut cannot be the ceiling."
+    }
+   ]
+  }
+ },
+ "prediction": {
+  "params": {
+   "crossSiteKm": 100.0,
+   "routing": "adaptive",
+   "reorderPkts": 4096
+  },
+  "output": "local_frac",
+  "value": 0.877
+ },
+ "lesson": "A distance limit in a lossless fabric can be set entirely inside the receiving card: the reorder buffer turns path-delay spread into a hard threshold at K = reorderPkts/(packets per us of delay spread) + 1, and go_back_n makes crossing it cost a whole window, not one packet. Shrinking the buffer moves the cliff inward (K=132 at 4096) and helps no flow whose paths have equal delay.",
+ "recommendation": {
+  "crossSiteKm": 1,
+  "routing": "adaptive_short",
+  "reorderPkts": 8192
+ },
+ "open_questions": [
+  "F2: 40.4% of packets resent with drops=0 and max_reorder_pkts pinned at the 8192 cap - Y16's go_back_n amplification reading (L6 on T28) was never accepted, so the cause is unconfirmed.",
+  "F3: whether the ~0.726 cross-site ceiling at K=1000 is a limit that does not depend on K (Y11 never tested).",
+  "F4: the cross-site goodput oscillation 0.66-0.79 in the 25 ms samples (Y11's DCQCN limit cycle untested).",
+  "F5: why queues sit on spine->leaf long (836/427 KB) and leaf->server (1249/1289 KB) while leaf->spine stays 2 KB.",
+  "F6: the pre-measurement 0.32 all-flow / 0.11 local fraction in the first 50 ms (Y21's start-up overflow untested).",
+  "F7: the cross-site share spread 0.59-0.96 at K=1000 although all four paths of every cross flow have equal delay (Y22 joined to Y9, untested).",
+  "F8: at K=700 f13 has the smallest gap (9 packets) yet 0.69 of share while f8 has 184 packets and 0.88 - the gap-share mismatch is unexplained.",
+  "F9: the ~150-packet baseline gap at K=1 with all paths 10.1 us, drops 0 and no pauses (Y25 untested; readings T15 and T22 rejected as coincidence).",
+  "F11: max_reorder_pkts=922 at K=1000 adaptive_short exceeding the measured gaps 75/169 (Y15's start-up-queue reading rejected).",
+  "F12: local flows with gaps 6969 and 7657, below the 8192 buffer and with 0 go_backs, still deliver only 0.60 and 0.67 at K=320.",
+  "F13: with ecn=off the cross-site flows collapse to 0.06-0.12 with 488,566 drops while local flows hold 0.58 (Y19 untested).",
+  "F14: with rtxMode=selective_repeat both classes fall to 0.275 with resent 0, drops 0 and queues <=67 KB.",
+  "F15: in r012 local flows deliver the same 6.55 Gb/s as cross flows despite rtt 20.0 ms vs 10.01 ms - which loop releases the holdSender cap is unexplained.",
+  "H14: open, untested - r012's local rate is not reorderPkts/RTT (mean 4.91 Gb/s predicted vs 6.55 delivered); its test was blocked because the runs differed in two settings.",
+  "H15: open, untested - whether the receiver-port queue sets cross_site_frac (r008 230 KB vs r013 785 KB).",
+  "H4: same claim as H8 (onset between K=250 and K=320), which was tested and supported. (the harness: H4 never tested itself; H8, named as the same claim, was tested: supported (V4, turn 4)) (the supervisor, on the same claim: H4: not the same claim, H4 is about the resent_frac threshold crossing between K=250 and K=320, while H8 is about a local_frac throughput drop between the same K values. The tested ruling therefore does not decide the untested resent_frac onset claim.)",
+  "H7: same claim as H8. (the harness: H7 never tested itself; H8, named as the same claim, was tested: supported (V4, turn 4)) (the supervisor, on the same claim: H7: not the same claim, The settings overlap, but H7 is about resent_frac thresholds while H8 was ruled on local_frac throughput. A ruling on local_frac does not decide the untested resent_frac claim.)",
+  "H12: same claim as Y16's resend amplification; every number is already in T28/T29/T7, so it was never tested.",
+  "H13: same claim as F12; readable in T21, never tested."
+ ],
+ "expected": {},
+ "no_difference": [],
+ "holds_when": "",
+ "breaks_when": "",
+ "settled_by_another_test": [
+  {
+   "line": "H5: same claim as H8. (the harness: H5 never tested itself; H8, named as the same claim, was tested: supported (V4, turn 4))",
+   "hypotheses": [
+    "H5"
+   ],
+   "same_claim_as": "H8",
+   "ruling": "supported",
+   "verdict": "V4",
+   "turn": 4,
+   "supervisor": [
+    {
+     "hypothesis": "H5",
+     "because": "Both hypotheses state the same measurable consequence: the same K=250 versus K=320 comparison of local_frac in the same direction and threshold. The note also says H5 was restated as H8, so the ruling on H8 settles H5."
+    }
+   ]
+  },
+  {
+   "line": "H6: same claim as H9 (ECN-driven cross-site ceiling), tested and refuted. (the harness: H6 never tested itself; H9, named as the same claim, was tested: refuted (V5, turn 4))",
+   "hypotheses": [
+    "H6"
+   ],
+   "same_claim_as": "H9",
+   "ruling": "refuted",
+   "verdict": "V5",
+   "turn": 4,
+   "supervisor": [
+    {
+     "hypothesis": "H6",
+     "because": "H6 and H9 use the same K=1000 adaptive_short setting, the same cross_site_frac measure, and the same ECN-off versus ECN-on direction, so the failed C5 check settles the H6 consequence as well."
+    }
+   ]
+  }
+ ],
+ "claims": [],
+ "ideas": [
+  {
+   "id": "Y1",
+   "turn": 1,
+   "about": [
+    "E0"
+   ],
+   "result": "At K=1000 local flows get 0.21 of ideal with gaps of 17k-28k packets and resent_frac 0.404 while cross-site flows (equal-delay paths) get 0.73 with gaps <=187.",
+   "guess": "adaptive routing picks an uplink only by bytes queued, so some local-flow packets go over a cross-site spine: that path is 5*(K-1) us ~5 ms longer, and at 25 Gb/s (3.125 packets/us) the receiver sees ~15.6 packets ahead per km of K, i.e. ~15,600 at K=1000, above the 8192-packet reorder buffer, so the open gap is reported as a loss and go_back_n resends everything after it; cross-site flows' four paths all cost (1+K) km, so their gaps stay small.",
+   "standing": "given up",
+   "says": "given up: replaced by Y12, which revises it (it was tested: H1 held (V1: supported; the supervisor: it decides only a part of the idea (the part that local-flow gaps grow roughly linearly with crossSiteKm at about 31 packets per km, giving a gap near 6k packets at K=200)); H2 held (V2: supported; the supervisor: it decides only a part of the idea (the reorder-buffer threshold part: when local gaps exceed reorderPkts, go_back_n reports a loss and resends, lowering local_frac; when they fit, resends do not appear.)))",
+   "tests": [
+    {
+     "hypothesis": "H1",
+     "ruling": "V1",
+     "result": "supported",
+     "outcome": "held",
+     "decides": "part",
+     "part": "the part that local-flow gaps grow roughly linearly with crossSiteKm at about 31 packets per km, giving a gap near 6k packets at K=200",
+     "look": "G11"
+    },
+    {
+     "hypothesis": "H2",
+     "ruling": "V2",
+     "result": "supported",
+     "outcome": "held",
+     "decides": "part",
+     "part": "the reorder-buffer threshold part: when local gaps exceed reorderPkts, go_back_n reports a loss and resends, lowering local_frac; when they fit, resends do not appear.",
+     "look": "G12"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y2",
+   "turn": 1,
+   "about": [
+    "E0"
+   ],
+   "result": "Local flows deliver 0.21 of ideal at K=1000 while their own short path is only 10 us.",
+   "guess": "The collapse is the 5 ms extra delay itself stalling in-order delivery at the receiver (it waits for the missing packet), not the reorder buffer being too small; then reorderPkts would make no difference.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y3",
+   "turn": 1,
+   "about": [
+    "brief",
+    "E0"
+   ],
+   "result": "adaptive_short with shortSlackUs=100 is the default's alternative; local flows at K=1000 sit at 0.21.",
+   "guess": "adaptive_short forbids an uplink whose path is >100 us longer than the shortest, and 5*(K-1) us exceeds 100 us once K>21 km, so it should keep local flows on short paths and restore their share at large K, while cross-site flows (all paths equal delay) are unaffected.",
+   "standing": "tested",
+   "says": "tested: H3 failed (V3: refuted; the supervisor: it decides only the prediction)",
+   "tests": [
+    {
+     "hypothesis": "H3",
+     "ruling": "V3",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "prediction",
+     "part": "",
+     "look": "G13"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y4",
+   "turn": 1,
+   "about": [
+    "E0"
+   ],
+   "result": "cross_site_frac 0.726 at K=1000.",
+   "guess": "The cross-site ceiling is the inter-site cut, not delay: the 8 long cables carry 200 Gb/s for both directions, so the cross-site flows in the heavier direction cannot all reach their server-link fair share at any K; ideal_gbps counts only server links.",
+   "standing": "given up",
+   "says": "given up in turn 5: T1 shows the 8 long cables carry 158.5 of their 200 Gb/s up-long capacity with drops 0 and paused_long 0.0003, yet cross_site_frac is 0.7255 - the inter-site cables are not saturated.",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y5",
+   "turn": 2,
+   "about": [
+    "E0",
+    "E1",
+    "S0"
+   ],
+   "result": "cross_site_frac falls 0.948 (K=1) to 0.856/0.780/0.774/0.726 (K=100/400/700/1000) with cross gaps <=200 and drops 0, while spine->leaf long queues go 166 -> 227/629/1205/836 KB before measuring.",
+   "guess": "The cross-site ceiling is ECN/DCQCN, not a cut: a 25 Gb/s x 5 ms cable holds 15.6 MB in flight, far above the 6 MB switch buffer and the 1024 KB headroom cap, so long downlink queues sit above kmax (400 KB at 25 Gb/s), mark nearly every packet, and hold senders well below line rate; the marking also comes in waves, which is the 0.66-0.79 oscillation.",
+   "standing": "given up",
+   "says": "given up: replaced by Y8, which revises it",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y6",
+   "turn": 2,
+   "about": [
+    "E0",
+    "E1",
+    "S0"
+   ],
+   "result": "leaf->spine queues are 2 KB at every K, while spine->leaf long reaches 836-1205 KB and leaf->server grows 124 (K=1, resent 0) to 1289 KB (K=1000, resent 0.404), all with drops 0.",
+   "guess": "Adaptive routing sends each packet on the least-queued uplink, so uplink queues self-balance to near zero; the queue maxima sit on the down side, where four uplinks converge onto one 25 Gb/s link and where the long cable's own in-flight bytes plus the 1024 KB capped headroom fill the 6 MB buffer, with extra spikes from go_back_n resends.",
+   "standing": "not tested",
+   "says": "not tested (H6 given up before its test)",
+   "tests": [
+    {
+     "hypothesis": "H6",
+     "ruling": null,
+     "result": "dropped",
+     "outcome": "given up before its test"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y7",
+   "turn": 2,
+   "about": [
+    "E0",
+    "S0"
+   ],
+   "result": "In the first 25 ms at K=1000 all-flow share is 0.32 (local 0.11) versus 0.68 at K=1, and it takes ~50-100 ms to reach the measured 0.43-0.50.",
+   "guess": "Start-up overshoot: all flows start within 10 ms and send at line rate until ECN/PFC react, and the long cables' in-flight volume alone (15.6 MB at K=1000) exceeds the 6 MB buffer, so the first 50 ms is spent absorbing that overshoot (pauses, marks, first losses) before DCQCN settles.",
+   "standing": "given up",
+   "says": "given up: replaced by Y21, which revises it",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y8",
+   "turn": 3,
+   "about": [
+    "T1",
+    "E0",
+    "E1",
+    "E2",
+    "S0",
+    "S1"
+   ],
+   "result": "cross_site_frac is 0.7255 (adaptive, r001) and 0.7257 (adaptive_short with resent_frac 0, r008) at K=1000, and falls 0.948/0.856/0.835/0.780/0.774/0.726 at K=1/100/200/400/700/1000, while leaf->server queue grows 124->1289 KB and to_server marks 5.2% of packets (down_long 0.019%).",
+   "guess": "The cross-site ceiling is ECN/DCQCN rate limiting, not the inter-site cut: marks appear at the receiver's leaf->server port (queue above kmax 400 KB at 25 Gb/s), each mark cuts the sender's rate, and DCQCN's increase of 5-50 Mbps per 1.5 ms needs hundreds of ms to recover, so more marks per second (growing with the RTT-proportional queue overshoot) means a lower steady rate; the long cables carry only ~158 of 200 Gb/s.",
+   "standing": "given up",
+   "says": "given up: replaced by Y17, which revises it (it was tested: H9 failed (V5: refuted; the supervisor: it decides only the prediction))",
+   "tests": [
+    {
+     "hypothesis": "H9",
+     "ruling": "V5",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "prediction",
+     "part": "",
+     "look": "G37"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y9",
+   "turn": 3,
+   "about": [
+    "T1",
+    "E0",
+    "E1"
+   ],
+   "result": "Cross-site shares spread 0.59-0.96 at K=1000 and 0.62-0.95 at K=400 although all four of their paths have equal delay, and T1 shows notices concentrated on servers 1,2,13,14 (35k-51k) while the other twelve senders see <300.",
+   "guess": "The spread is a DCQCN rate asymmetry, not reordering: the flows whose senders receive many congestion notices are held near minRateMbps while the rest climb back to line rate, and which senders those are should follow the leaf whose downlink queue is longest.",
+   "standing": "given up",
+   "says": "given up in turn 5: its 'held near minRateMbps' detail is wrong: the low cross-site flows deliver 14-15 Gb/s, far above minRateMbps 100; restated as Y18 (cut frequency, not a rate floor).",
+   "tests": [
+    {
+     "hypothesis": "H4",
+     "ruling": null,
+     "result": "dropped",
+     "outcome": "given up before its test"
+    },
+    {
+     "hypothesis": "H5",
+     "ruling": null,
+     "result": "dropped",
+     "outcome": "given up before its test"
+    }
+   ],
+   "joined": [
+    {
+     "turn": 5,
+     "by": "supervisor",
+     "guess": "The cross-site spread is driven by how often the relevant endpoint/server queue crosses the mark threshold (cut frequency), not by the flow's own reorder gap: where notices are recorded, share tracks notice count, and low share can occur with small gaps (flow13) or high share with larger gaps (flow8); flow12's low share with zero notices means notice count is not the only possible cause or the records are incomplete.",
+     "note": "N12"
+    }
+   ]
+  },
+  {
+   "id": "Y10",
+   "turn": 3,
+   "about": [
+    "E1",
+    "S1"
+   ],
+   "result": "At K=1 with drops 0, resent 0 and all pause fractions 0, max_gap_local=146 and max_gap_cross=159 packets, while the largest queue after measuring is 170 KB (spine->leaf) and 123 KB (leaf->server).",
+   "guess": "The ~150-packet baseline gap is queueing delay, not path length: adaptive routing puts consecutive packets on different uplinks and downlinks, so a packet held q bytes in one port's queue arrives about q/1000 packets behind one that passed an empty port, giving a gap of the order of the largest queue in KB (170 KB ~ 170 packets vs 146 observed).",
+   "standing": "given up",
+   "says": "given up: replaced by Y25, which revises it; the reading T15 named as showing it holds (L3): the supervisor: no, T15 shows a max queue of 148.965 KB, which is numerically close to the baseline gaps, but the reading does not identify the port kind or path to demonstrate th\u2026; the reading T22 named as showing it holds (L4): the supervisor: no, T22 only shows that the largest measured-part down_short queue is 169.5 KB, which matches the 146/159-packet gaps in size but does not show that those gaps are\u2026",
+   "tests": [],
+   "joined": [],
+   "readings": [
+    {
+     "claim": "L3",
+     "reading": "T15",
+     "shows": "holds",
+     "status": "not agreed",
+     "review": "G46",
+     "because": "T15 shows a max queue of 148.965 KB, which is numerically close to the baseline gaps, but the reading does not identify the port kind or path to demonstrate that the gap is caused by queueing delay rather than path length."
+    },
+    {
+     "claim": "L4",
+     "reading": "T22",
+     "shows": "holds",
+     "status": "not agreed",
+     "review": "G64",
+     "because": "T22 only shows that the largest measured-part down_short queue is 169.5 KB, which matches the 146/159-packet gaps in size but does not show that those gaps are caused by queueing delay on different uplinks/downlinks rather than path length."
+    }
+   ]
+  },
+  {
+   "id": "Y11",
+   "turn": 3,
+   "about": [
+    "S0",
+    "T1"
+   ],
+   "result": "At K=1000 the cross-site goodput fraction swings between 0.66 and 0.79 in the 25 ms samples while local stays 0.20-0.23, and to_server marks 5.2% of packets.",
+   "guess": "A DCQCN limit cycle: after a cut, senders ramp for a full ~10 ms RTT before the last CNP clears, overshooting the 400 KB mark threshold by about rate x RTT, so cross senders cut and recover together every few RTTs; the dips should line up with sent_gbps and max_queue_kb spikes.",
+   "standing": "not tested",
+   "says": "not tested (H15 not tested yet)",
+   "tests": [
+    {
+     "hypothesis": "H15",
+     "ruling": null,
+     "result": "open",
+     "outcome": "not tested yet"
+    }
+   ],
+   "joined": [
+    {
+     "turn": 7,
+     "by": "supervisor",
+     "guess": "Each flow's own receiver link is its bottleneck, so the queue that builds there is the congestion-control overshoot of that flow's feedback loop, about rate x loop delay, capped by the buffer: 20 us loop at K=1 gives ~60-120 KB, a 10 ms cross loop at K=1000 would give 31 MB and is capped at ~1.3 MB, and adaptive_short keeps local flows on 20 us loops so their share of that queue disappears.",
+     "note": "N14"
+    },
+    {
+     "turn": 8,
+     "by": "supervisor",
+     "guess": "The cross-site ceiling is not the size of the receiver-port queue nor the strength of each cut: it is the cross flows' own DCQCN equilibrium over the ~10 ms feedback loop, which routing and local-flow behaviour do not touch (r001 0.72551 vs r008 0.72568).",
+     "note": "N20"
+    }
+   ]
+  },
+  {
+   "id": "Y12",
+   "turn": 3,
+   "about": [
+    "E0",
+    "E1",
+    "E2",
+    "C1",
+    "C2"
+   ],
+   "result": "Local gaps are 3050/5907/11661/20624/28482 packets at K=100/200/400/700/1000, i.e. 0.91-0.99 of 31.25*(K-1), and resends appear only when that gap exceeds reorderPkts (K=200: gap 5907, r=8192 -> resent 0, local_frac 0.901; r=4096 -> resent 0.273, local_frac 0.420).",
+   "guess": "Onset rule: a local flow's gap equals the delay spread of the paths adaptive routing uses, 2*(K-1)*5 us, times 3.125 packets/us = 31.25*(K-1) packets, so the local collapse begins at K = reorderPkts/31.25 + 1, about K=263 for the default 8192.",
+   "standing": "tested",
+   "says": "tested: H8 held (V4: supported; the supervisor: it decides only the prediction)",
+   "tests": [
+    {
+     "hypothesis": "H7",
+     "ruling": null,
+     "result": "dropped",
+     "outcome": "given up before its test"
+    },
+    {
+     "hypothesis": "H8",
+     "ruling": "V4",
+     "result": "supported",
+     "outcome": "held",
+     "decides": "prediction",
+     "part": "",
+     "look": "G36"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y13",
+   "turn": 4,
+   "about": [
+    "E0",
+    "T7"
+   ],
+   "result": "At K=1000 (r001) resent_frac=0.404 with drops=0: the 8 local flows carry all of it (resent_pkts 178,936-626,937, go_backs 51-333, gaps 17,228-28,482 > 8192) while the 8 cross-site flows have resent_pkts=0, go_backs=0 and gaps <=187.",
+   "guess": "Every resent packet is a go_back_n retransmission after a reorder-buffer overflow on a within-site flow; nothing is lost in the fabric, so the 40.4% is reordering cost, not loss recovery.",
+   "standing": "given up",
+   "says": "given up: replaced by Y16, which revises it",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y14",
+   "turn": 4,
+   "about": [
+    "E2",
+    "S5",
+    "S6"
+   ],
+   "result": "At K=200, halving reorderPkts 8192->4096 moves local_frac 0.9009->0.4202 and resent_frac 0->0.2732 while cross_site_frac only moves 0.8347->0.8352.",
+   "guess": "reorderPkts only bites flows whose path-delay spread exceeds it: cross-site flows' gaps stay <=203 packets at every K because their four paths have equal delay, so shrinking the buffer cannot change their delivery; their ceiling is set by congestion control instead.",
+   "standing": "shown by a reading",
+   "says": "shown by a reading: T14 (L1; the supervisor: yes, T14 shows that at K=200 with reorderPkts=4096, all local flow gaps (5422-5839) exceed the buffer while all cross-site gaps (39-177) remain below it, matching t\u2026)",
+   "tests": [],
+   "joined": [],
+   "shown_by": {
+    "reading": "T14",
+    "claim": "L1",
+    "review": "G44",
+    "because": "T14 shows that at K=200 with reorderPkts=4096, all local flow gaps (5422-5839) exceed the buffer while all cross-site gaps (39-177) remain below it, matching the observed collapse of local_frac and stability of cross_site_frac.",
+    "shows": "holds"
+   },
+   "readings": [
+    {
+     "claim": "L1",
+     "reading": "T14",
+     "shows": "holds",
+     "status": "agreed",
+     "review": "G44",
+     "because": "T14 shows that at K=200 with reorderPkts=4096, all local flow gaps (5422-5839) exceed the buffer while all cross-site gaps (39-177) remain below it, matching the observed collapse of local_frac and stability of cross_site_frac."
+    }
+   ]
+  },
+  {
+   "id": "Y15",
+   "turn": 4,
+   "about": [
+    "E2",
+    "S7"
+   ],
+   "result": "At K=1000 adaptive_short (r008) max_reorder_pkts=922 although measured-part gaps are 75 (local) and 169 (cross), and the longest queue before 100 ms is 925 KB on short spine->leaf links.",
+   "guess": "max_reorder_pkts counts the whole run, so it records the start-up transient: a 925 KB queue at 1000 B/packet is ~925 packets of extra delay on one path, which is the 922 held; once queues settle (173/6/230 KB after 100 ms) the gaps fall to 56-169.",
+   "standing": "not tested",
+   "says": "not tested; the reading T12 named as showing it holds (L2): the supervisor: no, T12 reports a pre-measurement max queue of 879.406 KB, which is not within 1% of the 922 max_reorder_pkts cited in the idea, and the reading alone does not lin\u2026",
+   "tests": [],
+   "joined": [],
+   "readings": [
+    {
+     "claim": "L2",
+     "reading": "T12",
+     "shows": "holds",
+     "status": "not agreed",
+     "review": "G45",
+     "because": "T12 reports a pre-measurement max queue of 879.406 KB, which is not within 1% of the 922 max_reorder_pkts cited in the idea, and the reading alone does not link this queue to the specific reorder buffer usage."
+    }
+   ]
+  },
+  {
+   "id": "Y16",
+   "turn": 5,
+   "about": [
+    "T7",
+    "E0"
+   ],
+   "result": "At K=1000 (r001) resent_frac=0.404 with drops=0; all of it sits on the 8 within-site flows (resent 178,936-626,937, go_backs 51-333, gaps 17,228-28,482 > 8192) while the 8 cross-site flows resend 0 with gaps <=187.",
+   "guess": "The resends are go_back_n amplification of reordering, not loss recovery: the fabric loses nothing, and the receiver's go-back-n re-sends every packet after each gap, so a reorder-buffer overflow costs the whole in-flight window, not one packet.",
+   "standing": "tested",
+   "says": "tested: H10 failed (V6: refuted; the supervisor: it decides only a part of the idea (It decides the part that the original resends were go_back_n amplification rather than loss recovery, but not the part that this amplification caused the low local_frac or that removing it would raise local_frac above 0.40.)); the reading T28 named as showing it holds (L6): claimed, not checked",
+   "tests": [
+    {
+     "hypothesis": "H10",
+     "ruling": "V6",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "part",
+     "part": "It decides the part that the original resends were go_back_n amplification rather than loss recovery, but not the part that this amplification caused the low local_frac or that removing it would raise local_frac above 0.40.",
+     "look": "G43"
+    },
+    {
+     "hypothesis": "H12",
+     "ruling": null,
+     "result": "dropped",
+     "outcome": "given up before its test"
+    }
+   ],
+   "joined": [],
+   "readings": [
+    {
+     "claim": "L6",
+     "reading": "T28",
+     "shows": "holds",
+     "status": "claimed, not checked"
+    }
+   ]
+  },
+  {
+   "id": "Y17",
+   "turn": 5,
+   "about": [
+    "E0",
+    "E1",
+    "E2",
+    "E3",
+    "T1",
+    "T7"
+   ],
+   "result": "E0/r001 (adaptive) and E2/r008 (adaptive_short) both give cross_site_frac=0.7255151664 and 0.7256815928 at K=1000, while E1/E2 give cross_site_frac=0.947743644, 0.855695748, 0.8346500672, 0.7796104792, and 0.7735162432 for K=1,100,200,400,700. T7 gives cross path_delay=5005.1 us at K=1000, and T1 gives to_server qmax=1289.316 KB, marked=0.052065, and notices up to 50715. E3/r011 (ecn=off) gives cross_site_frac=0.0815379952 with drops=488566, resent_frac=0.3932860239, paused_long_frac=0.2620388547, paused_short_frac=0.1285998594, paused_server_frac=0.2275161244, and max_gap_cross_pkts=33636.",
+   "guess": "The cited records show a routing-insensitive cross-site ceiling at about 0.7255/0.7257 at K=1000 and a decline as cross-site distance/RTT grows; what is new is that the same ceiling appears under adaptive and adaptive_short while T7 gives a ~5 ms cross path delay and T1 localizes large queueing/marking notices to the to_server side. This is not a revival of the H9 ECN-off prediction: r011 is an ECN-off, loss/PFC regime, not the drop-free marking-on regime of r001/r008, so its failure does not rule out a feedback-delay-limited equilibrium in the marking-on regime. The idea is that the cross-site ceiling is set by the long cross-site feedback loop in the marking-on regime, not by which uplinks routing chooses.",
+   "standing": "tested",
+   "says": "tested: H11 failed (V7: refuted; the supervisor: it decides only a part of the idea (The marking/cut-loop part of the long cross-site feedback-loop cause, as tested by reducing the per-mark cut.))",
+   "tests": [
+    {
+     "hypothesis": "H11",
+     "ruling": "V7",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "part",
+     "part": "The marking/cut-loop part of the long cross-site feedback-loop cause, as tested by reducing the per-mark cut.",
+     "look": "G52"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y18",
+   "turn": 6,
+   "about": [
+    "E4",
+    "S12"
+   ],
+   "result": "r012 (selective_repeat, K=1000): every flow delivers about 0.275 of ideal with resent 0, drops 0 and cross rtt about 10 ms, while local gaps sit exactly at 8191 (one below the 8192 buffer).",
+   "guess": "holdSender=yes caps each sender's in-flight data at the 8192-packet reorder buffer, so a flow's rate is buffer/RTT: 8192 x 8000 bits / 10.01 ms = 6.55 Gb/s = 0.26 of 25 Gb/s, matching 0.2755; local flows hit the same cap because their reorder buffer is full of out-of-order packets (gap pinned at 8191).",
+   "standing": "given up",
+   "says": "given up: replaced by Y23, which revises it",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y19",
+   "turn": 6,
+   "about": [
+    "T17",
+    "E3",
+    "S11"
+   ],
+   "result": "With ecn=off at K=1000 (r011) drops=488,566, paused_long 0.262, paused_server 0.228, resent 0.393 and cross_site_frac 0.0815 while local flows hold 0.58-0.59; T17 shows the long uplink L0_S2 needs 44.7x its 1024 KB headroom cap.",
+   "guess": "A pause on a 1000 km cable cannot stop the ~15.6 MB already in flight (the cap gives 1024 KB), so the 6 MB switch buffer must absorb the rest; with no ECN marks DCQCN never cuts, so PFC and drops become the limiter and the long-RTT cross-site flows, which overshoot by rate x 10 ms, are starved while short-RTT local flows settle.",
+   "standing": "not tested",
+   "says": "not tested; the reading T24 named as showing it holds (L5): the supervisor: no, T24 only shows that the largest drop count in r011 is 136,575 packets at the long spine-to-leaf port S1_L3, which does not by itself show that PFC could not st\u2026",
+   "tests": [],
+   "joined": [],
+   "readings": [
+    {
+     "claim": "L5",
+     "reading": "T24",
+     "shows": "holds",
+     "status": "not agreed",
+     "review": "G65",
+     "because": "T24 only shows that the largest drop count in r011 is 136,575 packets at the long spine-to-leaf port S1_L3, which does not by itself show that PFC could not stop the in-flight bytes, that the buffer overflowed for that reason, or that cross-site flows were starved."
+    }
+   ]
+  },
+  {
+   "id": "Y20",
+   "turn": 6,
+   "about": [
+    "T7",
+    "T8",
+    "S0"
+   ],
+   "result": "All 8 cross-site flows have resent_pkts=0 and go_backs=0 at K=700 and K=1000, yet their shares span 0.62-0.89 and 0.59-0.96 (f13 gap 9/share 0.69, f8 gap 184/share 0.88).",
+   "guess": "Since cross-site flows lose and resend nothing, their share spread cannot come from reordering or loss: each delivers what its sender's DCQCN rate allows, so the spread is a rate allocation set by where its packets get marked.",
+   "standing": "given up",
+   "says": "given up: replaced by Y22, which revises it",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y21",
+   "turn": 6,
+   "about": [
+    "T18",
+    "S0",
+    "E0"
+   ],
+   "result": "In r001 local in-order delivery is 0.008 Gb/s until 13 ms while sent_gbps reaches 376 and cross-site reaches 191 Gb/s by 21 ms, then cross-site falls to 0.7 Gb/s at 29-33 ms.",
+   "guess": "At start every sender runs at line rate, so receivers hold everything ahead of a missing packet (whole-run max_reorder_pkts=8192) and local in-order delivery stays ~0 while bytes pile up; the first overflows trigger synchronized go_back_n storms (the 21-33 ms collapse), and the measured window only begins after DCQCN settles into its limit cycle.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y22",
+   "turn": 7,
+   "about": [
+    "T16",
+    "T1",
+    "T7"
+   ],
+   "result": "In r001, T16 shows nonzero marked bursts at L2_h8, L3_h12, L0_h1 and L1_h5 (127-2906 packets per 20 ms) and zero at the other two sampled leaf->server ports; T1 shows the senders of the flows to those ports (servers 1,2,13,14) got 35,558, 43,902, 50,715 and 49,573 notices while the other servers got <=184 notices; T7 shows flows 1,2,13,14 have low cross-site shares 0.597, 0.590, 0.649 and 0.601, but f12 is also low at 0.642, so these four are not exactly the four lowest. What is new in the records is the marked-port/notices link to low shares, not a four-lowest ordering.",
+   "guess": "The cross-site share spread is decided at the receiving card's leaf->server port: whichever of those ports crosses the marking threshold cuts that flow's sender, so a flow's share tracks its own receiver port's queue, not its reorder gap (which is why f13 with gap 142 can sit at 0.649 and f8 with gap 40 at 0.958).",
+   "standing": "not tested",
+   "says": "not tested (H13 given up before its test)",
+   "tests": [
+    {
+     "hypothesis": "H13",
+     "ruling": null,
+     "result": "dropped",
+     "outcome": "given up before its test"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y23",
+   "turn": 7,
+   "about": [
+    "T20",
+    "E4",
+    "S12"
+   ],
+   "result": "In r012 cross flows deliver 6.55 Gb/s = 8192 x 8000 bits / 10.01 ms (their rtt), and local flows deliver the same 6.55 Gb/s although their rtt is 20.0 ms, with their reorder buffer pinned at 8191.",
+   "guess": "holdSender=yes caps in-flight data at reorderPkts, so each flow's rate is reorderPkts x 8000 bits divided by the delay of the loop that keeps the buffer full: the full RTT for cross flows, and the round-trip path-delay spread 2*(K-1)*5 us (10 ms at K=1000) for local flows, whose buffer stays full of early long-path packets - both 10 ms here, hence the identical 0.275.",
+   "standing": "given up",
+   "says": "given up: replaced by Y24, which revises it",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y24",
+   "turn": 8,
+   "about": [
+    "T20",
+    "E4",
+    "S12"
+   ],
+   "result": "In r012 cross flows deliver 6.5536 Gb/s = 8192x8000 bits / 10.01 ms (their rtt) and local flows 6.552-6.553 Gb/s with rtt 20.0 ms and gaps pinned at 8191.",
+   "guess": "holdSender=yes caps in-flight data at reorderPkts, so a flow's rate is reorderPkts x 8000 bits divided by the delay of the loop that empties the buffer: the full RTT for cross flows, and for local flows the 2*(K-1)*5 us path-delay spread (10 ms at K=1000) that keeps the buffer full of early long-path packets - hence equal rates despite a 2x RTT difference.",
+   "standing": "not tested",
+   "says": "not tested (H14 not tested yet)",
+   "tests": [
+    {
+     "hypothesis": "H14",
+     "ruling": null,
+     "result": "open",
+     "outcome": "not tested yet"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y25",
+   "turn": 8,
+   "about": [
+    "T9",
+    "T22",
+    "E1"
+   ],
+   "result": "At K=1 all 16 flows have path_delay_min = path_delay_max = 10.1 us, drops 0, resent 0, pauses 0, yet gaps are 131-159 packets, and the largest measured-part queue is 169.5 KB on spine->leaf ports.",
+   "guess": "Because every path of a flow has the same length at K=1, the ~150-packet baseline gap cannot be path length; it is the momentary queue a packet waits in on the shared down side (spine->leaf and leaf->server), which adaptive routing spreads unevenly across the four down ports.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": []
+  }
+ ],
+ "added": {
+  "reasons": [
+   {
+    "idea": "Y12",
+    "standing": "tested",
+    "says": "tested: H8 held (V4: supported; the supervisor: it decides only the prediction)",
+    "supported": true,
+    "evidence": [
+     {
+      "record": "E1",
+      "known": "a measurement",
+      "runs": [
+       {
+        "run": "r002",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       },
+       {
+        "run": "r003",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       },
+       {
+        "run": "r004",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       },
+       {
+        "run": "r005",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       }
+      ]
+     },
+     {
+      "record": "C1",
+      "known": "tested: its rule held; the supervisor: part",
+      "runs": []
+     },
+     {
+      "record": "C4",
+      "known": "tested: its rule held; the supervisor: prediction",
+      "runs": []
+     }
+    ]
+   },
+   {
+    "idea": "Y16",
+    "standing": "tested",
+    "says": "tested: H10 failed (V6: refuted; the supervisor: it decides only a part of the idea (It decides the part that the original resends were go_back_n amplification rather than loss recovery, but not the part that this amplification caused the low local_frac or that removing it would raise local_frac above 0.40.)); the reading T28 named as showing it holds (L6): claimed, not checked",
+    "supported": true,
+    "evidence": [
+     {
+      "record": "T28",
+      "known": "shown by a reading: it shows that Y16 holds, claimed, not checked",
+      "runs": [
+       {
+        "run": "r001",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       }
+      ]
+     },
+     {
+      "record": "T29",
+      "known": "a reading",
+      "runs": [
+       {
+        "run": "r001",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       }
+      ]
+     },
+     {
+      "record": "E2",
+      "known": "a measurement",
+      "runs": [
+       {
+        "run": "r006",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       },
+       {
+        "run": "r007",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       },
+       {
+        "run": "r008",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       },
+       {
+        "run": "r001",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "idea": "Y11",
+    "standing": "not tested",
+    "says": "not tested (H15 not tested yet)",
+    "supported": true,
+    "evidence": [
+     {
+      "record": "E1",
+      "known": "a measurement",
+      "runs": [
+       {
+        "run": "r002",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       },
+       {
+        "run": "r003",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       },
+       {
+        "run": "r004",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       },
+       {
+        "run": "r005",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       }
+      ]
+     },
+     {
+      "record": "E2",
+      "known": "a measurement",
+      "runs": [
+       {
+        "run": "r006",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       },
+       {
+        "run": "r007",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       },
+       {
+        "run": "r008",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       },
+       {
+        "run": "r001",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       }
+      ]
+     },
+     {
+      "record": "T23",
+      "known": "a reading",
+      "runs": [
+       {
+        "run": "r008",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "ruled_out": {
+   "idea": "Y4",
+   "standing": "given up",
+   "says": "given up in turn 5: T1 shows the 8 long cables carry 158.5 of their 200 Gb/s up-long capacity with drops 0 and paused_long 0.0003, yet cross_site_frac is 0.7255 - the inter-site cables are not saturated.",
+   "supported": true,
+   "evidence": [
+    {
+     "record": "T1",
+     "known": "a reading",
+     "runs": [
+      {
+       "run": "r001",
+       "cc": "dcqcn",
+       "window": [
+        0.1,
+        0.3
+       ],
+       "part": "measured part"
+      }
+     ]
+    },
+    {
+     "record": "E1",
+     "known": "a measurement",
+     "runs": [
+      {
+       "run": "r002",
+       "cc": "dcqcn",
+       "window": [
+        0.1,
+        0.3
+       ],
+       "part": "measured part"
+      },
+      {
+       "run": "r003",
+       "cc": "dcqcn",
+       "window": [
+        0.1,
+        0.3
+       ],
+       "part": "measured part"
+      },
+      {
+       "run": "r004",
+       "cc": "dcqcn",
+       "window": [
+        0.1,
+        0.3
+       ],
+       "part": "measured part"
+      },
+      {
+       "run": "r005",
+       "cc": "dcqcn",
+       "window": [
+        0.1,
+        0.3
+       ],
+       "part": "measured part"
+      }
+     ]
+    }
+   ]
+  },
+  "sum": {
+   "shares": 0.48,
+   "size": 0.4804,
+   "per_cent": 100
+  },
+  "practical": {
+   "measure": null,
+   "direction": null,
+   "at_recommendation": null,
+   "best": []
+  },
+  "appendix": {
+   "findings": [
+    {
+     "id": "F1",
+     "text": "At crossSiteKm=1000 the 8 within-site flows deliver only 0.20-0.23 of ideal while the 8 cross-site flows deliver 0.59-0.96, with largest gaps 17,228-28,482 packets versus <=187.",
+     "status": "closed"
+    },
+    {
+     "id": "F3",
+     "text": "Cross-site flows reach only 0.726 of ideal even though all four of their paths have the same cable delay (1+K km either way); is that ceiling a fabric-cut limit that does not depend on K?",
+     "status": "working"
+    },
+    {
+     "id": "F4",
+     "text": "During the measured part, cross-site goodput fraction oscillates between 0.66 and 0.79, with low windows 0.66 and 0.68, while local goodput fraction stays 0.20-0.23.",
+     "status": "working"
+    },
+    {
+     "id": "F5",
+     "text": "Queues concentrate at leaf-to-server (1249 KB before, 1289 KB after) and spine-to-leaf long cables (836 KB before, 427 KB after), while leaf-to-spine queues are only 121-122 KB before and 2 KB after, with drops=0.",
+     "status": "working"
+    },
+    {
+     "id": "F6",
+     "text": "Before measurement, all-flow goodput fraction is 0.32 for the first 50 ms, local is 0.11-0.16, and cross-site is 0.49-0.52, before the measured windows show 0.43-0.50, 0.20-0.23, and 0.66-0.79.",
+     "status": "working"
+    },
+    {
+     "id": "F7",
+     "text": "Cross-site flow shares spread 0.59-0.96 at K=1000 and 0.62-0.95 at K=400, but 0.93-0.97 at K=1, although every cross-site flow's four paths have equal delay (1+K km each way).",
+     "status": "working"
+    },
+    {
+     "id": "F8",
+     "text": "At crossSiteKm=700, cross-site flow f13 has the smallest measured gap (9 packets) but only 0.69 of its fair share, while f8 has a much larger gap (184 packets) and 0.88, leaving the gap-share mismatch unexplained.",
+     "status": "working"
+    },
+    {
+     "id": "F9",
+     "text": "At crossSiteKm=1, with all cables 1 km, drops=0, resent=0, and all pause fractions 0, the records still show max_gap_local=146, max_gap_cross=159, and max_reorder_pkts=159, leaving the ~150-packet baseline gaps unexplained.",
+     "status": "working"
+    },
+    {
+     "id": "F10",
+     "text": "At crossSiteKm=200, reducing reorderPkts from 8192 to 4096 collapses local_frac from 0.9009 to 0.4202 and raises resent_frac from 0 to 0.2732, yet cross_site_frac stays 0.8347 versus 0.8352.",
+     "status": "closed"
+    },
+    {
+     "id": "F11",
+     "text": "At crossSiteKm=1000 with adaptive_short, max_reorder_pkts=922 exceeds the measured-part gaps max_gap_local_pkts=75 and max_gap_cross_pkts=169, with resent_frac=0.",
+     "status": "parked"
+    },
+    {
+     "id": "F13",
+     "text": "In the ECN-off adaptive_short run (r011), cross-site flows collapse to 0.06-0.12 of ideal with gaps of 24,191-33,636 packets and 488,566 drops, while local flows hold steady at 0.58-0.59 with gaps of only 313-2,711 packets.",
+     "status": "parked"
+    },
+    {
+     "id": "F14",
+     "text": "With rtxMode=selective_repeat at K=1000 (r012) both classes fall to 0.275 with resent_frac 0, drops 0, queues <=67 KB and local gaps pinned at 8191, while go_back_n gave cross_site_frac 0.7257.",
+     "status": "working"
+    },
+    {
+     "id": "F15",
+     "text": "In r012 (selective_repeat, K=1000) local flows deliver the same 6.55 Gb/s as cross flows although their rtt is 20.0 ms vs 10.01 ms, so the holdSender cap of 8192 packets is released by a 10 ms loop for local flows too; which loop that is stays unexplained.",
+     "status": "parked"
+    }
+   ],
+   "open_questions": [
+    "F2: 40.4% of packets resent with drops=0 and max_reorder_pkts pinned at the 8192 cap - Y16's go_back_n amplification reading (L6 on T28) was never accepted, so the cause is unconfirmed.",
+    "F3: whether the ~0.726 cross-site ceiling at K=1000 is a limit that does not depend on K (Y11 never tested).",
+    "F4: the cross-site goodput oscillation 0.66-0.79 in the 25 ms samples (Y11's DCQCN limit cycle untested).",
+    "F5: why queues sit on spine->leaf long (836/427 KB) and leaf->server (1249/1289 KB) while leaf->spine stays 2 KB.",
+    "F6: the pre-measurement 0.32 all-flow / 0.11 local fraction in the first 50 ms (Y21's start-up overflow untested).",
+    "F7: the cross-site share spread 0.59-0.96 at K=1000 although all four paths of every cross flow have equal delay (Y22 joined to Y9, untested).",
+    "F8: at K=700 f13 has the smallest gap (9 packets) yet 0.69 of share while f8 has 184 packets and 0.88 - the gap-share mismatch is unexplained.",
+    "F9: the ~150-packet baseline gap at K=1 with all paths 10.1 us, drops 0 and no pauses (Y25 untested; readings T15 and T22 rejected as coincidence).",
+    "F11: max_reorder_pkts=922 at K=1000 adaptive_short exceeding the measured gaps 75/169 (Y15's start-up-queue reading rejected).",
+    "F12: local flows with gaps 6969 and 7657, below the 8192 buffer and with 0 go_backs, still deliver only 0.60 and 0.67 at K=320.",
+    "F13: with ecn=off the cross-site flows collapse to 0.06-0.12 with 488,566 drops while local flows hold 0.58 (Y19 untested).",
+    "F14: with rtxMode=selective_repeat both classes fall to 0.275 with resent 0, drops 0 and queues <=67 KB.",
+    "F15: in r012 local flows deliver the same 6.55 Gb/s as cross flows despite rtt 20.0 ms vs 10.01 ms - which loop releases the holdSender cap is unexplained.",
+    "H14: open, untested - r012's local rate is not reorderPkts/RTT (mean 4.91 Gb/s predicted vs 6.55 delivered); its test was blocked because the runs differed in two settings.",
+    "H15: open, untested - whether the receiver-port queue sets cross_site_frac (r008 230 KB vs r013 785 KB).",
+    "H4: same claim as H8 (onset between K=250 and K=320), which was tested and supported. (the harness: H4 never tested itself; H8, named as the same claim, was tested: supported (V4, turn 4)) (the supervisor, on the same claim: H4: not the same claim, H4 is about the resent_frac threshold crossing between K=250 and K=320, while H8 is about a local_frac throughput drop between the same K values. The tested ruling therefore does not decide the untested resent_frac onset claim.)",
+    "H7: same claim as H8. (the harness: H7 never tested itself; H8, named as the same claim, was tested: supported (V4, turn 4)) (the supervisor, on the same claim: H7: not the same claim, The settings overlap, but H7 is about resent_frac thresholds while H8 was ruled on local_frac throughput. A ruling on local_frac does not decide the untested resent_frac claim.)",
+    "H12: same claim as Y16's resend amplification; every number is already in T28/T29/T7, so it was never tested.",
+    "H13: same claim as F12; readable in T21, never tested."
+   ]
+  },
+  "surprise_numbers": [
+   {
+    "number": "0.216",
+    "records": [
+     {
+      "record": "S0",
+      "of": "local_frac",
+      "run": "r001",
+      "cc": "dcqcn",
+      "window": [
+       0.1,
+       0.3
+      ],
+      "part": "measured part"
+     }
+    ]
+   },
+   {
+    "number": "0.726",
+    "records": [
+     {
+      "record": "S0",
+      "of": "cross_site_frac",
+      "run": "r001",
+      "cc": "dcqcn",
+      "window": [
+       0.1,
+       0.3
+      ],
+      "part": "measured part"
+     },
+     {
+      "record": "S7",
+      "of": "cross_site_frac",
+      "run": "r008",
+      "cc": "dcqcn",
+      "window": [
+       0.1,
+       0.3
+      ],
+      "part": "measured part"
+     }
+    ]
+   }
+  ],
+  "explanation": {
+   "untested": [
+    "Y11"
+   ],
+   "untested_share": 0.11,
+   "shares": 0.48,
+   "per_cent": 23,
+   "label": null
+  }
+ }
+}
