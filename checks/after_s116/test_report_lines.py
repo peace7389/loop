@@ -166,8 +166,9 @@ for sid in ("s116", "s115"):
 new_src = (TREE / "harness/loop.py").read_text()
 ul_new = [l for l in new_src.splitlines() if "SIMULATION BUDGET: " in l and l.lstrip().startswith("user = findings_block")]
 ul_old = [l for l in old_src.splitlines() if "SIMULATION BUDGET: " in l and l.lstrip().startswith("user = findings_block")]
-say(len(ul_new) == 1 == len(ul_old) and ul_new[0].replace("{lines_part(ledger, brief, mode)}", "", 1) == ul_old[0] and ul_new[0].count("lines_part(") == 1,
-    "the turn's text: the one change is {lines_part(ledger, brief, mode)} before the budget")
+other = "{not_run_part(ledger, brief, mode)}"   # the bundle's --not-yet-run (its own check: test_turn_lines.py), merged beside it
+say(len(ul_new) == 1 == len(ul_old) and ul_new[0].replace("{lines_part(ledger, brief, mode)}", "", 1).replace(other, "", 1) == ul_old[0] and ul_new[0].count("lines_part(") == 1,
+    "the turn's text: the one change is {lines_part(ledger, brief, mode)} before the budget" + (" (beside --not-yet-run's part)" if other in ul_new[0] else ""))
 loop.REPORT_LINES["on"] = False
 say(all(loop.lines_part(DATA["s105"][1], DATA["s105"][3], md) == "" for md in (None, "free", "budget", "report")), "off: lines_part is \"\" in every mode")
 

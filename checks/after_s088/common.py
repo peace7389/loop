@@ -10,7 +10,9 @@ FAILED = []
 # the switches a session's flags name, as loop.py holds them
 FLAG_SWITCH = {"ideas": "IDEAS", "look_for": "LOOK_FOR", "test_look": "TEST_LOOK", "shown_by_reading": "SHOWN", "close_by_idea": "CLOSE_BY_IDEA",
                "run_start": "RUN_START", "findings_all": "FINDINGS_ALL", "trim": "TRIM", "report_tree": "REPORT_TREE", "instruments": "INSTRUMENTS",
-               "records": "RECORDS", "change_fixed": "FIXED", "ground_restated": "GROUND_RESTATED", "findings_first": "FINDINGS_FIRST"}
+               "records": "RECORDS", "change_fixed": "FIXED", "ground_restated": "GROUND_RESTATED", "findings_first": "FINDINGS_FIRST",
+               "report_lines": "REPORT_LINES", "not_yet_run": "NOT_RUN", "gap_limit": "GAP_LIMIT", "evidence_checks": "EVIDENCE_CHECKS",
+               "run_labels": "RUN_LABELS", "close_part": "CLOSE_PART", "keep_open": "KEEP_OPEN", "shown_same_answer": "SHOWN_SAME"}   # the bundle's (12-18)
 
 
 def say(ok, text):
@@ -141,11 +143,25 @@ def server(bodies):
         return {}
 
 
+NO_SERVER = r'''
+import runpy, sys
+sys.path.insert(0, sys.argv[1])
+import requests, tools
+class M:
+    def json(self): return {"data": [{"id": "stand-in"}]}
+def no(*a, **k): raise RuntimeError("a check: nothing is sent or run")
+requests.get, requests.post, tools.run_many = (lambda *a, **k: M()), no, no
+sys.argv = [sys.argv[1] + "/loop.py"] + sys.argv[2:]
+runpy.run_path(sys.argv[0], run_name="__main__")
+'''
+
+
 def start(args):
-    """loop.py started with args in the scratch home (it stops at its argument checks): (return code, stderr, session folders left)."""
+    """loop.py started with args in the scratch home (it stops at its argument checks): (return code, stderr, session folders left). The model
+    server's list of models is answered by a stand-in (12-18: no model server is asked by a check); nothing can be sent or simulated."""
     import subprocess
     h = Path(os.environ["HOME"])
     before = set((h / "project/sessions").iterdir())
-    rr = subprocess.run([PY, str(h / "project/harness/loop.py"), *args], env={**os.environ, "HOME": str(h), "PYTHONDONTWRITEBYTECODE": "1"},
+    rr = subprocess.run([PY, "-I", "-c", NO_SERVER, str(h / "project/harness"), *args], env={**os.environ, "HOME": str(h), "PYTHONDONTWRITEBYTECODE": "1"},
                         capture_output=True, text=True, timeout=300, cwd=h / "project/harness")
     return rr.returncode, rr.stderr, sorted(p.name for p in set((h / "project/sessions").iterdir()) - before)
