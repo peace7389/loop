@@ -38,6 +38,18 @@ gap with PAUSE, instructions within 10,500 characters: 9,847 now, so (a) has abo
 - sessions that ran ECMP at 1 km: 0 of 18; DCTCP at 1 km: 0 of 18. Instruments that gave data: 1 of 8.
 - hold-out: 5.0, 4.0, 5.0, 5.0, 6.0, 5.5, 5.0, 4.5 (s091 to s115), mean 5.0 of 7.
 
+The operator, 12-18 ~19:35, three more conditions before the bundle goes live (verbatim):
+
+> 1. Crash-test with every new switch ON: replay the stored answers of four sessions (two main-brief, two hold-out, including s106
+> and one with instruments) through the merged code and show none raises an error. s090 crashed on exactly this kind of path.
+> 2. The runner: if a bundle session ends with a harness error or without a report, it writes PAUSE and starts nothing more until
+> one of us looks.
+> 3. --not-yet-run: for a range setting such as crossSiteKm, list only the brief's named values, not every value.
+
+Status of these: [ ] 1 (mine, on the integrated bundle tree, before the merge into main; candidates: s106 + s112 or s109 hold-out,
+s104 (instrument I1 ran) + s111 (refused/held-back report) main) · [ ] 2 (sent to the bundle-runner builder) · [ ] 3 (sent to the
+bundle-turn-lines builder).
+
 **Status of the work** (update each line as it moves; newest state wins):
 - [x] The 16 verdicts are in ~/research/tools/autopilot/blind/scores/ (36 files), 12-18 19:07.
 - [ ] 2. Merge shown-same-form (5acbee4, the box of --shown-same-answer; committed, unchecked) and keep-open-3 (= keep-open-2 + main +
