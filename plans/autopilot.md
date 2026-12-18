@@ -478,7 +478,8 @@ Scores: report only (with b). "Mine" from plans/2026-12-11-baseline-comparison.m
 | s114 | compare-3 | kept setup, seventeenth run | | 2.5 (2.5) | autopilot 26 | 08:46-11:44, 10 turns; five times partly; B5's idle note fired for the first time (r013); dctcp + simTimeMs 600 |
 | s115 | length (hold-out) | kept setup on the hold-out | | 4.5 of 7 (4.5) | autopilot 27 | 11:45-13:48, 10 turns; points 3 and 5 yes |
 | s116 | compare-3 | kept setup, eighteenth run | | 2.0 (2.5) | autopilot 28 | 13:49-17:03, 11 turns; no, partly, yes, no, partly; default + minRateMbps 12500 (0.855) |
-| s117 | compare-3 | kept setup, nineteenth run | |  | autopilot 29 | started 12-18 17:04:15 by the runner (pid 379822) |
+| s117 | compare-3 | kept setup, nineteenth run | | 2.0 (3.0) | autopilot 29 | 12-18 17:04-20:55, 14 turns; partly, no, partly, yes, no; crossSiteKm 1000, routing adaptive, ccMode dctcp with startSpreadUs 30000 beside it (0.838); point 3 partly (partly), point 5 no (partly); prediction not another run's number; 4 of 13 tests failed only on their pass mark; 0 of 26 findings closed; 7 of 12 simulations changed a fixed setting; filed by the runner |
+| s118 | length (hold-out) | s117 + close_part, evidence_checks, gap_limit, keep_open, not_yet_run, report_lines, run_labels, shown_same_answer (the hold-out) | |  | autopilot 30 | started 12-18 20:59:37 by the runner (pid 828443) |
 
 ## Queue of planned changes
 
