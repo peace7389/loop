@@ -162,7 +162,13 @@ DONE 12-18 20:45: briefs/long-cable-compare-4.json and briefs/long-cable-length-
 two description sentences changed; used only from the rounds baseline on; at the rounds build the runner (MAIN, HOLDOUT), build_blind /
 file_session (key by brief) and checks/keys/<brief> must learn the new ids). Rounds plan: REVIEWED 12-19 (9dab9827): nine faults of the helper's draft corrected in place, its own proposals marked [P-Dn], DECISIONS D1-D6
 WAIT FOR THE OPERATOR (§6: questions as the only tests, the idea gate kept in the single call, look-for kept, call after each round, A6 judged
-on 'explained', 6 rounds); scripts in checks/rounds_plan/. Draft notes: baseline: 94.4% of open/parked findings already named by F id in the researcher's own lines, explained only
+on 'explained', 6 rounds); scripts in checks/rounds_plan/. ANSWERED 12-19 (verbatim in the rounds plan §7): D1 yes with a question's
+own measure (goodput_frac default, local_frac, cross_site_frac, slowest_flow_frac; replaces adjustment 4's 'always the task's measure');
+D2, D3 (last sentence 'Ask for a run's series over time, not one number.'), D4, D6 yes; D5 NO: the judge stays decision 1 (blind score
+with b, same key and prompt, + direct counts); accounted/explained only as descriptions, plus 'explained by a reason a passed last-round
+question tested'; jobs of the single call counted against today; first rounds session = trial (counts only if clean and no code change
+after it; runner pauses after it); keys copied unopened. SEED RUNS (the 'same' tolerance, rule in the plan §8, fixed before the runs):
+48 runs, nice 19, at most 16 at once, tmux `seedruns`; results to checks/rounds_plan/. Draft notes: baseline: 94.4% of open/parked findings already named by F id in the researcher's own lines, explained only
 5.8% by F id / 43.2% by record matching; facts raised 20.8 a session, 79% supervisor; 6 rounds x 16 ~ 78 min; longest message ~121k chars).
 Answer to the question (checked in bundle's runner.py trouble(), called for the newest session at every check): yes, ONE session that
 ends with a non-zero return code, a new Traceback in its log, session.json how harness/model server error, or no report (report.json +

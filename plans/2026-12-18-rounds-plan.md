@@ -1,6 +1,7 @@
 > Written 12-18 21:12 by a helper from the operator's decisions in plans/autopilot.md (rounds design, attention guards A1-A7, answers 1-8 with
-> the accepted adjustments and changes); REVIEWED by Claude Code 12-19 (§6: what was checked, what was corrected, the decisions still
-> needed). Nothing is built. Marks: **[P-Dn]** = a proposal that goes beyond the operator's decisions and waits for decision Dn in §6.
+> the accepted adjustments and changes); REVIEWED by Claude Code 12-19 (§6); the operator DECIDED D1-D6 on 12-19 (§7, verbatim, applied
+> in place); the "same" tolerance is measured by seed runs whose rule was fixed and committed before they ran (§8). Nothing else is built.
+> Marks: **[Dn]** = a part first proposed beyond the operator's earlier decisions, decided as Dn on 12-19.
 
 # The rounds mode: plan (2026-12-18)
 
@@ -9,10 +10,10 @@ Sources: the rounds design (12-18 ~20:05, items 1-7), the attention guards A1-A7
 and the adjustments accepted unchanged; plans/2026-12-18-review-s101-s116.md; the bundle's code (fda9b6f4); the stored sessions.
 "Today" means the 18 baseline sessions of the kept setup (s088 ... s116). Every number was computed from stored files (scripts: §5).
 
-## 1. The design, as decided (the parts marked [P-Dn] are proposals waiting for decision Dn, §6)
+## 1. The design, as decided (the parts marked [Dn] were decided on 12-19, §7)
 
 ### 1.1 Rounds (items 1, 2)
-- A session is R rounds (proposed R = 6, §3), then one report turn. In turn k the researcher designs round k; the harness runs its new
+- A session is R = 6 rounds (D6), then one report turn. In turn k the researcher designs round k; the harness runs its new
   simulations all at once at lower priority (nice 10); the supervisor's single call reviews them; turn k+1 shows the rows and the review.
 - At most 16 new simulations a round. Measured here: a 300 ms run takes 1 core and about 1 GB; 16 at once take 223-240 s each, as one alone.
 - The model chooses every simulation: no harness grid, no baseline run (today's X0 off; the setup's `baseline: true` is refused with
@@ -20,23 +21,27 @@ and the adjustments accepted unchanged; plans/2026-12-18-review-s101-s116.md; th
   answer has no question runs nothing and still uses a round. A probe (a listening re-run, level 2) counts against the round's 16.
 
 ### 1.2 Questions (item 3, answer 6, adjustment 4)
-- **[P-D1]** The answer part `questions` replaces today's hypotheses, tests and experiments. Each question: `q` (one sentence), `idea` (the Y id it
+- **[D1]** The answer part `questions` replaces today's hypotheses, tests and experiments. Each question: `q` (one sentence), `idea` (the Y id it
   tests, or null), `facts` (the F ids it works on), `base` (the comparison run: a run id or `defaults`), `vary` (each setting to change and
-  its values; each combination is one run, with the base's other settings), `expect` (up, down or same).
+  its values; each combination is one run, with the base's other settings), `measure` (D1: the share its direction is about:
+  goodput_frac, the default, local_frac, cross_site_frac or slowest_flow_frac), `expect` (up, down or same).
 - Example: `{"base": "r001", "vary": {"ccMode": ["dctcp", "hpcc", "timely"]}, "expect": "down"}` is three runs. A fixed setting may be
   varied under --change-fixed's rules, with its reason.
 - No run is on record before round 1, so `base: "defaults"` is allowed in any round: if the brief's defaults have not run yet, that run is
   added to the round (it counts in the 16) and its own row has no change column.
-- The direction is always about the task's measure (adjustment 4; goodput_frac: compare-3's goal names it, and the length brief's task,
-  whose goal kind is open, asks how goodput_frac depends on length): up = above the base by more than 0.01, down = below it by
-  more than 0.01, same = within +-0.01. The harness reads each run's direction. A question passes when every run went as expected, fails
+- The direction is about the question's `measure` (D1, which replaces "always the task's measure" in adjustment 4; goodput_frac, the
+  task's measure in both briefs, when none is named). The operator's reason: in s116, dctcp against r001 moves local down (0.784 -> 0.771)
+  and cross-site up (0.733 -> 0.821) while the total rises (0.758 -> 0.796). up = above the base by more than the tolerance, down = below
+  it by more than the tolerance, same = within it. The tolerance is per brief, per measure and per routing, measured by the seed runs of
+  §8 (0.01 only until they are done); a comparison uses the larger of its two runs' tolerances. The harness reads each run's direction. A question passes when every run went as expected, fails
   when none did, and is mixed otherwise. No decision rules, pass marks or harness rulings.
 - Checks before running are mechanical only: settings valid, base on record or `defaults`, at most 16 new runs in all. A faulty part is refused with a
   note, and the turn's second attempt can fix it, as today.
 
 ### 1.3 Order and flags (A1, answers 5 and 6, change "your 2")
 - Each question gets one line: its base's values, its expectation, how many runs went against it. Rows against their expectation come
-  first, marked `!`, the largest change against the base first; then the others, largest change first. A run in two questions shows under each.
+  first, marked `!`, the largest change against the base first (on the question's measure); then the others, largest change first. A run
+  in two questions shows under each.
 - Every row against its expectation is a flagged row: a candidate fact (answer 5). At most 3 flagged rows a round go to the supervisor with
   their detail (waiting ones first, then by size of change); the rest wait in order and are never discarded (change "your 2"). A waiting row
   whose run a fact already cites stays in the queue and is sent with that fact's id beside it, so the supervisor can answer "no, F3 has it".
@@ -48,12 +53,12 @@ and the adjustments accepted unchanged; plans/2026-12-18-review-s101-s116.md; th
 - Level 1, a new tool `detail(run)`: per flow (kind, share of its ideal, delivered, done at, largest gap against reorderPkts) and per kind
   of port (pauses, time paused, drops, headroom given and needed), with the picture's longest queues before and after measuring; read from
   the run's own files (summary.json, flows.csv, ports.csv). About 2,500-3,500 characters.
-- Level 2: its timeline (series: goodput every 25 ms from 0 ms and the other columns; probe: a listening re-run, as today; measure) or an
+- Level 2: its series over time (the tool series: goodput every 25 ms from 0 ms and the other columns; probe: a listening re-run, as today; measure) or an
   instrument (under the operator's limits, with its own review before any code runs).
 - Up to 6 requests a turn; a reply with only requests gets its answers at once and another call, at most twice a turn (LOOKS, CONTINUES).
 
 ### 1.5 The supervisor's single call (item 6, A4, answers 1, 3 and 5, change "your 5")
-- One call a round (adjustment 7), **[P-D4]** when its simulations end and before the next turn's message. It is shown: the round's questions with their rows and
+- One call a round (adjustment 7), **[D4]** when its simulations end and before the next turn's message. It is shown: the round's questions with their rows and
   bases; the reply that designed the round (new facts, ideas, reading claims, removal proposals); the flagged rows sent this round, each with
   its level-1 detail and its base's; every removal question; the facts list (open, parked, waiting) and the ideas list.
 - It answers in one JSON object:
@@ -65,9 +70,9 @@ and the adjustments accepted unchanged; plans/2026-12-18-review-s101-s116.md; th
      explain F3 (...)?";
   5. new facts it sees that nothing on record explains (they queue after the researcher's, §1.6);
   6. `reopen`: one parked fact or none; never one the cap parked, and a given fact once at most;
-  7. **[P-D2]** each new idea of the reply: today's gate 0 (ground_of: do the records it cites show what it starts from; is it an earlier
+  7. **[D2]** each new idea of the reply: today's gate 0 (ground_of: do the records it cites show what it starts from; is it an earlier
      idea said again, then joined to it), in this same call. The round has already run, so a defect is kept as a note on the idea in the ideas
-     list, not a refusal; a repeat is joined as today. The helper's draft dropped gate 0 (table §1.9); this keeps it without a call of its own.
+     list, not a refusal; a repeat is joined as today. The helper's draft dropped gate 0; kept (D2), without a call of its own.
 - A removal is proposed by: a passed question that names the fact; a reading claim the supervisor agrees with that names it; a confirmed
   idea (its facts go only where the supervisor names them); the researcher's own `remove` (id, refs, reason; also "same as F2"). Only a yes
   removes.
@@ -118,14 +123,14 @@ report turn: the same message after round R -> the report (sent back once if fac
 | close rules (--close-by-idea, CLOSE_ASK) and --close-part | removal proposals with a yes or no; a passed question naming a fact is --close-part's case |
 | test_look (one call per ruling; 11.5 a session) | `decides` in each question's review |
 | --keep-open | kept: an idea whose failed questions decided only the expectation stays open beside its revision (today it needs --test-look, which --rounds refuses: the build lets it act on a question's `decides`, §5) |
-| hypotheses, decision rules, measurements, checks, rulings, the design review and its repairs, same-claim pairs, --prediction-source | **[P-D1]** replaced by questions and their mechanical direction |
-| the idea gate (ground) and its restatement, --ground-restated | **[P-D2]** the draft: gone. Proposed in review: gate 0 kept inside the single call (§1.5 item 7), a defect as a note, a repeat joined; --ground-restated off |
+| hypotheses, decision rules, measurements, checks, rulings, the design review and its repairs, same-claim pairs, --prediction-source | **[D1]** replaced by questions and their mechanical direction on the question's measure |
+| the idea gate (ground) and its restatement, --ground-restated | **[D2]** gate 0 kept inside the single call (§1.5 item 7): a defect as a note, a repeat joined; --ground-restated off |
 | FINDING_HOLDS (a report held for findings never looked at) | the one send-back naming the missing facts |
 | findings_in_report (missing ones added, marked) | kept, after the send-back |
 | untested_in_report (hypotheses never tested) | gone; --untested-label still labels a tree resting on untested ideas |
 | --shown-by-reading, --shown-same-answer | kept; a claim may name facts, and an agreed claim proposes their removal |
 | --picture | its numbers feed detail and level 2; the per-run picture leaves the message (the row replaces it) |
-| --look-for paragraph (the operator's words of 12-13) | **[P-D3]** the draft: cut (the row gives each run over time, by group, worst flow and bad events). Proposed in review: kept, 347 characters, there is room |
+| --look-for paragraph (the operator's words of 12-13) | **[D3]** kept, the operator's words, with only its last sentence changed to "Ask for a run's series over time, not one number." (in the rounds mode "row" means a run's one-line result; the instructions call the tool series) |
 | --evidence-checks | a Q id in beyond_brief's evidence is read as its question's runs |
 | --not-yet-run, --report-lines, --run-labels, --gap-limit, --change-fixed, --records, --instruments, --idle-note, --number-context, --report-tree, --trim, --one-name, --ideas, --no-rival | kept |
 | budget: 12 simulations, 4 an experiment, FREE_TURNS 2, then the report | R rounds of at most 16, then the report turn |
@@ -138,10 +143,10 @@ Written by replacing whole blocks of the instructions as sent (s116's switches p
 | FINDINGS and decisions -> FACTS | 1,715 | 1,170 |
 | items 4-6: hypotheses, drop, experiment, measurements, decision rules -> questions, drop, main_reasons, rows | 3,199 | 1,016 |
 | the supervisor's gates and rulings -> the single call | 919 | 455 |
-| look-for paragraph ([P-D3]: kept in review's proposal) | 347 | 0 (347 if kept) |
+| look-for paragraph ([D3]: kept, last sentence changed) | 347 | about 360 |
 | budget line -> rounds line | 156 | 109 |
 | open_questions, reasons, observations, shown_by_reading, requests (small edits) | 453 | 483 |
-| all of the instructions | 9,959 | 6,403 (4,097 below the limit); with look-for kept and `reopen` about 6,830 |
+| all of the instructions | 9,959 | 6,403 in the draft; with look-for kept, `reopen` and `measure` about 7,000 (3,500 below the limit) |
 
 The facts text as proposed (1,170 characters; about 1,250 with `reopen`), replacing today's findings and decisions text (answer 8):
 > FACTS. A fact is one measured result that nothing on record explains yet. The list at the end of every turn shows the open facts (at most 8)
@@ -162,7 +167,8 @@ Left for the build: two "hypothesis" and two "ledger" remain in kept sentences; 
 Columns, separated by `|`; one legend line a message explains them:
 1. `!` when the run went against its question's expectation; 2. run id, question id, expectation; 3. the settings whose values differ from
 the base (knobs and fixed settings alike; `as r001` for a repeat); 4. goodput_frac and its change against the base; 5. local_frac,
-cross_site_frac, slowest_flow_frac; 6. the shape, one word; 7. unusual. Numbers: 3 decimals (trailing zeros dropped); below 0.01, 4
+cross_site_frac, slowest_flow_frac, the question's own measure with its change in brackets when it is one of these (D1; for example
+`0.771 0.821(+0.088) 0.711`), so rows stay near 100 characters; 6. the shape, one word; 7. unusual. Numbers: 3 decimals (trailing zeros dropped); below 0.01, 4
 decimals; whole numbers and values from 100 up without decimals.
 
 **Unusual, the mechanical rule.** Candidates: the brief's outputs not already in the row (rdma.outputs without goodput_gbps, ideal_gbps
@@ -235,13 +241,17 @@ characters (600 tokens); 96 pictures would be about 136,000. The single call: th
 characters, about 38,000 tokens at the review's 2.12 a token. Today's batched review: 66,765 (32,298 tokens) on average, 121,004 (71,202)
 at most; the context is 131,072.
 
-**Proposal:** 6 rounds of at most 16 new simulations (at most 96 a session): five open rounds and one to test the main reasons. About 1.3-1.8 h
+**Decided (D6):** 6 rounds of at most 16 new simulations (at most 96 a session): five open rounds and one to test the main reasons. About 1.3-1.8 h
 a session; the inflow (3 facts a turn) still admits 18 facts in 6 turns, near today's 20.8 raised; the earlier rows stay under 13,000
 characters. 8 rounds would add about 24 min a session.
 
-## 4. Measures for judging the rounds baseline
+## 4. Measures for the rounds baseline
 
-**(a) A6: the share of facts open or parked at the end that the researcher's own report lines account for.** The operator's first check:
+**The judge stays decision 1 (D5, the operator 12-19):** the blind score with the ideas list (same key, same scorer prompt) and the direct
+counts below. "Explained" counts what a report claims, right or wrong, so (a), (b) and (d) describe the sessions; they do not judge the
+rounds mode.
+
+**(a) A6, a description: the share of facts open or parked at the end that the researcher's own report lines account for.** The operator's first check:
 do the 18 reports name F ids in the researcher's own lines? Yes, in open_questions: they name 339 of the 359 findings open, working or
 parked at the end (94.4%; per session 83-100%, mean 94.9%); the harness added the other 20. No tree reason names an F id in any of the 18;
 the surprise lines name 21. So the F-id count is a fair baseline for "listed as unexplained", but not for "explained": reasons cite records
@@ -253,7 +263,11 @@ the surprise lines name 21. So the F-id count is a fair baseline for "listed as 
   every finding resting only on it. Stricter (review, 12-19; checks/rounds_plan/strict.py): with the default run (r001, its S ids, and the
   experiment and evidence ids that hold only it) left out of the keys, accounted 348/359 = 96.9%, explained 118/359 = 32.9%.
 - "Accounted" has little room (94% today) and serves as a guard. "Explained" can move: count it in the rounds baseline by F id (the new
-  form) and by the same two matching rules (loose 43.2%, strict 32.9% today), so a gain cannot come from the format alone. [D5]
+  form) and by the same two matching rules (loose 43.2%, strict 32.9% today), so a gain cannot come from the format alone. All three
+  counts are reported as descriptions (D5).
+- Added (D5): facts explained by a reason that a last-round question tested and that passed: a fact named by F id by a tree reason
+  whose idea every last-round question naming it passed (at least one such question). Rounds sessions only: today's have no last round,
+  so it has no baseline. Beside it: how many of those passes the supervisor ruled decide the whole idea or a part.
 
 **(b) Facts raised per session.** Today 20.8 (sd 4.1, 13-28): 16.5 by the supervisor (79%), 4.3 by the researcher. In the rounds baseline,
 count every fact recorded (entered or still waiting; all enter by the report turn), by source, and the flagged rows (sent, ruled a fact,
@@ -289,6 +303,18 @@ for every run, less prominently); and the end of --run-start's park review (answ
 before measuring. So a change in "reports naming the drops" cannot be credited to the rounds mode alone (the operator, change "your 10"),
 nor to any one of the three.
 
+**(d) Each job of the single call against today's rate** (the 18 baseline sessions; record types named so they can be recounted):
+- ideas noted or joined: today 40 objections in 506 ideas read at gate 0 (`review` records with `gate` "ground": `decision` sent_back 33
+  and contested 7, of 506) and 41 ideas joined (`note` records with a `joined` field, all by the supervisor's ruling). The supervisor
+  ruled 72 ideas repeats (`review`, `gate` "ground", `defect` "repeats"); 31 of them stood as ideas of their own, because the harness
+  joins only to an idea still standing (joined_to in loop.py). So 40 + 41 = 81 of 506 today.
+- reading claims agreed: 14 of 93 (`review` records with a `reading` field, `answer` yes).
+- questions ruled the whole idea, a part, or only the expectation: today's looks after a test, 0, 72 and 135 of 207 (`review` records with a
+  `decides` field: part 72, prediction 135).
+- flagged rows ruled facts: no equivalent today; the supervisor's look after each run raised 297 findings (16.5 a session).
+- removals granted: 16 of 375 findings: 8 closed (11 closes proposed by the researcher, 3 refused and reopened by the harness) and 8
+  merged ("same as"); `decision` records, `action` close, same_as, reopen.
+
 **Also count** the direct counts of decision 1 (autopilot.md, baseline list): reports naming the drops before 100 ms (12 of 18), reports
 explaining ECMP (8 of 18; a full yes 0), predictions equal to another run's number (11 of 18), sessions that ran ECMP and DCTCP at 1 km
 (0 and 0 of 18), findings closed (12 of 585), instruments that gave data (1 of 8); also facts removed and flagged rows ruled facts, per
@@ -298,10 +324,10 @@ session. "Tests failed only on their pass mark" no longer applies (questions hav
 
 - **Switch** `--rounds on|off` in loop.py, default off, recorded in session.json's flags. Needs the arm supervised, an RDMA brief, --ideas,
   --no-rival and --report-tree. Refuses at start --test-look, --close-by-idea, --close-part, --findings-all, --untested-list,
-  --prediction-source, --ground-restated and `baseline: true` (and --look-for only if D3 cuts it), so a session's flags never name what does
-  not happen. --keep-open's start check ("needs --test-look on") must accept --rounds instead: with --rounds it acts on a question's
+  --prediction-source, --ground-restated and `baseline: true`, so a session's flags never name what does not happen. --look-for stays
+  (D3); with --rounds, LOOK_FOR_TEXT's last sentence reads "Ask for a run's series over time, not one number." --keep-open's start check ("needs --test-look on") must accept --rounds instead: with --rounds it acts on a question's
   `decides`; without this the rounds setup (which keeps --keep-open) cannot start. Constants: ROUNDS 6, ROUND_SIZE 16,
-  FACTS_OPEN 8, FACTS_IN 3, FLAGS_IN 3, SAME 0.01, UNUSUAL_ROOM 50, the shape's 25 ms and 0.1, nice 10. The brief's limits (12 and 4) give
+  FACTS_OPEN 8, FACTS_IN 3, FLAGS_IN 3, the tolerance table of §8 (per brief, measure and routing; 0.01 before it), UNUSUAL_ROOM 50, the shape's 25 ms and 0.1, nice 10. The brief's limits (12 and 4) give
   way to the rounds; the budget line says so.
 - **Files.** harness/rows.py (new: row, shape, unusual, legend; pure functions of a run's files). loop.py: the answer format (questions,
   facts, park, reopen, remove, main_reasons; a base of `defaults` run in the round when not on record), sort_out for questions, a round as one experiment record, records `question` (Q ids), the facts' states
@@ -312,8 +338,13 @@ session. "Tests failed only on their pass mark" no longer applies (questions hav
   session page, and the session page for questions, rows and facts (one place per destination, hover boxes).
 - **Briefs and filing.** runner.py and file_session.py: MAIN, HOLDOUT = long-cable-compare-4, long-cable-length-2 from the rounds baseline
   on; build_blind.py and file_session.py choose the hold-out and the scorer key by brief id (compare-4: the same key; length-2: its own, as
-  the operator decided ~20:25); checks/keys/ needs long-cable-compare-4.json and long-cable-length-2.json: answer keys, so the operator
-  makes them or allows copies of compare-3's and length's (I did not open them).
+  the operator decided ~20:25). The keys (the operator 12-19): copy checks/keys/long-cable-compare-3.json and its folder
+  checks/keys/long-cable-compare-3/ to long-cable-compare-4(.json, /), and long-cable-length.json and its folder to long-cable-length-2,
+  unchanged and without opening them (cp -r). The blind scorer's KEY.md and KEY_length.md are not copied: the filer picks them by brief id.
+  The tolerances of §8 hold for compare-4 and length-2 too (same networks, same settings).
+- **The trial** (the operator 12-19): the first live rounds session is a trial, on the main brief, and the runner pauses after it. It counts
+  in the baseline only if it ends cleanly (the runner's rule: a report given, no harness or model-server error) and nothing a session runs
+  changes after it (the harness, the briefs, the instructions, the setup; changes to the page, the filer or the checks do not count).
 - **Checks on stored sessions** (checks/after_rounds/, like checks/after_s089/test_keep_open.py and checks/after_s116/test_close_part.py):
   off = byte-for-byte texts and reports for s101-s116; the three rows above exactly; the shape counts (126/55/52/1) and row lengths over
   the 234 runs; the facts rules on built ledgers (cap and auto-park skipping named facts, inflow order, one re-open a round, never a
@@ -352,12 +383,14 @@ brief confound (§4c).
 8. A probe counts in the round's 16; the setup's `baseline: true` is refused with --rounds.
 9. The scripts behind every number were only in the scratchpad (lost on a reboot): committed in checks/rounds_plan/.
 
-The draft's open questions 2, 6, 8 and 9 follow from decisions already taken and are now in the design: 2 from adjustment 4 (an idea about
-reordering or drops is tested through goodput_frac, for example a larger reorder buffer expected up, or shown by a reading); 6 from answer 1
+The draft's open questions 2, 6, 8 and 9 follow from decisions already taken and are now in the design: 2 from adjustment 4, now D1 (an
+idea about one group of flows is tested on its share, local_frac, cross_site_frac or slowest_flow_frac; one about reordering or drops
+through a share, for example a larger reorder buffer expected up, or shown by a reading); 6 from answer 1
 (§1.9, with its cost for point 3 in §4c); 8 from answers 5 and 6 (§1.3); 9 is a note: an idea is confirmed only by a question that decides
 the whole of it (0 of 342 looks so far), while removing a fact does not need that.
 
-**Decisions needed** (my recommendation first; nothing is built before the bundle is judged and the model comparison is done):
+**Decisions asked** (my recommendation first). ANSWERED 12-19 (§7): D1 yes, with the question's measure; D2, D3 (last sentence changed),
+D4 and D6 yes; D5 no: the judge stays decision 1.
 - D1. Questions as the only tests (§1.2, §1.9). The draft drops hypotheses, decision rules, numeric pass marks, the supervisor's review of
   a design before it runs (with its repairs), same-claim pairs and --prediction-source; a question's direction against its base is its
   expectation. Recommended: yes. It is the reading under which items 3 and 6 and answers 3 and 6 fit together (a passed test = a question
@@ -374,3 +407,106 @@ the whole of it (0 of 342 looks so far), while removing a fact does not need tha
   "explained" by matching (loose and strict), with "accounted" as the guard.
 - D6. Size and order. Recommended: 6 rounds of 16 (78-109 minutes a session, up to 96 runs; 8 rounds add about 24 minutes), and the
   inflow in the order the facts were written (the researcher's from its reply, then the supervisor's from the call).
+
+## 7. The operator's answers (12-19, verbatim) and what they set
+
+First answers (sent as "Review this"; reviewed, then confirmed below):
+> Rounds plan: my answers. Write them into the plan; build nothing.
+> D1: yes, with one change. A question names the measure its direction is about: goodput_frac (default), local_frac, cross_site_frac or
+> slowest_flow_frac. This replaces "always the task's measure" in adjustment 4. In s116, dctcp against r001 moves local down and cross-site
+> up while the total rises.
+> D2: yes. D3: yes, keep it. D4: yes, after each round. D6: yes, 6 rounds of 16, inflow in written order.
+> D5: no. "Explained" counts what the report claims, right or wrong. The judge stays decision 1: the blind score with the ideas list (same
+> key, same scorer prompt) and the direct counts. Say so in §4. Report accounted and explained (all three counts) as descriptions, and add:
+> facts explained by a reason that a last-round question tested and that passed.
+> Also add to the plan:
+> The "same" tolerance: measure it before fixing it. Run the default at 1,000 km and at 1 km with 8 seeds each (seed and trafficSeed),
+> outside any session, at low priority, and report the spread of each share. Propose the tolerance from that.
+> A count for each job of the single call, against today's rate: ideas noted or joined (40 objections in 506 today), reading claims agreed,
+> questions ruled whole, part or expectation, flagged rows ruled facts, removals granted.
+> The first live rounds session is a trial. It counts in the baseline only if it ends cleanly and no code changes after it.
+> The keys for long-cable-compare-4 and long-cable-length-2: copy the existing keys unchanged, without opening them.
+
+Second (sent as "Review this"; reviewed, then confirmed below):
+> Yes, write everything in with your six additions. Correct three things as you do:
+> Removals granted today: 8 closed (11 proposed, 3 refused and reopened) plus 8 merged, 16 of 375.
+> The 72 ideas joined as repeats: name the record you counted, so it can be recounted.
+> Seeds: 116 stored runs have a seed other than 1, among them s110 r013 and s106 r011. Add what those two show.
+> D3: change only the last sentence, to "Ask for a run's series over time, not one number." The instructions call the tool series, not
+> timeline.
+> Seed runs: now, at the lowest priority, at most 16 at once. Write the rule into the plan before starting them:
+> Main brief: default at 1,000 km, default at 1 km, ECMP at 1,000 km, 8 seeds each (seed and trafficSeed changed together).
+> Hold-out brief: its default at 1,000 km and at 1 km, 8 seeds each.
+> Tolerance per brief, per measure and per routing: twice the larger spread of that routing's configurations, rounded up to 0.005. A
+> routing not measured takes the brief's largest. A comparison uses the larger of its two runs' tolerances.
+> Report the spread of each share, the paired differences, and how many of the 228 stored main-brief runs fall within the new tolerance of
+> their session's default (5 are within 0.01 today).
+> Commit the script and the results in checks/rounds_plan/.
+> Build nothing else.
+
+Third:
+> Go ahead: write everything into the plan, commit the rule, then start the runs. Points 1, 2 and 4 as you wrote them.
+> Point 3: the hold-out brief has no ECMP. Its routings are adaptive and adaptive_short. Add 8 hold-out runs with adaptive_short at 1,000
+> km, seeds 1 to 8, taken from a stored run as the others are. That makes 48 runs. Remove the ECMP case from the hold-out's rule;
+> adaptive_short gets its own tolerance there.
+> Report as planned, plus adaptive_short minus the default at 1,000 km for each seed. In the summary, show each tolerance beside the 0.01 it
+> replaces, and say for D1's example (s116, dctcp against r001) what each of the four measures reads under the new tolerances.
+> Build nothing else.
+
+Points 1, 2 and 4 (mine, accepted): the spread is the standard deviation over the 8 seeds; a tolerance is at least 0.005; the run folders
+stay outside the repo, and checks/rounds_plan/ gets the script, each run's settings and outputs, and the summary. The six additions
+(accepted): the row's change for the question's measure (§2); the definition of the new count (§4a); the seed runs (§8); the jobs'
+counts with today's rates (§4d); the trial (§5); the keys with their folders (§5).
+
+Corrections the operator made to my numbers, checked against the records: removals granted today are 16 of 375, not 19 (3 of the 11
+closes were refused and reopened); the 72 were the supervisor's "repeats" rulings, of which 41 ideas were joined (§4d names both
+records); of the 116 stored runs with a seed other than 1, 114 come from the old two-hosts briefs and two are long-cable runs (§8). The
+228 runs: the 12 chosen runs of the 18 baseline sessions and s117; the five within 0.01 of their default on goodput_frac are s092 r008,
+s095 r010, s095 r012, s110 r013 and s117 r008.
+
+## 8. The "same" tolerance: seed runs (the rule, fixed and committed 12-19 before the runs)
+
+Outside any session, at the lowest priority (nice 19), at most 16 at once. Each configuration copies a stored run's settings and changes
+only seed and trafficSeed, together: seed = trafficSeed = 1 ... 8. 6 configurations x 8 seeds = 48 runs.
+
+| brief | configuration | routing | copied from |
+|---|---|---|---|
+| main (long-cable-compare-3) | default at 1,000 km | adaptive | s116 r001 |
+| main | default at 1 km | adaptive | s116 r002 |
+| main | ECMP at 1,000 km | ecmp | s116 r003 |
+| hold-out (long-cable-length) | default at 1,000 km | adaptive | s118 r001 |
+| hold-out | default at 1 km | adaptive | s118 r002 |
+| hold-out | adaptive_short at 1,000 km | adaptive_short | s118 r007 |
+
+Each copied run differs from its brief's default only in the setting its row names (checked on params.json; each brief's default is
+identical in every session: 32 main, 11 hold-out). Seed 1 must reproduce the copied run's stored outputs exactly; if it does not, the
+results are reported but no tolerance is proposed from them.
+
+**The rule.**
+- Spread: the standard deviation over the 8 seeds (n - 1), per configuration and per measure (goodput_frac, local_frac, cross_site_frac,
+  slowest_flow_frac).
+- Tolerance, per brief, per measure and per routing: twice the larger spread among that routing's configurations in that brief, rounded up
+  to the next multiple of 0.005, and at least 0.005. Main brief: adaptive (1,000 km and 1 km), ecmp (1,000 km). Hold-out brief: adaptive
+  (1,000 km and 1 km), adaptive_short (1,000 km); it has no ECMP.
+- A routing not measured takes the brief's largest for that measure. A comparison uses the larger of its two runs' tolerances.
+
+**Reported** (checks/rounds_plan/seed_summary.md): the spread of each share for each configuration; the paired differences for each seed,
+with their mean and spread: main 1,000 km minus 1 km, main ECMP minus the default at 1,000 km, hold-out 1,000 km minus 1 km, hold-out
+adaptive_short minus the default at 1,000 km; each tolerance beside the 0.01 it replaces; how many of the 228 stored main-brief runs fall
+within the new tolerance of their session's default, per measure (within 0.01 today, on goodput_frac: 5); what D1's example (s116 r006,
+dctcp, against r001) reads on each of the four measures under the new tolerances; and, as checks, the two stored long-cable runs with
+another seed, each its session's default with only `seed` changed (`trafficSeed` 1):
+
+| run | goodput_frac | local_frac | cross_site_frac | slowest_flow_frac |
+|---|---|---|---|---|
+| s110 r013 (main, seed 7) | 0.758 -> 0.755 (-0.0027) | 0.784 -> 0.747 (-0.0370) | 0.733 -> 0.764 (+0.0315) | 0.631 -> 0.617 (-0.0139) |
+| s106 r011 (hold-out, seed 2) | 0.471 -> 0.482 (+0.0114) | 0.216 -> 0.208 (-0.0078) | 0.726 -> 0.756 (+0.0307) | 0.205 -> 0.197 (-0.0076) |
+
+They show that the simulator's seed alone, on the same traffic, moves the split between local and cross-site flows by 0.03-0.04, and
+the hold-out's total by more than 0.01. s110 r013 is the default with another seed, so it should fall within the new tolerance on
+every measure.
+
+Files: checks/rounds_plan/seed_runs.py (the runs and the summary), checks/rounds_plan/seed_runs.json (each run's settings and outputs),
+checks/rounds_plan/seed_summary.md; the run folders under ~/research/tools/rounds_plan/seed_runs/ (outside the repo).
+
+**Results:** to come.
