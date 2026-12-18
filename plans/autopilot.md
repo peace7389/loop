@@ -233,6 +233,16 @@ already start up to 4 at once (s101-s117: median ~200 s at 1-4). Script: scratch
   switches (control.py fields, runner SWITCHES, common.py, page boxes + `compared` on the page), every check, crash replay with every switch
   on (condition 1), supervisor request margin, filing file modes + deploy commands. When it reports PASS: in the gap after the running
   session: PAUSE, merge bundle into main, chmod as reported, restart control + runner, current_setup.json all on, filing.json on, rm PAUSE.
+- [x] LIVE 12-18 20:59 (main 07ad47cc merge + 32a3e297 setup): s117 ended clean 20:55 (report, 12 sims, 14 turns); merged under umask
+  022, no group/other-writable file in checks/autopilot, current_setup.json = body_bundle.json (all eight switches), filing.json on (600),
+  control restarted (tmux control: python3 harness/control.py --network on), runner restarted (its loop; pid 827071). Before removing PAUSE
+  the pause rule was confirmed on merged main: test_runner 62/62 (R17 no report, R18 return code 1, R19 new Traceback, R21 one crash /
+  model-server error / no report each PAUSE at once from ONE session). PAUSE removed 20:59:18; s118 STARTED 20:59:37 (hold-out,
+  long-cable-length, all eight switches on per its session.json); the runner files s117 in the background (checks/autopilot/filing/s117.log).
+  Bundle runs: main-brief runs 1-5 = the next five compare-3 sessions after s118 (hold-out every third as before).
+  THIS CONVERSATION is not in tmux (it runs under the ssh login): tmux `cc-main` waits for it to close and then resumes it
+  (claude --resume 88390d52-19dd-4f43-89a3-fa414185e020). After such a resume, background helpers and waiters of the old window are gone:
+  check the rounds-plan writer's output (scratchpad rounds-plan.md; restart it if missing) and re-arm a waiter if wanted.
 - [ ] 4. The bundle: all of the above plus --shown-same-answer and --keep-open on, in checks/autopilot/current_setup.json, changed only
   between sessions; five main-brief runs, the hold-out every third as now; then judge by decision 1.
 - [x] 5 + condition 2 BUILT 12-18 (branch bundle-runner fd9afb53, pushed): runner.py pause rule ALWAYS ON (non-zero return code, a new
