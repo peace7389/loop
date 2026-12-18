@@ -3637,7 +3637,7 @@ def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervi
         fix = lambda b: {**b, "evidence": [{**x, "record": of_run(x["record"])} if isinstance(x, dict) and isinstance(x.get("record"), str) else x for x in b["evidence"]]} if isinstance(b, dict) and isinstance(b.get("evidence"), list) else b
         report = {**report, "tree": {**t_, **({"reasons": [fix(b) for b in t_["reasons"]]} if isinstance(t_.get("reasons"), list) else {}), **({"ruled_out": fix(t_["ruled_out"])} if "ruled_out" in t_ else {})}}
     if FIXED["on"] and isinstance(report, dict) and isinstance(report.get("beyond_brief"), list):   # the mode: and in beyond_brief's evidence
-        sims_of = evidence_sims(ledger)   # s097 (2026-12-16): an evidence record (E id) names the simulations of its experiment, as the tree's leaves may
+        sims_of = evidence_sims(ledger, checks=EVIDENCE_CHECKS["on"])   # s097 (2026-12-16): an evidence record (E id) names the simulations of its experiment, as the tree's leaves may; --evidence-checks on: a check (C id) too
         report = {**report, "beyond_brief": [{**x, "evidence": list(dict.fromkeys(s for a in x["evidence"] for s in sims_of.get(of_run(a), [of_run(a)])))} if isinstance(x, dict) and isinstance(x.get("evidence"), list) else x for x in report["beyond_brief"]]}
     if report is None:
         if t.get("done") and not mode:
@@ -3927,14 +3927,20 @@ def match_asked(ledger):
     return PRED_SOURCE["sent"] or any(MATCH_SAID in json.dumps(r["body"]) for r in ledger if r["type"] in ("note", "malformed"))
 
 
-def evidence_sims(ledger):
-    """Each evidence record's id (E...) with the ids of its experiment's simulations (S..., the simulation records whose parent is that experiment)."""
+# --evidence-checks on (the operator's 3d of 2026-12-18): beyond_brief's evidence may also name a check (C id), read as the simulations of its
+# experiment, as an evidence record is. s106's last report named C11 and C12: refused, asked again, and kept only by the safeguard (N62).
+EVIDENCE_CHECKS = {"on": False}
+
+
+def evidence_sims(ledger, checks=False):
+    """Each evidence record's id (E...) with the ids of its experiment's simulations (S..., the simulation records whose parent is that experiment);
+    checks (--evidence-checks on): each check's id (C...) too."""
     by_exp = {}
     for r in ledger or []:
         if r.get("type") == "simulation" and r.get("parent"):
             by_exp.setdefault(r["parent"], []).append(r["id"])
-    return {r["id"]: by_exp[r["body"]["experiment"]] for r in ledger or [] if r.get("type") == "evidence" and isinstance(r.get("body"), dict)
-            and r["body"].get("experiment") in by_exp}
+    return {r["id"]: by_exp[r["body"]["experiment"]] for r in ledger or [] if (r.get("type") == "evidence" or (checks and r.get("type") == "check"))
+            and isinstance(r.get("body"), dict) and r["body"].get("experiment") in by_exp}
 
 
 def report_asked_again(ok, no, mode, attempt):
@@ -5276,10 +5282,16 @@ def instrument_step(model, brief, ledger, turn, parent, ins, log, ask_fn=None, p
     named = [r.strip() for r in (ins.get("runs") or []) if isinstance(r, str) and r.strip()][:3]
     lead = lambda r: next((x for x in [re.match(r"^(r[0-9]+)[_\-. ]", r)] if x and x.group(1) in known), None)   # "r001_dcqcn": a run id and more
     as_run = lambda r: r if r in known else label.get(r.lower()) or (lead(r).group(1) if lead(r) else r)
-    runs = list(dict.fromkeys(as_run(r) for r in named))
+    found, dropped = runs_named(named, ledger, known) if RUN_LABELS["on"] else (None, {})   # --run-labels on: a name that stands for no run or several is left out alone
+    runs = list(dict.fromkeys(found.values())) if found is not None else list(dict.fromkeys(as_run(r) for r in named))
     qid = append(ledger, turn, "request", iid, {"tool": "instrument", "args": {"name": iid, "runs": runs, "every": ins.get("every")}})
     got = {"text": instruments.check_text(body["code"])}
-    if any(r not in known and as_run(r) in known for r in named):
+    if found is not None:   # --run-labels on: the names taken as other runs' ids, and those left out with why
+        if any(n != r for n, r in found.items()):
+            got["as"] = {n: r for n, r in found.items() if n != r}
+        if dropped:
+            got["dropped"] = dropped
+    elif any(r not in known and as_run(r) in known for r in named):
         got["as"] = {r: as_run(r) for r in named if r not in known and as_run(r) in known}
     if not got["text"]:
         unknown = [r for r in runs if r not in known]
@@ -5291,6 +5303,7 @@ def instrument_step(model, brief, ledger, turn, parent, ins, log, ask_fn=None, p
             have = "; its simulations so far: " + ", ".join(f"{k} ({v})" if v else k for k, v in sorted(mine.items())) if mine else ""
             got["refused"] = (f"{', '.join(unknown)} is not a simulation of this session already run (an instrument runs on stored simulations; to have it on "
                               f"a test's simulations, name its columns in the test's measurements once it is proved){have}" if unknown
+                              else "no name in runs stands for one simulation of this session already run (each is left out below)" + have if dropped
                               else "it names no stored simulation to run on (runs: 1 to 3 run ids or labels)" + have)
         elif type(ins.get("every")) not in (int, float, type(None)) or (ins.get("every") is not None and not 1e-5 <= ins["every"] <= 1):
             got["refused"] = "every is the seconds between ticks, from 0.00001 to 1, or null (no tick)"
@@ -5309,9 +5322,43 @@ def instrument_step(model, brief, ledger, turn, parent, ins, log, ask_fn=None, p
         stage("instrument", iid)
         got.update((prove or instruments.prove)(iid, body["code"], ins.get("every"), ins.get("reproduces"), [tools._dir(r) for r in runs], tools.same_files))
     said = instruments.proof_said(iid, body["says"], got)
+    if got.get("dropped"):   # --run-labels on: each name left out, and why
+        said += "\nLeft out: " + "; ".join(f"{n}, because {why}" for n, why in got["dropped"].items()) + "."
     append(ledger, turn, "result", qid, {"tool": "instrument", "result": said, "instrument": iid,
-                                         "outcome": {k: v for k, v in got.items() if k in ("text", "refused", "build", "runs", "as") and v}})
+                                         "outcome": {k: v for k, v in got.items() if k in ("text", "refused", "build", "runs", "as", "dropped") and v}})
     return ledger[-1]["id"]
+
+
+RUN_LABELS = {"on": False}   # --run-labels on (3e of 2026-12-18): set in main
+RUN_ID_IN = re.compile(r"(?<![A-Za-z])r\d+(?!\d)", re.I)   # a run id inside a name (hpcc_r002, R001inst); not inside a word (error001)
+
+
+def runs_named(named, ledger, known):
+    """--run-labels on (s101 "dctcp", s104 "hpcc_r002", s108 "R001inst" refused a whole instrument): each name of an instrument's runs as the run
+    it stands for: a run id in any case, a simulation's label (the latest with it), a name holding exactly one run id, or a setting's value (or
+    setting=value) that exactly one run has. Returns ({name: run id}, {name: why it stands for no run}); a name in the second is left out alone."""
+    order = lambda rid: int(re.sub(r"\D", "", rid) or 0)
+    ids, label, params = {str(k).lower(): k for k in known}, {}, {}
+    for q in ledger:
+        if q["type"] == "simulation" and q["body"].get("run_id") in known:
+            if q["body"].get("label"):
+                label[str(q["body"]["label"]).strip().lower()] = q["body"]["run_id"]
+            params.setdefault(q["body"]["run_id"], q["body"].get("params") or {})
+    same = lambda x, v: x.strip().lower() == str(v).lower() or same_value(x.strip(), v)
+    has = lambda n, k, v: same(n.split("=", 1)[1], v) and n.split("=", 1)[0].strip().lower() == str(k).lower() if "=" in n else same(n, v)
+    found, dropped = {}, {}
+    for n in named:
+        inside = sorted({ids[m.group(0).lower()] for m in RUN_ID_IN.finditer(n) if m.group(0).lower() in ids}, key=order)
+        with_it = sorted((rid for rid, p in params.items() if any(has(n, k, v) for k, v in p.items())), key=order)
+        if n in known or n.lower() in label or n.lower() in ids:
+            found[n] = n if n in known else label.get(n.lower()) or ids[n.lower()]
+        elif len(inside) == 1 or (not inside and len(with_it) == 1):
+            found[n] = (inside or with_it)[0]
+        elif inside or with_it:
+            dropped[n] = f"it holds more than one run id ({', '.join(inside)})" if inside else f"more than one run has it ({', '.join(with_it)}): name one by its run id"
+        else:
+            dropped[n] = "no run of this session has it as its id, label or setting"
+    return found, dropped
 
 
 def attach_instruments(ledger, turn, parent, own, run_ids, prove=None):
@@ -5828,6 +5875,9 @@ def main():
     ap.add_argument("--change-fixed", choices=["on", "off"], help="a new session of an RDMA brief (the operator, 2026-12-11): on: a simulation may also change the fixed settings rdma.SAFE opens, "
                     "each within its allowed values and with a one-sentence reason; such a simulation is marked beyond the brief, and the recommendation stays the knobs. Default off. "
                     "A session that is continued keeps its own")
+    ap.add_argument("--evidence-checks", choices=["on", "off"], help="a new session with --change-fixed on (3d of 2026-12-18, after s106): on: the report's beyond_brief "
+                    "may name a check (C id) as its evidence, read as the simulations of its experiment, as an evidence record (E id) is; off: refused, as before. "
+                    "Default off. A session that is continued keeps its own")
     ap.add_argument("--idle-note", choices=["on", "off"], help="a new session of an RDMA brief (B5 of s088's review, the operator, 2026-12-14): on: a "
                     "simulation's line and record, and each of measure's readings over time, say when every flow had finished, when that is before the end "
                     "of their window. Default off. A session that is continued keeps its own")
@@ -5890,6 +5940,10 @@ def main():
                     "plans/2026-12-13-instruments-design.md): on: the researcher may write its own measuring code (the answer's field instrument), which the supervisor reviews and "
                     "the harness builds and proves under the sandbox (instruments.py, sandbox.py) before its record is kept and read by series and measure. Default off. "
                     "A session that is continued keeps its own")
+    ap.add_argument("--run-labels", choices=["on", "off"], help="a new session with --instruments on (3e of 2026-12-18, after s101, s104, s108): on: an instrument's "
+                    "run may also be named by its id in any case (R001), by a name holding exactly one run id (hpcc_r002), or by a setting exactly one run has (dctcp); "
+                    "a name that stands for no run or for several is left out alone, with its reason, and the instrument runs on the others; off: one such name "
+                    "refuses the whole instrument, as before. Default off. A session that is continued keeps its own")
     ap.add_argument("--look-for", choices=["on", "off"], help="the arm supervised, a new session (the operator, 2026-12-13): on: the researcher's instructions say, after the work's purpose, "
                     "what to look at in each run before explaining a result (LOOK_FOR_TEXT: over time from its start, by group, by single flow or server, bad events and when; "
                     "the rows over time, not one number). The supervisor's texts do not change. Default off. A session that is continued keeps its own")
@@ -5948,6 +6002,16 @@ def main():
             brief["outputs"] = rdma.outputs(brief, tools.OPEN)
             if brief.get("task") == tools.task_text(brief):
                 brief["task"] = tools.task_text(brief, FIXED["open"])
+    # 3d of 2026-12-18 (after s106): a new session with --change-fixed on takes --evidence-checks; a continued one keeps its own
+    ec_on = bool(cf_flags.get("evidence_checks")) if cf_flags is not None else a.evidence_checks == "on"
+    if cf_flags is not None and a.evidence_checks and (a.evidence_checks == "on") != ec_on:
+        ap.error(f"session {SID} works with --evidence-checks {'on' if ec_on else 'off'}, not {a.evidence_checks}")
+    if ec_on and not change_fixed:
+        if cf_flags is None:   # a new session that cannot start leaves no empty folder behind
+            (tools.SESSION / "runs").rmdir()
+            tools.SESSION.rmdir()
+        ap.error("--evidence-checks on needs --change-fixed on (beyond_brief, whose evidence it reads, is that mode's)")
+    EVIDENCE_CHECKS["on"] = ec_on
     per = brief["limits"]["simulations_per_experiment"]
     schema = answer_format(schema, brief)
     was = json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("arm", "hypotheses") if (tools.SESSION / "session.json").is_file() else None
@@ -6147,6 +6211,16 @@ def main():
         ap.error("--instrument-example on needs --instruments on (it is a part of the instrument's line)")
     if instruments_on and not was:   # the tools' lines: the instrument's line and its header, beside series and measure
         brief["tools"] = {**brief["tools"], "instrument": instruments.told(plain=example_on)}
+    # 3e of 2026-12-18 (after s101, s104, s108): a new session with --instruments on takes --run-labels; a continued one keeps its own
+    kept_rl = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("run_labels", False)) if was else None
+    if was and a.run_labels and (a.run_labels == "on") != kept_rl:
+        ap.error(f"session {SID} works with --run-labels {'on' if kept_rl else 'off'}, not {a.run_labels}")
+    rl_on = kept_rl if was else a.run_labels == "on"
+    if rl_on and not was and not instruments_on:   # a new session: no empty folder is left behind
+        (tools.SESSION / "runs").rmdir()
+        tools.SESSION.rmdir()
+        ap.error("--run-labels on needs --instruments on (it reads the names of an instrument's runs)")
+    RUN_LABELS["on"] = rl_on
     competitors = arm == "supervised" and (json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("competitors", False) if was else COMPETITORS or no_rival)   # a session keeps what it started with; the no-rival mode works with the questions' boxes
     COMP["on"] = competitors
     notebook = json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("notebook") == "on" if was else a.notebook == "on"   # a session keeps what it started with
@@ -6333,7 +6407,7 @@ def main():
         meta.write_text(json.dumps({"id": SID, "brief": brief["id"], "model": model, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                     "models": {"researcher": res_rec, **({"judge": dict(res_rec)} if arm == "hypotheses" and a.judge == "on" else {}),
                                                **({"supervisor": {"model": SUP["model"], "server": SERVERS[SUP["server"]], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), **({"temperature": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {})}} if arm == "supervised" else {})},
-                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"shown_same_answer": True} if SHOWN_SAME["on"] else {}), **({"keep_open": True} if KEEP_OPEN["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"prediction_source": True} if PRED_SOURCE["on"] else {}), **({"number_context": True} if NUMBER_CONTEXT["on"] else {}), **({"untested_label": True} if UNTESTED_LABEL["on"] else {}), **({"untested_list": True} if UNTESTED_LIST["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"instrument_example": True} if example_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}), **({"idle_note": True} if IDLE_NOTE["on"] else {}),
+                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"shown_same_answer": True} if SHOWN_SAME["on"] else {}), **({"keep_open": True} if KEEP_OPEN["on"] else {}), **({"evidence_checks": True} if EVIDENCE_CHECKS["on"] else {}), **({"run_labels": True} if RUN_LABELS["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"prediction_source": True} if PRED_SOURCE["on"] else {}), **({"number_context": True} if NUMBER_CONTEXT["on"] else {}), **({"untested_label": True} if UNTESTED_LABEL["on"] else {}), **({"untested_list": True} if UNTESTED_LIST["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"instrument_example": True} if example_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}), **({"idle_note": True} if IDLE_NOTE["on"] else {}),
                                               "researcher": {"model": RES["model"], "server_id": RES["server"], **({"providers": RES["providers"], "draft_rule": "on OpenRouter the harness ends the draft at draft_tokens, as the model server does"} if RES["server"] == "openrouter" else {}), **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature: the flag temperature is not sent"} if not RES["takes_temperature"] else {})},
                                               **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0 if SUP["takes_temperature"] else None, **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {}), **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": ("follows, honest, consistent" if no_rival else "follows, honest, consistent, correct") if competitors else "rival and defect", **({"rulings": "none: the harness rules from the checks (the no-rival mode)"} if no_rival else {}), "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)
