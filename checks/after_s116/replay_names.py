@@ -26,8 +26,12 @@ def meta(sid):
     return json.loads((REAL / sid / "session.json").read_text())
 
 
+LAST = 116   # the sessions these checks were written on (s117 on: a running session's ledger grows, and later ones would change the counts)
+
+
 def sessions(flag):
-    return [p.name for p in sorted(REAL.iterdir()) if (p / "session.json").is_file() and (p / "ledger.jsonl").is_file() and meta(p.name).get("flags", {}).get(flag)]
+    return [p.name for p in sorted(REAL.iterdir()) if (p / "session.json").is_file() and (p / "ledger.jsonl").is_file() and int(p.name[1:]) <= LAST
+            and meta(p.name).get("flags", {}).get(flag)]
 
 
 def open_as(loop, tools, records, sid, scr):
