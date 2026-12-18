@@ -4,6 +4,62 @@ The operator, 2026-12-15: run research sessions back to back, learn from each, a
 my memory: read it first on every start, restart or loss of context. The operator's plan is quoted in full at the end; the amendments
 below were agreed the same night ("go", after two reviews).
 
+## The operator's decisions of 2026-12-18 (verbatim) and the work they set: READ THIS FIRST
+
+The operator, 12-18 ~19:05, after the review of s101-s116 (plans/2026-12-18-review-s101-s116.md):
+
+> Yes, save the 16 verdicts into blind/scores with the others. Then:
+> 1. Judging: a setup is judged on five main-brief runs, by the score with the ideas list, and by a direct count of each problem it
+> targets (for example: reports that name the drops before 100 ms, reports that explain ECMP, predictions equal to another run's
+> number, tests failed only on their pass mark).
+> 2. Merge both waiting branches (the --shown-same-answer box and --keep-open).
+> 3. Build, each behind a switch and checked on stored sessions: (a) the report gets one line per setting the session compared: what
+> it gave and why, with its record; (b) each turn lists the brief's settings not yet run; (c) queue item 3, reorder gaps against the
+> limit; (d) the evidence-id fix; (e) instruments accept a run's label; (f) closing: a passed test ruled to decide a part closes the
+> finding about that part.
+> 4. Run them as one bundle: all on together for five main-brief runs, hold-out every third as now. This replaces "one change per
+> setup": with a spread of 0.8, single changes can't be told apart. Change the runner's setup only between sessions.
+> 5. Scoring and filing must not wait for a conversation: have the runner score and file each session when it ends, so only reviews
+> and design need you.
+> 6. Your context is nearly full. Write the state to autopilot.md before it compacts.
+
+These replace, in "The rules" below: the judging rule (now decision 1), "at most one change to how the researcher works per setup"
+(now the bundle, decision 4), and they lift two limits for these items only: instruments (3e) and the rule for closing findings (3f).
+Everything else under Limits and Stop holds (no drafts read, GPUs 6 and 7, one session at a time, merges and server restarts only in a
+gap with PAUSE, instructions within 10,500 characters: 9,847 now, so (a) has about 650 to spend).
+
+**The baseline the bundle is judged against** (the kept setup, s088 to s116; the eleven runs s101-s116 in brackets where counted there):
+- score with the ideas list: mean 2.39, sd 0.53 over eighteen runs (2.36, sd 0.64 over the eleven); report only 1.86, sd 0.80.
+- reports that name the drops before 100 ms for HPCC or TIMELY (key point 3 yes): 12 of 18 (6 of 11).
+- reports that explain ECMP at all (key point 5 partly or yes, report only): 8 of 18 (4 of 11); a full yes: 0 of 18.
+- predictions equal to another run's number (0.95 or 0.951 for 1 km dctcp = dcqcn's 1 km): 11 of 18 (6 of 11).
+- tests failed only on their pass mark (refuted, the look says it decides only the prediction): 49 of 88 and 61 of 129 (47%).
+- reports that blame reordering for the local flows: 7 of 11. Findings closed at the end: 12 of 585 since s087.
+- sessions that ran ECMP at 1 km: 0 of 18; DCTCP at 1 km: 0 of 18. Instruments that gave data: 1 of 8.
+- hold-out: 5.0, 4.0, 5.0, 5.0, 6.0, 5.5, 5.0, 4.5 (s091 to s115), mean 5.0 of 7.
+
+**Status of the work** (update each line as it moves; newest state wins):
+- [x] The 16 verdicts are in ~/research/tools/autopilot/blind/scores/ (36 files), 12-18 19:07.
+- [ ] 2. Merge shown-same-form (5acbee4, the box of --shown-same-answer; committed, unchecked) and keep-open-3 (= keep-open-2 + main +
+  last-turn-report; every check passed 12-16). Do: merge main into each, run its checks (after_s089/test_shown_same.py, the keep-open
+  checks, form checks on the branch's own files), then in a gap: PAUSE, merge, restart the live server (tmux `control`, umask 022) and
+  the runner (runner.py's SWITCHES), delete PAUSE. Switches stay off until the bundle starts.
+- [ ] 3a. --report-lines: one line per setting compared (what it gave, why, its record). Report format + instruction sentence.
+- [ ] 3b. --not-yet-run: each turn's message lists the brief's settings (knob combinations) no simulation has run yet.
+- [ ] 3c. --gap-limit: reorder gaps shown against reorderPkts (for example "29609 of 262144 (11%)") wherever a gap is given.
+- [ ] 3d. the evidence-id fix: a check's C id in beyond_brief's evidence is read as its experiment's simulations (s106 N62). No switch
+  needed if it only accepts what was refused; check on s106's last answer.
+- [ ] 3e. instruments accept a run's label (and a label that holds a run id); a wrong name among right ones does not stop the right ones.
+- [ ] 3f. --close-part: a passed test whose look says it decides a part closes the finding about that part.
+- [ ] 4. The bundle: all of the above plus --shown-same-answer and --keep-open on, in checks/autopilot/current_setup.json, changed only
+  between sessions; five main-brief runs, the hold-out every third as now; then judge by decision 1.
+- [ ] 5. The runner scores and files: when a session ends, build_blind, one blind scorer (Opus 5.5, the prompt of s089: two files only,
+  strict and literal, JSON), the score file, the HISTORY row, this plan's table row, the direct counts, commit by pathspec, push. Must
+  not delay the next session's start; a failure is logged and left for me.
+
+Branches for this work are named bundle-* and recorded here as they are made. Worktrees under the scratchpad are lost on a reboot:
+everything is pushed.
+
 ## If I have just (re)started
 
 1. `curl -s http://127.0.0.1:8600/api/status`: is a session running? Its id and pid.
