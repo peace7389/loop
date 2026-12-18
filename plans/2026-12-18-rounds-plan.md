@@ -509,4 +509,22 @@ every measure.
 Files: checks/rounds_plan/seed_runs.py (the runs and the summary), checks/rounds_plan/seed_runs.json (each run's settings and outputs),
 checks/rounds_plan/seed_summary.md; the run folders under ~/research/tools/rounds_plan/seed_runs/ (outside the repo).
 
-**Results:** to come.
+**Results** (12-19 01:57; checks/rounds_plan/seed_summary.md and seed_runs.json; 48 of 48 runs, none failed; seed 1 reproduced all six
+copied runs exactly, so the rule's tolerances stand as computed):
+- At 1 km the seeds hardly matter: goodput_frac 0.945-0.951 in both briefs. At 1,000 km they matter a great deal: the main default
+  0.488-0.758 (mean 0.679; seed 1, the seed of every session, gives the highest), ECMP 0.176-0.422, the hold-out default 0.471-0.639
+  (seed 1 gives the lowest), the hold-out's adaptive_short 0.470-0.717.
+- On seeds 4, 7 and 8 the main default at 1,000 km has a flow at 0 (slowest_flow_frac 0.000) and a reorder gap at the buffer's full size
+  (262,143 of 262,144); on seed 1 the largest gap is 29,609. Drops are 0 on all eight.
+- The rule's tolerances (goodput / local / cross-site / slowest flow; each replaces 0.01): main adaptive 0.175 / 0.190 / 0.205 / 0.525,
+  main ecmp 0.170 / 0.295 / 0.175 / 0.115; hold-out adaptive 0.110 / 0.020 / 0.095 / 0.030, hold-out adaptive_short 0.155 / 0.085 /
+  0.240 / 0.270.
+- Under them, of the 228 stored main-brief runs, these read "same" as their session's default: goodput 110 (within 0.01: 5), local 137
+  (9), cross-site 117 (2), slowest flow 131 (0). D1's example (s116 r006, dctcp, against r001) reads "same" on all four measures; at 0.01
+  it read up, down, up, up. The two stored seed runs (s110 r013, s106 r011) fall within on every measure, as they should.
+- Paired differences: 1,000 km is below 1 km on every seed in both briefs (main goodput -0.19 to -0.46, hold-out -0.31 to -0.48); ECMP
+  is below the default at 1,000 km on every seed (-0.23 to -0.52); in the hold-out, adaptive_short raises the local share on every seed
+  (+0.28 to +0.41) but the total on 6 of 8 only (seed 1 +0.14; seeds 2 and 4 -0.13 and -0.03).
+- Reading: the rule measures how much one configuration varies between seeds; inside a session every run uses seed 1 and repeats exactly.
+  Its tolerances are 2 to 50 times 0.01, and under them most comparisons would read "same". Whether to adopt them is the operator's
+  decision (open, 12-19).
