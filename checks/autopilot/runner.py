@@ -50,7 +50,8 @@ BY_HAND = "stopped from outside"
 SWITCHES = {"baseline", "no_rival", "change_fixed", "picture", "ideas", "look_for", "test_look", "shown_by_reading", "run_start",
             "findings_all", "close_by_idea", "trim", "one_name", "report_tree", "records", "instruments", "prediction_source",
             "number_context", "untested_label", "idle_note", "untested_list", "instrument_example", "keep_open",
-            "shown_same_answer"}   # keep_open: queue item 2 (12-16); shown_same_answer: queue item 1's box (12-18)
+            "shown_same_answer", "report_lines", "not_yet_run", "gap_limit", "evidence_checks", "run_labels",
+            "close_part"}   # keep_open: queue item 2 (12-16); shown_same_answer: queue item 1's box (12-18); the bundle's six (3a-3f of 12-18)
 FIXED = {"draft": "on", "temperature": 0.3, "policy": "share", "arm": "supervised", "supervisor_model": "local"}
 ME = os.getuid()
 STATE = {"said": None, "size": None, "changed": time.time(), "watching": None, "retry_after": 0, "filers": []}

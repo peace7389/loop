@@ -14,7 +14,7 @@ It replaces the plain file server. Start it with:  python3 harness/control.py   
                        The brief (default two-hosts-open) gives the fixed settings and the ranges.
   GET  /api/models     the AI models an agent may be given (2026-12-01): the model server's own (local) and OpenRouter's that keep an answer
                        format and can be asked for a draft, each with its price; whether this server has the OpenRouter key (yes or no only)
-  POST /api/session    {brief, budget, draft, max_tokens, temperature, policy, baseline, session, arm, researcher_model, supervisor_model, notebook, no_rival, change_fixed, picture, ideas, look_for, test_look, shown_by_reading, run_start, findings_all, close_by_idea, trim, one_name, report_tree, records, instruments, prediction_source, keep_open, shown_same_answer, number_context, untested_label, idle_note, untested_list, instrument_example}: starts loop.py with those flags,
+  POST /api/session    {brief, budget, draft, max_tokens, temperature, policy, baseline, session, arm, researcher_model, supervisor_model, notebook, no_rival, change_fixed, picture, ideas, look_for, test_look, shown_by_reading, run_start, findings_all, close_by_idea, trim, one_name, report_tree, records, instruments, prediction_source, keep_open, shown_same_answer, close_part, report_lines, not_yet_run, gap_limit, evidence_checks, run_labels, number_context, untested_label, idle_note, untested_list, instrument_example}: starts loop.py with those flags,
                        returns the session id (budget = simulations). Up to six loops run side by side. policy "random": the
                        server chooses share or cap and lists the session in checks/random.json; its policy is then left out
                        of the session list until the session is scored.
@@ -713,6 +713,10 @@ def start_session(body, who=None):
     if keep_open not in (None, False, True) or (keep_open and not test_look):
         raise Refused(400, "keep_open is true or false, and true only with test_look (a guess that revises an idea whose only failed tests decided only the "
                            "prediction, in the supervisor's look, is recorded beside it, and the idea stays open)")
+    close_part = body.get("close_part")   # 3f of 2026-12-18: a held test whose look decides only a part closes the finding that part explains; needs test_look
+    if close_part not in (None, False, True) or (close_part and not test_look):
+        raise Refused(400, "close_part is true or false, and true only with test_look (the supervisor's look at a held test names the open finding its part "
+                           "explains, and the harness closes that finding)")
     shown_by_reading = body.get("shown_by_reading")   # a reading on record may show a guess holds (2026-12-13): a new session with ideas only; left out or false: off
     if shown_by_reading not in (None, False, True) or (shown_by_reading and not ideas):
         raise Refused(400, "shown_by_reading is true or false, and true only with ideas (the researcher may name a reading on record that shows a guess holds; "
@@ -750,6 +754,10 @@ def start_session(body, who=None):
     untested_label = body.get("untested_label")   # B3 of s088's review (2026-12-14): the label "explanation untested" on the new final report
     if untested_label not in (None, False, True) or (untested_label and not report_tree):
         raise Refused(400, "untested_label is true or false, and true only with report_tree (it labels the new final report)")
+    report_lines = body.get("report_lines")   # 3a of 2026-12-18: one line per setting compared in the new final report; needs report_tree and an RDMA brief
+    if report_lines not in (None, False, True) or (report_lines and not report_tree):
+        raise Refused(400, "report_lines is true or false, and true only with report_tree (the new final report gets one line for each setting the session "
+                           "compared: what it gave and why, with its records; an RDMA brief only)")
     untested_list = body.get("untested_list")   # B4 of s088's review (2026-12-14): the open findings' untested ideas before the budget; joined guesses' own words
     if untested_list not in (None, False, True) or (untested_list and not (arm == "supervised" and ideas)):
         raise Refused(400, "untested_list is true or false, and true only for the arm supervised with ideas (it lists ideas and their findings)")
@@ -762,14 +770,28 @@ def start_session(body, who=None):
     instrument_example = body.get("instrument_example")   # B7 of s088's review (2026-12-14): the instrument's line in plain words with an example; needs instruments
     if instrument_example not in (None, False, True) or (instrument_example and not instruments_on):
         raise Refused(400, "instrument_example is true or false, and true only with instruments (it is a part of the instrument's line)")
+    run_labels = body.get("run_labels")   # 3e of 2026-12-18: an instrument's runs may be named by a label or a setting; needs instruments
+    if run_labels not in (None, False, True) or (run_labels and not instruments_on):
+        raise Refused(400, "run_labels is true or false, and true only with instruments (an instrument's run may also be named by its label or by a setting only "
+                           "that run has; a name that stands for no run is left out alone)")
     if arm not in (None, "hypotheses", "supervised", "plain"):
         raise Refused(400, "arm is supervised (a researcher and a supervisor, a second AI that reviews each test and rules on its checks), hypotheses (one AI that judges its own tests) or plain (no hypothesis format); left out: hypotheses")
     change_fixed = body.get("change_fixed")   # the mode in which a simulation may change fixed settings, each with a reason (2026-12-11): a new session of an RDMA brief only; left out or false: off
     if change_fixed not in (None, False, True):
         raise Refused(400, "change_fixed is true or false (true: a simulation may also change the fixed settings the harness opens, each with a reason; an RDMA brief only)")
+    evidence_checks = body.get("evidence_checks")   # 3d of 2026-12-18 (after s106): beyond_brief's evidence may name a check; needs change_fixed
+    if evidence_checks not in (None, False, True) or (evidence_checks and not change_fixed):
+        raise Refused(400, "evidence_checks is true or false, and true only with change_fixed (the report's beyond_brief may name a check, a C id, as its "
+                           "evidence, read as its experiment's simulations)")
     idle_note = body.get("idle_note")   # B5 of s088's review (2026-12-14): say when every flow finished before a window ended; a new session of an RDMA brief only
     if idle_note not in (None, False, True):
         raise Refused(400, "idle_note is true or false (true: a simulation's line and each reading over time say when every flow finished, when that is before their window ended; an RDMA brief only)")
+    not_yet_run = body.get("not_yet_run")   # 3b of 2026-12-18: each turn lists the brief's settings not run yet; a new session of an RDMA brief only
+    if not_yet_run not in (None, False, True):
+        raise Refused(400, "not_yet_run is true or false (true: each turn lists the brief's settings no simulation has run yet, at the lengths the brief names; an RDMA brief only)")
+    gap_limit = body.get("gap_limit")   # 3c of 2026-12-18 (queue item 3): each reorder gap shown beside its run's reorder buffer; a new session of an RDMA brief only
+    if gap_limit not in (None, False, True):
+        raise Refused(400, "gap_limit is true or false (true: each reorder gap the agents are shown stands beside its run's reorder buffer, as 29609 of 262144 (11%); an RDMA brief only)")
     picture = body.get("picture")   # each simulation's picture, shown to both agents (2026-12-11): a new session of an RDMA brief only; left out or false: off
     if picture not in (None, False, True):
         raise Refused(400, "picture is true or false (true: each simulation's picture, from its own files, is shown to both agents under its line; a new session of an RDMA brief only)")
@@ -793,6 +815,9 @@ def start_session(body, who=None):
             raise Refused(400, "the scheduling policy prio (the first flow of a scheduler's list first) exists only for a brief that has a network")
     if change_fixed and sid is None and not (brief is not None and tools.is_rdma(given)):
         raise Refused(400, "change_fixed is for a new session of an RDMA brief only (a simulation may then change the fixed settings rdma.py opens, each with a reason)")
+    for name, on in (("report_lines", report_lines), ("not_yet_run", not_yet_run), ("gap_limit", gap_limit)):   # 3a-3c of 2026-12-18 (loop.py refuses them too)
+        if on and sid is None and not (brief is not None and tools.is_rdma(given)):
+            raise Refused(400, f"{name} is for a new session of an RDMA brief only (it reads each run's settings)")
     if picture and sid is not None:
         raise Refused(400, "picture is for a new session only: a session that is continued keeps its own setting")
     if picture and not (brief is not None and tools.is_rdma(given)):
@@ -818,8 +843,8 @@ def start_session(body, who=None):
         log = CHECKS / "sessions" / f"{sid}.log"
         flags = {"session": sid, "brief": brief, "budget": budget, "draft": draft, "max-tokens": tokens, "temperature": temp, "policy": chosen, "baseline": "on" if base else "off", "arm": arm if sid_given is None and arm not in (None, "hypotheses") else None, "researcher-model": res_model if sid_given is None else None, "supervisor-model": sup_model if sid_given is None and arm == "supervised" else None,
                  "notebook": "on" if sid_given is None and notebook == "on" else None,
-                 **({"no-rival": "on"} if no_rival and sid_given is None else {}), **({"change-fixed": "on"} if change_fixed and sid_given is None else {}),
-                 **({"picture": "on"} if picture and sid_given is None else {}), **({"idle-note": "on"} if idle_note and sid_given is None else {}), **({"ideas": "on"} if ideas and sid_given is None else {}), **({"look-for": "on"} if look_for and sid_given is None else {}), **({"test-look": "on"} if test_look and sid_given is None else {}), **({"keep-open": "on"} if keep_open and sid_given is None else {}), **({"shown-by-reading": "on"} if shown_by_reading and sid_given is None else {}), **({"shown-same-answer": "on"} if shown_same_answer and sid_given is None else {}), **({"run-start": "on"} if run_start and sid_given is None else {}), **({"findings-all": "on"} if findings_all and sid_given is None else {}), **({"close-by-idea": "on"} if close_by_idea and sid_given is None else {}), **({"trim": "on"} if trim and sid_given is None else {}), **({"one-name": "on"} if one_name and sid_given is None else {}), **({"report-tree": "on"} if report_tree and sid_given is None else {}), **({"prediction-source": "on"} if prediction_source and sid_given is None else {}), **({"number-context": "on"} if number_context and sid_given is None else {}), **({"untested-label": "on"} if untested_label and sid_given is None else {}), **({"untested-list": "on"} if untested_list and sid_given is None else {}), **({"records": "on"} if records_on and sid_given is None else {}), **({"instruments": "on"} if instruments_on and sid_given is None else {}), **({"instrument-example": "on"} if instrument_example and sid_given is None else {}),
+                 **({"no-rival": "on"} if no_rival and sid_given is None else {}), **({"change-fixed": "on"} if change_fixed and sid_given is None else {}), **({"evidence-checks": "on"} if evidence_checks and sid_given is None else {}),
+                 **({"picture": "on"} if picture and sid_given is None else {}), **({"idle-note": "on"} if idle_note and sid_given is None else {}), **({"not-yet-run": "on"} if not_yet_run and sid_given is None else {}), **({"gap-limit": "on"} if gap_limit and sid_given is None else {}), **({"ideas": "on"} if ideas and sid_given is None else {}), **({"look-for": "on"} if look_for and sid_given is None else {}), **({"test-look": "on"} if test_look and sid_given is None else {}), **({"keep-open": "on"} if keep_open and sid_given is None else {}), **({"close-part": "on"} if close_part and sid_given is None else {}), **({"shown-by-reading": "on"} if shown_by_reading and sid_given is None else {}), **({"shown-same-answer": "on"} if shown_same_answer and sid_given is None else {}), **({"run-start": "on"} if run_start and sid_given is None else {}), **({"findings-all": "on"} if findings_all and sid_given is None else {}), **({"close-by-idea": "on"} if close_by_idea and sid_given is None else {}), **({"trim": "on"} if trim and sid_given is None else {}), **({"one-name": "on"} if one_name and sid_given is None else {}), **({"report-tree": "on"} if report_tree and sid_given is None else {}), **({"prediction-source": "on"} if prediction_source and sid_given is None else {}), **({"number-context": "on"} if number_context and sid_given is None else {}), **({"untested-label": "on"} if untested_label and sid_given is None else {}), **({"report-lines": "on"} if report_lines and sid_given is None else {}), **({"untested-list": "on"} if untested_list and sid_given is None else {}), **({"records": "on"} if records_on and sid_given is None else {}), **({"instruments": "on"} if instruments_on and sid_given is None else {}), **({"instrument-example": "on"} if instrument_example and sid_given is None else {}), **({"run-labels": "on"} if run_labels and sid_given is None else {}),
                  **({"ground-restated": "on", "findings-first": "on"} if arm == "supervised" and sid_given is None else {})}   # the two fixes after s087 (2026-12-14): every new session of the arm supervised   # an existing session keeps its own arm, its own notebook, its no-rival mode, its change_fixed, its pictures, its ideas and its what to look for
         cmd = LOOP + [x for k, v in flags.items() if v is not None for x in (f"--{k}", str(v))]
         with log.open("a") as f:
