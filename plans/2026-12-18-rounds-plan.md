@@ -1,4 +1,6 @@
-> DRAFT written 12-18 21:12 by a helper from the operator's decisions in plans/autopilot.md (rounds design, attention guards A1-A7, answers 1-8 with the accepted adjustments and changes). Claude Code's own review of it is still to come; nothing is built.
+> Written 12-18 21:12 by a helper from the operator's decisions in plans/autopilot.md (rounds design, attention guards A1-A7, answers 1-8 with
+> the accepted adjustments and changes); REVIEWED by Claude Code 12-19 (§6: what was checked, what was corrected, the decisions still
+> needed). Nothing is built. Marks: **[P-Dn]** = a proposal that goes beyond the operator's decisions and waits for decision Dn in §6.
 
 # The rounds mode: plan (2026-12-18)
 
@@ -7,33 +9,39 @@ Sources: the rounds design (12-18 ~20:05, items 1-7), the attention guards A1-A7
 and the adjustments accepted unchanged; plans/2026-12-18-review-s101-s116.md; the bundle's code (fda9b6f4); the stored sessions.
 "Today" means the 18 baseline sessions of the kept setup (s088 ... s116). Every number was computed from stored files (scripts: §5).
 
-## 1. The design, as decided
+## 1. The design, as decided (the parts marked [P-Dn] are proposals waiting for decision Dn, §6)
 
 ### 1.1 Rounds (items 1, 2)
 - A session is R rounds (proposed R = 6, §3), then one report turn. In turn k the researcher designs round k; the harness runs its new
   simulations all at once at lower priority (nice 10); the supervisor's single call reviews them; turn k+1 shows the rows and the review.
 - At most 16 new simulations a round. Measured here: a 300 ms run takes 1 core and about 1 GB; 16 at once take 223-240 s each, as one alone.
-- The model chooses every simulation: no harness grid, no baseline run (today's X0 off), nothing run in the background. A run equal to an
-  earlier one is not run again; its row is shown again at no cost. A turn whose answer has no question runs nothing and still uses a round.
+- The model chooses every simulation: no harness grid, no baseline run (today's X0 off; the setup's `baseline: true` is refused with
+  --rounds), nothing run in the background. A run equal to an earlier one is not run again; its row is shown again at no cost. A turn whose
+  answer has no question runs nothing and still uses a round. A probe (a listening re-run, level 2) counts against the round's 16.
 
 ### 1.2 Questions (item 3, answer 6, adjustment 4)
-- The answer part `questions` replaces today's hypotheses, tests and experiments. Each question: `q` (one sentence), `idea` (the Y id it
+- **[P-D1]** The answer part `questions` replaces today's hypotheses, tests and experiments. Each question: `q` (one sentence), `idea` (the Y id it
   tests, or null), `facts` (the F ids it works on), `base` (the comparison run: a run id or `defaults`), `vary` (each setting to change and
   its values; each combination is one run, with the base's other settings), `expect` (up, down or same).
 - Example: `{"base": "r001", "vary": {"ccMode": ["dctcp", "hpcc", "timely"]}, "expect": "down"}` is three runs. A fixed setting may be
   varied under --change-fixed's rules, with its reason.
-- The direction is always about the task's measure (goodput_frac in both briefs): up = above the base by more than 0.01, down = below it by
+- No run is on record before round 1, so `base: "defaults"` is allowed in any round: if the brief's defaults have not run yet, that run is
+  added to the round (it counts in the 16) and its own row has no change column.
+- The direction is always about the task's measure (adjustment 4; goodput_frac: compare-3's goal names it, and the length brief's task,
+  whose goal kind is open, asks how goodput_frac depends on length): up = above the base by more than 0.01, down = below it by
   more than 0.01, same = within +-0.01. The harness reads each run's direction. A question passes when every run went as expected, fails
   when none did, and is mixed otherwise. No decision rules, pass marks or harness rulings.
-- Checks before running are mechanical only: settings valid, base on record, at most 16 new runs in all. A faulty part is refused with a
+- Checks before running are mechanical only: settings valid, base on record or `defaults`, at most 16 new runs in all. A faulty part is refused with a
   note, and the turn's second attempt can fix it, as today.
 
 ### 1.3 Order and flags (A1, answers 5 and 6, change "your 2")
 - Each question gets one line: its base's values, its expectation, how many runs went against it. Rows against their expectation come
   first, marked `!`, the largest change against the base first; then the others, largest change first. A run in two questions shows under each.
-- Every row against its expectation is a flagged row: a candidate fact. At most 3 flagged rows a round go to the supervisor (waiting ones
-  first, then by size of change); the rest wait in order and are never discarded. A waiting row whose run a fact on record already cites
-  leaves the queue.
+- Every row against its expectation is a flagged row: a candidate fact (answer 5). At most 3 flagged rows a round go to the supervisor with
+  their detail (waiting ones first, then by size of change); the rest wait in order and are never discarded (change "your 2"). A waiting row
+  whose run a fact already cites stays in the queue and is sent with that fact's id beside it, so the supervisor can answer "no, F3 has it".
+  The call after the last round rules on every flagged row still waiting (rows only; detail for the first 3): no row ends unruled.
+  A counter that went from zero shows in "unusual" but does not flag its row (against r001 that would flag 129 of the 216 runs, not "a few").
 - The rows of earlier rounds stay in a compact table, one row each, so any run can serve as a base.
 
 ### 1.4 Details on request (item 5)
@@ -45,7 +53,7 @@ and the adjustments accepted unchanged; plans/2026-12-18-review-s101-s116.md; th
 - Up to 6 requests a turn; a reply with only requests gets its answers at once and another call, at most twice a turn (LOOKS, CONTINUES).
 
 ### 1.5 The supervisor's single call (item 6, A4, answers 1, 3 and 5, change "your 5")
-- One call a round, when its simulations end and before the next turn's message. It is shown: the round's questions with their rows and
+- One call a round (adjustment 7), **[P-D4]** when its simulations end and before the next turn's message. It is shown: the round's questions with their rows and
   bases; the reply that designed the round (new facts, ideas, reading claims, removal proposals); the flagged rows sent this round, each with
   its level-1 detail and its base's; every removal question; the facts list (open, parked, waiting) and the ideas list.
 - It answers in one JSON object:
@@ -56,7 +64,10 @@ and the adjustments accepted unchanged; plans/2026-12-18-review-s101-s116.md; th
   4. each removal: yes or no with one sentence, to a concrete question the harness writes, e.g. "Does the result of Q7 (r031, r032: ...)
      explain F3 (...)?";
   5. new facts it sees that nothing on record explains (they queue after the researcher's, §1.6);
-  6. `reopen`: one parked fact or none; never one the cap parked, and a given fact once at most.
+  6. `reopen`: one parked fact or none; never one the cap parked, and a given fact once at most;
+  7. **[P-D2]** each new idea of the reply: today's gate 0 (ground_of: do the records it cites show what it starts from; is it an earlier
+     idea said again, then joined to it), in this same call. The round has already run, so a defect is kept as a note on the idea in the ideas
+     list, not a refusal; a repeat is joined as today. The helper's draft dropped gate 0 (table §1.9); this keeps it without a call of its own.
 - A removal is proposed by: a passed question that names the fact; a reading claim the supervisor agrees with that names it; a confirmed
   idea (its facts go only where the supervisor names them); the researcher's own `remove` (id, refs, reason; also "same as F2"). Only a yes
   removes.
@@ -66,17 +77,21 @@ and the adjustments accepted unchanged; plans/2026-12-18-review-s101-s116.md; th
   (off the list, still owed in the report), removed (proposed, and the supervisor said yes).
 - Either agent adds facts. Facts enter when a turn's message is built, at most 3: the researcher's from its last reply (in its order), then
   the supervisor's yes on flagged rows, then its other new facts; the rest wait in that order. A fact gets its F id when written, so
-  references stay stable; a waiting fact is not open and does not count against the cap. At the report turn every waiting fact enters, parked.
+  references stay stable; a waiting fact is not open and does not count against the cap. At the report turn every waiting fact enters, parked
+  (so it is owed in the report: "not discarded", change "your 2"). Consequence: the inflow limit delays facts but does not shorten the
+  report's list; only removals do.
 - At most 8 open. The researcher should park one when its new fact would make 9; otherwise the harness parks the oldest open fact that no
   question of the latest round names ("parked by the cap"). If every open fact is named, the new fact waits.
 - The researcher parks alone (id, reason). No decision is ever due; the cap supplies the pressure. A re-open counts as a new fact (inflow
-  and cap). The supervisor re-opens at most one a round; only the researcher re-opens a fact the cap parked.
+  and cap). The supervisor re-opens at most one a round; only the researcher re-opens a fact the cap parked, with the reply's `reopen`
+  (ids; the draft gave the researcher no way to re-open, so a fact parked by the cap could never come back).
 - The list stands at the end of every turn's message: open facts in full (about 250 characters each), then one line each for parked (ids
   and names), waiting (how many) and removed (ids and what removed them).
 
 ### 1.7 The report (A5, answer 4, adjustment 9)
 - Today's form (--report-tree). Each line names the F ids it accounts for (a list is allowed): a tree reason (`facts`) explains them; a line
-  of open_questions lists them as unexplained. Every open or parked fact must be accounted for once.
+  of open_questions lists them as unexplained. Every open or parked fact must be accounted for at least once; only a missing fact is
+  sent back (a fact named twice is not a fault). A fact named both by a reason and by a line of open_questions counts as unexplained.
 - The harness sends the report back once, naming the facts it leaves out (the turn's second attempt). Any still missing are added to
   open_questions as today, marked "added by the harness". The measure counts only what the researcher wrote.
 - The last-turn safeguard holds (LAST_REPORT, LAST_TRY): a refused report is asked for once more and the second attempt's report is kept,
@@ -86,7 +101,7 @@ and the adjustments accepted unchanged; plans/2026-12-18-review-s101-s116.md; th
 
 ### 1.8 A session, in order
 Turn k (1 ... R): the message (from turn 2: round k-1's rows and review, earlier rows, ideas, readings, the facts list last) -> the reply
-(facts, parks, removals, claims, requests answered within the turn, round k's questions) -> round k runs -> the call on round k. Then the
+(facts, parks, re-opens, removals, claims, requests answered within the turn, round k's questions) -> round k runs -> the call on round k. Then the
 report turn: the same message after round R -> the report (sent back once if facts are missing).
 
 ### 1.9 One list, not two (A7): what each part of today's harness becomes
@@ -99,18 +114,18 @@ report turn: the same message after round R -> the report (sent back once if fac
 | findings_block at the top of each turn; findings_for_supervisor; --untested-list | the facts list at the end of each turn, and the same list in the single call |
 | the per-run look after each reply (8.2 calls a session; the supervisor raised 79% of all findings) | the single call: flagged rows ruled fact or not, and its own new facts, through the inflow |
 | --findings-all (the look raises all it sees, most important first) | the inflow queue, its order kept |
-| park review (--run-start's PARK_ASK, the "before the window" refusal) | gone: a parked fact stays owed in the report; --run-start keeps its sentence |
+| park review (--run-start's PARK_ASK, the "before the window" refusal) | gone, as answer 1 (the researcher parks alone) implies: a parked fact stays owed in the report; --run-start keeps its sentence. This guard was aimed at the drops before 100 ms (§4c) |
 | close rules (--close-by-idea, CLOSE_ASK) and --close-part | removal proposals with a yes or no; a passed question naming a fact is --close-part's case |
 | test_look (one call per ruling; 11.5 a session) | `decides` in each question's review |
-| --keep-open | kept: an idea whose failed questions decided only the expectation stays open beside its revision |
-| hypotheses, decision rules, measurements, checks, rulings, the design review and its repairs, same-claim pairs, --prediction-source | replaced by questions and their mechanical direction |
-| the idea gate (ground) and its restatement, --ground-restated | gone: ideas are judged when tested or shown by a reading |
+| --keep-open | kept: an idea whose failed questions decided only the expectation stays open beside its revision (today it needs --test-look, which --rounds refuses: the build lets it act on a question's `decides`, §5) |
+| hypotheses, decision rules, measurements, checks, rulings, the design review and its repairs, same-claim pairs, --prediction-source | **[P-D1]** replaced by questions and their mechanical direction |
+| the idea gate (ground) and its restatement, --ground-restated | **[P-D2]** the draft: gone. Proposed in review: gate 0 kept inside the single call (§1.5 item 7), a defect as a note, a repeat joined; --ground-restated off |
 | FINDING_HOLDS (a report held for findings never looked at) | the one send-back naming the missing facts |
 | findings_in_report (missing ones added, marked) | kept, after the send-back |
 | untested_in_report (hypotheses never tested) | gone; --untested-label still labels a tree resting on untested ideas |
 | --shown-by-reading, --shown-same-answer | kept; a claim may name facts, and an agreed claim proposes their removal |
 | --picture | its numbers feed detail and level 2; the per-run picture leaves the message (the row replaces it) |
-| --look-for paragraph | cut: the row gives each run over time, by group, worst flow and bad events |
+| --look-for paragraph (the operator's words of 12-13) | **[P-D3]** the draft: cut (the row gives each run over time, by group, worst flow and bad events). Proposed in review: kept, 347 characters, there is room |
 | --evidence-checks | a Q id in beyond_brief's evidence is read as its question's runs |
 | --not-yet-run, --report-lines, --run-labels, --gap-limit, --change-fixed, --records, --instruments, --idle-note, --number-context, --report-tree, --trim, --one-name, --ideas, --no-rival | kept |
 | budget: 12 simulations, 4 an experiment, FREE_TURNS 2, then the report | R rounds of at most 16, then the report turn |
@@ -123,20 +138,21 @@ Written by replacing whole blocks of the instructions as sent (s116's switches p
 | FINDINGS and decisions -> FACTS | 1,715 | 1,170 |
 | items 4-6: hypotheses, drop, experiment, measurements, decision rules -> questions, drop, main_reasons, rows | 3,199 | 1,016 |
 | the supervisor's gates and rulings -> the single call | 919 | 455 |
-| look-for paragraph | 347 | 0 |
+| look-for paragraph ([P-D3]: kept in review's proposal) | 347 | 0 (347 if kept) |
 | budget line -> rounds line | 156 | 109 |
 | open_questions, reasons, observations, shown_by_reading, requests (small edits) | 453 | 483 |
-| all of the instructions | 9,959 | 6,403 (4,097 below the limit) |
+| all of the instructions | 9,959 | 6,403 (4,097 below the limit); with look-for kept and `reopen` about 6,830 |
 
-The facts text as proposed (1,170 characters), replacing today's findings and decisions text (answer 8):
+The facts text as proposed (1,170 characters; about 1,250 with `reopen`), replacing today's findings and decisions text (answer 8):
 > FACTS. A fact is one measured result that nothing on record explains yet. The list at the end of every turn shows the open facts (at most 8)
 > and names the parked ones. - facts: each new one, once: about (the ids of the records it rests on), text (one sentence with its numbers) and
 > name (at most 5 words). The harness numbers them F1, F2, ... The supervisor adds facts too. At most 3 new facts enter in a turn; the others
 > wait, in order, for the next. - park: facts you set aside for now (id, reason). A parked fact is still owed in the report. When a new fact
 > would make more than 8 open, park one; if you do not, the harness parks the oldest open fact that no question of the latest round names.
+> - reopen: parked facts to put back on the list (ids); each counts as a new fact.
 > - remove: id, refs (what explains it: a question that passed, a reading, a confirmed idea) and reason. The supervisor answers yes or no;
 > only a yes removes it. A passed question that names a fact, a reading the supervisor agrees with, and a confirmed idea propose removal by
-> themselves. - In the report, account for every open or parked fact once: in a reason of the tree that explains it, or in a line of
+> themselves. - In the report, account for every open or parked fact: in a reason of the tree that explains it, or in a line of
 > open_questions that leaves it unexplained, each naming its F ids.
 
 Left for the build: two "hypothesis" and two "ledger" remain in kept sentences; a word check like PLAIN_WORDS keeps them out.
@@ -156,6 +172,10 @@ order (early_drops, drops, resent, paused_long, paused_short, paused_server), as
 a factor of 2 or more either way (values below 1 packet, or 0.001 for shares, are raised to that floor), the largest factor first, as `name
 base→value`. Items are shown while the column stays within 50 characters (at least one), then `+N` for the rest; detail shows all. No list
 of known problems and no key is used; the rule was fixed before the rows below were computed.
+Checked in review (12-19): the candidates other than early_drops are exactly the run's own outputs (metrics.json's keys) that the row does
+not already show. early_drops is not taken from the key: it is the number today's picture prints for every run ("packets dropped: N before
+100 ms, M after", harness/picture.py, on in all 18 baseline sessions), and the operator's look-for of 12-13 asks "did any happen before
+measuring began?". The row keeps what the baseline's messages showed; it shows it more prominently when it jumps from zero (§4c).
 
 **Shape, the mechanical rule.** The run's goodput series (series.csv, 1 ms rows) averaged over 25 ms steps (the picture's), over the
 measured part only, as a share of ideal_gbps. q = a quarter of the steps (at least one); a = mean of the first q, b = mean of the last q.
@@ -230,13 +250,14 @@ the surprise lines name 21. So the F-id count is a fair baseline for "listed as 
 - by matching: a finding counts when an own line names its F id or cites one of its records (its about ids, each S id's run, and for an E id
   of a one-simulation experiment that S id and run). Accounted 349/359 = 97.2% (per session 87-100%, mean 97.5%); explained by the tree or
   the surprise 155/359 = 43.2% (per session 9-71%; the tree alone 147 = 40.9%). The match is loose: a line citing the default run matches
-  every finding resting only on it.
+  every finding resting only on it. Stricter (review, 12-19; checks/rounds_plan/strict.py): with the default run (r001, its S ids, and the
+  experiment and evidence ids that hold only it) left out of the keys, accounted 348/359 = 96.9%, explained 118/359 = 32.9%.
 - "Accounted" has little room (94% today) and serves as a guard. "Explained" can move: count it in the rounds baseline by F id (the new
-  form) and by the same matching rule, so a gain cannot come from the format alone.
+  form) and by the same two matching rules (loose 43.2%, strict 32.9% today), so a gain cannot come from the format alone. [D5]
 
 **(b) Facts raised per session.** Today 20.8 (sd 4.1, 13-28): 16.5 by the supervisor (79%), 4.3 by the researcher. In the rounds baseline,
 count every fact recorded (entered or still waiting; all enter by the report turn), by source, and the flagged rows (sent, ruled a fact,
-still waiting). The inflow delays facts but drops none; only the flagged rows a call rules on are capped (3 a round, 18 a session). A fall
+still waiting). The inflow delays facts but drops none; a call gets at most 3 flagged rows with their detail a round, and the call after the last round rules on all rows still waiting. A fall
 below about 13 a session (today's mean minus two sd) means the single call misses things.
 
 | session | raised (sup/res) | open or parked at end | own lines, by F id | by matching | explained, by matching |
@@ -262,8 +283,11 @@ below about 13 a session (today's mean minus two sd) means the single call misse
 | all | 375 (297/78) | 359 | 339 | 349 | 155 |
 
 **(c) The briefs.** long-cable-compare-4 and long-cable-length-2 (lossless only while headroom lasts, capped at 1,024 KB a port; a packet
-that arrives when it is full is dropped) start together with the rounds mode. The corrected sentence and the row's early_drops both bear on
-the drops before 100 ms, so a change in "reports naming the drops" cannot be credited to the rounds mode alone.
+that arrives when it is full is dropped) start together with the rounds mode. Three changes bear on the drops before 100 ms at once: the
+corrected sentence; the row, which puts a jump of early_drops from zero in its "unusual" column (today's picture printed the same number
+for every run, less prominently); and the end of --run-start's park review (answer 1), which refused parking a finding because it lies
+before measuring. So a change in "reports naming the drops" cannot be credited to the rounds mode alone (the operator, change "your 10"),
+nor to any one of the three.
 
 **Also count** the direct counts of decision 1 (autopilot.md, baseline list): reports naming the drops before 100 ms (12 of 18), reports
 explaining ECMP (8 of 18; a full yes 0), predictions equal to another run's number (11 of 18), sessions that ran ECMP and DCTCP at 1 km
@@ -273,12 +297,14 @@ session. "Tests failed only on their pass mark" no longer applies (questions hav
 ## 5. What the build needs
 
 - **Switch** `--rounds on|off` in loop.py, default off, recorded in session.json's flags. Needs the arm supervised, an RDMA brief, --ideas,
-  --no-rival and --report-tree. Refuses at start --test-look, --close-by-idea, --close-part, --findings-all, --look-for, --untested-list,
-  --prediction-source and --ground-restated, so a session's flags never name what does not happen. Constants: ROUNDS 6, ROUND_SIZE 16,
+  --no-rival and --report-tree. Refuses at start --test-look, --close-by-idea, --close-part, --findings-all, --untested-list,
+  --prediction-source, --ground-restated and `baseline: true` (and --look-for only if D3 cuts it), so a session's flags never name what does
+  not happen. --keep-open's start check ("needs --test-look on") must accept --rounds instead: with --rounds it acts on a question's
+  `decides`; without this the rounds setup (which keeps --keep-open) cannot start. Constants: ROUNDS 6, ROUND_SIZE 16,
   FACTS_OPEN 8, FACTS_IN 3, FLAGS_IN 3, SAME 0.01, UNUSUAL_ROOM 50, the shape's 25 ms and 0.1, nice 10. The brief's limits (12 and 4) give
   way to the rounds; the budget line says so.
 - **Files.** harness/rows.py (new: row, shape, unusual, legend; pure functions of a run's files). loop.py: the answer format (questions,
-  facts, park, remove, main_reasons), sort_out for questions, a round as one experiment record, records `question` (Q ids), the facts' states
+  facts, park, reopen, remove, main_reasons; a base of `defaults` run in the round when not on record), sort_out for questions, a round as one experiment record, records `question` (Q ids), the facts' states
   and inflow on the `finding` records, the turn message (rows, facts list last), the single call (request, schema, taking its answers),
   ideas' standing from question reviews, the report's send-back, the instruction blocks. tools.py: `detail`, and nice for a round's runs in
   run_many. rdma.py: detail in tools_told.
@@ -291,24 +317,60 @@ session. "Tests failed only on their pass mark" no longer applies (questions hav
 - **Checks on stored sessions** (checks/after_rounds/, like checks/after_s089/test_keep_open.py and checks/after_s116/test_close_part.py):
   off = byte-for-byte texts and reports for s101-s116; the three rows above exactly; the shape counts (126/55/52/1) and row lengths over
   the 234 runs; the facts rules on built ledgers (cap and auto-park skipping named facts, inflow order, one re-open a round, never a
-  cap-parked one, removal only on a yes, waiting facts parked at the report turn); the send-back, then the marked additions; instructions
+  cap-parked one, removal only on a yes, waiting facts parked at the report turn, the researcher's reopen, every waiting flagged row ruled
+  in the last call, round 1 with base `defaults`); --keep-open on with --rounds; the send-back, then the marked additions; instructions
   within 10,500 with the whole rounds setup on; the single call's size against the context; §4's counts reproduced by a committed script
-  (now in the scratchpad: rp/fids.py, rp/match.py; rows rp/rows.py; times rp/timing.py, rp/steps.py; sizes rp/parts.py, rp/readings_shown.py).
+  (committed 12-19 in checks/rounds_plan/: fids.py, match.py, strict.py; rows.py; timing.py, steps.py; parts.py, readings_shown.py;
+  rounds_text.py with instructions_bundle.txt and instructions_rounds_draft.txt; run with python3 -I; they print counts and sizes only).
 - **Crash replay with the switch on.** Stored answers are in today's form, so checks/after_s116/crash_replay.py cannot drive it: a scripted
   replay instead, with rounds answers built from real stored runs (two main-brief sessions such as s116, two hold-out such as s112, which
   has instruments), simulations served from the stored runs, scripted supervisor answers; six rounds and the report, every switch of the
   rounds setup on, no error, the report kept. The four-session replay must still pass with the switch off.
 
-**Open questions for the operator**
-1. Questions as the only tests: hypotheses, rulings, the review before running with its repairs, and the idea gate are off in this mode
-   (my reading of items 3 and 6 and answer 6). Keeping hypotheses beside questions brings back those calls and the pass marks (F5).
-2. With the direction always on goodput_frac, ideas about other outputs (reordering, drops) are shown by readings, not by questions.
-   Enough, or a second, optional expectation?
-3. No baseline run (the first round includes the defaults if the model wants them); 6 rounds of 16 (proposed) or 8.
-4. Order: the call comes after each round, so each turn shows the rows with their review. The other order (call after the reply, the next
-   round running meanwhile) saves about 17 min a session but shows each review a turn late.
-5. The inflow of 3 for both agents together, the researcher first; waiting facts enter at the report turn as parked (owed in the report).
-6. The "before the window" park refusal (--run-start) is dropped: a parked fact stays owed anyway.
-7. A6 "accounted" is 94% today: judge on "explained" (by F id and by matching) as well?
-8. A counter from zero is shown in "unusual" but does not flag a row: against r001 it would flag 129 of the 216 runs, not "a few".
-9. "Confirmed" still needs a question that decides the whole idea (0 of 342 looks so far, F6); removal no longer needs it.
+## 6. Review (Claude Code, 12-19)
+
+**Checked**: §1-§5 against the rounds design (items 1-7), A1-A7, B1, the answers 1-8, the changes of ~20:40 and the accepted adjustments
+(1, 3, 4, 6, 9), and against the code the plan relies on (loop.py's start checks, picture.py, both briefs, a run's metrics.json); the
+baseline's matching count recomputed. In line with the decisions: rounds of at most 16 at lower priority; the model chooses every run; the
+vary form; one mechanical row per run; two detail levels; the supervisor reviews each question in one call; the last round for the main
+reasons; facts = today's findings with their F ids in three states; parking alone; one re-open by the supervisor; no decision due; the cap
+of 8 with auto-park skipping named facts; the inflow of 3 with the rest waiting; the four removal proposals; the one send-back, then marked
+additions; F ids on report lines (lists allowed); A6 on the researcher's own lines; facts raised against 20.8; the F-id check (§4a); the
+brief confound (§4c).
+
+**Corrected in place** (faults of the draft):
+1. --keep-open could not start: it needs --test-look, which --rounds refuses. §5 now has its start check accept --rounds.
+2. The researcher had no way to re-open, so a fact parked by the cap could never come back: `reopen` in the reply and the facts text.
+3. Round 1 had no valid base ("base on record", and no baseline run): `defaults` is allowed and runs in the round, inside the 16.
+4. Flagged rows still waiting at the end were never ruled, and a rule dropped waiting rows that a fact cited: now no row leaves the queue,
+   rows a fact cites go with that fact's id, and the call after the last round rules on every row still waiting. How many rows get
+   flagged is unknown until a session runs: count them per round (§4b); if the queue keeps growing, the limit of 3 needs another look.
+5. "Account for every fact once" could have refused a report for naming a fact twice: at least once; only a missing fact is sent back.
+6. "Explained" by matching was inflated by the default run: strict count added (§4a): 32.9%, against 43.2% loose and 5.8% by F id.
+7. early_drops: its source is stated (today's picture prints it for every run; the operator's look-for asks for it), so it is not taken
+   from the key; §4c now names all three changes that bear on the drops before 100 ms.
+8. A probe counts in the round's 16; the setup's `baseline: true` is refused with --rounds.
+9. The scripts behind every number were only in the scratchpad (lost on a reboot): committed in checks/rounds_plan/.
+
+The draft's open questions 2, 6, 8 and 9 follow from decisions already taken and are now in the design: 2 from adjustment 4 (an idea about
+reordering or drops is tested through goodput_frac, for example a larger reorder buffer expected up, or shown by a reading); 6 from answer 1
+(§1.9, with its cost for point 3 in §4c); 8 from answers 5 and 6 (§1.3); 9 is a note: an idea is confirmed only by a question that decides
+the whole of it (0 of 342 looks so far), while removing a fact does not need that.
+
+**Decisions needed** (my recommendation first; nothing is built before the bundle is judged and the model comparison is done):
+- D1. Questions as the only tests (§1.2, §1.9). The draft drops hypotheses, decision rules, numeric pass marks, the supervisor's review of
+  a design before it runs (with its repairs), same-claim pairs and --prediction-source; a question's direction against its base is its
+  expectation. Recommended: yes. It is the reading under which items 3 and 6 and answers 3 and 6 fit together (a passed test = a question
+  whose runs all went as expected); it ends "failed only on its pass mark" (47% of failed tests today) by construction; and it keeps one
+  supervisor call a round. Cost: no numeric prediction inside the session (the report's prediction stays), and no check of a design before
+  it runs (a poor question costs part of one round, about 4 minutes of machine time).
+- D2. The idea gate (gate 0). The draft drops it. Recommended: keep it inside the single call (§1.5 item 7), a defect kept as a note on
+  the idea and a repeat joined as today; no call of its own.
+- D3. The look-for paragraph (the operator's words of 12-13). The draft cuts it. Recommended: keep it (347 characters; 4,097 to spare).
+  The row answers its four ways of looking; the paragraph is what tells the model to use them.
+- D4. Where the call sits. Recommended: after each round, so each turn's rows arrive with their review. The other order (after the reply,
+  with the next round running meanwhile) saves about 17 minutes a session but shows each review a turn late.
+- D5. What A6 judges on. "Accounted" is 94-97% today, so it can only guard. Recommended: report all three counts and judge on
+  "explained" by matching (loose and strict), with "accounted" as the guard.
+- D6. Size and order. Recommended: 6 rounds of 16 (78-109 minutes a session, up to 96 runs; 8 rounds add about 24 minutes), and the
+  inflow in the order the facts were written (the researcher's from its reply, then the supervisor's from the call).
