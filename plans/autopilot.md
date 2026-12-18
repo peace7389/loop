@@ -57,7 +57,13 @@ gap with PAUSE, instructions within 10,500 characters: 9,847 now, so (a) has abo
   strict and literal, JSON), the score file, the HISTORY row, this plan's table row, the direct counts, commit by pathspec, push. Must
   not delay the next session's start; a failure is logged and left for me.
 
-Branches for this work are named bundle-* and recorded here as they are made. Worktrees under the scratchpad are lost on a reboot:
+Branches (12-18 19:20): `bundle` (fb53f10b, pushed) = main + keep-open-3 + shown-same-form, conflicts resolved, runner accepts
+shown_same_answer, the five after_s089 checks PASS (form checks still to run on the final tree). Worktree
+/tmp/claude-406613322/s/577638256931/scratchpad/wt_bundle. Builders (subagents, rules in that scratchpad's brief_common.md) each on a
+branch from bundle: bundle-report-lines (3a), bundle-turn-lines (3b + 3c), bundle-names (3d + 3e), bundle-close-part (3f),
+bundle-runner (5). Then one integration step: merge them into bundle, add the plumbing for every new switch (control.py fields,
+runner SWITCHES, the page's boxes, common.py), all checks + form checks once, then in a gap: PAUSE, merge bundle into main, restart
+control + runner, current_setup.json with everything on, delete PAUSE. Worktrees under the scratchpad are lost on a reboot:
 everything is pushed.
 
 ## If I have just (re)started
