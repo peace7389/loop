@@ -859,6 +859,121 @@ def instrument_line(r, newest=False):
         return head + "; its code:\n    " + str(b.get("code")).replace("\n", "\n    ")
     return head + f"; its code: {len(str(b.get('code')))} characters (kept in the ledger)"
 
+# ---- --gap-limit (the operator's decision 3c of 2026-12-18, queue item 3; F4 of the review of s101-s116): seven of eleven reports named reordering
+# as a cause for the local flows, though the runs hold at most 29,609 packets out of order against a reorder buffer of 262,144, and no tool result
+# showed the buffer beside a gap. With the switch on, every reorder gap in packets that the agents are shown stands beside its run's reorder buffer
+# (reorderPkts), "29609 of 262144 (11%)": the measures GAPS in evidence lines, a simulation's line and the metrics tool; each flow's gap in the
+# picture; the flows' FLOW_GAPS in a series of the flows record, in measure over the flows (a statistic that keeps the unit) and in an experiment's
+# own measurement of that kind. Only what is shown changes: every record keeps its numbers as stored. Off: every text as before.
+GAP_LIMIT = {"on": False}
+GAPS = ("max_reorder_pkts", "max_gap_local_pkts", "max_gap_cross_pkts")   # a simulation's measures that are gaps in packets
+FLOW_GAPS = ("max_reorder_pkts", "max_gap_pkts")                         # the flows record's
+GAP_STATS = ("min", "max", "mean", "p05", "p50", "p95")                    # over the flows, those that keep the unit (not sum)
+
+
+def _num(v):
+    return type(v) in (int, float)
+
+
+def gap_of(n, limit):
+    """What follows a gap of n packets: "of 262144 (11%)", limit being its run's reorderPkts."""
+    if not limit or limit <= 0:
+        return "of 0 (no reorder buffer)"
+    p = 100.0 * float(n) / float(limit)
+    pct = "0" if p == 0 else f"{p:.0f}" if p >= 9.5 else f"{p:.1f}" if p >= 0.95 else f"{p:.2f}" if p >= 0.005 else "<0.01"
+    return f"of {int(limit) if float(limit).is_integer() else limit} ({pct}%)"
+
+
+def gap_said(n, limit):
+    """A gap with its limit, as a JSON reading gets it: "29609 of 262144 (11%)"."""
+    return f"{int(n) if float(n).is_integer() else round(float(n), 1)} {gap_of(n, limit)}"
+
+
+def run_limit(ledger, run):
+    """A run's reorder buffer (its params' reorderPkts), from its simulation record; None if none says it. ledger: the records, or {id: record}."""
+    for q in (ledger.values() if isinstance(ledger, dict) else ledger):
+        if q["type"] == "simulation" and q["body"].get("run_id") == run and _num((q["body"].get("params") or {}).get("reorderPkts")):
+            return q["body"]["params"]["reorderPkts"]
+    return None
+
+
+def gap_names(ledger, xid):
+    """The gaps an experiment's evidence lines show: GAPS, and its own measurements of a flows' gap by a statistic that keeps the unit."""
+    x = next((r for r in ledger if r["type"] == "experiment" and r["id"] == xid), None)
+    own = [m["name"] for m in ((x or {}).get("body") or {}).get("measurements") or [] if isinstance(m, dict) and isinstance(m.get("name"), str)
+           and str(m.get("of")).strip() in FLOW_GAPS and m.get("stat") in GAP_STATS and m.get("over") == "flows"]
+    return GAPS + tuple(own)
+
+
+def gap_line(line, limit, names=GAPS):
+    """An evidence line (label run settings | measured) with each gap of its measured part beside the reorder buffer."""
+    head, sep, tail = line.rpartition(" | ")   # the measured part is after the last " | " (a fixed setting's reason may hold one)
+    if not sep or not _num(limit):
+        return line
+    rx = r"(?<![\w.])(" + "|".join(map(re.escape, names)) + r")=(\d+(?:\.\d+)?)(?![\w.])"
+    return head + sep + re.sub(rx, lambda m: f"{m.group(0)} {gap_of(float(m.group(2)), limit)}", tail)
+
+
+def ev_lines(e, ledger, sims=None):
+    """An evidence record's lines as the agents are shown them: as stored; --gap-limit on: each gap beside its simulation's reorder buffer."""
+    if not GAP_LIMIT["on"]:
+        return e["body"]["lines"]
+    names = gap_names(ledger, e["body"].get("experiment"))
+    return [gap_line(l, (((s or {}).get("body") or {}).get("params") or {}).get("reorderPkts"), names) for l, s in zip(e["body"]["lines"], (sims or line_sims(ledger))(e))]
+
+
+def ev_shown(e, ledger):
+    """An evidence record as shown (ev_lines): itself when off."""
+    return {**e, "body": {**e["body"], "lines": ev_lines(e, ledger)}} if GAP_LIMIT["on"] and e["type"] == "evidence" else e
+
+
+def _gaps_json(text, limit):
+    """A JSON text (perhaps cut) with each of GAPS as "29609 of 262144 (11%)"; a number the cut stops in is left as it is."""
+    rx = r'"(' + "|".join(GAPS) + r')": (\d+(?:\.\d+)?)(?=[,}\]])'
+    return re.sub(rx, lambda x: f'"{x.group(1)}": "{gap_said(float(x.group(2)), limit)}"', text)
+
+
+def _run_gaps(seg):
+    """One run of list_runs' answer (its id, params and metrics): its gaps beside its own reorderPkts."""
+    m = re.search(r'"reorderPkts": (\d+(?:\.\d+)?)(?=[,}])', seg)
+    return _gaps_json(seg, float(m.group(1))) if m else seg
+
+
+def gap_reading(r, by, text, cut):
+    """A reading's text as shown (--gap-limit on): the gaps of the metrics tool and of list_runs (each run's own), measure's value over the flows
+    of a flows' gap, and the gap columns of a series of the flows record, each beside the run's reorder buffer. cut: the text is cut, so its last
+    line may stop inside a number. Off: text."""
+    if not GAP_LIMIT["on"]:
+        return text
+    tool, args = r["body"].get("tool"), (by.get(r.get("parent")) or {}).get("body", {}).get("args") or {}
+    if tool == "list_runs" and not text.startswith("error"):
+        return "".join(_run_gaps(s) for s in re.split(r'(?=\{"id": ")', text))
+    limit = run_limit(by, args.get("run_id")) if isinstance(args, dict) else None
+    if limit is None or text.startswith("error"):
+        return text
+    if tool == "metrics":
+        return _gaps_json(text, limit)
+    if tool == "measure":
+        try:
+            d = json.loads(text)
+        except ValueError:
+            return text
+        if not isinstance(d, dict):
+            return text
+        if str(d.get("of")).strip() in FLOW_GAPS and d.get("over") == "flows" and d.get("stat") in GAP_STATS and _num(d.get("value")):
+            return json.dumps({k2: v2 for k, v in d.items() for k2, v2 in ([(k, v), ("against_reorderPkts", gap_said(v, limit))] if k == "value" else [(k, v)])})
+        return text
+    rows = text.split("\n")
+    cols = rows[0].split(",")
+    if tool != "series" or args.get("record") != "flows" or not set(cols) & set(FLOW_GAPS):
+        return text
+    at = [i for i, c in enumerate(cols) if c in FLOW_GAPS]
+    def row(x):
+        v = x.split(",")
+        return ",".join(f"{c} {gap_of(float(c), limit)}" if i in at and re.fullmatch(r"\d+(\.\d+)?", c) else c for i, c in enumerate(v)) if len(v) == len(cols) else x
+    return "\n".join([rows[0]] + [row(x) if k < len(rows) - 1 or not cut else x for k, x in enumerate(rows[1:], 1)])
+
+
 READINGS_ROOM = 40_000   # characters of readings given in full; past it, the older long ones are shortened (reading_forms)
 def reading(r, by, short=False):
     """One reading: what a tool returned when the researcher looked, with its id, its turn, the tool and its arguments, in full up to CAP characters
@@ -868,8 +983,8 @@ def reading(r, by, short=False):
     out, args = str(r["body"].get("result")), json.dumps((by.get(r.get("parent")) or {}).get("body", {}).get("args") or {})
     head = f"[{r['id']}] turn {r['turn']} reading {r['body'].get('tool')}({args}) returned:\n    "
     if short and len(out) > 1500:
-        return head + out[:600].replace("\n", "\n    ") + f"\n    (... {len(out) - 600} more characters of this reading are left out here, to keep the ledger within its size: ask again with the same request for the whole of it)"
-    return head + out[:CAP].replace("\n", "\n    ") + (f"\n    (cut here: {len(out)} characters in all)" if len(out) > CAP else "")
+        return head + gap_reading(r, by, out[:600], True).replace("\n", "\n    ") + f"\n    (... {len(out) - 600} more characters of this reading are left out here, to keep the ledger within its size: ask again with the same request for the whole of it)"
+    return head + gap_reading(r, by, out[:CAP], len(out) > CAP).replace("\n", "\n    ") + (f"\n    (cut here: {len(out)} characters in all)" if len(out) > CAP else "")
 
 def reading_forms(ledger):
     """Each reading's text as the researcher and the supervisor are given it, by its id. While the readings together hold at most READINGS_ROOM
@@ -913,7 +1028,7 @@ def render(ledger, readings=True, rethinks=True, supervised=False):
         elif r["type"] == "evidence" and PICTURE["on"]:   # --picture on: each simulation's line, and under it its picture
             out.append(f"[{r['id']}] turn {r['turn']} evidence " + evidence_pictured(r, ledger, seen))
         elif r["type"] not in HIDDEN:
-            out.append(f"[{r['id']}] turn {r['turn']} {r['type']} " + shown(r, st)[:CAP])
+            out.append(f"[{r['id']}] turn {r['turn']} {r['type']} " + shown(ev_shown(r, ledger), st)[:CAP])   # ev_shown: --gap-limit on
     nb = notebook_block(ledger)   # the researcher's latest notebook, last; none without --notebook on, and the text is as before
     if nb:
         out.append(nb)
@@ -1868,9 +1983,10 @@ def _measured(ledger, only=None, labels=None, others=False, pictures=False, seen
     if pictures and PICTURE["on"]:
         sims, by, seen = line_sims(ledger), {r["id"]: r for r in ledger}, set() if seen is None else seen
         rows = [(f"  [{r['id']}] " + l, s) for r in ledger if r["type"] == "evidence" and (only is None or r["body"]["experiment"] == only)
-                for l, s in zip(r["body"]["lines"], sims(r)) if labels is None or named(l) != others][-60:]
+                for l, s in zip(ev_lines(r, ledger, sims), sims(r)) if labels is None or named(l) != others][-60:]   # ev_lines: --gap-limit on
         return "\n".join(x for t, s in rows for x in [t] + picture_block(s, by, seen, "    ")) or "  (nothing yet)"
-    lines = [f"  [{r['id']}] " + l for r in ledger if r["type"] == "evidence" and (only is None or r["body"]["experiment"] == only) for l in r["body"]["lines"] if labels is None or named(l) != others]
+    sims = line_sims(ledger) if GAP_LIMIT["on"] else None
+    lines = [f"  [{r['id']}] " + l for r in ledger if r["type"] == "evidence" and (only is None or r["body"]["experiment"] == only) for l in ev_lines(r, ledger, sims) if labels is None or named(l) != others]
     return "\n".join(lines[-60:]) or "  (nothing yet)"
 
 
@@ -1995,11 +2111,13 @@ def record_line(r, ledger):
     flat = lambda v: " ".join(str(v).split())
     b = r["body"]
     if r["type"] == "evidence":
-        return f"[{r['id']}] measured in {b['experiment']}:\n" + "\n".join("    " + l for l in b["lines"])
+        return f"[{r['id']}] measured in {b['experiment']}:\n" + "\n".join("    " + l for l in ev_lines(r, ledger))   # ev_lines: --gap-limit on
     if r["type"] == "instrument":   # --instruments on: its code was the supervisor's to review before it was built
         return instrument_line(r)
     if r["type"] == "simulation":
-        return f"[{r['id']}] simulation {b.get('label')} {{{', '.join(f'{k}={v}' for k, v in (b.get('params') or {}).items())}}} | " + " ".join(f"{k}={v}" for k, v in (b.get("metrics") or {}).items())
+        lim, gaps = ((b.get("params") or {}).get("reorderPkts"), gap_names(ledger, r.get("parent"))) if GAP_LIMIT["on"] else (None, ())   # --gap-limit on: each gap beside the run's reorder buffer
+        return (f"[{r['id']}] simulation {b.get('label')} {{{', '.join(f'{k}={v}' for k, v in (b.get('params') or {}).items())}}} | "
+                + " ".join(f"{k}={v}" + (f" {gap_of(v, lim)}" if k in gaps and _num(v) and _num(lim) else "") for k, v in (b.get("metrics") or {}).items()))
     if r["type"] == "check":
         return f"[{r['id']}] check for {b['for']}: {flat(b['decision_rule'])}  ->  {b['with_numbers']}  :  {b['result'].upper()}"
     if r["type"] == "result":   # in full, as the researcher's ledger holds it (until 2026-11-22: one line of 1,500 characters)
@@ -4623,6 +4741,81 @@ def untested_part(ledger, mode):
             + "; ".join(f"{f}{f' ({_cut(n, 60)})' if n else ''}: {', '.join(ys)}" for f, n, ys in rows) + ".\n\n")
 
 
+# --not-yet-run (the operator's decision 3b of 2026-12-18; F3 of the review of s101-s116): in eighteen sessions of long-cable-compare-3 none ran
+# ecmp or dctcp at 1 km, though the task compares 1 km with 1,000 km, and 55 % of the simulations changed fixed settings. With the switch on, each
+# turn that may still run simulations lists, before the budget, the brief's own settings no simulation of the session has run: the defaults and each
+# choice of each choice knob on its own (the other knobs at their defaults), at each value the brief names for a range knob (named_values: crossSiteKm
+# at 1 and 1000, from the task's "1 km" and "1,000 km"). A range knob the brief names no value of is left out (held at its default); a range is never
+# stepped through. A simulation with a fixed setting changed, a changed network or no result runs no brief setting. Nothing when all have run.
+NOT_RUN = {"on": False}
+
+
+def _same(a, b):
+    """Two values of a setting alike: numbers within rounding (1.0 and 1), else as texts."""
+    return abs(a - b) <= 1e-9 * max(1.0, abs(b)) if _num(a) and _num(b) else str(a) == str(b)
+
+
+def _val(v):
+    return str(int(v)) if _num(v) and float(v).is_integer() else str(v)
+
+
+def named_values(brief, k):
+    """The values the brief names for its range knob k: the numbers its task or the knob's meaning writes in the knob's unit (the unit of
+    rdma.SETTINGS' label, "cable between sites (km)": "1 km", "1,000 km"), within the knob's range, ascending. [] when it names none."""
+    s, m = brief["knobs"][k], re.search(r"\(([^()]+)\)\s*$", str((rdma.SETTINGS.get(k) or ("", "", ""))[2]))
+    if not m or not (_num(s.get("min")) and _num(s.get("max"))):
+        return []
+    text = f"{brief.get('task') or ''} {s.get('meaning') or ''}"
+    got = {float(n.replace(",", "")) for n in re.findall(r"(?<![\w.,])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*" + re.escape(m.group(1)) + r"\b", text)}
+    return sorted(v for v in got if s["min"] <= v <= s["max"])
+
+
+def brief_settings(brief):
+    """The brief's own settings: [(point, [(name, {knob: value})])], a point ("crossSiteKm=1") for each combination of the values named for range
+    knobs ("" when none is named), under it the defaults and each other choice of each choice knob, the other knobs at their defaults."""
+    kn = brief.get("knobs") or {}
+    axes = {k: v for k, v in ((k, named_values(brief, k)) for k, s in kn.items() if "choices" not in s) if v}
+    points = [{}]
+    for k, vs in axes.items():
+        points = [{**p, k: v} for p in points for v in vs]
+    out = []
+    for p in points:
+        at = {**{k: s["default"] for k, s in kn.items()}, **p}
+        out.append((", ".join(f"{k}={_val(v)}" for k, v in p.items()), [("the defaults", at)] + [(f"{k}={c}", {**at, k: c}) for k, s in kn.items() if "choices" in s
+                                                                                               for c in s["choices"] if not _same(c, s["default"])]))
+    return out
+
+
+def brief_setting_of(sim, brief):
+    """The knobs of a simulation that ran on the brief's own fixed settings, {knob: value}; None for one with a fixed setting changed (its params
+    against the brief's system), a changed network or no result."""
+    b = sim.get("body") or {}
+    p = b.get("params") or {}
+    if "metrics" not in b or b.get("structure") or b.get("fixed_changed") or any(k in p and not _same(p[k], v) for k, v in (brief.get("system") or {}).items()):
+        return None
+    return {k: p.get(k) for k in brief.get("knobs") or {}}
+
+
+def not_run(ledger, brief):
+    """[(point, [the names of its settings no simulation has run yet])], the points with any left."""
+    ran = [x for x in (brief_setting_of(r, brief) for r in ledger if r["type"] == "simulation") if x is not None]
+    out = []
+    for point, rows in brief_settings(brief):
+        left = [name for name, want in rows if not any(all(_same(x.get(k), v) for k, v in want.items()) for x in ran)]
+        if left:
+            out.append((point, left))
+    return out
+
+
+def not_run_part(ledger, brief, mode):
+    """--not-yet-run on: the line before the budget, or "" (off, all run, or a turn that runs no new simulation)."""
+    rows = not_run(ledger, brief) if NOT_RUN["on"] and mode is None else []
+    if not rows:
+        return ""
+    return (f"BRIEF SETTINGS NOT RUN YET (the other knobs at their defaults{', no fixed setting changed' if FIXED['on'] else ''}; running one is your choice): "
+            + "; ".join(f"{p}: {', '.join(left)}" if p else ", ".join(left) for p, left in rows) + ".\n\n")
+
+
 def ideas_block(ledger):
     """--ideas on: the list at the top of every turn, under the findings: each guess with the result it explains and its standing."""
     ideas = idea_list(ledger)
@@ -5723,13 +5916,15 @@ def picture_block(sim, by, seen, indent):
         return [f"{indent}its picture: under {first['id']}"]
     seen.add(first["id"])
     b = first["body"]
-    return [indent + x for x in picture.text(b["picture"], f"{first['id']} {b.get('label')} ({b.get('run_id')})")]
+    lim = (b.get("params") or {}).get("reorderPkts")
+    gap = {"gap": lambda n: gap_of(n, lim)} if GAP_LIMIT["on"] and _num(lim) else {}   # --gap-limit on: each flow's gap beside the run's reorder buffer
+    return [indent + x for x in picture.text(b["picture"], f"{first['id']} {b.get('label')} ({b.get('run_id')})", **gap)]
 
 
 def evidence_pictured(e, ledger, seen):
     """An evidence record as the researcher's ledger text shows it (shown) with each simulation's picture under its line (--picture on)."""
     sims, by = line_sims(ledger), {q["id"]: q for q in ledger}
-    return "\n".join([shown(e, {}).split("\n", 1)[0]] + [x for l, s in zip(e["body"]["lines"], sims(e)) for x in ["    " + l] + picture_block(s, by, seen, "      ")])
+    return "\n".join([shown(e, {}).split("\n", 1)[0]] + [x for l, s in zip(ev_lines(e, ledger, sims), sims(e)) for x in ["    " + l] + picture_block(s, by, seen, "      ")])
 
 
 def cited_pictured(r, text, ledger, seen):
@@ -5900,6 +6095,13 @@ def main():
     ap.add_argument("--keep-open", choices=["on", "off"], help="a new session with --test-look on (after s089, 2026-12-15): on: a guess that revises an idea "
                     "whose only failed tests decided only the prediction (the supervisor's look) is recorded beside it, and the idea stays open, with a note; off: "
                     "a revision closes the idea it revises, as before. Default off. A session that is continued keeps its own")
+    ap.add_argument("--not-yet-run", choices=["on", "off"], help="a new session of an RDMA brief (3b of the operator's decisions of 2026-12-18): on: each turn "
+                    "that may still run simulations lists, before the budget, the brief's own settings no simulation has run yet (the defaults and each choice of a "
+                    "choice knob, the other knobs at their defaults, at each value the brief names for a range knob; a simulation with a fixed setting changed does "
+                    "not count). Default off. A session that is continued keeps its own")
+    ap.add_argument("--gap-limit", choices=["on", "off"], help="a new session of an RDMA brief (3c of the operator's decisions of 2026-12-18, queue item 3): "
+                    "on: every reorder gap in packets the agents are shown (evidence lines, pictures, readings) stands beside its run's reorder buffer, "
+                    "\"29609 of 262144 (11%%)\"; the records keep their numbers. Default off. A session that is continued keeps its own")
     ap.add_argument("--findings-all", choices=["on", "off"], help="a new session (the operator, 2026-12-13): on: the supervisor's looks raise as many findings as it "
                     "sees, the most important first (the one that concerns the largest part of the result on top), and the researcher is shown them in that order; "
                     "off: at most 2 a look, as before. Default off. A session that is continued keeps its own")
@@ -6078,7 +6280,8 @@ def main():
         ap.error(f"session {SID} works {'without' if kept_fa else 'with'} a cap of 2 on the supervisor's findings a look, so --findings-all {a.findings_all} does not apply to it")
     FINDINGS_ALL["on"] = kept_fa if was else a.findings_all == "on"
     # the two fixes after s087 (2026-12-14): a new session takes --ground-restated and --findings-first; a continued one keeps its own
-    for sw, arg, key in ((GROUND_RESTATED, "ground_restated", "ground-restated"), (FINDINGS_FIRST, "findings_first", "findings-first"), (SHOWN_SAME, "shown_same_answer", "shown-same-answer"), (KEEP_OPEN, "keep_open", "keep-open")):
+    for sw, arg, key in ((GROUND_RESTATED, "ground_restated", "ground-restated"), (FINDINGS_FIRST, "findings_first", "findings-first"), (SHOWN_SAME, "shown_same_answer", "shown-same-answer"), (KEEP_OPEN, "keep_open", "keep-open"),
+                         (NOT_RUN, "not_yet_run", "not-yet-run"), (GAP_LIMIT, "gap_limit", "gap-limit")):
         kept = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get(arg, False)) if was else None
         if was and getattr(a, arg) and (getattr(a, arg) == "on") != kept:
             ap.error(f"session {SID} works with --{key} {'on' if kept else 'off'}, not {getattr(a, arg)}")
@@ -6091,6 +6294,11 @@ def main():
         (tools.SESSION / "runs").rmdir()
         tools.SESSION.rmdir()
         ap.error("--keep-open on needs --test-look on (it acts on the supervisor's look after each test)")
+    for sw, key in ((NOT_RUN, "not-yet-run"), (GAP_LIMIT, "gap-limit")):   # 3b and 3c of 2026-12-18; a new session: no empty folder is left behind
+        if sw["on"] and not was and not tools.is_rdma(brief):
+            (tools.SESSION / "runs").rmdir()
+            tools.SESSION.rmdir()
+            ap.error(f"--{key} on is for a brief of an RDMA network only (it reads the runs' settings{' and their reorder buffer' if sw is GAP_LIMIT else ''})")
     # a finding is closed only by a tested idea (2026-12-13): a new session takes --close-by-idea; a continued one keeps its own
     kept_cb = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("close_by_idea", False)) if was else None
     if was and a.close_by_idea and (a.close_by_idea == "on") != kept_cb:
@@ -6407,7 +6615,7 @@ def main():
         meta.write_text(json.dumps({"id": SID, "brief": brief["id"], "model": model, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                     "models": {"researcher": res_rec, **({"judge": dict(res_rec)} if arm == "hypotheses" and a.judge == "on" else {}),
                                                **({"supervisor": {"model": SUP["model"], "server": SERVERS[SUP["server"]], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), **({"temperature": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {})}} if arm == "supervised" else {})},
-                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"shown_same_answer": True} if SHOWN_SAME["on"] else {}), **({"keep_open": True} if KEEP_OPEN["on"] else {}), **({"evidence_checks": True} if EVIDENCE_CHECKS["on"] else {}), **({"run_labels": True} if RUN_LABELS["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"prediction_source": True} if PRED_SOURCE["on"] else {}), **({"number_context": True} if NUMBER_CONTEXT["on"] else {}), **({"untested_label": True} if UNTESTED_LABEL["on"] else {}), **({"untested_list": True} if UNTESTED_LIST["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"instrument_example": True} if example_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}), **({"idle_note": True} if IDLE_NOTE["on"] else {}),
+                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"shown_same_answer": True} if SHOWN_SAME["on"] else {}), **({"keep_open": True} if KEEP_OPEN["on"] else {}), **({"evidence_checks": True} if EVIDENCE_CHECKS["on"] else {}), **({"run_labels": True} if RUN_LABELS["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"prediction_source": True} if PRED_SOURCE["on"] else {}), **({"number_context": True} if NUMBER_CONTEXT["on"] else {}), **({"untested_label": True} if UNTESTED_LABEL["on"] else {}), **({"untested_list": True} if UNTESTED_LIST["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"instrument_example": True} if example_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}), **({"idle_note": True} if IDLE_NOTE["on"] else {}), **({"not_yet_run": True} if NOT_RUN["on"] else {}), **({"gap_limit": True} if GAP_LIMIT["on"] else {}),
                                               "researcher": {"model": RES["model"], "server_id": RES["server"], **({"providers": RES["providers"], "draft_rule": "on OpenRouter the harness ends the draft at draft_tokens, as the model server does"} if RES["server"] == "openrouter" else {}), **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature: the flag temperature is not sent"} if not RES["takes_temperature"] else {})},
                                               **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0 if SUP["takes_temperature"] else None, **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {}), **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": ("follows, honest, consistent" if no_rival else "follows, honest, consistent, correct") if competitors else "rival and defect", **({"rulings": "none: the harness rules from the checks (the no-rival mode)"} if no_rival else {}), "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)
@@ -6816,7 +7024,7 @@ def main():
             shown = {**brief, "how_to_run": HOW_TO_RUN["plain" if arm == "plain" else "other"]} if "how_to_run" in brief else brief
             if not asks_budget and shown["limits"].get("simulations") != budget:   # v2 (C9; s059: "limits": {"simulations": 20} beside "12 granted so far", in an arm that cannot ask for more)
                 shown = {**shown, "limits": {**shown["limits"], "simulations": budget}}
-            user = findings_block(ledger, turn, mode) + (ideas_block(ledger) if IDEAS["on"] else "") + (f"BRIEF:\n{json.dumps(shown, indent=1)}\n\n{settings_part(brief)}{fixed_part(brief)}{untested_part(ledger, mode)}SIMULATION BUDGET: " + (f"used up. THIS IS THE LAST TURN: no experiment is accepted{' and budget_request is no longer possible' if asks_budget else ''}. "
+            user = findings_block(ledger, turn, mode) + (ideas_block(ledger) if IDEAS["on"] else "") + (f"BRIEF:\n{json.dumps(shown, indent=1)}\n\n{settings_part(brief)}{fixed_part(brief)}{untested_part(ledger, mode)}{not_run_part(ledger, brief, mode)}SIMULATION BUDGET: " + (f"used up. THIS IS THE LAST TURN: no experiment is accepted{' and budget_request is no longer possible' if asks_budget else ''}. "
                     + last_ask if mode == "budget" else
                     f"closed. THIS IS THE LAST TURN: the last {UNUSABLE} turns gave no usable answer, so the session ends now. Only the final report (report) is accepted in this turn; "
                     "write it from what the ledger holds." if mode == "report" else
