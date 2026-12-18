@@ -101,7 +101,16 @@ already start up to 4 at once (s101-s117: median ~200 s at 1-4). Script: scratch
   close_rule C5, findings_all A5, run_start R3-R5 (scripted ns-3 sessions). Was: 3f. --close-part: a passed test whose look says it decides a part closes the finding about that part.
 - [ ] 4. The bundle: all of the above plus --shown-same-answer and --keep-open on, in checks/autopilot/current_setup.json, changed only
   between sessions; five main-brief runs, the hold-out every third as now; then judge by decision 1.
-- [ ] 5. The runner scores and files: when a session ends, build_blind, one blind scorer (Opus 5.5, the prompt of s089: two files only,
+- [x] 5 + condition 2 BUILT 12-18 (branch bundle-runner fd9afb53, pushed): runner.py pause rule ALWAYS ON (non-zero return code, a new
+  Traceback, session.json how 'harness error'/'model server error', no report, or its own stuck stop -> PAUSE with one line + log, start
+  nothing; also fixes 'ending': an outside stop wrote no 'stopped:' line); filing behind checks/autopilot/filing.json {"on": true}: after the
+  next start (or at a pause, if the session has a report) file_session.py runs build_blind, one scorer (claude -p, claude-opus-5-5, effort max
+  (a guess at how 12-18 ran), reads only the two files), sums checked, counts.jsonl line, HISTORY row, plan rows, commit of those 3 files
+  only (waits out the index lock), push. Prompts stored byte-for-byte (scorer_prompt_main.txt, scorer_prompt_holdout.txt); counts.jsonl
+  backfilled s088-s116 (matches the review: 12/18, 8/18, 11/18, 61/129). The filer files and prompts must be owner-only or the runner pauses
+  (CHECK the modes after the merge into main). test_runner 62/62, test_file_session 25/25. One real scorer call on R331: 430 s, $1.18; report
+  only 2.0 = stored; with b 2.0 vs stored 2.5 (point 1 no vs partly): THE SCORER ITSELF VARIES BY 0.5 ON THE SAME REPORT. Cost ~$1.2 a
+  session. The filer commits all of HISTORY.md and autopilot.md (commit my own edits at once). Was: 5. The runner scores and files: when a session ends, build_blind, one blind scorer (Opus 5.5, the prompt of s089: two files only,
   strict and literal, JSON), the score file, the HISTORY row, this plan's table row, the direct counts, commit by pathspec, push. Must
   not delay the next session's start; a failure is logged and left for me.
 
