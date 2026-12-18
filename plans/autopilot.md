@@ -481,7 +481,8 @@ Scores: report only (with b). "Mine" from plans/2026-12-11-baseline-comparison.m
 | s115 | length (hold-out) | kept setup on the hold-out | | 4.5 of 7 (4.5) | autopilot 27 | 11:45-13:48, 10 turns; points 3 and 5 yes |
 | s116 | compare-3 | kept setup, eighteenth run | | 2.0 (2.5) | autopilot 28 | 13:49-17:03, 11 turns; no, partly, yes, no, partly; default + minRateMbps 12500 (0.855) |
 | s117 | compare-3 | kept setup, nineteenth run | | 2.0 (3.0) | autopilot 29 | 12-18 17:04-20:55, 14 turns; partly, no, partly, yes, no; crossSiteKm 1000, routing adaptive, ccMode dctcp with startSpreadUs 30000 beside it (0.838); point 3 partly (partly), point 5 no (partly); prediction not another run's number; 4 of 13 tests failed only on their pass mark; 0 of 26 findings closed; 7 of 12 simulations changed a fixed setting; filed by the runner |
-| s118 | length (hold-out) | s117 + close_part, evidence_checks, gap_limit, keep_open, not_yet_run, report_lines, run_labels, shown_same_answer (the hold-out) | |  | autopilot 30 | started 12-18 20:59:37 by the runner (pid 828443) |
+| s118 | length (hold-out) | s117 + close_part, evidence_checks, gap_limit, keep_open, not_yet_run, report_lines, run_labels, shown_same_answer (the hold-out) | | 4.0 of 7 (4.0) | autopilot 30 | 12-18 20:59-23:20, 11 turns; partly, partly, yes, partly, partly, partly, partly; crossSiteKm 1.0, routing adaptive, reorderPkts 8192 (0.951); prediction not another run's number; 1 of 14 tests failed only on their pass mark; 2 of 18 findings closed; 0 of 12 simulations changed a fixed setting; filed by the runner |
+| s119 | compare-3 | as s118 | |  | autopilot 31 | started 12-18 23:22:02 by the runner (pid 1060942) |
 
 ## Queue of planned changes
 
