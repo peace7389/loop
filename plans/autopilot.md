@@ -108,8 +108,18 @@ plans/autopilot.md."**
 >
 > Reply with the "lossless" sentence you propose and anything in A that conflicts with the harness as it is.
 
-Status: saved 12-18; the "lossless" sentence proposed and A's conflicts answered in the conversation of 12-18 (waiting for the
-operator's OK on the sentence; no brief made yet).
+Status: saved 12-18. PROPOSED to the operator 12-18 (waiting for the OK; no brief made yet), for a new brief = long-cable-compare-3
+with two edits of its description (same network, same key): (1) "A lossless RDMA data-center network, a two-level fat tree:" ->
+"An RDMA data-center network, a two-level fat tree:"; (2) "The switches do not drop packets while they have room: a port whose queue
+grows too long tells the sender at the other end of its cable to pause (PFC) and keeps headroom for what is still on its way (headroom
+{headroom}, at most {headroomCapKb} KB a port where it is capped, {headroomFixedKb} KB where it is fixed); each switch has {bufferMb} MB of
+buffer." -> "The network is lossless only while headroom lasts: a port whose queue grows too long tells the sender at the other end of its
+cable to pause (PFC) and keeps headroom for what is still on its way, capped at {headroomCapKb} KB a port (headroom {headroom};
+{headroomFixedKb} KB where it is fixed), and a packet that arrives when that headroom is full is dropped; each switch has {bufferMb} MB of
+buffer." (checked: switch-mmu.cc CheckIngressAdmission drops "Headroom full"). Asked: the hold-out long-cable-length has the same
+wording: correct it too (same key KEY_length.md)? A's conflicts with today's harness were answered in the same reply (park gate,
+per-turn decisions, close-part without a proposal, the report's harness-added findings, who adds facts, per-run expectation, no cap,
+instruction room).
 
 Deploy timing: no idle machine waiting for the integration: if s117 ends first, s118 runs on the kept setup (one more baseline run)
 and the bundle goes live in the gap after it.
