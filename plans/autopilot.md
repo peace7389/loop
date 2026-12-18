@@ -46,7 +46,12 @@ The operator, 12-18 ~19:35, three more conditions before the bundle goes live (v
 > one of us looks.
 > 3. --not-yet-run: for a range setting such as crossSiteKm, list only the brief's named values, not every value.
 
-Status of these: [ ] 1: a replay tool is being built (branch bundle-crash-replay: checks/after_s116/crash_replay.py runs the
+Status of these: [~] 1: TOOL BUILT AND PROVEN 12-18 (bundle-crash-replay 5ddd0191, pushed; only adds checks/after_s116/crash_replay.py;
+run with /home/chunguck.kim/miniforge3/bin/python3 -I from checks/after_s116: `crash_replay.py SCRATCH s104,s111,s106,s112 --body
+../autopilot/current_setup.json --keep-open on ...`, ~2 s a session, s106 11 s): own flags reproduce every ledger record (507/507,
+472/472, 455/455, 404/404, 0 fallbacks); kept setup + keep_open + shown_same_answer: all four PASS; s090 on the pre-fix tree raises
+KeyError 'window' in turn 4 as on 12-15 (caught). Cannot reach: model-server request code, the simulator's own runs, the instrument
+compiler, control.py beyond body->flags, threads. Left: the run on the integrated tree with every switch on. Was: a replay tool is being built (branch bundle-crash-replay: checks/after_s116/crash_replay.py runs the
 loop with model calls answered from the stored answers only and simulations/instruments from stored runs); run it on the integrated
 tree with every switch on for s104 (instruments), s111 (report retries), s106, s112 (instruments, hold-out) before the merge into
 main · [ ] 2: sent to the bundle-runner builder (PAUSE with a reason line on a non-zero exit, a new Traceback or no report) ·
