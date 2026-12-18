@@ -46,9 +46,11 @@ The operator, 12-18 ~19:35, three more conditions before the bundle goes live (v
 > one of us looks.
 > 3. --not-yet-run: for a range setting such as crossSiteKm, list only the brief's named values, not every value.
 
-Status of these: [ ] 1 (mine, on the integrated bundle tree, before the merge into main; candidates: s106 + s112 or s109 hold-out,
-s104 (instrument I1 ran) + s111 (refused/held-back report) main) · [ ] 2 (sent to the bundle-runner builder) · [ ] 3 (sent to the
-bundle-turn-lines builder).
+Status of these: [ ] 1: a replay tool is being built (branch bundle-crash-replay: checks/after_s116/crash_replay.py runs the
+loop with model calls answered from the stored answers only and simulations/instruments from stored runs); run it on the integrated
+tree with every switch on for s104 (instruments), s111 (report retries), s106, s112 (instruments, hold-out) before the merge into
+main · [ ] 2: sent to the bundle-runner builder (PAUSE with a reason line on a non-zero exit, a new Traceback or no report) ·
+[ ] 3: sent to the bundle-turn-lines builder (named values only; a range with none is left out).
 
 **Status of the work** (update each line as it moves; newest state wins):
 - [x] The 16 verdicts are in ~/research/tools/autopilot/blind/scores/ (36 files), 12-18 19:07.
