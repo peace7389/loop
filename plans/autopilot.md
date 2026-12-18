@@ -141,6 +141,31 @@ how many rows are flagged per round, auto-park skipping facts a question in flig
 supervisor call per turn for all of it, the measure's denominator, the brief change confounded with the rounds mode. Asked: make the
 two briefs now?
 
+**The operator, 12-18 ~20:40 (verbatim; decisions, applied):**
+
+> Good work on the bundle. Go live after s117 as planned. One question: does the runner now pause after a single bundle session that
+> ends with a harness error or no report? Confirm before you remove the pause file.
+> Yes, make the two corrected briefs now, and write points 1-8 into the rounds plan with your adjustments, with these changes:
+> - Your 2: flagged rows and new facts beyond the limit of 3 wait in order for the next turn; they are not discarded.
+> - Your 5: yes, a reading the supervisor agrees with counts as a removal proposal.
+> - Your 7: accepted. Report facts raised per session in the rounds baseline against today's (about 20); a sharp fall means the single
+> call misses things.
+> - Your 8: first check whether the 18 baseline reports name F ids in the researcher's own lines at all. If they mostly cite run and
+> record ids, the baseline must be counted by matching each fact's runs and records, or the gain will only reflect the new format.
+> - Your 10: accept the overlap. Note in the plan that a change in "reports naming the drops" can't be credited to the rounds mode alone.
+
+My adjustments the operator accepted unchanged: 1 a re-open counts as a new fact, at most one re-open a turn, a fact parked by the cap
+is re-opened only by the researcher; 3 auto-park skips facts a question in the current round names; 4 "same" = within +-0.01 of the
+task's measure, the direction always about that measure; 6 a confirmed idea's facts are removed only when the supervisor names them;
+9 each report line may name a list of F ids.
+DONE 12-18 20:45: briefs/long-cable-compare-4.json and briefs/long-cable-length-2.json (= compare-3 / length with only the id and the
+two description sentences changed; used only from the rounds baseline on; at the rounds build the runner (MAIN, HOLDOUT), build_blind /
+file_session (key by brief) and checks/keys/<brief> must learn the new ids). Rounds plan: being written (plans/2026-12-18-rounds-plan.md).
+Answer to the question (checked in bundle's runner.py trouble(), called for the newest session at every check): yes, ONE session that
+ends with a non-zero return code, a new Traceback in its log, session.json how harness/model server error, or no report (report.json +
+a report record) writes PAUSE with a reason and starts nothing until a person deletes PAUSE; a session with a report is still filed.
+To confirm on main after the merge, before rm PAUSE: test_runner.py from the merged tree.
+
 Deploy timing: no idle machine waiting for the integration: if s117 ends first, s118 runs on the kept setup (one more baseline run)
 and the bundle goes live in the gap after it.
 
