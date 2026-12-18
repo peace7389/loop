@@ -57,6 +57,12 @@ tree with every switch on for s104 (instruments), s111 (report retries), s106, s
 main · [ ] 2: sent to the bundle-runner builder (PAUSE with a reason line on a non-zero exit, a new Traceback or no report) ·
 [ ] 3: sent to the bundle-turn-lines builder (named values only; a range with none is left out).
 
+**Measured 12-18 19:21-19:48 (the operator asked; nothing built):** machine 256 threads (2 x EPYC 7742, 128 cores), 2,015 GB; during
+s117 (model phase) busy 7.6 threads mean (p95 9.2), 1,758 GB available (model server ~3 cores, 72 GB; other lab users ~3 cores, 93 GB).
+One default 1,000 km run (s116 r001's settings, 300 ms): 1 core at 100%, 1.04 GB peak, 0.5 MB out, goodput 0.7582 as stored. Wall time
+with N at once: 1 -> 226.6 s; 4 -> 225.8 (223-230); 8 -> 227.3 (223-233); 16 -> 228.0 (223-240), i.e. no slowdown up to 16. Sessions
+already start up to 4 at once (s101-s117: median ~200 s at 1-4). Script: scratchpad simload/measure.py (not in the repo).
+
 **Status of the work** (update each line as it moves; newest state wins):
 - [x] The 16 verdicts are in ~/research/tools/autopilot/blind/scores/ (36 files), 12-18 19:07.
 - [ ] 2. Merge shown-same-form (5acbee4, the box of --shown-same-answer; committed, unchecked) and keep-open-3 (= keep-open-2 + main +
