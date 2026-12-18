@@ -57,6 +57,28 @@ tree with every switch on for s104 (instruments), s111 (report retries), s106, s
 main · [ ] 2: sent to the bundle-runner builder (PAUSE with a reason line on a non-zero exit, a new Traceback or no report) ·
 [ ] 3: sent to the bundle-turn-lines builder (named values only; a range with none is left out).
 
+**PENDING (12-18 ~20:05): the operator asked "Review this after finishing" over a design (verbatim below).** After the bundle is
+integrated and deployed: EVALUATE it (judge, point out problems; "review this" = evaluate and ask before acting), and write the plan
+it asks for (design only, plans/<date>-rounds-plan.md; nothing built until after the bundle's five runs), with the row for three stored
+runs (a healthy one, an HPCC collapse, a DCTCP run) and estimates of the session's length and its longest message.
+
+> Thanks. For the rounds plan (design only; build after the bundle's five runs):
+> 1. Batch size 16 per round to start, at lower priority, since the machine is shared.
+> 2. The model chooses every simulation. The harness runs no grid of its own and nothing in the background.
+> 3. Every simulation names the question it answers, and a short "vary" form expands into the runs.
+> 4. Results come back as one row per run, about 100 characters: only the settings that differ from the comparison run; the task's
+> measure and its change against that run; local, cross-site and worst-flow shares; one word for the shape over time (steady, climbing,
+> falling, collapsed); and an "unusual" column holding the outputs that moved most against the comparison run and any counter that
+> went from zero to non-zero. Choose "unusual" by that mechanical rule, not from a list of known problems and never from an answer key.
+> 5. Details on request, in two further levels: one run's per-flow and per-port tables, then its timeline or an instrument.
+> 6. The supervisor reviews each question, not each simulation.
+> 7. The last round is reserved for testing the report's main reasons.
+> In the plan, show the row for three stored runs (a healthy one, an HPCC collapse and a DCTCP run), and estimate the session's length
+> and the size of its longest message.
+
+Deploy timing: no idle machine waiting for the integration: if s117 ends first, s118 runs on the kept setup (one more baseline run)
+and the bundle goes live in the gap after it.
+
 **Measured 12-18 19:21-19:48 (the operator asked; nothing built):** machine 256 threads (2 x EPYC 7742, 128 cores), 2,015 GB; during
 s117 (model phase) busy 7.6 threads mean (p95 9.2), 1,758 GB available (model server ~3 cores, 72 GB; other lab users ~3 cores, 93 GB).
 One default 1,000 km run (s116 r001's settings, 300 ms): 1 core at 100%, 1.04 GB peak, 0.5 MB out, goodput 0.7582 as stored. Wall time
