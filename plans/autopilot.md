@@ -489,7 +489,8 @@ Scores: report only (with b). "Mine" from plans/2026-12-11-baseline-comparison.m
 | s116 | compare-3 | kept setup, eighteenth run | | 2.0 (2.5) | autopilot 28 | 13:49-17:03, 11 turns; no, partly, yes, no, partly; default + minRateMbps 12500 (0.855) |
 | s117 | compare-3 | kept setup, nineteenth run | | 2.0 (3.0) | autopilot 29 | 12-18 17:04-20:55, 14 turns; partly, no, partly, yes, no; crossSiteKm 1000, routing adaptive, ccMode dctcp with startSpreadUs 30000 beside it (0.838); point 3 partly (partly), point 5 no (partly); prediction not another run's number; 4 of 13 tests failed only on their pass mark; 0 of 26 findings closed; 7 of 12 simulations changed a fixed setting; filed by the runner |
 | s118 | length (hold-out) | s117 + close_part, evidence_checks, gap_limit, keep_open, not_yet_run, report_lines, run_labels, shown_same_answer (the hold-out) | | 4.0 of 7 (4.0) | autopilot 30 | 12-18 20:59-23:20, 11 turns; partly, partly, yes, partly, partly, partly, partly; crossSiteKm 1.0, routing adaptive, reorderPkts 8192 (0.951); prediction not another run's number; 1 of 14 tests failed only on their pass mark; 2 of 18 findings closed; 0 of 12 simulations changed a fixed setting; filed by the runner |
-| s119 | compare-3 | as s118 | |  | autopilot 31 | started 12-18 23:22:02 by the runner (pid 1060942) |
+| s119 | compare-3 | as s118 | | 1.5 (1.5) | autopilot 31 | 12-18 23:22-01:29, 9 turns; no, partly, yes, no, no; crossSiteKm 1000, routing adaptive, ccMode dctcp with kmaxKb 3200 beside it (0.823); point 3 yes (yes), point 5 no (no); prediction 0.95 = another run's number (r003 0.951); 6 of 13 tests failed only on their pass mark; 5 of 15 findings closed; 6 of 11 simulations changed a fixed setting; filed by the runner |
+| s120 | compare-3 | as s119 | |  | autopilot 32 | started 12-19 01:30:52 by the runner (pid 1276282) |
 
 ## Queue of planned changes
 
