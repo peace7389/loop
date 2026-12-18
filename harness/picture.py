@@ -66,14 +66,16 @@ def _g(v):
     return f"{v:g}"
 
 
-def _flow(x):
+def _flow(x, gap=None):
     share = "-" if x.get("share") is None else f"{x['share']:.2f}"
     where = {"cross_site": "between sites", "local": "within a site"}.get(x.get("class"), str(x.get("class")))
-    return f"f{x.get('flow')} {where}: {share}, gap {x.get('gap')}"
+    more = f" {gap(x['gap'])}" if gap and type(x.get("gap")) in (int, float) else ""   # loop.py --gap-limit on: "of 262144 (11%)"
+    return f"f{x.get('flow')} {where}: {share}, gap {x.get('gap')}{more}"
 
 
-def text(pic, head):
-    """The picture as both agents read it, as lines without indent. head: the simulation's id, label and run, as "S2 km1 (r002)"."""
+def text(pic, head, gap=None):
+    """The picture as both agents read it, as lines without indent. head: the simulation's id, label and run, as "S2 km1 (r002)".
+    gap (loop.py --gap-limit on): what follows each flow's gap, from the gap ("of 262144 (11%)": the run's reorder buffer); None: nothing."""
     if "unread" in pic:
         return [f"{head}: its picture could not be read from its files ({pic['unread']})"]
     f2 = lambda v: "-" if v is None else f"{v:.2f}"
@@ -101,12 +103,12 @@ def text(pic, head):
     fl = pic.get("flows") or []
     if len(fl) <= FLOWS_MOST:
         out.append("each flow, over the measured part: share of its ideal, largest gap in packets:")
-        out += ["  " + _flow(x) for x in fl]
+        out += ["  " + _flow(x, gap) for x in fl]
     else:
         low = sorted(fl, key=lambda x: (x["share"] is not None, x["share"] or 0))[:EACH]
         gaps = sorted(fl, key=lambda x: -(x.get("gap") or 0))[:EACH]
         out.append(f"each flow, over the measured part: share of its ideal, largest gap in packets; {len(fl)} flows, of which:")
-        out += [f"  the {EACH} with the lowest share:"] + ["    " + _flow(x) for x in low]
-        out += [f"  the {EACH} with the largest gap:"] + ["    " + _flow(x) for x in gaps]
+        out += [f"  the {EACH} with the lowest share:"] + ["    " + _flow(x, gap) for x in low]
+        out += [f"  the {EACH} with the largest gap:"] + ["    " + _flow(x, gap) for x in gaps]
         out.append(f"  and {len(fl) - len({id(x) for x in low + gaps})} more flows, not listed")
     return out
