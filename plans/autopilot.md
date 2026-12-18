@@ -99,6 +99,10 @@ already start up to 4 at once (s101-s117: median ~200 s at 1-4). Script: scratch
   builder's reading (8 main in s105 s108 s110 s111 s113, 8 hold-out), 29 at most (actual: 5 of 288). 0 instruction chars (supervisor text
   added only: heading 127 + one line per finding up to 300 + question 238: check the supervisor's room in the crash replay). Not run:
   close_rule C5, findings_all A5, run_start R3-R5 (scripted ns-3 sessions). Was: 3f. --close-part: a passed test whose look says it decides a part closes the finding about that part.
+- [~] INTEGRATION started 12-18 ~20:00 (subagent, worktree wt_bundle, branch bundle): merge the six branches, plumbing for the six new
+  switches (control.py fields, runner SWITCHES, common.py, page boxes + `compared` on the page), every check, crash replay with every switch
+  on (condition 1), supervisor request margin, filing file modes + deploy commands. When it reports PASS: in the gap after the running
+  session: PAUSE, merge bundle into main, chmod as reported, restart control + runner, current_setup.json all on, filing.json on, rm PAUSE.
 - [ ] 4. The bundle: all of the above plus --shown-same-answer and --keep-open on, in checks/autopilot/current_setup.json, changed only
   between sessions; five main-brief runs, the hold-out every third as now; then judge by decision 1.
 - [x] 5 + condition 2 BUILT 12-18 (branch bundle-runner fd9afb53, pushed): runner.py pause rule ALWAYS ON (non-zero return code, a new
