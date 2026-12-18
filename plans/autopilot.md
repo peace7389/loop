@@ -121,6 +121,26 @@ wording: correct it too (same key KEY_length.md)? A's conflicts with today's har
 per-turn decisions, close-part without a proposal, the report's harness-added findings, who adds facts, per-run expectation, no cap,
 instruction room).
 
+**The operator, 12-18 ~20:25, "Review this" (so: judged in my reply, NOTHING APPLIED until the operator answers):**
+
+> Agreed on the wording; apply it to long-cable-length too, as a new brief with its own key. Both are used only from the rounds baseline on.
+> For the rounds plan:
+> 1. The researcher parks alone; the supervisor may re-open a parked fact in its per-turn call.
+> 2. No decision is due on an open fact. The cap supplies the pressure.
+> 3. A passed test counts as the researcher's proposal to remove; the supervisor naming the finding is the agreement. Same for an idea confirmed.
+> 4. The report is sent back once naming the facts it leaves out; if any are still missing, add them as today, marked as added. The measure
+> counts only what the researcher wrote. Each report line names the F id it accounts for.
+> 5. A flagged row is a candidate. The supervisor rules on each flagged row in its review: fact or not.
+> 6. Each question states the expected direction against its comparison run (up, down or same). Rows that contradict it come first; within
+> them, order by change against the comparison run.
+> 7. At most 8 open facts. A new one needs another parked or removed; if the researcher doesn't choose, the oldest open one is parked.
+> 8. The facts text replaces today's findings and decisions text. Keep the F ids and change only the states, as you propose.
+
+My review (12-18): agreed in substance; raised: re-open vs the cap (ping-pong), inflow limit on new facts, a tolerance for "same",
+how many rows are flagged per round, auto-park skipping facts a question in flight names, readings as a third removal path, one
+supervisor call per turn for all of it, the measure's denominator, the brief change confounded with the rounds mode. Asked: make the
+two briefs now?
+
 Deploy timing: no idle machine waiting for the integration: if s117 ends first, s118 runs on the kept setup (one more baseline run)
 and the bundle goes live in the gap after it.
 
