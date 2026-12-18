@@ -753,7 +753,7 @@ def shown(r, st):
     if t == "why":
         w = st.get(r["id"]) if isinstance(st.get(r["id"]), dict) else {"worth": b["worth"]}   # its standing now, which a rethink or a later why may have changed
         now = STANDING[w["worth"]] + (f" as {w['as']}" if w.get("as") else "") + (f" by the ruling {w['by']}" + (", which found that it does not fit the result of a fair test" if w.get("through") == "fit" else " on a hypothesis that follows from it") + ": no new hypothesis is accepted from it" + ((", and no guess may name it as another explanation of the same result" if not COMP["rival"] else ", and no guess or test may name it as a competitor") if COMP["on"] else "") + "; a new guess may revise it" if w.get("by") else "") + (f"; stated before the results of {', '.join(w['stale'][:3])}: rethink it before a new hypothesis comes from it" if w.get("stale") else "") + ("; no hypothesis has come from it yet" if w.get("idle") else "")
-        return (f"[{now}] " + (f"revises {b['revises']}: " if b.get("revises") else "") + (f"competes with {b['competes_with']}: " if b.get("competes_with") else "") + f"about {', '.join(b['about'])}: {flat(b['result'])} | guess: {flat(b['guess'])}"
+        return (f"[{now}] " + (f"revises {b['revises']}: " if b.get("revises") else "") + (f"beside {b['beside']}, which stays open: " if b.get("beside") else "") + (f"competes with {b['competes_with']}: " if b.get("competes_with") else "") + f"about {', '.join(b['about'])}: {flat(b['result'])} | guess: {flat(b['guess'])}"
                 + (f" | not visible: {flat(b['unseen'])}" if b.get("unseen") else "") + (f" | for the goal: {flat(b['matters'])}" if b.get("matters") else "") + (f" | {flat(b['reason'])}" if b.get("reason") else "")
                 + (f" [restated in the same turn: first not accepted by the {b['restated'].get('by')}: {flat(b['restated'].get('reason'))[:240]}" + (f"; accepted as contested: {flat('; '.join(b['contested']))[:240]}" if b.get("contested") else "") + "]" if b.get("restated") else ""))   # 2026-11-22
     if t == "rethink":
@@ -859,6 +859,121 @@ def instrument_line(r, newest=False):
         return head + "; its code:\n    " + str(b.get("code")).replace("\n", "\n    ")
     return head + f"; its code: {len(str(b.get('code')))} characters (kept in the ledger)"
 
+# ---- --gap-limit (the operator's decision 3c of 2026-12-18, queue item 3; F4 of the review of s101-s116): seven of eleven reports named reordering
+# as a cause for the local flows, though the runs hold at most 29,609 packets out of order against a reorder buffer of 262,144, and no tool result
+# showed the buffer beside a gap. With the switch on, every reorder gap in packets that the agents are shown stands beside its run's reorder buffer
+# (reorderPkts), "29609 of 262144 (11%)": the measures GAPS in evidence lines, a simulation's line and the metrics tool; each flow's gap in the
+# picture; the flows' FLOW_GAPS in a series of the flows record, in measure over the flows (a statistic that keeps the unit) and in an experiment's
+# own measurement of that kind. Only what is shown changes: every record keeps its numbers as stored. Off: every text as before.
+GAP_LIMIT = {"on": False}
+GAPS = ("max_reorder_pkts", "max_gap_local_pkts", "max_gap_cross_pkts")   # a simulation's measures that are gaps in packets
+FLOW_GAPS = ("max_reorder_pkts", "max_gap_pkts")                         # the flows record's
+GAP_STATS = ("min", "max", "mean", "p05", "p50", "p95")                    # over the flows, those that keep the unit (not sum)
+
+
+def _num(v):
+    return type(v) in (int, float)
+
+
+def gap_of(n, limit):
+    """What follows a gap of n packets: "of 262144 (11%)", limit being its run's reorderPkts."""
+    if not limit or limit <= 0:
+        return "of 0 (no reorder buffer)"
+    p = 100.0 * float(n) / float(limit)
+    pct = "0" if p == 0 else f"{p:.0f}" if p >= 9.5 else f"{p:.1f}" if p >= 0.95 else f"{p:.2f}" if p >= 0.005 else "<0.01"
+    return f"of {int(limit) if float(limit).is_integer() else limit} ({pct}%)"
+
+
+def gap_said(n, limit):
+    """A gap with its limit, as a JSON reading gets it: "29609 of 262144 (11%)"."""
+    return f"{int(n) if float(n).is_integer() else round(float(n), 1)} {gap_of(n, limit)}"
+
+
+def run_limit(ledger, run):
+    """A run's reorder buffer (its params' reorderPkts), from its simulation record; None if none says it. ledger: the records, or {id: record}."""
+    for q in (ledger.values() if isinstance(ledger, dict) else ledger):
+        if q["type"] == "simulation" and q["body"].get("run_id") == run and _num((q["body"].get("params") or {}).get("reorderPkts")):
+            return q["body"]["params"]["reorderPkts"]
+    return None
+
+
+def gap_names(ledger, xid):
+    """The gaps an experiment's evidence lines show: GAPS, and its own measurements of a flows' gap by a statistic that keeps the unit."""
+    x = next((r for r in ledger if r["type"] == "experiment" and r["id"] == xid), None)
+    own = [m["name"] for m in ((x or {}).get("body") or {}).get("measurements") or [] if isinstance(m, dict) and isinstance(m.get("name"), str)
+           and str(m.get("of")).strip() in FLOW_GAPS and m.get("stat") in GAP_STATS and m.get("over") == "flows"]
+    return GAPS + tuple(own)
+
+
+def gap_line(line, limit, names=GAPS):
+    """An evidence line (label run settings | measured) with each gap of its measured part beside the reorder buffer."""
+    head, sep, tail = line.rpartition(" | ")   # the measured part is after the last " | " (a fixed setting's reason may hold one)
+    if not sep or not _num(limit):
+        return line
+    rx = r"(?<![\w.])(" + "|".join(map(re.escape, names)) + r")=(\d+(?:\.\d+)?)(?![\w.])"
+    return head + sep + re.sub(rx, lambda m: f"{m.group(0)} {gap_of(float(m.group(2)), limit)}", tail)
+
+
+def ev_lines(e, ledger, sims=None):
+    """An evidence record's lines as the agents are shown them: as stored; --gap-limit on: each gap beside its simulation's reorder buffer."""
+    if not GAP_LIMIT["on"]:
+        return e["body"]["lines"]
+    names = gap_names(ledger, e["body"].get("experiment"))
+    return [gap_line(l, (((s or {}).get("body") or {}).get("params") or {}).get("reorderPkts"), names) for l, s in zip(e["body"]["lines"], (sims or line_sims(ledger))(e))]
+
+
+def ev_shown(e, ledger):
+    """An evidence record as shown (ev_lines): itself when off."""
+    return {**e, "body": {**e["body"], "lines": ev_lines(e, ledger)}} if GAP_LIMIT["on"] and e["type"] == "evidence" else e
+
+
+def _gaps_json(text, limit):
+    """A JSON text (perhaps cut) with each of GAPS as "29609 of 262144 (11%)"; a number the cut stops in is left as it is."""
+    rx = r'"(' + "|".join(GAPS) + r')": (\d+(?:\.\d+)?)(?=[,}\]])'
+    return re.sub(rx, lambda x: f'"{x.group(1)}": "{gap_said(float(x.group(2)), limit)}"', text)
+
+
+def _run_gaps(seg):
+    """One run of list_runs' answer (its id, params and metrics): its gaps beside its own reorderPkts."""
+    m = re.search(r'"reorderPkts": (\d+(?:\.\d+)?)(?=[,}])', seg)
+    return _gaps_json(seg, float(m.group(1))) if m else seg
+
+
+def gap_reading(r, by, text, cut):
+    """A reading's text as shown (--gap-limit on): the gaps of the metrics tool and of list_runs (each run's own), measure's value over the flows
+    of a flows' gap, and the gap columns of a series of the flows record, each beside the run's reorder buffer. cut: the text is cut, so its last
+    line may stop inside a number. Off: text."""
+    if not GAP_LIMIT["on"]:
+        return text
+    tool, args = r["body"].get("tool"), (by.get(r.get("parent")) or {}).get("body", {}).get("args") or {}
+    if tool == "list_runs" and not text.startswith("error"):
+        return "".join(_run_gaps(s) for s in re.split(r'(?=\{"id": ")', text))
+    limit = run_limit(by, args.get("run_id")) if isinstance(args, dict) else None
+    if limit is None or text.startswith("error"):
+        return text
+    if tool == "metrics":
+        return _gaps_json(text, limit)
+    if tool == "measure":
+        try:
+            d = json.loads(text)
+        except ValueError:
+            return text
+        if not isinstance(d, dict):
+            return text
+        if str(d.get("of")).strip() in FLOW_GAPS and d.get("over") == "flows" and d.get("stat") in GAP_STATS and _num(d.get("value")):
+            return json.dumps({k2: v2 for k, v in d.items() for k2, v2 in ([(k, v), ("against_reorderPkts", gap_said(v, limit))] if k == "value" else [(k, v)])})
+        return text
+    rows = text.split("\n")
+    cols = rows[0].split(",")
+    if tool != "series" or args.get("record") != "flows" or not set(cols) & set(FLOW_GAPS):
+        return text
+    at = [i for i, c in enumerate(cols) if c in FLOW_GAPS]
+    def row(x):
+        v = x.split(",")
+        return ",".join(f"{c} {gap_of(float(c), limit)}" if i in at and re.fullmatch(r"\d+(\.\d+)?", c) else c for i, c in enumerate(v)) if len(v) == len(cols) else x
+    return "\n".join([rows[0]] + [row(x) if k < len(rows) - 1 or not cut else x for k, x in enumerate(rows[1:], 1)])
+
+
 READINGS_ROOM = 40_000   # characters of readings given in full; past it, the older long ones are shortened (reading_forms)
 def reading(r, by, short=False):
     """One reading: what a tool returned when the researcher looked, with its id, its turn, the tool and its arguments, in full up to CAP characters
@@ -868,8 +983,8 @@ def reading(r, by, short=False):
     out, args = str(r["body"].get("result")), json.dumps((by.get(r.get("parent")) or {}).get("body", {}).get("args") or {})
     head = f"[{r['id']}] turn {r['turn']} reading {r['body'].get('tool')}({args}) returned:\n    "
     if short and len(out) > 1500:
-        return head + out[:600].replace("\n", "\n    ") + f"\n    (... {len(out) - 600} more characters of this reading are left out here, to keep the ledger within its size: ask again with the same request for the whole of it)"
-    return head + out[:CAP].replace("\n", "\n    ") + (f"\n    (cut here: {len(out)} characters in all)" if len(out) > CAP else "")
+        return head + gap_reading(r, by, out[:600], True).replace("\n", "\n    ") + f"\n    (... {len(out) - 600} more characters of this reading are left out here, to keep the ledger within its size: ask again with the same request for the whole of it)"
+    return head + gap_reading(r, by, out[:CAP], len(out) > CAP).replace("\n", "\n    ") + (f"\n    (cut here: {len(out)} characters in all)" if len(out) > CAP else "")
 
 def reading_forms(ledger):
     """Each reading's text as the researcher and the supervisor are given it, by its id. While the readings together hold at most READINGS_ROOM
@@ -913,7 +1028,7 @@ def render(ledger, readings=True, rethinks=True, supervised=False):
         elif r["type"] == "evidence" and PICTURE["on"]:   # --picture on: each simulation's line, and under it its picture
             out.append(f"[{r['id']}] turn {r['turn']} evidence " + evidence_pictured(r, ledger, seen))
         elif r["type"] not in HIDDEN:
-            out.append(f"[{r['id']}] turn {r['turn']} {r['type']} " + shown(r, st)[:CAP])
+            out.append(f"[{r['id']}] turn {r['turn']} {r['type']} " + shown(ev_shown(r, ledger), st)[:CAP])   # ev_shown: --gap-limit on
     nb = notebook_block(ledger)   # the researcher's latest notebook, last; none without --notebook on, and the text is as before
     if nb:
         out.append(nb)
@@ -1868,9 +1983,10 @@ def _measured(ledger, only=None, labels=None, others=False, pictures=False, seen
     if pictures and PICTURE["on"]:
         sims, by, seen = line_sims(ledger), {r["id"]: r for r in ledger}, set() if seen is None else seen
         rows = [(f"  [{r['id']}] " + l, s) for r in ledger if r["type"] == "evidence" and (only is None or r["body"]["experiment"] == only)
-                for l, s in zip(r["body"]["lines"], sims(r)) if labels is None or named(l) != others][-60:]
+                for l, s in zip(ev_lines(r, ledger, sims), sims(r)) if labels is None or named(l) != others][-60:]   # ev_lines: --gap-limit on
         return "\n".join(x for t, s in rows for x in [t] + picture_block(s, by, seen, "    ")) or "  (nothing yet)"
-    lines = [f"  [{r['id']}] " + l for r in ledger if r["type"] == "evidence" and (only is None or r["body"]["experiment"] == only) for l in r["body"]["lines"] if labels is None or named(l) != others]
+    sims = line_sims(ledger) if GAP_LIMIT["on"] else None
+    lines = [f"  [{r['id']}] " + l for r in ledger if r["type"] == "evidence" and (only is None or r["body"]["experiment"] == only) for l in ev_lines(r, ledger, sims) if labels is None or named(l) != others]
     return "\n".join(lines[-60:]) or "  (nothing yet)"
 
 
@@ -1995,11 +2111,13 @@ def record_line(r, ledger):
     flat = lambda v: " ".join(str(v).split())
     b = r["body"]
     if r["type"] == "evidence":
-        return f"[{r['id']}] measured in {b['experiment']}:\n" + "\n".join("    " + l for l in b["lines"])
+        return f"[{r['id']}] measured in {b['experiment']}:\n" + "\n".join("    " + l for l in ev_lines(r, ledger))   # ev_lines: --gap-limit on
     if r["type"] == "instrument":   # --instruments on: its code was the supervisor's to review before it was built
         return instrument_line(r)
     if r["type"] == "simulation":
-        return f"[{r['id']}] simulation {b.get('label')} {{{', '.join(f'{k}={v}' for k, v in (b.get('params') or {}).items())}}} | " + " ".join(f"{k}={v}" for k, v in (b.get("metrics") or {}).items())
+        lim, gaps = ((b.get("params") or {}).get("reorderPkts"), gap_names(ledger, r.get("parent"))) if GAP_LIMIT["on"] else (None, ())   # --gap-limit on: each gap beside the run's reorder buffer
+        return (f"[{r['id']}] simulation {b.get('label')} {{{', '.join(f'{k}={v}' for k, v in (b.get('params') or {}).items())}}} | "
+                + " ".join(f"{k}={v}" + (f" {gap_of(v, lim)}" if k in gaps and _num(v) and _num(lim) else "") for k, v in (b.get("metrics") or {}).items()))
     if r["type"] == "check":
         return f"[{r['id']}] check for {b['for']}: {flat(b['decision_rule'])}  ->  {b['with_numbers']}  :  {b['result'].upper()}"
     if r["type"] == "result":   # in full, as the researcher's ledger holds it (until 2026-11-22: one line of 1,500 characters)
@@ -2431,21 +2549,28 @@ def test_look(model, brief, ledger, vid, ask_fn=None):
             + f"THE HYPOTHESIS {hid}, from it: {flat(h['body'].get('text'))}\n" + (f"ITS PREDICTION: {flat(h['body']['prediction'])}\n" if h["body"].get("prediction") else "")
             + f"\nTHE SIMULATIONS ITS RULES NAME, as measured:\n{_measured(ledger, xid, named, pictures=True)}\n\nTHE HARNESS'S CHECKS (facts):\n{lines}\n\n"
             + TEST_LOOK_ASK.format(vid=vid, result=v["body"]["result"].upper(), because=flat(v["body"].get("because"))))
-    d = (ask_fn or supervise)(model, user, TEST_LOOK_SCHEMA, TEST_LOOK_TOKENS)
+    listed = idea_findings(ledger, y["id"]) if CLOSE_PART["on"] and v["body"]["result"] == "supported" else []   # --close-part on: a held test, the idea's open findings
+    if listed:
+        user += "\n\n" + CLOSE_PART_HEAD + "\n".join(f"  [{f['id']}] {flat(f['text'])[:300]}" for f in listed) + "\n" + CLOSE_PART_ASK
+    d = (ask_fn or supervise)(model, user, close_part_schema([f["id"] for f in listed]) if listed else TEST_LOOK_SCHEMA, TEST_LOOK_TOKENS)
     dec = DECIDES.get(flat(d.get("decides")).lower())
     if dec is None:
         raise ValueError(f"the supervisor's look answered decides = {flat(d.get('decides'))[:60]!r}, none of the three")
-    return {"decides": dec, "part": flat(d.get("part") or "") if dec == "part" else "", "because": flat(d.get("because") or "")}, user
+    return {"decides": dec, "part": flat(d.get("part") or "") if dec == "part" else "", "because": flat(d.get("because") or ""),
+            **({"finding": flat(d.get("finding") or "none")[:40]} if listed else {})}, user
 
 
 def look_rulings(model, brief, ledger, turn, vids, log, ask_fn=None):
     """--test-look on: the supervisor's look at each of these rulings of the harness (test_look), sent together when there are several: what the
     result decides of its idea. A review record each (gate test_look, parent the ruling), and log(id, "test_look", shown, answer) as its other calls
-    (supervisor.jsonl); a look that cannot be read leaves a note, and that ruling decides nothing of the idea. ask_fn: a stand-in for the checks."""
+    (supervisor.jsonl); a look that cannot be read leaves a note, and that ruling decides nothing of the idea. ask_fn: a stand-in for the checks.
+    Returns the looks asked which finding their part explains (--close-part on): [(ruling, look, answer)], for part_close once the answer's own
+    decisions are in (nothing is closed here, so each request stays as it was sent ahead)."""
     reqs = [(vid, asked_first(lambda take, vid=vid: test_look(model, brief, ledger, vid, ask_fn=take))) for vid in vids]
     reqs = [(vid, r) for vid, r in reqs if r]
     if len(reqs) > 1 and ask_fn is None:
         supervise_ahead(model, [(u, sc, mt, {"step": "test_look", "about": vid, "round": None, "by": None}) for vid, (u, sc, mt) in reqs])
+    named = []
     for vid, _r in reqs:
         v = next(r for r in ledger if r["id"] == vid)
         try:
@@ -2461,13 +2586,111 @@ def look_rulings(model, brief, ledger, turn, vids, log, ask_fn=None):
         yid = next((r["body"].get("from_why") for r in ledger if r["id"] == hid), None)
         gid = append(ledger, turn, "review", vid, {"gate": "test_look", "for": hid, "verdict": vid, "idea": yid, **d}, by="supervisor")
         log(gid, "test_look", saw, d)
+        if "finding" in d:   # --close-part on
+            named.append((vid, gid, d))
     AHEAD.clear()
+    return named
 
 
 def look_of(ledger, vid):
     """--test-look on: the supervisor's look at the ruling vid (its review record's body), or None."""
     return next((r["body"] for r in reversed(ledger) if r["type"] == "review" and r.get("by") == "supervisor" and r["body"].get("gate") == "test_look"
                  and r["body"].get("verdict") == vid), None)
+
+
+# --keep-open (queue item 2 after s089; the operator, 2026-12-15: "keep an idea open when its only failed tests decided only the prediction (s089 lost
+# DCTCP's climb, Y14, this way; s088 lost the drops)"). In every case on record the idea was closed by the researcher's own revision after such a test,
+# and the revision kept only a part of it (s089 Y14 -> Y16; s088 Y15 -> Y27, Y23 -> Y28, Y29 -> Y35). With it on (needs --test-look on), a new guess that
+# revises such an idea is recorded beside it: the old one stays open (worth verifying), the new one keeps the pointer as "beside", and a note says why.
+# A give-up (drop) is left as it is: it carries the researcher's own reason.
+KEEP_OPEN = {"on": False}
+
+
+def kept_open(ledger, y):
+    """--keep-open on: [{hypothesis, ruling, look}] for y's failed tests when every one of them, in the supervisor's look, decides only the prediction
+    and none of y's tests decided the whole idea; else None (then a revision closes it, as before)."""
+    fails = []
+    for h in ledger:
+        if h["type"] != "hypothesis" or h["body"].get("from_why") != y:
+            continue
+        v = standing_ruling(ledger, h["id"])
+        if v is None or v["body"].get("result") not in ("supported", "refuted"):
+            continue
+        lk = look_of(ledger, v["id"])
+        if not lk or lk.get("decides") == "whole":
+            return None
+        if v["body"]["result"] == "refuted":
+            if lk.get("decides") != "prediction":
+                return None
+            fails.append({"hypothesis": h["id"], "ruling": v["id"], "look": next(q["id"] for q in reversed(ledger) if q["type"] == "review" and q["body"] is lk)})
+    return fails or None
+
+
+def kept_open_words(old, new, kept):
+    """The note to the researcher when --keep-open keeps old open beside new."""
+    hs = ", ".join(x["hypothesis"] for x in kept)
+    looks = ", ".join(x["look"] for x in kept)
+    return (f"{old} stays open: its only failed test{'s' if len(kept) > 1 else ''}, {hs}, decided only the prediction (the supervisor's look {looks}), not "
+            f"its mechanism; {new} is recorded beside it, not in its place. Test {old}'s mechanism, or give it up with a reason")
+
+
+# --close-part (the operator's decision 3f of 2026-12-18: "closing: a passed test ruled to decide a part closes the finding about that part"). Since s087
+# the look answered "part" 141 times and "whole" never, so no idea was confirmed and 12 of 585 findings ever closed. The look's part is in the idea's
+# own words and names no finding; the records tie a finding to an idea only by the decisions on it (they name the idea, an idea linked to it by revises
+# or beside, or a hypothesis from one of them). With the switch on, the look at a held ruling is also shown those findings still open and names the
+# one its part explains, or none; when it says "only a part", the harness closes that finding after the answer's own decisions (a decision of the
+# harness: refs the ruling and the look). A finding raised again is a new finding, as before. Needs --test-look on.
+CLOSE_PART = {"on": False}
+CLOSE_PART_HEAD = "THE OPEN FINDINGS TIED TO THIS IDEA (by the researcher's decisions on them; a finding is what the results do not yet explain):\n"
+CLOSE_PART_ASK = ("One more question, as the test held: if this result decides only a part of the idea, does that part explain the measured result one "
+                  "of these findings names? If so, give that finding in finding (the harness then closes it); otherwise none.")
+
+
+def idea_kin(ledger, y):
+    """y and the ideas linked to it by revises or beside (--keep-open), in either direction and through each other."""
+    links = [(r["id"], r["body"].get(k)) for r in ledger if r["type"] == "why" for k in ("revises", "beside") if r["body"].get(k)]
+    kin, grew = {y}, True
+    while grew:
+        grew = False
+        for a, b in links:
+            if (a in kin) != (b in kin):
+                kin |= {a, b}
+                grew = True
+    return kin
+
+
+def idea_findings(ledger, y):
+    """--close-part on: the findings not closed that the records tie to the idea y: a decision on it named y, an idea of y's kin, or a hypothesis
+    from one of them (finding_states' links). In ledger order."""
+    kin = idea_kin(ledger, y)
+    tied = kin | {r["id"] for r in ledger if r["type"] == "hypothesis" and r["body"].get("from_why") in kin}
+    return [f for f in finding_states(ledger).values() if f["status"] in ("open", "working", "parked") and tied & set(f["links"])]
+
+
+def close_part_schema(ids):
+    """--close-part on: the look's answer format with finding (one of the listed findings, or none) after part."""
+    p = TEST_LOOK_SCHEMA["properties"]
+    return {**TEST_LOOK_SCHEMA, "required": ["decides", "part", "finding", "because"], "properties": {"decides": p["decides"], "part": p["part"],
+            "finding": {"type": "string", "enum": list(ids) + ["none"], "description": "only a part of the idea: the finding above whose measured result that part explains; otherwise none"},
+            "because": p["because"]}}
+
+
+def part_close(ledger, turn, vid, gid, d):
+    """--close-part on: the harness closes the finding the look gid (answer d) names, when the ruling vid held, the look says it decides only a part of
+    the idea, and that finding is one its request listed (the idea's open findings before the look) and still not closed. A decision of the harness
+    (refs: the ruling and the look; auto: why). Its id, or None: nothing closes."""
+    by, at = {r["id"]: r for r in ledger}, next((i for i, r in enumerate(ledger) if r["id"] == gid), None)
+    v, m = by.get(vid), re.match(r"\s*(F\d+)\b", str(d.get("finding") or ""))
+    h = by.get(((v or {}).get("body") or {}).get("for")) or {"body": {}}
+    y = h["body"].get("from_why")
+    if not (v and m and y and at is not None and d.get("decides") == "part" and v["body"].get("result") == "supported"):
+        return None
+    fid = m.group(1)
+    if fid not in [f["id"] for f in idea_findings(ledger[:at], y)] or (finding_states(ledger).get(fid) or {}).get("status") not in ("open", "working", "parked"):
+        return None
+    return append(ledger, turn, "decision", fid, {"for": fid, "action": "close", "refs": [vid, gid], "reason": "",
+                                                  "auto": f"{h['id']}'s test held ({vid}) and the supervisor's look {gid} says it decides a part of {y} that explains {fid}"
+                                                          + (f": {_cut(d.get('part'), 300)}" if d.get("part") else "")}, by="harness")
 
 
 # ---- a reading on record may show a guess holds (--shown-by-reading on; 2026-12-13, the operator: "A DIRECT MEASUREMENT COUNTS AS A TEST. When the
@@ -3436,7 +3659,9 @@ def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervi
         if supervised and COMP["on"] and w.get("competes_with") in ahead:
             forward.append((new, w["competes_with"]))
         fresh.add(new)
-        if w.get("revises"):
+        if w.get("revises") and KEEP_OPEN["on"] and (kept := kept_open(ledger, w["revises"])):   # --keep-open on: recorded beside it, the old one stays open
+            w["beside"], w["kept_open"], w["revises"] = w["revises"], kept, None
+        elif w.get("revises"):
             stand[w["revises"]], revised_as[w["revises"]] = "revised", new
     ahead.clear()
     for part, c in shown_later:   # --shown-same-answer on: a claim on a guess of this answer, now that the guesses are sorted out
@@ -3599,7 +3824,7 @@ def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervi
         fix = lambda b: {**b, "evidence": [{**x, "record": of_run(x["record"])} if isinstance(x, dict) and isinstance(x.get("record"), str) else x for x in b["evidence"]]} if isinstance(b, dict) and isinstance(b.get("evidence"), list) else b
         report = {**report, "tree": {**t_, **({"reasons": [fix(b) for b in t_["reasons"]]} if isinstance(t_.get("reasons"), list) else {}), **({"ruled_out": fix(t_["ruled_out"])} if "ruled_out" in t_ else {})}}
     if FIXED["on"] and isinstance(report, dict) and isinstance(report.get("beyond_brief"), list):   # the mode: and in beyond_brief's evidence
-        sims_of = evidence_sims(ledger)   # s097 (2026-12-16): an evidence record (E id) names the simulations of its experiment, as the tree's leaves may
+        sims_of = evidence_sims(ledger, checks=EVIDENCE_CHECKS["on"])   # s097 (2026-12-16): an evidence record (E id) names the simulations of its experiment, as the tree's leaves may; --evidence-checks on: a check (C id) too
         report = {**report, "beyond_brief": [{**x, "evidence": list(dict.fromkeys(s for a in x["evidence"] for s in sims_of.get(of_run(a), [of_run(a)])))} if isinstance(x, dict) and isinstance(x.get("evidence"), list) else x for x in report["beyond_brief"]]}
     if report is None:
         if t.get("done") and not mode:
@@ -3889,14 +4114,20 @@ def match_asked(ledger):
     return PRED_SOURCE["sent"] or any(MATCH_SAID in json.dumps(r["body"]) for r in ledger if r["type"] in ("note", "malformed"))
 
 
-def evidence_sims(ledger):
-    """Each evidence record's id (E...) with the ids of its experiment's simulations (S..., the simulation records whose parent is that experiment)."""
+# --evidence-checks on (the operator's 3d of 2026-12-18): beyond_brief's evidence may also name a check (C id), read as the simulations of its
+# experiment, as an evidence record is. s106's last report named C11 and C12: refused, asked again, and kept only by the safeguard (N62).
+EVIDENCE_CHECKS = {"on": False}
+
+
+def evidence_sims(ledger, checks=False):
+    """Each evidence record's id (E...) with the ids of its experiment's simulations (S..., the simulation records whose parent is that experiment);
+    checks (--evidence-checks on): each check's id (C...) too."""
     by_exp = {}
     for r in ledger or []:
         if r.get("type") == "simulation" and r.get("parent"):
             by_exp.setdefault(r["parent"], []).append(r["id"])
-    return {r["id"]: by_exp[r["body"]["experiment"]] for r in ledger or [] if r.get("type") == "evidence" and isinstance(r.get("body"), dict)
-            and r["body"].get("experiment") in by_exp}
+    return {r["id"]: by_exp[r["body"]["experiment"]] for r in ledger or [] if (r.get("type") == "evidence" or (checks and r.get("type") == "check"))
+            and isinstance(r.get("body"), dict) and r["body"].get("experiment") in by_exp}
 
 
 def report_asked_again(ok, no, mode, attempt):
@@ -4002,6 +4233,7 @@ def tree_format(rp, outputs):
            "prediction": {"type": "object", "additionalProperties": False, "required": ["params", "output", "value"], "properties": {
                "params": json.loads(json.dumps(props["recommendation"])), "output": {"type": "string", "enum": list(outputs)}, "value": {"type": "number"}}},
            "lesson": {"type": "string", "description": "one or two sentences: what this teaches beyond this system"},
+           **({"compared": json.loads(json.dumps(LINES_FORMAT))} if REPORT_LINES["on"] else {}),   # --report-lines on: a line for each setting compared
            "recommendation": props["recommendation"]}
     if PRED_SOURCE["on"]:   # B1 (--prediction-source on): where the number comes from, required while the model writes
         pr = new["prediction"]
@@ -4017,6 +4249,20 @@ def tree_format(rp, outputs):
 
 
 def tree_problem(rep, brief, ids, ledger, of_run=lambda x: x):
+    """None if a report of the new form can be accepted; otherwise what is wrong with it (tree_fault; with --report-lines on, a fault of its compared
+    lines too, said in the same reason, so that one more attempt can mend both)."""
+    why = tree_fault(rep, brief, ids, ledger, of_run)
+    if REPORT_LINES["on"]:
+        try:
+            lw = lines_problem(rep, ledger, brief)
+        except Exception:   # a fault of the harness's list never costs the report: it is taken, and the loop fills in what it can
+            lw = None
+        if lw:
+            return f"{why.rstrip().rstrip('.')}. Also: {lw}" if why else lw
+    return why
+
+
+def tree_fault(rep, brief, ids, ledger, of_run=lambda x: x):
     """None if a report of the new form can be accepted; otherwise what is wrong with it. The recommendation, structure, open questions and changes of
     fixed settings are checked as in every report (check_report)."""
     text = lambda v: isinstance(v, str) and bool(v.strip())
@@ -4173,6 +4419,217 @@ def tree_in_report(report, ledger, brief):
                                 "per_cent": round(100 * part / total) if total else None,
                                 "label": "explanation untested" if total and part > total / 2 else None}
     return {**report, "added": added}
+
+
+# ---- one line per setting compared (--report-lines on, needs --report-tree on; the operator's decision 3a of 2026-12-18, after the review of
+# s101-s116, F2 and F3: "the report gets one line per setting the session compared: what it gave and why, with its record"). The report explains
+# one surprise; in s101-s116 always the default at 1,000 km against 1 km, and what a session learned of its other settings reached the report only
+# by chance. The harness works out the settings from the session's simulations and lists them from the turn the budget is used up (COMPARED, before
+# the budget); the report's compared gives a line for each: the setting as listed and why (one sentence). The harness then writes what each gave
+# (the brief's measure) and its records (S ids) from the records, so they cannot be wrong. A line missing, unknown, doubled or without why, or a gave
+# or records the researcher wrote that its runs do not hold, refuses the report like its other faults (a last turn asks once more, LAST_REPORT, and
+# keeps the second attempt with LAST_TRY's note). Off (the default): no list, no field, every text as before.
+REPORT_LINES = {"on": False}
+LINES_MOST = 12   # lines at most; past it the last line takes the rest
+LENGTH_KNOB, LENGTH_UNIT = "crossSiteKm", "km"   # the knob whose runs a line gives at each length
+LINES_OTHER = "other changes"
+LINES_ITEM_OLD = "lesson (one or two sentences: what this teaches beyond this system), recommendation"
+LINES_ITEM_NEW = ("lesson (one or two sentences: what this teaches beyond this system), compared (a line for each setting under COMPARED: setting as "
+                  "written there and why it gave that, one sentence), recommendation")
+LINES_HEAD = ("COMPARED (report.compared: a line for each setting below, its setting as written before the colon and why it gave that, in one sentence; "
+              "the harness adds what it gave and its records):\n")
+LINES_NONE = "COMPARED: no simulation differs from the brief's defaults, so report.compared stays empty.\n\n"
+LINES_FORMAT = {"type": "array", "description": "a line for each setting under COMPARED", "items": {
+    "type": "object", "additionalProperties": False, "required": ["setting", "why"], "properties": {
+        "setting": {"type": "string", "description": "the setting as written before the colon"}, "why": {"type": "string", "description": "one sentence: why it gave that"},
+        "gave": {"type": "string", "description": "may be left out: the harness writes it"},
+        "records": {"type": "array", "items": {"type": "string"}, "description": "may be left out: the harness writes them"}}}}
+
+
+def lines_refused(tree_on, brief):
+    """Why a new session cannot take --report-lines on, or None."""
+    if not tree_on:
+        return "--report-lines on needs --report-tree on (its compared is a part of the new final report)"
+    if not tools.is_rdma(brief):
+        return "--report-lines on is for a brief of an RDMA network only (its lines read each run's knobs and changed fixed settings)"
+    return None
+
+
+def _set_text(v):
+    """A setting's value as a line writes it: 20000, 0.0039, short."""
+    if isinstance(v, bool):
+        return str(v)
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return str(v)
+    return str(int(f)) if f == f and f.is_integer() and abs(f) < 1e15 else f"{f:g}"
+
+
+def lines_measure(brief):
+    """The measure a line gives: the goal's, else the first output the task names, else the first output."""
+    m = ((brief.get("goal") or {}).get("target") or {}).get("measure")
+    if m:
+        return m
+    outs = list(tools.outputs(brief))
+    said = [o for o in outs if re.search(rf"(?<!\w){re.escape(o)}(?!\w)", str(brief.get("task") or ""))]
+    return (said or outs or [None])[0]
+
+
+def compared_list(ledger, brief):
+    """--report-lines on: the settings the session compared, from its simulations (a run returned again counts once): [{setting, gave, records,
+    runs, values}]. A value of a choice knob (routing=ecmp) or a number knob by its name, each combination its own line, with its runs at each
+    length; the brief's defaults at other lengths are the length knob's line; a run that changed fixed settings goes to the line of those settings
+    by name (one that changed several joins the line of one of them changed alone, if there is one), its other differences beside its value.
+    At most LINES_MOST lines: past it the last line takes the rest."""
+    m = lines_measure(brief)
+    knobs = brief.get("knobs") or {}
+    km = LENGTH_KNOB if LENGTH_KNOB in knobs else None
+    base = (knobs.get(km) or {}).get("default") if km else None
+    runs, seen = [], set()
+    for r in ledger or []:
+        b = r.get("body") if r.get("type") == "simulation" else None
+        if not isinstance(b, dict):
+            continue
+        v = b["metrics"].get(m) if isinstance(b.get("metrics"), dict) else None
+        rid = b.get("run_id") or r.get("id")
+        if type(v) not in (int, float) or rid in seen:
+            continue
+        seen.add(rid)
+        p = b["params"] if isinstance(b.get("params"), dict) else {}
+        fc = b["fixed_changed"] if isinstance(b.get("fixed_changed"), dict) else {}
+        runs.append({"i": len(runs), "sim": r.get("id"), "run": rid, "value": v, "length": p.get(km, base) if km else None,
+                     "knob": [(k, p[k]) for k in knobs if k != km and k in p and not same_value(p[k], knobs[k].get("default"))],
+                     "fixed": [(k, x[1]) for k, x in fc.items() if isinstance(x, (list, tuple)) and len(x) == 2]})
+    groups = {}
+    for x in runs:   # no fixed setting changed: by its knob values, the length apart
+        if not x["fixed"]:
+            groups.setdefault(("knob", tuple(f"{k}={_set_text(v)}" if "choices" in knobs[k] else k for k, v in x["knob"])), []).append(x)
+    for x in runs:   # one fixed setting changed: by its name
+        if len(x["fixed"]) == 1:
+            groups.setdefault(("fixed", (x["fixed"][0][0],)), []).append(x)
+    for x in runs:   # several: the line of one of them changed alone (the one with most runs, then the first), else by their names
+        if len(x["fixed"]) > 1:
+            joins = [("fixed", (k,)) for k, _ in x["fixed"] if ("fixed", (k,)) in groups]
+            g = max(joins, key=lambda g: (len(groups[g]), -min(y["i"] for y in groups[g]))) if joins else ("fixed", tuple(k for k, _ in x["fixed"]))
+            groups.setdefault(g, []).append(x)
+    def num(v):
+        try:
+            return float(v)
+        except (TypeError, ValueError):
+            return float("inf")
+
+    def entry(x, kind, own):
+        vals = {**dict(x["knob"]), **dict(x["fixed"])}
+        parts = [_set_text(vals[n]) if len(own) == 1 else f"{n} {_set_text(vals[n])}" for n in own if n in vals]
+        parts += [f"{k} {_set_text(v)}" for k, v in x["knob"] if kind != "knob" and k not in own]
+        parts += [f"{k} {_set_text(v)}" for k, v in x["fixed"] if k not in own]
+        if km and (kind == "knob" or not same_value(x["length"], base)):
+            parts.append(f"{_set_text(x['length'])} {LENGTH_UNIT}")
+        return f"{x['value']:.3g}" + (f" at {', '.join(parts)}" if parts else "") + f" ({x['sim']})"
+
+    def line(setting, kind, own, xs):
+        xs = sorted(xs, key=(lambda x: (num(x["length"]), x["i"])) if kind == "knob" else (lambda x: x["i"]))
+        return {"setting": setting, "gave": f"{m} " + "; ".join(entry(x, kind, own) for x in xs), "records": [x["sim"] for x in xs],
+                "runs": [x["run"] for x in xs], "values": [x["value"] for x in xs], "_xs": xs}
+
+    first = lambda g: min(x["i"] for x in groups[g])
+    out = []
+    if km and len({_set_text(x["length"]) for x in groups.get(("knob", ()), [])}) > 1:   # the brief's defaults at more than one length
+        out.append(line(km, "knob", (), groups[("knob", ())]))
+    out += [line(", ".join(g[1]), "knob", tuple(p for p in g[1] if "=" not in p), groups[g]) for g in sorted((g for g in groups if g[0] == "knob" and g[1]), key=first)]
+    out += [line(", ".join(g[1]), "fixed", g[1], groups[g]) for g in sorted((g for g in groups if g[0] == "fixed"), key=first)]
+    if len(out) > LINES_MOST:
+        out = out[:LINES_MOST - 1] + [line(LINES_OTHER, "other", (), [x for L in out[LINES_MOST - 1:] for x in L["_xs"]])]
+    return [{k: v for k, v in L.items() if k != "_xs"} for L in out]
+
+
+def lines_key(s):
+    """A line's setting as matched with the list's: without numbering, brackets, case, spaces and the order of its parts."""
+    s = re.sub(r"^\s*\d+\s*[.):]\s*", "", re.sub(r"\([^)]*\)", " ", str(s or "")))
+    return tuple(sorted(p for p in (re.sub(r"[^0-9a-z_.\-]", "", x.lower()) for x in re.split(r"[,;+&]| and ", s)) if p))
+
+
+def line_of(x, listed):
+    """The line of listed a line of the report is about: its setting as written, or what stands before a colon in it; else the one line whose
+    every part begins one of its parts (a value written beside the setting: minRateMbps=20000); else None."""
+    s = x.get("setting") if isinstance(x, dict) else None
+    if not isinstance(s, str):
+        return None
+    keys = {lines_key(L["setting"]): L for L in listed}
+    k = lines_key(s.split(":")[0])
+    near = [L for q, L in keys.items() if len(q) == len(k) and all(any(p.startswith(w) for p in k) for w in q)]
+    return keys.get(lines_key(s)) or keys.get(k) or (near[0] if len(near) == 1 else None)
+
+
+def lines_part(ledger, brief, mode):
+    """--report-lines on: the list before the budget from the turn the budget is used up (its free turns and the last), else ""."""
+    if not REPORT_LINES["on"] or mode not in ("free", "budget", "report"):
+        return ""
+    try:
+        ls = compared_list(ledger, brief)
+    except Exception:   # a fault of the list never stops a turn: the report's check then takes the report (lines_problem in tree_problem)
+        return ""
+    return LINES_HEAD + "".join(f"{i}. {L['setting']}: {L['gave']}\n" for i, L in enumerate(ls, 1)) + "\n" if ls else LINES_NONE
+
+
+def lines_problem(rep, ledger, brief):
+    """--report-lines on: None if the report's compared gives one line for each setting of compared_list, each with its why; else what is wrong.
+    A gave or records the researcher wrote must be what the line's runs hold: records their S ids (or run ids), each number with decimals a
+    value they gave or one the list's line shows (give or take one in its last decimal); an S id its why names must be on record."""
+    listed = compared_list(ledger, brief)
+    names = "; ".join(L["setting"] for L in listed) or "none"
+    got = rep.get("compared")
+    if not isinstance(got, list):
+        return f"report.compared must be a list with a line for each setting under COMPARED ({names}): setting as written there and why (one sentence)"
+    of_sim = {r["id"]: (r.get("body") or {}).get("run_id") for r in ledger if r.get("type") == "simulation"}
+    ids = {r["id"] for r in ledger}
+    dec = r"(?<![\w.])\d*\.\d+(?![\w.])"
+    faults, done = [], set()
+    for x in got:
+        L = line_of(x, listed)
+        if L is None:
+            faults.append(f"{(x.get('setting') if isinstance(x, dict) else x)!r} is not a setting under COMPARED")
+            continue
+        if L["setting"] in done:
+            faults.append(f"{L['setting']} has more than one line")
+            continue
+        done.add(L["setting"])
+        if not (isinstance(x.get("why"), str) and x["why"].strip()):
+            faults.append(f"{L['setting']} needs its why (one sentence)")
+        recs = x.get("records") if isinstance(x.get("records"), list) else [x["records"]] if x.get("records") not in (None, "") else []
+        bad = [str(s) for s in recs if not (isinstance(s, str) and (of_sim.get(s) in L["runs"] or s in L["runs"]))]
+        if bad:
+            faults.append(f"{L['setting']}: its records are {', '.join(L['records'])}, not {', '.join(bad)}")
+        shown = [float(n) for n in re.findall(dec, L["gave"])] + [float(v) for v in L["values"]]   # its values and the settings beside them
+        wrong = [n for n in re.findall(dec, str(x.get("gave") or ""))   # at the decimals written, give or take one in the last
+                 if not any(abs(v - float(n)) <= 10 ** -len(n.split(".")[1]) + 1e-12 for v in shown)]
+        if wrong:
+            faults.append(f"{L['setting']} gave {L['gave']}, not {', '.join(wrong)}")
+        unknown = [s for s in dict.fromkeys(re.findall(r"\bS\d+\b", str(x.get("why") or ""))) if s not in ids]
+        if unknown:
+            faults.append(f"{L['setting']}: its why names {', '.join(unknown)}, not on record")
+    missing = [L["setting"] for L in listed if L["setting"] not in done]
+    if missing:
+        faults.insert(0, f"no line for {', '.join(missing)}")
+    return (f"report.compared: {'; '.join(faults)}. Give a line for each setting under COMPARED ({names}): setting as written there and why "
+            "(one sentence)") if faults else None
+
+
+def lines_in_report(report, ledger, brief):
+    """--report-lines on: the report's compared as the harness writes it: a line for each setting of compared_list, in its order, with what it
+    gave and its records from the records and the researcher's why ("" where a report kept at a last turn's second attempt has none; a second
+    line for one setting adds its words); a line of the report that is no setting of the list stays at the end with the researcher's words only."""
+    listed = compared_list(ledger, brief)
+    why, extra = {}, []
+    for x in report.get("compared") if isinstance(report.get("compared"), list) else []:
+        L = line_of(x, listed)
+        words = " ".join(str((x.get("why") if isinstance(x, dict) else x) or "").split())
+        if L is not None:
+            why[L["setting"]] = " ".join(w for w in (why.get(L["setting"]), words) if w)
+        else:
+            extra.append({"setting": str(x.get("setting") if isinstance(x, dict) else ""), "gave": "", "why": words, "records": []})
+    return {**report, "compared": [{"setting": L["setting"], "gave": L["gave"], "why": why.get(L["setting"], ""), "records": L["records"]} for L in listed] + extra}
 
 
 RULED_BY_CHECKS = ("in this session the harness rules on each tested hypothesis from its checks (every rule HELD: supported; one FAILED: refuted; "   # the no-rival mode (2026-12-10)
@@ -4579,6 +5036,81 @@ def untested_part(ledger, mode):
             + "; ".join(f"{f}{f' ({_cut(n, 60)})' if n else ''}: {', '.join(ys)}" for f, n, ys in rows) + ".\n\n")
 
 
+# --not-yet-run (the operator's decision 3b of 2026-12-18; F3 of the review of s101-s116): in eighteen sessions of long-cable-compare-3 none ran
+# ecmp or dctcp at 1 km, though the task compares 1 km with 1,000 km, and 55 % of the simulations changed fixed settings. With the switch on, each
+# turn that may still run simulations lists, before the budget, the brief's own settings no simulation of the session has run: the defaults and each
+# choice of each choice knob on its own (the other knobs at their defaults), at each value the brief names for a range knob (named_values: crossSiteKm
+# at 1 and 1000, from the task's "1 km" and "1,000 km"). A range knob the brief names no value of is left out (held at its default); a range is never
+# stepped through. A simulation with a fixed setting changed, a changed network or no result runs no brief setting. Nothing when all have run.
+NOT_RUN = {"on": False}
+
+
+def _same(a, b):
+    """Two values of a setting alike: numbers within rounding (1.0 and 1), else as texts."""
+    return abs(a - b) <= 1e-9 * max(1.0, abs(b)) if _num(a) and _num(b) else str(a) == str(b)
+
+
+def _val(v):
+    return str(int(v)) if _num(v) and float(v).is_integer() else str(v)
+
+
+def named_values(brief, k):
+    """The values the brief names for its range knob k: the numbers its task or the knob's meaning writes in the knob's unit (the unit of
+    rdma.SETTINGS' label, "cable between sites (km)": "1 km", "1,000 km"), within the knob's range, ascending. [] when it names none."""
+    s, m = brief["knobs"][k], re.search(r"\(([^()]+)\)\s*$", str((rdma.SETTINGS.get(k) or ("", "", ""))[2]))
+    if not m or not (_num(s.get("min")) and _num(s.get("max"))):
+        return []
+    text = f"{brief.get('task') or ''} {s.get('meaning') or ''}"
+    got = {float(n.replace(",", "")) for n in re.findall(r"(?<![\w.,])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*" + re.escape(m.group(1)) + r"\b", text)}
+    return sorted(v for v in got if s["min"] <= v <= s["max"])
+
+
+def brief_settings(brief):
+    """The brief's own settings: [(point, [(name, {knob: value})])], a point ("crossSiteKm=1") for each combination of the values named for range
+    knobs ("" when none is named), under it the defaults and each other choice of each choice knob, the other knobs at their defaults."""
+    kn = brief.get("knobs") or {}
+    axes = {k: v for k, v in ((k, named_values(brief, k)) for k, s in kn.items() if "choices" not in s) if v}
+    points = [{}]
+    for k, vs in axes.items():
+        points = [{**p, k: v} for p in points for v in vs]
+    out = []
+    for p in points:
+        at = {**{k: s["default"] for k, s in kn.items()}, **p}
+        out.append((", ".join(f"{k}={_val(v)}" for k, v in p.items()), [("the defaults", at)] + [(f"{k}={c}", {**at, k: c}) for k, s in kn.items() if "choices" in s
+                                                                                               for c in s["choices"] if not _same(c, s["default"])]))
+    return out
+
+
+def brief_setting_of(sim, brief):
+    """The knobs of a simulation that ran on the brief's own fixed settings, {knob: value}; None for one with a fixed setting changed (its params
+    against the brief's system), a changed network or no result."""
+    b = sim.get("body") or {}
+    p = b.get("params") or {}
+    if "metrics" not in b or b.get("structure") or b.get("fixed_changed") or any(k in p and not _same(p[k], v) for k, v in (brief.get("system") or {}).items()):
+        return None
+    return {k: p.get(k) for k in brief.get("knobs") or {}}
+
+
+def not_run(ledger, brief):
+    """[(point, [the names of its settings no simulation has run yet])], the points with any left."""
+    ran = [x for x in (brief_setting_of(r, brief) for r in ledger if r["type"] == "simulation") if x is not None]
+    out = []
+    for point, rows in brief_settings(brief):
+        left = [name for name, want in rows if not any(all(_same(x.get(k), v) for k, v in want.items()) for x in ran)]
+        if left:
+            out.append((point, left))
+    return out
+
+
+def not_run_part(ledger, brief, mode):
+    """--not-yet-run on: the line before the budget, or "" (off, all run, or a turn that runs no new simulation)."""
+    rows = not_run(ledger, brief) if NOT_RUN["on"] and mode is None else []
+    if not rows:
+        return ""
+    return (f"BRIEF SETTINGS NOT RUN YET (the other knobs at their defaults{', no fixed setting changed' if FIXED['on'] else ''}; running one is your choice): "
+            + "; ".join(f"{p}: {', '.join(left)}" if p else ", ".join(left) for p, left in rows) + ".\n\n")
+
+
 def ideas_block(ledger):
     """--ideas on: the list at the top of every turn, under the findings: each guess with the result it explains and its standing."""
     ideas = idea_list(ledger)
@@ -4635,7 +5167,10 @@ def findings_block(ledger, turn, mode):
                                   f"{_flat(f['reopened']['because'])[:200]})") if f.get("reopened") else "open", "working": f"working on it since turn {f['since']} ({', '.join(f['refs'])})", "parked": f"parked in turn {f['since']} ({_flat(f['reason'])[:200]})"}[f["status"]]
     lines = [f"[{f['id']}] raised by {who(f)} in turn {f['turn']}; {state(f)}{'; DUE' if f['id'] in due else ''}: {_flat(f['text'])[:400]} (about {', '.join(f['about'])})" for f in live]
     if done:
-        lines.append("Closed: " + "; ".join(f"{f['id']} " + (f"same as {(f['refs'] or ['?'])[0]}" if f["status"] == "same_as" else f"in turn {f['since']} by {', '.join(f['refs'])}") + f" ({_flat(f['text'])[:80]})" for f in done))
+        last = {r["body"].get("for"): r for r in ledger if r["type"] == "decision"}
+        how = lambda f: (f"in turn {f['since']} by the harness: {f['refs'][0]} held and the look {f['refs'][1]} says its part explains it"   # --close-part on: part_close
+                         if last[f["id"]].get("by") == "harness" and len(f["refs"]) == 2 else f"in turn {f['since']} by {', '.join(f['refs'])}")
+        lines.append("Closed: " + "; ".join(f"{f['id']} " + (f"same as {(f['refs'] or ['?'])[0]}" if f["status"] == "same_as" else how(f)) + f" ({_flat(f['text'])[:80]})" for f in done))
     if mode in ("budget", "report"):
         ask = ("THIS IS THE LAST TURN: in the report, name each finding that is not closed in open_questions with its id (for example \"F2: ...\"). " if live else "") + "A decision may still close a finding."
     else:
@@ -5238,10 +5773,16 @@ def instrument_step(model, brief, ledger, turn, parent, ins, log, ask_fn=None, p
     named = [r.strip() for r in (ins.get("runs") or []) if isinstance(r, str) and r.strip()][:3]
     lead = lambda r: next((x for x in [re.match(r"^(r[0-9]+)[_\-. ]", r)] if x and x.group(1) in known), None)   # "r001_dcqcn": a run id and more
     as_run = lambda r: r if r in known else label.get(r.lower()) or (lead(r).group(1) if lead(r) else r)
-    runs = list(dict.fromkeys(as_run(r) for r in named))
+    found, dropped = runs_named(named, ledger, known) if RUN_LABELS["on"] else (None, {})   # --run-labels on: a name that stands for no run or several is left out alone
+    runs = list(dict.fromkeys(found.values())) if found is not None else list(dict.fromkeys(as_run(r) for r in named))
     qid = append(ledger, turn, "request", iid, {"tool": "instrument", "args": {"name": iid, "runs": runs, "every": ins.get("every")}})
     got = {"text": instruments.check_text(body["code"])}
-    if any(r not in known and as_run(r) in known for r in named):
+    if found is not None:   # --run-labels on: the names taken as other runs' ids, and those left out with why
+        if any(n != r for n, r in found.items()):
+            got["as"] = {n: r for n, r in found.items() if n != r}
+        if dropped:
+            got["dropped"] = dropped
+    elif any(r not in known and as_run(r) in known for r in named):
         got["as"] = {r: as_run(r) for r in named if r not in known and as_run(r) in known}
     if not got["text"]:
         unknown = [r for r in runs if r not in known]
@@ -5253,6 +5794,7 @@ def instrument_step(model, brief, ledger, turn, parent, ins, log, ask_fn=None, p
             have = "; its simulations so far: " + ", ".join(f"{k} ({v})" if v else k for k, v in sorted(mine.items())) if mine else ""
             got["refused"] = (f"{', '.join(unknown)} is not a simulation of this session already run (an instrument runs on stored simulations; to have it on "
                               f"a test's simulations, name its columns in the test's measurements once it is proved){have}" if unknown
+                              else "no name in runs stands for one simulation of this session already run (each is left out below)" + have if dropped
                               else "it names no stored simulation to run on (runs: 1 to 3 run ids or labels)" + have)
         elif type(ins.get("every")) not in (int, float, type(None)) or (ins.get("every") is not None and not 1e-5 <= ins["every"] <= 1):
             got["refused"] = "every is the seconds between ticks, from 0.00001 to 1, or null (no tick)"
@@ -5271,9 +5813,43 @@ def instrument_step(model, brief, ledger, turn, parent, ins, log, ask_fn=None, p
         stage("instrument", iid)
         got.update((prove or instruments.prove)(iid, body["code"], ins.get("every"), ins.get("reproduces"), [tools._dir(r) for r in runs], tools.same_files))
     said = instruments.proof_said(iid, body["says"], got)
+    if got.get("dropped"):   # --run-labels on: each name left out, and why
+        said += "\nLeft out: " + "; ".join(f"{n}, because {why}" for n, why in got["dropped"].items()) + "."
     append(ledger, turn, "result", qid, {"tool": "instrument", "result": said, "instrument": iid,
-                                         "outcome": {k: v for k, v in got.items() if k in ("text", "refused", "build", "runs", "as") and v}})
+                                         "outcome": {k: v for k, v in got.items() if k in ("text", "refused", "build", "runs", "as", "dropped") and v}})
     return ledger[-1]["id"]
+
+
+RUN_LABELS = {"on": False}   # --run-labels on (3e of 2026-12-18): set in main
+RUN_ID_IN = re.compile(r"(?<![A-Za-z])r\d+(?!\d)", re.I)   # a run id inside a name (hpcc_r002, R001inst); not inside a word (error001)
+
+
+def runs_named(named, ledger, known):
+    """--run-labels on (s101 "dctcp", s104 "hpcc_r002", s108 "R001inst" refused a whole instrument): each name of an instrument's runs as the run
+    it stands for: a run id in any case, a simulation's label (the latest with it), a name holding exactly one run id, or a setting's value (or
+    setting=value) that exactly one run has. Returns ({name: run id}, {name: why it stands for no run}); a name in the second is left out alone."""
+    order = lambda rid: int(re.sub(r"\D", "", rid) or 0)
+    ids, label, params = {str(k).lower(): k for k in known}, {}, {}
+    for q in ledger:
+        if q["type"] == "simulation" and q["body"].get("run_id") in known:
+            if q["body"].get("label"):
+                label[str(q["body"]["label"]).strip().lower()] = q["body"]["run_id"]
+            params.setdefault(q["body"]["run_id"], q["body"].get("params") or {})
+    same = lambda x, v: x.strip().lower() == str(v).lower() or same_value(x.strip(), v)
+    has = lambda n, k, v: same(n.split("=", 1)[1], v) and n.split("=", 1)[0].strip().lower() == str(k).lower() if "=" in n else same(n, v)
+    found, dropped = {}, {}
+    for n in named:
+        inside = sorted({ids[m.group(0).lower()] for m in RUN_ID_IN.finditer(n) if m.group(0).lower() in ids}, key=order)
+        with_it = sorted((rid for rid, p in params.items() if any(has(n, k, v) for k, v in p.items())), key=order)
+        if n in known or n.lower() in label or n.lower() in ids:
+            found[n] = n if n in known else label.get(n.lower()) or ids[n.lower()]
+        elif len(inside) == 1 or (not inside and len(with_it) == 1):
+            found[n] = (inside or with_it)[0]
+        elif inside or with_it:
+            dropped[n] = f"it holds more than one run id ({', '.join(inside)})" if inside else f"more than one run has it ({', '.join(with_it)}): name one by its run id"
+        else:
+            dropped[n] = "no run of this session has it as its id, label or setting"
+    return found, dropped
 
 
 def attach_instruments(ledger, turn, parent, own, run_ids, prove=None):
@@ -5638,13 +6214,15 @@ def picture_block(sim, by, seen, indent):
         return [f"{indent}its picture: under {first['id']}"]
     seen.add(first["id"])
     b = first["body"]
-    return [indent + x for x in picture.text(b["picture"], f"{first['id']} {b.get('label')} ({b.get('run_id')})")]
+    lim = (b.get("params") or {}).get("reorderPkts")
+    gap = {"gap": lambda n: gap_of(n, lim)} if GAP_LIMIT["on"] and _num(lim) else {}   # --gap-limit on: each flow's gap beside the run's reorder buffer
+    return [indent + x for x in picture.text(b["picture"], f"{first['id']} {b.get('label')} ({b.get('run_id')})", **gap)]
 
 
 def evidence_pictured(e, ledger, seen):
     """An evidence record as the researcher's ledger text shows it (shown) with each simulation's picture under its line (--picture on)."""
     sims, by = line_sims(ledger), {q["id"]: q for q in ledger}
-    return "\n".join([shown(e, {}).split("\n", 1)[0]] + [x for l, s in zip(e["body"]["lines"], sims(e)) for x in ["    " + l] + picture_block(s, by, seen, "      ")])
+    return "\n".join([shown(e, {}).split("\n", 1)[0]] + [x for l, s in zip(ev_lines(e, ledger, sims), sims(e)) for x in ["    " + l] + picture_block(s, by, seen, "      ")])
 
 
 def cited_pictured(r, text, ledger, seen):
@@ -5742,6 +6320,10 @@ def built_texts(schema, system, brief, arm, competitors, short, rival=True):
         item = TREE_ITEM.replace(TREE_ITEM_SOURCE_OLD, TREE_ITEM_SOURCE_NEW) if PRED_SOURCE["on"] else TREE_ITEM   # B1 (--prediction-source on)
         if PRED_SOURCE["on"] and TREE_ITEM.count(TREE_ITEM_SOURCE_OLD) != 1:
             raise ValueError("--prediction-source on: the prediction's part of item 7 is not found once")
+        if REPORT_LINES["on"]:   # --report-lines on: compared, after the lesson
+            if item.count(LINES_ITEM_OLD) != 1:
+                raise ValueError("--report-lines on: the lesson's part of item 7 is not found once")
+            item = item.replace(LINES_ITEM_OLD, LINES_ITEM_NEW)
         system = TREE_ITEM_AT.sub(lambda _m: item, system)
     if TRIM["on"] and arm == "supervised" and not rival:   # --trim on (2026-12-13): last, on the assembled instructions
         system = trimmed(system)
@@ -5790,6 +6372,9 @@ def main():
     ap.add_argument("--change-fixed", choices=["on", "off"], help="a new session of an RDMA brief (the operator, 2026-12-11): on: a simulation may also change the fixed settings rdma.SAFE opens, "
                     "each within its allowed values and with a one-sentence reason; such a simulation is marked beyond the brief, and the recommendation stays the knobs. Default off. "
                     "A session that is continued keeps its own")
+    ap.add_argument("--evidence-checks", choices=["on", "off"], help="a new session with --change-fixed on (3d of 2026-12-18, after s106): on: the report's beyond_brief "
+                    "may name a check (C id) as its evidence, read as the simulations of its experiment, as an evidence record (E id) is; off: refused, as before. "
+                    "Default off. A session that is continued keeps its own")
     ap.add_argument("--idle-note", choices=["on", "off"], help="a new session of an RDMA brief (B5 of s088's review, the operator, 2026-12-14): on: a "
                     "simulation's line and record, and each of measure's readings over time, say when every flow had finished, when that is before the end "
                     "of their window. Default off. A session that is continued keeps its own")
@@ -5809,6 +6394,19 @@ def main():
     ap.add_argument("--shown-same-answer", choices=["on", "off"], help="a new session with --shown-by-reading on (after s089, 2026-12-15): on: a claim that a reading shows "
                     "a guess may name a guess of the same answer, by the id it is to get; it is checked once the answer's guesses are sorted out and recorded after "
                     "its guess; off: only guesses already on record, as before. Default off. A session that is continued keeps its own")
+    ap.add_argument("--keep-open", choices=["on", "off"], help="a new session with --test-look on (after s089, 2026-12-15): on: a guess that revises an idea "
+                    "whose only failed tests decided only the prediction (the supervisor's look) is recorded beside it, and the idea stays open, with a note; off: "
+                    "a revision closes the idea it revises, as before. Default off. A session that is continued keeps its own")
+    ap.add_argument("--not-yet-run", choices=["on", "off"], help="a new session of an RDMA brief (3b of the operator's decisions of 2026-12-18): on: each turn "
+                    "that may still run simulations lists, before the budget, the brief's own settings no simulation has run yet (the defaults and each choice of a "
+                    "choice knob, the other knobs at their defaults, at each value the brief names for a range knob; a simulation with a fixed setting changed does "
+                    "not count). Default off. A session that is continued keeps its own")
+    ap.add_argument("--gap-limit", choices=["on", "off"], help="a new session of an RDMA brief (3c of the operator's decisions of 2026-12-18, queue item 3): "
+                    "on: every reorder gap in packets the agents are shown (evidence lines, pictures, readings) stands beside its run's reorder buffer, "
+                    "\"29609 of 262144 (11%%)\"; the records keep their numbers. Default off. A session that is continued keeps its own")
+    ap.add_argument("--close-part", choices=["on", "off"], help="a new session with --test-look on (the operator's decision 3f of 2026-12-18): on: the look at a held "
+                    "test is also shown the idea's open findings and names the one its part explains, and when it says only a part, the harness closes that "
+                    "finding; off: as before. Default off. A session that is continued keeps its own")
     ap.add_argument("--findings-all", choices=["on", "off"], help="a new session (the operator, 2026-12-13): on: the supervisor's looks raise as many findings as it "
                     "sees, the most important first (the one that concerns the largest part of the result on top), and the researcher is shown them in that order; "
                     "off: at most 2 a look, as before. Default off. A session that is continued keeps its own")
@@ -5827,6 +6425,9 @@ def main():
     ap.add_argument("--untested-label", choices=["on", "off"], help="a new session with --report-tree on (B3 of s088's review, the operator, 2026-12-14): on: "
                     "when the reasons whose ideas were never tested carry more than half of the tree's shares, the report is labeled \"explanation untested\" "
                     "(a label, never a refusal). Default off. A session that is continued keeps its own")
+    ap.add_argument("--report-lines", choices=["on", "off"], help="a new session of an RDMA brief with --report-tree on (decision 3a of 2026-12-18): on: "
+                    "from the turn the budget is used up each turn lists the settings the session compared (COMPARED), and the report's compared gives a "
+                    "line for each with why; the harness writes what each gave and its records. Default off. A session that is continued keeps its own")
     ap.add_argument("--untested-list", choices=["on", "off"], help="a new session with --ideas on (B4 of s088's review, the operator, 2026-12-14): on: each "
                     "turn's message lists, before the budget, the open findings whose ideas have no test, and the ideas list shows each joined guess's own "
                     "words. Default off. A session that is continued keeps its own")
@@ -5849,6 +6450,10 @@ def main():
                     "plans/2026-12-13-instruments-design.md): on: the researcher may write its own measuring code (the answer's field instrument), which the supervisor reviews and "
                     "the harness builds and proves under the sandbox (instruments.py, sandbox.py) before its record is kept and read by series and measure. Default off. "
                     "A session that is continued keeps its own")
+    ap.add_argument("--run-labels", choices=["on", "off"], help="a new session with --instruments on (3e of 2026-12-18, after s101, s104, s108): on: an instrument's "
+                    "run may also be named by its id in any case (R001), by a name holding exactly one run id (hpcc_r002), or by a setting exactly one run has (dctcp); "
+                    "a name that stands for no run or for several is left out alone, with its reason, and the instrument runs on the others; off: one such name "
+                    "refuses the whole instrument, as before. Default off. A session that is continued keeps its own")
     ap.add_argument("--look-for", choices=["on", "off"], help="the arm supervised, a new session (the operator, 2026-12-13): on: the researcher's instructions say, after the work's purpose, "
                     "what to look at in each run before explaining a result (LOOK_FOR_TEXT: over time from its start, by group, by single flow or server, bad events and when; "
                     "the rows over time, not one number). The supervisor's texts do not change. Default off. A session that is continued keeps its own")
@@ -5907,6 +6512,16 @@ def main():
             brief["outputs"] = rdma.outputs(brief, tools.OPEN)
             if brief.get("task") == tools.task_text(brief):
                 brief["task"] = tools.task_text(brief, FIXED["open"])
+    # 3d of 2026-12-18 (after s106): a new session with --change-fixed on takes --evidence-checks; a continued one keeps its own
+    ec_on = bool(cf_flags.get("evidence_checks")) if cf_flags is not None else a.evidence_checks == "on"
+    if cf_flags is not None and a.evidence_checks and (a.evidence_checks == "on") != ec_on:
+        ap.error(f"session {SID} works with --evidence-checks {'on' if ec_on else 'off'}, not {a.evidence_checks}")
+    if ec_on and not change_fixed:
+        if cf_flags is None:   # a new session that cannot start leaves no empty folder behind
+            (tools.SESSION / "runs").rmdir()
+            tools.SESSION.rmdir()
+        ap.error("--evidence-checks on needs --change-fixed on (beyond_brief, whose evidence it reads, is that mode's)")
+    EVIDENCE_CHECKS["on"] = ec_on
     per = brief["limits"]["simulations_per_experiment"]
     schema = answer_format(schema, brief)
     was = json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("arm", "hypotheses") if (tools.SESSION / "session.json").is_file() else None
@@ -5973,7 +6588,8 @@ def main():
         ap.error(f"session {SID} works {'without' if kept_fa else 'with'} a cap of 2 on the supervisor's findings a look, so --findings-all {a.findings_all} does not apply to it")
     FINDINGS_ALL["on"] = kept_fa if was else a.findings_all == "on"
     # the two fixes after s087 (2026-12-14): a new session takes --ground-restated and --findings-first; a continued one keeps its own
-    for sw, arg, key in ((GROUND_RESTATED, "ground_restated", "ground-restated"), (FINDINGS_FIRST, "findings_first", "findings-first"), (SHOWN_SAME, "shown_same_answer", "shown-same-answer")):
+    for sw, arg, key in ((GROUND_RESTATED, "ground_restated", "ground-restated"), (FINDINGS_FIRST, "findings_first", "findings-first"), (SHOWN_SAME, "shown_same_answer", "shown-same-answer"), (KEEP_OPEN, "keep_open", "keep-open"),
+                         (NOT_RUN, "not_yet_run", "not-yet-run"), (GAP_LIMIT, "gap_limit", "gap-limit")):
         kept = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get(arg, False)) if was else None
         if was and getattr(a, arg) and (getattr(a, arg) == "on") != kept:
             ap.error(f"session {SID} works with --{key} {'on' if kept else 'off'}, not {getattr(a, arg)}")
@@ -5982,6 +6598,24 @@ def main():
         (tools.SESSION / "runs").rmdir()
         tools.SESSION.rmdir()
         ap.error("--shown-same-answer on needs --shown-by-reading on (it is about those claims)")
+    if KEEP_OPEN["on"] and not was and not test_look_on:   # after s089 (2026-12-15); a new session: no empty folder is left behind
+        (tools.SESSION / "runs").rmdir()
+        tools.SESSION.rmdir()
+        ap.error("--keep-open on needs --test-look on (it acts on the supervisor's look after each test)")
+    for sw, key in ((NOT_RUN, "not-yet-run"), (GAP_LIMIT, "gap-limit")):   # 3b and 3c of 2026-12-18; a new session: no empty folder is left behind
+        if sw["on"] and not was and not tools.is_rdma(brief):
+            (tools.SESSION / "runs").rmdir()
+            tools.SESSION.rmdir()
+            ap.error(f"--{key} on is for a brief of an RDMA network only (it reads the runs' settings{' and their reorder buffer' if sw is GAP_LIMIT else ''})")
+    # --close-part (the operator's decision 3f of 2026-12-18): a new session takes it; a continued one keeps its own
+    kept_cp = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("close_part", False)) if was else None
+    if was and a.close_part and (a.close_part == "on") != kept_cp:
+        ap.error(f"session {SID} works with --close-part {'on' if kept_cp else 'off'}, not {a.close_part}")
+    CLOSE_PART["on"] = kept_cp if was else a.close_part == "on"
+    if CLOSE_PART["on"] and not was and not test_look_on:   # a new session: no empty folder is left behind
+        (tools.SESSION / "runs").rmdir()
+        tools.SESSION.rmdir()
+        ap.error("--close-part on needs --test-look on (it acts on the supervisor's look after each test)")
     # a finding is closed only by a tested idea (2026-12-13): a new session takes --close-by-idea; a continued one keeps its own
     kept_cb = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("close_by_idea", False)) if was else None
     if was and a.close_by_idea and (a.close_by_idea == "on") != kept_cb:
@@ -6056,6 +6690,16 @@ def main():
         tools.SESSION.rmdir()
         ap.error("--untested-label on needs --report-tree on (it labels the new final report)")
     UNTESTED_LABEL["on"] = ul_on
+    # decision 3a of 2026-12-18: a new session takes --report-lines; a continued one keeps its own
+    kept_rl = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("report_lines", False)) if was else None
+    if was and a.report_lines and (a.report_lines == "on") != kept_rl:
+        ap.error(f"session {SID} works {'with' if kept_rl else 'without'} a report line for each setting compared, so --report-lines {a.report_lines} does not apply to it")
+    rl_on = kept_rl if was else a.report_lines == "on"
+    if rl_on and not was and (why_not := lines_refused(tree_on, brief)):   # a new session: no empty folder is left behind
+        (tools.SESSION / "runs").rmdir()
+        tools.SESSION.rmdir()
+        ap.error(why_not)
+    REPORT_LINES["on"] = rl_on
     # B4 of s088's review (2026-12-14): a new session takes --untested-list; a continued one keeps its own
     kept_ut = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("untested_list", False)) if was else None
     if was and a.untested_list and (a.untested_list == "on") != kept_ut:
@@ -6102,6 +6746,16 @@ def main():
         ap.error("--instrument-example on needs --instruments on (it is a part of the instrument's line)")
     if instruments_on and not was:   # the tools' lines: the instrument's line and its header, beside series and measure
         brief["tools"] = {**brief["tools"], "instrument": instruments.told(plain=example_on)}
+    # 3e of 2026-12-18 (after s101, s104, s108): a new session with --instruments on takes --run-labels; a continued one keeps its own
+    kept_rl = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("run_labels", False)) if was else None
+    if was and a.run_labels and (a.run_labels == "on") != kept_rl:
+        ap.error(f"session {SID} works with --run-labels {'on' if kept_rl else 'off'}, not {a.run_labels}")
+    rl_on = kept_rl if was else a.run_labels == "on"
+    if rl_on and not was and not instruments_on:   # a new session: no empty folder is left behind
+        (tools.SESSION / "runs").rmdir()
+        tools.SESSION.rmdir()
+        ap.error("--run-labels on needs --instruments on (it reads the names of an instrument's runs)")
+    RUN_LABELS["on"] = rl_on
     competitors = arm == "supervised" and (json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("competitors", False) if was else COMPETITORS or no_rival)   # a session keeps what it started with; the no-rival mode works with the questions' boxes
     COMP["on"] = competitors
     notebook = json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("notebook") == "on" if was else a.notebook == "on"   # a session keeps what it started with
@@ -6288,7 +6942,7 @@ def main():
         meta.write_text(json.dumps({"id": SID, "brief": brief["id"], "model": model, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                     "models": {"researcher": res_rec, **({"judge": dict(res_rec)} if arm == "hypotheses" and a.judge == "on" else {}),
                                                **({"supervisor": {"model": SUP["model"], "server": SERVERS[SUP["server"]], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), **({"temperature": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {})}} if arm == "supervised" else {})},
-                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"shown_same_answer": True} if SHOWN_SAME["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"prediction_source": True} if PRED_SOURCE["on"] else {}), **({"number_context": True} if NUMBER_CONTEXT["on"] else {}), **({"untested_label": True} if UNTESTED_LABEL["on"] else {}), **({"untested_list": True} if UNTESTED_LIST["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"instrument_example": True} if example_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}), **({"idle_note": True} if IDLE_NOTE["on"] else {}),
+                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"shown_same_answer": True} if SHOWN_SAME["on"] else {}), **({"keep_open": True} if KEEP_OPEN["on"] else {}), **({"evidence_checks": True} if EVIDENCE_CHECKS["on"] else {}), **({"run_labels": True} if RUN_LABELS["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"close_part": True} if CLOSE_PART["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"prediction_source": True} if PRED_SOURCE["on"] else {}), **({"number_context": True} if NUMBER_CONTEXT["on"] else {}), **({"untested_label": True} if UNTESTED_LABEL["on"] else {}), **({"report_lines": True} if REPORT_LINES["on"] else {}), **({"untested_list": True} if UNTESTED_LIST["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"instrument_example": True} if example_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}), **({"idle_note": True} if IDLE_NOTE["on"] else {}), **({"not_yet_run": True} if NOT_RUN["on"] else {}), **({"gap_limit": True} if GAP_LIMIT["on"] else {}),
                                               "researcher": {"model": RES["model"], "server_id": RES["server"], **({"providers": RES["providers"], "draft_rule": "on OpenRouter the harness ends the draft at draft_tokens, as the model server does"} if RES["server"] == "openrouter" else {}), **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature: the flag temperature is not sent"} if not RES["takes_temperature"] else {})},
                                               **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0 if SUP["takes_temperature"] else None, **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {}), **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": ("follows, honest, consistent" if no_rival else "follows, honest, consistent, correct") if competitors else "rival and defect", **({"rulings": "none: the harness rules from the checks (the no-rival mode)"} if no_rival else {}), "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)
@@ -6567,7 +7221,7 @@ def main():
         AHEAD.clear()
         ruling_ahead.clear()
         if no_rival and TEST_LOOK["on"]:   # --test-look on (2026-12-13): the supervisor's look at each ruling just made, sent together
-            look_rulings(model, brief, ledger, turn, [r["id"] for r in ledger[n0:] if r["type"] == "verdict" and r.get("by") == "harness"], sup_log)
+            parts_named.extend(look_rulings(model, brief, ledger, turn, [r["id"] for r in ledger[n0:] if r["type"] == "verdict" and r.get("by") == "harness"], sup_log))
 
     ruled_again = set()   # the checked hypotheses whose missing ruling was asked for again (once each)
     def rule_missing():
@@ -6583,6 +7237,7 @@ def main():
                 ruled.add(hid)
 
     ruling_ahead = {}   # hypothesis -> the text of its ruling's request, sent ahead with the others
+    parts_named = []    # --close-part on: the looks of this answer's tests that name a finding, closed after the answer's own decisions (part_close)
     def rule_request(xid, hid, ask_fn):
         """The request for the ruling on one checked test, as rule_one makes it (for asked_first: ask_fn takes it instead of sending it)."""
         if not any(r["type"] == "check" and r["body"]["experiment"] == xid and r["body"]["for"] == hid and r["body"]["result"] in ("held", "failed") for r in ledger):
@@ -6697,7 +7352,7 @@ def main():
             shown = {**brief, "how_to_run": HOW_TO_RUN["plain" if arm == "plain" else "other"]} if "how_to_run" in brief else brief
             if not asks_budget and shown["limits"].get("simulations") != budget:   # v2 (C9; s059: "limits": {"simulations": 20} beside "12 granted so far", in an arm that cannot ask for more)
                 shown = {**shown, "limits": {**shown["limits"], "simulations": budget}}
-            user = findings_block(ledger, turn, mode) + (ideas_block(ledger) if IDEAS["on"] else "") + (f"BRIEF:\n{json.dumps(shown, indent=1)}\n\n{settings_part(brief)}{fixed_part(brief)}{untested_part(ledger, mode)}SIMULATION BUDGET: " + (f"used up. THIS IS THE LAST TURN: no experiment is accepted{' and budget_request is no longer possible' if asks_budget else ''}. "
+            user = findings_block(ledger, turn, mode) + (ideas_block(ledger) if IDEAS["on"] else "") + (f"BRIEF:\n{json.dumps(shown, indent=1)}\n\n{settings_part(brief)}{fixed_part(brief)}{untested_part(ledger, mode)}{not_run_part(ledger, brief, mode)}{lines_part(ledger, brief, mode)}SIMULATION BUDGET: " + (f"used up. THIS IS THE LAST TURN: no experiment is accepted{' and budget_request is no longer possible' if asks_budget else ''}. "
                     + last_ask if mode == "budget" else
                     f"closed. THIS IS THE LAST TURN: the last {UNUSABLE} turns gave no usable answer, so the session ends now. Only the final report (report) is accepted in this turn; "
                     "write it from what the ledger holds." if mode == "report" else
@@ -6870,9 +7525,11 @@ def main():
             for w in ok["whys"]:
                 fb = next((r["id"] for r in reversed(ledger) if r["type"] == "review" and r["body"].get("missing") and w.get("competes_with")
                            and next((q["body"].get("from_why") for q in ledger if q["type"] == "hypothesis" and q["id"] == r["body"].get("for")), None) == w["competes_with"]), None) if competitors else None
-                last = append(ledger, turn, "why", last, {k: w[k] for k in ("about", "result", "guess", "unseen", "matters", "worth", "reason")} | ({"revises": w["revises"]} if w.get("revises") else {})
+                last = append(ledger, turn, "why", last, {k: w[k] for k in ("about", "result", "guess", "unseen", "matters", "worth", "reason")} | ({"revises": w["revises"]} if w.get("revises") else {}) | ({"beside": w["beside"]} if w.get("beside") else {})
                               | ({"competes_with": w["competes_with"]} if w.get("competes_with") else {}) | ({"from_feedback": fb} if fb else {}) | ({"ground": w["ground"]} if w.get("ground") else {}) | ({"restated": w["restated"]} if w.get("restated") else {}) | ({"contested": w["contested"]} if w.get("contested") else {}) | obs())
                 made_whys.append(last)
+                if w.get("kept_open"):   # --keep-open on: the idea it revises stays open; the researcher is told why
+                    append(ledger, turn, "note", w["beside"], {"text": kept_open_words(w["beside"], last, w["kept_open"]), "kept_open": {"idea": w["beside"], "beside": last, "tests": w["kept_open"]}})
                 if w.get("ground"):   # the supervisor's reading of the records this guess cites
                     k = gkey(w)
                     ground_written.add(k)
@@ -6923,6 +7580,9 @@ def main():
             made = [r["id"] for r in ledger if r["turn"] == turn and (r["type"] == "result" or (r["type"] == "experiment" and r.get("by") == "model"))]
             whys_made = [(rid, w.get("_findings") or []) for rid, w in zip(made_whys, ok["whys"])]
             settle_findings(remap_refs(parsed), ledger, turn, due_before, made, [x for x in whys_made if x[1]], goes_on=stay_next)
+            for vid, gid, d in parts_named:   # --close-part on: a held test whose look decides a part closes the finding it names (after the answer's own decisions)
+                part_close(ledger, turn, vid, gid, d)
+            parts_named.clear()
             if arm == "supervised" and LOOK_AFTER_REPLY and not stay_next:
                 # the supervisor's look (2026-11-27): the experiments of earlier turns, whose results this turn's reply has now answered. It is shown the ledger as
                 # it stood for that reply and what the reply stated (its guesses, findings and decisions), not what this turn's own experiment measured
@@ -6983,6 +7643,11 @@ def main():
                         _note(ledger, turn, "report", f"settled by another test, out of open_questions: {', '.join(moved)}", refused=False)
                 if IDEAS["on"]:   # --ideas on (2026-12-12): beside each claim the rulings it cites, and the ideas with their standing, from the ledger
                     report = ideas_in_report(report, ledger)
+                if REPORT_LINES["on"]:   # --report-lines on: each compared setting's line with what it gave and its records, from the records
+                    try:
+                        report = lines_in_report(report, ledger, brief)
+                    except Exception as e:   # the report is kept as written
+                        _note(ledger, turn, "report", f"compared could not be filled in by the harness ({type(e).__name__}): kept as written", refused=False)
                 if REPORT_TREE["on"]:   # --report-tree on (2026-12-13): what the harness adds to the new final report
                     try:
                         report = tree_in_report(report, ledger, brief)

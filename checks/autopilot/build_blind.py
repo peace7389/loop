@@ -6,14 +6,15 @@ Drafts are never read (sessions are copied without drafts.jsonl; draft records i
 A hold-out session (brief long-cable-length) is scored with that key's own checklist (KEY_length.md beside KEY.md): every item counts,
 except the adaptive_short item, which counts only if the session ran adaptive_short (the main key's rule: a point counts only if the
 session ran that setting)."""
-import json, random, subprocess, sys
+import json, os, random, subprocess, sys
 from pathlib import Path
 sys.path.insert(0, "/home/chunguck.kim/project/checks/after_s088")
 from common import setup, session  # noqa: E402
 
-OUT = Path("/home/chunguck.kim/research/tools/autopilot/blind")
+OUT = Path(os.environ.get("BLIND_OUT", "/home/chunguck.kim/research/tools/autopilot/blind"))   # BLIND_OUT: a scratch copy, for the checks only
 OLD = ("goal", "recommendation", "expected", "limit", "explanation", "holds_when", "breaks_when", "claims", "open_questions", "no_difference")
-TREE = ("surprise", "tree", "prediction", "lesson", "recommendation", "open_questions")
+TREE = ("surprise", "tree", "prediction", "lesson", "compared", "recommendation", "open_questions")   # compared (--report-lines, 12-18): the why with what
+#   each setting gave and its records, which the harness writes into it from the records (decision 3a); a report without it is as before
 HOLD = ("gradual loss", "steep fall and resends", "reordering past the buffer", "a rule for where resends begin", "the rule tested",
         "adaptive_short", "no unmeasured cause")
 scr, sids = sys.argv[1], sys.argv[2:]

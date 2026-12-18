@@ -51,6 +51,9 @@
       return `<li>${EV.link(b.simulation)}: <b>${e(fmt(b.value))}</b>${Object.keys(b.differs || {}).length ? ` · differs from the recommendation in ${line(b.differs)}` : fx.length ? ' · the recommended knobs' : ' · the recommended settings'}${fxs}</li>`; }).join('');
     const recB = `<div class="rt-rec" data-rt="recommendation"><h3>Recommended</h3><p>${line(rec)} <span class="sm">· ${atRec}</span></p>
       ${best ? `<p class="sm" title="Added by the harness, from the simulations">The best measured ${e(P.measure || '')} in this session:</p><ul class="sm">${best}</ul>` : ''}</div>`;
+    // --report-lines (12-18): a line for each setting compared; what it gave and its records are the harness's, the why the researcher's
+    const setting = s => String(s || '').split(/,\s*/).map(p => { const [k, ...v] = p.split('='); return `${EV.label(k.trim(), (kn[k.trim()] || {}).meaning)}${v.length ? ' ' + e(v.join('=')) : ''}`; }).join(', ');
+    const cmp = Array.isArray(rep.compared) && rep.compared.length ? `<div class="rt-rec" data-rt="compared"><h3 title="One line for each setting the session compared: what it gave, with its records, is written by the harness from the records; why it gave that is the researcher’s sentence">Settings compared</h3><ul class="sm">${rep.compared.map(c => `<li><b>${setting((c || {}).setting)}</b>${(c || {}).gave ? `: ${ids(c.gave)}` : ''}${(c || {}).why ? ` · <span data-own="model">${EV.hl(c.why)}</span>` : ''}</li>`).join('')}</ul></div>` : '';
     const ap = A.appendix || {}, fl = (ap.findings || []).map(f => `<li>${EV.link(f.id)} <span class="sm">(${e(f.status)})</span> ${EV.hl(f.text || '')}</li>`).join('');
     const app = `<details class="rt-app" data-rt="appendix"><summary><b>Appendix</b> · ${(ap.findings || []).length} other findings · ${(rep.ideas || []).length} ideas · ${(ap.open_questions || []).length} open questions</summary>
       <h4>Other findings</h4>${fl ? `<ul class="sm">${fl}</ul>` : '<p class="sm mut">none</p>'}
@@ -58,6 +61,6 @@
       <h4>Open questions</h4>${(ap.open_questions || []).length ? `<ul class="sm">${ap.open_questions.map(q => `<li>${ids(q)}</li>`).join('')}</ul>` : '<p class="sm mut">none</p>'}</details>`;
     return `<div class="rp rt" id="rp"><h2>${EV_ICON.report} ${EV.term('Final report', 'Final report')} <small>turn ${M.repRec ? M.repRec.turn : EV.nr} · ${EV.link((M.repRec || {}).id || '')}</small></h2>
       <div class="rt-top" data-rt="surprise"><h3>The surprise</h3><p data-own="model">${ids(rep.surprise)}</p>${(A.surprise_numbers || []).some(x => x.records.length) ? `<p class="sm" data-rt="surprise-numbers" title="Each number of the surprise with the records that hold it, their run, congestion control and time window (added by the harness, --number-context)">Its numbers: ${A.surprise_numbers.filter(x => x.records.length).map(x => `<b>${e(x.number)}</b> ${x.records.map(r => `${EV.link(r.record)} (${e(runW(r))})`).join(', ')}`).join(' · ')}</p>` : ''}<p class="sm">Its size: <span class="rt-size">${fmt(t.size)}${unit}</span></p></div>
-      <div class="rt-kids">${R}</div>${out}${sum}${untested}<div class="rt-two">${pred}${les}</div>${recB}${app}</div>`;
+      <div class="rt-kids">${R}</div>${out}${sum}${untested}<div class="rt-two">${pred}${les}</div>${recB}${cmp}${app}</div>`;
   };
 })();
