@@ -2,7 +2,7 @@
     ~/miniforge3/bin/python3 test_runner.py SCRATCH_DIR     (TPORT: a free port for the stand-in, default 8657)"""
 import http.server, json, os, shutil, subprocess, sys, threading, time
 from pathlib import Path
-RUNNER = "/home/chunguck.kim/project/checks/autopilot/runner.py"
+RUNNER = str(Path(__file__).resolve().parent / "runner.py")   # this tree's runner
 ROOT = Path(sys.argv[1]); PORT = int(os.environ.get("TPORT", "8657"))
 S = {"status": {}, "code": 200, "answer": {"id": "s093", "pid": 4242}, "model": True, "posts": []}
 class H(http.server.BaseHTTPRequestHandler):
@@ -123,7 +123,7 @@ say("R13 answer without id/pid: PAUSE", out == "paused" and "no session id" in p
 # stuck: in this process, two rounds with the ledger unchanged and STUCK=0
 p = setup(); led = p / "sessions/s092/ledger.jsonl"; led.write_text("x\n")
 os.environ.update(RUNNER_PROJECT=str(p), RUNNER_SERVER=f"http://127.0.0.1:{PORT}", RUNNER_MODEL=f"http://127.0.0.1:{PORT}/v1/models", RUNNER_STUCK="0")
-sys.path.insert(0, "/home/chunguck.kim/project/checks/autopilot"); import importlib, runner; importlib.reload(runner); runner.QUEUE.mkdir(mode=0o700, exist_ok=True)
+sys.path.insert(0, str(Path(RUNNER).parent)); import importlib, runner; importlib.reload(runner); runner.QUEUE.mkdir(mode=0o700, exist_ok=True)
 S["status"] = {"id": "s092", "running": True}; S["stops"] = []
 o1 = runner.round_(); o2 = runner.round_()
 say("R15 a session stuck past the limit: stopped through the server, noted as the runner's own stop", o1 == "s092 running" and o2 == "s092 stopped (stuck)"
@@ -132,4 +132,7 @@ led.write_text("x\ny\n"); S["stops"] = []; o3 = runner.round_()
 say("R15b a session whose ledger grows: not stopped", o3 == "s092 running" and not S["stops"], o3)
 for f in ("body_s092.json", "body_s089.json", "body_holdout.json"):
     say(f"R14 the real {f} passes the body check", runner.check_body(json.load(open(f"/home/chunguck.kim/project/checks/autopilot/{f}"))) is None)
+say("R14b keep_open (queue item 2, 12-16): true or false, on either brief; anything else refused", runner.check_body({**GOOD, "keep_open": True}) is None
+    and runner.check_body({**GOOD, "keep_open": True, "brief": "long-cable-length"}) is None and runner.check_body({**GOOD, "keep_open": False}) is None
+    and "keep_open" in str(runner.check_body({**GOOD, "keep_open": "on"})))
 print(f"{len(FAILS)} failed" if FAILS else "all passed"); srv.shutdown()

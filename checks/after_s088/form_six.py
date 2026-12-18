@@ -60,6 +60,7 @@ async def main():
             await tick(part, "instruments", False); await pg.wait_for_timeout(300); s = await st(part)
             say(s["box"]["instrexample"]["disabled"] and s["box"]["instrexample"]["sent"] is None and s["box"]["idlenote"]["sent"] is True, "instruments unticked: instruments explained disabled, not sent; flows finished early still sent")
             got = await pg.evaluate("() => { const nw = {}; EV.swFrom({prediction_source: true, number_context: true, untested_label: false, untested_list: true, idle_note: true, instrument_example: true}, nw); return nw; }")
+            got = {k: got[k] for k in SIX}   # the six of s088's review (later switches have boxes of their own checks: checks/after_s089)
             say(got == {"predsource": True, "numctx": True, "untestedlabel": False, "untestedlist": True, "idlenote": True, "instrexample": True}, f"a session’s settings copied to the form: {got}")
             await tick(part, "ideas"); await tick(part, "norival"); await pg.wait_for_timeout(300)
         say(not errs, f"script errors: {errs[:3] or 'none'}"); await br.close()

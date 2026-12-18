@@ -20,7 +20,7 @@ Object.assign(EV, {
     const M = EV.M, b = r.body || {}, T = EV.tnText, e = EV.e, n = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`, ids = a => (a || []).map(x => (M.byId[x] && EV.seen(x) ? EV.link(x) : e(x))).join(', ');
     const cut = (t, k) => { t = String(t == null ? '' : t).replace(/\s+/g, ' ').trim(); return t.length > k ? t.slice(0, k - 1) + '…' : t; }, G = rows => rows.filter(q => q && q[1]);
     switch (r.type) {
-      case 'why': return { what: 'guess of why', says: T(b.guess), ground: G([['the result it starts from', T(b.result)], ['read in', ids(b.about)], b.revises && ['replaces', ids([b.revises])]]) };
+      case 'why': return { what: 'guess of why', says: T(b.guess), ground: G([['the result it starts from', T(b.result)], ['read in', ids(b.about)], b.revises && ['replaces', ids([b.revises])], b.beside && ['beside, which stays open', ids([b.beside])]]) };
       case 'finding': return { what: 'finding: not explained yet', says: T(b.text), ground: G([['rests on', ids(b.about)]]) };
       case 'decision': return { what: 'decides on ' + (b.for || 'a finding'), says: e(EV.FND_ACT[b.action] || b.action || '') + ((b.refs || []).length ? (b.action === 'park' ? ' ' : ' by ') + ids(b.refs) : ''), ground: G([['because', T(b.reason)], ['written by the harness', T(b.auto)]]) };
       case 'findings_end': { const rows = b.findings || []; return { what: 'tally of the findings', says: n(rows.length, 'finding') + ': ' + rows.map(x => `${e(x.id)} ${e(x.status)}${x.never_looked_at ? ' (never looked at)' : ''}`).join(', '), ground: [] }; }
