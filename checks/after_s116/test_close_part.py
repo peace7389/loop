@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "after_s088"))
 from common import say, setup, end, start, texts, REAL, TREE, PY, FLAG_SWITCH  # noqa: E402
 
 SCR = Path(sys.argv[1]).resolve()
-BASE = "bundle"   # the branch this one starts from
+BASE = "fb53f10b"   # the bundle this branch started from (the branch bundle holds it once merged)
 loop, tools, rdma = setup(sys.argv[1])
 import records  # noqa: E402
 

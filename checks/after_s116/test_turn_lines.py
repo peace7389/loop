@@ -78,7 +78,7 @@ IX = {sid: index(sid) for sid in SIDS}
 BEFORE = {sid: json.dumps(S[sid][1], sort_keys=True) for sid in SIDS}
 
 print("T1  OFF")
-base = subprocess.run(["git", "-C", str(TREE), "merge-base", "HEAD", "bundle"], capture_output=True, text=True).stdout.strip()
+base = "fb53f10b"   # the bundle the six branches started from (merge-base HEAD bundle is HEAD itself once they are merged into it)
 (SCR / "base").mkdir()
 subprocess.run(f"git -C {TREE} archive {base} harness | tar -x -C {SCR / 'base'}", shell=True, check=True)
 env = {**os.environ, "HOME": str(HOME), "PYTHONDONTWRITEBYTECODE": "1"}
