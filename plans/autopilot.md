@@ -68,6 +68,18 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- REVIEWED 12-18 evening (the operator asked for a thorough review): s101-s116, in plans/2026-12-18-review-s101-s116.md. Sixteen
+  sessions, all clean, the setup unchanged. The kept setup over its eighteen runs: blind mean 1.86 (2.39 with b), sd 0.80 (0.53),
+  from 0.5 (s107, s108) to 3.5 (s105). **The 12-16 line "a change counts at 3.5 or more" no longer holds**: the unchanged setup
+  reached 3.5, and by the operator's rule a change would need 4.5. The hold-out's five runs: 5.0, 6.0, 5.5, 5.0, 4.5 (mean 5.2).
+  Stop rules not met (s107 and s108 are two in a row a point below the mean; s110 scored 3.0).
+  The sixteen blind verdicts (scorers on Opus 5.5, as before) are kept but NOT yet in blind/scores: the operator stopped that write
+  on 12-18 and has not said where they go (names in the review). HISTORY has a row for each session.
+  From 12-16 20:46 to 12-18 18:17 nothing was scored, filed or built: no conversation was open (the runner starts sessions; filing
+  needs me).
+  Mine next: F8's fix (a check's C id in beyond_brief's evidence read as its experiment's simulations; s106 hit it, the safeguard
+  kept its report) on a branch with its check; queue item 3 on a branch; what writes the fine probe records of 13 to 41 MB.
+- s117 RUNNING since 12-18 17:04:15 (pid 379822): compare-3, the kept setup's nineteenth run; committer `snap-s117`.
 - REVIEWED and FILED (12-16 evening, the operator asked for a thorough review): s095-s099, in
   plans/2026-12-16-review-s095-s099.md. The kept setup over its seven runs (s088, s092, s093, s095, s096, s098, s099): blind 2.0, 1.5,
   2.5, 2.0, 2.0, 1.5, 2.5, mean 2.0 (sd 0.38), with b 2.43; a change says something against them at 3.5 or more. s097 (the hold-out)
@@ -84,8 +96,7 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   did not happen again on the branch or on main; a first side-by-side run was void, my script served main's files on both ports);
   replays with the switches off byte for byte for s096, s098, s099, s097 76/77 as on last-turn-report. With a yes: merge main into
   it again (brings the replay fix: replay s095 too), merge it in a gap (server + runner restart: runner.py's SWITCHES), keep_open in current_setup.json. The replay tool's fault with instrument sessions is FIXED (12-16 evening): s095 replays 79 of 79 through the pre-merge harness, 78 of 79 through today's main (the merged fix's own change).
-- s101 RUNNING since 20:30:00 (pid 81723): compare-3, the kept setup's eighth run, the first with LAST_REPORT; committer `snap-s101`,
-  the waiter armed. When it ends: file it, score it blind (KEY.md).
+- s101 ENDED 12-16 22:23 (the first with LAST_REPORT); reviewed with s102-s116 (above).
 - s100 ENDED 20:28:34 cleanly and FILED: blind 5.0 of 7 (5.0), score in blind/scores/R397.json; no report refused (not s097's gap).
   The hold-outs so far: s091 5.0 (s090's setup), s094 4.0, s097 no report (its refused report 5.5), s100 5.0.
 - s090 ENDED 14:33 (report in turn 11, 12 simulations, 11 turns); filed: blind 0.5 (1.5), mine 0.5 (1.0); review in
@@ -188,7 +199,23 @@ Scores: report only (with b). "Mine" from plans/2026-12-11-baseline-comparison.m
 | s098 | compare-3 | kept setup, its sixth run | | 1.5 (2.0) | autopilot 10 | started 12:00:45, ended 14:59 cleanly: 12 turns, 12 sims, report given in the last turn; point 1's idea (Y4/Y9) failed three tests on its pass marks only and was revised away; recommendation adaptive + dctcp; prediction 0.95 for 1 km dctcp |
 | s099 | compare-3 | kept setup, its seventh run | | 2.5 (2.5) | autopilot 11 | started 15:01:15, ended 18:08 cleanly: 10 turns, 12 sims, report given in the last turn ("explanation untested"); Y11 held point 2 whole, was never tested and was revised away in turn 8; point 4 partly (measureFromMs 400); recommendation adaptive + dctcp; prediction 0.95 |
 | s100 | length (hold-out) | kept setup on the hold-out | | 5.0 of 7 (5.0) | autopilot 12 | started 18:09:39 by the runner (pid 4009335), ended 20:28:34 cleanly: 9 turns, 12 sims, report given in the last turn ("explanation untested": Y19, Y20); points 3, 4 and 5 yes (the onset rule found and tested on a 1,024-packet buffer at 100 km), 1, 2, 6 and 7 partly (the early loss put down to congestion control, never tested: Y19; adaptive_short's crossover left unsettled); recommendation adaptive at 1 km, reorderPkts 8192; prediction 0.615 for adaptive_short at 500 km; the supervisor's looks: part 7, prediction 3; one same-answer refusal (N13); no report refused |
-| s101 | compare-3 | kept setup, its eighth run; the first with LAST_REPORT (main 91358a3) | | | autopilot 13 | started 20:30:00 by the runner (pid 81723) |
+| s101 | compare-3 | kept setup, its eighth run; the first with LAST_REPORT (main 91358a3) | | 1.0 (2.0) | autopilot 13 | 12-16 20:30-22:23, 8 turns; no, partly, no, partly, no; recommendation default + minRateMbps 20000 (0.926); prediction 0.95 for 1 km dctcp; instrument I1 not run (a run named by a label) |
+| s102 | compare-3 | kept setup, ninth run | | 1.5 (2.0) | autopilot 14 | 22:24-01:42, 13 turns; no, partly, yes, no, no; default + pmax 0 (0.814); 30 missing-decision refusals |
+| s103 | length (hold-out) | kept setup on the hold-out | | 5.0 of 7 (5.0) | autopilot 15 | 12-17 01:43-04:03, 9 turns; points 2 to 5 yes, 6 no |
+| s104 | compare-3 | kept setup, tenth run | | 2.0 (2.0) | autopilot 16 | 04:04-07:10, 14 turns; no, partly, yes, no, partly; the same refused design five times in turns 1-3; I1 the one instrument of eight that gave data |
+| s105 | compare-3 | kept setup, eleventh run | | 3.5 (3.5) | autopilot 17 | 07:11-10:21, 12 turns; partly, partly, yes, yes, partly: the highest so far; measured reordering's cost for the local flows (0.26%); default + minRateMbps 20000 |
+| s106 | length (hold-out) | kept setup on the hold-out | | 6.0 of 7 (6.0) | autopilot 18 | 10:22-13:18, 12 turns; points 1 to 5 yes: the highest hold-out; last report refused at the first attempt (C11, C12 in beyond_brief's evidence), kept at the second (N62) |
+| s107 | compare-3 | kept setup, twelfth run | | 0.5 (1.5) | autopilot 19 | 13:19-16:13, 11 turns; partly, no, no, no, no; recommendation adaptive + dctcp |
+| s108 | compare-3 | kept setup, thirteenth run | | 0.5 (2.0) | autopilot 20 | 16:14-18:58, 13 turns; no, partly, no, no, no; two instruments, no data |
+| s109 | length (hold-out) | kept setup on the hold-out | | 5.5 of 7 (5.5) | autopilot 21 | 18:59-22:32, 12 turns; points 1 to 4 yes |
+| s110 | compare-3 | kept setup, fourteenth run | | 3.0 (3.5) | autopilot 22 | 22:33-01:17, 11 turns; partly, yes, yes, partly, no: the first full yes on point 2 (Y26, H17 held) |
+| s111 | compare-3 | kept setup, fifteenth run | | 1.0 (2.0) | autopilot 23 | 12-18 01:18-03:54, 14 turns; no, partly, no, partly, no; report refused (turn 12) and held back (turn 13), given in turn 14; default + minRateMbps 20000 |
+| s112 | length (hold-out) | kept setup on the hold-out | | 5.0 of 7 (5.0) | autopilot 24 | 03:55-06:43, 11 turns; points 3, 4, 5 yes; two instruments, neither built |
+| s113 | compare-3 | kept setup, sixteenth run | | 2.0 (2.5) | autopilot 25 | 06:44-08:45, 8 turns; partly, partly, yes, no, no; dctcp + kminKb 1600 |
+| s114 | compare-3 | kept setup, seventeenth run | | 2.5 (2.5) | autopilot 26 | 08:46-11:44, 10 turns; five times partly; B5's idle note fired for the first time (r013); dctcp + simTimeMs 600 |
+| s115 | length (hold-out) | kept setup on the hold-out | | 4.5 of 7 (4.5) | autopilot 27 | 11:45-13:48, 10 turns; points 3 and 5 yes |
+| s116 | compare-3 | kept setup, eighteenth run | | 2.0 (2.5) | autopilot 28 | 13:49-17:03, 11 turns; no, partly, yes, no, partly; default + minRateMbps 12500 (0.855) |
+| s117 | compare-3 | kept setup, nineteenth run | |  | autopilot 29 | started 12-18 17:04:15 by the runner (pid 379822) |
 
 ## Queue of planned changes
 
@@ -214,11 +241,23 @@ otherwise ... Record your reasons in autopilot.md." One per setup, each run twic
 
 ## Proposals waiting for the operator
 
-(none yet)
+From the review of s101-s116 (plans/2026-12-18-review-s101-s116.md), 12-18:
+1. **How to judge a setup**, now that one run of an unchanged setup lies anywhere from 0.5 to 3.5 (sd 0.80; 0.53 with b). Proposed:
+   means over at least five runs a setup, or the with-b score, and mainly whether the targeted problem shrank.
+2. **The report** explains one surprise; points 3 to 5 are scored from open-question lines. Either (a) one line for each setting the
+   session compared (what it gave and why, with its record), or (b) the scorer also gets the appendix of findings (changes the scoring).
+3. **Fixed settings** take 55% of the simulations; no session of eighteen ran ECMP or DCTCP at 1 km. A setup with change-fixed off or
+   limited, or a line in each turn listing the brief's settings not yet run.
+4. **The two merges that wait** since 12-15/12-16: item 1's box (branch shown-same-form) and item 2 (branch keep-open-3).
+5. **The closing rule**: the supervisor's look at a test has never ruled that it decides the whole idea (0 of 342 since s087);
+   12 of 585 findings ever closed. Is that as intended?
+6. **Instruments** (under "as approved for s088"): accept a run's label and run on the names that are right; three of eight died on
+   the run's name.
 
 ## Summaries (every 5 sessions)
 
-(none yet)
+- s101-s116 (12-18): the review above. The setup did not change; the score did not move (1.77 over these eleven against 2.00 over the
+  first seven, inside the noise); the hold-out held (5.2 of 7). What limits the main score is in the review's F2 to F6.
 
 ## The operator's plan (2026-12-15, verbatim)
 
