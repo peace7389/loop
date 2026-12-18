@@ -63,7 +63,14 @@ main · [ ] 2: sent to the bundle-runner builder (PAUSE with a reason line on a 
   last-turn-report; every check passed 12-16). Do: merge main into each, run its checks (after_s089/test_shown_same.py, the keep-open
   checks, form checks on the branch's own files), then in a gap: PAUSE, merge, restart the live server (tmux `control`, umask 022) and
   the runner (runner.py's SWITCHES), delete PAUSE. Switches stay off until the bundle starts.
-- [ ] 3a. --report-lines: one line per setting compared (what it gave, why, its record). Report format + instruction sentence.
+- [x] 3a BUILT 12-18 (branch bundle-report-lines f96a8951, pushed): --report-lines (needs --report-tree, an RDMA brief); the report's
+  field `compared`, one line per setting run (repeat once; a choice value; a number knob by name; a combination; the default at other
+  lengths = the crossSiteKm line; fixed settings by name; at most 12): setting, number (checked against the record), why, S ids; the
+  list is in the turn message from the turn the budget is used up (~870 chars); build_blind passes `compared` to the scorer (a report
+  without it gives the same input as before). Faults asked once more; a last-turn report is kept, missing lines filled by the harness
+  with an empty why. Instructions 9,847 -> 9,959 (+112). Check test_report_lines 86 ok + 14 existing PASS. Open: the page does not
+  show `compared`; JUDGING CAVEAT: harness-filled numbers reach the scorer, so read the with-b score with the direct counts (does the
+  why say it?). Was: 3a. --report-lines: one line per setting compared (what it gave, why, its record). Report format + instruction sentence.
 - [ ] 3b. --not-yet-run: each turn's message lists the brief's settings (knob combinations) no simulation has run yet.
 - [ ] 3c. --gap-limit: reorder gaps shown against reorderPkts (for example "29609 of 262144 (11%)") wherever a gap is given.
 - [x] 3d+3e BUILT 12-18 (branch bundle-names 842685da, pushed): --evidence-checks (needs --change-fixed) and --run-labels (needs
