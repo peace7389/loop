@@ -160,7 +160,9 @@ task's measure, the direction always about that measure; 6 a confirmed idea's fa
 9 each report line may name a list of F ids.
 DONE 12-18 20:45: briefs/long-cable-compare-4.json and briefs/long-cable-length-2.json (= compare-3 / length with only the id and the
 two description sentences changed; used only from the rounds baseline on; at the rounds build the runner (MAIN, HOLDOUT), build_blind /
-file_session (key by brief) and checks/keys/<brief> must learn the new ids). Rounds plan: being written (plans/2026-12-18-rounds-plan.md).
+file_session (key by brief) and checks/keys/<brief> must learn the new ids). Rounds plan: DRAFT in plans/2026-12-18-rounds-plan.md (helper, 12-18 21:12; my review pending: questions replace hypotheses?, call order,
+waiting facts parked at the report; baseline: 94.4% of open/parked findings already named by F id in the researcher's own lines, explained only
+5.8% by F id / 43.2% by record matching; facts raised 20.8 a session, 79% supervisor; 6 rounds x 16 ~ 78 min; longest message ~121k chars).
 Answer to the question (checked in bundle's runner.py trouble(), called for the newest session at every check): yes, ONE session that
 ends with a non-zero return code, a new Traceback in its log, session.json how harness/model server error, or no report (report.json +
 a report record) writes PAUSE with a reason and starts nothing until a person deletes PAUSE; a session with a report is still filed.
