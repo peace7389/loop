@@ -2,21 +2,26 @@
 reserved sessions go without interruption" -> "Do most secure and fast option" -> "Make sure everything keeps going [without] human
 intervention"). Runs in tmux `runner` inside a loop that restarts it; survives restarts of Claude Code and the Mac being off.
 
-Every 30 s, when no session runs: the next session starts 60 s after a clean end, 10 min after an unclean one (crash, no report, stuck):
+Every 30 s, when no session runs: the next session starts 60 s after a clean end, 10 min after an unclean one with a report:
   1. the first file in checks/autopilot/queue/ (name order), moved to queue/started/ with the session id once it has started;
   2. with the queue empty, checks/autopilot/current_setup.json: the current approved setup, never anything new; every third session
      its hold-out (the same body with brief long-cable-length: when neither of the last two sessions was a hold-out).
 Then it starts the session's 15-minute committer (snap.sh in tmux snap-SID) and writes a line to checks/autopilot/runner.log.
 
 What it does on trouble (it never starts anything the plan does not allow):
-  - two autopilot sessions in a row ended uncleanly (the operator's stop rule), a session was stopped by hand (a person's decision), or
-    a file it reads could be changed by someone else (security): it writes checks/autopilot/PAUSE with the reason and starts nothing
-    until PAUSE is deleted;
+  - the newest session ended with a harness error (its process's return code not 0, a new Traceback in its log, session.json's how
+    "harness error" or "model server error") or without a report (no report record in its ledger, or no report.json) (the operator,
+    12-18: "it writes PAUSE and starts nothing more until one of us looks"), two autopilot sessions in a row ended uncleanly (the
+    operator's stop rule), a session was stopped by hand (a person's decision), or a file it reads could be changed by someone else
+    (security): it writes checks/autopilot/PAUSE with the reason and starts nothing until PAUSE is deleted;
   - a queued file the plan does not allow (check_body) or the server refuses: moved to queue/refused/, the next one is used;
   - the model server (GPUs 6 and 7) down, under 20 GB free, the live server not answering, current_setup.json refused, an error in
     this script: written to the log once, tried again (every 30 s; a refused setup every 10 min); nothing starts meanwhile;
   - a session with no ledger growth for 90 min (normal pauses: up to 16 min in s085-s091; Claude's waiter warns at 45): stopped through
-    the server, counted as unclean.
+    the server, counted as unclean (it has no report, so PAUSE follows).
+Scoring and filing (the operator, 12-18, decision 5), only while checks/autopilot/filing.json says {"on": true}: after it has started
+the next session, and when it pauses for a session that has a report, it starts checks/autopilot/file_session.py for the session that
+ended, in the background (it never delays a start; the child writes its outcome, or its failure, to this log).
 To hold it (a merge, a server restart): create PAUSE (any text); to go on: delete PAUSE. Stop it: tmux kill-session -t runner.
     python3 -I runner.py [--once]      (--once: one round, for the checks)
 Settings for the checks only: RUNNER_PROJECT, RUNNER_SERVER, RUNNER_MODEL, RUNNER_SNAP, RUNNER_SETTLE, RUNNER_GRACE, RUNNER_STUCK."""
@@ -27,6 +32,8 @@ P = Path(os.environ.get("RUNNER_PROJECT", Path.home() / "project"))
 A = P / "checks/autopilot"
 QUEUE, PAUSE, LOG, CURRENT, OWN = A / "queue", A / "PAUSE", A / "runner.log", A / "current_setup.json", A / "runner_stopped.json"
 PAUSED_FOR = A / "runner_paused_for"   # the session a pause was about: once PAUSE is deleted, that session does not pause it again
+FILING = A / "filing.json"   # scoring and filing when a session ends (12-18, decision 5): off unless it says {"on": true}
+FILER = [A / f for f in ("file_session.py", "build_blind.py", "scorer_prompt_main.txt", "scorer_prompt_holdout.txt")]
 SERVER = os.environ.get("RUNNER_SERVER", "http://127.0.0.1:8600")
 MODEL = os.environ.get("RUNNER_MODEL", "http://127.0.0.1:18000/v1/models")
 SNAP = os.environ.get("RUNNER_SNAP", "tmux new-session -d -s snap-{sid} {project}/checks/autopilot/snap.sh {sid} {pid}")
@@ -46,7 +53,7 @@ SWITCHES = {"baseline", "no_rival", "change_fixed", "picture", "ideas", "look_fo
             "shown_same_answer"}   # keep_open: queue item 2 (12-16); shown_same_answer: queue item 1's box (12-18)
 FIXED = {"draft": "on", "temperature": 0.3, "policy": "share", "arm": "supervised", "supervisor_model": "local"}
 ME = os.getuid()
-STATE = {"said": None, "size": None, "changed": time.time(), "watching": None, "retry_after": 0}
+STATE = {"said": None, "size": None, "changed": time.time(), "watching": None, "retry_after": 0, "filers": []}
 
 
 def log(text):
@@ -130,7 +137,9 @@ def ending(sid):
     logf = P / "checks/sessions" / f"{sid}.log"
     head = f"stopped: session {sid}, "
     lines = [l for l in logf.read_text(errors="replace").splitlines() if l.startswith(head)] if logf.is_file() else []
-    if not lines:
+    if not lines:   # stopped from outside, the loop ends in its signal handler before that line: session.json says how
+        if how_of(sid) == BY_HAND and sid not in own_stops():
+            return "by hand", "session.json: " + BY_HAND
         return "unclean", "no stopped line in its log"
     how = lines[-1][len(head):]
     if any(how.startswith(c + ", ") for c in CLEAN):
@@ -138,6 +147,81 @@ def ending(sid):
     if how.startswith(BY_HAND + ", ") and sid not in own_stops():
         return "by hand", how[:60]
     return "unclean", how[:80]
+
+
+def how_of(sid):
+    try:
+        return json.loads((P / "sessions" / sid / "session.json").read_text()).get("how") or ""
+    except (OSError, ValueError, AttributeError):
+        return ""
+
+
+def has_report(d):
+    """A report record in the ledger (draft records skipped by type) and report.json: how a session that gave its report ends (s116);
+    s097, which lost its report, has neither."""
+    if not (d / "report.json").is_file():
+        return False
+    try:
+        with open(d / "ledger.jsonl") as f:
+            return any(json.loads(l).get("type") == "report" for l in f if '"report"' in l)
+    except (OSError, ValueError):
+        return False
+
+
+def new_tracebacks(sid):
+    """Tracebacks in the session's log since its last start (each start writes the loop's command line first; a session continued by
+    hand may hold an old one, as s090's does: those are not counted, as wait.sh does not)."""
+    logf = P / "checks/sessions" / f"{sid}.log"
+    lines = logf.read_text(errors="replace").splitlines() if logf.is_file() else []
+    starts = [i for i, l in enumerate(lines) if f"loop.py --session {sid} " in l + " "]
+    return sum(1 for l in lines[(starts[-1] + 1 if starts else 0):] if l.startswith("Traceback"))
+
+
+def trouble(sid, s):
+    """A harness error or no report at the end of session sid (the operator, 12-18): (what was wrong, in words; or None). s: the
+    server's word on its newest session (/api/status), which holds the return code while the server has not been restarted."""
+    d, errors, stuck = P / "sessions" / sid, [], sid in own_stops()
+    if not stuck and s.get("id") == sid and isinstance(s.get("returncode"), int) and s["returncode"] != 0:
+        errors.append(f"return code {s['returncode']}")
+    n = new_tracebacks(sid)
+    if n:
+        errors.append(f"{n} new Traceback{'s' if n > 1 else ''} in checks/sessions/{sid}.log")
+    how = how_of(sid)
+    if how.startswith(("harness error", "model server error")):
+        errors.append(f"session.json: {how}")
+    report = has_report(d)
+    if not errors and not stuck and report:
+        return None
+    try:
+        when = time.strftime("%m-%d %H:%M:%S", time.strptime(json.loads((d / "session.json").read_text())["ended"][:19], "%Y-%m-%dT%H:%M:%S"))
+    except (OSError, ValueError, KeyError, TypeError):
+        logf = P / "checks/sessions" / f"{sid}.log"
+        when = time.strftime("%m-%d %H:%M:%S", time.localtime(logf.stat().st_mtime)) if logf.is_file() else "at an unknown time"
+    what = [f"a harness error ({'; '.join(errors)})"] * bool(errors) + [f"a stop by this runner (no ledger growth for {STUCK // 60} min)"] * stuck + ["no report"] * (not report)
+    return f"{sid} ended {when} with {' and '.join(what)}: nothing more starts until a person has looked and deleted PAUSE"
+
+
+def filing_on():
+    try:
+        return json.loads(FILING.read_text()).get("on") is True
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+def file_ended(sid, nxt=None, pid=None):
+    """Score and file session sid in the background (file_session.py), when filing.json says so: started after the next session's
+    start (or at a pause), never waited for; the child writes its outcome to this log."""
+    if not filing_on():
+        return
+    try:
+        (A / "filing").mkdir(mode=0o700, exist_ok=True)
+        with open(A / "filing" / f"{sid}.log", "a") as out:
+            c = subprocess.Popen([sys.executable, "-I", str(A / "file_session.py"), sid, *([nxt, str(pid)] if nxt else [])], cwd=P,
+                                 stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, start_new_session=True)
+        STATE["filers"].append(c)
+        log(f"filing {sid} in the background (pid {c.pid}, checks/autopilot/filing/{sid}.log)")
+    except Exception as e:   # filing never stops the runner: logged, left for a person
+        log(f"FILING {sid} could not start: {type(e).__name__}: {e} (left for a person)")
 
 
 def own_stops():
@@ -182,9 +266,11 @@ def watch(s):
 
 
 def round_():
+    STATE["filers"] = [c for c in STATE["filers"] if c.poll() is None]   # filing children that have ended are reaped (they log their own outcome)
     if PAUSE.exists():
         return "paused"
-    for x in (Path(__file__).resolve(), Path(__file__).resolve().parent, A, QUEUE, *queued(), *([CURRENT] if CURRENT.exists() else [])):
+    for x in (Path(__file__).resolve(), Path(__file__).resolve().parent, A, QUEUE, *queued(), *([CURRENT] if CURRENT.exists() else []),
+              *([FILING, *(f for f in FILER if f.exists())] if FILING.exists() else [])):
         why = not_mine_alone(x)
         if why:
             return pause(why)
@@ -202,6 +288,11 @@ def round_():
         cleared = PAUSED_FOR.is_file() and PAUSED_FOR.read_text().strip() == newest   # a person deleted the PAUSE about it
         if kind == "by hand" and not cleared:
             return pause(f"{newest} was stopped by hand ({how}): a person's decision, so nothing more starts until PAUSE is deleted", newest)
+        wrong = trouble(newest, s)
+        if wrong and not cleared:   # the operator, 12-18: a harness error or no report: PAUSE until one of us looks
+            if has_report(ds[-1]):
+                file_ended(newest)   # its scoring and filing may still run
+            return pause(wrong, newest)
         if len(kinds) == 2 and all(k == "unclean" for k, _ in kinds) and not cleared:
             return pause(f"two sessions in a row ended uncleanly ({ds[-2].name}: {kinds[0][1]}; {newest}: {how}): the operator's stop rule", newest)
         logf = P / "checks/sessions" / f"{newest}.log"
@@ -269,6 +360,8 @@ def round_():
     cmd = [x.format(sid=sid, pid=pid, project=P) for x in shlex.split(SNAP)]
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
     log(f"committer for {sid}: {'started' if r.returncode == 0 else 'FAILED ' + (r.stderr or r.stdout)[-200:]}")
+    if ds:
+        file_ended(ds[-1].name, sid, pid)   # the session that ended before this start: scored and filed in the background
     return f"started {sid}"
 
 
