@@ -4233,6 +4233,7 @@ def tree_format(rp, outputs):
            "prediction": {"type": "object", "additionalProperties": False, "required": ["params", "output", "value"], "properties": {
                "params": json.loads(json.dumps(props["recommendation"])), "output": {"type": "string", "enum": list(outputs)}, "value": {"type": "number"}}},
            "lesson": {"type": "string", "description": "one or two sentences: what this teaches beyond this system"},
+           **({"compared": json.loads(json.dumps(LINES_FORMAT))} if REPORT_LINES["on"] else {}),   # --report-lines on: a line for each setting compared
            "recommendation": props["recommendation"]}
     if PRED_SOURCE["on"]:   # B1 (--prediction-source on): where the number comes from, required while the model writes
         pr = new["prediction"]
@@ -4248,6 +4249,20 @@ def tree_format(rp, outputs):
 
 
 def tree_problem(rep, brief, ids, ledger, of_run=lambda x: x):
+    """None if a report of the new form can be accepted; otherwise what is wrong with it (tree_fault; with --report-lines on, a fault of its compared
+    lines too, said in the same reason, so that one more attempt can mend both)."""
+    why = tree_fault(rep, brief, ids, ledger, of_run)
+    if REPORT_LINES["on"]:
+        try:
+            lw = lines_problem(rep, ledger, brief)
+        except Exception:   # a fault of the harness's list never costs the report: it is taken, and the loop fills in what it can
+            lw = None
+        if lw:
+            return f"{why.rstrip().rstrip('.')}. Also: {lw}" if why else lw
+    return why
+
+
+def tree_fault(rep, brief, ids, ledger, of_run=lambda x: x):
     """None if a report of the new form can be accepted; otherwise what is wrong with it. The recommendation, structure, open questions and changes of
     fixed settings are checked as in every report (check_report)."""
     text = lambda v: isinstance(v, str) and bool(v.strip())
@@ -4404,6 +4419,217 @@ def tree_in_report(report, ledger, brief):
                                 "per_cent": round(100 * part / total) if total else None,
                                 "label": "explanation untested" if total and part > total / 2 else None}
     return {**report, "added": added}
+
+
+# ---- one line per setting compared (--report-lines on, needs --report-tree on; the operator's decision 3a of 2026-12-18, after the review of
+# s101-s116, F2 and F3: "the report gets one line per setting the session compared: what it gave and why, with its record"). The report explains
+# one surprise; in s101-s116 always the default at 1,000 km against 1 km, and what a session learned of its other settings reached the report only
+# by chance. The harness works out the settings from the session's simulations and lists them from the turn the budget is used up (COMPARED, before
+# the budget); the report's compared gives a line for each: the setting as listed and why (one sentence). The harness then writes what each gave
+# (the brief's measure) and its records (S ids) from the records, so they cannot be wrong. A line missing, unknown, doubled or without why, or a gave
+# or records the researcher wrote that its runs do not hold, refuses the report like its other faults (a last turn asks once more, LAST_REPORT, and
+# keeps the second attempt with LAST_TRY's note). Off (the default): no list, no field, every text as before.
+REPORT_LINES = {"on": False}
+LINES_MOST = 12   # lines at most; past it the last line takes the rest
+LENGTH_KNOB, LENGTH_UNIT = "crossSiteKm", "km"   # the knob whose runs a line gives at each length
+LINES_OTHER = "other changes"
+LINES_ITEM_OLD = "lesson (one or two sentences: what this teaches beyond this system), recommendation"
+LINES_ITEM_NEW = ("lesson (one or two sentences: what this teaches beyond this system), compared (a line for each setting under COMPARED: setting as "
+                  "written there and why it gave that, one sentence), recommendation")
+LINES_HEAD = ("COMPARED (report.compared: a line for each setting below, its setting as written before the colon and why it gave that, in one sentence; "
+              "the harness adds what it gave and its records):\n")
+LINES_NONE = "COMPARED: no simulation differs from the brief's defaults, so report.compared stays empty.\n\n"
+LINES_FORMAT = {"type": "array", "description": "a line for each setting under COMPARED", "items": {
+    "type": "object", "additionalProperties": False, "required": ["setting", "why"], "properties": {
+        "setting": {"type": "string", "description": "the setting as written before the colon"}, "why": {"type": "string", "description": "one sentence: why it gave that"},
+        "gave": {"type": "string", "description": "may be left out: the harness writes it"},
+        "records": {"type": "array", "items": {"type": "string"}, "description": "may be left out: the harness writes them"}}}}
+
+
+def lines_refused(tree_on, brief):
+    """Why a new session cannot take --report-lines on, or None."""
+    if not tree_on:
+        return "--report-lines on needs --report-tree on (its compared is a part of the new final report)"
+    if not tools.is_rdma(brief):
+        return "--report-lines on is for a brief of an RDMA network only (its lines read each run's knobs and changed fixed settings)"
+    return None
+
+
+def _set_text(v):
+    """A setting's value as a line writes it: 20000, 0.0039, short."""
+    if isinstance(v, bool):
+        return str(v)
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return str(v)
+    return str(int(f)) if f == f and f.is_integer() and abs(f) < 1e15 else f"{f:g}"
+
+
+def lines_measure(brief):
+    """The measure a line gives: the goal's, else the first output the task names, else the first output."""
+    m = ((brief.get("goal") or {}).get("target") or {}).get("measure")
+    if m:
+        return m
+    outs = list(tools.outputs(brief))
+    said = [o for o in outs if re.search(rf"(?<!\w){re.escape(o)}(?!\w)", str(brief.get("task") or ""))]
+    return (said or outs or [None])[0]
+
+
+def compared_list(ledger, brief):
+    """--report-lines on: the settings the session compared, from its simulations (a run returned again counts once): [{setting, gave, records,
+    runs, values}]. A value of a choice knob (routing=ecmp) or a number knob by its name, each combination its own line, with its runs at each
+    length; the brief's defaults at other lengths are the length knob's line; a run that changed fixed settings goes to the line of those settings
+    by name (one that changed several joins the line of one of them changed alone, if there is one), its other differences beside its value.
+    At most LINES_MOST lines: past it the last line takes the rest."""
+    m = lines_measure(brief)
+    knobs = brief.get("knobs") or {}
+    km = LENGTH_KNOB if LENGTH_KNOB in knobs else None
+    base = (knobs.get(km) or {}).get("default") if km else None
+    runs, seen = [], set()
+    for r in ledger or []:
+        b = r.get("body") if r.get("type") == "simulation" else None
+        if not isinstance(b, dict):
+            continue
+        v = b["metrics"].get(m) if isinstance(b.get("metrics"), dict) else None
+        rid = b.get("run_id") or r.get("id")
+        if type(v) not in (int, float) or rid in seen:
+            continue
+        seen.add(rid)
+        p = b["params"] if isinstance(b.get("params"), dict) else {}
+        fc = b["fixed_changed"] if isinstance(b.get("fixed_changed"), dict) else {}
+        runs.append({"i": len(runs), "sim": r.get("id"), "run": rid, "value": v, "length": p.get(km, base) if km else None,
+                     "knob": [(k, p[k]) for k in knobs if k != km and k in p and not same_value(p[k], knobs[k].get("default"))],
+                     "fixed": [(k, x[1]) for k, x in fc.items() if isinstance(x, (list, tuple)) and len(x) == 2]})
+    groups = {}
+    for x in runs:   # no fixed setting changed: by its knob values, the length apart
+        if not x["fixed"]:
+            groups.setdefault(("knob", tuple(f"{k}={_set_text(v)}" if "choices" in knobs[k] else k for k, v in x["knob"])), []).append(x)
+    for x in runs:   # one fixed setting changed: by its name
+        if len(x["fixed"]) == 1:
+            groups.setdefault(("fixed", (x["fixed"][0][0],)), []).append(x)
+    for x in runs:   # several: the line of one of them changed alone (the one with most runs, then the first), else by their names
+        if len(x["fixed"]) > 1:
+            joins = [("fixed", (k,)) for k, _ in x["fixed"] if ("fixed", (k,)) in groups]
+            g = max(joins, key=lambda g: (len(groups[g]), -min(y["i"] for y in groups[g]))) if joins else ("fixed", tuple(k for k, _ in x["fixed"]))
+            groups.setdefault(g, []).append(x)
+    def num(v):
+        try:
+            return float(v)
+        except (TypeError, ValueError):
+            return float("inf")
+
+    def entry(x, kind, own):
+        vals = {**dict(x["knob"]), **dict(x["fixed"])}
+        parts = [_set_text(vals[n]) if len(own) == 1 else f"{n} {_set_text(vals[n])}" for n in own if n in vals]
+        parts += [f"{k} {_set_text(v)}" for k, v in x["knob"] if kind != "knob" and k not in own]
+        parts += [f"{k} {_set_text(v)}" for k, v in x["fixed"] if k not in own]
+        if km and (kind == "knob" or not same_value(x["length"], base)):
+            parts.append(f"{_set_text(x['length'])} {LENGTH_UNIT}")
+        return f"{x['value']:.3g}" + (f" at {', '.join(parts)}" if parts else "") + f" ({x['sim']})"
+
+    def line(setting, kind, own, xs):
+        xs = sorted(xs, key=(lambda x: (num(x["length"]), x["i"])) if kind == "knob" else (lambda x: x["i"]))
+        return {"setting": setting, "gave": f"{m} " + "; ".join(entry(x, kind, own) for x in xs), "records": [x["sim"] for x in xs],
+                "runs": [x["run"] for x in xs], "values": [x["value"] for x in xs], "_xs": xs}
+
+    first = lambda g: min(x["i"] for x in groups[g])
+    out = []
+    if km and len({_set_text(x["length"]) for x in groups.get(("knob", ()), [])}) > 1:   # the brief's defaults at more than one length
+        out.append(line(km, "knob", (), groups[("knob", ())]))
+    out += [line(", ".join(g[1]), "knob", tuple(p for p in g[1] if "=" not in p), groups[g]) for g in sorted((g for g in groups if g[0] == "knob" and g[1]), key=first)]
+    out += [line(", ".join(g[1]), "fixed", g[1], groups[g]) for g in sorted((g for g in groups if g[0] == "fixed"), key=first)]
+    if len(out) > LINES_MOST:
+        out = out[:LINES_MOST - 1] + [line(LINES_OTHER, "other", (), [x for L in out[LINES_MOST - 1:] for x in L["_xs"]])]
+    return [{k: v for k, v in L.items() if k != "_xs"} for L in out]
+
+
+def lines_key(s):
+    """A line's setting as matched with the list's: without numbering, brackets, case, spaces and the order of its parts."""
+    s = re.sub(r"^\s*\d+\s*[.):]\s*", "", re.sub(r"\([^)]*\)", " ", str(s or "")))
+    return tuple(sorted(p for p in (re.sub(r"[^0-9a-z_.\-]", "", x.lower()) for x in re.split(r"[,;+&]| and ", s)) if p))
+
+
+def line_of(x, listed):
+    """The line of listed a line of the report is about: its setting as written, or what stands before a colon in it; else the one line whose
+    every part begins one of its parts (a value written beside the setting: minRateMbps=20000); else None."""
+    s = x.get("setting") if isinstance(x, dict) else None
+    if not isinstance(s, str):
+        return None
+    keys = {lines_key(L["setting"]): L for L in listed}
+    k = lines_key(s.split(":")[0])
+    near = [L for q, L in keys.items() if len(q) == len(k) and all(any(p.startswith(w) for p in k) for w in q)]
+    return keys.get(lines_key(s)) or keys.get(k) or (near[0] if len(near) == 1 else None)
+
+
+def lines_part(ledger, brief, mode):
+    """--report-lines on: the list before the budget from the turn the budget is used up (its free turns and the last), else ""."""
+    if not REPORT_LINES["on"] or mode not in ("free", "budget", "report"):
+        return ""
+    try:
+        ls = compared_list(ledger, brief)
+    except Exception:   # a fault of the list never stops a turn: the report's check then takes the report (lines_problem in tree_problem)
+        return ""
+    return LINES_HEAD + "".join(f"{i}. {L['setting']}: {L['gave']}\n" for i, L in enumerate(ls, 1)) + "\n" if ls else LINES_NONE
+
+
+def lines_problem(rep, ledger, brief):
+    """--report-lines on: None if the report's compared gives one line for each setting of compared_list, each with its why; else what is wrong.
+    A gave or records the researcher wrote must be what the line's runs hold: records their S ids (or run ids), each number with decimals a
+    value they gave or one the list's line shows (give or take one in its last decimal); an S id its why names must be on record."""
+    listed = compared_list(ledger, brief)
+    names = "; ".join(L["setting"] for L in listed) or "none"
+    got = rep.get("compared")
+    if not isinstance(got, list):
+        return f"report.compared must be a list with a line for each setting under COMPARED ({names}): setting as written there and why (one sentence)"
+    of_sim = {r["id"]: (r.get("body") or {}).get("run_id") for r in ledger if r.get("type") == "simulation"}
+    ids = {r["id"] for r in ledger}
+    dec = r"(?<![\w.])\d*\.\d+(?![\w.])"
+    faults, done = [], set()
+    for x in got:
+        L = line_of(x, listed)
+        if L is None:
+            faults.append(f"{(x.get('setting') if isinstance(x, dict) else x)!r} is not a setting under COMPARED")
+            continue
+        if L["setting"] in done:
+            faults.append(f"{L['setting']} has more than one line")
+            continue
+        done.add(L["setting"])
+        if not (isinstance(x.get("why"), str) and x["why"].strip()):
+            faults.append(f"{L['setting']} needs its why (one sentence)")
+        recs = x.get("records") if isinstance(x.get("records"), list) else [x["records"]] if x.get("records") not in (None, "") else []
+        bad = [str(s) for s in recs if not (isinstance(s, str) and (of_sim.get(s) in L["runs"] or s in L["runs"]))]
+        if bad:
+            faults.append(f"{L['setting']}: its records are {', '.join(L['records'])}, not {', '.join(bad)}")
+        shown = [float(n) for n in re.findall(dec, L["gave"])] + [float(v) for v in L["values"]]   # its values and the settings beside them
+        wrong = [n for n in re.findall(dec, str(x.get("gave") or ""))   # at the decimals written, give or take one in the last
+                 if not any(abs(v - float(n)) <= 10 ** -len(n.split(".")[1]) + 1e-12 for v in shown)]
+        if wrong:
+            faults.append(f"{L['setting']} gave {L['gave']}, not {', '.join(wrong)}")
+        unknown = [s for s in dict.fromkeys(re.findall(r"\bS\d+\b", str(x.get("why") or ""))) if s not in ids]
+        if unknown:
+            faults.append(f"{L['setting']}: its why names {', '.join(unknown)}, not on record")
+    missing = [L["setting"] for L in listed if L["setting"] not in done]
+    if missing:
+        faults.insert(0, f"no line for {', '.join(missing)}")
+    return (f"report.compared: {'; '.join(faults)}. Give a line for each setting under COMPARED ({names}): setting as written there and why "
+            "(one sentence)") if faults else None
+
+
+def lines_in_report(report, ledger, brief):
+    """--report-lines on: the report's compared as the harness writes it: a line for each setting of compared_list, in its order, with what it
+    gave and its records from the records and the researcher's why ("" where a report kept at a last turn's second attempt has none; a second
+    line for one setting adds its words); a line of the report that is no setting of the list stays at the end with the researcher's words only."""
+    listed = compared_list(ledger, brief)
+    why, extra = {}, []
+    for x in report.get("compared") if isinstance(report.get("compared"), list) else []:
+        L = line_of(x, listed)
+        words = " ".join(str((x.get("why") if isinstance(x, dict) else x) or "").split())
+        if L is not None:
+            why[L["setting"]] = " ".join(w for w in (why.get(L["setting"]), words) if w)
+        else:
+            extra.append({"setting": str(x.get("setting") if isinstance(x, dict) else ""), "gave": "", "why": words, "records": []})
+    return {**report, "compared": [{"setting": L["setting"], "gave": L["gave"], "why": why.get(L["setting"], ""), "records": L["records"]} for L in listed] + extra}
 
 
 RULED_BY_CHECKS = ("in this session the harness rules on each tested hypothesis from its checks (every rule HELD: supported; one FAILED: refuted; "   # the no-rival mode (2026-12-10)
@@ -6094,6 +6320,10 @@ def built_texts(schema, system, brief, arm, competitors, short, rival=True):
         item = TREE_ITEM.replace(TREE_ITEM_SOURCE_OLD, TREE_ITEM_SOURCE_NEW) if PRED_SOURCE["on"] else TREE_ITEM   # B1 (--prediction-source on)
         if PRED_SOURCE["on"] and TREE_ITEM.count(TREE_ITEM_SOURCE_OLD) != 1:
             raise ValueError("--prediction-source on: the prediction's part of item 7 is not found once")
+        if REPORT_LINES["on"]:   # --report-lines on: compared, after the lesson
+            if item.count(LINES_ITEM_OLD) != 1:
+                raise ValueError("--report-lines on: the lesson's part of item 7 is not found once")
+            item = item.replace(LINES_ITEM_OLD, LINES_ITEM_NEW)
         system = TREE_ITEM_AT.sub(lambda _m: item, system)
     if TRIM["on"] and arm == "supervised" and not rival:   # --trim on (2026-12-13): last, on the assembled instructions
         system = trimmed(system)
@@ -6195,6 +6425,9 @@ def main():
     ap.add_argument("--untested-label", choices=["on", "off"], help="a new session with --report-tree on (B3 of s088's review, the operator, 2026-12-14): on: "
                     "when the reasons whose ideas were never tested carry more than half of the tree's shares, the report is labeled \"explanation untested\" "
                     "(a label, never a refusal). Default off. A session that is continued keeps its own")
+    ap.add_argument("--report-lines", choices=["on", "off"], help="a new session of an RDMA brief with --report-tree on (decision 3a of 2026-12-18): on: "
+                    "from the turn the budget is used up each turn lists the settings the session compared (COMPARED), and the report's compared gives a "
+                    "line for each with why; the harness writes what each gave and its records. Default off. A session that is continued keeps its own")
     ap.add_argument("--untested-list", choices=["on", "off"], help="a new session with --ideas on (B4 of s088's review, the operator, 2026-12-14): on: each "
                     "turn's message lists, before the budget, the open findings whose ideas have no test, and the ideas list shows each joined guess's own "
                     "words. Default off. A session that is continued keeps its own")
@@ -6457,6 +6690,16 @@ def main():
         tools.SESSION.rmdir()
         ap.error("--untested-label on needs --report-tree on (it labels the new final report)")
     UNTESTED_LABEL["on"] = ul_on
+    # decision 3a of 2026-12-18: a new session takes --report-lines; a continued one keeps its own
+    kept_rl = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("report_lines", False)) if was else None
+    if was and a.report_lines and (a.report_lines == "on") != kept_rl:
+        ap.error(f"session {SID} works {'with' if kept_rl else 'without'} a report line for each setting compared, so --report-lines {a.report_lines} does not apply to it")
+    rl_on = kept_rl if was else a.report_lines == "on"
+    if rl_on and not was and (why_not := lines_refused(tree_on, brief)):   # a new session: no empty folder is left behind
+        (tools.SESSION / "runs").rmdir()
+        tools.SESSION.rmdir()
+        ap.error(why_not)
+    REPORT_LINES["on"] = rl_on
     # B4 of s088's review (2026-12-14): a new session takes --untested-list; a continued one keeps its own
     kept_ut = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("untested_list", False)) if was else None
     if was and a.untested_list and (a.untested_list == "on") != kept_ut:
@@ -6699,7 +6942,7 @@ def main():
         meta.write_text(json.dumps({"id": SID, "brief": brief["id"], "model": model, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                     "models": {"researcher": res_rec, **({"judge": dict(res_rec)} if arm == "hypotheses" and a.judge == "on" else {}),
                                                **({"supervisor": {"model": SUP["model"], "server": SERVERS[SUP["server"]], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), **({"temperature": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {})}} if arm == "supervised" else {})},
-                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"shown_same_answer": True} if SHOWN_SAME["on"] else {}), **({"keep_open": True} if KEEP_OPEN["on"] else {}), **({"evidence_checks": True} if EVIDENCE_CHECKS["on"] else {}), **({"run_labels": True} if RUN_LABELS["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"close_part": True} if CLOSE_PART["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"prediction_source": True} if PRED_SOURCE["on"] else {}), **({"number_context": True} if NUMBER_CONTEXT["on"] else {}), **({"untested_label": True} if UNTESTED_LABEL["on"] else {}), **({"untested_list": True} if UNTESTED_LIST["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"instrument_example": True} if example_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}), **({"idle_note": True} if IDLE_NOTE["on"] else {}), **({"not_yet_run": True} if NOT_RUN["on"] else {}), **({"gap_limit": True} if GAP_LIMIT["on"] else {}),
+                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"shown_same_answer": True} if SHOWN_SAME["on"] else {}), **({"keep_open": True} if KEEP_OPEN["on"] else {}), **({"evidence_checks": True} if EVIDENCE_CHECKS["on"] else {}), **({"run_labels": True} if RUN_LABELS["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"close_part": True} if CLOSE_PART["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"prediction_source": True} if PRED_SOURCE["on"] else {}), **({"number_context": True} if NUMBER_CONTEXT["on"] else {}), **({"untested_label": True} if UNTESTED_LABEL["on"] else {}), **({"report_lines": True} if REPORT_LINES["on"] else {}), **({"untested_list": True} if UNTESTED_LIST["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"instrument_example": True} if example_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}), **({"idle_note": True} if IDLE_NOTE["on"] else {}), **({"not_yet_run": True} if NOT_RUN["on"] else {}), **({"gap_limit": True} if GAP_LIMIT["on"] else {}),
                                               "researcher": {"model": RES["model"], "server_id": RES["server"], **({"providers": RES["providers"], "draft_rule": "on OpenRouter the harness ends the draft at draft_tokens, as the model server does"} if RES["server"] == "openrouter" else {}), **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature: the flag temperature is not sent"} if not RES["takes_temperature"] else {})},
                                               **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0 if SUP["takes_temperature"] else None, **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {}), **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": ("follows, honest, consistent" if no_rival else "follows, honest, consistent, correct") if competitors else "rival and defect", **({"rulings": "none: the harness rules from the checks (the no-rival mode)"} if no_rival else {}), "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)
@@ -7109,7 +7352,7 @@ def main():
             shown = {**brief, "how_to_run": HOW_TO_RUN["plain" if arm == "plain" else "other"]} if "how_to_run" in brief else brief
             if not asks_budget and shown["limits"].get("simulations") != budget:   # v2 (C9; s059: "limits": {"simulations": 20} beside "12 granted so far", in an arm that cannot ask for more)
                 shown = {**shown, "limits": {**shown["limits"], "simulations": budget}}
-            user = findings_block(ledger, turn, mode) + (ideas_block(ledger) if IDEAS["on"] else "") + (f"BRIEF:\n{json.dumps(shown, indent=1)}\n\n{settings_part(brief)}{fixed_part(brief)}{untested_part(ledger, mode)}{not_run_part(ledger, brief, mode)}SIMULATION BUDGET: " + (f"used up. THIS IS THE LAST TURN: no experiment is accepted{' and budget_request is no longer possible' if asks_budget else ''}. "
+            user = findings_block(ledger, turn, mode) + (ideas_block(ledger) if IDEAS["on"] else "") + (f"BRIEF:\n{json.dumps(shown, indent=1)}\n\n{settings_part(brief)}{fixed_part(brief)}{untested_part(ledger, mode)}{not_run_part(ledger, brief, mode)}{lines_part(ledger, brief, mode)}SIMULATION BUDGET: " + (f"used up. THIS IS THE LAST TURN: no experiment is accepted{' and budget_request is no longer possible' if asks_budget else ''}. "
                     + last_ask if mode == "budget" else
                     f"closed. THIS IS THE LAST TURN: the last {UNUSABLE} turns gave no usable answer, so the session ends now. Only the final report (report) is accepted in this turn; "
                     "write it from what the ledger holds." if mode == "report" else
@@ -7400,6 +7643,11 @@ def main():
                         _note(ledger, turn, "report", f"settled by another test, out of open_questions: {', '.join(moved)}", refused=False)
                 if IDEAS["on"]:   # --ideas on (2026-12-12): beside each claim the rulings it cites, and the ideas with their standing, from the ledger
                     report = ideas_in_report(report, ledger)
+                if REPORT_LINES["on"]:   # --report-lines on: each compared setting's line with what it gave and its records, from the records
+                    try:
+                        report = lines_in_report(report, ledger, brief)
+                    except Exception as e:   # the report is kept as written
+                        _note(ledger, turn, "report", f"compared could not be filled in by the harness ({type(e).__name__}): kept as written", refused=False)
                 if REPORT_TREE["on"]:   # --report-tree on (2026-12-13): what the harness adds to the new final report
                     try:
                         report = tree_in_report(report, ledger, brief)

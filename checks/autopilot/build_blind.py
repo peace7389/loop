@@ -13,7 +13,8 @@ from common import setup, session  # noqa: E402
 
 OUT = Path("/home/chunguck.kim/research/tools/autopilot/blind")
 OLD = ("goal", "recommendation", "expected", "limit", "explanation", "holds_when", "breaks_when", "claims", "open_questions", "no_difference")
-TREE = ("surprise", "tree", "prediction", "lesson", "recommendation", "open_questions")
+TREE = ("surprise", "tree", "prediction", "lesson", "compared", "recommendation", "open_questions")   # compared (--report-lines, 12-18): the why with what
+#   each setting gave and its records, which the harness writes into it from the records (decision 3a); a report without it is as before
 HOLD = ("gradual loss", "steep fall and resends", "reordering past the buffer", "a rule for where resends begin", "the rule tested",
         "adaptive_short", "no unmeasured cause")
 scr, sids = sys.argv[1], sys.argv[2:]
