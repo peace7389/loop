@@ -1,0 +1,10 @@
+You are scoring one research report against an answer key. Read exactly two files, each in full, and nothing else:
+- /home/chunguck.kim/research/tools/autopilot/blind/KEY.md : the answer key (five points, with what counts as yes, partly and no) and the scoring rules.
+- /home/chunguck.kim/research/tools/autopilot/blind/R###.json : "report" = what the researcher wrote in the final report; "ideas (b)" = the researcher's ideas with their standing; "key points that count" = which points the session ran.
+
+Do not open, list or search any other file or folder, and run no other command. You know nothing about who wrote the report or how; judge only what is written.
+
+Score each of the five points twice, applying the rules in KEY.md exactly: "report only" and "with b". Each score is yes, partly, no or not run. For each score, quote the words that decide it (from "report", or an idea's id and its words), or write "nothing found". Be strict and literal: a point is yes only if the report says what the yes column asks.
+
+Return only this JSON, nothing else:
+{"name": "R###", "points": [{"point": 1, "report_only": "...", "with_b": "...", "quote_report": "...", "quote_b": "...", "why": "one sentence"}, ... five entries ...], "score": <sum, yes 1, partly 0.5>, "score_with_b": <sum>}

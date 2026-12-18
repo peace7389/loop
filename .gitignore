@@ -23,3 +23,6 @@ checks/autopilot/runner.log
 checks/autopilot/runner_stopped.json
 checks/autopilot/runner_paused_for
 checks/autopilot/queue/
+# scoring and filing by the runner (12-18, decision 5): the switch (made by a person) and each filing's log and lock
+checks/autopilot/filing.json
+checks/autopilot/filing/
