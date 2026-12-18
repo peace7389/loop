@@ -68,7 +68,13 @@ main · [ ] 2: sent to the bundle-runner builder (PAUSE with a reason line on a 
   shows names as written. Was: 3d. the evidence-id fix: a check's C id in beyond_brief's evidence is read as its experiment's simulations (s106 N62). No switch
   needed if it only accepts what was refused; check on s106's last answer.
 - [ ] 3e. instruments accept a run's label (and a label that holds a run id); a wrong name among right ones does not stop the right ones.
-- [ ] 3f. --close-part: a passed test whose look says it decides a part closes the finding about that part.
+- [x] 3f BUILT 12-18 (branch bundle-close-part 605c4ee8, pushed): --close-part (needs --test-look). The look's 'part' named no finding,
+  so with it on the supervisor's look at a HELD test whose idea has open findings tied to it (through decisions' refs, revises/beside)
+  lists them and its schema gets `finding` (listed ids or none); the harness closes that finding (a harness decision, refs V and G).
+  Off: 178/178 look requests and 780 findings texts byte-for-byte. On, s101-s116: 47 looks get the block; 16 findings would close by the
+  builder's reading (8 main in s105 s108 s110 s111 s113, 8 hold-out), 29 at most (actual: 5 of 288). 0 instruction chars (supervisor text
+  added only: heading 127 + one line per finding up to 300 + question 238: check the supervisor's room in the crash replay). Not run:
+  close_rule C5, findings_all A5, run_start R3-R5 (scripted ns-3 sessions). Was: 3f. --close-part: a passed test whose look says it decides a part closes the finding about that part.
 - [ ] 4. The bundle: all of the above plus --shown-same-answer and --keep-open on, in checks/autopilot/current_setup.json, changed only
   between sessions; five main-brief runs, the hold-out every third as now; then judge by decision 1.
 - [ ] 5. The runner scores and files: when a session ends, build_blind, one blind scorer (Opus 5.5, the prompt of s089: two files only,
