@@ -71,7 +71,13 @@ main · [ ] 2: sent to the bundle-runner builder (PAUSE with a reason line on a 
   with an empty why. Instructions 9,847 -> 9,959 (+112). Check test_report_lines 86 ok + 14 existing PASS. Open: the page does not
   show `compared`; JUDGING CAVEAT: harness-filled numbers reach the scorer, so read the with-b score with the direct counts (does the
   why say it?). Was: 3a. --report-lines: one line per setting compared (what it gave, why, its record). Report format + instruction sentence.
-- [ ] 3b. --not-yet-run: each turn's message lists the brief's settings (knob combinations) no simulation has run yet.
+- [x] 3b+3c BUILT 12-18 (branch bundle-turn-lines da427f34, pushed): --not-yet-run and --gap-limit (each needs an RDMA brief only).
+  (b) one line after the untested part, 158-278 chars: brief settings not run yet at the NAMED lengths only (operator's condition 3:
+  crossSiteKm 1 and 1000 from both briefs' task text; the hold-out's reorderPkts has no named value -> left out); in all 11 compare-3
+  sessions ecmp and dctcp at 1 km stayed listed in every turn (92 turns). (c) gaps beside their run's reorderPkts in reading, render,
+  _measured, record_line, picture_block, evidence_pictured (+2.4-5.7% ledger text); not in check rule arithmetic, instrument outputs,
+  the report appendix, ratios, max_gap_age_ms. 0 instruction chars. test_turn_lines 45 checks PASS (off: 2,369 texts byte-for-byte).
+  Was: 3b. --not-yet-run: each turn's message lists the brief's settings (knob combinations) no simulation has run yet.
 - [ ] 3c. --gap-limit: reorder gaps shown against reorderPkts (for example "29609 of 262144 (11%)") wherever a gap is given.
 - [x] 3d+3e BUILT 12-18 (branch bundle-names 842685da, pushed): --evidence-checks (needs --change-fixed) and --run-labels (needs
   --instruments); 0 instruction chars; checks/after_s116/test_names.py + replay_names.py 40/40; off = byte-for-byte on 18 reports, 13 instrument
