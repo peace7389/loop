@@ -186,6 +186,24 @@ already start up to 4 at once (s101-s117: median ~200 s at 1-4). Script: scratch
   builder's reading (8 main in s105 s108 s110 s111 s113, 8 hold-out), 29 at most (actual: 5 of 288). 0 instruction chars (supervisor text
   added only: heading 127 + one line per finding up to 300 + question 238: check the supervisor's room in the crash replay). Not run:
   close_rule C5, findings_all A5, run_start R3-R5 (scripted ns-3 sessions). Was: 3f. --close-part: a passed test whose look says it decides a part closes the finding about that part.
+- [x] INTEGRATED + CONDITION 1 MET 12-18 20:30 (branch bundle fda9b6f4, pushed; merges clean into main per git merge-tree): six merges,
+  plumbing (control.py six fields with their needs, runner SWITCHES, common.FLAG_SWITCH, page boxes, "Settings compared" on the page),
+  checks/autopilot/body_bundle.json = current_setup + the eight switches. ALL checks PASS (b1-b7, last_turn, after_s089 x5, varied_fixed,
+  lost_report, report_tree T1-T4, practical_fixed, names 40, turn_lines 45, close_part 33, report_lines 86, bundle_form 33, runner 62,
+  file_session 22; forms form_bundle 38, keep_open, shown_same, six, box, page_compared; page checks words, board, polish 109, rdmaform,
+  lean; skipped T5/T6 (ns-3, model server)). CRASH REPLAY, every switch on: s104 14/14 turns 65 calls 2 fallbacks, s111 14/14 54/4,
+  s106 12/12 67/0, s112 11/11 55/5: reports yes, 0 escaped, 0 caught; own flags: records identical. Instructions 9,959 (541 under).
+  Supervisor: no input cap; context 131,072; largest request s111 t8 batched review 53,443 + 36,700 room (margin 40,929); largest
+  close-part look 5,242 + 26,500. Slip reported: before common.start got its stand-in, two runs of test_close_part fetched the live
+  model server's model list (GET /v1/models, no generation).
+  DEPLOY (PAUSE written 20:33; do it when s117 has ended and snap-s117 has made its last commit):
+    cd ~/project; umask 022; git merge --no-ff bundle
+    chmod go-w checks/autopilot checks/autopilot/{runner.py,current_setup.json,file_session.py,build_blind.py,scorer_prompt_main.txt,scorer_prompt_holdout.txt}
+    find checks/autopilot -maxdepth 1 -perm /022   # must print nothing (the new runner pauses on group/other-writable files; this account's umask is 0002)
+    cp checks/autopilot/body_bundle.json checks/autopilot/current_setup.json (keep the file's form; chmod go-w again)
+    (umask 077; echo '{"on": true}' > checks/autopilot/filing.json)
+    restart control.py (tmux control, umask 022) and the runner (tmux runner), check /api/status, then rm PAUSE.
+    File s117 by hand with the merged file_session.py (a real test of the filer), then the bundle's runs 1-5 file themselves.
 - [~] INTEGRATION started 12-18 ~20:00 (subagent, worktree wt_bundle, branch bundle): merge the six branches, plumbing for the six new
   switches (control.py fields, runner SWITCHES, common.py, page boxes + `compared` on the page), every check, crash replay with every switch
   on (condition 1), supervisor request margin, filing file modes + deploy commands. When it reports PASS: in the gap after the running
