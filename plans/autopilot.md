@@ -61,7 +61,11 @@ main · [ ] 2: sent to the bundle-runner builder (PAUSE with a reason line on a 
 - [ ] 3a. --report-lines: one line per setting compared (what it gave, why, its record). Report format + instruction sentence.
 - [ ] 3b. --not-yet-run: each turn's message lists the brief's settings (knob combinations) no simulation has run yet.
 - [ ] 3c. --gap-limit: reorder gaps shown against reorderPkts (for example "29609 of 262144 (11%)") wherever a gap is given.
-- [ ] 3d. the evidence-id fix: a check's C id in beyond_brief's evidence is read as its experiment's simulations (s106 N62). No switch
+- [x] 3d+3e BUILT 12-18 (branch bundle-names 842685da, pushed): --evidence-checks (needs --change-fixed) and --run-labels (needs
+  --instruments); 0 instruction chars; checks/after_s116/test_names.py + replay_names.py 40/40; off = byte-for-byte on 18 reports, 13 instrument
+  requests, 592 texts; on: s106 accepted at once (C11 -> S14,S15; C12 -> S16,S17), s101 I1 -> r001+r005, s104 I2 -> r002, s108 I1 -> r001.
+  Integration notes: every builder edits the one-line session.json flags dict (keep both); with --run-labels the supervisor's review still
+  shows names as written. Was: 3d. the evidence-id fix: a check's C id in beyond_brief's evidence is read as its experiment's simulations (s106 N62). No switch
   needed if it only accepts what was refused; check on s106's last answer.
 - [ ] 3e. instruments accept a run's label (and a label that holds a run id); a wrong name among right ones does not stop the right ones.
 - [ ] 3f. --close-part: a passed test whose look says it decides a part closes the finding about that part.
