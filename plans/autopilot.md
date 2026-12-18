@@ -76,6 +76,41 @@ runs (a healthy one, an HPCC collapse, a DCTCP run) and estimates of the session
 > In the plan, show the row for three stored runs (a healthy one, an HPCC collapse and a DCTCP run), and estimate the session's length
 > and the size of its longest message.
 
+**The operator, 12-18 ~20:10 (verbatim): "Carry on with the bundle as planned; nothing here changes it. Save the following in
+plans/autopilot.md."**
+
+> A. ADD TO THE ROUNDS PLAN (design only, as before): attention guards
+> 1. Results are shown with the surprising ones first: rows that contradict the expectation the model stated, largest change first.
+> Flag only a few per round.
+> 2. A short list of open facts is shown at the end of every turn's message. Either the researcher or the supervisor can add a fact.
+> 3. A fact has three states: open (on the turn list, needs a decision), parked (off the turn list, still required in the report; the
+> researcher may park alone) and removed (needs both to agree).
+> 4. Removal: the supervisor answers a concrete yes-or-no question for each proposed removal, such as "does this test's result explain
+> this fact?", all in one call per turn.
+> 5. The report must account for every open or parked fact, either explained or listed as unexplained. The harness sends it back once
+> naming what is missing; the last-turn safeguard still applies.
+> 6. Measure it: per session, the share of flagged facts the report accounts for. Work out that share for the 18 baseline sessions from
+> stored records.
+> 7. In the plan, say how this replaces or reuses today's findings and their decisions, so there is one list, not two.
+>
+> B. MY DECISIONS ON THE OPEN ITEMS
+> 1. The brief's "lossless" wording: correct it, so the description says the network is lossless only while headroom lasts, and that
+> headroom is capped at 1,024 KB a port. Do it as a new brief (same network, same key), propose the exact sentence to me first, and use
+> it only from the rounds baseline on, never during the bundle's five runs.
+> 2. Whether the task asks why the worst settings lose: no change now. Report what the bundle's five runs show for key points 3 and 5,
+> and I'll decide then.
+>
+> C. ORDER OF WORK
+> 1. The bundle: integrate, crash-test, go live, five main-brief runs, then judge it.
+> 2. The model comparison (the bench, local models first). I'll send its prompt when the bundle is judged.
+> 3. The rounds mode with the attention guards and the corrected brief: build, then five baseline runs.
+> 4. The fan-in brief, on the rounds mode. I'll send its prompt then.
+>
+> Reply with the "lossless" sentence you propose and anything in A that conflicts with the harness as it is.
+
+Status: saved 12-18; the "lossless" sentence proposed and A's conflicts answered in the conversation of 12-18 (waiting for the
+operator's OK on the sentence; no brief made yet).
+
 Deploy timing: no idle machine waiting for the integration: if s117 ends first, s118 runs on the kept setup (one more baseline run)
 and the bundle goes live in the gap after it.
 
