@@ -2549,21 +2549,28 @@ def test_look(model, brief, ledger, vid, ask_fn=None):
             + f"THE HYPOTHESIS {hid}, from it: {flat(h['body'].get('text'))}\n" + (f"ITS PREDICTION: {flat(h['body']['prediction'])}\n" if h["body"].get("prediction") else "")
             + f"\nTHE SIMULATIONS ITS RULES NAME, as measured:\n{_measured(ledger, xid, named, pictures=True)}\n\nTHE HARNESS'S CHECKS (facts):\n{lines}\n\n"
             + TEST_LOOK_ASK.format(vid=vid, result=v["body"]["result"].upper(), because=flat(v["body"].get("because"))))
-    d = (ask_fn or supervise)(model, user, TEST_LOOK_SCHEMA, TEST_LOOK_TOKENS)
+    listed = idea_findings(ledger, y["id"]) if CLOSE_PART["on"] and v["body"]["result"] == "supported" else []   # --close-part on: a held test, the idea's open findings
+    if listed:
+        user += "\n\n" + CLOSE_PART_HEAD + "\n".join(f"  [{f['id']}] {flat(f['text'])[:300]}" for f in listed) + "\n" + CLOSE_PART_ASK
+    d = (ask_fn or supervise)(model, user, close_part_schema([f["id"] for f in listed]) if listed else TEST_LOOK_SCHEMA, TEST_LOOK_TOKENS)
     dec = DECIDES.get(flat(d.get("decides")).lower())
     if dec is None:
         raise ValueError(f"the supervisor's look answered decides = {flat(d.get('decides'))[:60]!r}, none of the three")
-    return {"decides": dec, "part": flat(d.get("part") or "") if dec == "part" else "", "because": flat(d.get("because") or "")}, user
+    return {"decides": dec, "part": flat(d.get("part") or "") if dec == "part" else "", "because": flat(d.get("because") or ""),
+            **({"finding": flat(d.get("finding") or "none")[:40]} if listed else {})}, user
 
 
 def look_rulings(model, brief, ledger, turn, vids, log, ask_fn=None):
     """--test-look on: the supervisor's look at each of these rulings of the harness (test_look), sent together when there are several: what the
     result decides of its idea. A review record each (gate test_look, parent the ruling), and log(id, "test_look", shown, answer) as its other calls
-    (supervisor.jsonl); a look that cannot be read leaves a note, and that ruling decides nothing of the idea. ask_fn: a stand-in for the checks."""
+    (supervisor.jsonl); a look that cannot be read leaves a note, and that ruling decides nothing of the idea. ask_fn: a stand-in for the checks.
+    Returns the looks asked which finding their part explains (--close-part on): [(ruling, look, answer)], for part_close once the answer's own
+    decisions are in (nothing is closed here, so each request stays as it was sent ahead)."""
     reqs = [(vid, asked_first(lambda take, vid=vid: test_look(model, brief, ledger, vid, ask_fn=take))) for vid in vids]
     reqs = [(vid, r) for vid, r in reqs if r]
     if len(reqs) > 1 and ask_fn is None:
         supervise_ahead(model, [(u, sc, mt, {"step": "test_look", "about": vid, "round": None, "by": None}) for vid, (u, sc, mt) in reqs])
+    named = []
     for vid, _r in reqs:
         v = next(r for r in ledger if r["id"] == vid)
         try:
@@ -2579,7 +2586,10 @@ def look_rulings(model, brief, ledger, turn, vids, log, ask_fn=None):
         yid = next((r["body"].get("from_why") for r in ledger if r["id"] == hid), None)
         gid = append(ledger, turn, "review", vid, {"gate": "test_look", "for": hid, "verdict": vid, "idea": yid, **d}, by="supervisor")
         log(gid, "test_look", saw, d)
+        if "finding" in d:   # --close-part on
+            named.append((vid, gid, d))
     AHEAD.clear()
+    return named
 
 
 def look_of(ledger, vid):
@@ -2622,6 +2632,65 @@ def kept_open_words(old, new, kept):
     looks = ", ".join(x["look"] for x in kept)
     return (f"{old} stays open: its only failed test{'s' if len(kept) > 1 else ''}, {hs}, decided only the prediction (the supervisor's look {looks}), not "
             f"its mechanism; {new} is recorded beside it, not in its place. Test {old}'s mechanism, or give it up with a reason")
+
+
+# --close-part (the operator's decision 3f of 2026-12-18: "closing: a passed test ruled to decide a part closes the finding about that part"). Since s087
+# the look answered "part" 141 times and "whole" never, so no idea was confirmed and 12 of 585 findings ever closed. The look's part is in the idea's
+# own words and names no finding; the records tie a finding to an idea only by the decisions on it (they name the idea, an idea linked to it by revises
+# or beside, or a hypothesis from one of them). With the switch on, the look at a held ruling is also shown those findings still open and names the
+# one its part explains, or none; when it says "only a part", the harness closes that finding after the answer's own decisions (a decision of the
+# harness: refs the ruling and the look). A finding raised again is a new finding, as before. Needs --test-look on.
+CLOSE_PART = {"on": False}
+CLOSE_PART_HEAD = "THE OPEN FINDINGS TIED TO THIS IDEA (by the researcher's decisions on them; a finding is what the results do not yet explain):\n"
+CLOSE_PART_ASK = ("One more question, as the test held: if this result decides only a part of the idea, does that part explain the measured result one "
+                  "of these findings names? If so, give that finding in finding (the harness then closes it); otherwise none.")
+
+
+def idea_kin(ledger, y):
+    """y and the ideas linked to it by revises or beside (--keep-open), in either direction and through each other."""
+    links = [(r["id"], r["body"].get(k)) for r in ledger if r["type"] == "why" for k in ("revises", "beside") if r["body"].get(k)]
+    kin, grew = {y}, True
+    while grew:
+        grew = False
+        for a, b in links:
+            if (a in kin) != (b in kin):
+                kin |= {a, b}
+                grew = True
+    return kin
+
+
+def idea_findings(ledger, y):
+    """--close-part on: the findings not closed that the records tie to the idea y: a decision on it named y, an idea of y's kin, or a hypothesis
+    from one of them (finding_states' links). In ledger order."""
+    kin = idea_kin(ledger, y)
+    tied = kin | {r["id"] for r in ledger if r["type"] == "hypothesis" and r["body"].get("from_why") in kin}
+    return [f for f in finding_states(ledger).values() if f["status"] in ("open", "working", "parked") and tied & set(f["links"])]
+
+
+def close_part_schema(ids):
+    """--close-part on: the look's answer format with finding (one of the listed findings, or none) after part."""
+    p = TEST_LOOK_SCHEMA["properties"]
+    return {**TEST_LOOK_SCHEMA, "required": ["decides", "part", "finding", "because"], "properties": {"decides": p["decides"], "part": p["part"],
+            "finding": {"type": "string", "enum": list(ids) + ["none"], "description": "only a part of the idea: the finding above whose measured result that part explains; otherwise none"},
+            "because": p["because"]}}
+
+
+def part_close(ledger, turn, vid, gid, d):
+    """--close-part on: the harness closes the finding the look gid (answer d) names, when the ruling vid held, the look says it decides only a part of
+    the idea, and that finding is one its request listed (the idea's open findings before the look) and still not closed. A decision of the harness
+    (refs: the ruling and the look; auto: why). Its id, or None: nothing closes."""
+    by, at = {r["id"]: r for r in ledger}, next((i for i, r in enumerate(ledger) if r["id"] == gid), None)
+    v, m = by.get(vid), re.match(r"\s*(F\d+)\b", str(d.get("finding") or ""))
+    h = by.get(((v or {}).get("body") or {}).get("for")) or {"body": {}}
+    y = h["body"].get("from_why")
+    if not (v and m and y and at is not None and d.get("decides") == "part" and v["body"].get("result") == "supported"):
+        return None
+    fid = m.group(1)
+    if fid not in [f["id"] for f in idea_findings(ledger[:at], y)] or (finding_states(ledger).get(fid) or {}).get("status") not in ("open", "working", "parked"):
+        return None
+    return append(ledger, turn, "decision", fid, {"for": fid, "action": "close", "refs": [vid, gid], "reason": "",
+                                                  "auto": f"{h['id']}'s test held ({vid}) and the supervisor's look {gid} says it decides a part of {y} that explains {fid}"
+                                                          + (f": {_cut(d.get('part'), 300)}" if d.get("part") else "")}, by="harness")
 
 
 # ---- a reading on record may show a guess holds (--shown-by-reading on; 2026-12-13, the operator: "A DIRECT MEASUREMENT COUNTS AS A TEST. When the
@@ -4872,7 +4941,10 @@ def findings_block(ledger, turn, mode):
                                   f"{_flat(f['reopened']['because'])[:200]})") if f.get("reopened") else "open", "working": f"working on it since turn {f['since']} ({', '.join(f['refs'])})", "parked": f"parked in turn {f['since']} ({_flat(f['reason'])[:200]})"}[f["status"]]
     lines = [f"[{f['id']}] raised by {who(f)} in turn {f['turn']}; {state(f)}{'; DUE' if f['id'] in due else ''}: {_flat(f['text'])[:400]} (about {', '.join(f['about'])})" for f in live]
     if done:
-        lines.append("Closed: " + "; ".join(f"{f['id']} " + (f"same as {(f['refs'] or ['?'])[0]}" if f["status"] == "same_as" else f"in turn {f['since']} by {', '.join(f['refs'])}") + f" ({_flat(f['text'])[:80]})" for f in done))
+        last = {r["body"].get("for"): r for r in ledger if r["type"] == "decision"}
+        how = lambda f: (f"in turn {f['since']} by the harness: {f['refs'][0]} held and the look {f['refs'][1]} says its part explains it"   # --close-part on: part_close
+                         if last[f["id"]].get("by") == "harness" and len(f["refs"]) == 2 else f"in turn {f['since']} by {', '.join(f['refs'])}")
+        lines.append("Closed: " + "; ".join(f"{f['id']} " + (f"same as {(f['refs'] or ['?'])[0]}" if f["status"] == "same_as" else how(f)) + f" ({_flat(f['text'])[:80]})" for f in done))
     if mode in ("budget", "report"):
         ask = ("THIS IS THE LAST TURN: in the report, name each finding that is not closed in open_questions with its id (for example \"F2: ...\"). " if live else "") + "A decision may still close a finding."
     else:
@@ -6102,6 +6174,9 @@ def main():
     ap.add_argument("--gap-limit", choices=["on", "off"], help="a new session of an RDMA brief (3c of the operator's decisions of 2026-12-18, queue item 3): "
                     "on: every reorder gap in packets the agents are shown (evidence lines, pictures, readings) stands beside its run's reorder buffer, "
                     "\"29609 of 262144 (11%%)\"; the records keep their numbers. Default off. A session that is continued keeps its own")
+    ap.add_argument("--close-part", choices=["on", "off"], help="a new session with --test-look on (the operator's decision 3f of 2026-12-18): on: the look at a held "
+                    "test is also shown the idea's open findings and names the one its part explains, and when it says only a part, the harness closes that "
+                    "finding; off: as before. Default off. A session that is continued keeps its own")
     ap.add_argument("--findings-all", choices=["on", "off"], help="a new session (the operator, 2026-12-13): on: the supervisor's looks raise as many findings as it "
                     "sees, the most important first (the one that concerns the largest part of the result on top), and the researcher is shown them in that order; "
                     "off: at most 2 a look, as before. Default off. A session that is continued keeps its own")
@@ -6299,6 +6374,15 @@ def main():
             (tools.SESSION / "runs").rmdir()
             tools.SESSION.rmdir()
             ap.error(f"--{key} on is for a brief of an RDMA network only (it reads the runs' settings{' and their reorder buffer' if sw is GAP_LIMIT else ''})")
+    # --close-part (the operator's decision 3f of 2026-12-18): a new session takes it; a continued one keeps its own
+    kept_cp = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("close_part", False)) if was else None
+    if was and a.close_part and (a.close_part == "on") != kept_cp:
+        ap.error(f"session {SID} works with --close-part {'on' if kept_cp else 'off'}, not {a.close_part}")
+    CLOSE_PART["on"] = kept_cp if was else a.close_part == "on"
+    if CLOSE_PART["on"] and not was and not test_look_on:   # a new session: no empty folder is left behind
+        (tools.SESSION / "runs").rmdir()
+        tools.SESSION.rmdir()
+        ap.error("--close-part on needs --test-look on (it acts on the supervisor's look after each test)")
     # a finding is closed only by a tested idea (2026-12-13): a new session takes --close-by-idea; a continued one keeps its own
     kept_cb = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("close_by_idea", False)) if was else None
     if was and a.close_by_idea and (a.close_by_idea == "on") != kept_cb:
@@ -6615,7 +6699,7 @@ def main():
         meta.write_text(json.dumps({"id": SID, "brief": brief["id"], "model": model, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                     "models": {"researcher": res_rec, **({"judge": dict(res_rec)} if arm == "hypotheses" and a.judge == "on" else {}),
                                                **({"supervisor": {"model": SUP["model"], "server": SERVERS[SUP["server"]], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), **({"temperature": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {})}} if arm == "supervised" else {})},
-                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"shown_same_answer": True} if SHOWN_SAME["on"] else {}), **({"keep_open": True} if KEEP_OPEN["on"] else {}), **({"evidence_checks": True} if EVIDENCE_CHECKS["on"] else {}), **({"run_labels": True} if RUN_LABELS["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"prediction_source": True} if PRED_SOURCE["on"] else {}), **({"number_context": True} if NUMBER_CONTEXT["on"] else {}), **({"untested_label": True} if UNTESTED_LABEL["on"] else {}), **({"untested_list": True} if UNTESTED_LIST["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"instrument_example": True} if example_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}), **({"idle_note": True} if IDLE_NOTE["on"] else {}), **({"not_yet_run": True} if NOT_RUN["on"] else {}), **({"gap_limit": True} if GAP_LIMIT["on"] else {}),
+                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"shown_same_answer": True} if SHOWN_SAME["on"] else {}), **({"keep_open": True} if KEEP_OPEN["on"] else {}), **({"evidence_checks": True} if EVIDENCE_CHECKS["on"] else {}), **({"run_labels": True} if RUN_LABELS["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"close_part": True} if CLOSE_PART["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"prediction_source": True} if PRED_SOURCE["on"] else {}), **({"number_context": True} if NUMBER_CONTEXT["on"] else {}), **({"untested_label": True} if UNTESTED_LABEL["on"] else {}), **({"untested_list": True} if UNTESTED_LIST["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"instrument_example": True} if example_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}), **({"idle_note": True} if IDLE_NOTE["on"] else {}), **({"not_yet_run": True} if NOT_RUN["on"] else {}), **({"gap_limit": True} if GAP_LIMIT["on"] else {}),
                                               "researcher": {"model": RES["model"], "server_id": RES["server"], **({"providers": RES["providers"], "draft_rule": "on OpenRouter the harness ends the draft at draft_tokens, as the model server does"} if RES["server"] == "openrouter" else {}), **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature: the flag temperature is not sent"} if not RES["takes_temperature"] else {})},
                                               **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0 if SUP["takes_temperature"] else None, **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {}), **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": ("follows, honest, consistent" if no_rival else "follows, honest, consistent, correct") if competitors else "rival and defect", **({"rulings": "none: the harness rules from the checks (the no-rival mode)"} if no_rival else {}), "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)
@@ -6894,7 +6978,7 @@ def main():
         AHEAD.clear()
         ruling_ahead.clear()
         if no_rival and TEST_LOOK["on"]:   # --test-look on (2026-12-13): the supervisor's look at each ruling just made, sent together
-            look_rulings(model, brief, ledger, turn, [r["id"] for r in ledger[n0:] if r["type"] == "verdict" and r.get("by") == "harness"], sup_log)
+            parts_named.extend(look_rulings(model, brief, ledger, turn, [r["id"] for r in ledger[n0:] if r["type"] == "verdict" and r.get("by") == "harness"], sup_log))
 
     ruled_again = set()   # the checked hypotheses whose missing ruling was asked for again (once each)
     def rule_missing():
@@ -6910,6 +6994,7 @@ def main():
                 ruled.add(hid)
 
     ruling_ahead = {}   # hypothesis -> the text of its ruling's request, sent ahead with the others
+    parts_named = []    # --close-part on: the looks of this answer's tests that name a finding, closed after the answer's own decisions (part_close)
     def rule_request(xid, hid, ask_fn):
         """The request for the ruling on one checked test, as rule_one makes it (for asked_first: ask_fn takes it instead of sending it)."""
         if not any(r["type"] == "check" and r["body"]["experiment"] == xid and r["body"]["for"] == hid and r["body"]["result"] in ("held", "failed") for r in ledger):
@@ -7252,6 +7337,9 @@ def main():
             made = [r["id"] for r in ledger if r["turn"] == turn and (r["type"] == "result" or (r["type"] == "experiment" and r.get("by") == "model"))]
             whys_made = [(rid, w.get("_findings") or []) for rid, w in zip(made_whys, ok["whys"])]
             settle_findings(remap_refs(parsed), ledger, turn, due_before, made, [x for x in whys_made if x[1]], goes_on=stay_next)
+            for vid, gid, d in parts_named:   # --close-part on: a held test whose look decides a part closes the finding it names (after the answer's own decisions)
+                part_close(ledger, turn, vid, gid, d)
+            parts_named.clear()
             if arm == "supervised" and LOOK_AFTER_REPLY and not stay_next:
                 # the supervisor's look (2026-11-27): the experiments of earlier turns, whose results this turn's reply has now answered. It is shown the ledger as
                 # it stood for that reply and what the reply stated (its guesses, findings and decisions), not what this turn's own experiment measured
