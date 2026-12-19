@@ -269,11 +269,14 @@ def judge():
     v = lambda x: float(x)
     col = {}
     col["bundle"] = {"with_b": [v(C[s]["score_with_b"]) for s in have], "report": [v(C[s]["score"]) for s in have],
-                     "p3": [C[s]["point3"]["report_only"] for s in have], "p5": [C[s]["point5"]["report_only"] for s in have]}
+                     "p3": [C[s]["point3"]["report_only"] for s in have], "p5": [C[s]["point5"]["report_only"] for s in have],
+                     **{f"p{i}": [C[s]["points"]["report_only"][i - 1] for s in have] for i in (1, 2, 4)}}
     col["headless"] = {"with_b": [v(B[s][2]["score_with_b"]) for s in base_new], "report": [v(B[s][2]["score"]) for s in base_new],
-                       "p3": [B[s][2]["points"][2]["report_only"] for s in base_new], "p5": [B[s][2]["points"][4]["report_only"] for s in base_new]}
+                       "p3": [B[s][2]["points"][2]["report_only"] for s in base_new], "p5": [B[s][2]["points"][4]["report_only"] for s in base_new],
+                       **{f"p{i}": [B[s][2]["points"][i - 1]["report_only"] for s in base_new] for i in (1, 2, 4)}}
     col["subagent"] = {"with_b": [v(B[s][1]["score_with_b"]) for s in MAIN18], "report": [v(B[s][1]["score"]) for s in MAIN18],
-                       "p3": [B[s][1]["points"][2]["report_only"] for s in MAIN18], "p5": [B[s][1]["points"][4]["report_only"] for s in MAIN18]}
+                       "p3": [B[s][1]["points"][2]["report_only"] for s in MAIN18], "p5": [B[s][1]["points"][4]["report_only"] for s in MAIN18],
+                       **{f"p{i}": [B[s][1]["points"][i - 1]["report_only"] for s in MAIN18] for i in (1, 2, 4)}}
     D = {s: direct(s, C) for s in have + MAIN18}
     f = lambda xs: f"{mean(xs):.2f} (sd {sd(xs):.2f}, n {len(xs)})" if len(xs) > 1 else (f"{xs[0]:.2f} (n 1)" if xs else "-")
     k = lambda xs, ok: f"{sum(1 for x in xs if x in ok)} of {len(xs)}"
@@ -281,7 +284,10 @@ def judge():
     cnt = lambda ss, key: f"{sum(1 for s in ss if D[s][key])} of {len(ss)}"
     rows = [("score with the ideas list (decision 1), mean", f(col["bundle"]["with_b"]), f(col["headless"]["with_b"]), f(col["subagent"]["with_b"])),
             ("score from the report alone, mean", f(col["bundle"]["report"]), f(col["headless"]["report"]), f(col["subagent"]["report"])),
+            ("point 1 partly or yes (local flows: start-up cut, not reordering; report only)", k(col["bundle"]["p1"], ("yes", "partly")), k(col["headless"]["p1"], ("yes", "partly")), k(col["subagent"]["p1"], ("yes", "partly"))),
+            ("point 2 partly or yes (cross-site: late marks; report only)", k(col["bundle"]["p2"], ("yes", "partly")), k(col["headless"]["p2"], ("yes", "partly")), k(col["subagent"]["p2"], ("yes", "partly"))),
             ("point 3 yes (drops before 100 ms named; report only)", k(col["bundle"]["p3"], ("yes",)), k(col["headless"]["p3"], ("yes",)), k(col["subagent"]["p3"], ("yes",))),
+            ("point 4 yes (DCTCP's 0.796 the mean of a climb; report only; not run counts out)", k([x for x in col["bundle"]["p4"] if x != "not run"], ("yes",)), k([x for x in col["headless"]["p4"] if x != "not run"], ("yes",)), k([x for x in col["subagent"]["p4"] if x != "not run"], ("yes",))),
             ("point 5 partly or yes (ECMP explained; report only)", k(col["bundle"]["p5"], ("yes", "partly")), k(col["headless"]["p5"], ("yes", "partly")), k(col["subagent"]["p5"], ("yes", "partly"))),
             ("point 5 yes", k(col["bundle"]["p5"], ("yes",)), k(col["headless"]["p5"], ("yes",)), k(col["subagent"]["p5"], ("yes",))),
             ("prediction equal to another run's number", cnt(have, "prediction_equals_another_run"), cnt(MAIN18, "prediction_equals_another_run"), "(the same)"),

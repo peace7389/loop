@@ -1,0 +1,60 @@
+# The bundle judged (decision 1 of 12-18), against the headless-scored baseline
+
+Written 2026-12-19 17:41 by checks/rescore/rescore.py judge. Bundle: the five main-brief runs (s119, s120, s122, s123, s125) and the hold-outs (s118, s121, s124), all scored by the runner's headless scorer when filed. Baseline: the kept setup's eighteen main-brief runs (s088-s116 without s089, s090) and eight hold-outs, re-scored now by the same headless scorer (18 of 18 and 8 of 8 re-scored); beside it, their stored subagent-scored figures. Counts that do not come from a scorer are the same in both baseline columns.
+
+| | bundle | baseline, headless scorer | baseline, subagent scorers |
+|---|---|---|---|
+| score with the ideas list (decision 1), mean | 2.80 (sd 0.84, n 5) | 2.33 (sd 0.49, n 18) | 2.39 (sd 0.53, n 18) |
+| score from the report alone, mean | 2.60 (sd 0.65, n 5) | 1.81 (sd 0.75, n 18) | 1.86 (sd 0.80, n 18) |
+| point 1 partly or yes (local flows: start-up cut, not reordering; report only) | 0 of 5 | 6 of 18 | 6 of 18 |
+| point 2 partly or yes (cross-site: late marks; report only) | 5 of 5 | 15 of 18 | 16 of 18 |
+| point 3 yes (drops before 100 ms named; report only) | 5 of 5 | 12 of 18 | 12 of 18 |
+| point 4 yes (DCTCP's 0.796 the mean of a climb; report only; not run counts out) | 3 of 5 | 1 of 17 | 2 of 17 |
+| point 5 partly or yes (ECMP explained; report only) | 3 of 5 | 7 of 18 | 8 of 18 |
+| point 5 yes | 0 of 5 | 0 of 18 | 0 of 18 |
+| prediction equal to another run's number | 3 of 5 | 11 of 18 | (the same) |
+| tests failed only on their pass mark | 22 of 62 | 110 of 217 | (the same) |
+| findings closed by the researcher | 7 of 92 | 8 of 375 | (the same) |
+| findings closed by close-part (the switch itself) | 5 | 0 (no such switch) | (the same) |
+| sessions that ran ECMP at 1 km | 0 of 5 | 0 of 18 | (the same) |
+| sessions that ran DCTCP at 1 km | 0 of 5 | 0 of 18 | (the same) |
+| instruments that gave data | 2 of 4 | 2 of 7 | (the same) |
+| hold-out score (of 7), mean | 4.33 (sd 0.58, n 3) | 4.88 (sd 0.58, n 8) | 5.00 (sd 0.60, n 8) |
+
+**The bundle's runs**
+
+| session | score | with b | points (report only) | prediction = another run's | tests failed only on their pass mark | closed by the researcher / by close-part | ECMP at 1 km | DCTCP at 1 km | instruments with data |
+|---|---|---|---|---|---|---|---|---|---|
+| s119 | 1.5 | 1.5 | no partly yes no no | yes | 6 of 13 | 4 / 1 of 15 | no | no | 0 of 0 |
+| s120 | 3.0 | 3.5 | no partly yes yes partly | yes | 3 of 13 | 1 / 2 of 19 | no | no | 0 of 0 |
+| s122 | 3 | 3.5 | no yes yes yes no | no | 4 of 11 | 0 / 1 of 19 | no | no | 1 of 2 |
+| s123 | 2.5 | 2.5 | no partly yes partly partly | no | 6 of 14 | 1 / 0 of 17 | no | no | 0 of 0 |
+| s125 | 3.0 | 3.0 | no partly yes yes partly | yes | 3 of 11 | 1 / 1 of 22 | no | no | 1 of 2 |
+
+## Reading (12-19 17:50, written by hand after the tables above)
+
+Decision 1 of 12-18: five main-brief runs, judged by the score with the ideas list and a direct count of each problem the bundle targets.
+The baseline is the kept setup re-scored by the same headless scorer, which was shown not to differ from the earlier scorers (16 of 18
+main-brief reports the same, mean -0.06). Exact tests: a permutation test for the means, Fisher for the counts. About ten counts were
+compared, so a single p near 0.05 is weak evidence.
+
+- **Scores.** The score with the ideas list is 0.47 higher (2.80 against 2.33). With five runs that is within chance (p 0.14). From the
+  report alone it is 0.79 higher (2.60 against 1.81; p 0.05). No harm is shown on the main brief.
+- **Counts that moved for the better:**
+  - point 4 yes (DCTCP's 0.796 is the mean of a climb): 3 of 5 against 1 of 17 (p 0.02);
+  - tests failed only on their pass mark: 22 of 62 (35%) against 110 of 217 (51%) (p 0.04);
+  - findings closed by the researcher: 7 of 92 against 8 of 375 (p 0.02), plus 5 closed by close-part itself;
+  - point 3 yes: 5 of 5 against 12 of 18 (p 0.27);
+  - instruments that gave data: 2 of 4 against 2 of 7 (s122's through a run label).
+- **Unchanged:**
+  - a prediction equal to another run's number: 3 of 5 against 11 of 18 (p 1.0), so --shown-same-answer did not move it;
+  - sessions that ran ECMP or DCTCP at 1 km: 0 of 5 against 0 of 18, so the not-yet-run line did not move it;
+  - point 5 yes: 0 of 5 against 0 of 18.
+- **Worse:** point 1 partly or yes, 0 of 5 against 6 of 18 (p 0.27). In the scorer's reasons, all five reports blame reordering or
+  path-delay mixing for the local flows, and none says they were cut at start-up and are climbing back. This is the problem the
+  gap-limit line was built for.
+- **Hold-out:** 4.33 against 4.88 (three runs against eight; p 0.27); s124 scored 5.0. The scorer repeats s118's and s121's points exactly,
+  so their many "partly" points come from the reports.
+- **My reading:** keep the bundle as the setup. It is better or equal on the main brief, and the hold-out is not shown to be worse. Three
+  of its parts show no effect or the wrong direction: not-yet-run, shown-same-answer and gap-limit. What to do with them is the operator's
+  decision, since decision 4 runs the switches as one bundle. Nothing has been changed; s126 runs the bundle.

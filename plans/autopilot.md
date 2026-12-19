@@ -177,6 +177,11 @@ copied (the operator).
 SEED-ONLY DONE 16:28 (plan §8, Seed-only results): hold-out tolerances (option 2, DECIDED) adaptive 0.045/0.040/0.060/0.085,
 adaptive_short 0.045/0.035/0.100/0.080; main brief at 1,000 km: dcqcn vs dctcp flips with the seed (dctcp ahead on 3 of 8), key
 points 4, 5 hold on 8 of 8, points 1, 3 on 5, point 2 on 6; main option still OPEN.
+BUNDLE JUDGED 17:50 (checks/rescore/bundle_judgement.md): with b 2.80 vs 2.33 headless (p 0.14), report only 2.60 vs 1.81
+(p 0.05); better: point 4 3/5 vs 1/17, pass-mark failures 35% vs 51%, researcher closes 7/92 vs 8/375 (+5 by close-part); same:
+copied predictions 3/5, ECMP/DCTCP at 1 km 0/5; worse: point 1 0/5 vs 6/18 (all blame reordering); hold-out 4.33 vs 4.88 (p 0.27).
+Re-score: NOT the scorer (16/18 main same, s118/s121 identical). My reading: keep the bundle; not-yet-run, shown-same-answer and
+gap-limit show no effect or the wrong direction: the operator's decision. NEXT (order C): the model comparison, prompt from the operator.
 RE-SCORE (the operator 12-19 ~16:00, before judging the bundle; checks/rescore/rescore.py, written before the calls): the runner's headless
 scorer (file_session.py's command, prompt word for word but for the folder) on the stored blind inputs, renamed, in fresh folders holding only
 the key and the inputs (~/research/tools/autopilot/blind2/main with KEY.md, .../length with KEY_length.md): the kept setup's 18 main-brief
