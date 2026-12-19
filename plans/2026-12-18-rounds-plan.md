@@ -571,3 +571,32 @@ first drafts failed on seed 1 and were changed before any run (the start-up cut 
 are shown, not judged). Point 2's marks at the server ports cannot be checked (no run records marks by port without a probe). The key and
 the briefs are not changed. Files: checks/rounds_plan/seed_only_runs.py, seed_only_runs.json, seed_only_summary.md; run folders under
 ~/research/tools/rounds_plan/seed_only_runs/.
+
+**Seed-only results** (12-19 16:28; checks/rounds_plan/seed_only_summary.md and seed_only_runs.json; 142 of 142 runs, none failed; seed 1
+reproduced all 14 stored runs it could be checked against; the hold-out default at 1 km gives the same outputs as the main default at 1 km
+on every seed):
+
+The hold-out's tolerances (decided: option 2; each replaces 0.01; in brackets the configuration whose spread sets it):
+
+| routing | goodput_frac | local_frac | cross_site_frac | slowest_flow_frac |
+|---|---|---|---|---|
+| adaptive | 0.045 (300 km) | 0.040 (300 km) | 0.060 (1,000 km) | 0.085 (300 km) |
+| adaptive_short | 0.045 | 0.035 | 0.100 | 0.080 |
+
+- At 300 km the default spreads most on three of the four shares (goodput sd 0.021, local 0.019, slowest flow 0.040); from 1,000 km alone
+  the tolerances were 0.030 / 0.010 / 0.060 / 0.020.
+- Main brief (not decided), at 1 km: every setting is steady (goodput sd at most 0.005): adaptive + dcqcn 0.95, adaptive + hpcc, dctcp and
+  timely 0.88, the four ECMP settings 0.51-0.54; 26 of 28 pairs keep their order on every seed. DCTCP at 1 km gives 0.879 on every seed.
+  ECMP + HPCC and ECMP + TIMELY at 1 km, never run before: 0.528 and 0.511.
+- At 1,000 km: the ECMP settings hardly move with the seed (goodput sd at most 0.005), and adaptive + hpcc and adaptive + timely collapse on
+  every seed (at most 0.135). Adaptive + dcqcn and adaptive + dctcp move a lot (sd 0.121 each; 0.503-0.842 and 0.504-0.834). 24 of 28 pairs
+  keep their order on every seed. Adaptive + dcqcn against adaptive + dctcp does not: DCTCP is ahead on seeds 1, 3 and 6, DCQCN on the other
+  five (means 0.717 and 0.656). The sessions' usual recommendation (DCTCP 0.796 over DCQCN 0.758) is seed 1's order, and 5 of 8 seeds
+  reverse it.
+- The main key's rows on every seed (criteria fixed before the runs): point 4 (DCTCP's climb) and point 5 (ECMP) hold on all 8 seeds.
+  - Point 1 holds on 5. On seeds 3 and 6 reordering reaches the buffer (262,143 of 262,144) and packets drop (1,689 and 2,511). On seed 8 the
+    start-up cut is 0.29, just under the 0.3 mark.
+  - Point 2 holds on 6. On seeds 5 and 7 the cross-site share swings over 0.20 and 0.16, under the 0.2 mark; on no seed does it climb.
+  - Point 3 holds on 5. HPCC and TIMELY collapse on every seed, but adaptive + hpcc also drops after 100 ms on seeds 2 and 5 (18,302 and
+    14,825), and adaptive + timely drops nothing at all on seed 6 yet still collapses (0.004).
+- Nothing adopted for the main brief; the key and the briefs are unchanged.

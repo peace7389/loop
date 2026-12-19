@@ -1,0 +1,5249 @@
+{
+ "rule": "plans/2026-12-18-rounds-plan.md \u00a78 (Seed only, per setting)",
+ "raw": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs",
+ "runs": [
+  {
+   "config": "hold_default_1",
+   "brief": "hold-out",
+   "routing": "adaptive",
+   "seed": 2,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/hold_default_1/seed2",
+   "outputs": {
+    "goodput_gbps": 359.98948,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.9467723324,
+    "local_frac": 0.9495955848,
+    "cross_site_frac": 0.94394908,
+    "slowest_flow_frac": 0.9160277376,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 202,
+    "max_gap_local_pkts": 155,
+    "max_gap_cross_pkts": 156
+   },
+   "wall_s": 202.1
+  },
+  {
+   "config": "hold_default_1",
+   "brief": "hold-out",
+   "routing": "adaptive",
+   "seed": 3,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/hold_default_1/seed3",
+   "outputs": {
+    "goodput_gbps": 360.50568,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.9481299384,
+    "local_frac": 0.950679776,
+    "cross_site_frac": 0.9455801008,
+    "slowest_flow_frac": 0.9266891264,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 169,
+    "max_gap_local_pkts": 165,
+    "max_gap_cross_pkts": 169
+   },
+   "wall_s": 204.2
+  },
+  {
+   "config": "hold_default_1",
+   "brief": "hold-out",
+   "routing": "adaptive",
+   "seed": 4,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/hold_default_1/seed4",
+   "outputs": {
+    "goodput_gbps": 360.70288,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.9486485744,
+    "local_frac": 0.957010712,
+    "cross_site_frac": 0.9402864368,
+    "slowest_flow_frac": 0.903221952,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 195,
+    "max_gap_local_pkts": 195,
+    "max_gap_cross_pkts": 189
+   },
+   "wall_s": 204.2
+  },
+  {
+   "config": "hold_default_1",
+   "brief": "hold-out",
+   "routing": "adaptive",
+   "seed": 5,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/hold_default_1/seed5",
+   "outputs": {
+    "goodput_gbps": 361.31796,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.9502662348,
+    "local_frac": 0.9525780048,
+    "cross_site_frac": 0.9479544648,
+    "slowest_flow_frac": 0.912260736,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 158,
+    "max_gap_local_pkts": 148,
+    "max_gap_cross_pkts": 157
+   },
+   "wall_s": 202.1
+  },
+  {
+   "config": "hold_default_1",
+   "brief": "hold-out",
+   "routing": "adaptive",
+   "seed": 6,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/hold_default_1/seed6",
+   "outputs": {
+    "goodput_gbps": 362.392,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.95309096,
+    "local_frac": 0.9551272112,
+    "cross_site_frac": 0.9510547088,
+    "slowest_flow_frac": 0.9297054208,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 161,
+    "max_gap_local_pkts": 150,
+    "max_gap_cross_pkts": 158
+   },
+   "wall_s": 202.1
+  },
+  {
+   "config": "hold_default_1",
+   "brief": "hold-out",
+   "routing": "adaptive",
+   "seed": 7,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/hold_default_1/seed7",
+   "outputs": {
+    "goodput_gbps": 361.81172,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.9515648236,
+    "local_frac": 0.9541206576,
+    "cross_site_frac": 0.9490089896,
+    "slowest_flow_frac": 0.9125098496,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 161,
+    "max_gap_local_pkts": 161,
+    "max_gap_cross_pkts": 160
+   },
+   "wall_s": 202.1
+  },
+  {
+   "config": "hold_default_1",
+   "brief": "hold-out",
+   "routing": "adaptive",
+   "seed": 8,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/hold_default_1/seed8",
+   "outputs": {
+    "goodput_gbps": 361.39424,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.9504668512,
+    "local_frac": 0.9524991048,
+    "cross_site_frac": 0.9484345976,
+    "slowest_flow_frac": 0.9109495232,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 169,
+    "max_gap_local_pkts": 150,
+    "max_gap_cross_pkts": 169
+   },
+   "wall_s": 202.1
+  },
+  {
+   "config": "hold_default_300",
+   "brief": "hold-out",
+   "routing": "adaptive",
+   "seed": 1,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/hold_default_300/seed1",
+   "outputs": {
+    "goodput_gbps": 272.28992,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.7161224896,
+    "local_frac": 0.6770352192,
+    "cross_site_frac": 0.75520976,
+    "slowest_flow_frac": 0.5740654592,
+    "drops": 0,
+    "resent_frac": 0.08288073573,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 8192,
+    "max_gap_local_pkts": 8672,
+    "max_gap_cross_pkts": 293
+   },
+   "wall_s": 198.1
+  },
+  {
+   "config": "hold_default_300",
+   "brief": "hold-out",
+   "routing": "adaptive",
+   "seed": 2,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/hold_default_300/seed2",
+   "outputs": {
+    "goodput_gbps": 262.20312,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.6895942056,
+    "local_frac": 0.6287242232,
+    "cross_site_frac": 0.750464188,
+    "slowest_flow_frac": 0.4902892288,
+    "drops": 0,
+    "resent_frac": 0.1395125518,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 8192,
+    "max_gap_local_pkts": 8817,
+    "max_gap_cross_pkts": 272
+   },
+   "wall_s": 196.1
+  },
+  {
+   "config": "hold_default_300",
+   "brief": "hold-out",
+   "routing": "adaptive",
+   "seed": 3,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/hold_default_300/seed3",
+   "outputs": {
+    "goodput_gbps": 275.97852,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.7258235076,
+    "local_frac": 0.6620000352,
+    "cross_site_frac": 0.78964698,
+    "slowest_flow_frac": 0.5358585024,
+    "drops": 0,
+    "resent_frac": 0.1428799758,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 8192,
+    "max_gap_local_pkts": 8690,
+    "max_gap_cross_pkts": 180
+   },
+   "wall_s": 210.2
+  },
+  {
+   "config": "hold_default_300",
+   "brief": "hold-out",
+   "routing": "adaptive",
+   "seed": 4,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/hold_default_300/seed4",
+   "outputs": {
+    "goodput_gbps": 283.69588,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.7461201644,
+    "local_frac": 0.6696154632,
+    "cross_site_frac": 0.8226248656,
+    "slowest_flow_frac": 0.496510336,
+    "drops": 0,
+    "resent_frac": 0.06701645158,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 8192,
+    "max_gap_local_pkts": 8866,
+    "max_gap_cross_pkts": 145
+   },
+   "wall_s": 202.1
+  },
+  {
+   "config": "hold_default_300",
+   "brief": "hold-out",
+   "routing": "adaptive",
+   "seed": 5,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/hold_default_300/seed5",
+   "outputs": {
+    "goodput_gbps": 270.14968,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.7104936584,
+    "local_frac": 0.645718652,
+    "cross_site_frac": 0.7752686648,
+    "slowest_flow_frac": 0.5686506048,
+    "drops": 0,
+    "resent_frac": 0.1497926007,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 8192,
+    "max_gap_local_pkts": 8696,
+    "max_gap_cross_pkts": 245
+   },
+   "wall_s": 202.1
+  },
+  {
+   "config": "hold_default_300",
+   "brief": "hold-out",
+   "routing": "adaptive",
+   "seed": 6,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/hold_default_300/seed6",
+   "outputs": {
+    "goodput_gbps": 260.35424,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.6847316512,
+    "local_frac": 0.6439719112,
+    "cross_site_frac": 0.7254913912,
+    "slowest_flow_frac": 0.5057713024,
+    "drops": 0,
+    "resent_frac": 0.1436035786,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 8192,
+    "max_gap_local_pkts": 8682,
+    "max_gap_cross_pkts": 196
+   },
+   "wall_s": 202.1
+  },
+  {
+   "config": "hold_default_300",
+   "brief": "hold-out",
+   "routing": "adaptive",
+   "seed": 7,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/hold_default_300/seed7",
+   "outputs": {
+    "goodput_gbps": 278.134,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.73149242,
+    "local_frac": 0.682340876,
+    "cross_site_frac": 0.780643964,
+    "slowest_flow_frac": 0.4814019328,
+    "drops": 0,
+    "resent_frac": 0.09448548634,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 8192,
+    "max_gap_local_pkts": 8743,
+    "max_gap_cross_pkts": 148
+   },
+   "wall_s": 204.1
+  },
+  {
+   "config": "hold_default_300",
+   "brief": "hold-out",
+   "routing": "adaptive",
+   "seed": 8,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/hold_default_300/seed8",
+   "outputs": {
+    "goodput_gbps": 272.74484,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.7173189292,
+    "local_frac": 0.6713901872,
+    "cross_site_frac": 0.7632476712,
+    "slowest_flow_frac": 0.5774234432,
+    "drops": 0,
+    "resent_frac": 0.1290853428,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 8192,
+    "max_gap_local_pkts": 8780,
+    "max_gap_cross_pkts": 183
+   },
+   "wall_s": 204.1
+  },
+  {
+   "config": "hold_adaptive_short_1000",
+   "brief": "hold-out",
+   "routing": "adaptive_short",
+   "seed": 2,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/hold_adaptive_short_1000/seed2",
+   "outputs": {
+    "goodput_gbps": 233.81172,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.6149248236,
+    "local_frac": 0.5020994016,
+    "cross_site_frac": 0.7277502456,
+    "slowest_flow_frac": 0.3856581504,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 806,
+    "max_gap_local_pkts": 79,
+    "max_gap_cross_pkts": 148
+   },
+   "wall_s": 158.0
+  },
+  {
+   "config": "hold_adaptive_short_1000",
+   "brief": "hold-out",
+   "routing": "adaptive_short",
+   "seed": 3,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/hold_adaptive_short_1000/seed3",
+   "outputs": {
+    "goodput_gbps": 226.94652,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.5968693476,
+    "local_frac": 0.4759504688,
+    "cross_site_frac": 0.7177882264,
+    "slowest_flow_frac": 0.2984717568,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 1130,
+    "max_gap_local_pkts": 72,
+    "max_gap_cross_pkts": 207
+   },
+   "wall_s": 158.2
+  },
+  {
+   "config": "hold_adaptive_short_1000",
+   "brief": "hold-out",
+   "routing": "adaptive_short",
+   "seed": 4,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/hold_adaptive_short_1000/seed4",
+   "outputs": {
+    "goodput_gbps": 219.92028,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.5783903364,
+    "local_frac": 0.5012310808,
+    "cross_site_frac": 0.655549592,
+    "slowest_flow_frac": 0.3946918848,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 1074,
+    "max_gap_local_pkts": 76,
+    "max_gap_cross_pkts": 155
+   },
+   "wall_s": 166.3
+  },
+  {
+   "config": "hold_adaptive_short_1000",
+   "brief": "hold-out",
+   "routing": "adaptive_short",
+   "seed": 5,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/hold_adaptive_short_1000/seed5",
+   "outputs": {
+    "goodput_gbps": 226.43848,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.5955332024,
+    "local_frac": 0.4748385048,
+    "cross_site_frac": 0.7162279,
+    "slowest_flow_frac": 0.4100897984,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 1019,
+    "max_gap_local_pkts": 84,
+    "max_gap_cross_pkts": 136
+   },
+   "wall_s": 160.3
+  },
+  {
+   "config": "hold_adaptive_short_1000",
+   "brief": "hold-out",
+   "routing": "adaptive_short",
+   "seed": 6,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/hold_adaptive_short_1000/seed6",
+   "outputs": {
+    "goodput_gbps": 217.5238,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.572087594,
+    "local_frac": 0.5159414072,
+    "cross_site_frac": 0.6282337808,
+    "slowest_flow_frac": 0.3931837376,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 1405,
+    "max_gap_local_pkts": 71,
+    "max_gap_cross_pkts": 169
+   },
+   "wall_s": 150.2
+  },
+  {
+   "config": "hold_adaptive_short_1000",
+   "brief": "hold-out",
+   "routing": "adaptive_short",
+   "seed": 7,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/hold_adaptive_short_1000/seed7",
+   "outputs": {
+    "goodput_gbps": 236.33348,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.6215570524,
+    "local_frac": 0.4950103944,
+    "cross_site_frac": 0.7481037104,
+    "slowest_flow_frac": 0.3512451264,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 1149,
+    "max_gap_local_pkts": 74,
+    "max_gap_cross_pkts": 149
+   },
+   "wall_s": 158.2
+  },
+  {
+   "config": "hold_adaptive_short_1000",
+   "brief": "hold-out",
+   "routing": "adaptive_short",
+   "seed": 8,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/hold_adaptive_short_1000/seed8",
+   "outputs": {
+    "goodput_gbps": 216.82844,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.5702587972,
+    "local_frac": 0.5209100032,
+    "cross_site_frac": 0.6196075912,
+    "slowest_flow_frac": 0.3878648256,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 1473,
+    "max_gap_local_pkts": 73,
+    "max_gap_cross_pkts": 164
+   },
+   "wall_s": 152.2
+  },
+  {
+   "config": "main_adaptive_dcqcn_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 2,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/split_seed_runs/main_default_1000/seed2_traffic1",
+   "outputs": {
+    "goodput_gbps": 320.05016,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.8417319208,
+    "local_frac": 0.8715521232,
+    "cross_site_frac": 0.8119117184,
+    "slowest_flow_frac": 0.7034698752,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 29511,
+    "max_gap_local_pkts": 29124,
+    "max_gap_cross_pkts": 175
+   },
+   "wall_s": 232.2
+  },
+  {
+   "config": "main_adaptive_dcqcn_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 3,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/split_seed_runs/main_default_1000/seed3_traffic1",
+   "outputs": {
+    "goodput_gbps": 191.23232,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.5029410016,
+    "local_frac": 0.2828567104,
+    "cross_site_frac": 0.7230252928,
+    "slowest_flow_frac": 0.0004578304,
+    "drops": 1464,
+    "resent_frac": 1.771618986e-05,
+    "paused_long_frac": 0.003727380625,
+    "paused_short_frac": 0.0006051778125,
+    "paused_server_frac": 2.261546875e-05,
+    "max_reorder_pkts": 262143,
+    "max_gap_local_pkts": 262143,
+    "max_gap_cross_pkts": 262139
+   },
+   "wall_s": 186.2
+  },
+  {
+   "config": "main_adaptive_dcqcn_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 4,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/split_seed_runs/main_default_1000/seed4_traffic1",
+   "outputs": {
+    "goodput_gbps": 262.95392,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.6915688096,
+    "local_frac": 0.6743444136,
+    "cross_site_frac": 0.7087932056,
+    "slowest_flow_frac": 0.2440757824,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 29551,
+    "max_gap_local_pkts": 29506,
+    "max_gap_cross_pkts": 80
+   },
+   "wall_s": 202.2
+  },
+  {
+   "config": "main_adaptive_dcqcn_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 5,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/split_seed_runs/main_default_1000/seed5_traffic1",
+   "outputs": {
+    "goodput_gbps": 319.61516,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.8405878708,
+    "local_frac": 0.8302777448,
+    "cross_site_frac": 0.8508979968,
+    "slowest_flow_frac": 0.568677536,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 29534,
+    "max_gap_local_pkts": 29167,
+    "max_gap_cross_pkts": 203
+   },
+   "wall_s": 234.2
+  },
+  {
+   "config": "main_adaptive_dcqcn_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 6,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/split_seed_runs/main_default_1000/seed6_traffic1",
+   "outputs": {
+    "goodput_gbps": 219.8446,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.578191298,
+    "local_frac": 0.6229552656,
+    "cross_site_frac": 0.5334273304,
+    "slowest_flow_frac": 0.0003669376,
+    "drops": 0,
+    "resent_frac": 7.342776727e-06,
+    "paused_long_frac": 0.002226660312,
+    "paused_short_frac": 0.0008268278125,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 262143,
+    "max_gap_local_pkts": 28455,
+    "max_gap_cross_pkts": 262143
+   },
+   "wall_s": 186.1
+  },
+  {
+   "config": "main_adaptive_dcqcn_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 7,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/split_seed_runs/main_default_1000/seed7_traffic1",
+   "outputs": {
+    "goodput_gbps": 287.25888,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.7554908544,
+    "local_frac": 0.7469185272,
+    "cross_site_frac": 0.7640631816,
+    "slowest_flow_frac": 0.6172142912,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 29646,
+    "max_gap_local_pkts": 29134,
+    "max_gap_cross_pkts": 46
+   },
+   "wall_s": 216.2
+  },
+  {
+   "config": "main_adaptive_dcqcn_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 8,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/split_seed_runs/main_default_1000/seed8_traffic1",
+   "outputs": {
+    "goodput_gbps": 292.80828,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.7700857764,
+    "local_frac": 0.74408486,
+    "cross_site_frac": 0.7960866928,
+    "slowest_flow_frac": 0.5731262336,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 29391,
+    "max_gap_local_pkts": 29096,
+    "max_gap_cross_pkts": 66
+   },
+   "wall_s": 224.2
+  },
+  {
+   "config": "main_adaptive_dctcp_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 1,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_dctcp_1000/seed1",
+   "outputs": {
+    "goodput_gbps": 302.65348,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.7959786524,
+    "local_frac": 0.7711326216,
+    "cross_site_frac": 0.8208246832,
+    "slowest_flow_frac": 0.711429728,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 29585,
+    "max_gap_local_pkts": 29261,
+    "max_gap_cross_pkts": 201
+   },
+   "wall_s": 210.4
+  },
+  {
+   "config": "main_adaptive_dctcp_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 2,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_dctcp_1000/seed2",
+   "outputs": {
+    "goodput_gbps": 254.50588,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.6693504644,
+    "local_frac": 0.4711177912,
+    "cross_site_frac": 0.8675831376,
+    "slowest_flow_frac": 9.2576e-05,
+    "drops": 0,
+    "resent_frac": 9.739339713e-06,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 29729,
+    "max_gap_local_pkts": 29711,
+    "max_gap_cross_pkts": 196
+   },
+   "wall_s": 180.3
+  },
+  {
+   "config": "main_adaptive_dctcp_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 3,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_dctcp_1000/seed3",
+   "outputs": {
+    "goodput_gbps": 202.54292,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.5326878796,
+    "local_frac": 0.4218620992,
+    "cross_site_frac": 0.64351366,
+    "slowest_flow_frac": 0.0002541632,
+    "drops": 0,
+    "resent_frac": 2.257766913e-05,
+    "paused_long_frac": 0.0002844134375,
+    "paused_short_frac": 1.54075e-05,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 33205,
+    "max_gap_local_pkts": 33205,
+    "max_gap_cross_pkts": 15642
+   },
+   "wall_s": 152.2
+  },
+  {
+   "config": "main_adaptive_dctcp_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 4,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_dctcp_1000/seed4",
+   "outputs": {
+    "goodput_gbps": 225.65672,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.5934771736,
+    "local_frac": 0.67515256,
+    "cross_site_frac": 0.5118017872,
+    "slowest_flow_frac": 0.0002289152,
+    "drops": 0,
+    "resent_frac": 1.429977739e-05,
+    "paused_long_frac": 0.000541748125,
+    "paused_short_frac": 0.0003519425,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 33205,
+    "max_gap_local_pkts": 33205,
+    "max_gap_cross_pkts": 15642
+   },
+   "wall_s": 172.2
+  },
+  {
+   "config": "main_adaptive_dctcp_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 5,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_dctcp_1000/seed5",
+   "outputs": {
+    "goodput_gbps": 317.13596,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.8340675748,
+    "local_frac": 0.761145144,
+    "cross_site_frac": 0.9069900056,
+    "slowest_flow_frac": 0.6948232768,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 30769,
+    "max_gap_local_pkts": 29163,
+    "max_gap_cross_pkts": 249
+   },
+   "wall_s": 226.4
+  },
+  {
+   "config": "main_adaptive_dctcp_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 6,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_dctcp_1000/seed6",
+   "outputs": {
+    "goodput_gbps": 276.178,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.72634814,
+    "local_frac": 0.793426816,
+    "cross_site_frac": 0.659269464,
+    "slowest_flow_frac": 0.0001447552,
+    "drops": 0,
+    "resent_frac": 7.166519968e-06,
+    "paused_long_frac": 8.71e-05,
+    "paused_short_frac": 1.12821875e-05,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 33205,
+    "max_gap_local_pkts": 33205,
+    "max_gap_cross_pkts": 674
+   },
+   "wall_s": 204.3
+  },
+  {
+   "config": "main_adaptive_dctcp_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 7,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_dctcp_1000/seed7",
+   "outputs": {
+    "goodput_gbps": 191.82316,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.5044949108,
+    "local_frac": 0.48903798,
+    "cross_site_frac": 0.5199518416,
+    "slowest_flow_frac": 0.0001144576,
+    "drops": 0,
+    "resent_frac": 3.239996817e-05,
+    "paused_long_frac": 0.00062167875,
+    "paused_short_frac": 0.00051191375,
+    "paused_server_frac": 2.025046875e-05,
+    "max_reorder_pkts": 33205,
+    "max_gap_local_pkts": 29193,
+    "max_gap_cross_pkts": 1963
+   },
+   "wall_s": 142.1
+  },
+  {
+   "config": "main_adaptive_dctcp_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 8,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_dctcp_1000/seed8",
+   "outputs": {
+    "goodput_gbps": 224.12876,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.5894586388,
+    "local_frac": 0.6487366296,
+    "cross_site_frac": 0.530180648,
+    "slowest_flow_frac": 0.0007136768,
+    "drops": 0,
+    "resent_frac": 1.43943591e-05,
+    "paused_long_frac": 0.00086299,
+    "paused_short_frac": 0.000843331875,
+    "paused_server_frac": 0.000124171875,
+    "max_reorder_pkts": 33205,
+    "max_gap_local_pkts": 33205,
+    "max_gap_cross_pkts": 15642
+   },
+   "wall_s": 166.2
+  },
+  {
+   "config": "main_adaptive_hpcc_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 1,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_hpcc_1000/seed1",
+   "outputs": {
+    "goodput_gbps": 0.245,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.000670075,
+    "local_frac": 0.000359926,
+    "cross_site_frac": 0.000980224,
+    "slowest_flow_frac": 8.92704e-05,
+    "drops": 0,
+    "resent_frac": 0.07127463054,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 62505,
+    "max_gap_local_pkts": 62505,
+    "max_gap_cross_pkts": 31285
+   },
+   "wall_s": 40.0
+  },
+  {
+   "config": "main_adaptive_hpcc_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 2,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_hpcc_1000/seed2",
+   "outputs": {
+    "goodput_gbps": 37.85364,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.1035297054,
+    "local_frac": 0.0816478456,
+    "cross_site_frac": 0.1254115652,
+    "slowest_flow_frac": 8.40192e-05,
+    "drops": 18302,
+    "resent_frac": 0.0003929327039,
+    "paused_long_frac": 0.01141447062,
+    "paused_short_frac": 0.0054166075,
+    "paused_server_frac": 0.000301590625,
+    "max_reorder_pkts": 62505,
+    "max_gap_local_pkts": 62505,
+    "max_gap_cross_pkts": 31286
+   },
+   "wall_s": 54.0
+  },
+  {
+   "config": "main_adaptive_hpcc_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 3,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_hpcc_1000/seed3",
+   "outputs": {
+    "goodput_gbps": 0.6894,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.001885509,
+    "local_frac": 0.0002163932,
+    "cross_site_frac": 0.0035546248,
+    "slowest_flow_frac": 0.00013128,
+    "drops": 0,
+    "resent_frac": 0.03221000355,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 62505,
+    "max_gap_local_pkts": 62505,
+    "max_gap_cross_pkts": 31285
+   },
+   "wall_s": 38.0
+  },
+  {
+   "config": "main_adaptive_hpcc_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 4,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_hpcc_1000/seed4",
+   "outputs": {
+    "goodput_gbps": 0.1996,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.000545906,
+    "local_frac": 0.0004054364,
+    "cross_site_frac": 0.0006863756,
+    "slowest_flow_frac": 0.0001032736,
+    "drops": 0,
+    "resent_frac": 0.09590282814,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 62505,
+    "max_gap_local_pkts": 62505,
+    "max_gap_cross_pkts": 31285
+   },
+   "wall_s": 34.0
+  },
+  {
+   "config": "main_adaptive_hpcc_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 5,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_hpcc_1000/seed5",
+   "outputs": {
+    "goodput_gbps": 9.29964,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.0254345154,
+    "local_frac": 0.0502848348,
+    "cross_site_frac": 0.000584196,
+    "slowest_flow_frac": 0.0001172768,
+    "drops": 14825,
+    "resent_frac": 0.001708324841,
+    "paused_long_frac": 0.006515466875,
+    "paused_short_frac": 0.001790581875,
+    "paused_server_frac": 0.0005189840625,
+    "max_reorder_pkts": 62505,
+    "max_gap_local_pkts": 62505,
+    "max_gap_cross_pkts": 31286
+   },
+   "wall_s": 44.0
+  },
+  {
+   "config": "main_adaptive_hpcc_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 6,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_hpcc_1000/seed6",
+   "outputs": {
+    "goodput_gbps": 49.46708,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.1352924638,
+    "local_frac": 0.0515024568,
+    "cross_site_frac": 0.2190824708,
+    "slowest_flow_frac": 8.92704e-05,
+    "drops": 0,
+    "resent_frac": 0.0004208997422,
+    "paused_long_frac": 0.001765160625,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 62505,
+    "max_gap_local_pkts": 62505,
+    "max_gap_cross_pkts": 31286
+   },
+   "wall_s": 66.1
+  },
+  {
+   "config": "main_adaptive_hpcc_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 7,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_hpcc_1000/seed7",
+   "outputs": {
+    "goodput_gbps": 0.11788,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.0003224018,
+    "local_frac": 0.0003262308,
+    "cross_site_frac": 0.0003185728,
+    "slowest_flow_frac": 0.0001347808,
+    "drops": 0,
+    "resent_frac": 0.1321191096,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 62505,
+    "max_gap_local_pkts": 62505,
+    "max_gap_cross_pkts": 31285
+   },
+   "wall_s": 28.0
+  },
+  {
+   "config": "main_adaptive_hpcc_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 8,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_hpcc_1000/seed8",
+   "outputs": {
+    "goodput_gbps": 1.25892,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.0034431462,
+    "local_frac": 0.0007051924,
+    "cross_site_frac": 0.0061811,
+    "slowest_flow_frac": 0.0001592864,
+    "drops": 0,
+    "resent_frac": 0.01362355152,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 62505,
+    "max_gap_local_pkts": 62505,
+    "max_gap_cross_pkts": 31285
+   },
+   "wall_s": 30.1
+  },
+  {
+   "config": "main_adaptive_timely_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 1,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_timely_1000/seed1",
+   "outputs": {
+    "goodput_gbps": 0.32368,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.000857752,
+    "local_frac": 0.000460252,
+    "cross_site_frac": 0.001255252,
+    "slowest_flow_frac": 7.1232e-05,
+    "drops": 0,
+    "resent_frac": 0.0003688440609,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 262143,
+    "max_gap_local_pkts": 202496,
+    "max_gap_cross_pkts": 262143
+   },
+   "wall_s": 52.2
+  },
+  {
+   "config": "main_adaptive_timely_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 2,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_timely_1000/seed2",
+   "outputs": {
+    "goodput_gbps": 1.15212,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.003053118,
+    "local_frac": 0.002580464,
+    "cross_site_frac": 0.003525772,
+    "slowest_flow_frac": 0.000188256,
+    "drops": 0,
+    "resent_frac": 0.0002308159964,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 214013,
+    "max_gap_local_pkts": 214013,
+    "max_gap_cross_pkts": 195762
+   },
+   "wall_s": 28.1
+  },
+  {
+   "config": "main_adaptive_timely_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 3,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_timely_1000/seed3",
+   "outputs": {
+    "goodput_gbps": 11.45188,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.030347482,
+    "local_frac": 0.00119038,
+    "cross_site_frac": 0.059504584,
+    "slowest_flow_frac": 0.000132288,
+    "drops": 0,
+    "resent_frac": 0.0003611759352,
+    "paused_long_frac": 0.0003661015625,
+    "paused_short_frac": 5.8326875e-05,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 262142,
+    "max_gap_local_pkts": 206216,
+    "max_gap_cross_pkts": 262142
+   },
+   "wall_s": 42.2
+  },
+  {
+   "config": "main_adaptive_timely_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 4,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_timely_1000/seed4",
+   "outputs": {
+    "goodput_gbps": 1.24188,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.003290982,
+    "local_frac": 0.003511568,
+    "cross_site_frac": 0.003070396,
+    "slowest_flow_frac": 0.000113632,
+    "drops": 0,
+    "resent_frac": 0.0004331887566,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 205556,
+    "max_gap_local_pkts": 205556,
+    "max_gap_cross_pkts": 50030
+   },
+   "wall_s": 30.1
+  },
+  {
+   "config": "main_adaptive_timely_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 5,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_timely_1000/seed5",
+   "outputs": {
+    "goodput_gbps": 0.92192,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.002443088,
+    "local_frac": 0.002567108,
+    "cross_site_frac": 0.002319068,
+    "slowest_flow_frac": 0.000130592,
+    "drops": 0,
+    "resent_frac": 0.0003522564567,
+    "paused_long_frac": 0.000200656875,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 262142,
+    "max_gap_local_pkts": 215993,
+    "max_gap_cross_pkts": 262142
+   },
+   "wall_s": 36.1
+  },
+  {
+   "config": "main_adaptive_timely_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 6,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_timely_1000/seed6",
+   "outputs": {
+    "goodput_gbps": 1.50912,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.003999168,
+    "local_frac": 0.00399832,
+    "cross_site_frac": 0.004000016,
+    "slowest_flow_frac": 0.003995776,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 29478,
+    "max_gap_local_pkts": 117,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 20.1
+  },
+  {
+   "config": "main_adaptive_timely_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 7,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_timely_1000/seed7",
+   "outputs": {
+    "goodput_gbps": 1.14484,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.003033826,
+    "local_frac": 0.002551208,
+    "cross_site_frac": 0.003516444,
+    "slowest_flow_frac": 9.6672e-05,
+    "drops": 0,
+    "resent_frac": 0.0005402662039,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 190823,
+    "max_gap_local_pkts": 190823,
+    "max_gap_cross_pkts": 47462
+   },
+   "wall_s": 24.1
+  },
+  {
+   "config": "main_adaptive_timely_1000",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 8,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_timely_1000/seed8",
+   "outputs": {
+    "goodput_gbps": 2.82828,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.007494942,
+    "local_frac": 0.007622248,
+    "cross_site_frac": 0.007367636,
+    "slowest_flow_frac": 0.000171296,
+    "drops": 0,
+    "resent_frac": 0.0001970104841,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 213360,
+    "max_gap_local_pkts": 213360,
+    "max_gap_cross_pkts": 197535
+   },
+   "wall_s": 30.1
+  },
+  {
+   "config": "main_ecmp_dcqcn_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 1,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dcqcn_1000/seed1",
+   "outputs": {
+    "goodput_gbps": 107.61068,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.2830160884,
+    "local_frac": 0.3145191752,
+    "cross_site_frac": 0.2515130016,
+    "slowest_flow_frac": 5.72288e-05,
+    "drops": 28228,
+    "resent_frac": 0.008045152523,
+    "paused_long_frac": 0.02658083594,
+    "paused_short_frac": 0.01291572938,
+    "paused_server_frac": 0.0843428125,
+    "max_reorder_pkts": 262142,
+    "max_gap_local_pkts": 46117,
+    "max_gap_cross_pkts": 262142
+   },
+   "wall_s": 126.2
+  },
+  {
+   "config": "main_ecmp_dcqcn_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 2,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dcqcn_1000/seed2",
+   "outputs": {
+    "goodput_gbps": 106.87452,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.2810799876,
+    "local_frac": 0.3105718608,
+    "cross_site_frac": 0.2515881144,
+    "slowest_flow_frac": 5.0496e-05,
+    "drops": 16221,
+    "resent_frac": 0.01336759216,
+    "paused_long_frac": 0.01971240844,
+    "paused_short_frac": 0.01273661625,
+    "paused_server_frac": 0.08383237078,
+    "max_reorder_pkts": 262142,
+    "max_gap_local_pkts": 59561,
+    "max_gap_cross_pkts": 262142
+   },
+   "wall_s": 140.2
+  },
+  {
+   "config": "main_ecmp_dcqcn_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 3,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dcqcn_1000/seed3",
+   "outputs": {
+    "goodput_gbps": 109.22476,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.2872611188,
+    "local_frac": 0.3235535408,
+    "cross_site_frac": 0.2509686968,
+    "slowest_flow_frac": 5.72288e-05,
+    "drops": 27679,
+    "resent_frac": 0.01938132073,
+    "paused_long_frac": 0.02612661469,
+    "paused_short_frac": 0.01258204937,
+    "paused_server_frac": 0.08431533453,
+    "max_reorder_pkts": 262142,
+    "max_gap_local_pkts": 59493,
+    "max_gap_cross_pkts": 262142
+   },
+   "wall_s": 140.2
+  },
+  {
+   "config": "main_ecmp_dcqcn_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 4,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dcqcn_1000/seed4",
+   "outputs": {
+    "goodput_gbps": 109.7404,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.288617252,
+    "local_frac": 0.3260953832,
+    "cross_site_frac": 0.2511391208,
+    "slowest_flow_frac": 0.0002743616,
+    "drops": 32448,
+    "resent_frac": 0.008719757643,
+    "paused_long_frac": 0.02558960875,
+    "paused_short_frac": 0.013294505,
+    "paused_server_frac": 0.08399989422,
+    "max_reorder_pkts": 262142,
+    "max_gap_local_pkts": 46352,
+    "max_gap_cross_pkts": 262142
+   },
+   "wall_s": 124.1
+  },
+  {
+   "config": "main_ecmp_dcqcn_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 5,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dcqcn_1000/seed5",
+   "outputs": {
+    "goodput_gbps": 113.28276,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.2979336588,
+    "local_frac": 0.3466922808,
+    "cross_site_frac": 0.2491750368,
+    "slowest_flow_frac": 6.05952e-05,
+    "drops": 13978,
+    "resent_frac": 0.006867904842,
+    "paused_long_frac": 0.01974514219,
+    "paused_short_frac": 0.01315070563,
+    "paused_server_frac": 0.08403639766,
+    "max_reorder_pkts": 262142,
+    "max_gap_local_pkts": 47257,
+    "max_gap_cross_pkts": 262142
+   },
+   "wall_s": 126.1
+  },
+  {
+   "config": "main_ecmp_dcqcn_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 6,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dcqcn_1000/seed6",
+   "outputs": {
+    "goodput_gbps": 107.89312,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.2837589056,
+    "local_frac": 0.3200245016,
+    "cross_site_frac": 0.2474933096,
+    "slowest_flow_frac": 5.38624e-05,
+    "drops": 25222,
+    "resent_frac": 0.01164151723,
+    "paused_long_frac": 0.02429874062,
+    "paused_short_frac": 0.01284072094,
+    "paused_server_frac": 0.08370527781,
+    "max_reorder_pkts": 262142,
+    "max_gap_local_pkts": 34861,
+    "max_gap_cross_pkts": 262142
+   },
+   "wall_s": 136.2
+  },
+  {
+   "config": "main_ecmp_dcqcn_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 7,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dcqcn_1000/seed7",
+   "outputs": {
+    "goodput_gbps": 110.13844,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.2896640972,
+    "local_frac": 0.3294794568,
+    "cross_site_frac": 0.2498487376,
+    "slowest_flow_frac": 0.0002743616,
+    "drops": 15120,
+    "resent_frac": 0.005957826515,
+    "paused_long_frac": 0.019950835,
+    "paused_short_frac": 0.01319683531,
+    "paused_server_frac": 0.08410869438,
+    "max_reorder_pkts": 262142,
+    "max_gap_local_pkts": 47501,
+    "max_gap_cross_pkts": 262142
+   },
+   "wall_s": 126.1
+  },
+  {
+   "config": "main_ecmp_dcqcn_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 8,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dcqcn_1000/seed8",
+   "outputs": {
+    "goodput_gbps": 108.24164,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.2846755132,
+    "local_frac": 0.3187982904,
+    "cross_site_frac": 0.250552736,
+    "slowest_flow_frac": 4.71296e-05,
+    "drops": 48111,
+    "resent_frac": 0.01378354117,
+    "paused_long_frac": 0.02951272094,
+    "paused_short_frac": 0.01353280844,
+    "paused_server_frac": 0.08395227328,
+    "max_reorder_pkts": 262143,
+    "max_gap_local_pkts": 57877,
+    "max_gap_cross_pkts": 262143
+   },
+   "wall_s": 136.2
+  },
+  {
+   "config": "main_ecmp_dctcp_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 1,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dctcp_1000/seed1",
+   "outputs": {
+    "goodput_gbps": 177.36076,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.4664587988,
+    "local_frac": 0.5147806304,
+    "cross_site_frac": 0.4181369672,
+    "slowest_flow_frac": 6.7328e-05,
+    "drops": 0,
+    "resent_frac": 4.501175257e-06,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0.000761150625,
+    "paused_server_frac": 0.002800056563,
+    "max_reorder_pkts": 25725,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 146.2
+  },
+  {
+   "config": "main_ecmp_dctcp_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 2,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dctcp_1000/seed2",
+   "outputs": {
+    "goodput_gbps": 176.92568,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.4653145384,
+    "local_frac": 0.512375548,
+    "cross_site_frac": 0.4182535288,
+    "slowest_flow_frac": 6.7328e-05,
+    "drops": 0,
+    "resent_frac": 4.509071463e-06,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0.0006885221875,
+    "paused_server_frac": 0.002333974531,
+    "max_reorder_pkts": 25691,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 148.2
+  },
+  {
+   "config": "main_ecmp_dctcp_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 3,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dctcp_1000/seed3",
+   "outputs": {
+    "goodput_gbps": 177.35596,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.4664461748,
+    "local_frac": 0.514636296,
+    "cross_site_frac": 0.4182560536,
+    "slowest_flow_frac": 6.7328e-05,
+    "drops": 0,
+    "resent_frac": 4.501236039e-06,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0.0007445953125,
+    "paused_server_frac": 0.002811343438,
+    "max_reorder_pkts": 25650,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 152.2
+  },
+  {
+   "config": "main_ecmp_dctcp_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 4,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dctcp_1000/seed4",
+   "outputs": {
+    "goodput_gbps": 177.38468,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.4665217084,
+    "local_frac": 0.5147173,
+    "cross_site_frac": 0.4183261168,
+    "slowest_flow_frac": 6.7328e-05,
+    "drops": 0,
+    "resent_frac": 4.500473337e-06,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0.0007359259375,
+    "paused_server_frac": 0.002778969375,
+    "max_reorder_pkts": 25606,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 152.1
+  },
+  {
+   "config": "main_ecmp_dctcp_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 5,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dctcp_1000/seed5",
+   "outputs": {
+    "goodput_gbps": 177.06076,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.4656697988,
+    "local_frac": 0.512201968,
+    "cross_site_frac": 0.4191376296,
+    "slowest_flow_frac": 6.7328e-05,
+    "drops": 0,
+    "resent_frac": 4.503659561e-06,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0.00068727375,
+    "paused_server_frac": 0.002334904688,
+    "max_reorder_pkts": 25673,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 150.1
+  },
+  {
+   "config": "main_ecmp_dctcp_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 6,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dctcp_1000/seed6",
+   "outputs": {
+    "goodput_gbps": 177.37792,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.4665039296,
+    "local_frac": 0.5147187728,
+    "cross_site_frac": 0.4182890864,
+    "slowest_flow_frac": 6.7328e-05,
+    "drops": 0,
+    "resent_frac": 4.50065462e-06,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0.000736678125,
+    "paused_server_frac": 0.002775124531,
+    "max_reorder_pkts": 25605,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 146.1
+  },
+  {
+   "config": "main_ecmp_dctcp_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 7,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dctcp_1000/seed7",
+   "outputs": {
+    "goodput_gbps": 177.43504,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.4666541552,
+    "local_frac": 0.5146964704,
+    "cross_site_frac": 0.41861184,
+    "slowest_flow_frac": 6.7328e-05,
+    "drops": 0,
+    "resent_frac": 4.499252337e-06,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0.0007504909375,
+    "paused_server_frac": 0.002788099063,
+    "max_reorder_pkts": 25640,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 150.2
+  },
+  {
+   "config": "main_ecmp_dctcp_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 8,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dctcp_1000/seed8",
+   "outputs": {
+    "goodput_gbps": 177.44204,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.4666725652,
+    "local_frac": 0.51470152,
+    "cross_site_frac": 0.4186436104,
+    "slowest_flow_frac": 6.7328e-05,
+    "drops": 0,
+    "resent_frac": 4.499047889e-06,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0.000748290625,
+    "paused_server_frac": 0.002796169531,
+    "max_reorder_pkts": 25606,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 148.2
+  },
+  {
+   "config": "main_ecmp_hpcc_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 1,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_hpcc_1000/seed1",
+   "outputs": {
+    "goodput_gbps": 172.26036,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.4711320846,
+    "local_frac": 0.485928544,
+    "cross_site_frac": 0.4563356252,
+    "slowest_flow_frac": 7.0016e-05,
+    "drops": 0,
+    "resent_frac": 9.288246328e-06,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0.002493490312,
+    "paused_server_frac": 0.1962332792,
+    "max_reorder_pkts": 62493,
+    "max_gap_local_pkts": 62493,
+    "max_gap_cross_pkts": 31285
+   },
+   "wall_s": 164.2
+  },
+  {
+   "config": "main_ecmp_hpcc_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 2,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_hpcc_1000/seed2",
+   "outputs": {
+    "goodput_gbps": 172.26036,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.4711320846,
+    "local_frac": 0.485928544,
+    "cross_site_frac": 0.4563356252,
+    "slowest_flow_frac": 7.0016e-05,
+    "drops": 0,
+    "resent_frac": 9.288246328e-06,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0.002493490312,
+    "paused_server_frac": 0.1962332792,
+    "max_reorder_pkts": 62493,
+    "max_gap_local_pkts": 62493,
+    "max_gap_cross_pkts": 31285
+   },
+   "wall_s": 166.2
+  },
+  {
+   "config": "main_ecmp_hpcc_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 3,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_hpcc_1000/seed3",
+   "outputs": {
+    "goodput_gbps": 172.26036,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.4711320846,
+    "local_frac": 0.485928544,
+    "cross_site_frac": 0.4563356252,
+    "slowest_flow_frac": 7.0016e-05,
+    "drops": 0,
+    "resent_frac": 9.288246328e-06,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0.002493490312,
+    "paused_server_frac": 0.1962332792,
+    "max_reorder_pkts": 62493,
+    "max_gap_local_pkts": 62493,
+    "max_gap_cross_pkts": 31285
+   },
+   "wall_s": 160.2
+  },
+  {
+   "config": "main_ecmp_hpcc_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 4,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_hpcc_1000/seed4",
+   "outputs": {
+    "goodput_gbps": 172.26036,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.4711320846,
+    "local_frac": 0.485928544,
+    "cross_site_frac": 0.4563356252,
+    "slowest_flow_frac": 7.0016e-05,
+    "drops": 0,
+    "resent_frac": 9.288246328e-06,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0.002493490312,
+    "paused_server_frac": 0.1962332792,
+    "max_reorder_pkts": 62493,
+    "max_gap_local_pkts": 62493,
+    "max_gap_cross_pkts": 31285
+   },
+   "wall_s": 162.2
+  },
+  {
+   "config": "main_ecmp_hpcc_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 5,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_hpcc_1000/seed5",
+   "outputs": {
+    "goodput_gbps": 172.26036,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.4711320846,
+    "local_frac": 0.485928544,
+    "cross_site_frac": 0.4563356252,
+    "slowest_flow_frac": 7.0016e-05,
+    "drops": 0,
+    "resent_frac": 9.288246328e-06,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0.002493490312,
+    "paused_server_frac": 0.1962332792,
+    "max_reorder_pkts": 62493,
+    "max_gap_local_pkts": 62493,
+    "max_gap_cross_pkts": 31285
+   },
+   "wall_s": 160.2
+  },
+  {
+   "config": "main_ecmp_hpcc_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 6,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_hpcc_1000/seed6",
+   "outputs": {
+    "goodput_gbps": 172.26036,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.4711320846,
+    "local_frac": 0.485928544,
+    "cross_site_frac": 0.4563356252,
+    "slowest_flow_frac": 7.0016e-05,
+    "drops": 0,
+    "resent_frac": 9.288246328e-06,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0.002493490312,
+    "paused_server_frac": 0.1962332792,
+    "max_reorder_pkts": 62493,
+    "max_gap_local_pkts": 62493,
+    "max_gap_cross_pkts": 31285
+   },
+   "wall_s": 160.2
+  },
+  {
+   "config": "main_ecmp_hpcc_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 7,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_hpcc_1000/seed7",
+   "outputs": {
+    "goodput_gbps": 172.26036,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.4711320846,
+    "local_frac": 0.485928544,
+    "cross_site_frac": 0.4563356252,
+    "slowest_flow_frac": 7.0016e-05,
+    "drops": 0,
+    "resent_frac": 9.288246328e-06,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0.002493490312,
+    "paused_server_frac": 0.1962332792,
+    "max_reorder_pkts": 62493,
+    "max_gap_local_pkts": 62493,
+    "max_gap_cross_pkts": 31285
+   },
+   "wall_s": 166.2
+  },
+  {
+   "config": "main_ecmp_hpcc_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 8,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_hpcc_1000/seed8",
+   "outputs": {
+    "goodput_gbps": 172.26036,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.4711320846,
+    "local_frac": 0.485928544,
+    "cross_site_frac": 0.4563356252,
+    "slowest_flow_frac": 7.0016e-05,
+    "drops": 0,
+    "resent_frac": 9.288246328e-06,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0.002493490312,
+    "paused_server_frac": 0.1962332792,
+    "max_reorder_pkts": 62493,
+    "max_gap_local_pkts": 62493,
+    "max_gap_cross_pkts": 31285
+   },
+   "wall_s": 164.2
+  },
+  {
+   "config": "main_ecmp_timely_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 1,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_timely_1000/seed1",
+   "outputs": {
+    "goodput_gbps": 1.52552,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.004042628,
+    "local_frac": 0.004577292,
+    "cross_site_frac": 0.003507964,
+    "slowest_flow_frac": 6.4448e-05,
+    "drops": 0,
+    "resent_frac": 0.03330328624,
+    "paused_long_frac": 0.002927690625,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0.001464067188,
+    "max_reorder_pkts": 262142,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 262142
+   },
+   "wall_s": 28.0
+  },
+  {
+   "config": "main_ecmp_timely_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 2,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_timely_1000/seed2",
+   "outputs": {
+    "goodput_gbps": 1.52552,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.004042628,
+    "local_frac": 0.004577292,
+    "cross_site_frac": 0.003507964,
+    "slowest_flow_frac": 6.4448e-05,
+    "drops": 0,
+    "resent_frac": 0.03330328624,
+    "paused_long_frac": 0.002927690625,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0.001464067188,
+    "max_reorder_pkts": 262142,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 262142
+   },
+   "wall_s": 26.1
+  },
+  {
+   "config": "main_ecmp_timely_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 3,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_timely_1000/seed3",
+   "outputs": {
+    "goodput_gbps": 1.52552,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.004042628,
+    "local_frac": 0.004577292,
+    "cross_site_frac": 0.003507964,
+    "slowest_flow_frac": 6.4448e-05,
+    "drops": 0,
+    "resent_frac": 0.03330328624,
+    "paused_long_frac": 0.002927690625,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0.001464067188,
+    "max_reorder_pkts": 262142,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 262142
+   },
+   "wall_s": 26.1
+  },
+  {
+   "config": "main_ecmp_timely_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 4,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_timely_1000/seed4",
+   "outputs": {
+    "goodput_gbps": 1.52552,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.004042628,
+    "local_frac": 0.004577292,
+    "cross_site_frac": 0.003507964,
+    "slowest_flow_frac": 6.4448e-05,
+    "drops": 0,
+    "resent_frac": 0.03330328624,
+    "paused_long_frac": 0.002927690625,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0.001464067188,
+    "max_reorder_pkts": 262142,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 262142
+   },
+   "wall_s": 28.1
+  },
+  {
+   "config": "main_ecmp_timely_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 5,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_timely_1000/seed5",
+   "outputs": {
+    "goodput_gbps": 1.52552,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.004042628,
+    "local_frac": 0.004577292,
+    "cross_site_frac": 0.003507964,
+    "slowest_flow_frac": 6.4448e-05,
+    "drops": 0,
+    "resent_frac": 0.03330328624,
+    "paused_long_frac": 0.002927690625,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0.001464067188,
+    "max_reorder_pkts": 262142,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 262142
+   },
+   "wall_s": 28.0
+  },
+  {
+   "config": "main_ecmp_timely_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 6,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_timely_1000/seed6",
+   "outputs": {
+    "goodput_gbps": 1.52552,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.004042628,
+    "local_frac": 0.004577292,
+    "cross_site_frac": 0.003507964,
+    "slowest_flow_frac": 6.4448e-05,
+    "drops": 0,
+    "resent_frac": 0.03330328624,
+    "paused_long_frac": 0.002927690625,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0.001464067188,
+    "max_reorder_pkts": 262142,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 262142
+   },
+   "wall_s": 26.1
+  },
+  {
+   "config": "main_ecmp_timely_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 7,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_timely_1000/seed7",
+   "outputs": {
+    "goodput_gbps": 1.52552,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.004042628,
+    "local_frac": 0.004577292,
+    "cross_site_frac": 0.003507964,
+    "slowest_flow_frac": 6.4448e-05,
+    "drops": 0,
+    "resent_frac": 0.03330328624,
+    "paused_long_frac": 0.002927690625,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0.001464067188,
+    "max_reorder_pkts": 262142,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 262142
+   },
+   "wall_s": 26.1
+  },
+  {
+   "config": "main_ecmp_timely_1000",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 8,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_timely_1000/seed8",
+   "outputs": {
+    "goodput_gbps": 1.52552,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.004042628,
+    "local_frac": 0.004577292,
+    "cross_site_frac": 0.003507964,
+    "slowest_flow_frac": 6.4448e-05,
+    "drops": 0,
+    "resent_frac": 0.03330328624,
+    "paused_long_frac": 0.002927690625,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0.001464067188,
+    "max_reorder_pkts": 262142,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 262142
+   },
+   "wall_s": 26.1
+  },
+  {
+   "config": "main_adaptive_dcqcn_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 1,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_dcqcn_1/seed1",
+   "outputs": {
+    "goodput_gbps": 361.5622,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.950908586,
+    "local_frac": 0.954073528,
+    "cross_site_frac": 0.947743644,
+    "slowest_flow_frac": 0.9329270656,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 159,
+    "max_gap_local_pkts": 146,
+    "max_gap_cross_pkts": 159
+   },
+   "wall_s": 220.1
+  },
+  {
+   "config": "main_adaptive_dcqcn_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 2,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_dcqcn_1/seed2",
+   "outputs": {
+    "goodput_gbps": 359.98948,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.9467723324,
+    "local_frac": 0.9495955848,
+    "cross_site_frac": 0.94394908,
+    "slowest_flow_frac": 0.9160277376,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 202,
+    "max_gap_local_pkts": 155,
+    "max_gap_cross_pkts": 156
+   },
+   "wall_s": 222.1
+  },
+  {
+   "config": "main_adaptive_dcqcn_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 3,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_dcqcn_1/seed3",
+   "outputs": {
+    "goodput_gbps": 360.50568,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.9481299384,
+    "local_frac": 0.950679776,
+    "cross_site_frac": 0.9455801008,
+    "slowest_flow_frac": 0.9266891264,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 169,
+    "max_gap_local_pkts": 165,
+    "max_gap_cross_pkts": 169
+   },
+   "wall_s": 220.1
+  },
+  {
+   "config": "main_adaptive_dcqcn_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 4,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_dcqcn_1/seed4",
+   "outputs": {
+    "goodput_gbps": 360.70288,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.9486485744,
+    "local_frac": 0.957010712,
+    "cross_site_frac": 0.9402864368,
+    "slowest_flow_frac": 0.903221952,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 195,
+    "max_gap_local_pkts": 195,
+    "max_gap_cross_pkts": 189
+   },
+   "wall_s": 220.1
+  },
+  {
+   "config": "main_adaptive_dcqcn_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 5,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_dcqcn_1/seed5",
+   "outputs": {
+    "goodput_gbps": 361.31796,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.9502662348,
+    "local_frac": 0.9525780048,
+    "cross_site_frac": 0.9479544648,
+    "slowest_flow_frac": 0.912260736,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 158,
+    "max_gap_local_pkts": 148,
+    "max_gap_cross_pkts": 157
+   },
+   "wall_s": 222.1
+  },
+  {
+   "config": "main_adaptive_dcqcn_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 6,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_dcqcn_1/seed6",
+   "outputs": {
+    "goodput_gbps": 362.392,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.95309096,
+    "local_frac": 0.9551272112,
+    "cross_site_frac": 0.9510547088,
+    "slowest_flow_frac": 0.9297054208,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 161,
+    "max_gap_local_pkts": 150,
+    "max_gap_cross_pkts": 158
+   },
+   "wall_s": 222.1
+  },
+  {
+   "config": "main_adaptive_dcqcn_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 7,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_dcqcn_1/seed7",
+   "outputs": {
+    "goodput_gbps": 361.81172,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.9515648236,
+    "local_frac": 0.9541206576,
+    "cross_site_frac": 0.9490089896,
+    "slowest_flow_frac": 0.9125098496,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 161,
+    "max_gap_local_pkts": 161,
+    "max_gap_cross_pkts": 160
+   },
+   "wall_s": 228.1
+  },
+  {
+   "config": "main_adaptive_dcqcn_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 8,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_dcqcn_1/seed8",
+   "outputs": {
+    "goodput_gbps": 361.39424,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.9504668512,
+    "local_frac": 0.9524991048,
+    "cross_site_frac": 0.9484345976,
+    "slowest_flow_frac": 0.9109495232,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 169,
+    "max_gap_local_pkts": 150,
+    "max_gap_cross_pkts": 169
+   },
+   "wall_s": 222.1
+  },
+  {
+   "config": "main_adaptive_dctcp_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 1,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_dctcp_1/seed1",
+   "outputs": {
+    "goodput_gbps": 334.34792,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.8793350296,
+    "local_frac": 0.8853066024,
+    "cross_site_frac": 0.8733634568,
+    "slowest_flow_frac": 0.8667251264,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 43,
+    "max_gap_local_pkts": 40,
+    "max_gap_cross_pkts": 43
+   },
+   "wall_s": 208.1
+  },
+  {
+   "config": "main_adaptive_dctcp_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 2,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_dctcp_1/seed2",
+   "outputs": {
+    "goodput_gbps": 334.25356,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.8790868628,
+    "local_frac": 0.8851277624,
+    "cross_site_frac": 0.8730459632,
+    "slowest_flow_frac": 0.8658431296,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 61,
+    "max_gap_local_pkts": 39,
+    "max_gap_cross_pkts": 61
+   },
+   "wall_s": 212.1
+  },
+  {
+   "config": "main_adaptive_dctcp_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 3,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_dctcp_1/seed3",
+   "outputs": {
+    "goodput_gbps": 334.38976,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.8794450688,
+    "local_frac": 0.8854572488,
+    "cross_site_frac": 0.8734328888,
+    "slowest_flow_frac": 0.866528192,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 37,
+    "max_gap_local_pkts": 35,
+    "max_gap_cross_pkts": 37
+   },
+   "wall_s": 210.1
+  },
+  {
+   "config": "main_adaptive_dctcp_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 4,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_dctcp_1/seed4",
+   "outputs": {
+    "goodput_gbps": 334.3058,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.879224254,
+    "local_frac": 0.8850619072,
+    "cross_site_frac": 0.8733866008,
+    "slowest_flow_frac": 0.8669220608,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 39,
+    "max_gap_local_pkts": 39,
+    "max_gap_cross_pkts": 36
+   },
+   "wall_s": 212.1
+  },
+  {
+   "config": "main_adaptive_dctcp_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 5,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_dctcp_1/seed5",
+   "outputs": {
+    "goodput_gbps": 334.38076,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.8794213988,
+    "local_frac": 0.8854995392,
+    "cross_site_frac": 0.8733432584,
+    "slowest_flow_frac": 0.8661376896,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 41,
+    "max_gap_local_pkts": 39,
+    "max_gap_cross_pkts": 41
+   },
+   "wall_s": 210.1
+  },
+  {
+   "config": "main_adaptive_dctcp_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 6,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_dctcp_1/seed6",
+   "outputs": {
+    "goodput_gbps": 334.19892,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.8789431596,
+    "local_frac": 0.8850436024,
+    "cross_site_frac": 0.8728427168,
+    "slowest_flow_frac": 0.8661562048,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 40,
+    "max_gap_local_pkts": 33,
+    "max_gap_cross_pkts": 36
+   },
+   "wall_s": 208.1
+  },
+  {
+   "config": "main_adaptive_dctcp_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 7,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_dctcp_1/seed7",
+   "outputs": {
+    "goodput_gbps": 334.41408,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.8795090304,
+    "local_frac": 0.8855361488,
+    "cross_site_frac": 0.873481912,
+    "slowest_flow_frac": 0.8668193856,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 38,
+    "max_gap_local_pkts": 34,
+    "max_gap_cross_pkts": 36
+   },
+   "wall_s": 208.1
+  },
+  {
+   "config": "main_adaptive_dctcp_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 8,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_dctcp_1/seed8",
+   "outputs": {
+    "goodput_gbps": 334.2112,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.878975456,
+    "local_frac": 0.8851441736,
+    "cross_site_frac": 0.8728067384,
+    "slowest_flow_frac": 0.865644512,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 41,
+    "max_gap_local_pkts": 39,
+    "max_gap_cross_pkts": 41
+   },
+   "wall_s": 208.1
+  },
+  {
+   "config": "main_adaptive_hpcc_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 1,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_hpcc_1/seed1",
+   "outputs": {
+    "goodput_gbps": 322.05396,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.8808175806,
+    "local_frac": 0.8868244064,
+    "cross_site_frac": 0.8748107548,
+    "slowest_flow_frac": 0.8683681888,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 40,
+    "max_gap_local_pkts": 40,
+    "max_gap_cross_pkts": 39
+   },
+   "wall_s": 212.1
+  },
+  {
+   "config": "main_adaptive_hpcc_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 2,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_hpcc_1/seed2",
+   "outputs": {
+    "goodput_gbps": 322.00908,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.8806948338,
+    "local_frac": 0.8868841388,
+    "cross_site_frac": 0.8745055288,
+    "slowest_flow_frac": 0.866981872,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 44,
+    "max_gap_local_pkts": 42,
+    "max_gap_cross_pkts": 44
+   },
+   "wall_s": 214.1
+  },
+  {
+   "config": "main_adaptive_hpcc_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 3,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_hpcc_1/seed3",
+   "outputs": {
+    "goodput_gbps": 321.98528,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.8806297408,
+    "local_frac": 0.8869591872,
+    "cross_site_frac": 0.8743002944,
+    "slowest_flow_frac": 0.8676767808,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 40,
+    "max_gap_local_pkts": 36,
+    "max_gap_cross_pkts": 40
+   },
+   "wall_s": 214.2
+  },
+  {
+   "config": "main_adaptive_hpcc_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 4,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_hpcc_1/seed4",
+   "outputs": {
+    "goodput_gbps": 322.13384,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.8810360524,
+    "local_frac": 0.8870976876,
+    "cross_site_frac": 0.8749744172,
+    "slowest_flow_frac": 0.867944592,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 42,
+    "max_gap_local_pkts": 39,
+    "max_gap_cross_pkts": 40
+   },
+   "wall_s": 212.1
+  },
+  {
+   "config": "main_adaptive_hpcc_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 5,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_hpcc_1/seed5",
+   "outputs": {
+    "goodput_gbps": 322.2196,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.881270606,
+    "local_frac": 0.8874422976,
+    "cross_site_frac": 0.8750989144,
+    "slowest_flow_frac": 0.8681423872,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 43,
+    "max_gap_local_pkts": 41,
+    "max_gap_cross_pkts": 43
+   },
+   "wall_s": 210.1
+  },
+  {
+   "config": "main_adaptive_hpcc_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 6,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_hpcc_1/seed6",
+   "outputs": {
+    "goodput_gbps": 322.1256,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.881013516,
+    "local_frac": 0.8870453944,
+    "cross_site_frac": 0.8749816376,
+    "slowest_flow_frac": 0.8679673472,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 40,
+    "max_gap_local_pkts": 39,
+    "max_gap_cross_pkts": 37
+   },
+   "wall_s": 218.1
+  },
+  {
+   "config": "main_adaptive_hpcc_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 7,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_hpcc_1/seed7",
+   "outputs": {
+    "goodput_gbps": 322.04536,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.8807940596,
+    "local_frac": 0.8869031744,
+    "cross_site_frac": 0.8746849448,
+    "slowest_flow_frac": 0.868058368,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 37,
+    "max_gap_local_pkts": 37,
+    "max_gap_cross_pkts": 35
+   },
+   "wall_s": 212.1
+  },
+  {
+   "config": "main_adaptive_hpcc_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 8,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_hpcc_1/seed8",
+   "outputs": {
+    "goodput_gbps": 322.12348,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.8810077178,
+    "local_frac": 0.8869983524,
+    "cross_site_frac": 0.8750170832,
+    "slowest_flow_frac": 0.8685082208,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 39,
+    "max_gap_local_pkts": 34,
+    "max_gap_cross_pkts": 39
+   },
+   "wall_s": 214.1
+  },
+  {
+   "config": "main_adaptive_timely_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 1,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_timely_1/seed1",
+   "outputs": {
+    "goodput_gbps": 331.65984,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.878898576,
+    "local_frac": 0.888912608,
+    "cross_site_frac": 0.868884544,
+    "slowest_flow_frac": 0.849528096,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 155,
+    "max_gap_local_pkts": 153,
+    "max_gap_cross_pkts": 155
+   },
+   "wall_s": 218.1
+  },
+  {
+   "config": "main_adaptive_timely_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 2,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_timely_1/seed2",
+   "outputs": {
+    "goodput_gbps": 333.98136,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.885050604,
+    "local_frac": 0.897469988,
+    "cross_site_frac": 0.87263122,
+    "slowest_flow_frac": 0.823448704,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 125,
+    "max_gap_local_pkts": 114,
+    "max_gap_cross_pkts": 124
+   },
+   "wall_s": 218.1
+  },
+  {
+   "config": "main_adaptive_timely_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 3,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_timely_1/seed3",
+   "outputs": {
+    "goodput_gbps": 336.01516,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.890440174,
+    "local_frac": 0.895058064,
+    "cross_site_frac": 0.885822284,
+    "slowest_flow_frac": 0.844384128,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 137,
+    "max_gap_local_pkts": 119,
+    "max_gap_cross_pkts": 137
+   },
+   "wall_s": 220.1
+  },
+  {
+   "config": "main_adaptive_timely_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 4,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_timely_1/seed4",
+   "outputs": {
+    "goodput_gbps": 333.3036,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.88325454,
+    "local_frac": 0.892617944,
+    "cross_site_frac": 0.873891136,
+    "slowest_flow_frac": 0.824947968,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 132,
+    "max_gap_local_pkts": 108,
+    "max_gap_cross_pkts": 122
+   },
+   "wall_s": 220.1
+  },
+  {
+   "config": "main_adaptive_timely_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 5,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_timely_1/seed5",
+   "outputs": {
+    "goodput_gbps": 336.465,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.89163225,
+    "local_frac": 0.894184624,
+    "cross_site_frac": 0.889079876,
+    "slowest_flow_frac": 0.852024608,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 116,
+    "max_gap_local_pkts": 109,
+    "max_gap_cross_pkts": 116
+   },
+   "wall_s": 230.2
+  },
+  {
+   "config": "main_adaptive_timely_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 6,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_timely_1/seed6",
+   "outputs": {
+    "goodput_gbps": 335.53748,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.889174322,
+    "local_frac": 0.899664824,
+    "cross_site_frac": 0.87868382,
+    "slowest_flow_frac": 0.835837984,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 133,
+    "max_gap_local_pkts": 120,
+    "max_gap_cross_pkts": 119
+   },
+   "wall_s": 220.1
+  },
+  {
+   "config": "main_adaptive_timely_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 7,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_timely_1/seed7",
+   "outputs": {
+    "goodput_gbps": 331.20908,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.877704062,
+    "local_frac": 0.892802384,
+    "cross_site_frac": 0.86260574,
+    "slowest_flow_frac": 0.82060112,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 138,
+    "max_gap_local_pkts": 130,
+    "max_gap_cross_pkts": 133
+   },
+   "wall_s": 218.1
+  },
+  {
+   "config": "main_adaptive_timely_1",
+   "brief": "main",
+   "routing": "adaptive",
+   "seed": 8,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_adaptive_timely_1/seed8",
+   "outputs": {
+    "goodput_gbps": 334.88156,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.887436134,
+    "local_frac": 0.895273244,
+    "cross_site_frac": 0.879599024,
+    "slowest_flow_frac": 0.816601952,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 139,
+    "max_gap_local_pkts": 133,
+    "max_gap_cross_pkts": 122
+   },
+   "wall_s": 218.1
+  },
+  {
+   "config": "main_ecmp_dcqcn_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 1,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dcqcn_1/seed1",
+   "outputs": {
+    "goodput_gbps": 203.27812,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.5346214556,
+    "local_frac": 0.5617147688,
+    "cross_site_frac": 0.5075281424,
+    "slowest_flow_frac": 0.2685360448,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 158.1
+  },
+  {
+   "config": "main_ecmp_dcqcn_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 2,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dcqcn_1/seed2",
+   "outputs": {
+    "goodput_gbps": 203.32472,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.5347440136,
+    "local_frac": 0.5692515072,
+    "cross_site_frac": 0.50023652,
+    "slowest_flow_frac": 0.2908872576,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 158.1
+  },
+  {
+   "config": "main_ecmp_dcqcn_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 3,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dcqcn_1/seed3",
+   "outputs": {
+    "goodput_gbps": 203.0702,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.534074626,
+    "local_frac": 0.563176628,
+    "cross_site_frac": 0.504972624,
+    "slowest_flow_frac": 0.2946374272,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 158.1
+  },
+  {
+   "config": "main_ecmp_dcqcn_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 4,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dcqcn_1/seed4",
+   "outputs": {
+    "goodput_gbps": 202.82964,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.5334419532,
+    "local_frac": 0.5623916256,
+    "cross_site_frac": 0.5044922808,
+    "slowest_flow_frac": 0.2999597056,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 160.1
+  },
+  {
+   "config": "main_ecmp_dcqcn_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 5,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dcqcn_1/seed5",
+   "outputs": {
+    "goodput_gbps": 202.90832,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.5336488816,
+    "local_frac": 0.5680027832,
+    "cross_site_frac": 0.49929498,
+    "slowest_flow_frac": 0.266652544,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 160.1
+  },
+  {
+   "config": "main_ecmp_dcqcn_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 6,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dcqcn_1/seed6",
+   "outputs": {
+    "goodput_gbps": 202.75488,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.5332453344,
+    "local_frac": 0.5701926264,
+    "cross_site_frac": 0.4962980424,
+    "slowest_flow_frac": 0.2380903232,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 158.1
+  },
+  {
+   "config": "main_ecmp_dcqcn_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 7,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dcqcn_1/seed7",
+   "outputs": {
+    "goodput_gbps": 202.95116,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.5337615508,
+    "local_frac": 0.561092616,
+    "cross_site_frac": 0.5064304856,
+    "slowest_flow_frac": 0.2880241344,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 158.1
+  },
+  {
+   "config": "main_ecmp_dcqcn_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 8,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dcqcn_1/seed8",
+   "outputs": {
+    "goodput_gbps": 203.3072,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.534697936,
+    "local_frac": 0.5667873024,
+    "cross_site_frac": 0.5026085696,
+    "slowest_flow_frac": 0.2811482624,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 156.1
+  },
+  {
+   "config": "main_ecmp_dctcp_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 1,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dctcp_1/seed1",
+   "outputs": {
+    "goodput_gbps": 205.21484,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.5397150292,
+    "local_frac": 0.5620259504,
+    "cross_site_frac": 0.517404108,
+    "slowest_flow_frac": 0.3150765248,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 158.1
+  },
+  {
+   "config": "main_ecmp_dctcp_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 2,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dctcp_1/seed2",
+   "outputs": {
+    "goodput_gbps": 205.21384,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.5397123992,
+    "local_frac": 0.561971036,
+    "cross_site_frac": 0.5174537624,
+    "slowest_flow_frac": 0.3155225728,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 158.1
+  },
+  {
+   "config": "main_ecmp_dctcp_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 3,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dctcp_1/seed3",
+   "outputs": {
+    "goodput_gbps": 205.21468,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.5397146084,
+    "local_frac": 0.5620421512,
+    "cross_site_frac": 0.5173870656,
+    "slowest_flow_frac": 0.3149536512,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 160.1
+  },
+  {
+   "config": "main_ecmp_dctcp_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 4,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dctcp_1/seed4",
+   "outputs": {
+    "goodput_gbps": 205.21476,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.5397148188,
+    "local_frac": 0.562034156,
+    "cross_site_frac": 0.5173954816,
+    "slowest_flow_frac": 0.315027712,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 158.1
+  },
+  {
+   "config": "main_ecmp_dctcp_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 5,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dctcp_1/seed5",
+   "outputs": {
+    "goodput_gbps": 205.21452,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.5397141876,
+    "local_frac": 0.56199944,
+    "cross_site_frac": 0.5174289352,
+    "slowest_flow_frac": 0.3152869248,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 156.1
+  },
+  {
+   "config": "main_ecmp_dctcp_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 6,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dctcp_1/seed6",
+   "outputs": {
+    "goodput_gbps": 205.21464,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.5397145032,
+    "local_frac": 0.5620535128,
+    "cross_site_frac": 0.5173754936,
+    "slowest_flow_frac": 0.31488464,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 160.1
+  },
+  {
+   "config": "main_ecmp_dctcp_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 7,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dctcp_1/seed7",
+   "outputs": {
+    "goodput_gbps": 205.21412,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.5397131356,
+    "local_frac": 0.5619912344,
+    "cross_site_frac": 0.5174350368,
+    "slowest_flow_frac": 0.315364352,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 158.1
+  },
+  {
+   "config": "main_ecmp_dctcp_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 8,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_dctcp_1/seed8",
+   "outputs": {
+    "goodput_gbps": 205.2146,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.539714398,
+    "local_frac": 0.5620072248,
+    "cross_site_frac": 0.5174215712,
+    "slowest_flow_frac": 0.315229696,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 158.1
+  },
+  {
+   "config": "main_ecmp_hpcc_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 1,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_hpcc_1/seed1",
+   "outputs": {
+    "goodput_gbps": 192.97708,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.5277923138,
+    "local_frac": 0.551383658,
+    "cross_site_frac": 0.5042009696,
+    "slowest_flow_frac": 0.3065002912,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 160.1
+  },
+  {
+   "config": "main_ecmp_hpcc_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 2,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_hpcc_1/seed2",
+   "outputs": {
+    "goodput_gbps": 192.97708,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.5277923138,
+    "local_frac": 0.551383658,
+    "cross_site_frac": 0.5042009696,
+    "slowest_flow_frac": 0.3065002912,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 160.1
+  },
+  {
+   "config": "main_ecmp_hpcc_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 3,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_hpcc_1/seed3",
+   "outputs": {
+    "goodput_gbps": 192.97708,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.5277923138,
+    "local_frac": 0.551383658,
+    "cross_site_frac": 0.5042009696,
+    "slowest_flow_frac": 0.3065002912,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 160.1
+  },
+  {
+   "config": "main_ecmp_hpcc_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 4,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_hpcc_1/seed4",
+   "outputs": {
+    "goodput_gbps": 192.97708,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.5277923138,
+    "local_frac": 0.551383658,
+    "cross_site_frac": 0.5042009696,
+    "slowest_flow_frac": 0.3065002912,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 158.1
+  },
+  {
+   "config": "main_ecmp_hpcc_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 5,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_hpcc_1/seed5",
+   "outputs": {
+    "goodput_gbps": 192.97708,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.5277923138,
+    "local_frac": 0.551383658,
+    "cross_site_frac": 0.5042009696,
+    "slowest_flow_frac": 0.3065002912,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 158.1
+  },
+  {
+   "config": "main_ecmp_hpcc_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 6,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_hpcc_1/seed6",
+   "outputs": {
+    "goodput_gbps": 192.97708,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.5277923138,
+    "local_frac": 0.551383658,
+    "cross_site_frac": 0.5042009696,
+    "slowest_flow_frac": 0.3065002912,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 158.1
+  },
+  {
+   "config": "main_ecmp_hpcc_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 7,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_hpcc_1/seed7",
+   "outputs": {
+    "goodput_gbps": 192.97708,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.5277923138,
+    "local_frac": 0.551383658,
+    "cross_site_frac": 0.5042009696,
+    "slowest_flow_frac": 0.3065002912,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 158.1
+  },
+  {
+   "config": "main_ecmp_hpcc_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 8,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_hpcc_1/seed8",
+   "outputs": {
+    "goodput_gbps": 192.97708,
+    "ideal_gbps": 365.630713,
+    "goodput_frac": 0.5277923138,
+    "local_frac": 0.551383658,
+    "cross_site_frac": 0.5042009696,
+    "slowest_flow_frac": 0.3065002912,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 156.1
+  },
+  {
+   "config": "main_ecmp_timely_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 1,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_timely_1/seed1",
+   "outputs": {
+    "goodput_gbps": 192.87596,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.511121294,
+    "local_frac": 0.539184688,
+    "cross_site_frac": 0.4830579,
+    "slowest_flow_frac": 0.284142752,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 156.1
+  },
+  {
+   "config": "main_ecmp_timely_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 2,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_timely_1/seed2",
+   "outputs": {
+    "goodput_gbps": 192.87596,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.511121294,
+    "local_frac": 0.539184688,
+    "cross_site_frac": 0.4830579,
+    "slowest_flow_frac": 0.284142752,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 156.1
+  },
+  {
+   "config": "main_ecmp_timely_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 3,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_timely_1/seed3",
+   "outputs": {
+    "goodput_gbps": 192.87596,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.511121294,
+    "local_frac": 0.539184688,
+    "cross_site_frac": 0.4830579,
+    "slowest_flow_frac": 0.284142752,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 154.1
+  },
+  {
+   "config": "main_ecmp_timely_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 4,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_timely_1/seed4",
+   "outputs": {
+    "goodput_gbps": 192.87596,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.511121294,
+    "local_frac": 0.539184688,
+    "cross_site_frac": 0.4830579,
+    "slowest_flow_frac": 0.284142752,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 154.1
+  },
+  {
+   "config": "main_ecmp_timely_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 5,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_timely_1/seed5",
+   "outputs": {
+    "goodput_gbps": 192.87596,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.511121294,
+    "local_frac": 0.539184688,
+    "cross_site_frac": 0.4830579,
+    "slowest_flow_frac": 0.284142752,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 156.1
+  },
+  {
+   "config": "main_ecmp_timely_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 6,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_timely_1/seed6",
+   "outputs": {
+    "goodput_gbps": 192.87596,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.511121294,
+    "local_frac": 0.539184688,
+    "cross_site_frac": 0.4830579,
+    "slowest_flow_frac": 0.284142752,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 154.0
+  },
+  {
+   "config": "main_ecmp_timely_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 7,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_timely_1/seed7",
+   "outputs": {
+    "goodput_gbps": 192.87596,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.511121294,
+    "local_frac": 0.539184688,
+    "cross_site_frac": 0.4830579,
+    "slowest_flow_frac": 0.284142752,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 156.0
+  },
+  {
+   "config": "main_ecmp_timely_1",
+   "brief": "main",
+   "routing": "ecmp",
+   "seed": 8,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/seed_only_runs/main_ecmp_timely_1/seed8",
+   "outputs": {
+    "goodput_gbps": 192.87596,
+    "ideal_gbps": 377.3584906,
+    "goodput_frac": 0.511121294,
+    "local_frac": 0.539184688,
+    "cross_site_frac": 0.4830579,
+    "slowest_flow_frac": 0.284142752,
+    "drops": 0,
+    "resent_frac": 0,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 0,
+    "max_gap_local_pkts": 0,
+    "max_gap_cross_pkts": 0
+   },
+   "wall_s": 156.0
+  },
+  {
+   "config": "hold_default_1000",
+   "brief": "hold-out",
+   "routing": "adaptive",
+   "seed": 2,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/split_seed_runs/hold_default_1000/seed2_traffic1",
+   "outputs": {
+    "goodput_gbps": 183.25916,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.4819715908,
+    "local_frac": 0.2077325488,
+    "cross_site_frac": 0.7562106328,
+    "slowest_flow_frac": 0.1969613312,
+    "drops": 0,
+    "resent_frac": 0.335328055,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 8192,
+    "max_gap_local_pkts": 29639,
+    "max_gap_cross_pkts": 180
+   },
+   "wall_s": 162.1
+  },
+  {
+   "config": "hold_default_1000",
+   "brief": "hold-out",
+   "routing": "adaptive",
+   "seed": 3,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/split_seed_runs/hold_default_1000/seed3_traffic1",
+   "outputs": {
+    "goodput_gbps": 186.55632,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.4906431216,
+    "local_frac": 0.216555252,
+    "cross_site_frac": 0.7647309912,
+    "slowest_flow_frac": 0.204601376,
+    "drops": 0,
+    "resent_frac": 0.4113598766,
+    "paused_long_frac": 9.0414375e-05,
+    "paused_short_frac": 1.30109375e-05,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 8192,
+    "max_gap_local_pkts": 29049,
+    "max_gap_cross_pkts": 279
+   },
+   "wall_s": 176.1
+  },
+  {
+   "config": "hold_default_1000",
+   "brief": "hold-out",
+   "routing": "adaptive",
+   "seed": 4,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/split_seed_runs/hold_default_1000/seed4_traffic1",
+   "outputs": {
+    "goodput_gbps": 181.00288,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.4760375744,
+    "local_frac": 0.2122980184,
+    "cross_site_frac": 0.7397771304,
+    "slowest_flow_frac": 0.1860760768,
+    "drops": 0,
+    "resent_frac": 0.4018892477,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 8192,
+    "max_gap_local_pkts": 28684,
+    "max_gap_cross_pkts": 89
+   },
+   "wall_s": 174.1
+  },
+  {
+   "config": "hold_default_1000",
+   "brief": "hold-out",
+   "routing": "adaptive",
+   "seed": 5,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/split_seed_runs/hold_default_1000/seed5_traffic1",
+   "outputs": {
+    "goodput_gbps": 186.18384,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.4896634992,
+    "local_frac": 0.21461326,
+    "cross_site_frac": 0.7647137384,
+    "slowest_flow_frac": 0.2070218176,
+    "drops": 0,
+    "resent_frac": 0.4012003941,
+    "paused_long_frac": 0.00148979375,
+    "paused_short_frac": 0.0006353165625,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 8192,
+    "max_gap_local_pkts": 29166,
+    "max_gap_cross_pkts": 3744
+   },
+   "wall_s": 176.1
+  },
+  {
+   "config": "hold_default_1000",
+   "brief": "hold-out",
+   "routing": "adaptive",
+   "seed": 6,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/split_seed_runs/hold_default_1000/seed6_traffic1",
+   "outputs": {
+    "goodput_gbps": 176.7792,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.464929296,
+    "local_frac": 0.2125879496,
+    "cross_site_frac": 0.7172706424,
+    "slowest_flow_frac": 0.2037968064,
+    "drops": 1693,
+    "resent_frac": 0.3911423053,
+    "paused_long_frac": 0.001811131875,
+    "paused_short_frac": 0.0001451615625,
+    "paused_server_frac": 0.0001035378125,
+    "max_reorder_pkts": 8192,
+    "max_gap_local_pkts": 27265,
+    "max_gap_cross_pkts": 27098
+   },
+   "wall_s": 166.0
+  },
+  {
+   "config": "hold_default_1000",
+   "brief": "hold-out",
+   "routing": "adaptive",
+   "seed": 7,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/split_seed_runs/hold_default_1000/seed7_traffic1",
+   "outputs": {
+    "goodput_gbps": 189.33048,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.4979391624,
+    "local_frac": 0.2142025592,
+    "cross_site_frac": 0.7816757656,
+    "slowest_flow_frac": 0.1934215616,
+    "drops": 0,
+    "resent_frac": 0.3822357755,
+    "paused_long_frac": 0,
+    "paused_short_frac": 0,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 8192,
+    "max_gap_local_pkts": 29157,
+    "max_gap_cross_pkts": 2472
+   },
+   "wall_s": 180.1
+  },
+  {
+   "config": "hold_default_1000",
+   "brief": "hold-out",
+   "routing": "adaptive",
+   "seed": 8,
+   "trafficSeed": 1,
+   "folder": "/home/chunguck.kim/research/tools/rounds_plan/split_seed_runs/hold_default_1000/seed8_traffic1",
+   "outputs": {
+    "goodput_gbps": 193.24644,
+    "ideal_gbps": 380.2281369,
+    "goodput_frac": 0.5082381372,
+    "local_frac": 0.211055396,
+    "cross_site_frac": 0.8054208784,
+    "slowest_flow_frac": 0.1877845248,
+    "drops": 0,
+    "resent_frac": 0.3702939077,
+    "paused_long_frac": 0,
+    "paused_short_frac": 5.7421875e-06,
+    "paused_server_frac": 0,
+    "max_reorder_pkts": 8192,
+    "max_gap_local_pkts": 28899,
+    "max_gap_cross_pkts": 86
+   },
+   "wall_s": 178.1
+  }
+ ],
+ "numbers": {
+  "complete": true,
+  "seed1_reproduces": {
+   "hold_default_300": "yes (s077 r007)",
+   "main_adaptive_dctcp_1000": "yes (s078 r006)",
+   "main_adaptive_hpcc_1000": "yes (s078 r004)",
+   "main_adaptive_timely_1000": "yes (s078 r005)",
+   "main_ecmp_dcqcn_1000": "yes (s078 r003)",
+   "main_ecmp_dctcp_1000": "yes (s078 r008)",
+   "main_ecmp_hpcc_1000": "yes (s078 r012)",
+   "main_ecmp_timely_1000": "yes (s078 r013)",
+   "main_adaptive_dcqcn_1": "yes (s078 r002)",
+   "main_adaptive_dctcp_1": "yes (s078 r011)",
+   "main_adaptive_hpcc_1": "yes (s078 r009)",
+   "main_adaptive_timely_1": "yes (s078 r010)",
+   "main_ecmp_dcqcn_1": "yes (s078 r007)",
+   "main_ecmp_dctcp_1": "yes (s083 r011)",
+   "main_ecmp_hpcc_1": "no stored run of these settings",
+   "main_ecmp_timely_1": "no stored run of these settings"
+  },
+  "spread": {
+   "hold_default_1": {
+    "goodput_frac": {
+     "n": 8,
+     "mean": 0.9499810376,
+     "sd": 0.002030324015207386,
+     "min": 0.9467723324,
+     "max": 0.95309096
+    },
+    "local_frac": {
+     "n": 8,
+     "mean": 0.9532105724,
+     "sd": 0.0023924555941187463,
+     "min": 0.9495955848,
+     "max": 0.957010712
+    },
+    "cross_site_frac": {
+     "n": 8,
+     "mean": 0.9467515028,
+     "sd": 0.003378523197038664,
+     "min": 0.9402864368,
+     "max": 0.9510547088
+    },
+    "slowest_flow_frac": {
+     "n": 8,
+     "mean": 0.9180364264,
+     "sd": 0.010490779036266834,
+     "min": 0.903221952,
+     "max": 0.9329270656
+    }
+   },
+   "hold_default_300": {
+    "goodput_frac": {
+     "n": 8,
+     "mean": 0.71521212825,
+     "sd": 0.020514192779206877,
+     "min": 0.6847316512,
+     "max": 0.7461201644
+    },
+    "local_frac": {
+     "n": 8,
+     "mean": 0.6600995708999999,
+     "sd": 0.018725301837164667,
+     "min": 0.6287242232,
+     "max": 0.682340876
+    },
+    "cross_site_frac": {
+     "n": 8,
+     "mean": 0.7703246856,
+     "sd": 0.02908755032245003,
+     "min": 0.7254913912,
+     "max": 0.8226248656
+    },
+    "slowest_flow_frac": {
+     "n": 8,
+     "mean": 0.5287463512,
+     "sd": 0.040273477174042324,
+     "min": 0.4814019328,
+     "max": 0.5774234432
+    }
+   },
+   "hold_adaptive_short_1000": {
+    "goodput_frac": {
+     "n": 8,
+     "mean": 0.5952438498,
+     "sd": 0.02006732123063932,
+     "min": 0.5702587972,
+     "max": 0.6215570524
+    },
+    "local_frac": {
+     "n": 8,
+     "mean": 0.4981198697,
+     "sd": 0.016502911796365285,
+     "min": 0.4748385048,
+     "max": 0.5209100032
+    },
+    "cross_site_frac": {
+     "n": 8,
+     "mean": 0.6923678299,
+     "sd": 0.04992354332882092,
+     "min": 0.6196075912,
+     "max": 0.7481037104
+    },
+    "slowest_flow_frac": {
+     "n": 8,
+     "mean": 0.3802834824,
+     "sd": 0.03881847542255386,
+     "min": 0.2984717568,
+     "max": 0.4210625792
+    }
+   },
+   "main_adaptive_dcqcn_1000": {
+    "goodput_frac": {
+     "n": 8,
+     "mean": 0.71735360575,
+     "sd": 0.12104694271633688,
+     "min": 0.5029410016,
+     "max": 0.8417319208
+    },
+    "local_frac": {
+     "n": 8,
+     "mean": 0.6946124297,
+     "sd": 0.1843748182096467,
+     "min": 0.2828567104,
+     "max": 0.8715521232
+    },
+    "cross_site_frac": {
+     "n": 8,
+     "mean": 0.7400947818,
+     "sd": 0.0964987606621351,
+     "min": 0.5334273304,
+     "max": 0.8508979968
+    },
+    "slowest_flow_frac": {
+     "n": 8,
+     "mean": 0.41731619680000004,
+     "sd": 0.2909052634307302,
+     "min": 0.0003669376,
+     "max": 0.7034698752
+    }
+   },
+   "main_adaptive_dctcp_1000": {
+    "goodput_frac": {
+     "n": 8,
+     "mean": 0.6557329293,
+     "sd": 0.12125836470257334,
+     "min": 0.5044949108,
+     "max": 0.8340675748
+    },
+    "local_frac": {
+     "n": 8,
+     "mean": 0.6289514552,
+     "sd": 0.14863283734529265,
+     "min": 0.4218620992,
+     "max": 0.793426816
+    },
+    "cross_site_frac": {
+     "n": 8,
+     "mean": 0.6825144034,
+     "sd": 0.16239537639281743,
+     "min": 0.5118017872,
+     "max": 0.9069900056
+    },
+    "slowest_flow_frac": {
+     "n": 8,
+     "mean": 0.1759751936,
+     "sd": 0.3253951801217769,
+     "min": 9.2576e-05,
+     "max": 0.711429728
+    }
+   },
+   "main_adaptive_hpcc_1000": {
+    "goodput_frac": {
+     "n": 8,
+     "mean": 0.033890465325,
+     "sd": 0.05411247211937173,
+     "min": 0.0003224018,
+     "max": 0.1352924638
+    },
+    "local_frac": {
+     "n": 8,
+     "mean": 0.0231810395,
+     "sd": 0.03284051960239912,
+     "min": 0.0002163932,
+     "max": 0.0816478456
+    },
+    "cross_site_frac": {
+     "n": 8,
+     "mean": 0.04459989115,
+     "sd": 0.08269108040674249,
+     "min": 0.0003185728,
+     "max": 0.2190824708
+    },
+    "slowest_flow_frac": {
+     "n": 8,
+     "mean": 0.0001135572,
+     "sd": 2.6799459416296335e-05,
+     "min": 8.40192e-05,
+     "max": 0.0001592864
+    }
+   },
+   "main_adaptive_timely_1000": {
+    "goodput_frac": {
+     "n": 8,
+     "mean": 0.00681504475,
+     "sd": 0.009692700450586981,
+     "min": 0.000857752,
+     "max": 0.030347482
+    },
+    "local_frac": {
+     "n": 8,
+     "mean": 0.0030601935,
+     "sd": 0.00216743428969824,
+     "min": 0.000460252,
+     "max": 0.007622248
+    },
+    "cross_site_frac": {
+     "n": 8,
+     "mean": 0.010569896,
+     "sd": 0.019851137447818752,
+     "min": 0.001255252,
+     "max": 0.059504584
+    },
+    "slowest_flow_frac": {
+     "n": 8,
+     "mean": 0.000612468,
+     "sd": 0.0013675817116029511,
+     "min": 7.1232e-05,
+     "max": 0.003995776
+    }
+   },
+   "main_ecmp_dcqcn_1000": {
+    "goodput_frac": {
+     "n": 8,
+     "mean": 0.2870008277,
+     "sd": 0.005293554307838359,
+     "min": 0.2810799876,
+     "max": 0.2979336588
+    },
+    "local_frac": {
+     "n": 8,
+     "mean": 0.3237168112,
+     "sd": 0.011096819207603486,
+     "min": 0.3105718608,
+     "max": 0.3466922808
+    },
+    "cross_site_frac": {
+     "n": 8,
+     "mean": 0.2502848442,
+     "sd": 0.0013985001952285447,
+     "min": 0.2474933096,
+     "max": 0.2515881144
+    },
+    "slowest_flow_frac": {
+     "n": 8,
+     "mean": 0.00010940800000000001,
+     "sd": 0.00010189766862954788,
+     "min": 4.71296e-05,
+     "max": 0.0002743616
+    }
+   },
+   "main_ecmp_dctcp_1000": {
+    "goodput_frac": {
+     "n": 8,
+     "mean": 0.46628020864999997,
+     "sd": 0.0005023816560912281,
+     "min": 0.4653145384,
+     "max": 0.4666725652
+    },
+    "local_frac": {
+     "n": 8,
+     "mean": 0.5141035632,
+     "sd": 0.0011217697790093428,
+     "min": 0.512201968,
+     "max": 0.5147806304
+    },
+    "cross_site_frac": {
+     "n": 8,
+     "mean": 0.4184568541,
+     "sd": 0.00032767181233128685,
+     "min": 0.4181369672,
+     "max": 0.4191376296
+    },
+    "slowest_flow_frac": {
+     "n": 8,
+     "mean": 6.7328e-05,
+     "sd": 0.0,
+     "min": 6.7328e-05,
+     "max": 6.7328e-05
+    }
+   },
+   "main_ecmp_hpcc_1000": {
+    "goodput_frac": {
+     "n": 8,
+     "mean": 0.4711320846,
+     "sd": 0.0,
+     "min": 0.4711320846,
+     "max": 0.4711320846
+    },
+    "local_frac": {
+     "n": 8,
+     "mean": 0.485928544,
+     "sd": 0.0,
+     "min": 0.485928544,
+     "max": 0.485928544
+    },
+    "cross_site_frac": {
+     "n": 8,
+     "mean": 0.4563356252,
+     "sd": 0.0,
+     "min": 0.4563356252,
+     "max": 0.4563356252
+    },
+    "slowest_flow_frac": {
+     "n": 8,
+     "mean": 7.0016e-05,
+     "sd": 0.0,
+     "min": 7.0016e-05,
+     "max": 7.0016e-05
+    }
+   },
+   "main_ecmp_timely_1000": {
+    "goodput_frac": {
+     "n": 8,
+     "mean": 0.004042628,
+     "sd": 0.0,
+     "min": 0.004042628,
+     "max": 0.004042628
+    },
+    "local_frac": {
+     "n": 8,
+     "mean": 0.004577292,
+     "sd": 0.0,
+     "min": 0.004577292,
+     "max": 0.004577292
+    },
+    "cross_site_frac": {
+     "n": 8,
+     "mean": 0.003507964,
+     "sd": 0.0,
+     "min": 0.003507964,
+     "max": 0.003507964
+    },
+    "slowest_flow_frac": {
+     "n": 8,
+     "mean": 6.4448e-05,
+     "sd": 0.0,
+     "min": 6.4448e-05,
+     "max": 6.4448e-05
+    }
+   },
+   "main_adaptive_dcqcn_1": {
+    "goodput_frac": {
+     "n": 8,
+     "mean": 0.9499810376,
+     "sd": 0.002030324015207386,
+     "min": 0.9467723324,
+     "max": 0.95309096
+    },
+    "local_frac": {
+     "n": 8,
+     "mean": 0.9532105724,
+     "sd": 0.0023924555941187463,
+     "min": 0.9495955848,
+     "max": 0.957010712
+    },
+    "cross_site_frac": {
+     "n": 8,
+     "mean": 0.9467515028,
+     "sd": 0.003378523197038664,
+     "min": 0.9402864368,
+     "max": 0.9510547088
+    },
+    "slowest_flow_frac": {
+     "n": 8,
+     "mean": 0.9180364264,
+     "sd": 0.010490779036266834,
+     "min": 0.903221952,
+     "max": 0.9329270656
+    }
+   },
+   "main_adaptive_dctcp_1": {
+    "goodput_frac": {
+     "n": 8,
+     "mean": 0.8792425325,
+     "sd": 0.00021977654218810223,
+     "min": 0.8789431596,
+     "max": 0.8795090304
+    },
+    "local_frac": {
+     "n": 8,
+     "mean": 0.8852721231,
+     "sd": 0.00020371952740566357,
+     "min": 0.8850436024,
+     "max": 0.8855361488
+    },
+    "cross_site_frac": {
+     "n": 8,
+     "mean": 0.8732129419,
+     "sd": 0.00027267612570149437,
+     "min": 0.8728067384,
+     "max": 0.873481912
+    },
+    "slowest_flow_frac": {
+     "n": 8,
+     "mean": 0.8663470376,
+     "sd": 0.0004716599266339241,
+     "min": 0.865644512,
+     "max": 0.8669220608
+    }
+   },
+   "main_adaptive_hpcc_1": {
+    "goodput_frac": {
+     "n": 8,
+     "mean": 0.880908013375,
+     "sd": 0.00021145208396737783,
+     "min": 0.8806297408,
+     "max": 0.881270606
+    },
+    "local_frac": {
+     "n": 8,
+     "mean": 0.88701932985,
+     "sd": 0.00019255502626301614,
+     "min": 0.8868244064,
+     "max": 0.8874422976
+    },
+    "cross_site_frac": {
+     "n": 8,
+     "mean": 0.8747966969000001,
+     "sd": 0.0002801972690172863,
+     "min": 0.8743002944,
+     "max": 0.8750989144
+    },
+    "slowest_flow_frac": {
+     "n": 8,
+     "mean": 0.8679559696,
+     "sd": 0.0004701389506757056,
+     "min": 0.866981872,
+     "max": 0.8685082208
+    }
+   },
+   "main_adaptive_timely_1": {
+    "goodput_frac": {
+     "n": 8,
+     "mean": 0.88544883275,
+     "sd": 0.005193919756279208,
+     "min": 0.877704062,
+     "max": 0.89163225
+    },
+    "local_frac": {
+     "n": 8,
+     "mean": 0.89449796,
+     "sd": 0.0032546228735574503,
+     "min": 0.888912608,
+     "max": 0.899664824
+    },
+    "cross_site_frac": {
+     "n": 8,
+     "mean": 0.8763997055,
+     "sd": 0.008720010385786715,
+     "min": 0.86260574,
+     "max": 0.889079876
+    },
+    "slowest_flow_frac": {
+     "n": 8,
+     "mean": 0.83342182,
+     "sd": 0.013887473346342764,
+     "min": 0.816601952,
+     "max": 0.852024608
+    }
+   },
+   "main_ecmp_dcqcn_1": {
+    "goodput_frac": {
+     "n": 8,
+     "mean": 0.5340294689,
+     "sd": 0.0005960079364049121,
+     "min": 0.5332453344,
+     "max": 0.5347440136
+    },
+    "local_frac": {
+     "n": 8,
+     "mean": 0.5653262322,
+     "sd": 0.00363685727463011,
+     "min": 0.561092616,
+     "max": 0.5701926264
+    },
+    "cross_site_frac": {
+     "n": 8,
+     "mean": 0.5027327055999999,
+     "sd": 0.003859169608103746,
+     "min": 0.4962980424,
+     "max": 0.5075281424
+    },
+    "slowest_flow_frac": {
+     "n": 8,
+     "mean": 0.2784919624,
+     "sd": 0.020158961781965214,
+     "min": 0.2380903232,
+     "max": 0.2999597056
+    }
+   },
+   "main_ecmp_dctcp_1": {
+    "goodput_frac": {
+     "n": 8,
+     "mean": 0.539714135,
+     "sd": 9.032158925592345e-07,
+     "min": 0.5397123992,
+     "max": 0.5397150292
+    },
+    "local_frac": {
+     "n": 8,
+     "mean": 0.5620155882,
+     "sd": 2.8042629696142546e-05,
+     "min": 0.561971036,
+     "max": 0.5620535128
+    },
+    "cross_site_frac": {
+     "n": 8,
+     "mean": 0.5174126818,
+     "sd": 2.6562769362488147e-05,
+     "min": 0.5173754936,
+     "max": 0.5174537624
+    },
+    "slowest_flow_frac": {
+     "n": 8,
+     "mean": 0.3151682592,
+     "sd": 0.0002192557796007228,
+     "min": 0.31488464,
+     "max": 0.3155225728
+    }
+   },
+   "main_ecmp_hpcc_1": {
+    "goodput_frac": {
+     "n": 8,
+     "mean": 0.5277923138,
+     "sd": 0.0,
+     "min": 0.5277923138,
+     "max": 0.5277923138
+    },
+    "local_frac": {
+     "n": 8,
+     "mean": 0.551383658,
+     "sd": 0.0,
+     "min": 0.551383658,
+     "max": 0.551383658
+    },
+    "cross_site_frac": {
+     "n": 8,
+     "mean": 0.5042009696,
+     "sd": 0.0,
+     "min": 0.5042009696,
+     "max": 0.5042009696
+    },
+    "slowest_flow_frac": {
+     "n": 8,
+     "mean": 0.3065002912,
+     "sd": 0.0,
+     "min": 0.3065002912,
+     "max": 0.3065002912
+    }
+   },
+   "main_ecmp_timely_1": {
+    "goodput_frac": {
+     "n": 8,
+     "mean": 0.511121294,
+     "sd": 0.0,
+     "min": 0.511121294,
+     "max": 0.511121294
+    },
+    "local_frac": {
+     "n": 8,
+     "mean": 0.539184688,
+     "sd": 0.0,
+     "min": 0.539184688,
+     "max": 0.539184688
+    },
+    "cross_site_frac": {
+     "n": 8,
+     "mean": 0.4830579,
+     "sd": 0.0,
+     "min": 0.4830579,
+     "max": 0.4830579
+    },
+    "slowest_flow_frac": {
+     "n": 8,
+     "mean": 0.284142752,
+     "sd": 0.0,
+     "min": 0.284142752,
+     "max": 0.284142752
+    }
+   },
+   "hold_default_1000": {
+    "goodput_frac": {
+     "n": 8,
+     "mean": 0.4849948021,
+     "sd": 0.014454665810657352,
+     "min": 0.464929296,
+     "max": 0.5082381372
+    },
+    "local_frac": {
+     "n": 8,
+     "mean": 0.213075236,
+     "sd": 0.00281250112940505,
+     "min": 0.2077325488,
+     "max": 0.216555252
+    },
+    "cross_site_frac": {
+     "n": 8,
+     "mean": 0.7569143682,
+     "sd": 0.029129398835280457,
+     "min": 0.7172706424,
+     "max": 0.8054208784
+    },
+    "slowest_flow_frac": {
+     "n": 8,
+     "mean": 0.19802869039999998,
+     "sd": 0.008196316947526233,
+     "min": 0.1860760768,
+     "max": 0.2070218176
+    }
+   }
+  },
+  "hold_tolerance": {
+   "adaptive": {
+    "goodput_frac": 0.045,
+    "local_frac": 0.04,
+    "cross_site_frac": 0.06,
+    "slowest_flow_frac": 0.085
+   },
+   "adaptive_short": {
+    "goodput_frac": 0.045,
+    "local_frac": 0.035,
+    "cross_site_frac": 0.1,
+    "slowest_flow_frac": 0.08
+   }
+  },
+  "hold_tolerance_set_by": {
+   "adaptive": {
+    "goodput_frac": "hold_default_300",
+    "local_frac": "hold_default_300",
+    "cross_site_frac": "hold_default_1000",
+    "slowest_flow_frac": "hold_default_300"
+   },
+   "adaptive_short": {
+    "goodput_frac": "hold_adaptive_short_1000",
+    "local_frac": "hold_adaptive_short_1000",
+    "cross_site_frac": "hold_adaptive_short_1000",
+    "slowest_flow_frac": "hold_adaptive_short_1000"
+   }
+  },
+  "hold_1km_equals_main_1km": true,
+  "order_by_goodput": {
+   "1000": {
+    "1": [
+     "main_adaptive_dctcp_1000",
+     "main_adaptive_dcqcn_1000",
+     "main_ecmp_hpcc_1000",
+     "main_ecmp_dctcp_1000",
+     "main_ecmp_dcqcn_1000",
+     "main_ecmp_timely_1000",
+     "main_adaptive_timely_1000",
+     "main_adaptive_hpcc_1000"
+    ],
+    "2": [
+     "main_adaptive_dcqcn_1000",
+     "main_adaptive_dctcp_1000",
+     "main_ecmp_hpcc_1000",
+     "main_ecmp_dctcp_1000",
+     "main_ecmp_dcqcn_1000",
+     "main_adaptive_hpcc_1000",
+     "main_ecmp_timely_1000",
+     "main_adaptive_timely_1000"
+    ],
+    "3": [
+     "main_adaptive_dctcp_1000",
+     "main_adaptive_dcqcn_1000",
+     "main_ecmp_hpcc_1000",
+     "main_ecmp_dctcp_1000",
+     "main_ecmp_dcqcn_1000",
+     "main_adaptive_timely_1000",
+     "main_ecmp_timely_1000",
+     "main_adaptive_hpcc_1000"
+    ],
+    "4": [
+     "main_adaptive_dcqcn_1000",
+     "main_adaptive_dctcp_1000",
+     "main_ecmp_hpcc_1000",
+     "main_ecmp_dctcp_1000",
+     "main_ecmp_dcqcn_1000",
+     "main_ecmp_timely_1000",
+     "main_adaptive_timely_1000",
+     "main_adaptive_hpcc_1000"
+    ],
+    "5": [
+     "main_adaptive_dcqcn_1000",
+     "main_adaptive_dctcp_1000",
+     "main_ecmp_hpcc_1000",
+     "main_ecmp_dctcp_1000",
+     "main_ecmp_dcqcn_1000",
+     "main_adaptive_hpcc_1000",
+     "main_ecmp_timely_1000",
+     "main_adaptive_timely_1000"
+    ],
+    "6": [
+     "main_adaptive_dctcp_1000",
+     "main_adaptive_dcqcn_1000",
+     "main_ecmp_hpcc_1000",
+     "main_ecmp_dctcp_1000",
+     "main_ecmp_dcqcn_1000",
+     "main_adaptive_hpcc_1000",
+     "main_ecmp_timely_1000",
+     "main_adaptive_timely_1000"
+    ],
+    "7": [
+     "main_adaptive_dcqcn_1000",
+     "main_adaptive_dctcp_1000",
+     "main_ecmp_hpcc_1000",
+     "main_ecmp_dctcp_1000",
+     "main_ecmp_dcqcn_1000",
+     "main_ecmp_timely_1000",
+     "main_adaptive_timely_1000",
+     "main_adaptive_hpcc_1000"
+    ],
+    "8": [
+     "main_adaptive_dcqcn_1000",
+     "main_adaptive_dctcp_1000",
+     "main_ecmp_hpcc_1000",
+     "main_ecmp_dctcp_1000",
+     "main_ecmp_dcqcn_1000",
+     "main_adaptive_timely_1000",
+     "main_ecmp_timely_1000",
+     "main_adaptive_hpcc_1000"
+    ]
+   },
+   "1": {
+    "1": [
+     "main_adaptive_dcqcn_1",
+     "main_adaptive_hpcc_1",
+     "main_adaptive_dctcp_1",
+     "main_adaptive_timely_1",
+     "main_ecmp_dctcp_1",
+     "main_ecmp_dcqcn_1",
+     "main_ecmp_hpcc_1",
+     "main_ecmp_timely_1"
+    ],
+    "2": [
+     "main_adaptive_dcqcn_1",
+     "main_adaptive_timely_1",
+     "main_adaptive_hpcc_1",
+     "main_adaptive_dctcp_1",
+     "main_ecmp_dctcp_1",
+     "main_ecmp_dcqcn_1",
+     "main_ecmp_hpcc_1",
+     "main_ecmp_timely_1"
+    ],
+    "3": [
+     "main_adaptive_dcqcn_1",
+     "main_adaptive_timely_1",
+     "main_adaptive_hpcc_1",
+     "main_adaptive_dctcp_1",
+     "main_ecmp_dctcp_1",
+     "main_ecmp_dcqcn_1",
+     "main_ecmp_hpcc_1",
+     "main_ecmp_timely_1"
+    ],
+    "4": [
+     "main_adaptive_dcqcn_1",
+     "main_adaptive_timely_1",
+     "main_adaptive_hpcc_1",
+     "main_adaptive_dctcp_1",
+     "main_ecmp_dctcp_1",
+     "main_ecmp_dcqcn_1",
+     "main_ecmp_hpcc_1",
+     "main_ecmp_timely_1"
+    ],
+    "5": [
+     "main_adaptive_dcqcn_1",
+     "main_adaptive_timely_1",
+     "main_adaptive_hpcc_1",
+     "main_adaptive_dctcp_1",
+     "main_ecmp_dctcp_1",
+     "main_ecmp_dcqcn_1",
+     "main_ecmp_hpcc_1",
+     "main_ecmp_timely_1"
+    ],
+    "6": [
+     "main_adaptive_dcqcn_1",
+     "main_adaptive_timely_1",
+     "main_adaptive_hpcc_1",
+     "main_adaptive_dctcp_1",
+     "main_ecmp_dctcp_1",
+     "main_ecmp_dcqcn_1",
+     "main_ecmp_hpcc_1",
+     "main_ecmp_timely_1"
+    ],
+    "7": [
+     "main_adaptive_dcqcn_1",
+     "main_adaptive_hpcc_1",
+     "main_adaptive_dctcp_1",
+     "main_adaptive_timely_1",
+     "main_ecmp_dctcp_1",
+     "main_ecmp_dcqcn_1",
+     "main_ecmp_hpcc_1",
+     "main_ecmp_timely_1"
+    ],
+    "8": [
+     "main_adaptive_dcqcn_1",
+     "main_adaptive_timely_1",
+     "main_adaptive_hpcc_1",
+     "main_adaptive_dctcp_1",
+     "main_ecmp_dctcp_1",
+     "main_ecmp_dcqcn_1",
+     "main_ecmp_hpcc_1",
+     "main_ecmp_timely_1"
+    ]
+   }
+  },
+  "pairs_same_order_every_seed": {
+   "1000": [
+    [
+     "main_adaptive_dcqcn_1000",
+     "main_adaptive_hpcc_1000"
+    ],
+    [
+     "main_adaptive_dcqcn_1000",
+     "main_adaptive_timely_1000"
+    ],
+    [
+     "main_adaptive_dcqcn_1000",
+     "main_ecmp_dcqcn_1000"
+    ],
+    [
+     "main_adaptive_dcqcn_1000",
+     "main_ecmp_dctcp_1000"
+    ],
+    [
+     "main_adaptive_dcqcn_1000",
+     "main_ecmp_hpcc_1000"
+    ],
+    [
+     "main_adaptive_dcqcn_1000",
+     "main_ecmp_timely_1000"
+    ],
+    [
+     "main_adaptive_dctcp_1000",
+     "main_adaptive_hpcc_1000"
+    ],
+    [
+     "main_adaptive_dctcp_1000",
+     "main_adaptive_timely_1000"
+    ],
+    [
+     "main_adaptive_dctcp_1000",
+     "main_ecmp_dcqcn_1000"
+    ],
+    [
+     "main_adaptive_dctcp_1000",
+     "main_ecmp_dctcp_1000"
+    ],
+    [
+     "main_adaptive_dctcp_1000",
+     "main_ecmp_hpcc_1000"
+    ],
+    [
+     "main_adaptive_dctcp_1000",
+     "main_ecmp_timely_1000"
+    ],
+    [
+     "main_ecmp_dcqcn_1000",
+     "main_adaptive_hpcc_1000"
+    ],
+    [
+     "main_ecmp_dctcp_1000",
+     "main_adaptive_hpcc_1000"
+    ],
+    [
+     "main_ecmp_hpcc_1000",
+     "main_adaptive_hpcc_1000"
+    ],
+    [
+     "main_ecmp_dcqcn_1000",
+     "main_adaptive_timely_1000"
+    ],
+    [
+     "main_ecmp_dctcp_1000",
+     "main_adaptive_timely_1000"
+    ],
+    [
+     "main_ecmp_hpcc_1000",
+     "main_adaptive_timely_1000"
+    ],
+    [
+     "main_ecmp_dctcp_1000",
+     "main_ecmp_dcqcn_1000"
+    ],
+    [
+     "main_ecmp_hpcc_1000",
+     "main_ecmp_dcqcn_1000"
+    ],
+    [
+     "main_ecmp_dcqcn_1000",
+     "main_ecmp_timely_1000"
+    ],
+    [
+     "main_ecmp_hpcc_1000",
+     "main_ecmp_dctcp_1000"
+    ],
+    [
+     "main_ecmp_dctcp_1000",
+     "main_ecmp_timely_1000"
+    ],
+    [
+     "main_ecmp_hpcc_1000",
+     "main_ecmp_timely_1000"
+    ]
+   ],
+   "1": [
+    [
+     "main_adaptive_dcqcn_1",
+     "main_adaptive_dctcp_1"
+    ],
+    [
+     "main_adaptive_dcqcn_1",
+     "main_adaptive_hpcc_1"
+    ],
+    [
+     "main_adaptive_dcqcn_1",
+     "main_adaptive_timely_1"
+    ],
+    [
+     "main_adaptive_dcqcn_1",
+     "main_ecmp_dcqcn_1"
+    ],
+    [
+     "main_adaptive_dcqcn_1",
+     "main_ecmp_dctcp_1"
+    ],
+    [
+     "main_adaptive_dcqcn_1",
+     "main_ecmp_hpcc_1"
+    ],
+    [
+     "main_adaptive_dcqcn_1",
+     "main_ecmp_timely_1"
+    ],
+    [
+     "main_adaptive_hpcc_1",
+     "main_adaptive_dctcp_1"
+    ],
+    [
+     "main_adaptive_dctcp_1",
+     "main_ecmp_dcqcn_1"
+    ],
+    [
+     "main_adaptive_dctcp_1",
+     "main_ecmp_dctcp_1"
+    ],
+    [
+     "main_adaptive_dctcp_1",
+     "main_ecmp_hpcc_1"
+    ],
+    [
+     "main_adaptive_dctcp_1",
+     "main_ecmp_timely_1"
+    ],
+    [
+     "main_adaptive_hpcc_1",
+     "main_ecmp_dcqcn_1"
+    ],
+    [
+     "main_adaptive_hpcc_1",
+     "main_ecmp_dctcp_1"
+    ],
+    [
+     "main_adaptive_hpcc_1",
+     "main_ecmp_hpcc_1"
+    ],
+    [
+     "main_adaptive_hpcc_1",
+     "main_ecmp_timely_1"
+    ],
+    [
+     "main_adaptive_timely_1",
+     "main_ecmp_dcqcn_1"
+    ],
+    [
+     "main_adaptive_timely_1",
+     "main_ecmp_dctcp_1"
+    ],
+    [
+     "main_adaptive_timely_1",
+     "main_ecmp_hpcc_1"
+    ],
+    [
+     "main_adaptive_timely_1",
+     "main_ecmp_timely_1"
+    ],
+    [
+     "main_ecmp_dctcp_1",
+     "main_ecmp_dcqcn_1"
+    ],
+    [
+     "main_ecmp_dcqcn_1",
+     "main_ecmp_hpcc_1"
+    ],
+    [
+     "main_ecmp_dcqcn_1",
+     "main_ecmp_timely_1"
+    ],
+    [
+     "main_ecmp_dctcp_1",
+     "main_ecmp_hpcc_1"
+    ],
+    [
+     "main_ecmp_dctcp_1",
+     "main_ecmp_timely_1"
+    ],
+    [
+     "main_ecmp_hpcc_1",
+     "main_ecmp_timely_1"
+    ]
+   ]
+  },
+  "key_rows": {
+   "1": {
+    "1": {
+     "holds": true,
+     "numbers": "cut 0.76 to 0.32 (yes); climb 0.68 to 0.87 (yes); reorder 29,609 of 262,144, resent 0.0000, drops 0 (yes)"
+    },
+    "2": {
+     "holds": true,
+     "numbers": "cut 0.72 to 0.24 (yes); climb 0.78 to 0.89 (yes); reorder 29,511 of 262,144, resent 0.0000, drops 0 (yes)"
+    },
+    "3": {
+     "holds": false,
+     "numbers": "cut 0.44 to 0.22 (no); climb 0.49 to 0.15 (no); reorder 262,143 of 262,144, resent 0.0000, drops 1,689 (no)"
+    },
+    "4": {
+     "holds": true,
+     "numbers": "cut 0.81 to 0.19 (yes); climb 0.62 to 0.72 (yes); reorder 29,551 of 262,144, resent 0.0000, drops 0 (yes)"
+    },
+    "5": {
+     "holds": true,
+     "numbers": "cut 0.73 to 0.26 (yes); climb 0.80 to 0.87 (yes); reorder 29,534 of 262,144, resent 0.0000, drops 0 (yes)"
+    },
+    "6": {
+     "holds": false,
+     "numbers": "cut 0.73 to 0.21 (yes); climb 0.51 to 0.73 (yes); reorder 262,143 of 262,144, resent 0.0000, drops 2,511 (no)"
+    },
+    "7": {
+     "holds": true,
+     "numbers": "cut 0.65 to 0.10 (yes); climb 0.63 to 0.86 (yes); reorder 29,646 of 262,144, resent 0.0000, drops 0 (yes)"
+    },
+    "8": {
+     "holds": false,
+     "numbers": "cut 0.71 to 0.42 (no); climb 0.64 to 0.82 (yes); reorder 29,391 of 262,144, resent 0.0000, drops 0 (yes)"
+    }
+   },
+   "2": {
+    "1": {
+     "holds": true,
+     "numbers": "swings 0.59-0.92 (yes); 100-200 ms 0.774, 200-300 ms 0.691 (yes)"
+    },
+    "2": {
+     "holds": true,
+     "numbers": "swings 0.49-0.96 (yes); 100-200 ms 0.853, 200-300 ms 0.771 (yes)"
+    },
+    "3": {
+     "holds": true,
+     "numbers": "swings 0.57-0.88 (yes); 100-200 ms 0.748, 200-300 ms 0.698 (yes)"
+    },
+    "4": {
+     "holds": true,
+     "numbers": "swings 0.60-0.81 (yes); 100-200 ms 0.697, 200-300 ms 0.721 (yes)"
+    },
+    "5": {
+     "holds": false,
+     "numbers": "swings 0.73-0.93 (no); 100-200 ms 0.830, 200-300 ms 0.871 (yes)"
+    },
+    "6": {
+     "holds": true,
+     "numbers": "swings 0.40-0.69 (yes); 100-200 ms 0.569, 200-300 ms 0.498 (yes)"
+    },
+    "7": {
+     "holds": false,
+     "numbers": "swings 0.68-0.84 (no); 100-200 ms 0.750, 200-300 ms 0.778 (yes)"
+    },
+    "8": {
+     "holds": true,
+     "numbers": "swings 0.67-0.89 (yes); 100-200 ms 0.780, 200-300 ms 0.812 (yes)"
+    }
+   },
+   "3": {
+    "1": {
+     "holds": true,
+     "numbers": "adaptive+hpcc 73,558/0 0.001; adaptive+timely 10,744/0 0.001; ecmp+hpcc 10,484/0 0.471; ecmp+timely 16,387/0 0.004"
+    },
+    "2": {
+     "holds": false,
+     "numbers": "adaptive+hpcc 22,460/18,302 0.104 (no); adaptive+timely 1,861/0 0.003; ecmp+hpcc 10,484/0 0.471; ecmp+timely 16,387/0 0.004"
+    },
+    "3": {
+     "holds": true,
+     "numbers": "adaptive+hpcc 39,065/0 0.002; adaptive+timely 10,475/0 0.030; ecmp+hpcc 10,484/0 0.471; ecmp+timely 16,387/0 0.004"
+    },
+    "4": {
+     "holds": true,
+     "numbers": "adaptive+hpcc 61,580/0 0.001; adaptive+timely 6,443/0 0.003; ecmp+hpcc 10,484/0 0.471; ecmp+timely 16,387/0 0.004"
+    },
+    "5": {
+     "holds": false,
+     "numbers": "adaptive+hpcc 21,392/14,825 0.025 (no); adaptive+timely 21,365/0 0.002; ecmp+hpcc 10,484/0 0.471; ecmp+timely 16,387/0 0.004"
+    },
+    "6": {
+     "holds": false,
+     "numbers": "adaptive+hpcc 57,694/0 0.135; adaptive+timely 0/0 0.004 (no); ecmp+hpcc 10,484/0 0.471; ecmp+timely 16,387/0 0.004"
+    },
+    "7": {
+     "holds": true,
+     "numbers": "adaptive+hpcc 37,173/0 0.000; adaptive+timely 1,670/0 0.003; ecmp+hpcc 10,484/0 0.471; ecmp+timely 16,387/0 0.004"
+    },
+    "8": {
+     "holds": true,
+     "numbers": "adaptive+hpcc 21,673/0 0.003; adaptive+timely 8,471/0 0.007; ecmp+hpcc 10,484/0 0.471; ecmp+timely 16,387/0 0.004"
+    }
+   },
+   "4": {
+    "1": {
+     "holds": true,
+     "numbers": "0.547 to 0.922 (mean 0.796)"
+    },
+    "2": {
+     "holds": true,
+     "numbers": "0.500 to 0.752 (mean 0.669)"
+    },
+    "3": {
+     "holds": true,
+     "numbers": "0.385 to 0.643 (mean 0.533)"
+    },
+    "4": {
+     "holds": true,
+     "numbers": "0.405 to 0.683 (mean 0.593)"
+    },
+    "5": {
+     "holds": true,
+     "numbers": "0.640 to 0.916 (mean 0.834)"
+    },
+    "6": {
+     "holds": true,
+     "numbers": "0.553 to 0.805 (mean 0.726)"
+    },
+    "7": {
+     "holds": true,
+     "numbers": "0.367 to 0.553 (mean 0.504)"
+    },
+    "8": {
+     "holds": true,
+     "numbers": "0.394 to 0.697 (mean 0.589)"
+    }
+   },
+   "5": {
+    "1": {
+     "holds": true,
+     "numbers": "1 km 0.535, drops 0 (yes); dcqcn 1,000 km after 100 ms 28,228 (yes); dctcp 6,080/0, hpcc 10,484/0 (yes)"
+    },
+    "2": {
+     "holds": true,
+     "numbers": "1 km 0.535, drops 0 (yes); dcqcn 1,000 km after 100 ms 16,221 (yes); dctcp 6,053/0, hpcc 10,484/0 (yes)"
+    },
+    "3": {
+     "holds": true,
+     "numbers": "1 km 0.534, drops 0 (yes); dcqcn 1,000 km after 100 ms 27,679 (yes); dctcp 6,678/0, hpcc 10,484/0 (yes)"
+    },
+    "4": {
+     "holds": true,
+     "numbers": "1 km 0.533, drops 0 (yes); dcqcn 1,000 km after 100 ms 32,448 (yes); dctcp 6,396/0, hpcc 10,484/0 (yes)"
+    },
+    "5": {
+     "holds": true,
+     "numbers": "1 km 0.534, drops 0 (yes); dcqcn 1,000 km after 100 ms 13,978 (yes); dctcp 6,346/0, hpcc 10,484/0 (yes)"
+    },
+    "6": {
+     "holds": true,
+     "numbers": "1 km 0.533, drops 0 (yes); dcqcn 1,000 km after 100 ms 25,222 (yes); dctcp 6,370/0, hpcc 10,484/0 (yes)"
+    },
+    "7": {
+     "holds": true,
+     "numbers": "1 km 0.534, drops 0 (yes); dcqcn 1,000 km after 100 ms 15,120 (yes); dctcp 6,135/0, hpcc 10,484/0 (yes)"
+    },
+    "8": {
+     "holds": true,
+     "numbers": "1 km 0.535, drops 0 (yes); dcqcn 1,000 km after 100 ms 48,111 (yes); dctcp 5,949/0, hpcc 10,484/0 (yes)"
+    }
+   }
+  },
+  "ecmp_dcqcn_1km_flow_shares": {
+   "1": [
+    0.2685,
+    0.2925,
+    0.3851,
+    0.3929,
+    0.4162,
+    0.4457,
+    0.4624,
+    0.4759,
+    0.4881,
+    0.5137,
+    0.5307,
+    0.5544,
+    0.5699,
+    0.882,
+    0.937,
+    0.9391
+   ],
+   "2": [
+    0.2909,
+    0.3029,
+    0.3537,
+    0.3753,
+    0.3808,
+    0.4325,
+    0.4459,
+    0.4872,
+    0.5034,
+    0.5038,
+    0.5464,
+    0.5799,
+    0.5943,
+    0.8834,
+    0.9357,
+    0.9397
+   ],
+   "3": [
+    0.2946,
+    0.2996,
+    0.3496,
+    0.4104,
+    0.4128,
+    0.4482,
+    0.4484,
+    0.4885,
+    0.4893,
+    0.501,
+    0.5421,
+    0.5483,
+    0.5589,
+    0.8822,
+    0.9349,
+    0.9362
+   ],
+   "4": [
+    0.3,
+    0.3005,
+    0.3436,
+    0.3995,
+    0.4001,
+    0.4148,
+    0.4612,
+    0.4747,
+    0.478,
+    0.5103,
+    0.5539,
+    0.5703,
+    0.5724,
+    0.8863,
+    0.9335,
+    0.9358
+   ],
+   "5": [
+    0.2667,
+    0.3091,
+    0.3693,
+    0.412,
+    0.4126,
+    0.4411,
+    0.444,
+    0.4909,
+    0.4954,
+    0.4982,
+    0.5421,
+    0.5466,
+    0.5595,
+    0.8794,
+    0.9347,
+    0.9366
+   ],
+   "6": [
+    0.2381,
+    0.3291,
+    0.377,
+    0.3909,
+    0.4022,
+    0.4252,
+    0.4335,
+    0.4917,
+    0.4974,
+    0.5047,
+    0.5499,
+    0.5607,
+    0.5857,
+    0.876,
+    0.9325,
+    0.9374
+   ],
+   "7": [
+    0.288,
+    0.2917,
+    0.3619,
+    0.3867,
+    0.4233,
+    0.4299,
+    0.4776,
+    0.4807,
+    0.5061,
+    0.5098,
+    0.5141,
+    0.5481,
+    0.574,
+    0.8778,
+    0.9343,
+    0.9361
+   ],
+   "8": [
+    0.2811,
+    0.2989,
+    0.3629,
+    0.3851,
+    0.4233,
+    0.4636,
+    0.4825,
+    0.4957,
+    0.4984,
+    0.5011,
+    0.5081,
+    0.5092,
+    0.5885,
+    0.8848,
+    0.9347,
+    0.9373
+   ]
+  },
+  "criteria": "1. Flows inside a site recover from a start-up cut and are not limited by reordering (adaptive + dcqcn at 1,000 km). Holds on a seed if\n   (a) the local share's highest 10-ms mean in 0-30 ms is at least 0.3 above its lowest 10-ms mean in 30-60 ms (seed 1: 0.76, then 0.32);\n   (b) its last 25-ms step (275-300 ms) is at least 0.05 above its first from 100 ms (seed 1: 0.68 to 0.87); and (c) reordering never\n   reaches the buffer (max_reorder_pkts below reorderPkts - 1), and nothing is resent or dropped (seed 1: 29,609 of 262,144; 0; 0).\n2. Flows between sites are cut repeatedly by late marks at the server ports (adaptive + dcqcn at 1,000 km). Holds on a seed if (a) the\n   cross-site share's 10-ms means from 100 ms span at least 0.2 (seed 1: 0.59 to 0.92) and (b) it does not climb: its 25-ms steps over\n   200-300 ms average no more than 0.05 above those over 100-200 ms (seed 1: 0.774, then 0.691). Not checked: that marks happen only at the\n   server ports and reach the senders in bursts (a run records no marks by port without a probe).\n3. HPCC and TIMELY collapse from drops before 100 ms (adaptive + hpcc, adaptive + timely, ecmp + hpcc, ecmp + timely at 1,000 km). Holds on a\n   seed if each of the four drops packets before 100 ms and none after, with goodput at most 0.5 (seed 1: 10,484 to 73,558 before, 0 after;\n   goodput 0.001 to 0.471).\n4. DCTCP's 0.796 is the average of a climb (adaptive + dctcp at 1,000 km). Holds on a seed if the all-flows share's last 25-ms step is at\n   least 0.10 above its first from 100 ms (seed 1: 0.547 to 0.923).\n5. ECMP is limited mainly by flows sharing one cable; at 1,000 km with DCQCN, drops add to it. Holds on a seed if (a) ecmp + dcqcn at 1 km\n   drops no packet at any time and its goodput is at most 0.75 (seed 1: 0 and 0.535); (b) ecmp + dcqcn at 1,000 km drops packets after\n   100 ms (seed 1: 28,228); and (c) ecmp + dctcp and ecmp + hpcc at 1,000 km drop packets only before 100 ms (seed 1: 6,080 and 10,484\n   before, 0 after). Shown, not checked: each flow's share at 1 km with ecmp + dcqcn (the key: they cluster near a half, a third, a quarter)."
+ }
+}

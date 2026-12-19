@@ -174,6 +174,9 @@ stored runs 'same'; adoption WAITS for the operator (plan §8 Results). SPLIT DO
 own seed moves goodput most (same traffic: 0.503-0.842, a flow stops on 2 of 8); hold-out = the traffic pattern (seed only:
 0.465-0.508); seed-only tolerances main 0.245/0.370/0.195/0.585, hold-out 0.030/0.010/0.060/0.020; nothing adopted, keys not
 copied (the operator).
+SEED-ONLY DONE 16:28 (plan §8, Seed-only results): hold-out tolerances (option 2, DECIDED) adaptive 0.045/0.040/0.060/0.085,
+adaptive_short 0.045/0.035/0.100/0.080; main brief at 1,000 km: dcqcn vs dctcp flips with the seed (dctcp ahead on 3 of 8), key
+points 4, 5 hold on 8 of 8, points 1, 3 on 5, point 2 on 6; main option still OPEN.
 RE-SCORE (the operator 12-19 ~16:00, before judging the bundle; checks/rescore/rescore.py, written before the calls): the runner's headless
 scorer (file_session.py's command, prompt word for word but for the folder) on the stored blind inputs, renamed, in fresh folders holding only
 the key and the inputs (~/research/tools/autopilot/blind2/main with KEY.md, .../length with KEY_length.md): the kept setup's 18 main-brief
