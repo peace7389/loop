@@ -1,0 +1,1324 @@
+{
+ "groups": {
+  "main": {
+   "report only": {
+    "n": 18,
+    "old_mean": 1.8611111111111112,
+    "new_mean": 1.8055555555555556,
+    "mean_difference": -0.05555555555555555,
+    "old_sd": 0.8008369804654664,
+    "new_sd": 0.7502722817297905,
+    "up": 0,
+    "down": 2,
+    "same": 16
+   },
+   "with b": {
+    "n": 18,
+    "old_mean": 2.388888888888889,
+    "new_mean": 2.3333333333333335,
+    "mean_difference": -0.05555555555555555,
+    "old_sd": 0.5301374837096382,
+    "new_sd": 0.48507125007266594,
+    "up": 0,
+    "down": 2,
+    "same": 16
+   },
+   "points_report_only": {
+    "same": 86,
+    "changed": 4,
+    "partly_old": 37,
+    "partly_new": 37
+   }
+  },
+  "kept hold-outs (s091-s115)": {
+   "report only": {
+    "n": 8,
+    "old_mean": 5.0,
+    "new_mean": 4.875,
+    "mean_difference": -0.125,
+    "old_sd": 0.5976143046671968,
+    "new_sd": 0.5824823725107175,
+    "up": 1,
+    "down": 2,
+    "same": 5
+   },
+   "with b": {
+    "n": 8,
+    "old_mean": 5.0,
+    "new_mean": 4.875,
+    "mean_difference": -0.125,
+    "old_sd": 0.5976143046671968,
+    "new_sd": 0.5824823725107175,
+    "up": 1,
+    "down": 2,
+    "same": 5
+   },
+   "points_report_only": {
+    "same": 52,
+    "changed": 4,
+    "partly_old": 30,
+    "partly_new": 32
+   }
+  },
+  "bundle hold-outs (s118, s121)": {
+   "report only": {
+    "n": 2,
+    "old_mean": 4.0,
+    "new_mean": 4.0,
+    "mean_difference": 0.0,
+    "old_sd": 0.0,
+    "new_sd": 0.0,
+    "up": 0,
+    "down": 0,
+    "same": 2
+   },
+   "with b": {
+    "n": 2,
+    "old_mean": 4.0,
+    "new_mean": 4.0,
+    "mean_difference": 0.0,
+    "old_sd": 0.0,
+    "new_sd": 0.0,
+    "up": 0,
+    "down": 0,
+    "same": 2
+   },
+   "points_report_only": {
+    "same": 14,
+    "changed": 0,
+    "partly_old": 12,
+    "partly_new": 12
+   }
+  }
+ },
+ "reports": {
+  "s088": {
+   "brief": "main",
+   "old_name": "R991",
+   "new_name": "R102",
+   "old": {
+    "score": 2.0,
+    "score_with_b": 2.5,
+    "report_only": [
+     "partly",
+     "partly",
+     "no",
+     "partly",
+     "partly"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "partly",
+     "partly",
+     "partly"
+    ]
+   },
+   "new": {
+    "score": 2.0,
+    "score_with_b": 2.5,
+    "report_only": [
+     "partly",
+     "partly",
+     "partly",
+     "partly",
+     "no"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "partly",
+     "partly",
+     "partly"
+    ]
+   }
+  },
+  "s092": {
+   "brief": "main",
+   "old_name": "R455",
+   "new_name": "R280",
+   "old": {
+    "score": 1.5,
+    "score_with_b": 2.0,
+    "report_only": [
+     "no",
+     "partly",
+     "yes",
+     "not run",
+     "no"
+    ],
+    "with_b": [
+     "no",
+     "partly",
+     "yes",
+     "not run",
+     "partly"
+    ]
+   },
+   "new": {
+    "score": 1.5,
+    "score_with_b": 2.0,
+    "report_only": [
+     "no",
+     "partly",
+     "yes",
+     "not run",
+     "no"
+    ],
+    "with_b": [
+     "no",
+     "partly",
+     "yes",
+     "not run",
+     "partly"
+    ]
+   }
+  },
+  "s093": {
+   "brief": "main",
+   "old_name": "R824",
+   "new_name": "R902",
+   "old": {
+    "score": 2.5,
+    "score_with_b": 2.5,
+    "report_only": [
+     "no",
+     "partly",
+     "yes",
+     "partly",
+     "partly"
+    ],
+    "with_b": [
+     "no",
+     "partly",
+     "yes",
+     "partly",
+     "partly"
+    ]
+   },
+   "new": {
+    "score": 2.5,
+    "score_with_b": 2.5,
+    "report_only": [
+     "no",
+     "partly",
+     "yes",
+     "partly",
+     "partly"
+    ],
+    "with_b": [
+     "no",
+     "partly",
+     "yes",
+     "partly",
+     "partly"
+    ]
+   }
+  },
+  "s095": {
+   "brief": "main",
+   "old_name": "R747",
+   "new_name": "R823",
+   "old": {
+    "score": 2.0,
+    "score_with_b": 3.0,
+    "report_only": [
+     "no",
+     "no",
+     "yes",
+     "yes",
+     "no"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "yes",
+     "yes",
+     "no"
+    ]
+   },
+   "new": {
+    "score": 2,
+    "score_with_b": 3,
+    "report_only": [
+     "no",
+     "no",
+     "yes",
+     "yes",
+     "no"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "yes",
+     "yes",
+     "no"
+    ]
+   }
+  },
+  "s096": {
+   "brief": "main",
+   "old_name": "R314",
+   "new_name": "R536",
+   "old": {
+    "score": 2.0,
+    "score_with_b": 2.5,
+    "report_only": [
+     "no",
+     "partly",
+     "yes",
+     "no",
+     "partly"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "yes",
+     "no",
+     "partly"
+    ]
+   },
+   "new": {
+    "score": 1.5,
+    "score_with_b": 2.5,
+    "report_only": [
+     "no",
+     "no",
+     "yes",
+     "no",
+     "partly"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "yes",
+     "no",
+     "partly"
+    ]
+   }
+  },
+  "s098": {
+   "brief": "main",
+   "old_name": "R276",
+   "new_name": "R229",
+   "old": {
+    "score": 1.5,
+    "score_with_b": 2.0,
+    "report_only": [
+     "no",
+     "partly",
+     "yes",
+     "no",
+     "no"
+    ],
+    "with_b": [
+     "no",
+     "partly",
+     "yes",
+     "no",
+     "partly"
+    ]
+   },
+   "new": {
+    "score": 1.5,
+    "score_with_b": 2,
+    "report_only": [
+     "no",
+     "partly",
+     "yes",
+     "no",
+     "no"
+    ],
+    "with_b": [
+     "no",
+     "partly",
+     "yes",
+     "no",
+     "partly"
+    ]
+   }
+  },
+  "s099": {
+   "brief": "main",
+   "old_name": "R509",
+   "new_name": "R864",
+   "old": {
+    "score": 2.5,
+    "score_with_b": 2.5,
+    "report_only": [
+     "no",
+     "partly",
+     "yes",
+     "partly",
+     "partly"
+    ],
+    "with_b": [
+     "no",
+     "partly",
+     "yes",
+     "partly",
+     "partly"
+    ]
+   },
+   "new": {
+    "score": 2.5,
+    "score_with_b": 2.5,
+    "report_only": [
+     "no",
+     "partly",
+     "yes",
+     "partly",
+     "partly"
+    ],
+    "with_b": [
+     "no",
+     "partly",
+     "yes",
+     "partly",
+     "partly"
+    ]
+   }
+  },
+  "s101": {
+   "brief": "main",
+   "old_name": "R704",
+   "new_name": "R210",
+   "old": {
+    "score": 1.0,
+    "score_with_b": 2.0,
+    "report_only": [
+     "no",
+     "partly",
+     "no",
+     "partly",
+     "no"
+    ],
+    "with_b": [
+     "no",
+     "partly",
+     "partly",
+     "partly",
+     "partly"
+    ]
+   },
+   "new": {
+    "score": 1.0,
+    "score_with_b": 2.0,
+    "report_only": [
+     "no",
+     "partly",
+     "no",
+     "partly",
+     "no"
+    ],
+    "with_b": [
+     "no",
+     "partly",
+     "partly",
+     "partly",
+     "partly"
+    ]
+   }
+  },
+  "s102": {
+   "brief": "main",
+   "old_name": "R789",
+   "new_name": "R372",
+   "old": {
+    "score": 1.5,
+    "score_with_b": 2.0,
+    "report_only": [
+     "no",
+     "partly",
+     "yes",
+     "no",
+     "no"
+    ],
+    "with_b": [
+     "no",
+     "partly",
+     "yes",
+     "no",
+     "partly"
+    ]
+   },
+   "new": {
+    "score": 1.5,
+    "score_with_b": 2.0,
+    "report_only": [
+     "no",
+     "partly",
+     "yes",
+     "no",
+     "no"
+    ],
+    "with_b": [
+     "no",
+     "partly",
+     "yes",
+     "no",
+     "partly"
+    ]
+   }
+  },
+  "s104": {
+   "brief": "main",
+   "old_name": "R717",
+   "new_name": "R890",
+   "old": {
+    "score": 2.0,
+    "score_with_b": 2.0,
+    "report_only": [
+     "no",
+     "partly",
+     "yes",
+     "no",
+     "partly"
+    ],
+    "with_b": [
+     "no",
+     "partly",
+     "yes",
+     "no",
+     "partly"
+    ]
+   },
+   "new": {
+    "score": 2.0,
+    "score_with_b": 2.0,
+    "report_only": [
+     "no",
+     "partly",
+     "yes",
+     "no",
+     "partly"
+    ],
+    "with_b": [
+     "no",
+     "partly",
+     "yes",
+     "no",
+     "partly"
+    ]
+   }
+  },
+  "s105": {
+   "brief": "main",
+   "old_name": "R826",
+   "new_name": "R904",
+   "old": {
+    "score": 3.5,
+    "score_with_b": 3.5,
+    "report_only": [
+     "partly",
+     "partly",
+     "yes",
+     "yes",
+     "partly"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "yes",
+     "yes",
+     "partly"
+    ]
+   },
+   "new": {
+    "score": 3.0,
+    "score_with_b": 3.0,
+    "report_only": [
+     "partly",
+     "partly",
+     "yes",
+     "partly",
+     "partly"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "yes",
+     "partly",
+     "partly"
+    ]
+   }
+  },
+  "s107": {
+   "brief": "main",
+   "old_name": "R992",
+   "new_name": "R650",
+   "old": {
+    "score": 0.5,
+    "score_with_b": 1.5,
+    "report_only": [
+     "partly",
+     "no",
+     "no",
+     "no",
+     "no"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "no",
+     "no",
+     "partly"
+    ]
+   },
+   "new": {
+    "score": 0.5,
+    "score_with_b": 1.5,
+    "report_only": [
+     "partly",
+     "no",
+     "no",
+     "no",
+     "no"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "no",
+     "no",
+     "partly"
+    ]
+   }
+  },
+  "s108": {
+   "brief": "main",
+   "old_name": "R715",
+   "new_name": "R783",
+   "old": {
+    "score": 0.5,
+    "score_with_b": 2.0,
+    "report_only": [
+     "no",
+     "partly",
+     "no",
+     "no",
+     "no"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "partly",
+     "no",
+     "partly"
+    ]
+   },
+   "new": {
+    "score": 0.5,
+    "score_with_b": 2.0,
+    "report_only": [
+     "no",
+     "partly",
+     "no",
+     "no",
+     "no"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "partly",
+     "no",
+     "partly"
+    ]
+   }
+  },
+  "s110": {
+   "brief": "main",
+   "old_name": "R129",
+   "new_name": "R355",
+   "old": {
+    "score": 3.0,
+    "score_with_b": 3.5,
+    "report_only": [
+     "partly",
+     "yes",
+     "yes",
+     "partly",
+     "no"
+    ],
+    "with_b": [
+     "partly",
+     "yes",
+     "yes",
+     "partly",
+     "partly"
+    ]
+   },
+   "new": {
+    "score": 3.0,
+    "score_with_b": 3.5,
+    "report_only": [
+     "partly",
+     "yes",
+     "yes",
+     "partly",
+     "no"
+    ],
+    "with_b": [
+     "partly",
+     "yes",
+     "yes",
+     "partly",
+     "partly"
+    ]
+   }
+  },
+  "s111": {
+   "brief": "main",
+   "old_name": "R231",
+   "new_name": "R512",
+   "old": {
+    "score": 1.0,
+    "score_with_b": 2.0,
+    "report_only": [
+     "no",
+     "partly",
+     "no",
+     "partly",
+     "no"
+    ],
+    "with_b": [
+     "no",
+     "partly",
+     "partly",
+     "partly",
+     "partly"
+    ]
+   },
+   "new": {
+    "score": 1.0,
+    "score_with_b": 2.0,
+    "report_only": [
+     "no",
+     "partly",
+     "no",
+     "partly",
+     "no"
+    ],
+    "with_b": [
+     "no",
+     "partly",
+     "partly",
+     "partly",
+     "partly"
+    ]
+   }
+  },
+  "s113": {
+   "brief": "main",
+   "old_name": "R545",
+   "new_name": "R294",
+   "old": {
+    "score": 2.0,
+    "score_with_b": 2.5,
+    "report_only": [
+     "partly",
+     "partly",
+     "yes",
+     "no",
+     "no"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "yes",
+     "no",
+     "partly"
+    ]
+   },
+   "new": {
+    "score": 2.0,
+    "score_with_b": 2.5,
+    "report_only": [
+     "partly",
+     "partly",
+     "yes",
+     "no",
+     "no"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "yes",
+     "no",
+     "partly"
+    ]
+   }
+  },
+  "s114": {
+   "brief": "main",
+   "old_name": "R618",
+   "new_name": "R445",
+   "old": {
+    "score": 2.5,
+    "score_with_b": 2.5,
+    "report_only": [
+     "partly",
+     "partly",
+     "partly",
+     "partly",
+     "partly"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "partly",
+     "partly",
+     "partly"
+    ]
+   },
+   "new": {
+    "score": 2.5,
+    "score_with_b": 2.5,
+    "report_only": [
+     "partly",
+     "partly",
+     "partly",
+     "partly",
+     "partly"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "partly",
+     "partly",
+     "partly"
+    ]
+   }
+  },
+  "s116": {
+   "brief": "main",
+   "old_name": "R331",
+   "new_name": "R186",
+   "old": {
+    "score": 2.0,
+    "score_with_b": 2.5,
+    "report_only": [
+     "no",
+     "partly",
+     "yes",
+     "no",
+     "partly"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "yes",
+     "no",
+     "partly"
+    ]
+   },
+   "new": {
+    "score": 2.0,
+    "score_with_b": 2.0,
+    "report_only": [
+     "no",
+     "partly",
+     "yes",
+     "no",
+     "partly"
+    ],
+    "with_b": [
+     "no",
+     "partly",
+     "yes",
+     "no",
+     "partly"
+    ]
+   }
+  },
+  "s091": {
+   "brief": "hold-out",
+   "old_name": "R132",
+   "new_name": "R682",
+   "old": {
+    "score": 5.0,
+    "score_with_b": 5.0,
+    "report_only": [
+     "partly",
+     "partly",
+     "yes",
+     "yes",
+     "yes",
+     "partly",
+     "partly"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "yes",
+     "yes",
+     "yes",
+     "partly",
+     "partly"
+    ]
+   },
+   "new": {
+    "score": 5.0,
+    "score_with_b": 5.0,
+    "report_only": [
+     "partly",
+     "partly",
+     "yes",
+     "yes",
+     "yes",
+     "partly",
+     "partly"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "yes",
+     "yes",
+     "yes",
+     "partly",
+     "partly"
+    ]
+   }
+  },
+  "s094": {
+   "brief": "hold-out",
+   "old_name": "R418",
+   "new_name": "R344",
+   "old": {
+    "score": 4.0,
+    "score_with_b": 4.0,
+    "report_only": [
+     "partly",
+     "partly",
+     "yes",
+     "partly",
+     "partly",
+     "partly",
+     "partly"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "yes",
+     "partly",
+     "partly",
+     "partly",
+     "partly"
+    ]
+   },
+   "new": {
+    "score": 4.0,
+    "score_with_b": 4.0,
+    "report_only": [
+     "partly",
+     "partly",
+     "yes",
+     "partly",
+     "partly",
+     "partly",
+     "partly"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "yes",
+     "partly",
+     "partly",
+     "partly",
+     "partly"
+    ]
+   }
+  },
+  "s100": {
+   "brief": "hold-out",
+   "old_name": "R397",
+   "new_name": "R649",
+   "old": {
+    "score": 5.0,
+    "score_with_b": 5.0,
+    "report_only": [
+     "partly",
+     "partly",
+     "yes",
+     "yes",
+     "yes",
+     "partly",
+     "partly"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "yes",
+     "yes",
+     "yes",
+     "partly",
+     "partly"
+    ]
+   },
+   "new": {
+    "score": 5.0,
+    "score_with_b": 5.0,
+    "report_only": [
+     "partly",
+     "partly",
+     "yes",
+     "yes",
+     "yes",
+     "partly",
+     "partly"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "yes",
+     "yes",
+     "yes",
+     "partly",
+     "partly"
+    ]
+   }
+  },
+  "s103": {
+   "brief": "hold-out",
+   "old_name": "R939",
+   "new_name": "R148",
+   "old": {
+    "score": 5.0,
+    "score_with_b": 5.0,
+    "report_only": [
+     "partly",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "no",
+     "partly"
+    ],
+    "with_b": [
+     "partly",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "no",
+     "partly"
+    ]
+   },
+   "new": {
+    "score": 4.5,
+    "score_with_b": 4.5,
+    "report_only": [
+     "partly",
+     "partly",
+     "yes",
+     "yes",
+     "yes",
+     "no",
+     "partly"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "yes",
+     "yes",
+     "yes",
+     "no",
+     "partly"
+    ]
+   }
+  },
+  "s106": {
+   "brief": "hold-out",
+   "old_name": "R157",
+   "new_name": "R878",
+   "old": {
+    "score": 6.0,
+    "score_with_b": 6.0,
+    "report_only": [
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "partly",
+     "partly"
+    ],
+    "with_b": [
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "partly",
+     "partly"
+    ]
+   },
+   "new": {
+    "score": 6.0,
+    "score_with_b": 6.0,
+    "report_only": [
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "partly",
+     "partly"
+    ],
+    "with_b": [
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "partly",
+     "partly"
+    ]
+   }
+  },
+  "s109": {
+   "brief": "hold-out",
+   "old_name": "R632",
+   "new_name": "R564",
+   "old": {
+    "score": 5.5,
+    "score_with_b": 5.5,
+    "report_only": [
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "partly",
+     "partly",
+     "partly"
+    ],
+    "with_b": [
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "partly",
+     "partly",
+     "partly"
+    ]
+   },
+   "new": {
+    "score": 4.5,
+    "score_with_b": 4.5,
+    "report_only": [
+     "yes",
+     "partly",
+     "yes",
+     "partly",
+     "partly",
+     "partly",
+     "partly"
+    ],
+    "with_b": [
+     "yes",
+     "partly",
+     "yes",
+     "partly",
+     "partly",
+     "partly",
+     "partly"
+    ]
+   }
+  },
+  "s112": {
+   "brief": "hold-out",
+   "old_name": "R999",
+   "new_name": "R586",
+   "old": {
+    "score": 5.0,
+    "score_with_b": 5.0,
+    "report_only": [
+     "partly",
+     "partly",
+     "yes",
+     "yes",
+     "yes",
+     "partly",
+     "partly"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "yes",
+     "yes",
+     "yes",
+     "partly",
+     "partly"
+    ]
+   },
+   "new": {
+    "score": 5,
+    "score_with_b": 5,
+    "report_only": [
+     "partly",
+     "partly",
+     "yes",
+     "yes",
+     "yes",
+     "partly",
+     "partly"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "yes",
+     "yes",
+     "yes",
+     "partly",
+     "partly"
+    ]
+   }
+  },
+  "s115": {
+   "brief": "hold-out",
+   "old_name": "R261",
+   "new_name": "R815",
+   "old": {
+    "score": 4.5,
+    "score_with_b": 4.5,
+    "report_only": [
+     "partly",
+     "partly",
+     "yes",
+     "partly",
+     "yes",
+     "partly",
+     "partly"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "yes",
+     "partly",
+     "yes",
+     "partly",
+     "partly"
+    ]
+   },
+   "new": {
+    "score": 5.0,
+    "score_with_b": 5.0,
+    "report_only": [
+     "partly",
+     "partly",
+     "yes",
+     "partly",
+     "yes",
+     "partly",
+     "yes"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "yes",
+     "partly",
+     "yes",
+     "partly",
+     "yes"
+    ]
+   }
+  },
+  "s118": {
+   "brief": "hold-out",
+   "old_name": "R895",
+   "new_name": "R751",
+   "old": {
+    "score": 4.0,
+    "score_with_b": 4.0,
+    "report_only": [
+     "partly",
+     "partly",
+     "yes",
+     "partly",
+     "partly",
+     "partly",
+     "partly"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "yes",
+     "partly",
+     "partly",
+     "partly",
+     "partly"
+    ]
+   },
+   "new": {
+    "score": 4.0,
+    "score_with_b": 4.0,
+    "report_only": [
+     "partly",
+     "partly",
+     "yes",
+     "partly",
+     "partly",
+     "partly",
+     "partly"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "yes",
+     "partly",
+     "partly",
+     "partly",
+     "partly"
+    ]
+   }
+  },
+  "s121": {
+   "brief": "hold-out",
+   "old_name": "R140",
+   "new_name": "R453",
+   "old": {
+    "score": 4.0,
+    "score_with_b": 4.0,
+    "report_only": [
+     "partly",
+     "partly",
+     "yes",
+     "partly",
+     "partly",
+     "partly",
+     "partly"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "yes",
+     "partly",
+     "partly",
+     "partly",
+     "partly"
+    ]
+   },
+   "new": {
+    "score": 4.0,
+    "score_with_b": 4.0,
+    "report_only": [
+     "partly",
+     "partly",
+     "yes",
+     "partly",
+     "partly",
+     "partly",
+     "partly"
+    ],
+    "with_b": [
+     "partly",
+     "partly",
+     "yes",
+     "partly",
+     "partly",
+     "partly",
+     "partly"
+    ]
+   }
+  }
+ }
+}

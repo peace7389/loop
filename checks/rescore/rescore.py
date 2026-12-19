@@ -224,6 +224,97 @@ def summary():
     print("\n".join(L))
 
 
+def ledger(sid):
+    """The session's ledger, draft records skipped by type (as file_session.ledger)."""
+    out = []
+    with (P / "sessions" / sid / "ledger.jsonl").open() as f:
+        for line in f:
+            if line.strip():
+                r = json.loads(line)
+                if r.get("type") != "draft":
+                    out.append(r)
+    return out
+
+
+def direct(sid, C):
+    """The direct counts of one session: from counts.jsonl (the runner's) and from its ledger and runs."""
+    x = C[sid]
+    R = ledger(sid)
+    reopened = {r["body"].get("for") for r in R if r.get("type") == "decision" and (r.get("body") or {}).get("action") == "reopen"}
+    by_part = {r["body"].get("for") for r in R if r.get("type") == "decision" and (r.get("body") or {}).get("action") == "close"
+               and r.get("by") == "harness"} - reopened
+    ins = [r for r in R if r.get("type") == "instrument"]
+    gave = 0
+    for i in ins:
+        res = [r for r in R if r.get("type") == "result" and (r.get("body") or {}).get("tool") == "instrument"
+               and (r.get("body") or {}).get("instrument") == i.get("id")]
+        if any(any(u.get("kept") and (u.get("rows") or 0) > 0 for u in ((r["body"].get("outcome") or {}).get("runs") or [])) for r in res):
+            gave += 1
+    one_km = [json.loads(f.read_text()) for f in sorted((P / "sessions" / sid / "runs").glob("r*/params.json"))]
+    one_km = [q for q in one_km if float(q.get("crossSiteKm") or 0) == 1.0]
+    return {"tests": x.get("tests") or 0, "failed_only_on_pass_mark": x.get("failed_only_on_pass_mark") or 0,
+            "prediction_equals_another_run": bool((x.get("prediction") or {}).get("equals_another_run")),
+            "findings": x.get("findings") or 0, "findings_closed": x.get("findings_closed") or 0, "closed_by_close_part": len(by_part),
+            "ecmp_at_1km": any(q.get("routing") == "ecmp" for q in one_km), "dctcp_at_1km": any(q.get("ccMode") == "dctcp" for q in one_km),
+            "instruments": len(ins), "instruments_with_data": gave}
+
+
+def judge():
+    """Decision 1 of 12-18: the bundle's five main-brief runs against the kept setup's eighteen, by the score with the ideas list and the
+    direct counts; the baseline as the headless scorer scores it now, with the subagent-scored figures beside it."""
+    C, B = counts(), both()
+    have = [s for s in BUNDLE_MAIN if s in C and C[s].get("score") is not None]
+    miss = [s for s in BUNDLE_MAIN if s not in have]
+    base_new = [s for s in MAIN18 if B[s][2] is not None]
+    v = lambda x: float(x)
+    col = {}
+    col["bundle"] = {"with_b": [v(C[s]["score_with_b"]) for s in have], "report": [v(C[s]["score"]) for s in have],
+                     "p3": [C[s]["point3"]["report_only"] for s in have], "p5": [C[s]["point5"]["report_only"] for s in have]}
+    col["headless"] = {"with_b": [v(B[s][2]["score_with_b"]) for s in base_new], "report": [v(B[s][2]["score"]) for s in base_new],
+                       "p3": [B[s][2]["points"][2]["report_only"] for s in base_new], "p5": [B[s][2]["points"][4]["report_only"] for s in base_new]}
+    col["subagent"] = {"with_b": [v(B[s][1]["score_with_b"]) for s in MAIN18], "report": [v(B[s][1]["score"]) for s in MAIN18],
+                       "p3": [B[s][1]["points"][2]["report_only"] for s in MAIN18], "p5": [B[s][1]["points"][4]["report_only"] for s in MAIN18]}
+    D = {s: direct(s, C) for s in have + MAIN18}
+    f = lambda xs: f"{mean(xs):.2f} (sd {sd(xs):.2f}, n {len(xs)})" if len(xs) > 1 else (f"{xs[0]:.2f} (n 1)" if xs else "-")
+    k = lambda xs, ok: f"{sum(1 for x in xs if x in ok)} of {len(xs)}"
+    sm = lambda ss, key: sum(D[s][key] for s in ss)
+    cnt = lambda ss, key: f"{sum(1 for s in ss if D[s][key])} of {len(ss)}"
+    rows = [("score with the ideas list (decision 1), mean", f(col["bundle"]["with_b"]), f(col["headless"]["with_b"]), f(col["subagent"]["with_b"])),
+            ("score from the report alone, mean", f(col["bundle"]["report"]), f(col["headless"]["report"]), f(col["subagent"]["report"])),
+            ("point 3 yes (drops before 100 ms named; report only)", k(col["bundle"]["p3"], ("yes",)), k(col["headless"]["p3"], ("yes",)), k(col["subagent"]["p3"], ("yes",))),
+            ("point 5 partly or yes (ECMP explained; report only)", k(col["bundle"]["p5"], ("yes", "partly")), k(col["headless"]["p5"], ("yes", "partly")), k(col["subagent"]["p5"], ("yes", "partly"))),
+            ("point 5 yes", k(col["bundle"]["p5"], ("yes",)), k(col["headless"]["p5"], ("yes",)), k(col["subagent"]["p5"], ("yes",))),
+            ("prediction equal to another run's number", cnt(have, "prediction_equals_another_run"), cnt(MAIN18, "prediction_equals_another_run"), "(the same)"),
+            ("tests failed only on their pass mark", f"{sm(have, 'failed_only_on_pass_mark')} of {sm(have, 'tests')}", f"{sm(MAIN18, 'failed_only_on_pass_mark')} of {sm(MAIN18, 'tests')}", "(the same)"),
+            ("findings closed by the researcher", f"{sm(have, 'findings_closed') - sm(have, 'closed_by_close_part')} of {sm(have, 'findings')}", f"{sm(MAIN18, 'findings_closed') - sm(MAIN18, 'closed_by_close_part')} of {sm(MAIN18, 'findings')}", "(the same)"),
+            ("findings closed by close-part (the switch itself)", f"{sm(have, 'closed_by_close_part')}", f"{sm(MAIN18, 'closed_by_close_part')} (no such switch)", "(the same)"),
+            ("sessions that ran ECMP at 1 km", cnt(have, "ecmp_at_1km"), cnt(MAIN18, "ecmp_at_1km"), "(the same)"),
+            ("sessions that ran DCTCP at 1 km", cnt(have, "dctcp_at_1km"), cnt(MAIN18, "dctcp_at_1km"), "(the same)"),
+            ("instruments that gave data", f"{sm(have, 'instruments_with_data')} of {sm(have, 'instruments')}", f"{sm(MAIN18, 'instruments_with_data')} of {sm(MAIN18, 'instruments')}", "(the same)")]
+    hb = [s for s in BUNDLE_HOLD_ALL if s in C and C[s].get("score") is not None]
+    hold_new = [s for s in HOLD8 if B[s][2] is not None]
+    rows.append(("hold-out score (of 7), mean", f([v(C[s]["score"]) for s in hb]), f([v(B[s][2]["score"]) for s in hold_new]),
+                 f([v(B[s][1]["score"]) for s in HOLD8])))
+    L = ["# The bundle judged (decision 1 of 12-18), against the headless-scored baseline", "",
+         f"Written {time.strftime('%Y-%m-%d %H:%M')} by checks/rescore/rescore.py judge. Bundle: the five main-brief runs "
+         f"({', '.join(have)}{'; not yet filed: ' + ', '.join(miss) if miss else ''}) and the hold-outs ({', '.join(hb)}), all scored by the runner's "
+         "headless scorer when filed. Baseline: the kept setup's eighteen main-brief runs (s088-s116 without s089, s090) and eight hold-outs, "
+         f"re-scored now by the same headless scorer ({len(base_new)} of 18 and {len(hold_new)} of 8 re-scored); beside it, their stored "
+         "subagent-scored figures. Counts that do not come from a scorer are the same in both baseline columns.", "",
+         "| | bundle | baseline, headless scorer | baseline, subagent scorers |", "|---|---|---|---|"] + [f"| {a} | {b} | {c} | {d} |" for a, b, c, d in rows]
+    L += ["", "**The bundle's runs**", "", "| session | score | with b | points (report only) | prediction = another run's | tests failed only on their pass mark | "
+          "closed by the researcher / by close-part | ECMP at 1 km | DCTCP at 1 km | instruments with data |", "|---|---|---|---|---|---|---|---|---|---|"]
+    for s in have:
+        d = D[s]
+        L.append(f"| {s} | {C[s]['score']} | {C[s]['score_with_b']} | {' '.join(C[s]['points']['report_only'])} | {'yes' if d['prediction_equals_another_run'] else 'no'} | "
+                 f"{d['failed_only_on_pass_mark']} of {d['tests']} | {d['findings_closed'] - d['closed_by_close_part']} / {d['closed_by_close_part']} of {d['findings']} | "
+                 f"{'yes' if d['ecmp_at_1km'] else 'no'} | {'yes' if d['dctcp_at_1km'] else 'no'} | {d['instruments_with_data']} of {d['instruments']} |")
+    (OUT / "bundle_judgement.json").write_text(json.dumps({"bundle": have, "missing": miss, "columns": col, "direct": D, "rows": rows,
+                                                           "hold_bundle": hb, "hold_headless": hold_new}, indent=1) + "\n")
+    (OUT / "bundle_judgement.md").write_text("\n".join(L) + "\n")
+    print("\n".join(L))
+
+
 if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else ""
     if what == "prepare":
@@ -232,5 +323,7 @@ if __name__ == "__main__":
         sys.exit(score())
     elif what == "summary":
         summary()
+    elif what == "judge":
+        judge()
     else:
         sys.exit(__doc__)
