@@ -537,3 +537,20 @@ trafficSeed changed, beside the spread with both; and the same rule (twice the s
 applied to the seed-only spread, beside 0.01. No tolerance and no option is adopted, and the keys of the new briefs are not copied (the
 operator). Files: checks/rounds_plan/split_seed_runs.py, split_seed_runs.json, split_seed_summary.md; run folders under
 ~/research/tools/rounds_plan/split_seed_runs/.
+
+**Split results** (12-19 02:16; checks/rounds_plan/split_seed_summary.md and split_seed_runs.json; 28 of 28 runs, none failed; the runs
+with seed 7 (main) and seed 2 (hold-out), trafficSeed 1, reproduce the stored s110 r013 and s106 r011 exactly). Spread of goodput_frac
+(standard deviation over 8 runs; lowest to highest):
+
+| brief, default at 1,000 km | only seed changed | only trafficSeed changed | both changed |
+|---|---|---|---|
+| main | 0.121 (0.503-0.842) | 0.053 (0.662-0.805) | 0.087 (0.488-0.758) |
+| hold-out | 0.015 (0.465-0.508) | 0.067 (0.471-0.638) | 0.053 (0.471-0.639) |
+
+- Main brief: the simulator's own random numbers move the outcome most. With the same traffic, goodput runs from 0.503 to 0.842, and on
+  seeds 3 and 6 a flow stops (slowest_flow_frac 0.000; seed 3's local share 0.283). Seed 7, the stored s110 r013, happened to sit close to
+  seed 1 (0.755 against 0.758); seeds 3 and 6 do not (0.503, 0.578).
+- Hold-out brief: the traffic pattern moves it most; with the same traffic, goodput stays within 0.465-0.508 and the local share within
+  0.208-0.217.
+- The rule of §8 applied to the seed-only spread (goodput / local / cross-site / slowest flow; each beside 0.01): main 0.245 / 0.370 /
+  0.195 / 0.585; hold-out 0.030 / 0.010 / 0.060 / 0.020. Nothing adopted (the operator).

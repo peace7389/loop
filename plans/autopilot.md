@@ -170,7 +170,10 @@ question tested'; jobs of the single call counted against today; first rounds se
 after it; runner pauses after it); keys copied unopened. SEED RUNS (the 'same' tolerance, rule in the plan §8, fixed before the runs):
 48 runs, nice 19, at most 16 at once, tmux `seedruns`; DONE 01:57 (48/48, seed 1 reproduces): at 1,000 km the seed moves
 goodput by up to 0.27 (main default 0.488-0.758, seed 1 the highest); the rule's tolerances are 0.02-0.525 and would read 110 of 228
-stored runs 'same'; adoption WAITS for the operator (plan §8 Results). Draft notes: baseline: 94.4% of open/parked findings already named by F id in the researcher's own lines, explained only
+stored runs 'same'; adoption WAITS for the operator (plan §8 Results). SPLIT DONE 02:16: main brief = the simulator's
+own seed moves goodput most (same traffic: 0.503-0.842, a flow stops on 2 of 8); hold-out = the traffic pattern (seed only:
+0.465-0.508); seed-only tolerances main 0.245/0.370/0.195/0.585, hold-out 0.030/0.010/0.060/0.020; nothing adopted, keys not
+copied (the operator). Draft notes: baseline: 94.4% of open/parked findings already named by F id in the researcher's own lines, explained only
 5.8% by F id / 43.2% by record matching; facts raised 20.8 a session, 79% supervisor; 6 rounds x 16 ~ 78 min; longest message ~121k chars).
 Answer to the question (checked in bundle's runner.py trouble(), called for the newest session at every check): yes, ONE session that
 ends with a non-zero return code, a new Traceback in its log, session.json how harness/model server error, or no report (report.json +
