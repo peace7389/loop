@@ -173,7 +173,13 @@ goodput by up to 0.27 (main default 0.488-0.758, seed 1 the highest); the rule's
 stored runs 'same'; adoption WAITS for the operator (plan §8 Results). SPLIT DONE 02:16: main brief = the simulator's
 own seed moves goodput most (same traffic: 0.503-0.842, a flow stops on 2 of 8); hold-out = the traffic pattern (seed only:
 0.465-0.508); seed-only tolerances main 0.245/0.370/0.195/0.585, hold-out 0.030/0.010/0.060/0.020; nothing adopted, keys not
-copied (the operator). Draft notes: baseline: 94.4% of open/parked findings already named by F id in the researcher's own lines, explained only
+copied (the operator).
+RE-SCORE (the operator 12-19 ~16:00, before judging the bundle; checks/rescore/rescore.py, written before the calls): the runner's headless
+scorer (file_session.py's command, prompt word for word but for the folder) on the stored blind inputs, renamed, in fresh folders holding only
+the key and the inputs (~/research/tools/autopilot/blind2/main with KEY.md, .../length with KEY_length.md): the kept setup's 18 main-brief
+reports (s088-s116 without s089, s090), its 8 hold-outs (s091-s115, s097 gave none) and s118, s121: 28 calls, 4 at a time, about $20-30,
+stop at a usage-limit message. Old and new per report and per point, mean difference per brief. Then JUDGE THE BUNDLE (decision 1) against
+the headless-scored baseline with the subagent-scored figures beside it; findings closed by close-part apart. Draft notes: baseline: 94.4% of open/parked findings already named by F id in the researcher's own lines, explained only
 5.8% by F id / 43.2% by record matching; facts raised 20.8 a session, 79% supervisor; 6 rounds x 16 ~ 78 min; longest message ~121k chars).
 Answer to the question (checked in bundle's runner.py trouble(), called for the newest session at every check): yes, ONE session that
 ends with a non-zero return code, a new Traceback in its log, session.json how harness/model server error, or no report (report.json +
