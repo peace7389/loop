@@ -554,3 +554,20 @@ with seed 7 (main) and seed 2 (hold-out), trafficSeed 1, reproduce the stored s1
   0.208-0.217.
 - The rule of §8 applied to the seed-only spread (goodput / local / cross-site / slowest flow; each beside 0.01): main 0.245 / 0.370 /
   0.195 / 0.585; hold-out 0.030 / 0.010 / 0.060 / 0.020. Nothing adopted (the operator).
+
+**Decided 12-19 (the operator):** hold-out brief: option 2. Seed 1 stays, and each routing gets the seed-only tolerance of the rule: twice
+its larger seed-only spread across 1 km and 1,000 km (and 300 km, added at my proposal: the steep part, 240-400 km, where its sessions
+compare most), rounded up to 0.005, at least 0.005. adaptive_short gets its own, from its runs at 1,000 km. The values: below, once measured.
+Main brief: not decided.
+
+**Seed only, per setting** (the operator 12-19 ~16:00; written here before the runs): only `seed` changes, trafficSeed stays 1; nice 19, at
+most 16 at once, outside any session. Hold-out: its default at 1 km and adaptive_short at 1,000 km, seeds 2-8; its default at 300 km, seeds
+1-8 (with the split runs' default at 1,000 km: 22 runs). Main: its eight settings (adaptive and ecmp x dcqcn, dctcp, hpcc, timely) at 1,000
+km and at 1 km, seeds 1-8 (adaptive + dcqcn at 1,000 km from the split runs: 120 runs). Seed 1 is checked against a stored run of the same
+settings where one exists (ecmp + hpcc and ecmp + timely at 1 km have none). Reported: per setting the mean, spread and range of the four
+shares; the order of the eight settings by goodput on each seed; and the main key's five rows checked on every seed, by criteria fixed
+before the runs and each checked on the key's own seed-1 runs (s078's): CRITERIA in checks/rounds_plan/seed_only_runs.py. Two of my
+first drafts failed on seed 1 and were changed before any run (the start-up cut measured over 10 ms, not as 0.95; the ECMP flows' shares
+are shown, not judged). Point 2's marks at the server ports cannot be checked (no run records marks by port without a probe). The key and
+the briefs are not changed. Files: checks/rounds_plan/seed_only_runs.py, seed_only_runs.json, seed_only_summary.md; run folders under
+~/research/tools/rounds_plan/seed_only_runs/.
