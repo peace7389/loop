@@ -528,3 +528,12 @@ copied runs exactly, so the rule's tolerances stand as computed):
 - Reading: the rule measures how much one configuration varies between seeds; inside a session every run uses seed 1 and repeats exactly.
   Its tolerances are 2 to 50 times 0.01, and under them most comparisons would read "same". Whether to adopt them is the operator's
   decision (open, 12-19).
+
+**Split** (the operator 12-19, after the results; written here before the runs): which seed moves the outcome. For the main default at
+1,000 km (s116 r001's settings) and the hold-out default at 1,000 km (s118 r001's): seeds 2 to 8 with trafficSeed 1 (only seed changed),
+and trafficSeed 2 to 8 with seed 1 (only trafficSeed changed): 28 runs, nice 19, at most 16 at once, outside any session. Each spread is
+over 8 runs (with seed 1 and trafficSeed 1, the copied run). Reported: the spread of each share with only seed changed and with only
+trafficSeed changed, beside the spread with both; and the same rule (twice the spread, rounded up to a multiple of 0.005, at least 0.005)
+applied to the seed-only spread, beside 0.01. No tolerance and no option is adopted, and the keys of the new briefs are not copied (the
+operator). Files: checks/rounds_plan/split_seed_runs.py, split_seed_runs.json, split_seed_summary.md; run folders under
+~/research/tools/rounds_plan/split_seed_runs/.
