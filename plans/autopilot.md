@@ -46,7 +46,8 @@ The operator, 12-18 ~19:35, three more conditions before the bundle goes live (v
 > one of us looks.
 > 3. --not-yet-run: for a range setting such as crossSiteKm, list only the brief's named values, not every value.
 
-Status of these: [~] 1: TOOL BUILT AND PROVEN 12-18 (bundle-crash-replay 5ddd0191, pushed; only adds checks/after_s116/crash_replay.py;
+Status of these: ALL THREE MET before go-live 12-18 20:59 (condition 2 fired for real at s128, 12-20 02:39; condition 3 seen in the turn
+messages of s120, s125 and s126, which list only crossSiteKm=1). History: [~] 1: TOOL BUILT AND PROVEN 12-18 (bundle-crash-replay 5ddd0191, pushed; only adds checks/after_s116/crash_replay.py;
 run with /home/chunguck.kim/miniforge3/bin/python3 -I from checks/after_s116: `crash_replay.py SCRATCH s104,s111,s106,s112 --body
 ../autopilot/current_setup.json --keep-open on ...`, ~2 s a session, s106 11 s): own flags reproduce every ledger record (507/507,
 472/472, 455/455, 404/404, 0 fallbacks); kept setup + keep_open + shown_same_answer: all four PASS; s090 on the pre-fix tree raises
@@ -57,7 +58,7 @@ tree with every switch on for s104 (instruments), s111 (report retries), s106, s
 main · [ ] 2: sent to the bundle-runner builder (PAUSE with a reason line on a non-zero exit, a new Traceback or no report) ·
 [ ] 3: sent to the bundle-turn-lines builder (named values only; a range with none is left out).
 
-**PENDING (12-18 ~20:05): the operator asked "Review this after finishing" over a design (verbatim below).** After the bundle is
+**DONE (was PENDING 12-18 ~20:05; written and decided: plans/2026-12-18-rounds-plan.md): the operator asked "Review this after finishing" over a design (verbatim below).** After the bundle is
 integrated and deployed: EVALUATE it (judge, point out problems; "review this" = evaluate and ask before acting), and write the plan
 it asks for (design only, plans/<date>-rounds-plan.md; nothing built until after the bundle's five runs), with the row for three stored
 runs (a healthy one, an HPCC collapse, a DCTCP run) and estimates of the session's length and its longest message.
@@ -187,6 +188,11 @@ whitespace; 37 such cut answers in 3,137 calls since s089, all the researcher's,
 error. Lifting PAUSE was refused to me by the auto-mode check: the operator lifts it (rm checks/autopilot/PAUSE). Fix options for the
 operator: vLLM 0.32 sets disable_any_whitespace only for the whole server (restart on GPUs 6-7, compact JSON for both agents), or the
 harness tries a cut last-turn report a third time.
+REVIEW 12-20 (plans/2026-12-20-review-plan-so-far.md; counts: checks/plan_review/switch_counts.py): the judgement CORRECTED:
+shown-same-answer works (its refusal: 35 in 20 of 26 earlier sessions, 0 in 11; it never targeted copied predictions, and nothing in
+the bundle does); keep-open acts (10 ideas kept open in 6 of 11); point 4's gain rests on the researcher's own `compared` whys. No
+effect on their targets: not-yet-run and gap-limit. close-part closed 13 findings, 3 of them a session's main finding on one part.
+The pause of 02:39 reached nobody (seen 11:05, still on 12:33).
 RE-SCORE (the operator 12-19 ~16:00, before judging the bundle; checks/rescore/rescore.py, written before the calls): the runner's headless
 scorer (file_session.py's command, prompt word for word but for the folder) on the stored blind inputs, renamed, in fresh folders holding only
 the key and the inputs (~/research/tools/autopilot/blind2/main with KEY.md, .../length with KEY_length.md): the kept setup's 18 main-brief
@@ -210,7 +216,7 @@ already start up to 4 at once (s101-s117: median ~200 s at 1-4). Script: scratch
 
 **Status of the work** (update each line as it moves; newest state wins):
 - [x] The 16 verdicts are in ~/research/tools/autopilot/blind/scores/ (36 files), 12-18 19:07.
-- [ ] 2. Merge shown-same-form (5acbee4, the box of --shown-same-answer; committed, unchecked) and keep-open-3 (= keep-open-2 + main +
+- [x] 2. MERGED with the bundle 12-18 20:59 (main 07ad47cc). Was: Merge shown-same-form (5acbee4, the box of --shown-same-answer; committed, unchecked) and keep-open-3 (= keep-open-2 + main +
   last-turn-report; every check passed 12-16). Do: merge main into each, run its checks (after_s089/test_shown_same.py, the keep-open
   checks, form checks on the branch's own files), then in a gap: PAUSE, merge, restart the live server (tmux `control`, umask 022) and
   the runner (runner.py's SWITCHES), delete PAUSE. Switches stay off until the bundle starts.
@@ -229,14 +235,14 @@ already start up to 4 at once (s101-s117: median ~200 s at 1-4). Script: scratch
   _measured, record_line, picture_block, evidence_pictured (+2.4-5.7% ledger text); not in check rule arithmetic, instrument outputs,
   the report appendix, ratios, max_gap_age_ms. 0 instruction chars. test_turn_lines 45 checks PASS (off: 2,369 texts byte-for-byte).
   Was: 3b. --not-yet-run: each turn's message lists the brief's settings (knob combinations) no simulation has run yet.
-- [ ] 3c. --gap-limit: reorder gaps shown against reorderPkts (for example "29609 of 262144 (11%)") wherever a gap is given.
+- [x] 3c (built with 3b, above). --gap-limit: reorder gaps shown against reorderPkts (for example "29609 of 262144 (11%)") wherever a gap is given.
 - [x] 3d+3e BUILT 12-18 (branch bundle-names 842685da, pushed): --evidence-checks (needs --change-fixed) and --run-labels (needs
   --instruments); 0 instruction chars; checks/after_s116/test_names.py + replay_names.py 40/40; off = byte-for-byte on 18 reports, 13 instrument
   requests, 592 texts; on: s106 accepted at once (C11 -> S14,S15; C12 -> S16,S17), s101 I1 -> r001+r005, s104 I2 -> r002, s108 I1 -> r001.
   Integration notes: every builder edits the one-line session.json flags dict (keep both); with --run-labels the supervisor's review still
   shows names as written. Was: 3d. the evidence-id fix: a check's C id in beyond_brief's evidence is read as its experiment's simulations (s106 N62). No switch
   needed if it only accepts what was refused; check on s106's last answer.
-- [ ] 3e. instruments accept a run's label (and a label that holds a run id); a wrong name among right ones does not stop the right ones.
+- [x] 3e (built with 3d, above). instruments accept a run's label (and a label that holds a run id); a wrong name among right ones does not stop the right ones.
 - [x] 3f BUILT 12-18 (branch bundle-close-part 605c4ee8, pushed): --close-part (needs --test-look). The look's 'part' named no finding,
   so with it on the supervisor's look at a HELD test whose idea has open findings tied to it (through decisions' refs, revises/beside)
   lists them and its schema gets `finding` (listed ids or none); the harness closes that finding (a harness decision, refs V and G).
@@ -276,7 +282,7 @@ already start up to 4 at once (s101-s117: median ~200 s at 1-4). Script: scratch
   THIS CONVERSATION is not in tmux (it runs under the ssh login): tmux `cc-main` waits for it to close and then resumes it
   (claude --resume 88390d52-19dd-4f43-89a3-fa414185e020). After such a resume, background helpers and waiters of the old window are gone:
   check the rounds-plan writer's output (scratchpad rounds-plan.md; restart it if missing) and re-arm a waiter if wanted.
-- [ ] 4. The bundle: all of the above plus --shown-same-answer and --keep-open on, in checks/autopilot/current_setup.json, changed only
+- [x] 4. JUDGED 12-19 17:50, corrected 12-20 (plans/2026-12-20-review-plan-so-far.md, section 3). The bundle: all of the above plus --shown-same-answer and --keep-open on, in checks/autopilot/current_setup.json, changed only
   between sessions; five main-brief runs, the hold-out every third as now; then judge by decision 1.
 - [x] 5 + condition 2 BUILT 12-18 (branch bundle-runner fd9afb53, pushed): runner.py pause rule ALWAYS ON (non-zero return code, a new
   Traceback, session.json how 'harness error'/'model server error', no report, or its own stuck stop -> PAUSE with one line + log, start

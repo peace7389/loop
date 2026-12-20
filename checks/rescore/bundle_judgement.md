@@ -58,3 +58,21 @@ compared, so a single p near 0.05 is weak evidence.
 - **My reading:** keep the bundle as the setup. It is better or equal on the main brief, and the hold-out is not shown to be worse. Three
   of its parts show no effect or the wrong direction: not-yet-run, shown-same-answer and gap-limit. What to do with them is the operator's
   decision, since decision 4 runs the switches as one bundle. Nothing has been changed; s126 runs the bundle.
+
+## Correction (12-20; the text above is kept as written on 12-19)
+
+Two errors in the reading above, found in the review of 12-20 (plans/2026-12-20-review-plan-so-far.md; counts from
+checks/plan_review/switch_counts.py):
+
+1. "so --shown-same-answer did not move it" is wrong. That switch never targeted copied predictions. It removes the refusal of a
+   reading claim on a guess written in the same answer ("guess must be one of your guesses on record"): 35 such refusals in 20 of the
+   26 kept-setup sessions (s088-s116), 0 in the 11 bundle sessions (s118-s128). It works. No part of the bundle targets copied
+   predictions (--prediction-source did, and was turned off on 12-15 after no effect in two runs).
+2. --keep-open was not judged. It acts: 10 ideas kept open beside their revision, in 6 of the 11 bundle sessions.
+
+Also checked: point 4's gain (3 of 5 against 1 of 17) rests on the researcher's own words. In all three reports scored yes, the
+researcher's `why` on the DCTCP line of `compared` says the share climbs; in s122 and s125 nothing else in the report does. The
+numbers on those lines are the harness's, as designed.
+
+So the reading becomes: two parts show no effect on their targets, not-yet-run and gap-limit. The recommendation (keep the bundle)
+stands. With s126 the main brief's score with the ideas list is 2.67 over six runs (s128 gave no report); the hold-out 4.38 over four.
