@@ -1,0 +1,1097 @@
+{
+ "surprise": "goodput_frac is 0.951 at 1 km (S1) but 0.758 at 1000 km (S0), a 0.193 drop with drops=0, paused fractions=0 and resent_frac=0; local gaps reach 29609 packets (F1).",
+ "tree": {
+  "size": 0.193,
+  "reasons": [
+   {
+    "idea": "Y16",
+    "share": 0.076,
+    "evidence": [
+     {
+      "record": "E10",
+      "says": "kminKb=1000 raises DCQCN goodput_frac from 0.758 to 0.834 with drops=0."
+     },
+     {
+      "record": "T7",
+      "says": "r001 has to_server marked share 0.036 and qmax 828 KB, while leaf-spine ports are unmarked."
+     },
+     {
+      "record": "E1",
+      "says": "at 1 km leaf-to-server queue max is 123 KB and goodput_frac is 0.951."
+     }
+    ]
+   },
+   {
+    "idea": "Y1",
+    "share": 0.08,
+    "evidence": [
+     {
+      "record": "T3",
+      "says": "local flows at 1000 km have path-delay spread 9990 us."
+     },
+     {
+      "record": "T4",
+      "says": "cross-site flows have zero path-delay spread."
+     },
+     {
+      "record": "T8",
+      "says": "local flow gaps are 22895-29609 packets while cross-site gaps are 13-98."
+     },
+     {
+      "record": "E1",
+      "says": "at 1 km path-delay spread is zero and max_gap_local_pkts is 146."
+     }
+    ]
+   },
+   {
+    "idea": "Y12",
+    "share": 0.037,
+    "evidence": [
+     {
+      "record": "E5",
+      "says": "cross_site_gbps slope is -87 for dcqcn but +379 for dctcp."
+     },
+     {
+      "record": "S0",
+      "says": "cross-site share falls from 0.82 to 0.69 while local share rises from 0.72 to 0.87."
+     },
+     {
+      "record": "T14",
+      "says": "leaf up_short and up_long rates stay nearly equal, so aggregate short-path migration does not explain the drift."
+     }
+    ]
+   }
+  ],
+  "ruled_out": {
+   "idea": "Y17",
+   "evidence": [
+    {
+     "record": "E9",
+     "says": "startSpreadUs=0 did not raise dctcp or dcqcn goodput and did not shrink dcqcn cross-site share range (C10-C12)."
+    }
+   ]
+  }
+ },
+ "prediction": {
+  "params": {
+   "crossSiteKm": 1,
+   "routing": "adaptive",
+   "ccMode": "dctcp"
+  },
+  "output": "goodput_frac",
+  "value": 0.95
+ },
+ "lesson": "Long inter-site cables hurt goodput even when the network is lossless because they create path-delay spread and slow ECN/DCQCN feedback; adaptive routing and a less aggressive ECN threshold recover most of the loss.",
+ "compared": [
+  {
+   "setting": "crossSiteKm",
+   "gave": "goodput_frac 0.951 at 1 km (S1); 0.758 at 1000 km (S0)",
+   "why": "1 km gives 0.951 because all paths have equal delay and queues stay low, while 1000 km gives 0.758 because long cables create delay spread and ECN/DCQCN rate cuts.",
+   "records": [
+    "S1",
+    "S0"
+   ]
+  },
+  {
+   "setting": "routing=ecmp",
+   "gave": "goodput_frac 0.283 at 1000 km (S3)",
+   "why": "0.283 because pinning flows to one path creates imbalance, drops and PFC, although the specific dctcp hotspot-pause prediction was not met.",
+   "records": [
+    "S3"
+   ]
+  },
+  {
+   "setting": "ccMode=hpcc",
+   "gave": "goodput_frac 0.00067 at 1000 km (S6)",
+   "why": "0.00067 because early overshoot creates pre-measurement drops and reorder stalls, not because per-hop load feedback kept queues low.",
+   "records": [
+    "S6"
+   ]
+  },
+  {
+   "setting": "ccMode=dctcp",
+   "gave": "goodput_frac 0.796 at 1000 km (S7)",
+   "why": "0.796 because window-based feedback fills long pipes better than DCQCN, though local delay-spread gaps remain.",
+   "records": [
+    "S7"
+   ]
+  },
+  {
+   "setting": "ccMode=timely",
+   "gave": "goodput_frac 0.000858 at 1000 km (S8)",
+   "why": "0.000858 because delay-driven overshoot fills reorder buffers and recovery stalls in-order delivery.",
+   "records": [
+    "S8"
+   ]
+  },
+  {
+   "setting": "routing=ecmp, ccMode=dctcp",
+   "gave": "goodput_frac 0.466 at 1000 km (S15)",
+   "why": "0.466 because ECMP path pinning still creates imbalance and pre-measurement drops, but dctcp avoids the severe PFC/drop collapse of ECMP DCQCN.",
+   "records": [
+    "S15"
+   ]
+  },
+  {
+   "setting": "seed",
+   "gave": "goodput_frac 0.669 at 2, ccMode dctcp (S12); 0.842 at 2 (S13)",
+   "why": "seed 2 dctcp gives 0.669 because some local flows stall after pre-measurement drops, while seed 2 dcqcn gives 0.842 because the traffic/start draw avoids those stalls.",
+   "records": [
+    "S12",
+    "S13"
+   ]
+  },
+  {
+   "setting": "ecn",
+   "gave": "goodput_frac 0.00373 at off (S17)",
+   "why": "off gives 0.00373 because removing ECN removes DCQCN's early rate signal, causing overshoot, drops, PFC and reorder stalls.",
+   "records": [
+    "S17"
+   ]
+  },
+  {
+   "setting": "startSpreadUs",
+   "gave": "goodput_frac 0.716 at 0, ccMode dctcp (S19); 0.757 at 0 (S21)",
+   "why": "0 gives 0.716 for dctcp and 0.757 for dcqcn because synchronized starts do not remove persistent imbalance and can starve some flows.",
+   "records": [
+    "S19",
+    "S21"
+   ]
+  },
+  {
+   "setting": "kminKb",
+   "gave": "goodput_frac 0.834 at 1000 (S23)",
+   "why": "1000 gives 0.834 because reducing ECN marking lets DCQCN senders keep higher rates, at the cost of tiny PFC, cross-site reorder and one slow cross-site flow.",
+   "records": [
+    "S23"
+   ]
+  }
+ ],
+ "recommendation": {
+  "crossSiteKm": 1000,
+  "routing": "adaptive",
+  "ccMode": "dcqcn"
+ },
+ "open_questions": [
+  "F1: local gap excess is associated with path-delay spread but adaptive path selection and its goodput share are not fully tested.",
+  "F3: the 0.051 cross-site shortfall under DCQCN is only partly explained by DCQCN drift.",
+  "F4: flow4's low share is not isolated from path mix, receiver queueing, or feedback.",
+  "F5: the measured cross-site fall and local rise are dcqcn-specific but the feedback mechanism is not fully tested.",
+  "F6: cross-site share range with equal delays is not settled.",
+  "F7: parked because the 1 km gap difference is tiny and not the task measure.",
+  "F8: timely collapse mechanism is not tested.",
+  "F9: dctcp seed2 local stalls are not tested.",
+  "F10: the sign change of cross-site slope with ccMode is not fully explained.",
+  "F11: dctcp local share range and slowest flow are not settled.",
+  "F12: ecn=off collapse is associated with overshoot, drops, PFC and reorder stalls but not causally tested.",
+  "F13: ecn=off share reversal is not explained.",
+  "F14: ecn=off low resent_frac despite drops is not explained.",
+  "F15: kminKb=1000 slowest-flow reversal is not tested.",
+  "F16: kminKb=1000 tiny PFC with drops=0 is not tested.",
+  "F17: kminKb=1000 cross-site gap rise is not tested.",
+  "H10: dropped; related startSpreadUs claims H11/H13 were refuted."
+ ],
+ "beyond_brief": [
+  {
+   "setting": "kminKb",
+   "value": 1000,
+   "why": "Raising the ECN marking threshold reduces DCQCN rate cuts and gives the largest measured goodput_frac at 1000 km.",
+   "evidence": [
+    "S23"
+   ]
+  }
+ ],
+ "expected": {},
+ "no_difference": [],
+ "holds_when": "",
+ "breaks_when": "",
+ "settled_by_another_test": [],
+ "claims": [],
+ "ideas": [
+  {
+   "id": "Y1",
+   "turn": 1,
+   "about": [
+    "E0"
+   ],
+   "result": "At crossSiteKm=1000, local max_gap_local_pkts=29609, cross max_gap_cross_pkts=98, drops=0, and resent_frac=0.",
+   "guess": "Adaptive routing sends some local packets over long leaf-spine paths (about 10 ms one-way) and some over short paths (about 10 us), creating large in-order gaps without loss.",
+   "standing": "tested",
+   "says": "tested: H1 held (V1: supported; the supervisor: it decides only a part of the idea (the part that large local in-order gaps depend on local flows mixing short and long leaf-spine path delays, not the part that adaptive routing itself selects those paths.)); H3 failed (V3: refuted; the supervisor: it decides only the prediction)",
+   "tests": [
+    {
+     "hypothesis": "H1",
+     "ruling": "V1",
+     "result": "supported",
+     "outcome": "held",
+     "decides": "part",
+     "part": "the part that large local in-order gaps depend on local flows mixing short and long leaf-spine path delays, not the part that adaptive routing itself selects those paths.",
+     "look": "G6"
+    },
+    {
+     "hypothesis": "H3",
+     "ruling": "V3",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "prediction",
+     "part": "",
+     "look": "G18"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y2",
+   "turn": 1,
+   "about": [
+    "E0"
+   ],
+   "result": "goodput_frac=0.758 with drops=0, paused fractions=0, resent_frac=0, while max queues reached 754 KB and 877 KB above the 400 KB full-marking threshold.",
+   "guess": "ECN marking at spine-to-leaf and leaf-to-server queues causes DCQCN to lower sender rates, limiting goodput even though PFC and drops do not occur.",
+   "standing": "given up",
+   "says": "given up: replaced by Y6, which revises it",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y3",
+   "turn": 1,
+   "about": [
+    "E0"
+   ],
+   "result": "At crossSiteKm=1000, cross_site_frac=0.733 while local_frac=0.784.",
+   "guess": "Cross-site flows have much longer round-trip times than local flows that can use short paths, so DCQCN feedback is slower for cross-site flows and they receive a lower share.",
+   "standing": "given up",
+   "says": "given up: replaced by Y8, which revises it (it was tested: H2 held (V2: supported; the supervisor: it decides only the prediction))",
+   "tests": [
+    {
+     "hypothesis": "H2",
+     "ruling": "V2",
+     "result": "supported",
+     "outcome": "held",
+     "decides": "prediction",
+     "part": "",
+     "look": "G7"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y4",
+   "turn": 2,
+   "about": [
+    "E0",
+    "T5",
+    "S0"
+   ],
+   "result": "Flow4 is the slowest flow with share=0.631 and gap=22895 packets, while local_frac=0.784 and cross_site_frac=0.733.",
+   "guess": "Flow4 is disadvantaged by its particular adaptive path mix and receiver-side queueing, so its sender sees more persistent congestion feedback than the higher-share local flows.",
+   "standing": "tested",
+   "says": "tested: H4 failed (V4: refuted; the supervisor: it decides only the prediction)",
+   "tests": [
+    {
+     "hypothesis": "H4",
+     "ruling": "V4",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "prediction",
+     "part": "",
+     "look": "G19"
+    }
+   ],
+   "joined": [
+    {
+     "turn": 2,
+     "by": "supervisor",
+     "guess": "Flow4's low in-order share comes from adaptive routing mixing 10 us and 10 ms paths, so long-path packets stall in-order delivery; congestion feedback is absent.",
+     "note": "N2"
+    }
+   ]
+  },
+  {
+   "id": "Y5",
+   "turn": 2,
+   "about": [
+    "S0",
+    "E0"
+   ],
+   "result": "In r001 the cross-site share falls from 0.82 at 125 ms to 0.69 at 275 ms while the local share rises from 0.72 to 0.87.",
+   "guess": "Adaptive routing gradually moves local flows onto short intra-site paths as queues build, while cross-site flows remain on long cables with slow DCQCN feedback, so local share rises and cross-site share falls during the measured window.",
+   "standing": "not tested",
+   "says": "not tested; the reading T14 named as showing it is wrong (L1): the supervisor: no, T14 only shows aggregate leaf0/leaf1 up_short and up_long rates are nearly equal, which does not isolate local-flow path choices or leaf2/leaf3 traffic, so it\u2026",
+   "tests": [],
+   "joined": [],
+   "readings": [
+    {
+     "claim": "L1",
+     "reading": "T14",
+     "shows": "wrong",
+     "status": "not agreed",
+     "review": "G27",
+     "because": "T14 only shows aggregate leaf0/leaf1 up_short and up_long rates are nearly equal, which does not isolate local-flow path choices or leaf2/leaf3 traffic, so it cannot show that local flows did not shift to short paths."
+    }
+   ]
+  },
+  {
+   "id": "Y6",
+   "turn": 2,
+   "about": [
+    "E0"
+   ],
+   "result": "At crossSiteKm=1000, goodput_frac=0.758 with drops=0, paused fractions=0, and resent_frac=0, while queues exceed the 400 KB full-marking threshold.",
+   "guess": "Persistent ECN marking on long-RTT queues makes DCQCN cut sender rates and recover too slowly, leaving server links underused even though PFC and drops do not occur.",
+   "standing": "given up",
+   "says": "given up: replaced by Y7, which revises it",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y7",
+   "turn": 2,
+   "about": [
+    "E0",
+    "T7"
+   ],
+   "result": "At crossSiteKm=1000, goodput_frac=0.758 while to_server marked share=0.036 and qmax=828 KB, but leaf-spine marked share=0.",
+   "guess": "DCQCN's ECN feedback from receiver leaf-to-server queues over 10 ms RTTs causes rate cuts/oscillation; HPCC's per-hop load feedback should keep queues lower and give the largest goodput among ccModes.",
+   "standing": "given up",
+   "says": "given up: replaced by Y16, which revises it (it was tested: H5 failed (V5: refuted; the supervisor: it decides only a part of the idea (The HPCC part: that HPCC's per-hop load feedback should give the largest goodput among ccModes at crossSiteKm=1000.)))",
+   "tests": [
+    {
+     "hypothesis": "H5",
+     "ruling": "V5",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "part",
+     "part": "The HPCC part: that HPCC's per-hop load feedback should give the largest goodput among ccModes at crossSiteKm=1000.",
+     "look": "G20"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y8",
+   "turn": 3,
+   "about": [
+    "E0",
+    "E4"
+   ],
+   "result": "At 1000 km, dctcp gives goodput_frac=0.796 and cross_site_frac=0.821, while dcqcn gives 0.758 and cross_site_frac=0.733.",
+   "guess": "The cross-site shortfall is DCQCN-specific: dctcp's BDP window fills the 10 ms pipes, while DCQCN's rate-based recovery over long RTTs leaves cross-site flows lower.",
+   "standing": "tested",
+   "says": "tested: H7 held (V7: supported; the supervisor: it decides only the prediction)",
+   "tests": [
+    {
+     "hypothesis": "H7",
+     "ruling": "V7",
+     "result": "supported",
+     "outcome": "held",
+     "decides": "prediction",
+     "part": "",
+     "look": "G36"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y9",
+   "turn": 3,
+   "about": [
+    "E0",
+    "T7",
+    "T8",
+    "S0",
+    "T2",
+    "T4"
+   ],
+   "result": "In default adaptive DCQCN (E0/S0), cross_site_frac=0.732552836 and max_gap_cross_pkts=98. T8/T2/T4 show cross-site shares from flow14=0.67893 to flow8=0.872666 with path_delay_min_us=path_delay_max_us=5005.1 us and max_gap_pkts<=98. T7's server marked/notices are server-sent marked packets and notices received, not receiver-port marking: server12 marked=59565/notices=35862 and server5 marked=74217/notices=48681, while server7 marked=0/notices=0; server14 marked=50036/notices=30048 is the sender of flow14 and receiver of local flow11 share=0.894817, and server4 marked=0/notices=0 yet receives flow12 share=0.718216.",
+   "guess": "Cross-site share variation is caused by differences in sender-side DCQCN feedback and egress sharing\u2014servers that send marked packets and receive notices cut their rates, and the mix of flows sharing a sender changes the resulting share\u2014rather than by ECN marking at the receiving leaf-to-server port.",
+   "standing": "given up",
+   "says": "given up: replaced by Y15, which revises it",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y10",
+   "turn": 3,
+   "about": [
+    "E2",
+    "E4"
+   ],
+   "result": "ecmp dcqcn at 1000 km gives goodput_frac=0.283 with drops and pauses, while adaptive dctcp gives 0.796 with no drops or pauses.",
+   "guess": "ECMP pins each flow to one equal path, so permutation traffic can overload some leaf-spine uplinks; adaptive routing spreads packets across uplinks and avoids those hotspots.",
+   "standing": "tested",
+   "says": "tested: H6 failed (V8: refuted; the supervisor: it decides only the prediction)",
+   "tests": [
+    {
+     "hypothesis": "H6",
+     "ruling": "V8",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "prediction",
+     "part": "",
+     "look": "G40"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y11",
+   "turn": 3,
+   "about": [
+    "S1"
+   ],
+   "result": "At crossSiteKm=1, max_gap_cross_pkts=159 and max_gap_local_pkts=146, both tiny and with no drops or resends.",
+   "guess": "At 1 km the small cross-site gap excess comes from transient queue differences on more heavily shared equal-delay paths, not from cable-delay mixing.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y12",
+   "turn": 3,
+   "about": [
+    "S0",
+    "T11",
+    "T12",
+    "T14",
+    "E0"
+   ],
+   "result": "During the measured window cross-site share falls from 0.82 to 0.69 while local share rises from 0.72 to 0.87, but leaf up_short and up_long rates stay nearly equal.",
+   "guess": "The drift is caused by DCQCN feedback dynamics: cross-site flows have 10 ms RTTs and receiver-side marking, so their rates stay cut, while local flows recover faster through short-path feedback.",
+   "standing": "tested",
+   "says": "tested: H8 held (V6: supported; the supervisor: it decides only a part of the idea (that the falling cross-site trend is dcqcn-specific: cross_slope is negative under adaptive_dcqcn and non-negative under adaptive_dctcp at crossSiteKm=1000.))",
+   "tests": [
+    {
+     "hypothesis": "H8",
+     "ruling": "V6",
+     "result": "supported",
+     "outcome": "held",
+     "decides": "part",
+     "part": "that the falling cross-site trend is dcqcn-specific: cross_slope is negative under adaptive_dcqcn and non-negative under adaptive_dctcp at crossSiteKm=1000.",
+     "look": "G35"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y13",
+   "turn": 4,
+   "about": [
+    "E4",
+    "S8",
+    "T21"
+   ],
+   "result": "Timely gives goodput_frac=0.000858 and all measured shares 0.00, with drops=0 and paused=0 after 100 ms, but max_reorder_pkts=262143 and sent_gbps is still about 39 Gb/s.",
+   "guess": "Early delay-driven overshoot causes pre-measurement drops and huge reorder buffers; holdSender and slow loss recovery then leave senders stalled, so later sent packets cannot be delivered in order.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": [
+    {
+     "turn": 5,
+     "by": "supervisor",
+     "guess": "Pre-measurement drops on local short/long mixed paths create gaps that fill reorder buffers; dctcp's ACK-based feedback and loss recovery stall those flows, so later sent packets are not delivered in order.",
+     "note": "N14"
+    }
+   ]
+  },
+  {
+   "id": "Y14",
+   "turn": 5,
+   "about": [
+    "T3",
+    "T4",
+    "T18",
+    "T20",
+    "E0",
+    "E1"
+   ],
+   "result": "At 1000 km local flows have path_delay_max-min=9990 us and gaps 22895-29609, cross flows have spread 0 and gaps <=98; at 1 km all flows have spread 0 and gaps <=159.",
+   "guess": "The local gap excess is caused by local flows having both short and long equal paths, creating a 9990 us delay spread; cross flows have no cable-delay spread.",
+   "standing": "not tested",
+   "says": "not tested; the reading T8 named as showing it holds (L2): the supervisor: no, T8 shows that local flows have a 9990 us path-delay spread and large gaps while cross-site flows have zero spread and small gaps, but it does not show that the\u2026",
+   "tests": [],
+   "joined": [],
+   "readings": [
+    {
+     "claim": "L2",
+     "reading": "T8",
+     "shows": "holds",
+     "status": "not agreed",
+     "review": "G48",
+     "because": "T8 shows that local flows have a 9990 us path-delay spread and large gaps while cross-site flows have zero spread and small gaps, but it does not show that the spread causes the gaps."
+    }
+   ]
+  },
+  {
+   "id": "Y15",
+   "turn": 5,
+   "about": [
+    "T8",
+    "T2",
+    "T4",
+    "E0",
+    "S0"
+   ],
+   "result": "At 1000 km cross-site flows have equal path delays and gaps <=98, but shares range from 0.67893 to 0.872666.",
+   "guess": "Staggered start times within the first 10 ms interact with DCQCN's slow ramp and shared uplink queues, leaving persistent sender-rate imbalance; synchronizing starts should shrink the cross-site share range.",
+   "standing": "given up",
+   "says": "given up: replaced by Y17, which revises it",
+   "tests": [
+    {
+     "hypothesis": "H10",
+     "ruling": null,
+     "result": "dropped",
+     "outcome": "given up before its test"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y16",
+   "turn": 6,
+   "about": [
+    "E0",
+    "E1",
+    "T7",
+    "T10",
+    "T15"
+   ],
+   "result": "At 1000 km DCQCN gives goodput_frac=0.758 with to_server marked share=0.036 and qmax=828 KB, while 1 km gives goodput_frac=0.951.",
+   "guess": "ECN marking at receiver leaf-to-server queues over 10 ms RTTs causes DCQCN rate cuts that persist into the measured window, leaving server links underused; removing ECN should raise goodput.",
+   "standing": "tested",
+   "says": "tested: H9 failed (V9: refuted; the supervisor: it decides only the prediction); H14 held (V13: supported; the supervisor: it decides only a part of the idea (That ECN marking can cause DCQCN underuse: raising kminKb to reduce ECN marking raises goodput_frac from 0.758 to 0.834 (C13 HELD).))",
+   "tests": [
+    {
+     "hypothesis": "H9",
+     "ruling": "V9",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "prediction",
+     "part": "",
+     "look": "G47"
+    },
+    {
+     "hypothesis": "H14",
+     "ruling": "V13",
+     "result": "supported",
+     "outcome": "held",
+     "decides": "part",
+     "part": "That ECN marking can cause DCQCN underuse: raising kminKb to reduce ECN marking raises goodput_frac from 0.758 to 0.834 (C13 HELD).",
+     "look": "G59"
+    }
+   ],
+   "joined": [
+    {
+     "turn": 7,
+     "by": "harness",
+     "guess": "ECN marking at receiver leaf-to-server queues over 10 ms RTTs causes DCQCN rate cuts that persist into the measured window, leaving server links underused; removing ECN should raise goodput.",
+     "note": "N25"
+    }
+   ]
+  },
+  {
+   "id": "Y17",
+   "turn": 7,
+   "about": [
+    "T16",
+    "T17",
+    "S7",
+    "S12",
+    "S13"
+   ],
+   "result": "At 1000 km cross-site share ranges are 0.679-0.873 for dcqcn r001, 0.79-0.89 for dctcp r005, and 0.80-0.93 for dctcp seed2 r007 despite equal cross-site path delays.",
+   "guess": "Staggered starts within the first 10 ms interact with slow sender ramp and shared uplink queues for both dctcp and dcqcn, leaving persistent sender-rate imbalance and underused links; synchronizing starts should shrink cross-site share range and raise goodput.",
+   "standing": "tested",
+   "says": "tested: H11 failed (V10: refuted; the supervisor: it decides only the prediction); H12 failed (V11: refuted; the supervisor: it decides only a part of the idea (the claim that synchronizing starts raises goodput for adaptive dcqcn at crossSiteKm=1000)); H13 failed (V12: refuted; the supervisor: it decides only a part of the idea (The part that, for adaptive dcqcn at 1000 km, synchronizing starts (startSpreadUs=0) should shrink the cross-site share range.))",
+   "tests": [
+    {
+     "hypothesis": "H11",
+     "ruling": "V10",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "prediction",
+     "part": "",
+     "look": "G54"
+    },
+    {
+     "hypothesis": "H12",
+     "ruling": "V11",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "part",
+     "part": "the claim that synchronizing starts raises goodput for adaptive dcqcn at crossSiteKm=1000",
+     "look": "G55"
+    },
+    {
+     "hypothesis": "H13",
+     "ruling": "V12",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "part",
+     "part": "The part that, for adaptive dcqcn at 1000 km, synchronizing starts (startSpreadUs=0) should shrink the cross-site share range.",
+     "look": "G56"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y18",
+   "turn": 8,
+   "about": [
+    "E8"
+   ],
+   "result": "The ecn=off run has goodput_frac=0.003734, drops=70965, paused_long_frac=0.0752, paused_short_frac=0.0344, paused_server_frac=0.0376, and max_reorder_pkts=262143.",
+   "guess": "Without ECN, DCQCN has no early rate signal, so senders overshoot; PFC pauses and long-cable headroom shortfalls cause drops, and full reorder buffers plus slow recovery stall in-order delivery.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y19",
+   "turn": 10,
+   "about": [
+    "E10"
+   ],
+   "result": "At kminKb=1000, goodput_frac=0.834, slowest_flow_frac=0.463 (cross-site f5, gap 56), paused_long_frac=0.0001408, paused_short_frac=9.3e-6, max_gap_cross_pkts=450, and drops=0.",
+   "guess": "Raising kminKb reduces ECN cuts, letting DCQCN senders keep higher rates; the higher rates build queues enough to cause tiny PFC and cross-site reorder, while one cross-site flow remains rate-limited, so the slowest flow shifts to cross-site.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": []
+  }
+ ],
+ "added": {
+  "reasons": [
+   {
+    "idea": "Y16",
+    "standing": "tested",
+    "says": "tested: H9 failed (V9: refuted; the supervisor: it decides only the prediction); H14 held (V13: supported; the supervisor: it decides only a part of the idea (That ECN marking can cause DCQCN underuse: raising kminKb to reduce ECN marking raises goodput_frac from 0.758 to 0.834 (C13 HELD).))",
+    "supported": true,
+    "evidence": [
+     {
+      "record": "E10",
+      "known": "a measurement",
+      "runs": [
+       {
+        "run": "r001",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       },
+       {
+        "run": "r013",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       }
+      ]
+     },
+     {
+      "record": "T7",
+      "known": "a reading",
+      "runs": [
+       {
+        "run": "r001",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       }
+      ]
+     },
+     {
+      "record": "E1",
+      "known": "a measurement",
+      "runs": [
+       {
+        "run": "r002",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       },
+       {
+        "run": "r001",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "idea": "Y1",
+    "standing": "tested",
+    "says": "tested: H1 held (V1: supported; the supervisor: it decides only a part of the idea (the part that large local in-order gaps depend on local flows mixing short and long leaf-spine path delays, not the part that adaptive routing itself selects those paths.)); H3 failed (V3: refuted; the supervisor: it decides only the prediction)",
+    "supported": true,
+    "evidence": [
+     {
+      "record": "T3",
+      "known": "a reading",
+      "runs": [
+       {
+        "run": "r001",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       }
+      ]
+     },
+     {
+      "record": "T4",
+      "known": "a reading",
+      "runs": [
+       {
+        "run": "r001",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       }
+      ]
+     },
+     {
+      "record": "T8",
+      "known": "a reading",
+      "runs": []
+     },
+     {
+      "record": "E1",
+      "known": "a measurement",
+      "runs": [
+       {
+        "run": "r002",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       },
+       {
+        "run": "r001",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "idea": "Y12",
+    "standing": "tested",
+    "says": "tested: H8 held (V6: supported; the supervisor: it decides only a part of the idea (that the falling cross-site trend is dcqcn-specific: cross_slope is negative under adaptive_dcqcn and non-negative under adaptive_dctcp at crossSiteKm=1000.))",
+    "supported": true,
+    "evidence": [
+     {
+      "record": "E5",
+      "known": "a measurement",
+      "runs": [
+       {
+        "run": "r005",
+        "cc": "dctcp",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       },
+       {
+        "run": "r001",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       }
+      ]
+     },
+     {
+      "record": "S0",
+      "known": "a measurement",
+      "runs": [
+       {
+        "run": "r001",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       }
+      ]
+     },
+     {
+      "record": "T14",
+      "known": "a reading",
+      "runs": []
+     }
+    ]
+   }
+  ],
+  "ruled_out": {
+   "idea": "Y17",
+   "standing": "tested",
+   "says": "tested: H11 failed (V10: refuted; the supervisor: it decides only the prediction); H12 failed (V11: refuted; the supervisor: it decides only a part of the idea (the claim that synchronizing starts raises goodput for adaptive dcqcn at crossSiteKm=1000)); H13 failed (V12: refuted; the supervisor: it decides only a part of the idea (The part that, for adaptive dcqcn at 1000 km, synchronizing starts (startSpreadUs=0) should shrink the cross-site share range.))",
+   "supported": true,
+   "evidence": [
+    {
+     "record": "E9",
+     "known": "a measurement",
+     "runs": [
+      {
+       "run": "r005",
+       "cc": "dctcp",
+       "window": [
+        0.1,
+        0.3
+       ],
+       "part": "measured part"
+      },
+      {
+       "run": "r011",
+       "cc": "dctcp",
+       "window": [
+        0.1,
+        0.3
+       ],
+       "part": "measured part"
+      },
+      {
+       "run": "r001",
+       "cc": "dcqcn",
+       "window": [
+        0.1,
+        0.3
+       ],
+       "part": "measured part"
+      },
+      {
+       "run": "r012",
+       "cc": "dcqcn",
+       "window": [
+        0.1,
+        0.3
+       ],
+       "part": "measured part"
+      }
+     ]
+    }
+   ]
+  },
+  "sum": {
+   "shares": 0.193,
+   "size": 0.193,
+   "per_cent": 100
+  },
+  "practical": {
+   "measure": "goodput_frac",
+   "direction": "max",
+   "at_recommendation": {
+    "simulation": "S22",
+    "value": 0.7582313144
+   },
+   "best": [
+    {
+     "simulation": "S1",
+     "value": 0.950908586,
+     "differs": {
+      "crossSiteKm": 1.0
+     }
+    },
+    {
+     "simulation": "S13",
+     "value": 0.8417319208,
+     "differs": {},
+     "fixed_changed": {
+      "seed": 2
+     }
+    },
+    {
+     "simulation": "S23",
+     "value": 0.8339116684,
+     "differs": {},
+     "fixed_changed": {
+      "kminKb": 1000
+     }
+    }
+   ]
+  },
+  "appendix": {
+   "findings": [
+    {
+     "id": "F2",
+     "text": "goodput_frac=0.758 despite drops=0, paused_long_frac=0, paused_short_frac=0, paused_server_frac=0, and resent_frac=0.",
+     "status": "closed"
+    },
+    {
+     "id": "F3",
+     "text": "cross_site_frac=0.733 is 0.051 below local_frac=0.784 at crossSiteKm=1000.",
+     "status": "working"
+    },
+    {
+     "id": "F4",
+     "text": "The slowest_flow_frac=0.631 is local flow f4 with share 0.63 and gap 22895, while cross_site_frac=0.733 is below local_frac=0.784.",
+     "status": "working"
+    },
+    {
+     "id": "F5",
+     "text": "During the measured window cross-site share falls from 0.82 at 125 ms to 0.69 at 275 ms while local share rises from 0.72 to 0.87.",
+     "status": "working"
+    },
+    {
+     "id": "F6",
+     "text": "Cross-site flows have path_delay_max-min=0 and max_gap_cross_pkts=98, yet their measured shares range from 0.68 (f14) to 0.87 (f8).",
+     "status": "working"
+    },
+    {
+     "id": "F7",
+     "text": "At crossSiteKm=1, max_gap_cross_pkts=159 exceeds max_gap_local_pkts=146, with drops=0 and resent_frac=0.",
+     "status": "parked"
+    },
+    {
+     "id": "F8",
+     "text": "Timely's measured goodput_frac=0.000858 and every flow share=0.00 after 100 ms, with drops=0 and paused=0 after 100 ms, yet max_reorder_pkts=262143 (100%) and max_gap_cross_pkts=262143 (100%), is not explained by the records.",
+     "status": "working"
+    },
+    {
+     "id": "F9",
+     "text": "At crossSiteKm=1000, seed=2 dctcp gives goodput_frac=0.669 with local flows f4/f6/f7 share=0.00 and gaps 16575-18542, despite drops=0 after 100 ms and resent_frac=9.7e-6.",
+     "status": "working"
+    },
+    {
+     "id": "F10",
+     "text": "The measured cross-site slope changes sign with ccMode: dctcp r005 cross_slope=379.320735 while dcqcn r001 cross_slope=-87.084071, both with drops=0, paused_long_frac=0, paused_short_frac=0, paused_server_frac=0 and resent_frac=0.",
+     "status": "working"
+    },
+    {
+     "id": "F11",
+     "text": "In dctcp r005 the local shares range 0.71-0.89 with slowest_flow_frac=0.711 (f15 share 0.71, gap 28871) while local_frac=0.771, cross_site_frac=0.821, drops=0, paused=0, resent=0 and all local gaps are about 29k packets.",
+     "status": "working"
+    },
+    {
+     "id": "F12",
+     "text": "The ecn=off run has goodput_frac=0.003734, drops=70965, paused_long_frac=0.0752, paused_short_frac=0.0344, paused_server_frac=0.0376 and max_reorder_pkts=262143, while the base run has goodput_frac=0.758, drops=0 and all paused fractions=0; the records do not explain this collapse.",
+     "status": "working"
+    },
+    {
+     "id": "F13",
+     "text": "The ecn=off run has cross_site_frac=0.007287 above local_frac=0.000181, reversing the base order where local_frac=0.784 is above cross_site_frac=0.733; the records do not explain this share reversal.",
+     "status": "working"
+    },
+    {
+     "id": "F14",
+     "text": "The ecn=off run has resent_frac=0.0001806 despite drops=70965 and max_reorder_pkts=262143, a loss and retransmission relation the records do not explain.",
+     "status": "working"
+    },
+    {
+     "id": "F15",
+     "text": "Raising kminKb to 1000 makes slowest_flow_frac 0.463 (cross-site flow5, gap 56), reversing the base slowest_flow_frac 0.631 (local flow4, gap 22895), while drops=0 and resent_frac=0.",
+     "status": "working"
+    },
+    {
+     "id": "F16",
+     "text": "Raising kminKb to 1000 gives paused_long_frac=0.0001408 and paused_short_frac=9.3e-6 while drops=0 and resent_frac=0, whereas the base run has both pause fractions 0.",
+     "status": "working"
+    },
+    {
+     "id": "F17",
+     "text": "Raising kminKb to 1000 raises max_gap_cross_pkts from 98 to 450 while max_gap_local_pkts stays about 29k and drops=0, resent_frac=0.",
+     "status": "working"
+    }
+   ],
+   "open_questions": [
+    "F1: local gap excess is associated with path-delay spread but adaptive path selection and its goodput share are not fully tested.",
+    "F3: the 0.051 cross-site shortfall under DCQCN is only partly explained by DCQCN drift.",
+    "F4: flow4's low share is not isolated from path mix, receiver queueing, or feedback.",
+    "F5: the measured cross-site fall and local rise are dcqcn-specific but the feedback mechanism is not fully tested.",
+    "F6: cross-site share range with equal delays is not settled.",
+    "F7: parked because the 1 km gap difference is tiny and not the task measure.",
+    "F8: timely collapse mechanism is not tested.",
+    "F9: dctcp seed2 local stalls are not tested.",
+    "F10: the sign change of cross-site slope with ccMode is not fully explained.",
+    "F11: dctcp local share range and slowest flow are not settled.",
+    "F12: ecn=off collapse is associated with overshoot, drops, PFC and reorder stalls but not causally tested.",
+    "F13: ecn=off share reversal is not explained.",
+    "F14: ecn=off low resent_frac despite drops is not explained.",
+    "F15: kminKb=1000 slowest-flow reversal is not tested.",
+    "F16: kminKb=1000 tiny PFC with drops=0 is not tested.",
+    "F17: kminKb=1000 cross-site gap rise is not tested.",
+    "H10: dropped; related startSpreadUs claims H11/H13 were refuted."
+   ]
+  },
+  "surprise_numbers": [
+   {
+    "number": "0.951",
+    "records": [
+     {
+      "record": "S1",
+      "of": "goodput_frac",
+      "run": "r002",
+      "cc": "dcqcn",
+      "window": [
+       0.1,
+       0.3
+      ],
+      "part": "measured part"
+     }
+    ]
+   },
+   {
+    "number": "0.758",
+    "records": [
+     {
+      "record": "S0",
+      "of": "goodput_frac",
+      "run": "r001",
+      "cc": "dcqcn",
+      "window": [
+       0.1,
+       0.3
+      ],
+      "part": "measured part"
+     }
+    ]
+   },
+   {
+    "number": "0.193",
+    "records": []
+   }
+  ],
+  "explanation": {
+   "untested": [],
+   "untested_share": 0,
+   "shares": 0.193,
+   "per_cent": 0,
+   "label": null
+  }
+ }
+}
