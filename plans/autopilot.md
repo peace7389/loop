@@ -184,7 +184,7 @@ copied predictions 3/5, ECMP/DCTCP at 1 km 0/5; worse: point 1 0/5 vs 6/18 (all 
 Re-score: NOT the scorer (16/18 main same, s118/s121 identical). My reading: keep the bundle; not-yet-run, shown-same-answer and
 gap-limit show no effect or the wrong direction: the operator's decision. NEXT (order C): the model comparison, prompt from the operator.
 S128 NO REPORT, PAUSED 12-20 02:39 (seen 11:05): the last turn's reply ran into a blank run twice (vLLM's JSON grammar allows any
-whitespace; 37 such cut answers in 3,137 calls since s089, all the researcher's, every earlier one saved by the retry). Not a harness
+whitespace; 37 such cut answers since s089, all the researcher's (37 of its 925 replies, 6 of its 53 last-turn ones; 2,421 calls in all, not 3,137 as first written), every earlier one saved by the retry). Not a harness
 error. Lifting PAUSE was refused to me by the auto-mode check: the operator lifts it (rm checks/autopilot/PAUSE). Fix options for the
 operator: vLLM 0.32 sets disable_any_whitespace only for the whole server (restart on GPUs 6-7, compact JSON for both agents), or the
 harness tries a cut last-turn report a third time.
@@ -211,11 +211,14 @@ THE OPERATOR 12-20 ~14:05 (verbatim, a bare paste = instructions):
 > Merge nothing until I say.
 So: THE BUNDLE STAYS the running setup, verdict "not shown better on decision 1" (with b 2.80 vs 2.33, p 0.14); not-yet-run and
 gap-limit stay on, no rework. compare-3 keeps seed 1; compare-4's key NOT copied (the operator decides it from the eight-seed table);
-the hold-out keeps seed 1 + its tolerances (§8), its key (length-2) may be copied, unopened, at the rounds build. Work: [ ] third try on
-a branch; [ ] answer on ending a blank run early; [ ] close-part proposal on a branch + what it would have done to the 13 closes;
-[~] 32/64/128 at once, nice 19 (checks/rounds_plan/at_once.py, tmux `atonce`, started 14:12:31; another lab user's ~100 processes
-busy, load 112); [ ] the five review points, checked, into plans/2026-12-20-review-plan-so-far.md; [ ] test_bundle_form.py: FAILS on main
-(10) because current_setup.json IS the bundle since go-live (32a3e297) and the test takes it for the kept setup: fix on a branch.
+the hold-out keeps seed 1 + its tolerances (§8), its key (length-2) may be copied, unopened, at the rounds build. Work: [x] third try:
+branch third-try (efb5ad0f, 98c8d7a0; test_third_try.py 13 ok against main); [x] ending a blank run early: answered in the review §10
+(yes, in post_stream at 2,000 blank characters; ~4 min saved per blank run; not built); [~] close-part proposal: branch close-part-whole
+(f46c4d89; test_close_part.py 34 ok), the 13 closes asked again on the model server (replay_13.py, tmux `r13`, from 14:38, 2 at once);
+[x] 32/64/128 at once: DONE 14:39 (below, "Measured 12-20"); [x] the five review points: all right, checked, in the review §8 (+ my
+3,137 -> 2,421); [x] test_bundle_form.py: the test, not the harness: branch test-bundle-form-fix (e91b1a0d), PASS; [x] HISTORY.md row
+for s128 (by hand). NOTHING MERGED. Open for the operator: how a session without a report counts (review §8 point 3: (a) left out +
+own line + made up, or (b) 0); the three merges.
 RE-SCORE (the operator 12-19 ~16:00, before judging the bundle; checks/rescore/rescore.py, written before the calls): the runner's headless
 scorer (file_session.py's command, prompt word for word but for the folder) on the stored blind inputs, renamed, in fresh folders holding only
 the key and the inputs (~/research/tools/autopilot/blind2/main with KEY.md, .../length with KEY_length.md): the kept setup's 18 main-brief
@@ -236,6 +239,15 @@ s117 (model phase) busy 7.6 threads mean (p95 9.2), 1,758 GB available (model se
 One default 1,000 km run (s116 r001's settings, 300 ms): 1 core at 100%, 1.04 GB peak, 0.5 MB out, goodput 0.7582 as stored. Wall time
 with N at once: 1 -> 226.6 s; 4 -> 225.8 (223-230); 8 -> 227.3 (223-233); 16 -> 228.0 (223-240), i.e. no slowdown up to 16. Sessions
 already start up to 4 at once (s101-s117: median ~200 s at 1-4). Script: scratchpad simload/measure.py (not in the repo).
+
+**Measured 12-20 14:12-14:39 (the operator: "Measure how long 32, 64 and 128 simulations take when run at once, at the lowest priority,
+and report it"):** checks/rounds_plan/at_once.py (the 12-18 script with nice 19; outputs in ~/research/tools/rounds_plan/at_once), the
+same default 1,000 km run, during s129. The machine was NOT quiet: another lab user's ~100 processes kept 106 threads busy before we
+started (12-18: 8). Wall time per run, min / mean / max, and the batch (= its slowest run):
+32 at once: 283 / 350 / 424 s (batch 7.1 min); 64: 313 / 426 / 499 s (8.3 min); 128: 483 / 535 / 596 s (9.9 min). Alone on a quiet
+machine a run takes 227 s, and 16 at once 228 s mean / 240 max (12-18). Every run exit 0, goodput 0.7582 as stored, 1.05 GB each.
+Busy threads (of 256) mean / p95: 132 / 141 at 32, 161 / 175 at 64, 222 / 240 at 128. Throughput: 4.5, 7.7 and 12.9 runs a minute.
+s129's own runs (nice 0) went on: r009 (ecmp + dctcp, during the 32) took 176 s against ~149 s in the seed runs.
 
 **Status of the work** (update each line as it moves; newest state wins):
 - [x] The 16 verdicts are in ~/research/tools/autopilot/blind/scores/ (36 files), 12-18 19:07.

@@ -61,7 +61,8 @@ Each switch against the count of the problem it was built for. Numbers are total
   is the cause. The supervisor names the finding in its look, so these are its rulings, carried out as designed. But a closed finding is
   no longer owed in the report.
 - **shown-same-answer (decision 2): works.** Its refusal fell from 35 in 20 of 26 sessions to 0 in 11.
-- **keep-open (decision 2): acts.** 10 ideas kept open beside their revision, in 6 of 11 sessions.
+- **keep-open (decision 2): acts.** 10 ideas kept open beside their revision, in 6 of 11 sessions. But only 1 of the 10 was tested
+  again after it was kept (section 8, point 1): it keeps ideas open in the records, and the researcher rarely goes back to them.
 - Refused parts per session fell by about half (26.1 to 13.7 on the main brief, 22.6 to 13.0 on the hold-out). This is not credited
   to any one switch.
 
@@ -88,9 +89,10 @@ four (s118 4.0, s121 4.0, s124 5.0, s127 4.5). The correction is appended to che
   close this gap.
 - **Problem: s128's report was lost to the model.** Both tries of the last reply put out blank characters inside the JSON until the
   32,000-token cap: 48,703 and 63,042 blank characters after 11,141 and 8,827 characters of the report. The model server's JSON
-  grammar allows any amount of blank space. There were 37 such cut answers in 3,137 calls since s089, all the researcher's. Until
-  s128 a second try always saved the answer. Option 1, a third try when the last turn's second try is cut off too, waits for the
-  operator's yes.
+  grammar allows any amount of blank space. There were 37 such blank runs in s089-s128: 37 of the researcher's 925 replies and 6 of
+  its 53 last-turn replies; the supervisor's 1,496 had none (2,421 calls in all: I first wrote 3,137, wrong). One more reply was cut
+  at the token cap without a blank run (s101 turn 4), so 38 cut. Until s128 a second try always saved the answer. Option 1, a third
+  try when the last turn's second try is cut off: built on branch third-try (section 9), not merged.
 - **Watch:** the researcher's largest request reached 105,962 tokens in s128 (108,600 in s117), with 32,000 asked for the reply,
   against a context of 131,072. The server accepted these calls. A request whose prompt alone exceeded the context would fail, and the
   runner would pause. The rounds mode's estimate for its longest message is 39,000-44,000 tokens.
@@ -122,11 +124,77 @@ four (s118 4.0, s121 4.0, s124 5.0, s127 4.5). The correction is appended to che
   and the rounds design marked PENDING. The judged line is corrected.
 - checks/rescore/bundle_judgement.md: the correction is appended; the 12-19 text is kept as written.
 
+- HISTORY.md: the row for s128 (12-20, written by hand; the runner files only sessions with a report).
+- The figure of 3,137 calls (section 4) corrected to 2,421 here and in plans/autopilot.md.
+
 ## 7. Waiting on the operator
 
-1. Lift the pause (`! rm ~/project/checks/autopilot/PAUSE`).
-2. Option 1, the third try: yes, or changes to its design.
-3. not-yet-run and gap-limit, which show no effect: keep, turn off or rework.
-4. close-part closing a main finding on one part: accept, or have the look also say whether the part explains the whole finding.
-5. A notice when the runner pauses.
-6. The main brief's seed option; points 3 and 5 (B2); the model-comparison prompt (C2).
+As written 12-20 ~13:00, with the operator's answers of ~14:05 (verbatim in plans/autopilot.md):
+1. Lift the pause: done 12:43.
+2. Option 1, the third try: yes, built on a branch (section 9).
+3. not-yet-run and gap-limit: leave both on, no rework (the rounds mode replaces this way of working).
+4. close-part: build the proposal on a branch and show what it would have done to the 13 closes (section 9).
+5. A notice when the runner pauses: not answered; I send one (PushNotification) when I see a pause.
+6. Seeds: compare-3 keeps seed 1; compare-4's key is not copied (the operator decides it from the eight-seed table); the hold-out keeps
+   seed 1 with its tolerances, its key may be copied (at the rounds build). Points 3 and 5 (B2): open. The model-comparison prompt (C2):
+   follows from the operator.
+Still open: how a session without a report counts in a judgement (section 8, point 3); the merges of the three branches.
+
+## 8. Added 12-20 ~14:05: the operator's five points, checked
+
+1. **Only 1 of the 10 ideas kept open was tested again: right.** After it was kept open, s122's Y4 got two new hypotheses (H4, H7),
+   tested in X2 and X4 (both refuted). A looser count gives 2: s128's Y2 had a hypothesis written before the keep (H4, turn 2) that was
+   tested after it (X2, turn 3, supported). The other 8 were never tested again. Their revisions were tested in 3 of the 10 (s119 Y9,
+   s124 Y14, s126 Y5). (Ledger: why records with `beside`; hypotheses by from_why; experiments and rulings after the keep.)
+2. **s119's report was refused because COMPARED is not shown before the budget is used up (N12): right.** The list is shown only in the
+   turns after the budget is used up (lines_part: modes free, budget, report). s119 ended "done by the model" at turn 9, before that,
+   so no researcher request of s119 held the list. Its turn-8 report had no line for 6 of its 7 settings and two for crossSiteKm, and
+   was refused (N12). The refusal named the 7 settings, and the turn-9 report gave all 7 and was accepted. Cost: one turn. In the other
+   10 bundle sessions the list was shown before the report (s125 also ended by the model, at turn 10, its budget's first free turn).
+3. **s128 has no row, and no rule says how a session without a report counts: right.** HISTORY.md had no row: the runner files only
+   sessions with a report (s097's row was written by hand, "ended without a report: a harness gap"). Written now. Decision 1 judges "five
+   main-brief runs by the score with the ideas list", and a session without a report has no score. So far, s097 (a hold-out) was left
+   out of the mean without a word, and s128 the same in section 3. Two possible rules, for the operator: (a) a session without a report
+   is left out of the score's mean, counted on a line of its own (reports lost: kept setup 1 of 27, s097; bundle 1 of 12, s128), and
+   made up by the next session of its brief; (b) it counts as a score of 0. I would take (a) when the cause is outside what the setup
+   changes (a harness gap, the model's blank run), and (b) when the setup causes it.
+4. **test_bundle_form.py fails on main: right, 10 of its checks.** The test, not the harness: it reads checks/autopilot/current_setup.json
+   as the kept setup, and since go-live (32a3e297) that file is the bundle, all eight switches on. Fixed on branch test-bundle-form-fix
+   (e91b1a0d): the kept setup is current_setup.json with the eight off; RESULT PASS. Not merged.
+5. **Blank runs are 37 of the researcher's 925 replies and 6 of its 53 last-turn replies: right** (s089-s128). That is 4% of replies,
+   and 11% in last turns, where the replies (the report) are the longest. Two corrections of mine in section 4: the calls are 2,421,
+   not 3,137, and one more reply was cut without a blank run (38 cut).
+
+## 9. Built 12-20 on branches (none merged: "Merge nothing until I say")
+
+- **third-try** (efb5ad0f, 98c8d7a0): THIRD_TRY in harness/loop.py. In a last turn (modes budget and report) whose second attempt was
+  cut off (empty, or finish_reason "length"), the same request goes a third time; an ordinary turn keeps two. Nothing new reaches
+  either agent; a third attempt counts as a second one (LAST_TRY keeps its report). checks/after_s128/test_third_try.py, 13 ok against
+  main: s128 replayed with its stored cut replies asks three times and ends as stored (no report); s110 with its last turn's cut reply
+  given twice keeps its own report (main: no report); ordinary turns keep two attempts (s128 turn 2, s106 turn 9); the four sessions of
+  go-live condition 1 with every switch on give main's table. The crash replay learned --stored-finish and --cut-twice for this.
+- **close-part-whole** (f46c4d89): the look at a held ruling also answers whole_finding (yes or no): does the part explain the whole of
+  the finding's measured result; only yes closes. test_close_part.py updated, 34 ok. What it would have done to the 13 closes:
+  checks/close_part_whole/replay_13.py (running).
+- **test-bundle-form-fix** (e91b1a0d): point 4 above.
+
+## 10. Ending a blank run early (the operator asked whether it can be done, and what it would take)
+
+Yes. The harness already reads every reply as it comes (post_stream) and already ends a request early when a draft reaches its limit:
+it closes the connection, and the model server drops a request whose client has gone (vLLM's chat endpoint is cancelled on disconnect).
+The same place can end a reply once its text ends in a long blank run.
+- **Where the line is:** the longest blank run in any reply that was not cut is 29 characters (researcher) and 9 (supervisor) in
+  s089-s128. Ending at 2,000 blank characters in a row touches no stored good reply and catches every one of the 37 runs.
+- **What it saves:** the 37 blank-run calls took 14,075 s (3.9 h, about 380 s each); 62% of it came after the thinking, almost all of
+  it the blank run (median 4,571 characters of text before it). So about 4 minutes a blank run, and a third try becomes cheap. A reply
+  ended this way is still a failed try: it is asked again, as now.
+- **What it would take:** about 15 lines in post_stream (keep the length of the blank run at the end of the text; at 2,000, end the
+  request with finish_reason "blank_run"), the reply loop treating that like "length", and session.json's cut-off count. Checks: a
+  stand-in streaming server (a normal reply passes byte for byte; a blank run is ended there); the stored replies (none ended); the
+  crash replay unchanged; one live request in a gap. About an hour and a half. For both agents, though only the researcher's replies
+  have had it.
+- **Not a fixed stop string:** vLLM's `stop` needs fixed text, and the runs differ: newlines and spaces mixed, s117's all carriage
+  returns, s098's spaces and carriage returns.
+- **Preventing instead of ending:** the server's xgrammar 0.2.8 can cap blank characters between JSON parts (max_whitespace_cnt), but
+  vLLM 0.32 does not take it from a request; the harness would have to send a grammar built from the schema in place of the schema. That
+  changes how every answer is constrained, like option 2, which the operator holds back.
