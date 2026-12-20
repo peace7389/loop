@@ -182,6 +182,11 @@ BUNDLE JUDGED 17:50 (checks/rescore/bundle_judgement.md): with b 2.80 vs 2.33 he
 copied predictions 3/5, ECMP/DCTCP at 1 km 0/5; worse: point 1 0/5 vs 6/18 (all blame reordering); hold-out 4.33 vs 4.88 (p 0.27).
 Re-score: NOT the scorer (16/18 main same, s118/s121 identical). My reading: keep the bundle; not-yet-run, shown-same-answer and
 gap-limit show no effect or the wrong direction: the operator's decision. NEXT (order C): the model comparison, prompt from the operator.
+S128 NO REPORT, PAUSED 12-20 02:39 (seen 11:05): the last turn's reply ran into a blank run twice (vLLM's JSON grammar allows any
+whitespace; 37 such cut answers in 3,137 calls since s089, all the researcher's, every earlier one saved by the retry). Not a harness
+error. Lifting PAUSE was refused to me by the auto-mode check: the operator lifts it (rm checks/autopilot/PAUSE). Fix options for the
+operator: vLLM 0.32 sets disable_any_whitespace only for the whole server (restart on GPUs 6-7, compact JSON for both agents), or the
+harness tries a cut last-turn report a third time.
 RE-SCORE (the operator 12-19 ~16:00, before judging the bundle; checks/rescore/rescore.py, written before the calls): the runner's headless
 scorer (file_session.py's command, prompt word for word but for the folder) on the stored blind inputs, renamed, in fresh folders holding only
 the key and the inputs (~/research/tools/autopilot/blind2/main with KEY.md, .../length with KEY_length.md): the kept setup's 18 main-brief
@@ -517,7 +522,7 @@ Scores: report only (with b). "Mine" from plans/2026-12-11-baseline-comparison.m
 | s125 | compare-3 | as s124 | | 3.0 (3.0) | autopilot 37 | 12-19 15:11-17:36, 10 turns; no, partly, yes, yes, partly; crossSiteKm 1000, routing adaptive, ccMode dctcp (0.796); point 3 yes (yes), point 5 partly (partly); prediction 0.95 = another run's number (r002 0.951); 3 of 11 tests failed only on their pass mark; 2 of 22 findings closed; 6 of 12 simulations changed a fixed setting; filed by the runner |
 | s126 | compare-3 | as s125 | | 2.0 (2.0) | autopilot 38 | 12-19 17:37-20:04, 10 turns; no, partly, yes, no, partly; crossSiteKm 1000, routing adaptive, ccMode dctcp (0.796); point 3 yes (yes), point 5 partly (partly); prediction not another run's number; 6 of 12 tests failed only on their pass mark; 3 of 15 findings closed; 6 of 12 simulations changed a fixed setting; filed by the runner |
 | s127 | length (hold-out) | as s126 (the hold-out) | | 4.5 of 7 (4.5) | autopilot 39 | 12-19 20:05-22:43, 11 turns; partly, partly, yes, partly, yes, partly, partly; crossSiteKm 1, routing adaptive, reorderPkts 8192 (0.951); prediction not another run's number; 1 of 10 tests failed only on their pass mark; 1 of 17 findings closed; 3 of 12 simulations changed a fixed setting; filed by the runner |
-| s128 | compare-3 | as s127 | |  | autopilot 40 | started 12-19 22:44:32 by the runner (pid 3350680) |
+| s128 | compare-3 | as s127 | | no report | autopilot 40 | 12-19 22:44-12-20 02:39, 14 turns, 12 sims, "all simulations used, no usable report": both tries of the last turn's reply ran into a blank run inside the JSON (after 11,141 and 8,827 characters, the report written up to open_questions / beyond_brief; 48,703 and 63,042 blank characters) and were cut at 32,000 tokens (calls 87, 88): the model, not the harness; not filed (nothing to score); the runner PAUSED 02:39 as condition 2 asks |
 
 ## Queue of planned changes
 
