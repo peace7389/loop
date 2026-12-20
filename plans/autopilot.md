@@ -194,6 +194,28 @@ the bundle does); keep-open acts (10 ideas kept open in 6 of 11); point 4's gain
 effect on their targets: not-yet-run and gap-limit. close-part closed 13 findings, 3 of them a session's main finding on one part.
 The pause of 02:39 reached nobody (seen 11:05, still on 12:33). LIFTED 12:43:13 at the operator's command (I ran their
 rm; their `!` line came as a message); s129 STARTED 12:43:34 (main brief, bundle setup); s128 left unfiled (no report).
+THE OPERATOR 12-20 ~14:05 (verbatim, a bare paste = instructions):
+> Third try (option 1): yes, build it on a branch while s129 runs. Also tell me whether a reply can be ended early once a long run of
+> blank characters is seen, and what that would take.
+> The bundle: keep it as the running setup, recorded as "not shown better on decision 1".
+> not-yet-run and gap-limit: leave both on, no rework. The rounds mode replaces this way of working.
+> Close-part and main findings: build your proposal on a branch (the look also says whether the part explains the whole finding), and
+> show what it would have done to the 13 closes so far.
+> Seeds: long-cable-compare-3 keeps seed 1. For long-cable-compare-4, do not copy the key; I will decide it from the eight-seed table.
+> Measure how long 32, 64 and 128 simulations take when run at once, at the lowest priority, and report it. The hold-out keeps seed 1
+> with its measured tolerances, and its key may be copied.
+> Add to your review of 12-20: only 1 of the 10 ideas kept open was tested again; s119's report was refused because the COMPARED list
+> is not shown before the budget is used up (note N12); s128 has no row and there is no rule for how a session without a report counts
+> in a judgement; test_bundle_form.py fails on main; blank runs are 37 of the researcher's 925 replies and 6 of 53 last-turn replies.
+> The model comparison prompt follows separately.
+> Merge nothing until I say.
+So: THE BUNDLE STAYS the running setup, verdict "not shown better on decision 1" (with b 2.80 vs 2.33, p 0.14); not-yet-run and
+gap-limit stay on, no rework. compare-3 keeps seed 1; compare-4's key NOT copied (the operator decides it from the eight-seed table);
+the hold-out keeps seed 1 + its tolerances (§8), its key (length-2) may be copied, unopened, at the rounds build. Work: [ ] third try on
+a branch; [ ] answer on ending a blank run early; [ ] close-part proposal on a branch + what it would have done to the 13 closes;
+[~] 32/64/128 at once, nice 19 (checks/rounds_plan/at_once.py, tmux `atonce`, started 14:12:31; another lab user's ~100 processes
+busy, load 112); [ ] the five review points, checked, into plans/2026-12-20-review-plan-so-far.md; [ ] test_bundle_form.py: FAILS on main
+(10) because current_setup.json IS the bundle since go-live (32a3e297) and the test takes it for the kept setup: fix on a branch.
 RE-SCORE (the operator 12-19 ~16:00, before judging the bundle; checks/rescore/rescore.py, written before the calls): the runner's headless
 scorer (file_session.py's command, prompt word for word but for the folder) on the stored blind inputs, renamed, in fresh folders holding only
 the key and the inputs (~/research/tools/autopilot/blind2/main with KEY.md, .../length with KEY_length.md): the kept setup's 18 main-brief
