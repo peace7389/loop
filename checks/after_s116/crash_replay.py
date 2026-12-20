@@ -16,6 +16,10 @@ Flags (default: the session's own, from its session.json):
   --body FILE     a start body as the runner sends it (checks/autopilot/current_setup.json), turned into loop.py's flags by control.py itself;
                   its brief is replaced by the session's own (a hold-out session keeps long-cable-length)
   --harness TREE  replay another tree's harness (TREE/harness), e.g. an older commit's (git archive) to show a crash it had
+  --stored-finish on   each stored answer comes with its stored finish_reason (default: "stop" for every answer): a reply the model cut
+                  at the token limit then goes the harness's way for a cut answer, as in the session (THIRD_TRY's check, 12-20)
+  --cut-twice on  with --stored-finish on: a stored researcher answer cut at the token limit is given twice (two cut attempts) before
+                  the next stored answer of its turn and step
   --name value    any loop.py flag, passed through as given and over the base flags (--keep-open on, --report-lines on, ...); a flag this tree's
                   loop.py does not know stops the replay at once, named
 Per session it says: turns, simulations, calls answered from the store and the fallbacks, probes and instruments, whether a report was made,
@@ -36,7 +40,7 @@ import common  # noqa: E402
 REAL = common.REAL
 EXTRA_TURNS = 6   # the replay stops itself this many turns after the stored session's last
 PROG_ERRORS = (TypeError, AttributeError, NameError, KeyError, IndexError, ZeroDivisionError, RecursionError, AssertionError)
-OWN_OPTS = ("--body", "--harness")
+OWN_OPTS = ("--body", "--harness", "--stored-finish", "--cut-twice")
 
 
 def parse(argv):
@@ -73,21 +77,22 @@ def stored_records(path):
 class Store:
     def __init__(self, sid, tools):
         self.tools, src = tools, REAL / "sessions" / sid
-        self.calls = []   # (agent, turn, step, about, round, by, answer): nothing else of calls.jsonl is kept
+        self.calls = []   # (agent, turn, step, about, round, by, answer, finish_reason): nothing else of calls.jsonl is kept
         with open(src / "calls.jsonl") as f:
             for line in f:
                 if not line.strip():
                     continue
                 c = json.loads(line)
                 st = c.get("step") if isinstance(c.get("step"), dict) else {}
-                self.calls.append((c.get("agent"), c.get("turn"), st.get("step"), st.get("about"), st.get("round"), st.get("by"), c.get("answer") or ""))
+                self.calls.append((c.get("agent"), c.get("turn"), st.get("step"), st.get("about"), st.get("round"), st.get("by"), c.get("answer") or "", c.get("finish_reason")))
                 del c, line
         self.exact, self.loose, self.kind = collections.defaultdict(list), collections.defaultdict(list), collections.defaultdict(list)
-        for i, (a, t, s, ab, rd, by, _x) in enumerate(self.calls):
+        for i, (a, t, s, ab, rd, by, _x, _f) in enumerate(self.calls):
             self.exact[(a, t, s, str(ab), str(rd), str(by))].append(i)
             self.loose[(a, t, s)].append(i)
             self.kind[(a, s)].append(i)
         self.used, self.last = set(), {}
+        self.stored_finish, self.cut_twice, self.twice, self.last_i = False, False, set(), None   # --stored-finish, --cut-twice (set by replay)
         self.runs = []   # stored runs: (run id, folder, params, key)
         for d in sorted((src / "runs").glob("r[0-9][0-9][0-9]")):
             if (d / "params.json").is_file():
@@ -113,15 +118,27 @@ class Store:
         for key, table, how in ((ke, self.exact, "stored"), (kl, self.loose, "stored, another id")):
             i = next((i for i in table.get(key, []) if i not in self.used), None)
             if i is not None:
-                self.used.add(i)
-                self.last[kl] = i
+                if self.cut_twice and self.calls[i][0] == "researcher" and self.calls[i][7] == "length" and i not in self.twice:
+                    self.twice.add(i)   # --cut-twice: given once more before it counts as used
+                    how += ", cut, given twice"
+                else:
+                    self.used.add(i)
+                self.last[kl] = self.last_i = i
                 return self.calls[i][6], how
         if kl in self.last:
+            self.last_i = self.last[kl]
             return self.calls[self.last[kl]][6], "fallback: the same turn's answer again"
         near = sorted(self.kind.get((agent, st.get("step")), []), key=lambda i: (abs((self.calls[i][1] or 0) - (turn or 0)), (self.calls[i][1] or 0) > (turn or 0), i))
         if near:
+            self.last_i = near[0]
             return self.calls[near[0]][6], f"fallback: turn {self.calls[near[0]][1]}'s answer"
+        self.last_i = None
         return None, "fallback: made from the answer format"
+
+    def finish(self):
+        """The finish_reason the last answer comes with: its stored one with --stored-finish on, else "stop"."""
+        f = self.calls[self.last_i][7] if self.stored_finish and self.last_i is not None else None
+        return f or "stop"
 
     def match_run(self, used, rid):
         """The stored run folder that answers a simulation with these settings: the same settings, else the nearest."""
@@ -324,6 +341,9 @@ def replay(scr, sid, own, flags):
     args = merged(base, flags) + ["--session", sid]
     print(f"  loop.py {' '.join(args)}", flush=True)
     store = Store(sid, tools)
+    store.stored_finish, store.cut_twice = own.get("stored-finish") == "on", own.get("cut-twice") == "on"
+    if store.stored_finish or store.cut_twice:
+        print(f"  answers come with their stored finish_reason{'; a cut researcher answer is given twice' if store.cut_twice else ''}", flush=True)
     stored_by = collections.Counter(c[0] for c in store.calls)
     print(f"  stored: {meta.get('turns')} turns, {meta.get('simulations')} simulations, {len(store.calls)} calls ({', '.join(f'{v} {k}' for k, v in stored_by.items())}), "
           f"report {meta.get('report')}, ended: {meta.get('how')}", flush=True)
@@ -352,8 +372,10 @@ def replay(scr, sid, own, flags):
             last = "THIS IS THE LAST TURN" in user
             content = next((c[6] for c in reversed(store.calls) if c[0] == "researcher" and c[2] == "reply"), "") if last else ""
             how = "fallback: past the stored turns, " + ("the stored final reply" if last else "an empty answer")
+            finish = "stop"
         else:
             content, how = store.answer(agent, turn, step)
+            finish = store.finish()
         filled = []
         if content is None:
             content = json.dumps(made(schema))
@@ -367,8 +389,8 @@ def replay(scr, sid, own, flags):
                 if filled:
                     content = json.dumps(d, ensure_ascii=False)
         st = step or {}
-        asked.append({"agent": agent, "turn": turn, "step": st.get("step"), "about": st.get("about"), "round": st.get("round"), "how": how, "filled": filled})
-        return content, "", "stop", {"completion_tokens": 0}
+        asked.append({"agent": agent, "turn": turn, "step": st.get("step"), "about": st.get("about"), "round": st.get("round"), "how": how, "filled": filled, "finish": finish})
+        return content, "", finish, {"completion_tokens": 0}
 
     class Models:
         def json(self):
@@ -582,7 +604,9 @@ def replay(scr, sid, own, flags):
     print(f"  time: {secs:.1f} s in the loop, {time.time() - t_all:.1f} s in all")
     print(f"RESULT {'PASS' if ok else 'FAIL'}" + (f" ({why})" if why else ""), flush=True)
     return {"sid": sid, "result": "PASS" if ok else "FAIL", "why": why, "turns": [rm.get("turns"), meta.get("turns")], "sims": [rm.get("simulations"), meta.get("simulations")],
-            "calls": [len(asked) - len(fb), len(fb)], "filled": len(filled), "report": rep, "how": how, "same": [same, len(store.ledger)], "caught": len(caught), "seconds": round(secs, 1)}
+            "calls": [len(asked) - len(fb), len(fb)], "filled": len(filled), "report": rep, "how": how, "same": [same, len(store.ledger)], "caught": len(caught), "seconds": round(secs, 1),
+            "replies": {str(t): n for t, n in sorted(collections.Counter(x["turn"] for x in asked if x["agent"] == "researcher" and x["step"] == "reply").items(), key=lambda kv: kv[0] or 0)},
+            "cut_replies": {str(t): n for t, n in sorted(collections.Counter(x["turn"] for x in asked if x["agent"] == "researcher" and x["step"] == "reply" and x["finish"] == "length").items(), key=lambda kv: kv[0] or 0)}}
 
 
 def main():
