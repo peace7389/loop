@@ -213,8 +213,9 @@ So: THE BUNDLE STAYS the running setup, verdict "not shown better on decision 1"
 gap-limit stay on, no rework. compare-3 keeps seed 1; compare-4's key NOT copied (the operator decides it from the eight-seed table);
 the hold-out keeps seed 1 + its tolerances (§8), its key (length-2) may be copied, unopened, at the rounds build. Work: [x] third try:
 branch third-try (efb5ad0f, 98c8d7a0; test_third_try.py 13 ok against main); [x] ending a blank run early: answered in the review §10
-(yes, in post_stream at 2,000 blank characters; ~4 min saved per blank run; not built); [~] close-part proposal: branch close-part-whole
-(f46c4d89; test_close_part.py 34 ok), the 13 closes asked again on the model server (replay_13.py, tmux `r13`, from 14:38, 2 at once);
+(yes, in post_stream at 2,000 blank characters; ~4 min saved per blank run; not built); [x] close-part proposal: branch close-part-whole
+(f46c4d89, 03135c0e; test_close_part.py 34 ok); the 13 closes asked again 14:38-14:52 (replay_13.py, 26 requests during s129): with
+whole_finding 1 of 13 closes (s120 F3); the control (stored request again) 7 of 13; result.md on the branch;
 [x] 32/64/128 at once: DONE 14:39 (below, "Measured 12-20"); [x] the five review points: all right, checked, in the review §8 (+ my
 3,137 -> 2,421); [x] test_bundle_form.py: the test, not the harness: branch test-bundle-form-fix (e91b1a0d), PASS; [x] HISTORY.md row
 for s128 (by hand). NOTHING MERGED. Open for the operator: how a session without a report counts (review §8 point 3: (a) left out +

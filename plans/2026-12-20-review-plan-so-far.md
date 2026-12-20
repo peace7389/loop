@@ -174,8 +174,11 @@ Still open: how a session without a report counts in a judgement (section 8, poi
   given twice keeps its own report (main: no report); ordinary turns keep two attempts (s128 turn 2, s106 turn 9); the four sessions of
   go-live condition 1 with every switch on give main's table. The crash replay learned --stored-finish and --cut-twice for this.
 - **close-part-whole** (f46c4d89): the look at a held ruling also answers whole_finding (yes or no): does the part explain the whole of
-  the finding's measured result; only yes closes. test_close_part.py updated, 34 ok. What it would have done to the 13 closes:
-  checks/close_part_whole/replay_13.py (running).
+  the finding's measured result; only yes closes. test_close_part.py updated, 34 ok. What it would have done to the 13 closes
+  (checks/close_part_whole/replay_13.py and result.md, 03135c0e; each stored look asked again, as stored and with the new question):
+  **1 of 13 would close** (s120 F3). The three main-finding closes stay open, as intended, but so do 9 of the 10 I had read as plainly
+  explained: the supervisor reads "the whole of that measured result" as every number the finding names. And the control, the
+  stored request asked again, closes only 7 of 13: about half of the closes were the luck of one answer.
 - **test-bundle-form-fix** (e91b1a0d): point 4 above.
 
 ## 10. Ending a blank run early (the operator asked whether it can be done, and what it would take)
