@@ -243,11 +243,16 @@ Now: the bundle's main brief 2.64 with the ideas list over 7 reports (s119-s129)
 [x] PAUSE written 16:16:51 (my text; the runner holds after s130); wait.sh on s130 (pid 768719): the runner skips its own 90-min stuck
 stop while PAUSE is up, and files s130 only after the lift. [x] Pre-checks on third-try's tree (its harness = the merged one: main has
 not touched the merged files since d5e5389d): test_lost_report.py PASS (21 ok), test_close_part.py PASS (33 ok), 16:27.
-[ ] In the gap after s130, after snap-s130's last commit: merge third-try, then test-bundle-form-fix (both clean on 695d0a53).
-[ ] On the merged tree: test_third_try.py (BEFORE = wt/test-bundle-form-fix, the pre-merge harness), test_bundle_form.py,
-test_lost_report.py, test_close_part.py; all pass -> rm PAUSE (mine). If s130 ends without a report or with a harness error: merge and
-check, but leave the pause for the operator. [ ] s131's first turn watched; HISTORY line (third-try in every session from s131; no
-switch). [x] Rule (a) written into bundle_judgement.md (a section with the counts), the review §11, rescore.py judge (counts beside its means; checked: a run into scratch changes only the three mean rows) and the rounds plan §4.
+[x] s130 ended 18:53:52 CLEAN (all simulations used, report given in the last turn; 10 turns, 12 simulations, no Traceback); its
+last snapshot 2c5eb351 at 18:54:31. MERGED 18:54 under umask 022: third-try (025c3263), then test-bundle-form-fix (86f49c1a); 5 files,
+exactly the branches' (HARNESS_SPEC.md, harness/loop.py, checks/after_s116/crash_replay.py, test_bundle_form.py,
+checks/after_s128/test_third_try.py); loop.py compiles. [x] On the merged tree, 18:54:53-18:56:55 (122 s, not the half hour I had
+estimated): test_third_try.py 13 ok against the pre-merge harness (BEFORE = wt/test-bundle-form-fix), test_bundle_form.py 33 ok,
+test_lost_report.py 21 ok, test_close_part.py 33 ok: all PASS. Pushed 18:57:05. [x] PAUSE (mine) LIFTED 18:57:19 by me, at the
+operator's instruction. s131 STARTED 18:57:24 (pid 1083953, main brief, current setup: the bundle, now with THIRD_TRY); first turn
+on record 19:01, no Traceback; wait.sh on s131 and a PAUSE watcher armed. s130 FILED 19:01:56: blind 5.0 of 7 (6ce77a7e); the
+bundle's hold-out now 4.50 over 5 (s118-s130), lost reports 0. [x] HISTORY line for the merge (third-try in every session from s131;
+no switch; s119-s130 had two attempts). [x] Rule (a) written into bundle_judgement.md (a section with the counts), the review §11, rescore.py judge (counts beside its means; checked: a run into scratch changes only the three mean rows) and the rounds plan §4.
 [x] Rounds plan §9 (new): the control, the literal reading, five proposals NOT DECIDED, the ideas note; rule (a) in its §4.
 RE-SCORE (the operator 12-19 ~16:00, before judging the bundle; checks/rescore/rescore.py, written before the calls): the runner's headless
 scorer (file_session.py's command, prompt word for word but for the folder) on the stored blind inputs, renamed, in fresh folders holding only
