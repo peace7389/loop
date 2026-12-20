@@ -76,3 +76,9 @@ numbers on those lines are the harness's, as designed.
 
 So the reading becomes: two parts show no effect on their targets, not-yet-run and gap-limit. The recommendation (keep the bundle)
 stands. With s126 the main brief's score with the ideas list is 2.67 over six runs (s128 gave no report); the hold-out 4.38 over four.
+
+## The operator's verdict (12-20 ~14:05)
+
+"The bundle: keep it as the running setup, recorded as 'not shown better on decision 1'." With the ideas list 2.80 against 2.33 (p 0.14)
+over the five runs; with s126, 2.67 over six; s128 gave no report (how such a session counts: not decided). not-yet-run and gap-limit
+stay on, not reworked: the rounds mode replaces this way of working.
