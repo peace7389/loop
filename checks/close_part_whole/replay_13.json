@@ -1,0 +1,578 @@
+{
+ "made": "2026-12-20 14:52",
+ "model": "Qwen/Qwen3.8-Flash-Next-FP8",
+ "rows": [
+  {
+   "sid": "s118",
+   "close": "A4",
+   "finding": "F1",
+   "ruling": "V4",
+   "look": "G17",
+   "stored": {
+    "decides": "part",
+    "finding": "F1",
+    "part": "the claim that local collapse and resends occur when the local gap exceeds the reorder buffer, so reducing reorderPkts can move the cliff to shorter cables."
+   },
+   "old": {
+    "which": "old",
+    "answer": {
+     "decides": "only a part of the idea",
+     "part": "The result decides that shrinking reorderPkts moves the local cliff to a shorter cable (here below 150 km), but not the exact cliff location or the proportional law.",
+     "finding": "none",
+     "whole_finding": null,
+     "because": "The test confirms that reducing the reorder buffer causes local collapse at 150 km, supporting the direction of the cliff shift, but it does not verify the predicted critical distance or the proportional relationship. Consequently, it does not explain the default-case local collapse and gap magnitudes described in F1."
+    },
+    "decides": "part",
+    "would_close": false,
+    "finish": "stop",
+    "seconds": 71.5,
+    "completion_tokens": 4651,
+    "error": null
+   },
+   "new": {
+    "which": "new",
+    "answer": {
+     "decides": "only a part of the idea",
+     "part": "The part that local collapse and resends begin when the local gap exceeds reorderPkts, so reducing reorderPkts can move the cliff to a shorter cable.",
+     "finding": "F1",
+     "whole_finding": "no",
+     "because": "C4 held by comparing E2 km150_b2048 local_frac 0.324 and local_resent_max 0.661 with E2 km150_b8192 local_frac 0.884 and local_resent_max 0. It supports only the gap-exceeds-buffer mechanism, not the exact cliff formula, proportional scaling, or why the default local gap reaches 28482 packets and the exact fractions."
+    },
+    "decides": "part",
+    "would_close": false,
+    "finish": "stop",
+    "seconds": 72.9,
+    "completion_tokens": 4701,
+    "error": null
+   }
+  },
+  {
+   "sid": "s118",
+   "close": "A52",
+   "finding": "F13",
+   "ruling": "V13",
+   "look": "G53",
+   "stored": {
+    "decides": "part",
+    "finding": "F13",
+    "part": "the part that the leaf-to-server backlog tracks the local reordering regime and collapses under adaptive_short even though cross-site flows still run over long cables, so cable RTT is not what fills that queue"
+   },
+   "old": {
+    "which": "old",
+    "answer": {
+     "decides": "only a part of the idea",
+     "part": "The part stating that the leaf-to-server queue collapses under adaptive_short even though cross-site flows still run over long cables, so cable RTT is not what fills that queue.",
+     "finding": "F13",
+     "whole_finding": null,
+     "because": "The held check shows the queue is much larger under adaptive than adaptive_short at the same crossSiteKm, supporting that cable RTT alone does not fill the queue. It does not establish the proposed mechanism that the queue is specifically the receiver-side backlog of local reordering."
+    },
+    "decides": "part",
+    "would_close": true,
+    "finish": "stop",
+    "seconds": 59.7,
+    "completion_tokens": 4647,
+    "error": null
+   },
+   "new": {
+    "which": "new",
+    "answer": {
+     "decides": "only a part of the idea",
+     "part": "the part that the leaf-to-server backlog tracks the local reordering regime and collapses under adaptive_short at the same crossSiteKm, so cable RTT is not what fills that queue",
+     "finding": "F13",
+     "whole_finding": "no",
+     "because": "C13/E7 confirms only the km500 comparison (ts_qmean 24.700323 vs 0.284131, with local gaps 14621 vs 86), supporting that the queue follows local reordering rather than cable RTT. It does not establish the receiver-side backlog mechanism or explain the other km values in F13."
+    },
+    "decides": "part",
+    "would_close": false,
+    "finish": "stop",
+    "seconds": 62.1,
+    "completion_tokens": 4700,
+    "error": null
+   }
+  },
+  {
+   "sid": "s119",
+   "close": "A10",
+   "finding": "F1",
+   "ruling": "V7",
+   "look": "G28",
+   "stored": {
+    "decides": "part",
+    "finding": "F1",
+    "part": "the kmax-raising part: that increasing kmax (not kmin) raises goodput; it does not decide that marking/cuts were reduced or that kmin matters."
+   },
+   "old": {
+    "which": "old",
+    "answer": {
+     "decides": "only a part of the idea",
+     "part": "Raising kmax to 3200 KB raises goodput at 1000 km; it does not show that ECN marking or window cuts were reduced, nor that the kmin-to-kmax ramp or the long control loop caused the original limit.",
+     "finding": "none",
+     "whole_finding": null,
+     "because": "The held check C7 compares only goodput_frac in E3 dctcp1000 r006 (0.7959786524) and E3 dctcp_kmax3200 r008 (0.8232591164), so it confirms the kmax-raising consequence but not the marking/cut mechanism. It therefore does not explain F1's low goodput with queues above ECN kmax, because no marking or cut measurements are shown."
+    },
+    "decides": "part",
+    "would_close": false,
+    "finish": "stop",
+    "seconds": 62.5,
+    "completion_tokens": 4726,
+    "error": null
+   },
+   "new": {
+    "which": "new",
+    "answer": {
+     "decides": "only a part of the idea",
+     "part": "Raising the ECN threshold band, specifically kmax, raises goodput at 1000 km.",
+     "finding": "F1",
+     "whole_finding": "no",
+     "because": "The held prediction shows that increasing kmax improves goodput, supporting the part of the idea that the ECN threshold band is too aggressive, but it does not test kmin, measure marking/cuts, or establish the long-control-loop mechanism. It therefore explains only part of F1's low goodput with no drops or pauses, leaving other causes open."
+    },
+    "decides": "part",
+    "would_close": false,
+    "finish": "stop",
+    "seconds": 62.5,
+    "completion_tokens": 4695,
+    "error": null
+   }
+  },
+  {
+   "sid": "s120",
+   "close": "A7",
+   "finding": "F2",
+   "ruling": "V2",
+   "look": "G9",
+   "stored": {
+    "decides": "part",
+    "finding": "F2",
+    "part": "The delay-difference part: local reordering comes from adaptive splitting over leaf-spine paths with unequal delays, so equalizing those delays removes the local gaps."
+   },
+   "old": {
+    "which": "old",
+    "answer": {
+     "decides": "only a part of the idea",
+     "part": "The part stating that local flows reorder because adaptive routing splits them over leaf-spine paths with unequal delays, and that equalizing those delays removes the local gaps.",
+     "finding": "none",
+     "whole_finding": null,
+     "because": "The held check confirms only that local gaps vanish when crossSiteKm=1 makes leaf-spine delays equal, supporting the local-delay mechanism but not the claims about queue-based path selection or why cross-site flows do not reorder."
+    },
+    "decides": "part",
+    "would_close": false,
+    "finish": "stop",
+    "seconds": 66.3,
+    "completion_tokens": 4640,
+    "error": null
+   },
+   "new": {
+    "which": "new",
+    "answer": {
+     "decides": "only the prediction",
+     "part": "",
+     "finding": "none",
+     "whole_finding": "no",
+     "because": "E1 and C2 only show that with crossSiteKm=1 and adaptive routing, max_gap_local_pkts=146 was below 1000. They do not show that adaptive routing ignored cable length and split local flows over 1 km and 1000 km paths, nor why cross-site flows stayed low at crossSiteKm=1000."
+    },
+    "decides": "prediction",
+    "would_close": false,
+    "finish": "stop",
+    "seconds": 50.2,
+    "completion_tokens": 3518,
+    "error": null
+   }
+  },
+  {
+   "sid": "s120",
+   "close": "A8",
+   "finding": "F3",
+   "ruling": "V3",
+   "look": "G10",
+   "stored": {
+    "decides": "part",
+    "finding": "F3",
+    "part": "the claim that the measured 0.758 is a still-climbing rate, not an equilibrium or capacity ceiling"
+   },
+   "old": {
+    "which": "old",
+    "answer": {
+     "decides": "only a part of the idea",
+     "part": "The claim that the measured 0.758 is a rate still on its way up, not a capacity ceiling or equilibrium.",
+     "finding": "F3",
+     "whole_finding": null,
+     "because": "C3 held in E1 (gp_late=308.415787 > gp_early=291.267307 * 1.05), confirming the still-climbing part but not the proposed ECN-mark/queue or dcqcn-recovery mechanism."
+    },
+    "decides": "part",
+    "would_close": true,
+    "finish": "stop",
+    "seconds": 64.1,
+    "completion_tokens": 4660,
+    "error": null
+   },
+   "new": {
+    "which": "new",
+    "answer": {
+     "decides": "only a part of the idea",
+     "part": "The claim that the measured 0.758 is a still-climbing rate rather than an equilibrium or capacity ceiling.",
+     "finding": "F3",
+     "whole_finding": "yes",
+     "because": "The held check confirms the goodput share increased by more than 5% between the 0.15-0.30s and 0.30-0.45s windows, verifying the prediction that the rate was still rising and not settled. This decides the 'still climbing' aspect of the idea but leaves the proposed mechanism of ECN marks and slow DCQCN recovery untested."
+    },
+    "decides": "part",
+    "would_close": true,
+    "finish": "stop",
+    "seconds": 64.4,
+    "completion_tokens": 4679,
+    "error": null
+   }
+  },
+  {
+   "sid": "s121",
+   "close": "A13",
+   "finding": "F5",
+   "ruling": "V5",
+   "look": "G24",
+   "stored": {
+    "decides": "part",
+    "finding": "F5",
+    "part": "The part that far spines excluded by the 100 us slack confine local flows and hold local_frac near 0.5, while far spines within slack at K=10 raise local_frac; the exact short-link knife-edge capacity claim is not decided."
+   },
+   "old": {
+    "which": "old",
+    "answer": {
+     "decides": "only a part of the idea",
+     "part": "the part stating that adaptive_short's 100 us slack excludes the far spines for K above ~11 km, confining within-site flows to the two same-site spines, and that including the far spines at K=10 relieves this confinement.",
+     "finding": "none",
+     "whole_finding": null,
+     "because": "The held check confirms the predicted local_frac shift when far spines are excluded versus included, but it does not verify the proposed short-link capacity knife-edge or that local flows are capacity-limited rather than reorder-limited. Therefore it does not fully explain the open finding's combination of low local_frac with zero resends and small gaps."
+    },
+    "decides": "part",
+    "would_close": false,
+    "finish": "stop",
+    "seconds": 64.5,
+    "completion_tokens": 4678,
+    "error": null
+   },
+   "new": {
+    "which": "new",
+    "answer": {
+     "decides": "only a part of the idea",
+     "part": "The far-spine exclusion part: that K=200 keeps far spines outside the 100 us slack and K=10 brings them inside, so local flows are confined to same-site spines at K=200 but not at K=10.",
+     "finding": "F5",
+     "whole_finding": "no",
+     "because": "The held prediction supports that far-spine exclusion and confinement to same-site spines affect local_frac, but it does not establish the short-link capacity knife-edge or that local flows are capacity-limited rather than reorder-limited. Thus it explains only part of the low local_frac despite no loss/reorder, leaving the capacity explanation and cross-site behavior unresolved."
+    },
+    "decides": "part",
+    "would_close": false,
+    "finish": "stop",
+    "seconds": 64.9,
+    "completion_tokens": 4692,
+    "error": null
+   }
+  },
+  {
+   "sid": "s122",
+   "close": "A26",
+   "finding": "F2",
+   "ruling": "V8",
+   "look": "G34",
+   "stored": {
+    "decides": "part",
+    "finding": "F2",
+    "part": "The part that, in the default adaptive run, within-site flows are steered onto long/cross-site uplinks in substantial share, as measured by local_uplong_share=0.499362."
+   },
+   "old": {
+    "which": "old",
+    "answer": {
+     "decides": "only a part of the idea",
+     "part": "the part that within-site flows are steered onto long/cross-site uplinks, with about half of their data packets on long uplinks in the default run",
+     "finding": "none",
+     "whole_finding": null,
+     "because": "The held rule only shows that local flows used long uplinks substantially; it does not show that adaptive routing chose them by queue while ignoring delay, nor that the 22895-29609 packet gaps equal the extra 10 ms delay and stay below the 20 ms loss threshold. It therefore leaves the no-resend aspect of F2 and the local goodput pattern in F3 unexplained."
+    },
+    "decides": "part",
+    "would_close": false,
+    "finish": "stop",
+    "seconds": 64.3,
+    "completion_tokens": 4675,
+    "error": null
+   },
+   "new": {
+    "which": "new",
+    "answer": {
+     "decides": "only a part of the idea",
+     "part": "that adaptive routing sends a substantial share of within-site flow packets onto long/cross-site uplinks",
+     "finding": "F2",
+     "whole_finding": "no",
+     "because": "C8 in E4/S0 confirms only the steering part of Y2, that local flows put about half their packets on long uplinks, which can create large local reorder gaps. It leaves untouched the claim that adaptive routing chose those uplinks by queue rather than delay, that the 29609-packet gap equals the extra 10 ms, and that this keeps resent_frac at 0."
+    },
+    "decides": "part",
+    "would_close": false,
+    "finish": "stop",
+    "seconds": 63.9,
+    "completion_tokens": 4663,
+    "error": null
+   }
+  },
+  {
+   "sid": "s124",
+   "close": "A6",
+   "finding": "F1",
+   "ruling": "V1",
+   "look": "G9",
+   "stored": {
+    "decides": "part",
+    "finding": "F1",
+    "part": "The reorder-buffer threshold part: within-site collapse appears when the path-delay gap in packets exceeds reorderPkts."
+   },
+   "old": {
+    "which": "old",
+    "answer": {
+     "decides": "only a part of the idea",
+     "part": "The part that within-site collapse is triggered when the path-delay gap exceeds reorderPkts, causing receiver reorder overflow and resends.",
+     "finding": "F1",
+     "whole_finding": null,
+     "because": "In E2 km50_b2048 r006 and E2 km100_b2048 r007, C1 held: resent_frac is 0 with local gap 1600 < 2048 at km50, but 0.2787 with local gap 2991 > 2048 at km100, while cross-site gaps stay <=224, so this explains the short-distance failure in F1. It leaves untouched whether adaptive routing queue-based path spreading and the receiver drop/go_back_n chain are the full cause."
+    },
+    "decides": "part",
+    "would_close": true,
+    "finish": "stop",
+    "seconds": 74.8,
+    "completion_tokens": 4732,
+    "error": null
+   },
+   "new": {
+    "which": "new",
+    "answer": {
+     "decides": "only a part of the idea",
+     "part": "the part that within-site collapse is triggered when the path-delay gap exceeds the reorder buffer, causing receiver overflow, loss declaration, and go_back_n resends.",
+     "finding": "F1",
+     "whole_finding": "no",
+     "because": "C1 shows resent_frac is ~0 at km50 (max_gap_local 1600 < 2048) and large at km100 (max_gap_local 2991 > 2048), supporting the reorder-buffer threshold part. It does not prove adaptive routing spreads packets over short and long paths, nor does it fully explain the original 28482-packet gaps, 40% resends, or the cross-site contrast in F1."
+    },
+    "decides": "part",
+    "would_close": false,
+    "finish": "stop",
+    "seconds": 65.0,
+    "completion_tokens": 4704,
+    "error": null
+   }
+  },
+  {
+   "sid": "s125",
+   "close": "A11",
+   "finding": "F1",
+   "ruling": "V5",
+   "look": "G21",
+   "stored": {
+    "decides": "part",
+    "finding": "F1",
+    "part": "that DCQCN feedback/rate control, via the low minRateMbps floor, limits in-order delivery."
+   },
+   "old": {
+    "which": "old",
+    "answer": {
+     "decides": "only a part of the idea",
+     "part": "that DCQCN's low minimum-rate floor limits in-order delivery",
+     "finding": "F1",
+     "whole_finding": null,
+     "because": "The held check shows that raising minRateMbps raises goodput_frac, so the DCQCN rate floor was limiting in-order delivery, but it does not test the cross-site RTT premise or prove that slow feedback due to distance is the cause. This part explains F1 because it accounts for default goodput below ideal even with drops=0 and all paused_frac=0."
+    },
+    "decides": "part",
+    "would_close": true,
+    "finish": "stop",
+    "seconds": 64.4,
+    "completion_tokens": 4663,
+    "error": null
+   },
+   "new": {
+    "which": "new",
+    "answer": {
+     "decides": "only a part of the idea",
+     "part": "That DCQCN feedback/minimum-rate limitation can limit in-order delivery; not that cross-site 10 ms RTT specifically causes the cross-site deficit.",
+     "finding": "F1",
+     "whole_finding": "no",
+     "because": "E3/C5 shows raising minRateMbps raises goodput_frac to 0.847137, so a DCQCN rate-floor/feedback limitation is a real cause of low in-order delivery. It does not show the 10 ms cross-site RTT is the cause or that this explains all of the default shortfall, since goodput remains below ideal and local gaps remain large."
+    },
+    "decides": "part",
+    "would_close": false,
+    "finish": "stop",
+    "seconds": 67.6,
+    "completion_tokens": 4214,
+    "error": null
+   }
+  },
+  {
+   "sid": "s126",
+   "close": "A5",
+   "finding": "F2",
+   "ruling": "V1",
+   "look": "G10",
+   "stored": {
+    "decides": "part",
+    "finding": "F2",
+    "part": "the part that the large local reorder gaps are produced by the ~10 ms path-delay skew between short and long uplinks, which disappears when crossSiteKm=1."
+   },
+   "old": {
+    "which": "old",
+    "answer": {
+     "decides": "only a part of the idea",
+     "part": "Adaptive routing can put successive packets of a local flow on short and long uplinks, creating a ~10 ms skew that appears as the large local reorder gaps.",
+     "finding": "F2",
+     "whole_finding": null,
+     "because": "The held check (max_gap_local_pkts=146 < 1000 in r002) supports the local-skew part of the idea, as removing the cross-site length difference eliminates the large local gaps. It does not decide the whole idea because it does not directly verify adaptive routing's path choices in r001 or test the cross-site equal-delay explanation for small cross gaps."
+    },
+    "decides": "part",
+    "would_close": true,
+    "finish": "stop",
+    "seconds": 65.9,
+    "completion_tokens": 4662,
+    "error": null
+   },
+   "new": {
+    "which": "new",
+    "answer": {
+     "decides": "only a part of the idea",
+     "part": "that the large local reorder gaps depend on the ~10 ms short/long uplink path-delay skew, since removing that skew by setting crossSiteKm=1 makes max_gap_local_pkts small",
+     "finding": "F2",
+     "whole_finding": "no",
+     "because": "The prediction carries only that eliminating the long/short cable delay difference should eliminate the large local gaps; it leaves untouched whether adaptive routing actually sent successive local packets over short and long uplinks in r001 and why cross-site gaps stayed small."
+    },
+    "decides": "part",
+    "would_close": false,
+    "finish": "stop",
+    "seconds": 65.4,
+    "completion_tokens": 4641,
+    "error": null
+   }
+  },
+  {
+   "sid": "s126",
+   "close": "A16",
+   "finding": "F1",
+   "ruling": "V7",
+   "look": "G31",
+   "stored": {
+    "decides": "part",
+    "finding": "F1",
+    "part": "The part that the leaf-to-server queue passing the ECN marking threshold, and the resulting ECN cuts, keep senders below line rate without drops or pauses."
+   },
+   "old": {
+    "which": "old",
+    "answer": {
+     "decides": "only a part of the idea",
+     "part": "The ECN-marking part: that the leaf-to-server queue passing the marking threshold, and the ECN cuts it triggers, is what holds senders below line rate.",
+     "finding": "F1",
+     "whole_finding": null,
+     "because": "C7 held: goodput_frac@kmin1600=0.8141526888 exceeded goodput_frac@base1000=0.7582313144 by more than 0.01, with drops=0 and paused_frac=0, so delaying ECN marking raises goodput. It leaves untouched whether adaptive routing fan-in, the 10 ms delay spread, or late/deep ECN cuts caused the queue overshoot."
+    },
+    "decides": "part",
+    "would_close": true,
+    "finish": "stop",
+    "seconds": 36.9,
+    "completion_tokens": 2679,
+    "error": null
+   },
+   "new": {
+    "which": "new",
+    "answer": {
+     "decides": "only a part of the idea",
+     "part": "The part that the to_server queue overshoot past the ECN marking threshold, and the ECN cuts it triggers, caps goodput; it does not decide the adaptive-routing fan-in/delay-spread cause or the late/deep cut and slow-recovery details.",
+     "finding": "F1",
+     "whole_finding": "no",
+     "because": "C7 held: E5 kmin1600 r008 goodput_frac=0.8141526888 exceeds E5 base1000 r001 0.7582313144 by 0.0559213744, supporting the marking-threshold/ECN-cut part. It leaves untouched why the to_server queue overshoots under adaptive routing and whether the remaining shortfall is explained by the RTT/recovery mechanism."
+    },
+    "decides": "part",
+    "would_close": false,
+    "finish": "stop",
+    "seconds": 57.1,
+    "completion_tokens": 4100,
+    "error": null
+   }
+  },
+  {
+   "sid": "s127",
+   "close": "A5",
+   "finding": "F1",
+   "ruling": "V1",
+   "look": "G9",
+   "stored": {
+    "decides": "part",
+    "finding": "F1",
+    "part": "the collapse-once-gap-exceeds-reorderPkts clause, as tested at reorderPkts=2048: local resents/collapse when crossSiteKm=100 but not at 50."
+   },
+   "old": {
+    "which": "old",
+    "answer": {
+     "decides": "only a part of the idea",
+     "part": "the collapse-threshold part for reorderPkts=2048: local goodput collapses when crossSiteKm exceeds 1+2048/28.5 and is absent below that threshold",
+     "finding": "none",
+     "whole_finding": null,
+     "because": "C1 only checks the collapse proxy (resent_frac) at crossSiteKm=50 and 100 with reorderPkts=2048, so it supports the threshold consequence for that reorder buffer size but not the linear gap formula, the effective-rate claim, or the reorderPkts=8192 condition. It therefore does not decide the whole idea and does not by itself explain the default-case finding F1, which involves crossSiteKm=1000 and reorderPkts=8192."
+    },
+    "decides": "part",
+    "would_close": false,
+    "finish": "stop",
+    "seconds": 78.2,
+    "completion_tokens": 4696,
+    "error": null
+   },
+   "new": {
+    "which": "new",
+    "answer": {
+     "decides": "only a part of the idea",
+     "part": "The collapse-threshold part: that local goodput collapses when the local gap exceeds reorderPkts, here shown by high resent_frac and low local_frac at km100/rp2048 versus no collapse at km50/rp2048.",
+     "finding": "F1",
+     "whole_finding": "no",
+     "because": "C1 only tests the rp2048 threshold consequence, not the 28.5 pkts/km gap law or the rp8192 clause. It therefore leaves the default F1 gaps, cross-site fraction, and zero-drop mechanism unexplained."
+    },
+    "decides": "part",
+    "would_close": false,
+    "finish": "stop",
+    "seconds": 71.3,
+    "completion_tokens": 4320,
+    "error": null
+   }
+  },
+  {
+   "sid": "s128",
+   "close": "A72",
+   "finding": "F10",
+   "ruling": "V13",
+   "look": "G77",
+   "stored": {
+    "decides": "part",
+    "finding": "F10",
+    "part": "The startup-collapse part: that the kmaxKb=3200 versus kmaxKb=6144 measured-average gap is set by their pre-measurement trough gap, with the late-rate ceiling essentially the same."
+   },
+   "old": {
+    "which": "old",
+    "answer": {
+     "decides": "only a part of the idea",
+     "part": "The part that the measured average gap between the kmaxKb=3200 and kmaxKb=6144 runs is fixed by their pre-measurement startup collapse (trough depth), with similar late-rate ceilings.",
+     "finding": "F10",
+     "whole_finding": null,
+     "because": "The held check confirms that for these two runs the average gap tracks the pre-measurement trough gap while late rates are similar, supporting the startup-collapse explanation. It does not establish the broader claim that ECN band width sets trough depth non-monotonically or that no steady-state differences exist, but the startup-collapse part explains F10's low average despite high late bins."
+    },
+    "decides": "part",
+    "would_close": true,
+    "finish": "stop",
+    "seconds": 75.0,
+    "completion_tokens": 4711,
+    "error": null
+   },
+   "new": {
+    "which": "new",
+    "answer": {
+     "decides": "only a part of the idea",
+     "part": "The part that the measured average gap is carried by the pre-measurement startup trough, with the late 250-300 ms means recovering to a similar high ceiling, so a run that enters measurement lower stays lower for the whole window.",
+     "finding": "F10",
+     "whole_finding": "no",
+     "because": "The held rule shows that for these two runs the measured-average gap tracks the pre-measurement trough gap while the late means are nearly equal, supporting the startup-collapse part of the idea. It leaves untouched the claim that ECN band width sets the trough depth non-monotonically and the causes of the startup collapse itself."
+    },
+    "decides": "part",
+    "would_close": false,
+    "finish": "stop",
+    "seconds": 76.6,
+    "completion_tokens": 4706,
+    "error": null
+   }
+  }
+ ]
+}
