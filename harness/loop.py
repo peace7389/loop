@@ -4130,6 +4130,17 @@ def evidence_sims(ledger, checks=False):
             and isinstance(r.get("body"), dict) and r["body"].get("experiment") in by_exp}
 
 
+# THIRD_TRY (2026-12-20, after s128; the operator: "a third try when the last reply is cut off"). s128 ended without a report: both attempts of its
+# last turn's reply were cut off by the model (blank characters inside the JSON up to the token limit, after 11,141 and 8,827 characters of the
+# report). Such blank runs: 37 of the researcher's 925 replies in s089-s128, 6 of its 53 last-turn replies; each before s128 was saved by the second
+# attempt. In a last turn (modes budget and report) whose second attempt was cut off (an empty answer, or one ended at the token limit), the same
+# request is sent a third time: nothing new reaches either agent. A third attempt counts as a second one (LAST_TRY keeps its report with a note). An
+# ordinary turn keeps its two attempts. No switch: the turn's other paths are as before.
+def third_try(mode, cut):
+    """THIRD_TRY: whether a turn's third attempt is made: only in a last turn (modes budget and report) whose second attempt was cut off."""
+    return mode in ("budget", "report") and bool(cut)
+
+
 def report_asked_again(ok, no, mode, attempt):
     """LAST_REPORT (2026-12-16, after s097; a part of LAST_TRY, so of --report-tree): whether a last turn's first attempt is asked once more
     because its report was refused, although other parts of that answer could be used. In the last turns only the report counts (the
@@ -7390,7 +7401,11 @@ def main():
             again = ""   # the second attempt of a turn is told why the first could not be used (it was asked the very same thing before: a refused answer cost a whole reply and taught nothing)
             CALLS["turn"] = turn
             nb_shown = notebook_block(ledger)   # the notebook the LEDGER part ends with ("" without --notebook on)
-            for _attempt in range(2):
+            was_cut = False   # THIRD_TRY: whether the attempt before was cut off (an empty answer, or one ended at the token limit)
+            for _attempt in range(3):
+                if _attempt == 2 and not third_try(mode, was_cut):   # a third attempt only in a last turn whose second attempt was cut off
+                    break
+                was_cut = False
                 if _attempt and NOTEBOOK["on"]:   # the second attempt: the LEDGER part with the notebook the first attempt's answer wrote
                     user, text = notebook_renewed(user, text, nb_shown, notebook_block(ledger))
                     nb_shown = notebook_block(ledger)
@@ -7403,7 +7418,7 @@ def main():
                     with (tools.SESSION / "drafts.jsonl").open("a") as f:  # the text itself: its own file, one line per draft, by the ledger id
                         f.write(json.dumps({"id": last, "turn": turn, "text": draft}) + "\n")
                 if not content.strip() or finish_reason == "length":
-                    err, refused = f"empty content or finish_reason={finish_reason}", []
+                    err, refused, was_cut = f"empty content or finish_reason={finish_reason}", [], True
                     continue
                 try:
                     parsed = json.loads(content)

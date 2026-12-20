@@ -1263,7 +1263,10 @@ what is left; the New session page shows what is left to an account that can sta
    (`json_schema`), so the reply is one JSON object of that format.
 4. If the reply is empty, cut off (`finish_reason` "length"), not JSON, or
    holds nothing usable, the model is asked a second time. Each attempt's draft
-   is recorded.
+   is recorded. In a last turn (modes budget and report) whose second attempt
+   was cut off too (empty, or `finish_reason` "length"), the same request is
+   sent a third time (THIRD_TRY, 2026-12-20, after s128 lost its report to two
+   cut replies); an ordinary turn keeps two attempts.
 5. What can be used of the answer is used (8.3); what cannot is refused, part
    by part.
 
