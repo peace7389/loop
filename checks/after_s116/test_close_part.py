@@ -12,7 +12,9 @@ P3  on, the replay of the stored looks with stand-in answers: none named, a wron
     held part-look naming its first listed finding (the most it could close), and my reading of each part against its findings: the totals and sessions
 P4  the records, on two cases: the harness's decision, the findings list, the report's open questions, the tally at the end, a later decision refused,
     no confirmation asked; two looks sent together keep their requests (the closes come after the answer's decisions)
-P5  start: loop.py takes --close-part; on without --test-look refused, no folder left; session.json's flags get it; a continued session keeps its own"""
+P5  start: loop.py takes --close-part; on without --test-look refused, no folder left; session.json's flags get it; a continued session keeps its own
+2026-12-20 (the operator: "the look also says whether the part explains the whole finding"): the look's answer has whole_finding (yes or no) after
+finding, and only yes closes. The stand-ins below say yes whenever they name a finding (the closes as before); P3 adds the same looks saying no."""
 import importlib.util, json, re, subprocess, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "after_s088"))
@@ -75,7 +77,7 @@ ENDS = lambda r: (r["type"] == "turn" or (r["type"] == "finding" and r.get("by")
                   or (r["type"] == "review" and r["body"].get("gate") in ("close", "park", "shown_by_reading")))
 
 
-def replay(sid, on, policy, mod=loop):
+def replay(sid, on, policy, mod=loop, whole=lambda f: "no" if f == "none" else "yes"):
     """The stored ledger of sid with its looks made again by look_rulings (a stand-in answers as the stored look did, and names policy(...) when it
     is asked which finding), and the closes made where the turn makes them: after the answer's own decisions. A stored decision on a finding the
     replay closed is left out (the harness refuses it). Returns (ledger, closed {finding: (look, ruling, decision)}, asked, the requests, dropped)."""
@@ -111,6 +113,8 @@ def replay(sid, on, policy, mod=loop):
                 ids = (schema["properties"].get("finding") or {}).get("enum")
                 if ids:
                     ans["finding"] = policy(sid, g, ids[:-1], out)
+                    if "whole_finding" in schema["properties"]:   # 2026-12-20: does the part explain the whole finding
+                        ans["whole_finding"] = whole(ans["finding"])
                     asked.append((g["id"], vid, b["decides"], ids[:-1], ans["finding"]))
                 return ans
             got = mod.look_rulings("m", brief, out, grp[0]["turn"], list(by_v), lambda *a: None, ask_fn=stand_in)
@@ -196,7 +200,7 @@ for sid in ALL:
 
         def take(model, user, schema, max_tokens=9000):
             cap.update(u=user, s=schema)
-            return {**x["answer"], "decides": INV[x["answer"]["decides"]], **({"finding": "none"} if "finding" in schema["properties"] else {})}
+            return {**x["answer"], "decides": INV[x["answer"]["decides"]], **({"finding": "none", "whole_finding": "no"} if "finding" in schema["properties"] else {})}
         pre = L[:pos[gid]]
         loop.test_look("m", tools.BRIEF, pre, g["body"]["verdict"], ask_fn=take)
         n_all += 1
@@ -205,13 +209,14 @@ for sid in ALL:
             n_asked += 1
             want = x["shown"] + "\n\n" + loop.CLOSE_PART_HEAD + "\n".join(f"  [{f['id']}] {' '.join(f['text'].split())[:300]}" for f in listed) + "\n" + loop.CLOSE_PART_ASK
             s = cap["s"]
-            n_ok += (cap["u"] == want and list(s["properties"]) == ["decides", "part", "finding", "because"] and s["required"] == ["decides", "part", "finding", "because"]
+            n_ok += (cap["u"] == want and list(s["properties"]) == ["decides", "part", "finding", "whole_finding", "because"]
+                     and s["required"] == ["decides", "part", "finding", "whole_finding", "because"] and s["properties"]["whole_finding"]["enum"] == ["yes", "no"]
                      and s["properties"]["finding"]["enum"] == [f["id"] for f in listed] + ["none"] and s["additionalProperties"] is False)
             if example is None and len(listed) > 1:
                 example = (sid, gid, cap["u"][len(x["shown"]):], loop.SUP_FIELDS(s))
         else:
             n_other += cap["u"] == x["shown"] and cap["s"] is loop.TEST_LOOK_SCHEMA
-say(n_asked and n_ok == n_asked, f"on: {n_asked} of {n_all} looks are at a held ruling whose idea has open findings: each is the stored request, then the findings and the question; finding (their ids or none) after part")
+say(n_asked and n_ok == n_asked, f"on: {n_asked} of {n_all} looks are at a held ruling whose idea has open findings: each is the stored request, then the findings and the question; finding (their ids or none) and whole_finding (yes, no) after part")
 say(n_other == n_all - n_asked, f"on: the other {n_all - n_asked} (a refuted ruling, or an idea with no open finding) byte for byte as stored, with TEST_LOOK_SCHEMA itself")
 print(f"      what {example[0]} {example[1]} is shown in addition:{example[2]}")
 print("      its answer format:" + example[3].split("YOUR ANSWER:")[1].replace("\n", "\n      "))
@@ -228,9 +233,9 @@ n_named_none = sum(len(v[2]) for v in runs["none"].values())
 n_part_none = sum(1 for v in runs["none"].values() for a in v[2] if a[2] == "part")
 say(all(not v[1] and not v[4] for v in runs["none"].values()) and all(all(x[4] == "none" for x in v[2]) for v in runs["none"].values()),
     f"a look that names no finding ({n_named_none} asked, {n_part_none} of them 'only a part'): nothing closes")
-none_led = {sid: strip([{**r, "body": {k: v for k, v in r["body"].items() if k != "finding"}} if r["type"] == "review" and r["body"].get("gate") == "test_look" else r
+none_led = {sid: strip([{**r, "body": {k: v for k, v in r["body"].items() if k not in ("finding", "whole_finding")}} if r["type"] == "review" and r["body"].get("gate") == "test_look" else r
                         for r in runs["none"][sid][0]]) for sid in ALL}
-say(all(none_led[sid] == strip(stored(sid)) for sid in ALL), "and the ledger is as stored, but for finding \"none\" in those looks")
+say(all(none_led[sid] == strip(stored(sid)) for sid in ALL), "and the ledger is as stored, but for finding \"none\" and whole_finding \"no\" in those looks")
 say(all(not v[1] and not v[4] for v in runs["wrong"].values()) and sum(len(v[2]) for v in runs["wrong"].values()) == n_named_none,
     "a look that names a finding not shown to it (one of the session's others, closed or not tied to the idea): nothing closes")
 fst = runs["first"]
@@ -244,6 +249,11 @@ named_part = {(sid, a[4]) for sid, a in [(s, a) for s, v in fst.items() for a in
 say(n_first == len(named_part) and all(v[1][f][0] in [a[0] for a in v[2] if a[2] == "part" and a[4] == f] for v in fst.values() for f in v[1]),
     f"each held part-look naming its first listed finding ({len(part_named)} looks): {n_first} findings close, each by a part-look that named it "
     f"(two looks of one step that name the same finding close it once)")
+part_whole_no = {sid: replay(sid, True, lambda sid, g, ids, led: ids[0], whole=lambda f: "no") for sid in ALL}
+n_asked_no = sum(1 for v in part_whole_no.values() for a in v[2] if a[2] == "part")
+say(all(not v[1] for v in part_whole_no.values()) and n_asked_no >= len(part_named),
+    f"2026-12-20: the same looks naming their first listed finding but saying its part explains only some of it (whole_finding no): nothing closes "
+    f"({n_asked_no} part-looks named a finding, {len(part_named)} or more as findings stay open; the 'first' replay closed {n_first})")
 loop.CLOSE_PART["on"] = True
 
 
@@ -287,7 +297,7 @@ for sid, gid, fid in (("s109", "G60", "F9"), ("s111", "G34", "F1")):
     i = out.index(dec)
     mine_before = [r["id"] for r in out[:i] if r["type"] == "decision" and r["turn"] == dec["turn"] and r.get("by") == "model"]
     say(dec["by"] == "harness" and dec["type"] == "decision" and dec["parent"] == fid and dec["body"]["action"] == "close" and dec["body"]["refs"] == [v["id"], gid]
-        and dec["body"]["reason"] == "" and dec["body"]["auto"].startswith(f"{v['body']['for']}'s test held ({v['id']}) and the supervisor's look {gid} says it decides a part of {g['body']['idea']} that explains {fid}: "),
+        and dec["body"]["reason"] == "" and dec["body"]["auto"].startswith(f"{v['body']['for']}'s test held ({v['id']}) and the supervisor's look {gid} says it decides a part of {g['body']['idea']} that explains the whole of {fid}: "),
         f"the harness's decision (turn {dec['turn']}, after this answer's {len(mine_before)} decisions): {json.dumps(dec['body'])[:230]}")
     st = loop.finding_states(out[:i + 1])[fid]
     say(st["status"] == "closed" and st["since"] == v["turn"], f"{fid} closed in turn {st['since']}")
@@ -318,7 +328,7 @@ want = {"V1": ("only a part of the idea", "F1"), "V2": ("only a part of the idea
 direct, keep = [], (loop.called, loop.called_together)
 loop.called = lambda *a, **k: direct.append(a) or (_ for _ in ()).throw(RuntimeError("a call not made ahead"))
 loop.called_together = lambda specs: [(json.dumps({"decides": want[re.search(r'RULE: (V\d+) ', s[3]).group(1)][0], "part": "a part",
-                                                   "finding": want[re.search(r'RULE: (V\d+) ', s[3]).group(1)][1], "because": "x"}),) for s in specs]
+                                                   "finding": want[re.search(r'RULE: (V\d+) ', s[3]).group(1)][1], "whole_finding": "yes", "because": "x"}),) for s in specs]
 n0 = len(pre)
 got = loop.look_rulings("m", tools.BRIEF, pre, 2, ["V1", "V2"], lambda *a: None)
 new = pre[n0:]

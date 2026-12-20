@@ -2557,7 +2557,7 @@ def test_look(model, brief, ledger, vid, ask_fn=None):
     if dec is None:
         raise ValueError(f"the supervisor's look answered decides = {flat(d.get('decides'))[:60]!r}, none of the three")
     return {"decides": dec, "part": flat(d.get("part") or "") if dec == "part" else "", "because": flat(d.get("because") or ""),
-            **({"finding": flat(d.get("finding") or "none")[:40]} if listed else {})}, user
+            **({"finding": flat(d.get("finding") or "none")[:40], "whole_finding": "yes" if flat(d.get("whole_finding")).lower() == "yes" else "no"} if listed else {})}, user
 
 
 def look_rulings(model, brief, ledger, turn, vids, log, ask_fn=None):
@@ -2640,10 +2640,15 @@ def kept_open_words(old, new, kept):
 # or beside, or a hypothesis from one of them). With the switch on, the look at a held ruling is also shown those findings still open and names the
 # one its part explains, or none; when it says "only a part", the harness closes that finding after the answer's own decisions (a decision of the
 # harness: refs the ruling and the look). A finding raised again is a new finding, as before. Needs --test-look on.
+# 2026-12-20 (the operator: "the look also says whether the part explains the whole finding"): 3 of the 13 closes of s118-s128 closed a session's
+# main finding (goodput low with no drops: s119 F1, s125 F1, s126 F1) on a part that explains one contributor to it. The look now also says in
+# whole_finding whether that part explains the whole of the finding's measured result (yes) or only some of it (no); only yes closes it.
 CLOSE_PART = {"on": False}
 CLOSE_PART_HEAD = "THE OPEN FINDINGS TIED TO THIS IDEA (by the researcher's decisions on them; a finding is what the results do not yet explain):\n"
 CLOSE_PART_ASK = ("One more question, as the test held: if this result decides only a part of the idea, does that part explain the measured result one "
-                  "of these findings names? If so, give that finding in finding (the harness then closes it); otherwise none.")
+                  "of these findings names? If so, give that finding in finding, and say in whole_finding whether that part explains the whole of that "
+                  "measured result (yes: the harness then closes the finding) or only some of it, with other causes left (no: it stays open); otherwise "
+                  "finding none and whole_finding no.")
 
 
 def idea_kin(ledger, y):
@@ -2670,26 +2675,29 @@ def idea_findings(ledger, y):
 def close_part_schema(ids):
     """--close-part on: the look's answer format with finding (one of the listed findings, or none) after part."""
     p = TEST_LOOK_SCHEMA["properties"]
-    return {**TEST_LOOK_SCHEMA, "required": ["decides", "part", "finding", "because"], "properties": {"decides": p["decides"], "part": p["part"],
+    return {**TEST_LOOK_SCHEMA, "required": ["decides", "part", "finding", "whole_finding", "because"], "properties": {"decides": p["decides"], "part": p["part"],
             "finding": {"type": "string", "enum": list(ids) + ["none"], "description": "only a part of the idea: the finding above whose measured result that part explains; otherwise none"},
+            "whole_finding": {"type": "string", "enum": ["yes", "no"], "description": "a finding named: yes if that part explains the whole of its measured result "
+                              "(the harness closes it), no if only some of it (it stays open); finding none: no"},
             "because": p["because"]}}
 
 
 def part_close(ledger, turn, vid, gid, d):
     """--close-part on: the harness closes the finding the look gid (answer d) names, when the ruling vid held, the look says it decides only a part of
-    the idea, and that finding is one its request listed (the idea's open findings before the look) and still not closed. A decision of the harness
-    (refs: the ruling and the look; auto: why). Its id, or None: nothing closes."""
+    the idea that explains the whole of that finding (whole_finding yes, since 2026-12-20), and that finding is one its request listed (the idea's
+    open findings before the look) and still not closed. A decision of the harness (refs: the ruling and the look; auto: why). Its id, or None:
+    nothing closes."""
     by, at = {r["id"]: r for r in ledger}, next((i for i, r in enumerate(ledger) if r["id"] == gid), None)
     v, m = by.get(vid), re.match(r"\s*(F\d+)\b", str(d.get("finding") or ""))
     h = by.get(((v or {}).get("body") or {}).get("for")) or {"body": {}}
     y = h["body"].get("from_why")
-    if not (v and m and y and at is not None and d.get("decides") == "part" and v["body"].get("result") == "supported"):
+    if not (v and m and y and at is not None and d.get("decides") == "part" and d.get("whole_finding") == "yes" and v["body"].get("result") == "supported"):
         return None
     fid = m.group(1)
     if fid not in [f["id"] for f in idea_findings(ledger[:at], y)] or (finding_states(ledger).get(fid) or {}).get("status") not in ("open", "working", "parked"):
         return None
     return append(ledger, turn, "decision", fid, {"for": fid, "action": "close", "refs": [vid, gid], "reason": "",
-                                                  "auto": f"{h['id']}'s test held ({vid}) and the supervisor's look {gid} says it decides a part of {y} that explains {fid}"
+                                                  "auto": f"{h['id']}'s test held ({vid}) and the supervisor's look {gid} says it decides a part of {y} that explains the whole of {fid}"
                                                           + (f": {_cut(d.get('part'), 300)}" if d.get("part") else "")}, by="harness")
 
 
