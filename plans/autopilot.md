@@ -192,7 +192,8 @@ REVIEW 12-20 (plans/2026-12-20-review-plan-so-far.md; counts: checks/plan_review
 shown-same-answer works (its refusal: 35 in 20 of 26 earlier sessions, 0 in 11; it never targeted copied predictions, and nothing in
 the bundle does); keep-open acts (10 ideas kept open in 6 of 11); point 4's gain rests on the researcher's own `compared` whys. No
 effect on their targets: not-yet-run and gap-limit. close-part closed 13 findings, 3 of them a session's main finding on one part.
-The pause of 02:39 reached nobody (seen 11:05, still on 12:33).
+The pause of 02:39 reached nobody (seen 11:05, still on 12:33). LIFTED 12:43:13 at the operator's command (I ran their
+rm; their `!` line came as a message); s129 STARTED 12:43:34 (main brief, bundle setup); s128 left unfiled (no report).
 RE-SCORE (the operator 12-19 ~16:00, before judging the bundle; checks/rescore/rescore.py, written before the calls): the runner's headless
 scorer (file_session.py's command, prompt word for word but for the folder) on the stored blind inputs, renamed, in fresh folders holding only
 the key and the inputs (~/research/tools/autopilot/blind2/main with KEY.md, .../length with KEY_length.md): the kept setup's 18 main-brief
