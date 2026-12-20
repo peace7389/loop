@@ -96,4 +96,6 @@ rescore.py judge now prints the counts in them. The means above, with their coun
 | hold-out score (of 7), mean | 4.33 (n 3, s118-s124; lost reports 0) | 4.88 (n 8; lost reports 1: s097) | 5.00 (n 8; lost reports 1: s097) |
 
 Since the judgement: the bundle's main brief with the ideas list 2.67 over 6 with s126 and 2.64 over 7 with s129, lost reports 1 (s128);
-its hold-out 4.38 over 4 with s127, lost reports 0.
+its hold-out 4.38 over 4 with s127, lost reports 0. With s130 and s131 (12-20): the hold-out 4.50 over 5, lost reports 0; the main brief
+with the ideas list 2.56 over 8 (2.44 from the report alone), lost reports 1 (s128). s131 was the first session with THIRD_TRY; its last
+turn's reply came at the first attempt, so the third try was not used.
