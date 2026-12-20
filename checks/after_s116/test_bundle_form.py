@@ -13,10 +13,12 @@ from common import say, setup, session, server, start, end, TREE  # noqa: E402
 
 loop, tools, rdma = setup(sys.argv[1])
 session(loop, tools, rdma, "s089")   # a stored session to continue (its copy, no drafts)
-SETUP = json.loads((TREE / "checks/autopilot/current_setup.json").read_text())   # the kept setup: every need of the six is in it
 SIX = {"report_lines": "--report-lines", "not_yet_run": "--not-yet-run", "gap_limit": "--gap-limit", "evidence_checks": "--evidence-checks",
        "run_labels": "--run-labels", "close_part": "--close-part"}
 EIGHT = {**SIX, "keep_open": "--keep-open", "shown_same_answer": "--shown-same-answer"}
+# the kept setup: current_setup.json with the eight bundle switches off (every need of the six is in it). Since the bundle went live (12-18 20:59,
+# 32a3e297) current_setup.json IS the bundle, all eight on, and taken as it is the kept setup's checks failed (10, found 12-20)
+SETUP = {**json.loads((TREE / "checks/autopilot/current_setup.json").read_text()), **{k: False for k in EIGHT}}
 NEED = {"report_lines": "report_tree", "evidence_checks": "change_fixed", "run_labels": "instruments", "close_part": "test_look"}
 nordma = next((p.stem for p in sorted((Path(os.environ["HOME"]) / "project/briefs").glob("*.json")) if not tools.is_rdma(json.loads(p.read_text()))), None)
 on_all = {**SETUP, **{k: True for k in EIGHT}}
