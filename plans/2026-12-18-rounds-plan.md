@@ -1,6 +1,7 @@
 > Written 12-18 21:12 by a helper from the operator's decisions in plans/autopilot.md (rounds design, attention guards A1-A7, answers 1-8 with
 > the accepted adjustments and changes); REVIEWED by Claude Code 12-19 (§6); the operator DECIDED D1-D6 on 12-19 (§7, verbatim, applied
 > in place); the "same" tolerance is measured by seed runs whose rule was fixed and committed before they ran (§8). Nothing else is built.
+> 12-20: rule (a) for lost reports (§4, decided); removals after the replay of the 13 closes, five proposals NOT DECIDED (§9).
 > Marks: **[Dn]** = a part first proposed beyond the operator's earlier decisions, decided as Dn on 12-19.
 
 # The rounds mode: plan (2026-12-18)
@@ -250,6 +251,10 @@ characters. 8 rounds would add about 24 min a session.
 **The judge stays decision 1 (D5, the operator 12-19):** the blind score with the ideas list (same key, same scorer prompt) and the direct
 counts below. "Explained" counts what a report claims, right or wrong, so (a), (b) and (d) describe the sessions; they do not judge the
 rounds mode.
+
+**Lost reports (rule (a), the operator 12-20, "in every case"):** a session without a report is left out of every mean and every
+per-report count; every mean is shown with its count of lost reports beside it; a lost run is made up with one more session of its
+brief, so a judgement has its planned number of reports. Session counts (turns, simulations, blank runs) keep every session.
 
 **(a) A6, a description: the share of facts open or parked at the end that the researcher's own report lines account for.** The operator's first check:
 do the 18 reports name F ids in the researcher's own lines? Yes, in open_questions: they name 339 of the 359 findings open, working or
@@ -600,3 +605,57 @@ The hold-out's tolerances (decided: option 2; each replaces 0.01; in brackets th
   - Point 3 holds on 5. HPCC and TIMELY collapse on every seed, but adaptive + hpcc also drops after 100 ms on seeds 2 and 5 (18,302 and
     14,825), and adaptive + timely drops nothing at all on seed 6 yet still collapses (0.004).
 - Nothing adopted for the main brief; the key and the briefs are unchanged.
+
+## 9. Removals, after the replay of today's 13 closes (12-20; design only: nothing decided, nothing built)
+
+The operator, 12-20 ~15:50: "Add to the rounds plan: today's control (the same look asked twice closed 7 of 13) and the literal reading
+of 'the whole finding'. Say what they mean for removals in rounds mode, where the supervisor answers the same kind of question. Design
+only." Then, ~16:20: "The ideas note: in. Write your five proposals into the rounds plan as not decided."
+
+**What was measured** (checks/close_part_whole/replay_13.py and result.md, on branch close-part-whole, 03135c0e; 12-20 14:38-14:52,
+during s129, two requests at a time). The 13 findings that --close-part closed in s118-s128: each one's stored look was sent again to the
+local model (Qwen/Qwen3.8-Flash-Next-FP8, as the harness sends a look: thinking on, temperature 0, 9,000 tokens), twice: once exactly as
+stored, and once asking whether the part explains "the whole of that measured result".
+- **The control.** Asked again with the identical request, 7 of the 13 closes came back, each naming the same finding; the other 6
+  named no finding. Only looks that had closed were asked again, so this measures how often a yes repeats (7 of 13), not how often a no
+  would turn into a yes. Temperature 0 did not make the answers repeat (the likely cause: the server batches requests, which changes
+  the arithmetic slightly, and a long reply carries a small early difference a long way).
+- **The literal reading.** With "the whole of that measured result", 1 of the 13 closed (s120 F3). The supervisor read "the whole" as
+  every number the finding quotes. In s118 F1 the part held (the gap passes the reorder buffer), but "not why the default local gap
+  reaches 28482 packets and the exact fractions"; s124 F1 and s127 F1 went the same way. The three main-finding closes stayed open, as
+  intended, but so did 9 of the 10 that the test had plainly explained.
+
+**What they mean for removals (§1.5).** A fact is removed on one yes from the single call, to a question the harness writes ("Does the
+result of Q7 (r031, r032: ...) explain F3 (...)?"). That is today's close-part question without "the whole", so expect today's
+behaviour:
+- about half of the removals would rest on how one answer happens to come out (the control: 7 of 13);
+- some would remove a fact that the result explains only in part, a session's main fact included (3 of today's 13 closes);
+- adding "the whole" would stop nearly all removals (1 of 13). Every removal needs the supervisor's yes, the researcher's own `remove`
+  included, so the list would then shrink only by parking.
+
+**Five proposals (NOT DECIDED; for the operator; nothing built):**
+1. **A second ask before a removal.** A yes removes a fact only if a second, separate call with the same removal question also says
+   yes. A no is never asked again: keeping a fact is the safe error (a kept fact stays owed in the report). If the two answers differ,
+   the fact stays open, marked "removal split" in the facts list and in the report. Cost: one short call per yes, after the single call
+   (65 s each in today's replay, two at a time; a look inside a session takes 206 s on average). On today's 13 closes: 7 removed, 6 left
+   open.
+2. **No "whole"; ask what is left.** The removal question does not say "the whole". Its answer gives `left`: what of the fact the
+   result does not explain, in one sentence, or "nothing". "nothing" (and the second ask's yes) removes the fact. Anything else narrows
+   it: the fact's text becomes the `left` sentence under the same F id (the old text stays in its record), so a partial explanation
+   shortens the fact, rather than removing it or leaving it as it was. Under the literal reading, `left` will often name a number (for
+   example, why the default local gap reaches 28,482 packets); that becomes the narrower fact, a fair open question, not a flat no.
+3. **One unexplained thing per fact.** A fact's text starts with one sentence saying what is unexplained; its numbers follow as
+   context. The removal question quotes that sentence only, so "explain" has one thing to cover. Today's findings mix several numbers
+   and claims in one text, and that mix is what the literal reading counts.
+4. **A replay before the trial session.** The 13 stored looks again with the rounds removal question and its `left` field (proposal 2;
+   proposal 3 cannot be replayed, since it changes how facts are written, and the stored findings stay as written), each asked twice:
+   52 requests, about 30 minutes two at a time during a session, no session changed. Counted: how often a yes repeats (today 7 of 13),
+   whether the three main findings are removed, narrowed or kept (today: all three closed on one ask), and the `left` sentences.
+5. **Measures (§4).** Per rounds session: removals proposed, removed (two yeses), split, narrowed, each by what proposed it (a passed
+   question, an agreed reading claim, a confirmed idea, the researcher's `remove`); and what became of the main fact (removed, narrowed,
+   open), counted beside the score.
+
+**A note on ideas (the operator: "The ideas note: in"; not a removal, nothing proposed).** The same literal reading fits a count
+already in this plan: 0 of 342 looks ruled that a result decides the whole of an idea (§6, open question 9). In rounds mode an idea is
+confirmed or failed only when a question decides the whole of it (§1.5, item 1), so expect no idea to be confirmed or failed there
+either. If the operator wants that addressed, proposal 2's remedy applies: ask what of the idea the question leaves undecided.

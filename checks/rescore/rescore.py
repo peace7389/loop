@@ -30,6 +30,9 @@ HOLD8 = ["s091", "s094", "s100", "s103", "s106", "s109", "s112", "s115"]
 BUNDLE_HOLD = ["s118", "s121"]
 BUNDLE_MAIN = ["s119", "s120", "s122", "s123", "s125"]
 BUNDLE_HOLD_ALL = ["s118", "s121", "s124"]
+# Rule (a) (the operator, 12-20): a session without a report is left out of every mean and count, and every mean is shown with its count
+# of lost reports beside it. The groups' sessions that ended without a report (the lists above hold only sessions with one):
+LOST = {"MAIN18": [], "HOLD8": ["s097"], "BUNDLE_MAIN": [], "BUNDLE_HOLD_ALL": []}
 VALUE = FS.VALUE
 
 
@@ -278,12 +281,15 @@ def judge():
                        "p3": [B[s][1]["points"][2]["report_only"] for s in MAIN18], "p5": [B[s][1]["points"][4]["report_only"] for s in MAIN18],
                        **{f"p{i}": [B[s][1]["points"][i - 1]["report_only"] for s in MAIN18] for i in (1, 2, 4)}}
     D = {s: direct(s, C) for s in have + MAIN18}
-    f = lambda xs: f"{mean(xs):.2f} (sd {sd(xs):.2f}, n {len(xs)})" if len(xs) > 1 else (f"{xs[0]:.2f} (n 1)" if xs else "-")
+    def f(xs, group):   # rule (a): the mean with its count of lost reports beside it
+        lost = LOST[group]
+        tail = f"lost reports {len(lost)}" + (f": {', '.join(lost)}" if lost else "")
+        return f"{mean(xs):.2f} (sd {sd(xs):.2f}, n {len(xs)}; {tail})" if len(xs) > 1 else (f"{xs[0]:.2f} (n 1; {tail})" if xs else f"- ({tail})")
     k = lambda xs, ok: f"{sum(1 for x in xs if x in ok)} of {len(xs)}"
     sm = lambda ss, key: sum(D[s][key] for s in ss)
     cnt = lambda ss, key: f"{sum(1 for s in ss if D[s][key])} of {len(ss)}"
-    rows = [("score with the ideas list (decision 1), mean", f(col["bundle"]["with_b"]), f(col["headless"]["with_b"]), f(col["subagent"]["with_b"])),
-            ("score from the report alone, mean", f(col["bundle"]["report"]), f(col["headless"]["report"]), f(col["subagent"]["report"])),
+    rows = [("score with the ideas list (decision 1), mean", f(col["bundle"]["with_b"], "BUNDLE_MAIN"), f(col["headless"]["with_b"], "MAIN18"), f(col["subagent"]["with_b"], "MAIN18")),
+            ("score from the report alone, mean", f(col["bundle"]["report"], "BUNDLE_MAIN"), f(col["headless"]["report"], "MAIN18"), f(col["subagent"]["report"], "MAIN18")),
             ("point 1 partly or yes (local flows: start-up cut, not reordering; report only)", k(col["bundle"]["p1"], ("yes", "partly")), k(col["headless"]["p1"], ("yes", "partly")), k(col["subagent"]["p1"], ("yes", "partly"))),
             ("point 2 partly or yes (cross-site: late marks; report only)", k(col["bundle"]["p2"], ("yes", "partly")), k(col["headless"]["p2"], ("yes", "partly")), k(col["subagent"]["p2"], ("yes", "partly"))),
             ("point 3 yes (drops before 100 ms named; report only)", k(col["bundle"]["p3"], ("yes",)), k(col["headless"]["p3"], ("yes",)), k(col["subagent"]["p3"], ("yes",))),
@@ -299,14 +305,15 @@ def judge():
             ("instruments that gave data", f"{sm(have, 'instruments_with_data')} of {sm(have, 'instruments')}", f"{sm(MAIN18, 'instruments_with_data')} of {sm(MAIN18, 'instruments')}", "(the same)")]
     hb = [s for s in BUNDLE_HOLD_ALL if s in C and C[s].get("score") is not None]
     hold_new = [s for s in HOLD8 if B[s][2] is not None]
-    rows.append(("hold-out score (of 7), mean", f([v(C[s]["score"]) for s in hb]), f([v(B[s][2]["score"]) for s in hold_new]),
-                 f([v(B[s][1]["score"]) for s in HOLD8])))
+    rows.append(("hold-out score (of 7), mean", f([v(C[s]["score"]) for s in hb], "BUNDLE_HOLD_ALL"), f([v(B[s][2]["score"]) for s in hold_new], "HOLD8"),
+                 f([v(B[s][1]["score"]) for s in HOLD8], "HOLD8")))
     L = ["# The bundle judged (decision 1 of 12-18), against the headless-scored baseline", "",
          f"Written {time.strftime('%Y-%m-%d %H:%M')} by checks/rescore/rescore.py judge. Bundle: the five main-brief runs "
          f"({', '.join(have)}{'; not yet filed: ' + ', '.join(miss) if miss else ''}) and the hold-outs ({', '.join(hb)}), all scored by the runner's "
          "headless scorer when filed. Baseline: the kept setup's eighteen main-brief runs (s088-s116 without s089, s090) and eight hold-outs, "
          f"re-scored now by the same headless scorer ({len(base_new)} of 18 and {len(hold_new)} of 8 re-scored); beside it, their stored "
-         "subagent-scored figures. Counts that do not come from a scorer are the same in both baseline columns.", "",
+         "subagent-scored figures. Counts that do not come from a scorer are the same in both baseline columns. Rule (a) (the operator, "
+         "12-20): a session without a report is left out of every mean and count; each mean shows its group's lost reports beside it.", "",
          "| | bundle | baseline, headless scorer | baseline, subagent scorers |", "|---|---|---|---|"] + [f"| {a} | {b} | {c} | {d} |" for a, b, c, d in rows]
     L += ["", "**The bundle's runs**", "", "| session | score | with b | points (report only) | prediction = another run's | tests failed only on their pass mark | "
           "closed by the researcher / by close-part | ECMP at 1 km | DCTCP at 1 km | instruments with data |", "|---|---|---|---|---|---|---|---|---|---|"]

@@ -82,3 +82,18 @@ stands. With s126 the main brief's score with the ideas list is 2.67 over six ru
 "The bundle: keep it as the running setup, recorded as 'not shown better on decision 1'." With the ideas list 2.80 against 2.33 (p 0.14)
 over the five runs; with s126, 2.67 over six; s128 gave no report (how such a session counts: not decided). not-yet-run and gap-limit
 stay on, not reworked: the rounds mode replaces this way of working.
+
+## Rule (a): the lost reports beside each mean (the operator, 12-20 ~16:20)
+
+"A session without a report: rule (a) in every case. It is left out of the score's mean, and every mean is shown with its count of lost
+reports beside it." Lost runs are made up with one more session of their brief. The tables above are kept as written on 12-19;
+rescore.py judge now prints the counts in them. The means above, with their counts:
+
+| | bundle | baseline, headless scorer | baseline, subagent scorers |
+|---|---|---|---|
+| score with the ideas list, mean | 2.80 (n 5, s119-s125; lost reports 0) | 2.33 (n 18; lost reports 0) | 2.39 (n 18; lost reports 0) |
+| score from the report alone, mean | 2.60 (n 5; lost reports 0) | 1.81 (n 18; lost reports 0) | 1.86 (n 18; lost reports 0) |
+| hold-out score (of 7), mean | 4.33 (n 3, s118-s124; lost reports 0) | 4.88 (n 8; lost reports 1: s097) | 5.00 (n 8; lost reports 1: s097) |
+
+Since the judgement: the bundle's main brief with the ideas list 2.67 over 6 with s126 and 2.64 over 7 with s129, lost reports 1 (s128);
+its hold-out 4.38 over 4 with s127, lost reports 0.

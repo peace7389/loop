@@ -219,7 +219,36 @@ whole_finding 1 of 13 closes (s120 F3); the control (stored request again) 7 of 
 [x] 32/64/128 at once: DONE 14:39 (below, "Measured 12-20"); [x] the five review points: all right, checked, in the review §8 (+ my
 3,137 -> 2,421); [x] test_bundle_form.py: the test, not the harness: branch test-bundle-form-fix (e91b1a0d), PASS; [x] HISTORY.md row
 for s128 (by hand). NOTHING MERGED. Open for the operator: how a session without a report counts (review §8 point 3: (a) left out +
-own line + made up, or (b) 0); the three merges.
+own line + made up, or (b) 0); the three merges. ANSWERED 12-20 ~16:20 (next block).
+THE OPERATOR 12-20 ~15:50 ("Review this" over a reply written for me; I reviewed it, then "go" and the message after it = instructions):
+> Close-part: option 1. Keep it as it runs; do not merge close-part-whole. Leave the branch.
+> A session without a report: rule (a) in every case. It is left out of the score's mean, and every mean is shown with its count of lost
+> reports beside it.
+> Merge third-try and test-bundle-form-fix into main in the next gap between sessions. Pause the runner for the merge and lift the pause
+> yourself when the checks pass; this is my explicit instruction to do so.
+> Add to the rounds plan: today's control (the same look asked twice closed 7 of 13) and the literal reading of "the whole finding". Say
+> what they mean for removals in rounds mode, where the supervisor answers the same kind of question. Design only.
+Then, ~16:20:
+> Go. Do the merge as you described, including the stuck check on s130 while PAUSE is up. Lift your merge pause yourself when the checks
+> pass. If s130 ends without a report or with a harness error, leave that pause for me.
+> Make up lost runs: yes.
+> The ideas note: in. Write your five proposals into the rounds plan as not decided.
+So: close-part stays as it runs; close-part-whole NOT merged, the branch left (its result.md: 1 of 13 with whole_finding, control 7 of
+13). RULE (a), every case: a session without a report is left out of every mean (and of every per-report count, e.g. "point 3 yes in 5
+of 7"), every mean is shown with its count of lost reports beside it, and a lost run is made up with one more session so a judgement
+has its planned number of reports; session counts (turns, blank runs, simulations) keep every session. Dated reviews stay as written.
+Now: the bundle's main brief 2.64 with the ideas list over 7 reports (s119-s129), 1 lost (s128); its hold-out 4.38 over 4 (s118-s127),
+0 lost; in the judgement's baseline the kept setup's main brief 2.33 over 18, 0 lost, its hold-outs 4.88 over 8 (s091-s115), 1 lost
+(s097). Work:
+[x] PAUSE written 16:16:51 (my text; the runner holds after s130); wait.sh on s130 (pid 768719): the runner skips its own 90-min stuck
+stop while PAUSE is up, and files s130 only after the lift. [x] Pre-checks on third-try's tree (its harness = the merged one: main has
+not touched the merged files since d5e5389d): test_lost_report.py PASS (21 ok), test_close_part.py PASS (33 ok), 16:27.
+[ ] In the gap after s130, after snap-s130's last commit: merge third-try, then test-bundle-form-fix (both clean on 695d0a53).
+[ ] On the merged tree: test_third_try.py (BEFORE = wt/test-bundle-form-fix, the pre-merge harness), test_bundle_form.py,
+test_lost_report.py, test_close_part.py; all pass -> rm PAUSE (mine). If s130 ends without a report or with a harness error: merge and
+check, but leave the pause for the operator. [ ] s131's first turn watched; HISTORY line (third-try in every session from s131; no
+switch). [x] Rule (a) written into bundle_judgement.md (a section with the counts), the review §11, rescore.py judge (counts beside its means; checked: a run into scratch changes only the three mean rows) and the rounds plan §4.
+[x] Rounds plan §9 (new): the control, the literal reading, five proposals NOT DECIDED, the ideas note; rule (a) in its §4.
 RE-SCORE (the operator 12-19 ~16:00, before judging the bundle; checks/rescore/rescore.py, written before the calls): the runner's headless
 scorer (file_session.py's command, prompt word for word but for the folder) on the stored blind inputs, renamed, in fresh folders holding only
 the key and the inputs (~/research/tools/autopilot/blind2/main with KEY.md, .../length with KEY_length.md): the kept setup's 18 main-brief

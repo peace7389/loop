@@ -201,3 +201,17 @@ The same place can end a reply once its text ends in a long blank run.
 - **Preventing instead of ending:** the server's xgrammar 0.2.8 can cap blank characters between JSON parts (max_whitespace_cnt), but
   vLLM 0.32 does not take it from a request; the harness would have to send a grammar built from the schema in place of the schema. That
   changes how every answer is constrained, like option 2, which the operator holds back.
+
+## 11. Answered 12-20 ~16:20 (the operator; verbatim in plans/autopilot.md)
+
+- **close-part:** option 1, it stays as it runs; close-part-whole is not merged and the branch stays (section 9).
+- **A session without a report (section 8, point 3): rule (a) in every case.** It is left out of every mean and of every per-report
+  count, every mean is shown with its count of lost reports beside it, and a lost run is made up with one more session of its brief.
+  Session counts (turns, simulations, blank runs) keep every session. So far: the bundle's main brief 2.64 with the ideas list over 7
+  reports (s119-s129), 1 lost (s128); its hold-out 4.38 over 4 (s118-s127), 0 lost; the judgement's baseline: the kept setup's main
+  brief 2.33 over 18, 0 lost, its hold-outs 4.88 over 8, 1 lost (s097). checks/rescore/rescore.py's judgement table now prints the
+  count beside each mean; the stored judgement keeps its 12-19 tables, with the counts added below them.
+- **Merges:** third-try and test-bundle-form-fix, in the gap after s130, under PAUSE; the checks on the merged tree decide the lift
+  (plans/autopilot.md). Ending a blank run early: not taken up (not built).
+- **The rounds plan:** the control and the literal reading, what they mean for removals, five proposals (not decided) and the note on
+  ideas: plans/2026-12-18-rounds-plan.md, section 9 (rule (a) in its section 4).
