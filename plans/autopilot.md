@@ -440,6 +440,12 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **STOPPED 12-21 20:24 (stop rule: the model server failed): the lab machine rebooted at 20:17.** Everything of ours went down:
+  the live server (tmux `control`), the runner, s139's committer, the model server on GPUs 6 and 7, and the public tunnel (its
+  address is gone with it). s139 (hold-out, started 19:36) was cut off in turn 2 (runs r002, r003 done): a LOST RUN, left out of
+  every mean and made up with one more session (rule (a)); its folder committed as it stood (172debfa). s134-s138 were all clean
+  and filed by the runner. Tried: nothing restarted (no PAUSE needed: the runner is not running). Needed from the operator: a yes
+  to bring back the model server, control and the runner, and a word on the tunnel (a new address, or none).
 - REVIEWED 12-18 evening (the operator asked for a thorough review): s101-s116, in plans/2026-12-18-review-s101-s116.md. Sixteen
   sessions, all clean, the setup unchanged. The kept setup over its eighteen runs: blind mean 1.86 (2.39 with b), sd 0.80 (0.53),
   from 0.5 (s107, s108) to 3.5 (s105). **The 12-16 line "a change counts at 3.5 or more" no longer holds**: the unchanged setup
