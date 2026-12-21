@@ -450,6 +450,12 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   PAUSE at 20:34:52 because s139 reads as stopped by hand: **deleting PAUSE is the operator's**; then the next session starts
   (by the runner's cadence: s140, s141 main, s142 hold-out). The public tunnel is NOT restarted: its old address is gone with the
   shutdown; a new one only at the operator's word.
+  Cause (from records; system logs need the adm group): the cluster admins' maintenance: the account administrator changed
+  /etc/fstab, slurmd/autofs drop-ins igum-mounts.conf (RequiresMountsFor the Lustre mounts), timesyncd igum.conf (ntp.technion.ac.il)
+  and cloud-init network config at 19:56:40, then a clean shutdown at 20:03:51; six cluster nodes rebooted 12-21 between 10:40 and 20:20.
+  Kernel, NVIDIA driver and packages unchanged. SAME AS BEFORE, checked 21:10: harness and current_setup.json unchanged since s138;
+  model server args identical to the 11-01 start that ran until the shutdown (48 days up on 12-18); s140's first 8 runs: the 5 with
+  twins in s120-s138 match all 65 twins result for result (only the run name differs). s140 onward count as the same setup.
 - REVIEWED 12-18 evening (the operator asked for a thorough review): s101-s116, in plans/2026-12-18-review-s101-s116.md. Sixteen
   sessions, all clean, the setup unchanged. The kept setup over its eighteen runs: blind mean 1.86 (2.39 with b), sd 0.80 (0.53),
   from 0.5 (s107, s108) to 3.5 (s105). **The 12-16 line "a change counts at 3.5 or more" no longer holds**: the unchanged setup
