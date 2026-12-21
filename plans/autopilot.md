@@ -382,7 +382,9 @@ everything is pushed.
 2. If one runs: `tmux ls` must show `snap` (the 15-minute committer, `checks/autopilot/snap.sh SID PID`); start it if missing:
    `tmux new-session -d -s snap ~/project/checks/autopilot/snap.sh SID PID`. Then re-arm the waiter as a Claude Code background task:
    `~/project/checks/autopilot/wait.sh SID PID` (exit 0 ended, 2 no ledger growth for 45 min, 3 a Traceback).
-3. If none runs: the runner (tmux `runner`, below) starts the next one by itself; read `checks/autopilot/runner.log` and whether
+3. If tmux shows nothing at all (the machine restarted): `~/project/checks/autopilot/boot.sh` (crontab @reboot runs it; see
+   checks/autopilot/boot.log) brings back the model server, control and the runner; run it by hand if they are still missing.
+   If none runs: the runner (tmux `runner`, below) starts the next one by itself; read `checks/autopilot/runner.log` and whether
    `checks/autopilot/PAUSE` exists (its text says why). Never start a session by hand while the runner is up (the server refuses a
    second one anyway). Then continue the cycle from "Next" below (filing, the next setup).
 4. The public tunnel (tmux `tunnel`, https://cornell-desert-install-gap.trycloudflare.com): check it answers. The operator, 12-15:
@@ -440,6 +442,16 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **12-21 ~21:30 THE OPERATOR: "I want it keeps running without my permission."** Done 21:49-21:52 (branch keep-going, main 96aad317 +
+  14b448e1, pushed; test_runner 71/71, R26 shutdown cases incl. the real s139): (1) the runner no longer PAUSES for a lost run (harness
+  error, no report, its own stuck stop, a stop by the machine's shutdown = stopped from outside at most 2 h before the machine's start):
+  it logs "LOST ..." once and starts the next 10 min after the end, 60 min after the second unclean end in a row (was: PAUSE). PAUSE
+  stays only for a person's stop by hand and the security check (files others could change). Runner restarted 21:49:53 (pid 110392),
+  s140 untouched. (2) checks/autopilot/boot.sh from crontab @reboot (installed; waits for /home, then GPUs 6+7): starts the model
+  server (only if GPUs 6+7 are empty), the live server and the runner if missing, each via bash -ic with /etc/environment's PATH,
+  and commits the cut-off session's folder; log checks/autopilot/boot.log; safe to run by hand; checked dry and real in a cron-like
+  environment (a real reboot not tried). Not the tunnel (a new address only at the operator's word). For me: a model server / GPU /
+  disk failure or lost reports are no longer a stop-and-wait: restore (boot.sh), note it here, go on.
 - **12-21: the lab machine shut down at 20:03 and came back at 20:17** (wtmp: shutdown 20:03-20:17). The shutdown stopped s139
   (hold-out, started 19:36) at 20:03:52 in turn 2 (runs r002, r003 done; session.json "stopped from outside"): a LOST RUN, left out
   of every mean (rule (a)); its folder committed as it stood (172debfa). s134-s138 were all clean and filed by the runner.
@@ -557,10 +569,12 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   to how the researcher works mostly go into turn messages); instruments as approved for s088; standing rules hold (no drafts read,
   GPUs 6 and 7 only, one session at a time); nothing outside the repo and its server (no GitHub settings, secrets, force-pushes, or
   deleting sessions, branches or history).
-- **Stop and wait** (write here why, what I tried, what is needed) if: a check fails and two attempts don't fix it; two sessions in a row
-  end without a report or crash; the model server, GPU or disk fails; the main score falls in three sessions in a row (each at least
-  one point below the kept setup's mean); the next useful step needs something under Limits; a usage-limit warning (finish and check
-  what is open, no half-done merge, write the state here, stop).
+- **Stop and wait** (write here why, what I tried, what is needed) if: a check fails and two attempts don't fix it; the main score falls
+  in three sessions in a row (each at least one point below the kept setup's mean); the next useful step needs something under Limits;
+  a usage-limit warning (finish and check what is open, no half-done merge, write the state here, stop).
+  **No longer stops (the operator, 12-21: "I want it keeps running without my permission")**: two sessions in a row without a report or
+  crashed (the runner waits 60 min and goes on), the model server, GPU or disk failing or a machine restart (boot.sh / I restore it and
+  note it here). GPUs 6 and 7 only, as always.
 - Trouble that is not a stop rule is written here, not sent as a message.
 
 ## Sessions
