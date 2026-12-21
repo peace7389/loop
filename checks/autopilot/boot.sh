@@ -8,25 +8,28 @@ P=$HOME/project; L=${BOOT_LOG:-$P/checks/autopilot/boot.log}
 MODEL=${BOOT_MODEL:-http://127.0.0.1:18000/v1/models}; LIVE=${BOOT_LIVE:-http://127.0.0.1:8600/api/status}; T=${BOOT_TMUX:-}
 G6=GPU-adb0116e-ca81-5076-2b61-2d9dab3692f1; G7=GPU-2e4c1f1f-00b3-2a60-cbfe-c12abba5e5b4   # GPUs 6 and 7 (start_vllm.sh)
 umask 077
+set -a; [ -r /etc/environment ] && . /etc/environment; set +a   # the system PATH an ssh login gets (cron gives /usr/bin:/bin)
 say() { echo "$(date '+%m-%d %H:%M:%S') $*" >> "$L"; [ -n "$BOOT_DRY" ] && echo "$*"; }
 start() { local name=$1; shift; if [ -n "$BOOT_DRY" ]; then say "would start tmux $T$name: $*"; else tmux new-session -d -s "$T$name" "$@" && say "started tmux $T$name"; fi; }
 there() { tmux has-session -t "$T$1" 2>/dev/null; }
 say "boot.sh (machine up $(cut -d. -f1 /proc/uptime) s)"
 
+# Each is started through an interactive bash (bash -ic): .bashrc stops early otherwise, and under cron the tmux server would carry cron's
+# bare environment (PATH /usr/bin:/bin) to everything started in it (2026-12-21: tonight's restart ran with the login environment).
 # 1. the model server, once the driver lists GPUs 6 and 7 (up to 10 min), and only if they hold nothing (another user's job: left alone)
 for i in $(seq 60); do nvidia-smi -L 2>/dev/null | grep -q "$G6" && nvidia-smi -L 2>/dev/null | grep -q "$G7" && break; sleep 10; done
 if curl -s -m 5 -o /dev/null "$MODEL" || there vllm; then say "model server: already there"
 else
   used=$(nvidia-smi --query-gpu=uuid,memory.used --format=csv,noheader,nounits 2>/dev/null | awk -F', ' -v a=$G6 -v b=$G7 '$1==a||$1==b{s+=$2} END{print s+0}')
   if [ "${used:-0}" -gt 2000 ]; then say "model server: NOT started: GPUs 6 and 7 already hold $used MiB"
-  else start vllm "$HOME/start_vllm.sh Qwen/Qwen3.8-Flash-Next-FP8"; fi
+  else start vllm "bash -ic \"exec $HOME/start_vllm.sh Qwen/Qwen3.8-Flash-Next-FP8\""; fi
 fi
 # 2. the live server (umask 022 inside: the tmux server may carry another; bash -i for the key in .bashrc)
 if curl -s -m 5 -o /dev/null "$LIVE" || there control; then say "live server: already there"
 else start control -c "$P" "bash -ic \"umask 022; exec $HOME/miniforge3/bin/python3 harness/control.py --network on\""; fi
 # 3. the runner, in the loop that restarts it (it waits by itself for the live and model servers)
 if there runner; then say "runner: already there"
-else start runner "bash -c 'umask 022; while :; do $HOME/miniforge3/bin/python3 -I $P/checks/autopilot/runner.py; echo \"runner exited (\$?), restarting in 30 s\"; sleep 30; done'"; fi
+else start runner "bash -ic 'umask 022; while :; do $HOME/miniforge3/bin/python3 -I $P/checks/autopilot/runner.py; echo \"runner exited (\$?), restarting in 30 s\"; sleep 30; done'"; fi
 # 4. the newest session's folder as the shutdown left it (only while no session runs; files over 50 MB skipped, as snap.sh does)
 cd "$P" || exit 0
 running=$(curl -s -m 5 "$LIVE" 2>/dev/null | python3 -c "import json,sys; s=(json.load(sys.stdin).get('session') or {}); print(s.get('id') if s.get('running') else '')" 2>/dev/null)
