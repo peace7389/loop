@@ -1,0 +1,15 @@
+{
+ "name": "I1",
+ "every": 0.001,
+ "reproduces": null,
+ "known": null,
+ "same_named": null,
+ "unchanged": true,
+ "seconds": 249.8,
+ "rows": 300,
+ "cut": false,
+ "events": [
+  "start",
+  "tick"
+ ]
+}
