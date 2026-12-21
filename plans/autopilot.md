@@ -440,12 +440,16 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
-- **STOPPED 12-21 20:24 (stop rule: the model server failed): the lab machine rebooted at 20:17.** Everything of ours went down:
-  the live server (tmux `control`), the runner, s139's committer, the model server on GPUs 6 and 7, and the public tunnel (its
-  address is gone with it). s139 (hold-out, started 19:36) was cut off in turn 2 (runs r002, r003 done): a LOST RUN, left out of
-  every mean and made up with one more session (rule (a)); its folder committed as it stood (172debfa). s134-s138 were all clean
-  and filed by the runner. Tried: nothing restarted (no PAUSE needed: the runner is not running). Needed from the operator: a yes
-  to bring back the model server, control and the runner, and a word on the tunnel (a new address, or none).
+- **12-21: the lab machine shut down at 20:03 and came back at 20:17** (wtmp: shutdown 20:03-20:17). The shutdown stopped s139
+  (hold-out, started 19:36) at 20:03:52 in turn 2 (runs r002, r003 done; session.json "stopped from outside"): a LOST RUN, left out
+  of every mean (rule (a)); its folder committed as it stood (172debfa). s134-s138 were all clean and filed by the runner.
+  Brought back 20:32-20:37 with the operator's go-ahead (20:30): model server `tmux new-session -d -s vllm "~/start_vllm.sh
+  Qwen/Qwen3.8-Flash-Next-FP8"` (the script = the 11-01 start's settings, GPUs 6+7 by UUID, port 18000; loaded in 137 s, serves both
+  names); control `tmux new-session -d -s control -c ~/project 'bash -ic "umask 022; exec ~/miniforge3/bin/python3
+  harness/control.py --network on"'` (umask 0022 checked); runner in tmux `runner` (its while-loop, umask 022). The runner wrote
+  PAUSE at 20:34:52 because s139 reads as stopped by hand: **deleting PAUSE is the operator's**; then the next session starts
+  (by the runner's cadence: s140, s141 main, s142 hold-out). The public tunnel is NOT restarted: its old address is gone with the
+  shutdown; a new one only at the operator's word.
 - REVIEWED 12-18 evening (the operator asked for a thorough review): s101-s116, in plans/2026-12-18-review-s101-s116.md. Sixteen
   sessions, all clean, the setup unchanged. The kept setup over its eighteen runs: blind mean 1.86 (2.39 with b), sd 0.80 (0.53),
   from 0.5 (s107, s108) to 3.5 (s105). **The 12-16 line "a change counts at 3.5 or more" no longer holds**: the unchanged setup
