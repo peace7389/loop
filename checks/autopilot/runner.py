@@ -2,29 +2,35 @@
 reserved sessions go without interruption" -> "Do most secure and fast option" -> "Make sure everything keeps going [without] human
 intervention"). Runs in tmux `runner` inside a loop that restarts it; survives restarts of Claude Code and the Mac being off.
 
-Every 30 s, when no session runs: the next session starts 60 s after a clean end, 10 min after an unclean one with a report:
+Every 30 s, when no session runs: the next session starts 60 s after a clean end, 10 min after an unclean one, 60 min after the
+second unclean one in a row:
   1. the first file in checks/autopilot/queue/ (name order), moved to queue/started/ with the session id once it has started;
   2. with the queue empty, checks/autopilot/current_setup.json: the current approved setup, never anything new; every third session
      its hold-out (the same body with brief long-cable-length: when neither of the last two sessions was a hold-out).
 Then it starts the session's 15-minute committer (snap.sh in tmux snap-SID) and writes a line to checks/autopilot/runner.log.
 
 What it does on trouble (it never starts anything the plan does not allow):
-  - the newest session ended with a harness error (its process's return code not 0, a new Traceback in its log, session.json's how
-    "harness error" or "model server error") or without a report (no report record in its ledger, or no report.json) (the operator,
-    12-18: "it writes PAUSE and starts nothing more until one of us looks"), two autopilot sessions in a row ended uncleanly (the
-    operator's stop rule), a session was stopped by hand (a person's decision), or a file it reads could be changed by someone else
-    (security): it writes checks/autopilot/PAUSE with the reason and starts nothing until PAUSE is deleted;
+  - KEEP GOING (the operator, 2026-12-21, after a machine shutdown cut s139 off: "I want it keeps running without my permission"):
+    the newest session ended with a harness error (its process's return code not 0, a new Traceback in its log, session.json's how
+    "harness error" or "model server error"), without a report (no report record in its ledger, or no report.json), stopped by this
+    runner (stuck), or stopped by the machine's shutdown (stopped from outside and ended before this machine's last start, at most
+    2 h before it): a LOST run (rule (a): left out of every mean, made up by one more session), written to the log once; the next
+    starts 10 min after its end, 60 min when the session before it also ended uncleanly (until 12-21 these wrote PAUSE);
+  - a session stopped by hand (a person's decision) or a file it reads could be changed by someone else (security): it writes
+    checks/autopilot/PAUSE with the reason and starts nothing until PAUSE is deleted;
   - a queued file the plan does not allow (check_body) or the server refuses: moved to queue/refused/, the next one is used;
   - the model server (GPUs 6 and 7) down, under 20 GB free, the live server not answering, current_setup.json refused, an error in
     this script: written to the log once, tried again (every 30 s; a refused setup every 10 min); nothing starts meanwhile;
   - a session with no ledger growth for 90 min (normal pauses: up to 16 min in s085-s091; Claude's waiter warns at 45): stopped through
-    the server, counted as unclean (it has no report, so PAUSE follows).
+    the server, counted as unclean (a lost run when it has no report).
+After the machine starts, checks/autopilot/boot.sh (crontab @reboot) brings back the model server, the live server and this runner.
 Scoring and filing (the operator, 12-18, decision 5), only while checks/autopilot/filing.json says {"on": true}: after it has started
 the next session, and when it pauses for a session that has a report, it starts checks/autopilot/file_session.py for the session that
 ended, in the background (it never delays a start; the child writes its outcome, or its failure, to this log).
 To hold it (a merge, a server restart): create PAUSE (any text); to go on: delete PAUSE. Stop it: tmux kill-session -t runner.
     python3 -I runner.py [--once]      (--once: one round, for the checks)
-Settings for the checks only: RUNNER_PROJECT, RUNNER_SERVER, RUNNER_MODEL, RUNNER_SNAP, RUNNER_SETTLE, RUNNER_GRACE, RUNNER_STUCK."""
+Settings for the checks only: RUNNER_PROJECT, RUNNER_SERVER, RUNNER_MODEL, RUNNER_SNAP, RUNNER_SETTLE, RUNNER_GRACE, RUNNER_BACKOFF,
+RUNNER_STUCK, RUNNER_BOOT (this machine's start, seconds since 1970; default from /proc/stat)."""
 import json, os, re, shlex, shutil, stat, subprocess, sys, time, traceback, urllib.error, urllib.request
 from pathlib import Path
 
@@ -39,6 +45,8 @@ MODEL = os.environ.get("RUNNER_MODEL", "http://127.0.0.1:18000/v1/models")
 SNAP = os.environ.get("RUNNER_SNAP", "tmux new-session -d -s snap-{sid} {project}/checks/autopilot/snap.sh {sid} {pid}")
 SETTLE = int(os.environ.get("RUNNER_SETTLE", "60"))
 GRACE = int(os.environ.get("RUNNER_GRACE", "600"))
+BACKOFF = int(os.environ.get("RUNNER_BACKOFF", "3600"))   # after the second unclean end in a row (12-21: instead of PAUSE)
+SHUTDOWN_WINDOW = 2 * 3600   # a stop from outside at most this long before the machine's start counts as the shutdown's (s139: 13 min)
 STUCK = int(os.environ.get("RUNNER_STUCK", "5400"))
 EVERY = 30
 MAIN, HOLDOUT = "long-cable-compare-3", "long-cable-length"
@@ -54,7 +62,28 @@ SWITCHES = {"baseline", "no_rival", "change_fixed", "picture", "ideas", "look_fo
             "close_part"}   # keep_open: queue item 2 (12-16); shown_same_answer: queue item 1's box (12-18); the bundle's six (3a-3f of 12-18)
 FIXED = {"draft": "on", "temperature": 0.3, "policy": "share", "arm": "supervised", "supervisor_model": "local"}
 ME = os.getuid()
-STATE = {"said": None, "size": None, "changed": time.time(), "watching": None, "retry_after": 0, "filers": []}
+STATE = {"said": None, "size": None, "changed": time.time(), "watching": None, "retry_after": 0, "filers": [], "lost": set()}
+
+
+def boot_time():
+    if os.environ.get("RUNNER_BOOT"):
+        return float(os.environ["RUNNER_BOOT"])
+    try:
+        with open("/proc/stat") as f:
+            return float(next(l.split()[1] for l in f if l.startswith("btime ")))
+    except (OSError, StopIteration, ValueError, IndexError):
+        return 0.0
+
+
+def by_shutdown(sid):
+    """A stop from outside that the machine's shutdown made (s139, 12-21): session.json's ended before this machine's last start, at
+    most SHUTDOWN_WINDOW before it. A person's stop before an unrelated restart is older, or was already paused for before it."""
+    try:
+        ended = time.mktime(time.strptime(json.loads((P / "sessions" / sid / "session.json").read_text())["ended"][:19], "%Y-%m-%dT%H:%M:%S"))
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+    boot = boot_time()
+    return 0 < boot - ended <= SHUTDOWN_WINDOW
 
 
 def log(text):
@@ -139,12 +168,16 @@ def ending(sid):
     head = f"stopped: session {sid}, "
     lines = [l for l in logf.read_text(errors="replace").splitlines() if l.startswith(head)] if logf.is_file() else []
     if not lines:   # stopped from outside, the loop ends in its signal handler before that line: session.json says how
+        if how_of(sid) == BY_HAND and by_shutdown(sid):
+            return "unclean", "stopped by the machine's shutdown"
         if how_of(sid) == BY_HAND and sid not in own_stops():
             return "by hand", "session.json: " + BY_HAND
         return "unclean", "no stopped line in its log"
     how = lines[-1][len(head):]
     if any(how.startswith(c + ", ") for c in CLEAN):
         return ("clean", how[:60]) if (P / "sessions" / sid / "report.json").is_file() else ("unclean", "no report.json")
+    if how.startswith(BY_HAND + ", ") and by_shutdown(sid):
+        return "unclean", "stopped by the machine's shutdown"
     if how.startswith(BY_HAND + ", ") and sid not in own_stops():
         return "by hand", how[:60]
     return "unclean", how[:80]
@@ -199,7 +232,7 @@ def trouble(sid, s):
         logf = P / "checks/sessions" / f"{sid}.log"
         when = time.strftime("%m-%d %H:%M:%S", time.localtime(logf.stat().st_mtime)) if logf.is_file() else "at an unknown time"
     what = [f"a harness error ({'; '.join(errors)})"] * bool(errors) + [f"a stop by this runner (no ledger growth for {STUCK // 60} min)"] * stuck + ["no report"] * (not report)
-    return f"{sid} ended {when} with {' and '.join(what)}: nothing more starts until a person has looked and deleted PAUSE"
+    return f"{sid} ended {when} with {' and '.join(what)}"
 
 
 def filing_on():
@@ -290,14 +323,19 @@ def round_():
         if kind == "by hand" and not cleared:
             return pause(f"{newest} was stopped by hand ({how}): a person's decision, so nothing more starts until PAUSE is deleted", newest)
         wrong = trouble(newest, s)
-        if wrong and not cleared:   # the operator, 12-18: a harness error or no report: PAUSE until one of us looks
-            if has_report(ds[-1]):
-                file_ended(newest)   # its scoring and filing may still run
-            return pause(wrong, newest)
-        if len(kinds) == 2 and all(k == "unclean" for k, _ in kinds) and not cleared:
-            return pause(f"two sessions in a row ended uncleanly ({ds[-2].name}: {kinds[0][1]}; {newest}: {how}): the operator's stop rule", newest)
+        if wrong and newest not in STATE["lost"]:   # 12-21 (the operator: "keep running without my permission"): no PAUSE
+            STATE["lost"].add(newest)
+            log(f"LOST {wrong}; how it ended: {how}. A lost run (rule (a)): left out of every mean, made up by one more session; going on")
+        twice = len(kinds) == 2 and all(k == "unclean" for k, _ in kinds)
         logf = P / "checks/sessions" / f"{newest}.log"
-        wait = SETTLE if kind == "clean" or cleared else GRACE   # a person who deleted the PAUSE about it wants it to go on
+        if cleared:   # a person who deleted the PAUSE about it wants it to go on
+            wait = SETTLE
+        elif kind == "clean" and not wrong:
+            wait = SETTLE
+        else:
+            wait = BACKOFF if twice else GRACE
+            kind = "unclean" if kind == "clean" else kind
+            how = how + ("; the second unclean end in a row" if twice else "")
         if logf.is_file() and time.time() - logf.stat().st_mtime < wait:
             return say_once(f"{newest} ended ({kind}: {how}); the next starts {wait // 60} min after its end")
     try:
