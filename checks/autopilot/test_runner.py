@@ -52,12 +52,13 @@ def setup(sessions=(("s091", "long-cable-length", "clean"), ("s092", "long-cable
     return p
 def run(p, server=f"http://127.0.0.1:{PORT}", **extra):
     env = {**os.environ, "RUNNER_PROJECT": str(p), "RUNNER_SERVER": server, "RUNNER_MODEL": f"http://127.0.0.1:{PORT}/v1/models",
-           "RUNNER_SNAP": "touch {project}/snap-{sid}-{pid}", **extra}
+           "RUNNER_SNAP": "touch {project}/snap-{sid}-{pid}", "RUNNER_BOOT": "1", **extra}
     r = subprocess.run([sys.executable, "-I", RUNNER, "--once"], env=env, capture_output=True, text=True, timeout=60)
     return r.stdout.strip().splitlines()[-1] if r.stdout.strip() else "NO OUTPUT " + r.stderr[-300:]
 def say(name, ok, extra=""):
     print(("PASS " if ok else "FAIL ") + name + (f"  [{extra}]" if extra else "")); ok or FAILS.append(name)
 paused = lambda p: (p / "checks/autopilot/PAUSE").read_text().strip() if (p / "checks/autopilot/PAUSE").exists() else ""
+logged = lambda p: (p / "checks/autopilot/runner.log").read_text() if (p / "checks/autopilot/runner.log").exists() else ""
 
 p = setup(); S["status"] = {"id": "s092", "running": True}; out = run(p)
 say("R1 a session running: nothing started", out == "s092 running" and not S["posts"] and not paused(p), out)
@@ -80,13 +81,14 @@ say("R3c one unclean end with a report and no error, 5 min ago: waits for the 10
 out = run(p, RUNNER_GRACE="200")
 say("R3d the same, grace over: the next starts", out == "started s093" and len(S["posts"]) == 1, out)
 p = setup(sessions=(("s091", "long-cable-length", "unusable"), ("s092", "long-cable-compare-3", "unusable"))); out = run(p, RUNNER_GRACE="0")
-say("R3e two unclean ends in a row (both with a report): PAUSE (stop rule)", out == "paused" and not S["posts"] and "two sessions in a row" in paused(p), paused(p)[20:120])
-(p / "checks/autopilot/PAUSE").unlink(); out = run(p, RUNNER_GRACE="0")
-say("R3f PAUSE deleted: goes on", out == "started s093", out)
+say("R3e two unclean ends in a row (both with a report): no PAUSE (12-21), waits 60 min after the second", "60 min after" in out and "second unclean end in a row" in out
+    and not S["posts"] and not paused(p), out[:120])
+out = run(p, RUNNER_GRACE="0", RUNNER_BACKOFF="200")
+say("R3f the same, 60 min over: goes on", out == "started s093", out)
 p = setup(sessions=(("s091", "long-cable-length", "clean"), ("s092", "long-cable-compare-3", "outside")))
 (p / "checks/autopilot/runner_stopped.json").write_text('["s092"]'); out = run(p, RUNNER_GRACE="0")
-say("R3g stopped by the runner itself (stuck): not 'by hand'; it has no report, so PAUSE (12-18)", out == "paused" and not S["posts"]
-    and "a stop by this runner" in paused(p) and "no report" in paused(p) and "by hand" not in paused(p), paused(p)[20:160])
+say("R3g stopped by the runner itself (stuck): not 'by hand'; no report: a LOST run in the log, no PAUSE, the next starts (12-21)", out == "started s093"
+    and not paused(p) and "LOST s092 ended" in logged(p) and "a stop by this runner" in logged(p) and "no report" in logged(p), out)
 p = setup(sessions=(("s091", "long-cable-length", "clean"), ("s092", "long-cable-compare-3", "clean"), ("s093", "someone-elses-brief", "outside")))
 S["answer"] = {"id": "s094", "pid": 1}; out = run(p)
 say("R3h a colleague's session of another brief stopped by hand: not counted, the next starts", out == "started s094" and not paused(p), out)
@@ -155,25 +157,25 @@ def real_pair(a, b, log_extra=""):
 p = real_pair("s115", "s116"); out = run(p)
 say("R16 a stored good end (s116): the next starts, no PAUSE", out == "started s117" and S["posts"] == [GOOD] and not paused(p), out)
 p = real_pair("s096", "s097"); out = run(p)
-say("R17 a stored end without a report (s097: no report record, no report.json): PAUSE, nothing started", out == "paused" and not S["posts"]
-    and "s097 ended 12-16 11:50:39 with no report" in paused(p) and (p / "checks/autopilot/runner_paused_for").read_text() == "s097", paused(p)[20:160])
-say("R17b the same line in the runner's log", "PAUSED: s097 ended 12-16 11:50:39 with no report" in (p / "checks/autopilot/runner.log").read_text())
-(p / "checks/autopilot/PAUSE").unlink(); out = run(p)
-say("R17c PAUSE deleted by a person: the next starts, s097 does not pause it again", out == "started s098" and len(S["posts"]) == 1 and not paused(p), out)
+say("R17 a stored end without a report (s097: no report record, no report.json): no PAUSE (12-21), waits the 10 min grace", "10 min after" in out
+    and not S["posts"] and not paused(p), out[:120])
+say("R17b the LOST line in the runner's log", "LOST s097 ended 12-16 11:50:39 with no report" in logged(p) and "made up by one more session" in logged(p), logged(p)[-200:])
+out = run(p, RUNNER_GRACE="0")
+say("R17c the grace over: the next starts", out == "started s098" and len(S["posts"]) == 1 and not paused(p), out)
 p = real_pair("s115", "s116"); S["status"] = {"id": "s116", "running": False, "returncode": 1}; out = run(p)
-say("R18 s116's files, its process ended with return code 1: PAUSE, nothing started", out == "paused" and not S["posts"]
-    and "a harness error (return code 1)" in paused(p), paused(p)[20:160])
+say("R18 s116's files, its process ended with return code 1: LOST in the log, no PAUSE, waits the 10 min grace (not 1 min)", "10 min after" in out
+    and not S["posts"] and not paused(p) and "a harness error (return code 1)" in logged(p), out[:120])
 p = real_pair("s115", "s116"); S["status"] = {"id": "s116", "running": False, "returncode": 0}; out = run(p)
 say("R18b return code 0: the next starts", out == "started s117" and not paused(p), out)
 p = real_pair("s115", "s116", log_extra="Traceback (most recent call last):\n  File \"x\", line 1\nKeyError: 'window'\n"); out = run(p)
-say("R19 s116's files with a new Traceback in its log: PAUSE, nothing started", out == "paused" and not S["posts"]
-    and "1 new Traceback in checks/sessions/s116.log" in paused(p), paused(p)[20:160])
+say("R19 s116's files with a new Traceback in its log: LOST in the log, no PAUSE, waits", "10 min after" in out and not S["posts"] and not paused(p)
+    and "1 new Traceback in checks/sessions/s116.log" in logged(p), out[:120])
 p = real_pair("s089", "s090"); out = run(p)
 say("R20 s090 (continued by hand after a Traceback, then a report): the old Traceback is not counted, the next starts", out == "started s091" and not paused(p), out)
 for end, words in (("crash", "a harness error (1 new Traceback in checks/sessions/s092.log; session.json: harness error: KeyError) and no report"),
                    ("modelserver", "a harness error (session.json: model server error) and no report"), ("noreport", "with no report")):
     p = setup(sessions=(("s091", "long-cable-length", "clean"), ("s092", "long-cable-compare-3", end))); out = run(p)
-    say(f"R21 one end '{end}': PAUSE at once (no grace, no second session needed), nothing started", out == "paused" and not S["posts"] and words in paused(p), paused(p)[20:200])
+    say(f"R21 one end '{end}': LOST in the log, no PAUSE, waits the grace", "10 min after" in out and not S["posts"] and not paused(p) and words in logged(p), out[:120])
 # scoring and filing (12-18, decision 5): the runner starts checks/autopilot/file_session.py (here a stand-in that notes its arguments
 # and takes 5 s) only when filing.json says {"on": true}
 STAND_IN = "import json, sys, time\nfrom pathlib import Path\nPath(__file__).with_name('filer-' + '-'.join(sys.argv[1:]) + '.json').write_text(json.dumps(sys.argv[1:]))\ntime.sleep(5)\n"
@@ -195,10 +197,29 @@ p = setup(); filing(p); t0 = time.time(); out = run(p); took = time.time() - t0
 say("R23 filing on: the next session starts first and the round does not wait for the filing (5 s)", out == "started s093" and S["posts"] == [GOOD] and took < 4, f"{took:.1f} s")
 say("R23b ... then the session that ended (s092) is filed in the background, told the new one (s093, pid 4242)", filers(p) == ["filer-s092-s093-4242.json"]
     and "filing s092 in the background" in (p / "checks/autopilot/runner.log").read_text(), str(filers(p)))
-p = real_pair("s115", "s116"); filing(p); S["status"] = {"id": "s116", "running": False, "returncode": 1}; out = run(p)
-say("R24 filing on, a harness error in a session with a report: PAUSE, and its filing still starts", out == "paused" and not S["posts"] and filers(p) == ["filer-s116.json"], str(filers(p)))
-p = real_pair("s096", "s097"); filing(p); out = run(p)
-say("R24b filing on, no report (s097): PAUSE, no filing", out == "paused" and not filers(p, 2), out)
+p = real_pair("s115", "s116"); filing(p); S["status"] = {"id": "s116", "running": False, "returncode": 1}; out = run(p, RUNNER_GRACE="0")
+say("R24 filing on, a harness error in a session with a report: the next starts, and s116 is filed after it", out == "started s117" and not paused(p)
+    and filers(p) == ["filer-s116-s117-4242.json"], str(filers(p)))
+p = real_pair("s096", "s097"); filing(p); out = run(p, RUNNER_GRACE="0")
+say("R24b filing on, no report (s097): the next starts; the filer is told (it files nothing without a report)", out == "started s098" and not paused(p)
+    and filers(p) == ["filer-s097-s098-4242.json"], str(filers(p)))
+# 12-21: a session stopped by the machine's shutdown (s139: ended 20:03:52, the machine started again 20:16:48) is a lost run, not a
+# stop by hand. Test sessions end 2026-12-18T17:03:12.
+END = time.mktime(time.strptime("2026-12-18T17:03:12", "%Y-%m-%dT%H:%M:%S"))
+for end in ("outside", "outside_line"):
+    p = setup(sessions=(("s091", "long-cable-length", "clean"), ("s092", "long-cable-compare-3", end))); out = run(p, RUNNER_BOOT=str(END + 13 * 60))
+    say(f"R26 stopped from outside 13 min before the machine started ({end}): the shutdown's, LOST, no PAUSE, waits the grace", "10 min after" in out
+        and "machine's shutdown" in out and not S["posts"] and not paused(p) and "LOST s092" in logged(p), out[:120])
+    out = run(p, RUNNER_BOOT=str(END + 13 * 60), RUNNER_GRACE="0")
+    say(f"R26b ... the grace over ({end}): the next starts", out == "started s093" and not paused(p), out)
+p = setup(sessions=(("s091", "long-cable-length", "clean"), ("s092", "long-cable-compare-3", "outside"))); out = run(p, RUNNER_BOOT=str(END + 3 * 3600))
+say("R26c stopped from outside 3 h before the machine started: a person's stop, PAUSE", out == "paused" and "by hand" in paused(p), paused(p)[20:100])
+p = setup(sessions=(("s091", "long-cable-length", "clean"), ("s092", "long-cable-compare-3", "outside"))); out = run(p, RUNNER_BOOT=str(END - 600))
+say("R26d stopped from outside after the machine started: a person's stop, PAUSE", out == "paused" and "by hand" in paused(p), paused(p)[20:100])
+BOOT = next(float(l.split()[1]) for l in open("/proc/stat") if l.startswith("btime "))
+p = real_pair("s138", "s139"); out = run(p, RUNNER_BOOT=str(BOOT), RUNNER_GRACE="0")
+say("R26e the real s139 (shutdown 12-21 20:03, this machine's real start): LOST, no PAUSE, the next starts", out == "started s140" and not paused(p)
+    and "LOST s139 ended 12-21 20:03:52 with no report" in logged(p) and "machine's shutdown" in logged(p), out)
 p = setup(); filing(p, mode=0o620); out = run(p)
 say("R25 filing.json writable by the group: PAUSE (security), nothing started", out == "paused" and not S["posts"] and "filing.json" in paused(p), paused(p)[20:120])
 p = setup(); filing(p); os.chmod(p / "checks/autopilot/file_session.py", 0o664); out = run(p)
