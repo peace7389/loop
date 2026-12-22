@@ -387,9 +387,15 @@ everything is pushed.
    If none runs: the runner (tmux `runner`, below) starts the next one by itself; read `checks/autopilot/runner.log` and whether
    `checks/autopilot/PAUSE` exists (its text says why). Never start a session by hand while the runner is up (the server refuses a
    second one anyway). Then continue the cycle from "Next" below (filing, the next setup).
-4. The public tunnel (tmux `tunnel`, https://cornell-desert-install-gap.trycloudflare.com): check it answers. The operator, 12-15:
+4. The public tunnel (tmux `tunnel`, https://vegetable-bits-exact-incl.trycloudflare.com since 12-22 18:52, at the operator's word;
+   the first, https://cornell-desert-install-gap.trycloudflare.com, died with the 12-21 shutdown): check it answers. The operator, 12-15:
    "The address should remain as it is": never restart, stop or replace it; no watchdog. If it has died, write it here and tell the
-   operator; a replacement (new address) only at their word.
+   operator; a replacement (new address) only at their word. Start: `tmux new-session -d -s tunnel "bash -c 'umask 022; exec
+   ~/tools/cloudflared/cloudflared tunnel --no-autoupdate --protocol http2 --url http://132.69.32.48:8600 2>&1 | tee
+   ~/tools/cloudflared/tunnel.log'"` (never 127.0.0.1: that is the owner). Check its name with Cloudflare's DNS over HTTPS
+   (`curl -s -H 'accept: application/dns-json' 'https://cloudflare-dns.com/dns-query?name=NAME&type=A'`; outside DNS is blocked here):
+   12-22 the first try's name was never created (NXDOMAIN after 9 min, page 530 "Origin DNS error"); a restart gave a working name in
+   30 s. Status 3 after 2 min = restart it (an address nobody has yet). Then check view-only through it (POST /api/session 403).
 - A restart of Claude Code does not stop a session (loop.py is a child of the live server, tmux `control`). Restarting the live server
   would: never while a session runs.
 
