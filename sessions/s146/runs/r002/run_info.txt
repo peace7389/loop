@@ -1,15 +1,15 @@
 sim_time_ms 300
-wall_seconds 38.5265
+wall_seconds 120.345
 max_rtt_us 20001.7
 nic_gbps 25
-data_packet_wire_bytes 1094
-window bdp
-ecn off
+data_packet_wire_bytes 1052
+window off
+ecn on
 no_route_drops 0
 loss_recovery ours (modified by us)
 pfc on
 feedback_routing data
-routing adaptive
+routing ecmp
 leaf L0 (node 16): buffer 6 MB = headroom 2.11591 MB + reserve 0.03125 MB + shared 3.85284 MB
 leaf L1 (node 17): buffer 6 MB = headroom 2.11591 MB + reserve 0.03125 MB + shared 3.85284 MB
 leaf L2 (node 18): buffer 6 MB = headroom 2.11591 MB + reserve 0.03125 MB + shared 3.85284 MB
