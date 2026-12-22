@@ -35,8 +35,10 @@ const EV = {
   // tab); ?tab=compare the comparison of the sessions of one brief. The top bar is the same in every view.
   route() {
     const q = new URLSearchParams(location.search), S = EV.s, tab = q.get('tab');
-    const named = q.get('session') || (EV.off ? EV_EXPORT.session : null); if (named) S.sid = named;  // Home and Compare name none: the session chosen earlier stays chosen
-    S.brief = q.get('brief') || S.brief; S.view = tab === 'compare' ? 'compare' : tab === 'new' ? 'new' : !named ? 'home' : tab === 'operator' ? 'operator' : 'session'; S.from = tab === 'new' ? q.get('from') || null : null;
+    // ?session=now: the session running when the page opens (none running: the newest); load() names it, and the page then stays on it
+    S.now = !EV.off && q.get('session') === 'now';
+    const named = (S.now ? null : q.get('session')) || (EV.off ? EV_EXPORT.session : null); if (named) S.sid = named;  // Home and Compare name none: the session chosen earlier stays chosen
+    S.brief = q.get('brief') || S.brief; S.view = tab === 'compare' ? 'compare' : tab === 'new' ? 'new' : !named && !S.now ? 'home' : tab === 'operator' ? 'operator' : 'session'; S.from = tab === 'new' ? q.get('from') || null : null;
     S.item = q.get('item') || '';  // the item a link names: selected once the session is read
   },
   address() { const S = EV.s; return S.view === 'home' ? location.pathname : S.view === 'new' ? `?tab=new${S.from ? '&from=' + encodeURIComponent(S.from) : ''}` : S.view === 'compare' ? `?tab=compare${S.brief ? '&brief=' + encodeURIComponent(S.brief) : ''}` : `?session=${S.sid}${S.view === 'operator' ? '&tab=operator' : S.sel && EV.M && EV.M.id === S.sid && EV.itemOf(S.sel) ? '&item=' + encodeURIComponent(EV.itemOf(S.sel)) : ''}`; },
@@ -64,7 +66,12 @@ const EV = {
   // never while the reader is typing in one of its fields
   async load() {
     const st = await EV.json('../api/status'); if (!st || !Array.isArray(st.sessions)) { document.getElementById('ev').innerHTML = '<div class="ev-card">This page is served by harness/control.py, which lists the sessions. It does not answer.</div>'; return; }
-    const S = EV.s, all = st.sessions, row = all.find(x => x.id === S.sid) || null, a = document.activeElement;
+    const S = EV.s, all = st.sessions;
+    if (S.now) {
+      const pick = all.find(x => x.running) || all.slice().sort((x, y) => String(x.started || '').localeCompare(String(y.started || ''))).pop();
+      S.now = false; if (pick) { S.sid = pick.id; history.replaceState(null, '', EV.address()); }
+    }
+    const row = all.find(x => x.id === S.sid) || null, a = document.activeElement;
     { const slot = document.getElementById('ev-running'), h = EV.runningPill(st); if (slot && EV.runH !== h) { EV.runH = h; slot.innerHTML = h; } }
     if (EV.sig && a && a.closest && a.closest('#ev') && ['INPUT', 'TEXTAREA'].includes(a.tagName) && a.type !== 'checkbox' && a.type !== 'radio') return;
     EV.st = st;
