@@ -656,7 +656,8 @@ Scores: report only (with b). "Mine" from plans/2026-12-11-baseline-comparison.m
 | s147 | compare-3 | as s146 | | 3.0 (3.0) | autopilot 59 | 12-22 18:03-21:23, 15 turns; no, partly, yes, yes, partly; crossSiteKm 1000, routing adaptive, ccMode dctcp with simTimeMs 600 beside it (0.891); point 3 yes (yes), point 5 partly (partly); prediction not another run's number; 6 of 16 tests failed only on their pass mark; 4 of 17 findings closed; 7 of 12 simulations changed a fixed setting; filed by the runner |
 | s148 | length (hold-out) | as s147 (the hold-out) | | 4.0 of 7 (4.0) | autopilot 60 | 12-22 21:25-00:04, 9 turns; partly, partly, partly, partly, yes, partly, partly; crossSiteKm 1, routing adaptive, reorderPkts 8192 (0.951); prediction not another run's number; 3 of 10 tests failed only on their pass mark; 1 of 13 findings closed; 2 of 12 simulations changed a fixed setting; filed by the runner |
 | s149 | compare-3 | as s148 | | 4.0 (4.0) | autopilot 61 | 12-23 00:05-02:46, 12 turns; partly, partly, yes, yes, yes; crossSiteKm 1000, routing adaptive, ccMode dctcp (0.796); point 3 yes (yes), point 5 yes (yes); prediction not another run's number; 3 of 11 tests failed only on their pass mark; 2 of 22 findings closed; 6 of 12 simulations changed a fixed setting; filed by the runner |
-| s150 | compare-3 | as s149 | |  | autopilot 62 | started 12-23 02:47:51 by the runner (pid 2313374) |
+| s150 | compare-3 | as s149 | | 2.5 (2.5) | autopilot 62 | 12-23 02:47-06:03, 10 turns; no, partly, yes, partly, partly; crossSiteKm 1000, routing adaptive, ccMode dcqcn (0.758); point 3 yes (yes), point 5 partly (partly); prediction not another run's number; 6 of 12 tests failed only on their pass mark; 2 of 12 findings closed; 7 of 12 simulations changed a fixed setting; filed by the runner |
+| s151 | length (hold-out) | as s150 (the hold-out) | |  | autopilot 63 | started 12-23 06:04:15 by the runner (pid 2603575) |
 
 ## Queue of planned changes
 
