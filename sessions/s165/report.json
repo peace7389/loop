@@ -1,0 +1,1362 @@
+{
+ "surprise": "The largest surprise is F1: r001 at 1000 km gives goodput_frac=0.7582313144 with drops=0 and all paused_frac=0, while the 1 km run gives 0.950908586. A settled dctcp run at 1000 km reaches 0.9652340908, so the long cable mostly slows the rate-law ramp rather than capping capacity.",
+ "tree": {
+  "size": 0.193,
+  "reasons": [
+   {
+    "idea": "Y16",
+    "share": 0.12,
+    "evidence": [
+     {
+      "record": "E6",
+      "says": "dcqcn600 reaches 0.791737304 and dctcp600 reaches 0.891371677, both above their 300 ms values, so the 100-300 ms fractions average a rising curve."
+     },
+     {
+      "record": "E8",
+      "says": "dctcp measured only from 500 to 700 ms reaches 0.9652340908 at 1000 km, showing the default-window shortfall is largely unfinished ramp."
+     }
+    ]
+   },
+   {
+    "idea": "Y28",
+    "share": 0.073,
+    "evidence": [
+     {
+      "record": "S13",
+      "says": "dcqcn at 600 ms reaches 0.791737304 with a 1072 KB receiver-egress queue, consistent with timer-driven cuts and slow recovery."
+     },
+     {
+      "record": "S15",
+      "says": "dctcp at 600 ms reaches 0.891371677 with a 597 KB receiver-egress queue, consistent with acknowledgement-clocked window filling."
+     }
+    ]
+   }
+  ],
+  "ruled_out": {
+   "idea": "Y6",
+   "evidence": [
+    {
+     "record": "T47",
+     "says": "The minimum local short-uplink packet share is 0.498375, so local flows are not unevenly split toward long paths."
+    },
+    {
+     "record": "T48",
+     "says": "The maximum local short-uplink packet share is 0.502373, so the split is about 50/50 for every local flow."
+    }
+   ]
+  }
+ },
+ "prediction": {
+  "params": {
+   "crossSiteKm": 1,
+   "routing": "adaptive",
+   "ccMode": "dctcp"
+  },
+  "output": "goodput_frac",
+  "value": 0.95
+ },
+ "lesson": "A long cable can make a measured fraction look like a capacity loss when it is mostly the slow clock of the congestion-control ramp; measure after convergence and prefer acknowledgement-clocked control at long RTTs.",
+ "compared": [
+  {
+   "setting": "crossSiteKm",
+   "gave": "goodput_frac 0.951 at 1 km (S2); 0.758 at 1000 km (S0)",
+   "why": "At 1 km all paths have similar delay and the ramp is fast, giving 0.951, while 1000 km adds 10-20 ms RTTs and path skew, leaving the default 300 ms average at 0.758.",
+   "records": [
+    "S2",
+    "S0"
+   ]
+  },
+  {
+   "setting": "routing=ecmp",
+   "gave": "goodput_frac 0.283 at 1000 km (S3)",
+   "why": "Fixed flow-to-uplink hashing overloads long spine downlinks, causing 28228 measured drops, pauses, and starvation, so goodput_frac falls to 0.283.",
+   "records": [
+    "S3"
+   ]
+  },
+  {
+   "setting": "ccMode=dctcp",
+   "gave": "goodput_frac 0.796 at 1000 km (S4)",
+   "why": "Its acknowledgement-clocked window ramps faster than dcqcn's timer at long RTT, reaching 0.796 in the default window and 0.965 once settled.",
+   "records": [
+    "S4"
+   ]
+  },
+  {
+   "setting": "ccMode=hpcc",
+   "gave": "goodput_frac 0.00067 at 1000 km (S5)",
+   "why": "Early pre-100 ms down_long drops create a window-sized hole, and holdSender leaves the sender stalled, giving only 0.00067.",
+   "records": [
+    "S5"
+   ]
+  },
+  {
+   "setting": "ccMode=timely",
+   "gave": "goodput_frac 0.000858 at 1000 km (S6)",
+   "why": "Without a BDP window it fills the 262144-packet reorder buffer after early drops, and holdSender stalls delivery, giving only 0.000858.",
+   "records": [
+    "S6"
+   ]
+  },
+  {
+   "setting": "feedbackRouting",
+   "gave": "goodput_frac 0.572 at short (S7); 0.409 at short, ccMode dctcp (S11)",
+   "why": "Short acknowledgement paths let feedback race the long data path, causing premature cuts and dead flows, so dcqcn falls to 0.572 and dctcp to 0.409.",
+   "records": [
+    "S7",
+    "S11"
+   ]
+  },
+  {
+   "setting": "ecn",
+   "gave": "goodput_frac 0.00373 at off (S8)",
+   "why": "Turning ECN off removes the lossless control signal, so queues overflow into 70965 measured drops and pauses, collapsing goodput_frac to 0.00373.",
+   "records": [
+    "S8"
+   ]
+  },
+  {
+   "setting": "simTimeMs",
+   "gave": "goodput_frac 0.792 at 600 (S13); 0.891 at 600, ccMode dctcp (S15); 0.703 at 1000, ccMode dctcp (S17); 0.965 at 700, ccMode dctcp, measureFromMs 500 (S18)",
+   "why": "Longer runs show the ramp: dctcp reaches 0.891 at 600 ms and 0.965 when measured only after settling, while the 1000 ms average is lowered by idle time after all flows finish.",
+   "records": [
+    "S13",
+    "S15",
+    "S17",
+    "S18"
+   ]
+  }
+ ],
+ "recommendation": {
+  "crossSiteKm": 1000,
+  "routing": "adaptive",
+  "ccMode": "dctcp"
+ },
+ "open_questions": [
+  "F1: what limits r001 goodput beyond unfinished ramp remains open.",
+  "F2: the cause of the 29609-packet local reorder gap remains open.",
+  "F3: why cross-site share falls while local share rises remains open.",
+  "F4: why local flow shares are more spread than cross-site shares remains open.",
+  "F5: why leaf-to-spine queues stay 2 KB while spine-to-leaf queues are 73-105 KB remains open.",
+  "F6: the ECMP loss, pause, and starvation pattern remains open.",
+  "F7: the unused 45780.6 KB down_long headroom need remains open.",
+  "F8: the hpcc and timely near-zero stall remains open.",
+  "F9: why dctcp ranks cross-site above local while dcqcn does the reverse remains open.",
+  "F10: dctcp startup losslessness versus hpcc/timely early drops remains open.",
+  "F12: the opposite hpcc and timely resend fractions versus reorder-buffer fills remains open.",
+  "F13: why feedbackRouting=short lowers goodput remains open.",
+  "F14: E3's full reorder gaps with measured drops=0 remain open.",
+  "F15: E3's small nonzero long and short pause fractions remain open.",
+  "F17: the 1.01 cross-site 25 ms bin versus 0.622 class fraction remains open.",
+  "F18: ecn-off full reorder gaps with tiny resent_frac remain open.",
+  "F19: dctcp short-feedback cross-site gap of 31285 packets remains open.",
+  "F20: parked per-step cross_site_gbps artifact remains not closed.",
+  "F21: dctcp600 versus dcqcn600 goodput and queue difference remains open.",
+  "F22: larger cross-site gaps at 600 ms remain open.",
+  "F23: the long-cable spine-downlink queue reversal remains open.",
+  "F24: dctcp 1000 ms tiny pause fractions remain open.",
+  "F25: large local gaps coexisting with high local shares remain open.",
+  "H6: untestable because per_cable headroom exceeds the fixed 6 MB buffer.",
+  "H11: same claim as H12; rateAiMbps cannot be set. (the harness: H11 never tested itself; H12, named as the same claim, was not tested either)",
+  "H12: rateAiMbps cannot be set, so untested.",
+  "H13: rateAiMbps cannot be set, so untested.",
+  "H17: cross-site gap equals downlink queue KB; never tested.",
+  "H18: pfcShift=3 pause-threshold crossing; never tested.",
+  "F26: In r010, the local goodput share falls from 0.91 at 400 ms to 0.73 at 450 ms and the cross-site share falls from 0.76 to 0.68, with drops=0 and all paused_frac=0. (not resolved; added by the harness: the report did not name it)"
+ ],
+ "expected": {},
+ "no_difference": [],
+ "holds_when": "",
+ "breaks_when": "",
+ "settled_by_another_test": [
+  {
+   "line": "H3: same claim as H7; not separately tested. (the harness: H3 never tested itself; H7, named as the same claim, was tested: refuted (V5, turn 6))",
+   "hypotheses": [
+    "H3"
+   ],
+   "same_claim_as": "H7",
+   "ruling": "refuted",
+   "verdict": "V5",
+   "turn": 6,
+   "supervisor": [
+    {
+     "hypothesis": "H3",
+     "because": "The two hypotheses state the same setting, measure, and direction; the parenthetical in H3 only explains why it was not tested and does not change the claim."
+    }
+   ]
+  }
+ ],
+ "claims": [],
+ "ideas": [
+  {
+   "id": "Y1",
+   "turn": 1,
+   "about": [
+    "E0"
+   ],
+   "result": "At r001, local flows have max_gap_local_pkts=29609 while cross-site flows have max_gap_cross_pkts=98, with drops=0.",
+   "guess": "Adaptive routing can send a local flow over both short-short and long-long leaf-spine paths, whose delays differ by about 10 ms, creating large reorder gaps.",
+   "standing": "given up",
+   "says": "given up: replaced by Y18, which revises it; the reading T1 named as showing it holds (L1): the supervisor: no, T1 only reports a 9990 us path-delay spread for flow3, not that adaptive routing used both path types or that this produced the 29609-packet reorder gap.",
+   "tests": [],
+   "joined": [],
+   "readings": [
+    {
+     "claim": "L1",
+     "reading": "T1",
+     "shows": "holds",
+     "status": "not agreed",
+     "review": "G21",
+     "because": "T1 only reports a 9990 us path-delay spread for flow3, not that adaptive routing used both path types or that this produced the 29609-packet reorder gap."
+    }
+   ]
+  },
+  {
+   "id": "Y2",
+   "turn": 1,
+   "about": [
+    "E0"
+   ],
+   "result": "If crossSiteKm is reduced from 1000 to 1, all leaf-spine paths have similar delay, so adaptive routing should not create 29609-packet local gaps and goodput_frac should rise above 0.758.",
+   "guess": "Removing the long cross-site cable removes path-delay asymmetry, so adaptive multipath delivery no longer stalls in-order delivery.",
+   "standing": "tested",
+   "says": "tested: H1 held (V1: supported; the supervisor: it decides only the prediction)",
+   "tests": [
+    {
+     "hypothesis": "H1",
+     "ruling": "V1",
+     "result": "supported",
+     "outcome": "held",
+     "decides": "prediction",
+     "part": "",
+     "look": "G7"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y3",
+   "turn": 1,
+   "about": [
+    "E0"
+   ],
+   "result": "With routing=ecmp at 1000 km, each flow keeps one path, so local multipath reorder gaps should disappear.",
+   "guess": "ECMP fixes a flow to one uplink, preventing short and long paths from interleaving packets of the same flow.",
+   "standing": "tested",
+   "says": "tested: H2 failed (V2: refuted; the supervisor: it decides only the prediction)",
+   "tests": [
+    {
+     "hypothesis": "H2",
+     "ruling": "V2",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "prediction",
+     "part": "",
+     "look": "G8"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y4",
+   "turn": 1,
+   "about": [
+    "E0"
+   ],
+   "result": "r001 goodput_frac=0.758 with drops=0 and paused_frac=0, while leaf-to-server queues remain 828KB after 100ms, above the 400KB ECN kmax for 25 Gb/s ports.",
+   "guess": "Persistent leaf-to-server queues cause ECN marking and DCQCN rate cuts, limiting goodput even without drops or PFC.",
+   "standing": "tested",
+   "says": "tested: H7 failed (V5: refuted; the supervisor: it decides only the prediction)",
+   "tests": [
+    {
+     "hypothesis": "H3",
+     "ruling": null,
+     "result": "dropped",
+     "outcome": "given up before its test"
+    },
+    {
+     "hypothesis": "H7",
+     "ruling": "V5",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "prediction",
+     "part": "",
+     "look": "G32"
+    }
+   ],
+   "joined": [
+    {
+     "turn": 2,
+     "by": "supervisor",
+     "guess": "Persistent leaf-to-server queues above the scaled kmax (400 KB) mark packets, and DCQCN's cuts in response to those CNPs hold senders below the receiver link rate, capping goodput without drops or pauses.",
+     "note": "N4"
+    }
+   ]
+  },
+  {
+   "id": "Y5",
+   "turn": 2,
+   "about": [
+    "E0",
+    "S0"
+   ],
+   "result": "In r001 the cross-site share falls from 0.82 to 0.69 after 100 ms while the local share rises from 0.68 to 0.87 (cross_site_frac 0.733 < local_frac 0.784).",
+   "guess": "Cross-site flows have ~20 ms RTT so their DCQCN rate cuts and recoveries lag by a full RTT, while local flows' short-path component reacts in ~1 ms and captures the shared spine-to-leaf downlink capacity at the receiver leaf over time.",
+   "standing": "given up",
+   "says": "given up: replaced by Y11, which revises it (it was tested: H4 held (V3: supported; the supervisor: it decides only the prediction))",
+   "tests": [
+    {
+     "hypothesis": "H4",
+     "ruling": "V3",
+     "result": "supported",
+     "outcome": "held",
+     "decides": "prediction",
+     "part": "",
+     "look": "G17"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y6",
+   "turn": 2,
+   "about": [
+    "S0",
+    "E0"
+   ],
+   "result": "Local flow shares span 0.63-0.93 while cross-site span 0.68-0.87, and the slowest flow (f4, 0.631) is local.",
+   "guess": "Adaptive routing splits each local flow unevenly between short-short and long-long paths; a flow that draws more long-path share has its in-order delivery paced by the 10 ms-delayed packets and its rate control mixed over two RTTs, widening the spread within the local class only.",
+   "standing": "given up",
+   "says": "given up in turn 11: T47/T48 show every local flow splits 49.8-50.2% of packets onto long uplinks, so the uneven-split premise is false; the local share spread is carried by Y16's unfinished ramp.",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y7",
+   "turn": 2,
+   "about": [
+    "E0",
+    "S0",
+    "T5"
+   ],
+   "result": "After 100 ms leaf-to-spine queues are 2 KB while spine-to-leaf queues are 73-105 KB and leaf-to-server 828 KB, with paused_frac=0 everywhere.",
+   "guess": "The bottleneck is the receiver's leaf-to-server link; adaptive routing empties uplink queues by construction (each packet takes the least-queued uplink), so the backlog sits at the spine downlink egress and the leaf-to-server port, and no PFC fires because queues stay below the pause threshold.",
+   "standing": "not tested",
+   "says": "not tested; the reading T5 named as showing it holds (L5): the supervisor: no, The shown T5 excerpt lists probe columns but not the queue and rate values needed to establish that the receiver leaf-to-server link is the bottleneck.",
+   "tests": [],
+   "joined": [],
+   "readings": [
+    {
+     "claim": "L5",
+     "reading": "T5",
+     "shows": "holds",
+     "status": "not agreed",
+     "review": "G61",
+     "because": "The shown T5 excerpt lists probe columns but not the queue and rate values needed to establish that the receiver leaf-to-server link is the bottleneck."
+    }
+   ]
+  },
+  {
+   "id": "Y8",
+   "turn": 2,
+   "about": [
+    "E0",
+    "E1"
+   ],
+   "result": "dcqcn at 1000 km gives 0.758 while the same routing at 1 km gives 0.951; cross-site RTT is ~20 ms.",
+   "guess": "DCQCN's ECN-and-timer control loop is too slow for the 20 ms RTTs created by the long cable; a congestion control that reacts per-acknowledgement to load or delay (hpcc, timely) should keep senders closer to the receiver link rate at 1000 km.",
+   "standing": "tested",
+   "says": "tested: H5 failed (V4: refuted; the supervisor: it decides only a part of the idea (The part that DCQCN's poor 1000 km performance is due to its ECN-and-timer loop being slowed by the long feedback path, i.e. acknowledgements and congestion notices taking the long adaptive data path.))",
+   "tests": [
+    {
+     "hypothesis": "H5",
+     "ruling": "V4",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "part",
+     "part": "The part that DCQCN's poor 1000 km performance is due to its ECN-and-timer loop being slowed by the long feedback path, i.e. acknowledgements and congestion notices taking the long adaptive data path.",
+     "look": "G25"
+    }
+   ],
+   "joined": [
+    {
+     "turn": 4,
+     "by": "supervisor",
+     "guess": "Feedback-path delay jitter, not data-path congestion, is what holds senders below the receiver link rate: a rate law driven by acknowledgements that sometimes take 10 ms longer cuts and recovers on a badly timed signal, so senders under-send.",
+     "note": "N12"
+    }
+   ]
+  },
+  {
+   "id": "Y9",
+   "turn": 3,
+   "about": [
+    "E1",
+    "S3",
+    "T12",
+    "T13",
+    "T14",
+    "T15"
+   ],
+   "result": "r003 ECMP at 1000 km gives goodput_frac=0.283, drops=28228, paused_server_frac=0.084, slowest_flow_frac=5.7e-05; drops concentrate on down_long ports (sum 83960, max S1_L2 55654) and long ports pause (max paused_us 92972).",
+   "guess": "ECMP's fixed flow-to-uplink hashing creates persistent overloaded spine downlinks; PFC pauses long cables, but capped headroom is far below the long-cable need, so pauses overflow into drops, and the 0.001 ms ECMP loss threshold turns pause gaps into immediate loss and starvation.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y10",
+   "turn": 3,
+   "about": [
+    "T6",
+    "T16",
+    "T5",
+    "E0"
+   ],
+   "result": "r001 down_long headroom_needed is 45780.6 KB, headroom cap is 1024 KB, yet measured down_long qmax is 72.94 KB and paused_long_frac=0.",
+   "guess": "headroom_needed is a static cable BDP requirement for lossless pausing, not a traffic queue demand; adaptive routing keeps down_long queues below the pause threshold, so the large need is unused unless PFC fires.",
+   "standing": "not tested",
+   "says": "not tested; the reading T19 named as showing it holds (L2): the supervisor: no, T19 only reports r003's headroom_needed_kb=45780.6; by itself it does not compare with r001 or show the value is unused while paused_long_frac=0.; the reading T52 named as showing it holds (L3): the supervisor: no, T52 gives only the down_short headroom_needed value 49.9951 KB and does not itself show that the long-cable headroom need is static, unused, or unrelated to qu\u2026",
+   "tests": [],
+   "joined": [],
+   "readings": [
+    {
+     "claim": "L2",
+     "reading": "T19",
+     "shows": "holds",
+     "status": "not agreed",
+     "review": "G41",
+     "because": "T19 only reports r003's headroom_needed_kb=45780.6; by itself it does not compare with r001 or show the value is unused while paused_long_frac=0."
+    },
+    {
+     "claim": "L3",
+     "reading": "T52",
+     "shows": "holds",
+     "status": "not agreed",
+     "review": "G59",
+     "because": "T52 gives only the down_short headroom_needed value 49.9951 KB and does not itself show that the long-cable headroom need is static, unused, or unrelated to queue demand."
+    }
+   ]
+  },
+  {
+   "id": "Y11",
+   "turn": 3,
+   "about": [
+    "E0",
+    "S0",
+    "T7",
+    "T8"
+   ],
+   "result": "r001 cross_site_frac=0.733 below local_frac=0.784, while mean rtt_us is 20001.7 for local flows and 10011.7 for cross-site flows.",
+   "guess": "Local flows mix a very fast short-short path with a slow long-long path, while cross-site flows have uniform ~10 ms RTT; adaptive routing and DCQCN let the fast local component capture receiver downlink capacity over time, so local share rises and cross-site share falls.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y12",
+   "turn": 4,
+   "about": [
+    "S5",
+    "S6",
+    "T6",
+    "T19"
+   ],
+   "result": "S5 and S6 show hpcc and timely drop 73558 and 10744 packets before 100 ms, then have measured goodput_frac=0.000670 and 0.000858 with max_reorder_pkts=62505 and 262143; T6 and T19 show down_long headroom_needed_kb=45780.6 against the 1024 KB cap. The new thing in these records is only the co-occurrence of pre-100 ms drops, near-zero measured goodput, large reorder gaps, and down_long headroom need above cap; they do not show drop location on long cables, an in-flight window of 62505 packets, or a single drop hole.",
+   "guess": "No causal mechanism is proposed; the cited records newly show only the co-occurrence of pre-100 ms hpcc/timely drops, near-zero measured goodput, large max_reorder_pkts, and down_long headroom_needed_kb=45780.6 above the 1024 KB cap.",
+   "standing": "given up",
+   "says": "given up: replaced by Y14, which revises it",
+   "tests": [
+    {
+     "hypothesis": "H6",
+     "ruling": null,
+     "result": "dropped",
+     "outcome": "given up before its test"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y13",
+   "turn": 5,
+   "about": [
+    "E2",
+    "S4",
+    "T7",
+    "T8",
+    "brief"
+   ],
+   "result": "At 1000 km dctcp reaches goodput_frac=0.7959786524 with drops=0 and paused_frac=0, while its local flows have path-delay spread and mean rtt_us is 20001.7 for local versus 10011.7 for cross-site flows.",
+   "guess": "DCTCP updates its window from acknowledgements; when acknowledgements follow the same adaptive data path, local-flow feedback can be delayed by the long-long path, so window growth and recovery lag and dctcp underuses the receiver link.",
+   "standing": "tested",
+   "says": "tested: H8 failed (V6: refuted; the supervisor: it decides only the prediction)",
+   "tests": [
+    {
+     "hypothesis": "H8",
+     "ruling": "V6",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "prediction",
+     "part": "",
+     "look": "G33"
+    }
+   ],
+   "joined": [
+    {
+     "turn": 7,
+     "by": "supervisor",
+     "guess": "DCTCP\u2019s window-based, acknowledgement-clocked increase makes ramp speed scale with 1/RTT, so cross-site flows with ~10 ms RTT fill their window faster than local flows with ~20 ms RTT, while DCQCN\u2019s timer-driven rate increase lacks that 1/RTT factor, so the class ranking flips between the two modes.",
+     "note": "N22"
+    }
+   ]
+  },
+  {
+   "id": "Y14",
+   "turn": 5,
+   "about": [
+    "S5",
+    "S6",
+    "T21",
+    "T22",
+    "T23",
+    "T24",
+    "brief"
+   ],
+   "result": "At 1000 km hpcc drops 73558 packets before 100 ms and then reaches 0.000670075 with max_reorder_pkts=62505, while timely drops 10744 before 100 ms and reaches 0.000857752 with max_reorder_pkts=262143; both have near-empty queues after 100 ms and gaps open about 281 ms.",
+   "guess": "Hpcc and timely open to a large in-flight volume before feedback arrives; the long-cable BDP is far above the 1024 KB capped headroom, so early PFC cannot absorb the in-flight bytes, early drops create holes as large as the outstanding window or reorder buffer, and holdSender plus the rate law leaves the sender stalled after the queues drain.",
+   "standing": "given up",
+   "says": "given up: replaced by Y19, which revises it",
+   "tests": [],
+   "joined": [
+    {
+     "turn": 6,
+     "by": "supervisor",
+     "guess": "holdSender is the deadlock: once a receiving card's reorder buffer is full of packets ahead of an unfilled hole, the sender's in-flight count equals the buffer, so holdSender forbids sending anything - including the missing packet - and the flow stays dead even after the queues drain.",
+     "note": "N19"
+    }
+   ]
+  },
+  {
+   "id": "Y15",
+   "turn": 6,
+   "about": [
+    "S0",
+    "E0",
+    "T7",
+    "T8"
+   ],
+   "result": "In r001 the per-25ms shares are still drifting at the end (local 0.82->0.86->0.87, cross 0.73->0.69) and per-flow local shares span 0.63-0.93, with DCQCN recovery steps of 5 Mb/s per 1.5 ms against a 200 ms measured window.",
+   "guess": "The run is not converged: DCQCN's additive recovery is slow compared with the 200 ms measurement window, so flows cut during the ramp keep their deficit, and the per-flow spread (widest in the local class, whose feedback arrives with 10 us/10 ms jitter) is mostly unfinished convergence rather than a stable fairness property.",
+   "standing": "given up",
+   "says": "given up: replaced by Y16, which revises it",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y16",
+   "turn": 7,
+   "about": [
+    "S0",
+    "E0",
+    "E2",
+    "S4",
+    "T33",
+    "T34"
+   ],
+   "result": "The default dcqcn run S0/E0 r001 and dctcp run S4/E2 r004 measured goodput_frac=0.7582313144 and 0.7959786524 over the 100-300 ms window, and T33/T34 report positive 0.1-0.3 s slopes of 31.67265 and 6.747805 Gb/s/s.",
+   "guess": "Because the 1000 km cross-site cable makes RTTs about 10-20 ms, dcqcn's timer-driven additive rate increase and dctcp's ACK-clocked additive window increase add rate/window only on that slow clock, so the 200 ms measured window is still on the ramp; the reported fractions are time averages of a still-rising curve rather than steady-state limits.",
+   "standing": "tested",
+   "says": "tested: H9 held (V7: supported; the supervisor: it decides only a part of the idea (the dcqcn/1000 km part of the ramp claim: the 100-300 ms goodput fraction is not a steady-state limit and rises when the window is extended to 600 ms.)); H10 held (V8: supported; the supervisor: it decides only a part of the idea (The dctcp part: that dctcp's ACK-clocked additive window increase on the long cross-site RTT leaves the 100-300 ms dctcp goodput fraction on a rising curve, so a 600 ms dctcp run has a higher goodput_frac.)); H14 failed (V9: refuted; the supervisor: it decides only the prediction); H15 held (V10: supported; the supervisor: it decides only a part of the idea (the dctcp 1000 km part: that the 100-300 ms dctcp shortfall is a time average of a still-rising ramp rather than a steady-state ceiling.))",
+   "tests": [
+    {
+     "hypothesis": "H9",
+     "ruling": "V7",
+     "result": "supported",
+     "outcome": "held",
+     "decides": "part",
+     "part": "the dcqcn/1000 km part of the ramp claim: the 100-300 ms goodput fraction is not a steady-state limit and rises when the window is extended to 600 ms.",
+     "look": "G39"
+    },
+    {
+     "hypothesis": "H10",
+     "ruling": "V8",
+     "result": "supported",
+     "outcome": "held",
+     "decides": "part",
+     "part": "The dctcp part: that dctcp's ACK-clocked additive window increase on the long cross-site RTT leaves the 100-300 ms dctcp goodput fraction on a rising curve, so a 600 ms dctcp run has a higher goodput_frac.",
+     "look": "G40"
+    },
+    {
+     "hypothesis": "H12",
+     "ruling": null,
+     "result": "dropped",
+     "outcome": "given up before its test"
+    },
+    {
+     "hypothesis": "H14",
+     "ruling": "V9",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "prediction",
+     "part": "",
+     "look": "G54"
+    },
+    {
+     "hypothesis": "H15",
+     "ruling": "V10",
+     "result": "supported",
+     "outcome": "held",
+     "decides": "part",
+     "part": "the dctcp 1000 km part: that the 100-300 ms dctcp shortfall is a time average of a still-rising ramp rather than a steady-state ceiling.",
+     "look": "G58"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y17",
+   "turn": 7,
+   "about": [
+    "E3",
+    "S7",
+    "E5",
+    "S11"
+   ],
+   "result": "With feedbackRouting=short, DCQCN r007 reaches only 0.5717628416 goodput_frac and slowest_flow_frac 0.0007002112, and DCTCP r009 reaches only 0.4091072304 goodput_frac and slowest_flow_frac 0.0003501056, while both show resent_frac > 0 and large reorder gaps.",
+   "guess": "feedbackRouting=short sends ACKs and congestion notices over short 1 km paths while data may still take 1000 km adaptive paths, so the sender's control loop is clocked by a much shorter feedback RTT than the data path; the auto window/in-flight estimate is therefore sized for the short feedback loop rather than the long data BDP, and notices can be applied to data still in flight, causing premature rate cuts, underfilling of the long path, and some flows being held near minRateMbps=100.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y18",
+   "turn": 8,
+   "about": [
+    "E0",
+    "S0",
+    "T1",
+    "T2",
+    "T3",
+    "T20"
+   ],
+   "result": "In the default run r001, local flows show max_gap_local_pkts=29609 of 262144 (11%) while cross-site flows show max_gap_cross_pkts=98 of 262144 (0.04%), with local path-delay spread 9990 us and cross-site path-delay spread 0 us.",
+   "guess": "Only a small fraction of local-flow packets need to be steered by adaptive routing onto the long-long local path: those packets arrive about 9.99 ms after short-path packets, so the receiver holds roughly flow-rate x 9.99 ms (~29600 packets) behind the missing late packet, producing the measured local gap, while cross-site flows have no path-delay spread and therefore only small gaps.",
+   "standing": "given up",
+   "says": "given up: replaced by Y20, which revises it",
+   "tests": [
+    {
+     "hypothesis": "H11",
+     "ruling": null,
+     "result": "dropped",
+     "outcome": "given up before its test"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y19",
+   "turn": 8,
+   "about": [
+    "S5",
+    "S6",
+    "T21",
+    "T22",
+    "T23",
+    "T24",
+    "E2",
+    "S8",
+    "S11",
+    "E4",
+    "E5",
+    "S4"
+   ],
+   "result": "The cited records show that hpcc r005 and timely r006 have near-zero measured goodput_frac 0.000670075 and 0.000857752, with series drops reaching 73558 and 10744 before 0.101 s and then staying constant (summary measured-part drops=0), while max_gap_age_ms is 281.082 and 281.912. r005 has max_reorder_pkts=62505, max_gap_local_pkts=62505, and max_gap_cross_pkts=31285, and after 0.101 s sent_gbps=0 and max_queue_kb=0. r006 has max_reorder_pkts=262143 and max_gap_cross_pkts=262143 (max_gap_local_pkts=202496), and after 0.121 s max_queue_kb is mostly 0 while sent_gbps is only about 39 Gb/s and goodput remains near zero. The same records do not show r008 or r009 stalling this way: r008 has goodput_frac=0.0037341792 with 70965 measured-part drops and paused_long_frac=0.07521033375, and r009 has goodput_frac=0.4091072304 with drops=0 and max_gap_local_pkts=33205, max_gap_cross_pkts=31285; S4 dctcp1000 has goodput_frac=0.7959786524 with drops=0.",
+   "guess": "The new point is that the hpcc/timely near-zero stall has a precise signature: an early drop opens a hole whose size matches the sender's permitted outstanding window or reorder cap (r005's 62505-packet local gap and 31285-packet cross-site gap match the auto BDP windows, while r006's 262143-packet reorder/cross gap matches the 262144-packet reorder cap), and holdSender keeps the sender stalled after the queues drain, as shown by the ~281 ms gap ages and the post-100 ms series. This states Y14 more exactly by tying the observed gaps to the configured BDP/reorder limits and by showing that r008 and r009 do not exhibit this exact signature.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y20",
+   "turn": 9,
+   "about": [
+    "E0",
+    "S0",
+    "T1",
+    "T3",
+    "T4",
+    "T46",
+    "T47",
+    "T48"
+   ],
+   "result": "In r001 every local flow puts 49.8-50.2% of its packets on long uplinks (T47/T48) with a 9990 us path-delay spread (T1) and max_gap_local_pkts=29609, while cross-site flows have 0 us spread and gaps of 98 (T4).",
+   "guess": "Adaptive routing balances each local flow about 50/50 over short-short and long-long paths, so at any instant roughly half the in-flight packets are ~10 ms behind; the receiver's in-order pointer stalls behind the late long-path packet and the gap it reports is about the flow's packet rate times the 9.99 ms skew (3.1M pkt/s x 9.99 ms ~ 31000), while cross-site flows have no skew and only queue-sized gaps.",
+   "standing": "not tested",
+   "says": "not tested (H13 given up before its test); the reading T47 named as showing it holds (L4): the supervisor: no, T47 reports only the minimum local short-path share 0.498375, so by itself it does not show that every local flow is balanced about 50/50 or that the measured\u2026; the reading T76 named as showing it holds (L8): the supervisor: no, T76 only gives one flow's rate-times-skew as 27715 packets, which is not within 1% of its 29609-packet gap and does not measure the claimed 50/50 split or all\u2026",
+   "tests": [
+    {
+     "hypothesis": "H13",
+     "ruling": null,
+     "result": "dropped",
+     "outcome": "given up before its test"
+    }
+   ],
+   "joined": [],
+   "readings": [
+    {
+     "claim": "L4",
+     "reading": "T47",
+     "shows": "holds",
+     "status": "not agreed",
+     "review": "G60",
+     "because": "T47 reports only the minimum local short-path share 0.498375, so by itself it does not show that every local flow is balanced about 50/50 or that the measured gap follows from that balance."
+    },
+    {
+     "claim": "L8",
+     "reading": "T76",
+     "shows": "holds",
+     "status": "not agreed",
+     "review": "G67",
+     "because": "T76 only gives one flow's rate-times-skew as 27715 packets, which is not within 1% of its 29609-packet gap and does not measure the claimed 50/50 split or all local flows."
+    }
+   ]
+  },
+  {
+   "id": "Y21",
+   "turn": 9,
+   "about": [
+    "S13",
+    "S0",
+    "T47",
+    "T48"
+   ],
+   "result": "In dcqcn600 r010 the post-100 ms spine-to-leaf long-cable queue is 334 KB above the short-cable 172 KB, reversing r001's 73 KB long versus 105 KB short, while every local flow puts 49.8-50.2% of its packets on long uplinks.",
+   "guess": "Each local flow keeps about half its packets on the long-long path, so as the local flows recover their rate late in a long run, the long spine-to-leaf downlinks carry a growing absolute share of local traffic and their queue overtakes the short-cable queue.",
+   "standing": "tested",
+   "says": "tested: H16 not decided (V11: inconclusive)",
+   "tests": [
+    {
+     "hypothesis": "H16",
+     "ruling": "V11",
+     "result": "inconclusive",
+     "outcome": "not decided"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y22",
+   "turn": 10,
+   "about": [
+    "E0",
+    "E2",
+    "S13",
+    "S15",
+    "T5",
+    "T28"
+   ],
+   "result": "max_gap_cross_pkts tracks the largest spine-downlink queue: r001 98 packets with down_short qmax 104.79 KB (T5), r004 201 with 212.66 KB (T28), r010 323 with 334 KB long, r011 415 with 445 KB short.",
+   "guess": "Cross-site paths have equal delay, so their reorder gaps are queueing-delay skew at the spine downlink egress: a packet held qmax bytes behind others on a 25 Gb/s egress arrives about qmax/rate late, which at 1 KB packets on a nearly saturated egress is about qmax_KB packets.",
+   "standing": "not tested",
+   "says": "not tested (H17 given up before its test); the reading T5 named as showing it holds (L6): the supervisor: no, T5 alone does not contain the cross-site gap measurements, and the quoted queue and gap values are not equal within the 1% tolerance.",
+   "tests": [
+    {
+     "hypothesis": "H17",
+     "ruling": null,
+     "result": "dropped",
+     "outcome": "given up before its test"
+    }
+   ],
+   "joined": [],
+   "readings": [
+    {
+     "claim": "L6",
+     "reading": "T5",
+     "shows": "holds",
+     "status": "not agreed",
+     "review": "G62",
+     "because": "T5 alone does not contain the cross-site gap measurements, and the quoted queue and gap values are not equal within the 1% tolerance."
+    }
+   ]
+  },
+  {
+   "id": "Y23",
+   "turn": 11,
+   "about": [
+    "E2",
+    "S4",
+    "S5",
+    "S6"
+   ],
+   "result": "dctcp1000 r004 dropped 0 packets before 100 ms with spine-to-leaf queues 1518/1258 KB, while hpcc r005 and timely r006 dropped 73558 and 10744 before 100 ms with queues 2379/2215 and 2421/1967 KB.",
+   "guess": "ecn=auto turns marking on for dctcp and off for hpcc/timely, so dctcp cuts its window as soon as a queue enters the 100-400 KB marking band and never reaches the pause/drop point, while hpcc/timely have no mark signal and grow the spine downlinks past what the 6 MB buffer and 1024 KB headroom can absorb.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y24",
+   "turn": 12,
+   "about": [
+    "S5",
+    "S6",
+    "S8",
+    "S11",
+    "T56",
+    "T57",
+    "T49",
+    "brief",
+    "E2",
+    "E4",
+    "E5",
+    "S4"
+   ],
+   "result": "hpcc r005 fills its reorder buffer to 62505 packets (24%) with gaps 62505/31285 and resent 650 packets, while timely r006 and ecn-off dcqcn r008 fill it to 262143 (100%) with resent only 500 and about 1000 packets.",
+   "guess": "window=auto gives a BDP sending window only to dctcp and hpcc, so hpcc's outstanding data is pinned at 25 Gb/s x 20 ms = 62505 packets and its gap and reorder fill equal that window; timely and dcqcn have no window, so their outstanding data grows until holdSender pins it at the 262144-packet reorder buffer, and in that state the sender cannot put the missing packet on the cable, so both stall with only a few hundred resends.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y25",
+   "turn": 12,
+   "about": [
+    "S7",
+    "E3",
+    "T53"
+   ],
+   "result": "S7 records 2060 drops before 100 ms and T53 shows the run's total drop_pkts over all ports is exactly 2060, so E3's measured part has drops=0.",
+   "guess": "Nothing in the measured part dropped: the 2060 losses all happened during start-up before measureFromMs=100 ms, and the measured-part output counts only the window after it, so the two numbers are the same events seen through different windows.",
+   "standing": "shown by a reading",
+   "says": "shown by a reading: T53 (L7; the supervisor: yes, T53's total drop count of 2060 equals S7's pre-100 ms count and leaves no drops for the measured window.)",
+   "tests": [],
+   "joined": [],
+   "shown_by": {
+    "reading": "T53",
+    "claim": "L7",
+    "review": "G66",
+    "because": "T53's total drop count of 2060 equals S7's pre-100 ms count and leaves no drops for the measured window.",
+    "shows": "holds"
+   },
+   "readings": [
+    {
+     "claim": "L7",
+     "reading": "T53",
+     "shows": "holds",
+     "status": "agreed",
+     "review": "G66",
+     "because": "T53's total drop count of 2060 equals S7's pre-100 ms count and leaves no drops for the measured window."
+    }
+   ]
+  },
+  {
+   "id": "Y26",
+   "turn": 13,
+   "about": [
+    "S7",
+    "E3",
+    "T55",
+    "T80"
+   ],
+   "result": "In S7 the 25 ms cross-site share bin reaches 1.01 while E3's cross_site_frac=0.6220, and T55's best cross-site flow got 0.9284 while T80's worst got 0.0007.",
+   "guess": "Each 25 ms bin is measured against the fair share averaged over the whole measured window, so in one bin the surviving flows can momentarily run above their window-average share while the class mean stays low because three cross-site flows are dead; the bin and the class number answer different questions.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y27",
+   "turn": 13,
+   "about": [
+    "E7",
+    "S17",
+    "S15"
+   ],
+   "result": "r012 (1000 ms dctcp) has paused_long_frac=3.961263889e-05 and paused_short_frac=0.0001243209028 with drops=0, while r011 (600 ms) has both 0; S17's post-100 ms spine-to-leaf short-cable queue peaked at 784 KB against S15's 445 KB.",
+   "guess": "With pfcShift=3 a port pauses when its queue passes roughly the 6 MB shared buffer divided by 8, about 768 KB; the longer run's standing spine downlink queue grew past that point for a few microseconds while the 600 ms run's 445 KB peak stayed below it, so only r012 shows any pause.",
+   "standing": "not tested",
+   "says": "not tested (H18 given up before its test)",
+   "tests": [
+    {
+     "hypothesis": "H18",
+     "ruling": null,
+     "result": "dropped",
+     "outcome": "given up before its test"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y28",
+   "turn": 14,
+   "about": [
+    "S15",
+    "S13"
+   ],
+   "result": "At 600 ms dctcp r011 reaches goodput_frac=0.891371677 (last bins 0.96-0.97) while dcqcn r010 reaches 0.791737304 (last bins 0.83-0.85), with receiver-egress queues 597 KB versus 1072 KB.",
+   "guess": "dcqcn's timer-driven additive increase (5 Mb/s every 1.5 ms) needs seconds to climb back after cuts and its 1072 KB receiver-egress queue sits above the 400 KB kmax so marking keeps cutting it, while dctcp's acknowledgement-clocked window fills its fair share within a few hundred ms at a shallower queue.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y29",
+   "turn": 14,
+   "about": [
+    "E8",
+    "S18"
+   ],
+   "result": "In dctcp_late r013 local flows keep gaps of 29218-29442 packets (11%) yet reach shares 0.94-0.97, so local_frac=0.9623563448 is within 0.006 of cross_site_frac=0.9681118368 with drops=0 and resent_frac=0.",
+   "guess": "A standing ~10 ms path skew costs latency, not throughput: the reorder buffer holds the early half and in-order delivery resumes when the late half arrives, so the 29000-packet gap is a pipeline offset and only the rate-law ramp limits goodput.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y30",
+   "turn": 14,
+   "about": [
+    "S0",
+    "E8",
+    "E0"
+   ],
+   "result": "Local flow shares span 0.63-0.93 in r001's 100-300 ms window but 0.94-0.97 in r013's 500-700 ms window (local_frac=0.9623563448).",
+   "guess": "The wider local spread is the same unfinished ramp sampled early: local flows are clocked by a bimodal 10 us/10 ms feedback so their climb rates differ flow by flow, and the spread closes once the ramp finishes.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y31",
+   "turn": 14,
+   "about": [
+    "T56",
+    "T57",
+    "T78",
+    "T79",
+    "E2"
+   ],
+   "result": "hpcc r005 resent 650 packets and timely r006 500 (T56/T57), yet resent_frac is 0.07127463054 versus 0.0003688440609, while their measured-part sent_gbps means are 0.25984 and 43.921 (T78/T79).",
+   "guess": "resent_frac's denominator is the data sent inside the measured window: hpcc senders had stopped sending (0.26 Gb/s) so a few hundred resends are a large share of a tiny denominator, while timely still trickled 43.9 Gb/s, so the same recovery effort reads as a ~190x smaller fraction.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": []
+  }
+ ],
+ "added": {
+  "reasons": [
+   {
+    "idea": "Y16",
+    "standing": "tested",
+    "says": "tested: H9 held (V7: supported; the supervisor: it decides only a part of the idea (the dcqcn/1000 km part of the ramp claim: the 100-300 ms goodput fraction is not a steady-state limit and rises when the window is extended to 600 ms.)); H10 held (V8: supported; the supervisor: it decides only a part of the idea (The dctcp part: that dctcp's ACK-clocked additive window increase on the long cross-site RTT leaves the 100-300 ms dctcp goodput fraction on a rising curve, so a 600 ms dctcp run has a higher goodput_frac.)); H14 failed (V9: refuted; the supervisor: it decides only the prediction); H15 held (V10: supported; the supervisor: it decides only a part of the idea (the dctcp 1000 km part: that the 100-300 ms dctcp shortfall is a time average of a still-rising ramp rather than a steady-state ceiling.))",
+    "supported": true,
+    "evidence": [
+     {
+      "record": "E6",
+      "known": "a measurement",
+      "runs": [
+       {
+        "run": "r001",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       },
+       {
+        "run": "r010",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.6
+        ],
+        "part": "measured part"
+       },
+       {
+        "run": "r004",
+        "cc": "dctcp",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       },
+       {
+        "run": "r011",
+        "cc": "dctcp",
+        "window": [
+         0.1,
+         0.6
+        ],
+        "part": "measured part"
+       }
+      ]
+     },
+     {
+      "record": "E8",
+      "known": "a measurement",
+      "runs": [
+       {
+        "run": "r013",
+        "cc": "dctcp",
+        "window": [
+         0.5,
+         0.7
+        ],
+        "part": "measured part"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "idea": "Y28",
+    "standing": "not tested",
+    "says": "not tested",
+    "supported": true,
+    "evidence": [
+     {
+      "record": "S13",
+      "known": "a measurement",
+      "runs": [
+       {
+        "run": "r010",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.6
+        ],
+        "part": "measured part"
+       }
+      ]
+     },
+     {
+      "record": "S15",
+      "known": "a measurement",
+      "runs": [
+       {
+        "run": "r011",
+        "cc": "dctcp",
+        "window": [
+         0.1,
+         0.6
+        ],
+        "part": "measured part"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "ruled_out": {
+   "idea": "Y6",
+   "standing": "given up",
+   "says": "given up in turn 11: T47/T48 show every local flow splits 49.8-50.2% of packets onto long uplinks, so the uneven-split premise is false; the local share spread is carried by Y16's unfinished ramp.",
+   "supported": true,
+   "evidence": [
+    {
+     "record": "T47",
+     "known": "a reading",
+     "runs": [
+      {
+       "run": "r001",
+       "cc": "dcqcn",
+       "window": [
+        0.1,
+        0.3
+       ],
+       "part": "measured part"
+      }
+     ]
+    },
+    {
+     "record": "T48",
+     "known": "a reading",
+     "runs": [
+      {
+       "run": "r001",
+       "cc": "dcqcn",
+       "window": [
+        0.1,
+        0.3
+       ],
+       "part": "measured part"
+      }
+     ]
+    }
+   ]
+  },
+  "sum": {
+   "shares": 0.193,
+   "size": 0.193,
+   "per_cent": 100
+  },
+  "practical": {
+   "measure": "goodput_frac",
+   "direction": "max",
+   "at_recommendation": {
+    "simulation": "S14",
+    "value": 0.7959786524
+   },
+   "best": [
+    {
+     "simulation": "S18",
+     "value": 0.9652340908,
+     "differs": {},
+     "fixed_changed": {
+      "simTimeMs": 700,
+      "measureFromMs": 500
+     }
+    },
+    {
+     "simulation": "S2",
+     "value": 0.950908586,
+     "differs": {
+      "crossSiteKm": 1.0,
+      "ccMode": "dcqcn"
+     }
+    },
+    {
+     "simulation": "S15",
+     "value": 0.891371677,
+     "differs": {},
+     "fixed_changed": {
+      "simTimeMs": 600
+     }
+    }
+   ]
+  },
+  "appendix": {
+   "findings": [
+    {
+     "id": "F2",
+     "text": "r001 has max_gap_local_pkts=29609 but max_gap_cross_pkts=98; why do local flows reorder so much more?",
+     "status": "working"
+    },
+    {
+     "id": "F3",
+     "text": "After 100 ms, the cross-site goodput share falls from 0.82 to 0.69 while the local goodput share rises from 0.68 to 0.87, leaving cross_site_frac=0.733 below local_frac=0.784.",
+     "status": "working"
+    },
+    {
+     "id": "F4",
+     "text": "Local flow goodput fractions range from 0.63 to 0.93, wider than cross-site flow fractions 0.68 to 0.87, and slowest_flow_frac=0.631 is a local flow.",
+     "status": "working"
+    },
+    {
+     "id": "F5",
+     "text": "After 100 ms, leaf-to-spine queues stay 2 KB while spine-to-leaf queues are 73-105 KB, with paused_frac=0.",
+     "status": "working"
+    },
+    {
+     "id": "F6",
+     "text": "In r003 with routing=ecmp at crossSiteKm=1000, goodput_frac=0.2830160884, drops=28228, paused_server_frac=0.0843428125, and slowest_flow_frac=5.72288e-05, while r001 adaptive has goodput_frac=0.7582313144, drops=0, and paused_server_frac=0, leaving the ECMP loss, pause, and starvation unexplained.",
+     "status": "working"
+    },
+    {
+     "id": "F7",
+     "text": "In r001, the max headroom_needed_kb for down_long ports is 45780.6 KB, yet the measured down_long qmax is 72.94140625 KB and paused_long_frac=0, leaving that headroom need unexplained.",
+     "status": "working"
+    },
+    {
+     "id": "F8",
+     "text": "At 1000 km adaptive, hpcc gives goodput_frac=0.00067 and timely 0.00086 with queues 1-5 KB after 100 ms, drops only before 100 ms (73558 / 10744) and gaps exactly equal to the in-flight window (62505 / 262143 packets); why do they stall while dcqcn reaches 0.758?",
+     "status": "working"
+    },
+    {
+     "id": "F9",
+     "text": "At 1000 km dctcp reaches 0.796 versus dcqcn 0.758, and dctcp's cross_site_frac 0.821 exceeds its local_frac 0.771 - the reverse of dcqcn's 0.733/0.784; why does the window-based mode rank the classes differently?",
+     "status": "working"
+    },
+    {
+     "id": "F10",
+     "text": "dctcp1000 r004 has 0 packets dropped before 100 ms, while hpcc1000 r005 and timely1000 r006 drop 73558 and 10744 before 100 ms, with pre-100ms spine-to-leaf queues 1518/1258 KB versus 2379/2215 and 2421/1967 KB; dctcp's startup losslessness is unexplained.",
+     "status": "working"
+    },
+    {
+     "id": "F11",
+     "text": "dctcp1000 r004 delivers only goodput_frac=0.7959786524 of ideal with drops=0, resent_frac=0, all paused_frac=0, and leaf-to-server qmax=597 KB after 100 ms; the dctcp shortfall is unexplained.",
+     "status": "closed"
+    },
+    {
+     "id": "F12",
+     "text": "hpcc1000 r005 has resent_frac=0.07127463054 with max_reorder_pkts=62505 (24%), while timely1000 r006 has resent_frac=0.0003688440609 with max_reorder_pkts=262143 (100%); the opposite resend and reorder-buffer fills are unexplained.",
+     "status": "working"
+    },
+    {
+     "id": "F13",
+     "text": "With feedbackRouting=short, E3's goodput_frac=0.5718 is below default r001's 0.7582, and E3's local_frac=0.5215 is below its cross_site_frac=0.6220, unexplained.",
+     "status": "working"
+    },
+    {
+     "id": "F14",
+     "text": "E3 reports max_reorder_pkts=262143 (100%), max_gap_local_pkts=262143 (100%), and max_gap_cross_pkts=262142 (100%) while measured drops=0, resent_frac=3.785e-05, and default r001's max_gap_cross_pkts=98, unexplained.",
+     "status": "working"
+    },
+    {
+     "id": "F15",
+     "text": "E3 has paused_long_frac=0.002387 and paused_short_frac=0.001046, unlike default r001's paused_long_frac=0 and paused_short_frac=0, while paused_server_frac=0 and measured drops=0, unexplained.",
+     "status": "working"
+    },
+    {
+     "id": "F16",
+     "text": "S7 records 2060 drops before 100 ms and pre-100ms spine-to-leaf queues of 2407 KB short and 1860 KB long, while E3's measured part has drops=0, unexplained.",
+     "status": "closed"
+    },
+    {
+     "id": "F17",
+     "text": "S7's cross-site 25 ms goodput share reaches 1.01 while E3's overall cross_site_frac=0.6220 and S7's local share never exceeds 0.78, unexplained.",
+     "status": "working"
+    },
+    {
+     "id": "F18",
+     "text": "In dcqcn_ecn_off r008, drops=70965 and max_reorder_pkts, max_gap_local_pkts, max_gap_cross_pkts are all 262143 (100%), yet resent_frac is only 0.0001806359042, unexplained.",
+     "status": "working"
+    },
+    {
+     "id": "F19",
+     "text": "In dctcp_short_feedback r009, max_gap_cross_pkts=31285 (12%) while dctcp1000 r004 has max_gap_cross_pkts=201 (0.08%) and both have measured drops=0, unexplained.",
+     "status": "working"
+    },
+    {
+     "id": "F20",
+     "text": "T43 reports a per-step cross_site_gbps maximum of 2209.02 Gb/s for r007, above the 400 Gb/s total server-link capacity, while T44's mean is 118.26 Gb/s consistent with cross_site_frac=0.6220.",
+     "status": "parked"
+    },
+    {
+     "id": "F21",
+     "text": "At 600 ms, dctcp600 r011 reaches goodput_frac=0.8914 with leaf-to-server qmax=597 KB and spine-to-leaf qmax=445/320 KB, while dcqcn600 r010 reaches 0.7917 with leaf-to-server qmax=1072 KB and spine-to-leaf qmax=172/334 KB, both with drops=0 and paused=0.",
+     "status": "working"
+    },
+    {
+     "id": "F22",
+     "text": "The 600 ms runs have larger cross-site reorder gaps than the 300 ms runs (dcqcn600 max_gap_cross_pkts=323 vs 98; dctcp600 415 vs 201) while drops=0 and all paused_frac=0.",
+     "status": "working"
+    },
+    {
+     "id": "F23",
+     "text": "In dcqcn600 r010 the post-100ms spine-to-leaf long-cable queue is 334 KB, above the short-cable queue at 172 KB, reversing r001's 73 KB long versus 105 KB short with drops=0 and paused=0.",
+     "status": "working"
+    },
+    {
+     "id": "F24",
+     "text": "dctcp1000 r012 has nonzero paused_long_frac=3.961263889e-05 and paused_short_frac=0.0001243209028 with drops=0, while dctcp600 r011 has paused_long_frac=0 and paused_short_frac=0.",
+     "status": "working"
+    },
+    {
+     "id": "F25",
+     "text": "In dctcp_late r013, local flows have gaps of 29218-29442 packets (11%) yet their shares are 0.94-0.97, giving local_frac=0.962356 only 0.005755 below cross_site_frac=0.968112 with drops=0 and resent_frac=0.",
+     "status": "working"
+    },
+    {
+     "id": "F26",
+     "text": "In r010, the local goodput share falls from 0.91 at 400 ms to 0.73 at 450 ms and the cross-site share falls from 0.76 to 0.68, with drops=0 and all paused_frac=0.",
+     "status": "open"
+    }
+   ],
+   "open_questions": [
+    "F1: what limits r001 goodput beyond unfinished ramp remains open.",
+    "F2: the cause of the 29609-packet local reorder gap remains open.",
+    "F3: why cross-site share falls while local share rises remains open.",
+    "F4: why local flow shares are more spread than cross-site shares remains open.",
+    "F5: why leaf-to-spine queues stay 2 KB while spine-to-leaf queues are 73-105 KB remains open.",
+    "F6: the ECMP loss, pause, and starvation pattern remains open.",
+    "F7: the unused 45780.6 KB down_long headroom need remains open.",
+    "F8: the hpcc and timely near-zero stall remains open.",
+    "F9: why dctcp ranks cross-site above local while dcqcn does the reverse remains open.",
+    "F10: dctcp startup losslessness versus hpcc/timely early drops remains open.",
+    "F12: the opposite hpcc and timely resend fractions versus reorder-buffer fills remains open.",
+    "F13: why feedbackRouting=short lowers goodput remains open.",
+    "F14: E3's full reorder gaps with measured drops=0 remain open.",
+    "F15: E3's small nonzero long and short pause fractions remain open.",
+    "F17: the 1.01 cross-site 25 ms bin versus 0.622 class fraction remains open.",
+    "F18: ecn-off full reorder gaps with tiny resent_frac remain open.",
+    "F19: dctcp short-feedback cross-site gap of 31285 packets remains open.",
+    "F20: parked per-step cross_site_gbps artifact remains not closed.",
+    "F21: dctcp600 versus dcqcn600 goodput and queue difference remains open.",
+    "F22: larger cross-site gaps at 600 ms remain open.",
+    "F23: the long-cable spine-downlink queue reversal remains open.",
+    "F24: dctcp 1000 ms tiny pause fractions remain open.",
+    "F25: large local gaps coexisting with high local shares remain open.",
+    "H6: untestable because per_cable headroom exceeds the fixed 6 MB buffer.",
+    "H11: same claim as H12; rateAiMbps cannot be set. (the harness: H11 never tested itself; H12, named as the same claim, was not tested either)",
+    "H12: rateAiMbps cannot be set, so untested.",
+    "H13: rateAiMbps cannot be set, so untested.",
+    "H17: cross-site gap equals downlink queue KB; never tested.",
+    "H18: pfcShift=3 pause-threshold crossing; never tested.",
+    "F26: In r010, the local goodput share falls from 0.91 at 400 ms to 0.73 at 450 ms and the cross-site share falls from 0.76 to 0.68, with drops=0 and all paused_frac=0. (not resolved; added by the harness: the report did not name it)"
+   ]
+  },
+  "surprise_numbers": [
+   {
+    "number": "0.7582313144",
+    "records": [
+     {
+      "record": "S0",
+      "of": "goodput_frac",
+      "run": "r001",
+      "cc": "dcqcn",
+      "window": [
+       0.1,
+       0.3
+      ],
+      "part": "measured part"
+     }
+    ]
+   },
+   {
+    "number": "0.950908586",
+    "records": [
+     {
+      "record": "S2",
+      "of": "goodput_frac",
+      "run": "r002",
+      "cc": "dcqcn",
+      "window": [
+       0.1,
+       0.3
+      ],
+      "part": "measured part"
+     }
+    ]
+   },
+   {
+    "number": "0.9652340908",
+    "records": [
+     {
+      "record": "S18",
+      "of": "goodput_frac",
+      "run": "r013",
+      "cc": "dctcp",
+      "window": [
+       0.5,
+       0.7
+      ],
+      "part": "measured part"
+     }
+    ]
+   }
+  ],
+  "explanation": {
+   "untested": [
+    "Y28"
+   ],
+   "untested_share": 0.073,
+   "shares": 0.193,
+   "per_cent": 38,
+   "label": null
+  }
+ }
+}
