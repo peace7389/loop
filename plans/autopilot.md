@@ -720,6 +720,14 @@ From the review of s101-s116 (plans/2026-12-18-review-s101-s116.md), 12-18:
 
 - s101-s116 (12-18): the review above. The setup did not change; the score did not move (1.77 over these eleven against 2.00 over the
   first seven, inside the noise); the hold-out held (5.2 of 7). What limits the main score is in the review's F2 to F6.
+- s131-s170 (12-25, counts only, from checks/autopilot/counts.jsonl and the runs' index; not reviewed session by session): the bundle +
+  THIRD_TRY, unchanged, all filed by the runner; every session gave a report except s139 (the 12-21 shutdown). Main brief, 27 runs:
+  blind 2.70, sd 0.67 (with b 2.83) against the kept setup's 1.86, sd 0.80 over 18 (with b 2.39). Point 3 yes 25 of 27 (12 of 18);
+  point 4 partly or yes 20 of 27 (1 of 17); point 5 partly or yes 23 of 27 (8 of 18), a full yes 3 (0); point 1 partly 8 of 27, never
+  yes (6 of 18): reordering is still blamed. Copied predictions 13 of 27 (11 of 18). Tests failed only on the pass mark 129 of 329,
+  39% (47%). Findings closed 38 of 527, 7% (2%). Simulations changing a fixed setting 177 of 323, 55% (55%). ECMP at 1 km: 1 session
+  (s164, the best score so far, 4.5); DCTCP at 1 km: 2 (s155, s156); 0 of 18 before. Hold-out, 12 runs: 4.58, sd 0.51, against 5.0
+  over 8 (inside the noise, leaning down).
 
 ## The operator's plan (2026-12-15, verbatim)
 
