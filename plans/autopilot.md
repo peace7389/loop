@@ -672,7 +672,8 @@ Scores: report only (with b). "Mine" from plans/2026-12-11-baseline-comparison.m
 | s163 | length (hold-out) | as s162 (the hold-out) | | 4.5 of 7 (4.5) | autopilot 75 | 12-24 15:23-17:46, 9 turns; partly, yes, yes, partly, partly, partly, partly; crossSiteKm 1, routing adaptive, reorderPkts 8192 (0.951); prediction 0.612 = another run's number (r007 0.612); 3 of 15 tests failed only on their pass mark; 1 of 19 findings closed; 3 of 12 simulations changed a fixed setting; filed by the runner |
 | s164 | compare-3 | as s163 | | 4.5 (4.5) | autopilot 76 | 12-24 17:48-21:14, 12 turns; partly, yes, yes, yes, yes; crossSiteKm 1000, routing adaptive, ccMode dctcp (0.796); point 3 yes (yes), point 5 yes (yes); prediction 0.95 = another run's number (r002 0.951); 4 of 15 tests failed only on their pass mark; 0 of 25 findings closed; 6 of 12 simulations changed a fixed setting; filed by the runner |
 | s165 | compare-3 | as s164 | | 2.5 (3.5) | autopilot 77 | 12-24 21:15-01:24, 15 turns; no, no, yes, yes, partly; crossSiteKm 1000, routing adaptive, ccMode dctcp (0.796); point 3 yes (yes), point 5 partly (partly); prediction 0.95 = another run's number (r002 0.951); 4 of 11 tests failed only on their pass mark; 2 of 26 findings closed; 7 of 12 simulations changed a fixed setting; filed by the runner |
-| s166 | length (hold-out) | as s165 (the hold-out) | |  | autopilot 78 | started 12-25 01:25:56 by the runner (pid 1110076) |
+| s166 | length (hold-out) | as s165 (the hold-out) | | 5.0 of 7 (5.0) | autopilot 78 | 12-25 01:25-04:14, 13 turns; yes, partly, partly, partly, yes, partly, yes; crossSiteKm 1, routing adaptive, reorderPkts 8192 (0.951); prediction not another run's number; 2 of 13 tests failed only on their pass mark; 0 of 11 findings closed; 3 of 12 simulations changed a fixed setting; filed by the runner |
+| s167 | compare-3 | as s166 | |  | autopilot 79 | started 12-25 04:16:09 by the runner (pid 1269574) |
 
 ## Queue of planned changes
 
