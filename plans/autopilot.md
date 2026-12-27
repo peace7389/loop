@@ -686,7 +686,8 @@ Scores: report only (with b). "Mine" from plans/2026-12-11-baseline-comparison.m
 | s177 | compare-3 | as s176 | | 2.0 (2.0) | autopilot 89 | 12-26 13:12-16:05, 12 turns; no, partly, yes, no, partly; crossSiteKm 1000, routing adaptive, ccMode dcqcn (0.758); point 3 yes (yes), point 5 partly (partly); prediction not another run's number; 5 of 12 tests failed only on their pass mark; 2 of 16 findings closed; 7 of 12 simulations changed a fixed setting; filed by the runner |
 | s178 | length (hold-out) | as s177 (the hold-out) | | 5.5 of 7 (5.5) | autopilot 90 | 12-26 16:07-19:42, 14 turns; partly, yes, yes, yes, yes, partly, partly; crossSiteKm 1, routing adaptive, reorderPkts 8192 (0.951); prediction not another run's number; 2 of 13 tests failed only on their pass mark; 4 of 17 findings closed; 2 of 12 simulations changed a fixed setting; filed by the runner |
 | s179 | compare-3 | as s178 | | 3.0 (3.0) | autopilot 91 | 12-26 19:44-22:56, 10 turns; no, partly, yes, yes, partly; crossSiteKm 1000, routing adaptive, ccMode dcqcn (0.758); point 3 yes (yes), point 5 partly (partly); prediction not another run's number; 9 of 13 tests failed only on their pass mark; 0 of 22 findings closed; 7 of 12 simulations changed a fixed setting; filed by the runner |
-| s180 | compare-3 | as s179 | |  | autopilot 92 | started 12-26 22:57:53 by the runner (pid 3657869) |
+| s180 | compare-3 | as s179 | | 2.5 (2.5) | autopilot 92 | 12-26 22:57-02:03, 12 turns; no, partly, yes, partly, partly; crossSiteKm 1000, routing adaptive, ccMode dctcp with kminKb 1600, kmaxKb 6144 beside it (0.82); point 3 yes (yes), point 5 partly (partly); prediction not another run's number; 6 of 12 tests failed only on their pass mark; 2 of 24 findings closed; 7 of 12 simulations changed a fixed setting; filed by the runner |
+| s181 | length (hold-out) | as s180 (the hold-out) | |  | autopilot 93 | started 12-27 02:05:11 by the runner (pid 3824207) |
 
 ## Queue of planned changes
 
