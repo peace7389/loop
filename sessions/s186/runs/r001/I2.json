@@ -1,0 +1,16 @@
+{
+ "name": "I2",
+ "every": 1.0,
+ "reproduces": null,
+ "known": null,
+ "same_named": null,
+ "unchanged": true,
+ "seconds": 232.5,
+ "rows": 16,
+ "cut": false,
+ "events": [
+  "start",
+  "forward",
+  "end"
+ ]
+}
