@@ -448,6 +448,15 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **12-27 16:23 THE OPERATOR ("Review this" over a paste, plan only): a longer run for long-cable-compare-4.** "Build nothing, start
+  no new simulation, restart nothing, change no brief or key until I say go." compare-3 (its brief, key, seed 1, 300 ms from 100 ms,
+  every score) stays as it is; scores on compare-3 and on a new brief are never added together or compared directly. Answered in the
+  chat 16:43: the plan, its costs and five questions, from stored runs only (nothing built, run or changed). Main findings: the
+  operator's numbers are right (the first flow inside a site finishes at 764.5 ms, not ~800); the 1,000 km default is not one steady
+  level (0.814 over 300-600 ms, 0.761 over 600-750); adaptive+dctcp settles at ~0.955 from ~350 ms, so key point 4 disappears under a
+  later window; five of the eight settings at 1,000 km have no run past 300 ms; in the hold-out, 250-320 km and 500 km still rise
+  inside 100-300 ms (+0.02 to +0.07; the ends flat); three run-length options (600/300 ms with 2,000 MB, 800/400 with 3,000, 1,000/500 with 3,999), not chosen; a
+  compare-4 baseline of 10 main-brief runs (sd 0.66). Waits for the operator's go and choices.
 - **12-21 ~21:30 THE OPERATOR: "I want it keeps running without my permission."** Done 21:49-21:52 (branch keep-going, main 96aad317 +
   14b448e1, pushed; test_runner 71/71, R26 shutdown cases incl. the real s139): (1) the runner no longer PAUSES for a lost run (harness
   error, no report, its own stuck stop, a stop by the machine's shutdown = stopped from outside at most 2 h before the machine's start):
@@ -743,6 +752,16 @@ From the review of s101-s116 (plans/2026-12-18-review-s101-s116.md), 12-18:
   39% (47%). Findings closed 38 of 527, 7% (2%). Simulations changing a fixed setting 177 of 323, 55% (55%). ECMP at 1 km: 1 session
   (s164, the best score so far, 4.5); DCTCP at 1 km: 2 (s155, s156); 0 of 18 before. Hold-out, 12 runs: 4.58, sd 0.51, against 5.0
   over 8 (inside the noise, leaning down).
+- s171-s185 (12-27, counts only, from checks/autopilot/counts.jsonl and the sessions' run settings; not reviewed session by session):
+  the bundle + THIRD_TRY, unchanged (the same switches in all fifteen), all clean, all filed by the runner, every one with a report (0
+  lost). Main brief, 10 runs: blind 2.75, sd 0.63 (with b 2.80), against 2.70, sd 0.67 over the 27 of s131-s170: no change. Point 3
+  yes 10 of 10; point 4 partly or yes 7 of 10; point 5 partly or yes 8 of 10, a full yes 1; point 1 partly 3 of 10, never yes; point 2
+  partly 10 of 10, never a full yes (2 of 27 before). Copied predictions 3 of 10 (13 of 27). Tests failed only on the pass mark 57 of
+  125, 46% (39%). Findings closed 11 of 233, 5% (7%). Simulations changing a fixed setting 67 of 120, 56% (55%). ECMP at 1 km and
+  DCTCP at 1 km: no session of the ten (1 and 2 of 27 before). A window other than 100-300 ms: 17 of the 130 main-brief runs, in all
+  ten sessions (hold-out 4 of 65). Hold-out, 5 runs: 4.60, sd 0.55 (4.58, sd 0.51 over 12). Scorer $13.38 for the fifteen.
+  Over s131-s185 (the bundle + THIRD_TRY so far): main brief 37 runs, 2.72, sd 0.65 (with b 2.82), 0 lost; hold-out 17 runs, 4.59,
+  sd 0.51, 1 lost (s139).
 
 ## The operator's plan (2026-12-15, verbatim)
 
