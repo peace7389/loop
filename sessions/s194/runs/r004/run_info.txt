@@ -1,9 +1,9 @@
-sim_time_ms 300
-wall_seconds 215.366
+sim_time_ms 600
+wall_seconds 488.167
 max_rtt_us 20001.7
 nic_gbps 25
 data_packet_wire_bytes 1052
-window bdp
+window off
 ecn on
 no_route_drops 0
 loss_recovery ours (modified by us)
