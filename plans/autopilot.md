@@ -703,7 +703,8 @@ Scores: report only (with b). "Mine" from plans/2026-12-11-baseline-comparison.m
 | s185 | compare-3 | as s184 | | 3.0 (3.5) | autopilot 97 | 12-27 14:59-17:35, 9 turns; no, partly, yes, yes, partly; crossSiteKm 1000, routing adaptive, ccMode dctcp with simTimeMs 600, kminKb 1600 beside it; point 3 yes (yes), point 5 partly (partly); prediction not another run's number; 3 of 9 tests failed only on their pass mark; 1 of 18 findings closed; 7 of 12 simulations changed a fixed setting; filed by the runner |
 | s186 | compare-3 | as s185 | | 2.5 (3.0) | autopilot 98 | 12-27 17:36-21:05, 13 turns; no, yes, yes, no, partly; crossSiteKm 1000.0, routing adaptive, ccMode dctcp with kminKb 200 beside it (0.806); point 3 yes (yes), point 5 partly (partly); prediction 0.95 = another run's number (r002 0.951); 6 of 16 tests failed only on their pass mark; 4 of 32 findings closed; 6 of 12 simulations changed a fixed setting; filed by the runner |
 | s187 | length (hold-out) | as s186 (the hold-out) | | 5.5 of 7 (5.5) | autopilot 99 | 12-27 21:07-23:44, 11 turns; yes, partly, yes, yes, yes, partly, partly; crossSiteKm 1.0, routing adaptive_short, reorderPkts 8192; prediction not another run's number; 2 of 11 tests failed only on their pass mark; 3 of 9 findings closed; 3 of 12 simulations changed a fixed setting; filed by the runner |
-| s188 | compare-3 | as s187 | |  | autopilot 100 | started 12-27 23:45:43 by the runner (pid 1063072) |
+| s188 | compare-3 | as s187 | | 1.0 (1.0) | autopilot 100 | 12-27 23:45-02:13, 9 turns; no, partly, no, no, partly; crossSiteKm 1000, routing adaptive, ccMode dctcp (0.796); point 3 no (no), point 5 partly (partly); prediction not another run's number; 3 of 11 tests failed only on their pass mark; 0 of 19 findings closed; 7 of 12 simulations changed a fixed setting; filed by the runner |
+| s189 | compare-3 | as s188 | |  | autopilot 101 | started 12-28 02:15:23 by the runner (pid 1217142) |
 
 ## Queue of planned changes
 
