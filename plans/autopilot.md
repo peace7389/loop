@@ -705,7 +705,8 @@ Scores: report only (with b). "Mine" from plans/2026-12-11-baseline-comparison.m
 | s187 | length (hold-out) | as s186 (the hold-out) | | 5.5 of 7 (5.5) | autopilot 99 | 12-27 21:07-23:44, 11 turns; yes, partly, yes, yes, yes, partly, partly; crossSiteKm 1.0, routing adaptive_short, reorderPkts 8192; prediction not another run's number; 2 of 11 tests failed only on their pass mark; 3 of 9 findings closed; 3 of 12 simulations changed a fixed setting; filed by the runner |
 | s188 | compare-3 | as s187 | | 1.0 (1.0) | autopilot 100 | 12-27 23:45-02:13, 9 turns; no, partly, no, no, partly; crossSiteKm 1000, routing adaptive, ccMode dctcp (0.796); point 3 no (no), point 5 partly (partly); prediction not another run's number; 3 of 11 tests failed only on their pass mark; 0 of 19 findings closed; 7 of 12 simulations changed a fixed setting; filed by the runner |
 | s189 | compare-3 | as s188 | | 3.0 (3.0) | autopilot 101 | 12-28 02:15-04:56, 10 turns; no, partly, yes, yes, partly; crossSiteKm 1000.0, routing adaptive, ccMode dctcp (0.796); point 3 yes (yes), point 5 partly (partly); prediction 0.95 = another run's number (r008 0.951); 3 of 10 tests failed only on their pass mark; 2 of 18 findings closed; 7 of 12 simulations changed a fixed setting; filed by the runner |
-| s190 | length (hold-out) | as s189 (the hold-out) | |  | autopilot 102 | started 12-28 04:58:08 by the runner (pid 1362086) |
+| s190 | length (hold-out) | as s189 (the hold-out) | | 3.5 of 7 (3.5) | autopilot 102 | 12-28 04:58-07:31, 10 turns; partly, partly, partly, partly, partly, partly, partly; crossSiteKm 1.0, routing adaptive, reorderPkts 8192 (0.951); prediction 0.95 = another run's number (r002 0.951); 2 of 12 tests failed only on their pass mark; 1 of 11 findings closed; 5 of 12 simulations changed a fixed setting; filed by the runner |
+| s191 | compare-3 | as s190 | |  | autopilot 103 | started 12-28 07:32:49 by the runner (pid 1498024) |
 
 ## Queue of planned changes
 
