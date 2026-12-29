@@ -29,7 +29,7 @@ Everything else under Limits and Stop holds (no drafts read, GPUs 6 and 7, one s
 gap with PAUSE, instructions within 10,500 characters: 9,847 now, so (a) has about 650 to spend).
 
 **The baseline the bundle is judged against** (the kept setup, s088 to s116; the eleven runs s101-s116 in brackets where counted there):
-- score with the ideas list: mean 2.39, sd 0.53 over eighteen runs (2.36, sd 0.64 over the eleven); report only 1.86, sd 0.80.
+- score with the ideas list: mean 2.39, sd 0.53 over eighteen runs (2.36, sd 0.64 over the eleven); report only 1.86 (1.81 under the runner's scorer), sd 0.80.
 - reports that name the drops before 100 ms for HPCC or TIMELY (key point 3 yes): 12 of 18 (6 of 11).
 - reports that explain ECMP at all (key point 5 partly or yes, report only): 8 of 18 (4 of 11); a full yes: 0 of 18.
 - predictions equal to another run's number (0.95 or 0.951 for 1 km dctcp = dcqcn's 1 km): 11 of 18 (6 of 11).
@@ -448,6 +448,16 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **12-29 THE OPERATOR (two pastes under "Review this"; recorded 12-29 ~18:10 at the operator's word): decisions, verbatim.**
+  > 1. compare-4 (the longer run): no go for now. It waits until after the model comparison.
+  > 2. Rounds mode: no build this week. Write the professor's rule into the plan as not yet decided: both agents do not stop until
+  > both agree they know enough, meaning no finding without an explanation, no idea without verification, and the detailed behaviour
+  > of a specific component in the network checked.
+
+  The rule stands in plans/2026-12-18-rounds-plan.md §10 as NOT YET DECIDED (nothing in that plan is changed by it). The kept
+  setup's 1.86 over its eighteen runs is the old scorer's figure and stays as written; "(1.81 under the runner's scorer)" now stands
+  beside it in the three places it is written here (the operator: "Do not replace 1.86: it is the old scorer's figure"; the figures:
+  checks/rescore/bundle_judgement.md). Nothing built, started or changed.
 - **12-27 16:23 THE OPERATOR ("Review this" over a paste, plan only): a longer run for long-cable-compare-4.** "Build nothing, start
   no new simulation, restart nothing, change no brief or key until I say go." compare-3 (its brief, key, seed 1, 300 ms from 100 ms,
   every score) stays as it is; scores on compare-3 and on a new brief are never added together or compared directly. Answered in the
@@ -484,7 +494,7 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   model server args identical to the 11-01 start that ran until the shutdown (48 days up on 12-18); s140's first 8 runs: the 5 with
   twins in s120-s138 match all 65 twins result for result (only the run name differs). s140 onward count as the same setup.
 - REVIEWED 12-18 evening (the operator asked for a thorough review): s101-s116, in plans/2026-12-18-review-s101-s116.md. Sixteen
-  sessions, all clean, the setup unchanged. The kept setup over its eighteen runs: blind mean 1.86 (2.39 with b), sd 0.80 (0.53),
+  sessions, all clean, the setup unchanged. The kept setup over its eighteen runs: blind mean 1.86 (1.81 under the runner's scorer) (2.39 with b), sd 0.80 (0.53),
   from 0.5 (s107, s108) to 3.5 (s105). **The 12-16 line "a change counts at 3.5 or more" no longer holds**: the unchanged setup
   reached 3.5, and by the operator's rule a change would need 4.5. The hold-out's five runs: 5.0, 6.0, 5.5, 5.0, 4.5 (mean 5.2).
   Stop rules not met (s107 and s108 are two in a row a point below the mean; s110 scored 3.0).
@@ -764,7 +774,7 @@ From the review of s101-s116 (plans/2026-12-18-review-s101-s116.md), 12-18:
   first seven, inside the noise); the hold-out held (5.2 of 7). What limits the main score is in the review's F2 to F6.
 - s131-s170 (12-25, counts only, from checks/autopilot/counts.jsonl and the runs' index; not reviewed session by session): the bundle +
   THIRD_TRY, unchanged, all filed by the runner; every session gave a report except s139 (the 12-21 shutdown). Main brief, 27 runs:
-  blind 2.70, sd 0.67 (with b 2.83) against the kept setup's 1.86, sd 0.80 over 18 (with b 2.39). Point 3 yes 25 of 27 (12 of 18);
+  blind 2.70, sd 0.67 (with b 2.83) against the kept setup's 1.86 (1.81 under the runner's scorer), sd 0.80 over 18 (with b 2.39). Point 3 yes 25 of 27 (12 of 18);
   point 4 partly or yes 20 of 27 (1 of 17); point 5 partly or yes 23 of 27 (8 of 18), a full yes 3 (0); point 1 partly 8 of 27, never
   yes (6 of 18): reordering is still blamed. Copied predictions 13 of 27 (11 of 18). Tests failed only on the pass mark 129 of 329,
   39% (47%). Findings closed 38 of 527, 7% (2%). Simulations changing a fixed setting 177 of 323, 55% (55%). ECMP at 1 km: 1 session

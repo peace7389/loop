@@ -2,6 +2,7 @@
 > the accepted adjustments and changes); REVIEWED by Claude Code 12-19 (§6); the operator DECIDED D1-D6 on 12-19 (§7, verbatim, applied
 > in place); the "same" tolerance is measured by seed runs whose rule was fixed and committed before they ran (§8). Nothing else is built.
 > 12-20: rule (a) for lost reports (§4, decided); removals after the replay of the 13 closes, five proposals NOT DECIDED (§9).
+> 12-29: the professor's rule on when a session stops, written in as NOT YET DECIDED (§10).
 > Marks: **[Dn]** = a part first proposed beyond the operator's earlier decisions, decided as Dn on 12-19.
 
 # The rounds mode: plan (2026-12-18)
@@ -659,3 +660,18 @@ behaviour:
 already in this plan: 0 of 342 looks ruled that a result decides the whole of an idea (§6, open question 9). In rounds mode an idea is
 confirmed or failed only when a question decides the whole of it (§1.5, item 1), so expect no idea to be confirmed or failed there
 either. If the operator wants that addressed, proposal 2's remedy applies: ask what of the idea the question leaves undecided.
+
+## 10. The professor's rule on when a session stops (12-29; NOT YET DECIDED: nothing decided, nothing built)
+
+From the operator's notes of the 12-23 meeting with the professor, written here at the operator's word (12-29: "Rounds mode: no build
+this week. Write the professor's rule into the plan as not yet decided"). The rule, in the operator's words:
+
+> both agents do not stop until both agree they know enough, meaning no finding without an explanation, no idea without verification,
+> and the detailed behaviour of a specific component in the network checked.
+
+Where the plan as it stands differs (nothing above is changed by this section):
+- §1.1: a session is R = 6 rounds and then one report turn (D6): a fixed length, not an agreement of the two agents.
+- §1.7: a fact may be accounted for by a line of open_questions, listed as unexplained; the rule asks for no finding without an explanation.
+- §1.7: a reason of the report that the last round did not test is labelled "not tested in the last round" and not refused; the rule
+  asks for no idea without verification.
+- §1.4: details of a run or a component are given on request; the rule asks that one component's detailed behaviour is checked.
