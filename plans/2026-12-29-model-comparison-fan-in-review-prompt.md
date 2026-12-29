@@ -1,6 +1,6 @@
 # Review request: the plan for the model comparison and the fan-in traffic (2026-12-29, plan only)
 
-**To the reviewer (Claude chat):** you wrote the questions quoted in §1. The terminal session answered them in four replies on
+**To the reviewer (Claude chat):** you wrote the questions quoted in §1. The terminal session answered them in three replies on
 2026-12-29. This file is the whole plan in one place, with the corrections made between the replies already applied (§7 lists them).
 Plan only: nothing was built, started or changed for it, and no model was downloaded. The operator's rule for this plan: "Do not
 choose for me." Please reply in plain language, and say how sure you are of each answer:
