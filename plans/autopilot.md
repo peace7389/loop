@@ -779,6 +779,18 @@ From the review of s101-s116 (plans/2026-12-18-review-s101-s116.md), 12-18:
   ten sessions (hold-out 4 of 65). Hold-out, 5 runs: 4.60, sd 0.55 (4.58, sd 0.51 over 12). Scorer $13.38 for the fifteen.
   Over s131-s185 (the bundle + THIRD_TRY so far): main brief 37 runs, 2.72, sd 0.65 (with b 2.82), 0 lost; hold-out 17 runs, 4.59,
   sd 0.51, 1 lost (s139).
+- s186-s202 (12-29 16:20, counts only, from checks/autopilot/counts.jsonl and the sessions' run settings; not reviewed session by
+  session; written when the operator asked "where are we"): the bundle + THIRD_TRY, unchanged (one set of switches in all seventeen),
+  all clean, all filed by the runner, every one with a report (0 lost; no LOST or PAUSE line in runner.log since 12-21). Main brief,
+  11 runs: blind 2.41, sd 0.80 (with b 2.50), from 1.0 (s188) to 3.5 (s197), against 2.72, sd 0.65 over the 37 before: lower, inside
+  the noise. Point 3 yes 10 of 11; point 4 partly or yes 6 of 11 (7 of 10); point 5 partly or yes 9 of 11, a full yes 1; point 1
+  partly 1 of 11, never yes; point 2 partly 10, a full yes 1 (s186). Copied predictions 7 of 11 (3 of 10; 13 of 27). Tests failed only
+  on the pass mark 48 of 142, 34% (46%). Findings closed 22 of 230, 10% (5%). Simulations changing a fixed setting 71 of 132, 54%
+  (56%). ECMP at 1 km: 1 session (s197, 3.5); DCTCP at 1 km: none. A window other than 100-300 ms: 5 of the 143 main-brief runs (17 of
+  130). Hold-out, 6 runs: 4.50, sd 0.77 (3.5 to 5.5), against 4.59, sd 0.51 over 17. Scorer $13.63 for the seventeen, $62.88 since s131.
+  Over s131-s202: main brief 48 runs, 2.65, sd 0.69 (with b 2.75), 0 lost; hold-out 23 runs, 4.57, sd 0.57, 1 lost (s139).
+  s203 (main brief) running since 12-29 15:53. Nothing built, merged or decided since 12-27; the open items are the operator's
+  (compare-4 go and choices; the model-comparison prompt; the rounds build; the professor's three directions of 12-23).
 
 ## The operator's plan (2026-12-15, verbatim)
 
