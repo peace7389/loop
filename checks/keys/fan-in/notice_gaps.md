@@ -9,7 +9,7 @@
    - Server 5: its notices are thin (3.59 a ms in 300-600 ms) but never stop for more than 5 ms [m]. Each quiet of 1.5 ms or more gives it one to three halfway rises, and its next notice sets its target down to its current low rate [c]. It never has the 9 ms that would raise the target [m: at most 5 steps, under 7 ms with the steps on either side]. So its target can only fall, and its rate cannot climb: it delivers 0.096 Gb/s, the 100 Mb/s floor [m].
    - Why server 5's notices never stop for long is my reading, not measured [r]: a mark reaches it after about 0, 5, 10 or 15 ms, by which spines its packet and the answer took (spines 0, 1 are in its own site, 2, 3 across 1,000 km), so the empty times of the separate queues never line up for it. A mark reaches server 8 after 5 or 10 ms only [c: the cables], and those line up, as measured in 2.
 
-From probe.csv only (1 ms steps; no new run). Notices: serverN_notices (the sender's card's count). [m] unless marked.
+From the stored run only (probe.csv, goodput.csv; 1 ms steps; no new run). Notices: serverN_notices (the sender's card's count). [m] unless marked.
 
 **other site: server 8 (leaf 2) -> server 0.** Steps without a notice: 180 of 500; longest stretch 13 ms; stretches of 2 ms or more: 15 (180 ms in all); notices per ms on average 243.37; stretch lengths (ms: how many) {11: 1, 12: 13, 13: 1}
 

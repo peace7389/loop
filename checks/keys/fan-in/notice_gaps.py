@@ -35,7 +35,7 @@ def main():
         rows = [dict(zip(head, map(float, row))) for row in r]
     idx = [i for i, p in enumerate(rows) if 0.1 < p["t"] <= 0.6 + 1e-9]
     res, L = {}, ["# Notice-free steps of one sender from each group, base run (P2, 1,000 km, full headroom, leaves share 3.85 MB), 100-600 ms",
-                  "", "From probe.csv only (1 ms steps; no new run). Notices: serverN_notices (the sender's card's count). [m] unless marked.", ""]
+                  "", "From the stored run only (probe.csv, goodput.csv; 1 ms steps; no new run). Notices: serverN_notices (the sender's card's count). [m] unless marked.", ""]
     for g, (s, leaf) in SENDERS.items():
         z = [rows[i][f"server{s}_notices"] == 0 for i in idx]
         st = runs_of(z)
