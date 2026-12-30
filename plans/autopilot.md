@@ -477,7 +477,7 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   running session (a Claude background task) and fchain up.
   Exploratory sessions (not scored, not filed, no counts.jsonl rows): s214 F2 started 21:03.
   Item 3 DONE 21:09: five runs on P2's corrected base, all exit 0 (checks/keys/fan-in/why_p2.md + why_p2.json; c56bf7ff).
-  Item 4 DONE 21:27 as a BRANCH ONLY: branch fan-in-traffic (worktree /research/silbmark/chunguck.kim/tools/fanin_wt, f396a116,
+  Item 4 DONE 21:25 as a BRANCH ONLY: branch fan-in-traffic (worktree /research/silbmark/chunguck.kim/tools/fanin_wt, f396a116,
   pushed; NOT merged, NOT built into the live program, whose sha256 is unchanged): --traffic fan_in (the operator's P2: a fixed list,
   4 leaves of 4 servers, trafficScope any) and permutation_fan_in (the permutation, then the same flows with the same starts) in
   rdma-sim/scratch/longcable/longcable.cc + README. Checks in the branch's checks/fan_in_traffic: build.sh builds with the live
