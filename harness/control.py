@@ -719,7 +719,7 @@ def start_session(body, who=None):
                            "explains, and the harness closes that finding)")
     both_agree = body.get("both_agree")   # build 3 of 2026-12-30: the both-agree ending; a new session of the arm supervised with ideas, of an RDMA brief only
     if both_agree not in (None, False, True) or (both_agree and not (arm == "supervised" and ideas)):
-        raise Refused(400, "both_agree is true or false, and true only with the arm supervised and ideas (with 4 simulations left the supervisor says what is "
+        raise Refused(400, "both_agree is true or false, and true only with the arm supervised and ideas (with 4 or fewer simulations left the supervisor says what is "
                            "still missing; while simulations are left, a final report it does not agree to end with is held back, at most twice)")
     shown_by_reading = body.get("shown_by_reading")   # a reading on record may show a guess holds (2026-12-13): a new session with ideas only; left out or false: off
     if shown_by_reading not in (None, False, True) or (shown_by_reading and not ideas):

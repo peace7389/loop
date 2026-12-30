@@ -6625,7 +6625,7 @@ def main():
                     "test is also shown the idea's open findings and names the one its part explains, and when it says only a part, the harness closes that "
                     "finding; off: as before. Default off. A session that is continued keeps its own")
     ap.add_argument("--both-agree", choices=["on", "off"], help="a new session of the arm supervised with --ideas on and an RDMA brief (the operator, "
-                    "2026-12-30, build 3): on: with 4 simulations left the supervisor says once what is still missing, and the researcher reads it; while "
+                    "2026-12-30, build 3): on: with 4 or fewer simulations left the supervisor says once what is still missing, and the researcher reads it; while "
                     "simulations are left, a final report the supervisor does not agree to end with is held back with what it says is missing (at most twice); "
                     "the report and session.json say whether both agreed; off: as before. Default off. A session that is continued keeps its own")
     ap.add_argument("--findings-all", choices=["on", "off"], help="a new session (the operator, 2026-12-13): on: the supervisor's looks raise as many findings as it "
