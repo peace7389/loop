@@ -28,6 +28,29 @@ ROUTING_SAYS = {"adaptive": "each packet takes the uplink with the fewest bytes 
 PFC_SAYS = {"off": "no port pauses or keeps headroom: the whole buffer is shared, and a port whose share of it is full drops packets (lossy)",
             "off_long": "the ports at both ends of a long leaf-spine cable neither pause nor keep headroom and drop packets when their share of the buffer is full; every other port pauses",
             "on": "every port tells the sender at the other end of its cable to pause when its queue grows too long, and keeps headroom for what is still on its way (no loss while the headroom suffices)"}
+# the traffic (2026-12-30, the operator: "the two new traffic values in the list of choices, the checks that name them, and a list per brief of
+# which traffic values its researcher may choose, so that sessions on the old briefs cannot pick the new ones"): what each choice does. A brief's
+# researcher reads the lines of, and may choose, only the choices its brief allows (traffic_choices below): a brief without its own list allows
+# the two there were before, and reads the very line it read before.
+TRAFFIC_SAYS = {"all_to_all": "every server sends to every other",
+                "fan_in": "the 12 servers outside leaf 0 each send one long flow to a server under leaf 0, three to each: server 0 from 5, 8 and 12, server 1 "
+                          "from 4, 9 and 15, server 2 from 7, 10 and 14, server 3 from 6, 11 and 13 (a fixed list: a network of 4 leaves with 4 servers each, trafficScope any)",
+                "multi_flow": "every server sends flowsInSite long flows to servers in its own site and flowsCrossSite to servers in the other site, never under "
+                              "its own leaf, and receives flowsInSite from its own site; the cross-site flows go to crossSiteReceivers servers a site (8: all of "
+                              "them, each receiving flowsCrossSite; 4: the 4 servers of leaf 0 and of leaf 2; 2: the two lowest servers of those leaves; 1: the "
+                              "lowest), spread evenly, every chosen server receiving the same number; the in-site flows are the same at every value (a network "
+                              "of 4 leaves with 4 servers each, leaves 0 and 1 in one site and 2 and 3 in the other, trafficScope any, avoidSameLeaf yes)",
+                "permutation": "every server sends one long flow to one other server, each receiving one",
+                "permutation_fan_in": "the flows of permutation and, beside them, those of fan_in (a pair that is in both has two flows)"}
+TRAFFIC_OLD = ("all_to_all", "permutation")   # the choices before 2026-12-30: what a brief without traffic_choices (or a traffic knob) allows
+FAN_IN_TRAFFIC = ("fan_in", "permutation_fan_in")   # the program's fixed list of fan-in flows (longcable.cc FAN_IN): 4 leaves of 4 servers only
+# multi_flow (2026-12-30 ~23:00, the operator: "a traffic choice multi_flow with three settings: flowsInSite (default 2), flowsCrossSite (default 2),
+# crossSiteReceivers (default 8; 8, 4, 2 or 1). Harness part as for fan_in: the old briefs cannot pick it and their texts stay byte for byte"):
+# its three settings belong to a brief that allows multi_flow only. A brief that does not allows none of them (check), so that it, its texts and its
+# simulations' settings stay as they were; the set-up form (/api/rdma) does not list them. crossSiteReceivers is a choice, its values written as
+# text ("8"): a choice reaches the answer form as text (loop.py: a knob's choices are a string enum)
+MULTI_FLOW_TRAFFIC = ("multi_flow",)
+MULTI_FLOW_ONLY = ("flowsInSite", "flowsCrossSite", "crossSiteReceivers")
 CHOICE_SAYS = {"routing": ROUTING_SAYS, "pfc": PFC_SAYS}
 LATER = ("shortSlackUs", "feedbackRouting", "lossRecovery", "senderTimerMs", "lossThresholdMs", "repeatMs", "holdSender", "pfc", "ownNotice", "lossThresholdEcmpMs")   # settings added after the
 # first briefs of this kind (2026-12-01, 2026-12-02, 2026-12-03): a brief that leaves one out has it fixed at its default, or at LATER_OLD's value
@@ -56,12 +79,19 @@ SETTINGS = {
     "hostCableM": ("network", "number", "server cable (m)", "QbbChannel Delay", "the length of a server's cable to its leaf", 10, (0.1, 10000)),
     "fiberUsPerKm": ("network", "number", "delay of fibre (us per km)", "QbbChannel Delay", "the time light takes for one km of fibre", 5, (1, 10)),
     # the traffic
-    "traffic": ("traffic", "choice", "traffic pattern", "", "all_to_all: every server sends to every other; permutation: every server sends one long flow to one other server, each receiving one", "permutation", ("all_to_all", "permutation")),
+    "traffic": ("traffic", "choice", "traffic pattern", "", "; ".join(f"{c}: {t}" for c, t in TRAFFIC_SAYS.items()), "permutation", tuple(TRAFFIC_SAYS)),
     "trafficScope": ("traffic", "choice", "which pairs send", "", "any: any pair; cross_site: only pairs between sites; same_site: only pairs within a site", "any", ("any", "cross_site", "same_site")),
     "avoidSameLeaf": ("traffic", "choice", "never to a server under the same leaf", "", "yes: no flow stays inside one leaf switch", "yes", ("no", "yes")),
     "flowSizeMb": ("traffic", "number", "size of each flow (MB)", "RdmaHw AddQueuePair", "bytes each flow has to send; larger than a simulation can deliver keeps every flow busy to the end", 2000, (0.001, 3999)),
     "startSpreadUs": ("traffic", "number", "start spread (us)", "", "each flow starts at a random time between 0 and this (at most measureFromMs)", 10000, (0, 1000000)),
     "trafficSeed": ("traffic", "int", "seed of the traffic", "", "chooses who sends to whom (and the start times)", 1, (1, 1000000)),
+    "flowsInSite": ("traffic", "int", "flows to the own site", "", "multi_flow: long flows each server sends to servers in its own site, never under its "
+                    "own leaf (each server receives as many from its own site; drawn leaf to leaf from trafficSeed, trafficSeed + 1, ...)", 2, (0, 16)),
+    "flowsCrossSite": ("traffic", "int", "flows to the other site", "", "multi_flow: long flows each server sends to servers in the other site (drawn "
+                       "from trafficSeed, trafficSeed + 1, ...)", 2, (0, 16)),
+    "crossSiteReceivers": ("traffic", "choice", "servers a site that take the cross-site flows", "", "multi_flow: 8: every server of the site; 4: the 4 servers "
+                           "of leaf 0 (one site) and of leaf 2 (the other); 2: the two lowest servers of those leaves; 1: the lowest; each chosen server "
+                           "receives the same number of cross-site flows", "8", ("8", "4", "2", "1")),
     # routing
     "routing": ("routing", "choice", "routing", "SwitchNode", "; ".join(f"{c}: {t}" for c, t in ROUTING_SAYS.items()), "adaptive", tuple(ROUTING_SAYS)),
     "feedbackRouting": ("routing", "choice", "routing of acknowledgements", "SwitchNode", "with adaptive or adaptive_short: data: each acknowledgement is routed as data is; hash: all acknowledgements of a flow take one route, chosen by a hash of the flow (the simulator before 2026-12-02); short: acknowledgements take only the shortest routes", "data", ("data", "hash", "short")),
@@ -149,23 +179,41 @@ def num_text(x):
     return str(int(x)) if float(x).is_integer() else f"{x:g}"
 
 
-def safe_text(name):
-    """The allowed values of an opened fixed setting, in the words the researcher and the page read."""
+def traffic_choices(b):
+    """The traffic choices a brief's researcher may read about and choose (2026-12-30): the brief's own list traffic_choices; without one, a
+    traffic knob's choices; without that, TRAFFIC_OLD, so that a session of a brief written before fan_in reads and may pick what it could before.
+    In the order of the program's choices (alphabetical)."""
+    b = b if isinstance(b, dict) else {}
+    kn = (b.get("knobs") or {}).get("traffic")
+    own = b["traffic_choices"] if isinstance(b.get("traffic_choices"), list) else kn["choices"] if isinstance(kn, dict) and isinstance(kn.get("choices"), list) else TRAFFIC_OLD
+    return tuple(c for c in SETTINGS["traffic"][6] if c in own)
+
+
+def says(name, b=None):
+    """What setting name is, in the words the agents read: its line in SETTINGS; for traffic only the lines of the choices brief b allows
+    (traffic_choices), so that a brief written before fan_in reads the very line it read before."""
+    if name == "traffic":
+        return "; ".join(f"{c}: {TRAFFIC_SAYS[c]}" for c in traffic_choices(b))
+    return SETTINGS[name][4]
+
+
+def safe_text(name, b=None):
+    """The allowed values of an opened fixed setting, in the words the researcher and the page read (traffic: those brief b allows)."""
     rule = SAFE[name]
     if rule is None:
-        c = list(SETTINGS[name][6])
-        return ", ".join(c[:-1]) + " or " + c[-1]
+        c = list(traffic_choices(b) if name == "traffic" else SETTINGS[name][6])
+        return c[0] if len(c) == 1 else ", ".join(c[:-1]) + " or " + c[-1]
     lo, hi = rule
     return (num_text(lo) if not isinstance(lo, str) else lo) + " to " + (num_text(hi) if not isinstance(hi, str) else hi) + (", a whole number" if kind(name) == "int" else "") + (
         " (with this simulation's own values)" if isinstance(lo, str) or isinstance(hi, str) else "")
 
 
-def fixed_ok(items, base, open_):
+def fixed_ok(items, base, open_, b=None):
     """A design's changes of fixed settings (the mode --change-fixed on), checked: (accepted, refusals). items: [{setting, value, why}]; base: every
     setting of the simulation without them (the brief's fixed values, the knobs at the design's values); open_: the names this session may change.
     A value outside its allowed values is refused with them, never moved into them. A number written as text is read as a number, a whole number of
     a whole-number setting as int; a change to the value the simulation has anyway is no change and is left out. The bounds of a range are worked out
-    from the simulation's own values, its other changes included."""
+    from the simulation's own values, its other changes included. b: the brief (traffic takes only the choices it allows, traffic_choices)."""
     if not isinstance(items, list):
         return [], ["fixed must be a list of changes, each with setting, value and why"]
     bad, got, seen = [], [], set()
@@ -185,8 +233,8 @@ def fixed_ok(items, base, open_):
             bad.append(f"{k}: a change needs why, one sentence (at most {WHY_MOST} characters): your reason for leaving the brief's value")
             continue
         if SAFE[k] is None:
-            if val not in SETTINGS[k][6]:
-                bad.append(f"{k}={val!r} is not one of its allowed values: {safe_text(k)}")
+            if val not in (traffic_choices(b) if k == "traffic" else SETTINGS[k][6]):
+                bad.append(f"{k}={val!r} is not one of its allowed values: {safe_text(k, b)}")
                 continue
         else:
             try:
@@ -412,10 +460,45 @@ def problems(v):
         m = re.fullmatch(r"L(\d+)-S(\d+)=.*", x)
         if m and (int(m.group(1)) >= (v.get("leaves") or 0) or int(m.group(2)) >= (v.get("spines") or 0)):
             bad.append(f"cableKm names {x.split('=')[0]}, which this network does not have")
+    if v.get("traffic") in FAN_IN_TRAFFIC:
+        bad += fan_in_problems(v, v["traffic"])
+    if v.get("traffic") in MULTI_FLOW_TRAFFIC:
+        bad += multi_flow_problems(v)
     if all(type(v.get(k)) in (int, float) for k in ("startSpreadUs", "measureFromMs")) and v["startSpreadUs"] > v["measureFromMs"] * 1000:
         bad.append(f"startSpreadUs ({v['startSpreadUs']} us) must not exceed measureFromMs ({v['measureFromMs']} ms): every flow has started before the measured part")
     if not bad:
         bad += headroom_problems(v)
+    return bad
+
+
+def fan_in_problems(v, value):
+    """The program's own rule for a fan-in choice (longcable.cc GenerateTraffic, 2026-12-30): its flows are a fixed list for the built-in fat tree
+    of 4 leaves with 4 servers each, and it takes trafficScope any only."""
+    bad = []
+    if (v.get("leaves"), v.get("hostsPerLeaf")) != (4, 4):
+        bad.append(f"traffic {value} is a fixed list of flows for a network of 4 leaves with 4 servers each (this one: {v.get('leaves')} leaves with {v.get('hostsPerLeaf')} servers each)")
+    if v.get("trafficScope") != "any":
+        bad.append(f"traffic {value} takes trafficScope any only: its fan-in flows are a fixed list")
+    return bad
+
+
+def multi_flow_problems(v):
+    """The program's own rules for multi_flow (longcable.cc GenerateMultiFlow, 2026-12-30): the built-in fat tree of 4 leaves with 4 servers each,
+    leaves 0 and 1 in one site and 2 and 3 in the other, trafficScope any, avoidSameLeaf yes, crossSiteReceivers 8, 4, 2 or 1, and at least one
+    flow a server."""
+    bad = []
+    if (v.get("leaves"), v.get("hostsPerLeaf")) != (4, 4):
+        bad.append(f"traffic multi_flow is drawn for a network of 4 leaves with 4 servers each (this one: {v.get('leaves')} leaves with {v.get('hostsPerLeaf')} servers each)")
+    ls = str(v.get("leafSites") or "")
+    if len(ls) != 4 or ls[0] != ls[1] or ls[2] != ls[3] or ls[0] == ls[2]:
+        bad.append(f"traffic multi_flow needs leaves 0 and 1 in one site and leaves 2 and 3 in the other (leafSites {ls!r})")
+    if v.get("trafficScope", "any") != "any":
+        bad.append("traffic multi_flow takes trafficScope any only: it draws its own in-site and cross-site flows")
+    if v.get("avoidSameLeaf", "yes") != "yes":
+        bad.append("traffic multi_flow takes avoidSameLeaf yes only: no flow stays under its own leaf")
+    n_in, n_x = v.get("flowsInSite", SETTINGS["flowsInSite"][5]), v.get("flowsCrossSite", SETTINGS["flowsCrossSite"][5])
+    if type(n_in) is int and type(n_x) is int and n_in + n_x < 1:
+        bad.append("traffic multi_flow needs flowsInSite or flowsCrossSite above 0")
     return bad
 
 
@@ -490,7 +573,12 @@ def check(b, brief_id, task_text):
     bad += [f"'{k}' can only be fixed: it is the shape of the network, which the measures depend on" for k in knobs if k in FIXED_ONLY]
     system = {**{k: {**LATER_OLD, **LATER_KEEP}.get(k, SETTINGS[k][5]) for k in LATER if k not in knobs and k not in system}, **system}   # a brief written before a setting existed: as it ran
     b = {**b, "system": system}
-    bad += [f"'{k}' is missing: give it a fixed value (system) or make it a knob" for k in SETTINGS if k not in knobs and k not in system]
+    multi = "multi_flow" in traffic_choices(b)   # its three settings: only in a brief that allows multi_flow (2026-12-30), given or at their defaults
+    bad += [f"'{k}' is a setting of traffic multi_flow, which this brief does not allow (traffic_choices)" for k in MULTI_FLOW_ONLY if not multi and (k in knobs or k in system)]
+    if multi:
+        system = {**{k: SETTINGS[k][5] for k in MULTI_FLOW_ONLY if k not in knobs and k not in system}, **system}
+        b = {**b, "system": system}
+    bad += [f"'{k}' is missing: give it a fixed value (system) or make it a knob" for k in SETTINGS if k not in knobs and k not in system and (multi or k not in MULTI_FLOW_ONLY)]
     bad += [f"fixed setting '{k}': {v!r} is not a value the program accepts" for k, v in system.items() if k in SETTINGS and not ok(k, v)]
     for k, s in knobs.items():
         if k not in SETTINGS or k in FIXED_ONLY:
@@ -511,6 +599,25 @@ def check(b, brief_id, task_text):
             bad.append(f"knob '{k}' needs min < max and a default between them")
         elif "step" in s and (type(s["step"]) not in (int, float) or not 0 < s["step"] <= s["max"] - s["min"] or (kind(k) == "int" and type(s["step"]) is not int)):
             bad.append(f"knob '{k}': a step is a number above 0 and at most max - min (a whole number for a whole-number setting)")
+    tc = b.get("traffic_choices")
+    if tc is not None and not (isinstance(tc, list) and tc and all(isinstance(c, str) and c in SETTINGS["traffic"][6] for c in tc) and len(set(tc)) == len(tc)):
+        bad.append(f"traffic_choices must be a list of different traffic choices ({', '.join(SETTINGS['traffic'][6])}), at least one: the ones this brief's researcher may choose")
+    elif not bad:
+        allowed = traffic_choices(b)
+        if "traffic" in system and system["traffic"] not in allowed:
+            bad.append(f"fixed setting 'traffic': {system['traffic']!r} is not one of the traffic choices this brief allows ({', '.join(allowed)}): "
+                       + ("a brief without traffic_choices allows only the choices there were before 2026-12-30; list it in traffic_choices" if tc is None else "add it to traffic_choices"))
+        if isinstance(knobs.get("traffic"), dict) and tc is not None and not set(knobs["traffic"]["choices"]) <= set(tc):
+            bad.append("knob 'traffic': its choices must be among traffic_choices")
+        fan = [c for c in allowed if c in FAN_IN_TRAFFIC]
+        if fan:
+            bad += [f"knob '{k}' cannot be a knob in a brief that allows traffic {fan[0]}: its flows are a fixed list for 4 leaves of 4 servers, trafficScope any"
+                    for k in ("hostsPerLeaf", "trafficScope") if k in knobs]
+            bad += [x for x in fan_in_problems(values(b), fan[0]) if x not in bad]
+        if multi:
+            bad += [f"knob '{k}' cannot be a knob in a brief that allows traffic multi_flow: its flows are drawn for 4 leaves of 4 servers in two sites, "
+                    "trafficScope any, avoidSameLeaf yes" for k in ("hostsPerLeaf", "trafficScope", "avoidSameLeaf") if k in knobs]
+            bad += [x for x in multi_flow_problems({**values(b), "traffic": "multi_flow"}) if x not in bad]
     if not bad:
         bad += problems(values(b))
         kn = {k: s for k, s in knobs.items() if isinstance(s, dict) and "max" in s}

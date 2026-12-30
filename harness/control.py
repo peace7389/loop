@@ -14,7 +14,7 @@ It replaces the plain file server. Start it with:  python3 harness/control.py   
                        The brief (default two-hosts-open) gives the fixed settings and the ranges.
   GET  /api/models     the AI models an agent may be given (2026-12-01): the model server's own (local) and OpenRouter's that keep an answer
                        format and can be asked for a draft, each with its price; whether this server has the OpenRouter key (yes or no only)
-  POST /api/session    {brief, budget, draft, max_tokens, temperature, policy, baseline, session, arm, researcher_model, supervisor_model, notebook, no_rival, change_fixed, picture, ideas, look_for, test_look, shown_by_reading, run_start, findings_all, close_by_idea, trim, one_name, report_tree, records, instruments, prediction_source, keep_open, shown_same_answer, close_part, report_lines, not_yet_run, gap_limit, evidence_checks, run_labels, number_context, untested_label, idle_note, untested_list, instrument_example}: starts loop.py with those flags,
+  POST /api/session    {brief, budget, draft, max_tokens, temperature, policy, baseline, session, arm, researcher_model, supervisor_model, notebook, no_rival, change_fixed, picture, ideas, look_for, test_look, shown_by_reading, run_start, findings_all, close_by_idea, trim, one_name, report_tree, records, instruments, prediction_source, keep_open, shown_same_answer, close_part, both_agree, report_lines, not_yet_run, gap_limit, evidence_checks, run_labels, number_context, untested_label, idle_note, untested_list, instrument_example}: starts loop.py with those flags,
                        returns the session id (budget = simulations). Up to six loops run side by side. policy "random": the
                        server chooses share or cap and lists the session in checks/random.json; its policy is then left out
                        of the session list until the session is scored.
@@ -57,8 +57,8 @@ is accepted from any account of this machine, as application/json from this page
 the same browser can call it). The account is read from the connection (/proc/net/tcp; an SSH tunnel is opened by its
 user's own sshd process); a connection whose account cannot be found is refused. Three rules keep people out of each
 other's way:
-  - one session at a time: a session is not started while another is running, wherever that one was started. The
-    refusal and the page say which session is running and who started it;
+  - at most MAX_LOOPS sessions at a time (two since 2026-12-30; one from 2026-11-17): a session is not started while that many are
+    running, wherever they were started. The refusal and the page say which sessions are running and who started each;
   - a running session is stopped only by the account that started it, or by the owner (the account that runs this server);
   - every accepted POST is noted in checks/people.jsonl (time, account, what, the id it concerned). That file holds
     account names, so it is kept out of git and out of exports.
@@ -106,7 +106,7 @@ HOST, PORT = "127.0.0.1", 8600
 LOCK, RUN_LOCK = threading.Lock(), threading.Lock()
 SESSION = {}  # the newest session started here, if any: id, proc, flags, started, log (the older control page shows this one)
 STARTED = {}  # every session started here, by id (with "by": the account that started it); MAX_LOOPS: most loops running at the same time, wherever they were started
-MAX_LOOPS = 1  # one session at a time since the page is shared (2026-11-17); until then 6 ran side by side
+MAX_LOOPS = 2  # two sessions at a time (the operator, 2026-12-30, build 2: "Yes: MAX_LOOPS 2"); one from 2026-11-17, when the page was shared; until then 6 ran side by side
 ACCESS = CHECKS / "access.json"  # {key: name}: the personal links (harness/invite.py). Whoever shows a key from the network is that person and uses the page as the owner does
 VISITS, VISITS_LOCK, SEEN = CHECKS / "visits.jsonl", threading.Lock(), {}   # who opened the page and from where (2026-11-22, the operator: "Any other IPs who accessed the viewer? ... we should record from now"): not in git, not served to the network, not in exports
 PEOPLE, PEOPLE_LOCK = CHECKS / "people.jsonl", threading.Lock()  # who did what through the page: one line per accepted POST (account names: not in git, not in exports)
@@ -369,7 +369,8 @@ def status(you=None, local=True, trusted=False):
             "network_briefs": network_briefs(),  # those of the briefs that have a network: the set-up page offers them to its builder, the others to the two-host form
             "rdma_briefs": network_briefs("rdma"),  # those of an RDMA network (2026-11-30): offered to its own form
             "operator_runs": count(CHECKS / "control.jsonl"),
-            "sweeps": sorted(p.name for p in (CHECKS / "sweeps").iterdir() if (p / "status.json").is_file()) if (CHECKS / "sweeps").is_dir() else []}
+            "sweeps": sorted(p.name for p in (CHECKS / "sweeps").iterdir() if (p / "status.json").is_file()) if (CHECKS / "sweeps").is_dir() else [],
+            "most_at_once": MAX_LOOPS}   # added last (2026-12-30): every field before it stays as it was; the page's wait notice reads it
 
 
 def operator_run(body):
@@ -685,9 +686,9 @@ def model_choices(credit=False):
 
 
 def start_session(body, who=None):
-    """loop.py as a child process with the chosen flags; it then runs exactly as it does from a terminal. One session runs
-    at a time (MAX_LOOPS): while one is running, wherever it was started, a new one is refused, and the refusal says which
-    is running and who started it. who: the account that asks. With the scheduling policy "random" the server chooses share or cap itself and notes the session in
+    """loop.py as a child process with the chosen flags; it then runs exactly as it does from a terminal. At most MAX_LOOPS
+    sessions run at a time (two since 2026-12-30): while that many are running, wherever they were started, a new one is refused,
+    and the refusal says so. who: the account that asks. With the scheduling policy "random" the server chooses share or cap itself and notes the session in
     checks/random.json: the session list then withholds its policy until the session has a score."""
     budget, draft, policy, base = body.get("budget"), body.get("draft", "on"), body.get("policy", body.get("mode", "share")), body.get("baseline", True)
     tokens, temp, arm = body.get("max_tokens"), body.get("temperature"), body.get("arm")
@@ -717,6 +718,10 @@ def start_session(body, who=None):
     if close_part not in (None, False, True) or (close_part and not test_look):
         raise Refused(400, "close_part is true or false, and true only with test_look (the supervisor's look at a held test names the open finding its part "
                            "explains, and the harness closes that finding)")
+    both_agree = body.get("both_agree")   # build 3 of 2026-12-30: the both-agree ending; a new session of the arm supervised with ideas, of an RDMA brief only
+    if both_agree not in (None, False, True) or (both_agree and not (arm == "supervised" and ideas)):
+        raise Refused(400, "both_agree is true or false, and true only with the arm supervised and ideas (with 4 or fewer simulations left the supervisor says what is "
+                           "still missing; while simulations are left, a final report it does not agree to end with is held back, at most twice)")
     shown_by_reading = body.get("shown_by_reading")   # a reading on record may show a guess holds (2026-12-13): a new session with ideas only; left out or false: off
     if shown_by_reading not in (None, False, True) or (shown_by_reading and not ideas):
         raise Refused(400, "shown_by_reading is true or false, and true only with ideas (the researcher may name a reading on record that shows a guess holds; "
@@ -815,7 +820,7 @@ def start_session(body, who=None):
             raise Refused(400, "the scheduling policy prio (the first flow of a scheduler's list first) exists only for a brief that has a network")
     if change_fixed and sid is None and not (brief is not None and tools.is_rdma(given)):
         raise Refused(400, "change_fixed is for a new session of an RDMA brief only (a simulation may then change the fixed settings rdma.py opens, each with a reason)")
-    for name, on in (("report_lines", report_lines), ("not_yet_run", not_yet_run), ("gap_limit", gap_limit)):   # 3a-3c of 2026-12-18 (loop.py refuses them too)
+    for name, on in (("report_lines", report_lines), ("not_yet_run", not_yet_run), ("gap_limit", gap_limit), ("both_agree", both_agree)):   # 3a-3c of 2026-12-18, build 3 of 2026-12-30 (loop.py refuses them too)
         if on and sid is None and not (brief is not None and tools.is_rdma(given)):
             raise Refused(400, f"{name} is for a new session of an RDMA brief only (it reads each run's settings)")
     if picture and sid is not None:
@@ -844,7 +849,7 @@ def start_session(body, who=None):
         flags = {"session": sid, "brief": brief, "budget": budget, "draft": draft, "max-tokens": tokens, "temperature": temp, "policy": chosen, "baseline": "on" if base else "off", "arm": arm if sid_given is None and arm not in (None, "hypotheses") else None, "researcher-model": res_model if sid_given is None else None, "supervisor-model": sup_model if sid_given is None and arm == "supervised" else None,
                  "notebook": "on" if sid_given is None and notebook == "on" else None,
                  **({"no-rival": "on"} if no_rival and sid_given is None else {}), **({"change-fixed": "on"} if change_fixed and sid_given is None else {}), **({"evidence-checks": "on"} if evidence_checks and sid_given is None else {}),
-                 **({"picture": "on"} if picture and sid_given is None else {}), **({"idle-note": "on"} if idle_note and sid_given is None else {}), **({"not-yet-run": "on"} if not_yet_run and sid_given is None else {}), **({"gap-limit": "on"} if gap_limit and sid_given is None else {}), **({"ideas": "on"} if ideas and sid_given is None else {}), **({"look-for": "on"} if look_for and sid_given is None else {}), **({"test-look": "on"} if test_look and sid_given is None else {}), **({"keep-open": "on"} if keep_open and sid_given is None else {}), **({"close-part": "on"} if close_part and sid_given is None else {}), **({"shown-by-reading": "on"} if shown_by_reading and sid_given is None else {}), **({"shown-same-answer": "on"} if shown_same_answer and sid_given is None else {}), **({"run-start": "on"} if run_start and sid_given is None else {}), **({"findings-all": "on"} if findings_all and sid_given is None else {}), **({"close-by-idea": "on"} if close_by_idea and sid_given is None else {}), **({"trim": "on"} if trim and sid_given is None else {}), **({"one-name": "on"} if one_name and sid_given is None else {}), **({"report-tree": "on"} if report_tree and sid_given is None else {}), **({"prediction-source": "on"} if prediction_source and sid_given is None else {}), **({"number-context": "on"} if number_context and sid_given is None else {}), **({"untested-label": "on"} if untested_label and sid_given is None else {}), **({"report-lines": "on"} if report_lines and sid_given is None else {}), **({"untested-list": "on"} if untested_list and sid_given is None else {}), **({"records": "on"} if records_on and sid_given is None else {}), **({"instruments": "on"} if instruments_on and sid_given is None else {}), **({"instrument-example": "on"} if instrument_example and sid_given is None else {}), **({"run-labels": "on"} if run_labels and sid_given is None else {}),
+                 **({"picture": "on"} if picture and sid_given is None else {}), **({"idle-note": "on"} if idle_note and sid_given is None else {}), **({"not-yet-run": "on"} if not_yet_run and sid_given is None else {}), **({"gap-limit": "on"} if gap_limit and sid_given is None else {}), **({"ideas": "on"} if ideas and sid_given is None else {}), **({"look-for": "on"} if look_for and sid_given is None else {}), **({"test-look": "on"} if test_look and sid_given is None else {}), **({"keep-open": "on"} if keep_open and sid_given is None else {}), **({"close-part": "on"} if close_part and sid_given is None else {}), **({"both-agree": "on"} if both_agree and sid_given is None else {}), **({"shown-by-reading": "on"} if shown_by_reading and sid_given is None else {}), **({"shown-same-answer": "on"} if shown_same_answer and sid_given is None else {}), **({"run-start": "on"} if run_start and sid_given is None else {}), **({"findings-all": "on"} if findings_all and sid_given is None else {}), **({"close-by-idea": "on"} if close_by_idea and sid_given is None else {}), **({"trim": "on"} if trim and sid_given is None else {}), **({"one-name": "on"} if one_name and sid_given is None else {}), **({"report-tree": "on"} if report_tree and sid_given is None else {}), **({"prediction-source": "on"} if prediction_source and sid_given is None else {}), **({"number-context": "on"} if number_context and sid_given is None else {}), **({"untested-label": "on"} if untested_label and sid_given is None else {}), **({"report-lines": "on"} if report_lines and sid_given is None else {}), **({"untested-list": "on"} if untested_list and sid_given is None else {}), **({"records": "on"} if records_on and sid_given is None else {}), **({"instruments": "on"} if instruments_on and sid_given is None else {}), **({"instrument-example": "on"} if instrument_example and sid_given is None else {}), **({"run-labels": "on"} if run_labels and sid_given is None else {}),
                  **({"ground-restated": "on", "findings-first": "on"} if arm == "supervised" and sid_given is None else {})}   # the two fixes after s087 (2026-12-14): every new session of the arm supervised   # an existing session keeps its own arm, its own notebook, its no-rival mode, its change_fixed, its pictures, its ideas and its what to look for
         cmd = LOOP + [x for k, v in flags.items() if v is not None for x in (f"--{k}", str(v))]
         with log.open("a") as f:
@@ -1017,7 +1022,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if self.path.split("?")[0] == "/api/models":   # the AI models an agent may be given (2026-12-01)
             return self.answer(200, model_choices(credit=self.local() or trusted))
         if self.path.split("?")[0] == "/api/rdma":   # the settings of the RDMA program, for its set-up form (2026-11-30): rdma.py is the one list
-            return self.answer(200, {"settings": {k: dict(zip(("group", "kind", "label", "ns3", "says", "default", "rule"), v)) for k, v in rdma.SETTINGS.items()},
+            return self.answer(200, {"settings": {k: dict(zip(("group", "kind", "label", "ns3", "says", "default", "rule"), v)) for k, v in rdma.SETTINGS.items() if k not in rdma.MULTI_FLOW_ONLY},
                                      "groups": rdma.GROUPS, "fixed_only": list(rdma.FIXED_ONLY), "columns": rdma.COLUMNS, "long_us": rdma.LONG_US, "later": list(rdma.LATER), "later_old": rdma.LATER_OLD, "later_keep": rdma.LATER_KEEP,
                                      "choice_says": rdma.CHOICE_SAYS, "marks": rdma.MARKS, "mark_of": rdma.MARK_OF, "outputs": list(rdma.outputs({"system": {"leafSites": "AB", "sameSiteKm": 1, "crossSiteKm": 1000, "fiberUsPerKm": 5}})),
                                      "safe": {k: rdma.safe_text(k) for k in rdma.SAFE}})   # the fixed settings change_fixed opens, with their allowed values (2026-12-11)   # each choice's line (2026-12-01); every measure a brief of two sites has
@@ -1080,7 +1085,7 @@ def main():
     for f in (traffic.TRAFFIC, VISITS, PEOPLE, traffic.MINE):   # addresses and account names: readable by this account only (the home folder is open to its group)
         traffic.private(f)
     srv = http.server.ThreadingHTTPServer(("0.0.0.0" if a.network == "on" else HOST, a.port), Handler)
-    print(f"control.py: http://{HOST}:{a.port}/viewer/  (files of {ROOT}; run by {OWNER}; every account of this machine may use the page; one session at a time)"
+    print(f"control.py: http://{HOST}:{a.port}/viewer/  (files of {ROOT}; run by {OWNER}; every account of this machine may use the page; at most {MAX_LOOPS} session{'s' if MAX_LOOPS > 1 else ''} at a time)"
           + (f"; to look only, from the network: http://{socket.getfqdn()}:{a.port}/viewer/" if a.network == "on" else ""), flush=True)
     try:
         srv.serve_forever()

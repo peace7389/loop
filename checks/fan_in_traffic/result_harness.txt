@@ -1,0 +1,52 @@
+2026-12-30 23:36 check_harness_traffic.py: live harness /home/chunguck.kim/project/harness, branch harness /research/silbmark/chunguck.kim/tools/fanin_wt/harness, briefs /home/chunguck.kim/project/briefs
+1. old briefs unchanged: 12 RDMA briefs, 9 items each, 108 in all (checked brief, settings' lines, opened settings, fixed part, supervisor's view, outputs, allowed values, design check, a change of traffic to all_to_all, fan_in, multi_flow, permutation, permutation_fan_in, ring): all byte for byte the same
+   e.g. long-cable-compare-3, a change of traffic to fan_in, both: ["traffic='fan_in' is not one of its allowed values: all_to_all or permutation"]
+2. and 3. the new list (47 cases):
+   PASS the program's choices are the five, in alphabetical order
+   PASS compare-3 (no list): fan_in refused with the old allowed values
+   PASS compare-3 (no list): permutation_fan_in refused the same way
+   PASS compare-3 (no list): all_to_all still accepted
+   PASS the page's allowed values (no brief) are the old ones
+   PASS t-fanin loads; its traffic line names fan_in and permutation_fan_in only
+   PASS t-fanin: the opened traffic allows fan_in or permutation_fan_in
+   PASS t-fanin: a change to permutation_fan_in is accepted
+   PASS t-fanin: a change to permutation is refused with its own allowed values
+   PASS t-fanin: its fixed part tells the researcher the fan-in lines
+   PASS t-fanin: the design check passes at its values
+   PASS t-fanin: the design check refuses trafficScope cross_site
+   PASS t-fanin-alone loads; traffic is not opened (one choice is no choice)
+   PASS t-fanin-alone: a change of traffic is refused as not opened
+   PASS t-fanin-alone: its traffic line names fan_in only
+   PASS t-perm-plus (fixed permutation, may add the fan-in flows): opened as permutation or permutation_fan_in
+   PASS t-knob (traffic a knob with fan_in, no list): loads; its choices are the knob's
+   PASS t-nolist refused: list it in traffic_choices
+   PASS t-badlist refused: traffic_choices must be a list of different traffic choices
+   PASS t-shape refused: is a fixed list of flows for a network of 4 leaves with 4 servers each
+   PASS t-scope refused: takes trafficScope any only
+   PASS t-knob-out refused: knob 'traffic': its choices must be among traffic_choices
+   PASS t-hosts-knob refused: knob 'hostsPerLeaf' cannot be a knob in a brief that allows traffic fan_in
+   PASS one simulation of t-fanin (100 ms) through rdma.command with the branch's program: ends, 12 flows, its measures (12 s)
+   PASS compare-3 (no list): multi_flow refused with the old allowed values
+   PASS t-multi loads; its traffic line names multi_flow and permutation only
+   PASS t-multi: the settings' lines name flowsInSite and flowsCrossSite (fixed) and crossSiteReceivers is a knob
+   PASS t-multi: the opened traffic allows multi_flow or permutation; flowsInSite and flowsCrossSite are not opened
+   PASS t-multi: a change to permutation is accepted, to fan_in refused with its own allowed values
+   PASS t-multi: a change of flowsInSite is refused as not opened
+   PASS t-multi: the design check passes at its values and at every dial value
+   PASS t-multi: the design check passes with traffic permutation (the dial is then unused)
+   PASS t-multi: the answer form takes the dial as one of four texts
+   PASS t-multi-defaults (no multi_flow settings named) loads at the defaults 2, 2, 8
+   PASS t-multi-without refused: 'flowsInSite' is a setting of traffic multi_flow, which this brief does not allow
+   PASS t-multi-perm-dial refused: 'crossSiteReceivers' is a setting of traffic multi_flow, which this brief does not allow
+   PASS t-multi-hosts-knob refused: knob 'hostsPerLeaf' cannot be a knob in a brief that allows traffic multi_flow
+   PASS t-multi-scope refused: traffic multi_flow takes trafficScope any only
+   PASS t-multi-avoid refused: traffic multi_flow takes avoidSameLeaf yes only
+   PASS t-multi-sites refused: needs leaves 0 and 1 in one site and leaves 2 and 3 in the other
+   PASS t-multi-dial-bad refused: fixed setting 'crossSiteReceivers': '3' is not a value the program accepts
+   PASS t-multi-none refused: needs flowsInSite or flowsCrossSite above 0
+   PASS multi_flow defaults (100 ms) through rdma.command with the branch's program: ends, its measures, and flows.txt has exactly the flow lines of flows4.txt (64) (42 s)
+   PASS multi_flow dial4 (100 ms) through rdma.command with the branch's program: ends, its measures, and flows.txt has exactly the flow lines of dial4.txt (64) (42 s)
+   PASS multi_flow dial2 (100 ms) through rdma.command with the branch's program: ends, its measures, and flows.txt has exactly the flow lines of dial2.txt (64) (42 s)
+   PASS multi_flow dial1 (100 ms) through rdma.command with the branch's program: ends, its measures, and flows.txt has exactly the flow lines of dial1.txt (64) (42 s)
+   PASS multi_flow one_each (100 ms) through rdma.command with the branch's program: ends, its measures, and flows.txt has exactly the flow lines of flows2.txt (32) (42 s)
+check_harness_traffic: PASS (57 s)

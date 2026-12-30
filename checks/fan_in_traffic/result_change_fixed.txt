@@ -1,0 +1,47 @@
+THE SESSION f1 (5 s, exit 0, 'done by the model')
+  ok   the session ran to its report, no harness error: 'done by the model'
+  ok   session.json: change_fixed true, fixed_open the 27 of rdma.SAFE this brief fixes (rtxMode, a knob, is not among them; trafficScope and bufferMb stay closed), each with its allowed values
+  ok   the researcher's instructions with the switch on are those with it off, byte for byte (9,989 characters)
+  ok   the task the harness writes names the opened settings: ...Cnp, targetUtil, fastReact, multiRate, sampleFeedback, simTimeMs, measureFromMs, seed); the network's shape stays fixed.
+  ok   the answer format: each design has an optional fixed (setting one of the opened, value, why); the report an optional beyond_brief; the recommendation the knobs only
+  ok   every request to the researcher (7) has the part once, right after the brief's JSON and the settings' meanings (8,519 characters), and before the budget; its length: 6,506 characters
+REFUSALS
+  ok   turn 1: a change without a reason is refused: simulation `b`: its change of a fixed setting is refused: pmax: a change needs why, one sentence (at most 300 characters): your reason for leaving the brief's value
+  ok   turn 2: a value outside its range is refused with the range, not moved into it: simulation `b`: its change of a fixed setting is refused: kmaxKb=8000 is outside its allowed values: kminKb to bufferMb x 1024 (with this simulation's own values), here 400 to 6144; it is not moved into them | 
+  ok   turn 3: a closed setting, a knob and a value outside an empty range are refused: simulation `b`: its change of a fixed setting is refused: 'bufferMb' is not one of the fixed settings this session may change (they are listed under FIXED SETTINGS YOU MAY CHANGE); a knob is set in params; 'rtxMode' is not one of the fixed settings this session may change (they are listed under FIXED SETTINGS YOU MAY CHANGE); a 
+  ok   turn 4: a change of a fixed setting counts as a changed setting: the simulations the rule for H1 compares (c, a) differ in more than one setting (pmax, routing): a difference in the measure then has more than one possible cause. Make them differ in one setting only
+A CHANGE RUN AND STORED
+  ok   the experiment record keeps the change with its design, the params stay the knobs: {"label": "b", "params": {"routing": "adaptive", "rtxMode": "selective_repeat"}, "clamped": {}, "fixed": [{"setting": "pmax", "value": 0.5, "why": "a higher marking chance slows the senders sooner, be
+  ok   b's simulation ran with pmax 0.5 (params and the run's params.json) and says what it changed and why: {"run_id": "r002", "fixed_changed": {"pmax": [0.2, 0.5]}, "why": {"pmax": "a higher marking chance slows the senders sooner, before the long cables fill"}}
+  ok   a, every setting as the baseline, is the baseline's result (reuse found): same_as S0
+  ok   the evidence line of b says it (the KeyError of a non-knob key gone): b r002 defaults; beyond the brief: pmax=0.5 (the brief: 0.2), because a higher marking chance slows the senders sooner, before the long cables fill | goodput_gbps=5.4405 goodput_frac=0.71542575 local_
+  ok   the supervisor's review request shows the planned simulation's change with its sentence, and the line that the session may change fixed settings
+  ok   the ruling's request shows it too (the evidence line of b)
+  ok   the review and the ruling have no new question or box about fixed settings
+  ok   c, b's settings with another sentence, is b's result (reuse found) and copies b's record of the change and its reason: same_as S2
+  ok   d, which differs from b only in fixed values, is run (reuse not found); 0.6 as text and 2.0 read as 0.6 and 2: {'pmax': [0.2, 0.6], 'seed': [1, 2]}
+  ok   the experiment line of the researcher's ledger text marks the designs beyond the brief: ... d {routing=adaptive, rtxMode=selective_repeat} [beyond the brief: pmax=0.6 (the brief: 0.2), because a still higher chance; seed=2 (the brief: 1), because another seed of the simulator]
+  ok   only b and d count against the budget: 2
+THE REPORT
+  ok   the report is accepted: its recommendation the knobs only, beyond_brief kept (its run id read as its simulation): [{"setting": "pmax", "value": 0.5, "why": "a higher marking chance slows the senders sooner, before the long cables fill", "evidence": ["S3"]}]
+  ok   the harness marks the claim whose evidence (C1, V1) rests on a simulation beyond the brief (['S2']), not the one on E0
+  ok   nothing that scores or confirms a report reads beyond_brief (never scored)
+A TWO-HOST BRIEF, CONTROL.PY, /api/rdma
+  ok   loop.py refuses --change-fixed on for a two-host brief, and leaves no folder: loop.py: error: --change-fixed on is for a brief of an RDMA network only
+  ok   control.py refuses change_fixed for a two-host brief, for no brief, and for a value not true or false, before anything starts: ['change_fixed is for a new session of an RDMA brief only (a s', 'change_fixed is for a new session of an RDMA brief only (a s', 'change_fixed is true or false (true: a simulation may also c']
+  ok   GET /api/rdma (a scratch server on 8614) gives safe: the 28 opened settings with their allowed values, e.g. reorderPkts: '0 to 262144, a whole number'
+IN THE SAME PROCESS
+  ok   fixed_ok: a number as text read, 3.0 as 3, a change to the brief's own value (pfc on) left out; a choice, a range, a bound from the simulation's values refused: ["traffic='ring' is not one of its allowed values: all_to_all or permutation", 'ewmaGain=0.001 is outside its allowed values: 0.0039 to 0.5; it is not moved into them', "kminKb=2000 is outside its allowed values: 5 to kmaxKb (with this simulation's own values), here 5 to 1600; it is not moved into them", 'simTimeMs=1001 is outside its allowed values: 100 to 1000; it is not moved into them']
+  ok   long-cable-compare-3 opens all 28
+  ok   fixed_ok: traffic fan_in (2026-12-30) is refused for long-cable-compare-3, which does not list it in traffic_choices: ["traffic='fan_in' is not one of its allowed values: all_to_all or permutation"]
+  ok   fixed_ok: traffic permutation_fan_in (2026-12-30) is refused for long-cable-compare-3, which does not list it in traffic_choices: ["traffic='permutation_fan_in' is not one of its allowed values: all_to_all or permutation"]
+  ok   the same setting twice in one design is refused: ['pmax is changed twice in one simulation']
+  ok   the pre-run combinations: kminKb above kmaxKb, kmaxKb above the buffer, minRate above the link: ['kminKb (2000 KB) must not exceed kmaxKb (1600 KB)', "kmaxKb (1600 KB) must not exceed the switch's buffer, bufferMb x 1024 (1024 KB)", "minRateMbps (30000) must not exceed the slower link's speed (25000 Mb/s)"]
+  ok   the measures widened for an opened pfc: a brief with pfc off lists the pause measures once pfc may change
+  ok   where a measurement starts: from each simulation's own measureFromMs: '0.1 (in late: 0.15)'
+  ok   needs_problem: a pair that differs in one fixed setting passes; one that also differs in a knob is refused: the need of H1 says its simulations differ only in `routing`, but they also differ in pmax: change the designs so that `routing` alone differs between them (a difference in the measure then has one possible cause), or test that in another hypothesis
+  ok   design_key: a change of a fixed setting makes another simulation; the same change written otherwise is the same one
+  ok   the report's beyond_brief is refused for the brief's own value, a non-simulation, a simulation that did not change it, a value out of range, a closed setting, no reason
+  ok   a recommendation that names a fixed setting is still refused: the recommendation stays the knobs
+  ok   the request's part: 6,784 characters with the switch on for long-cable-compare-3 (28 settings), empty with it off
+RESULT: PASS

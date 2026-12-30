@@ -70,9 +70,9 @@ Object.assign(EV, {
     return { phase: 'between', turn: last.turn };
   },
   // the steps of a turn done by an agent, that the records show only when they are done (the harness names them in now.json)
-  LIVE_AGENT_STEPS: ['judge', 'review', 'ground', 'restate', 'design', 'repair', 'ruling', 'objection', 'look', 'test_look'],
+  LIVE_AGENT_STEPS: ['judge', 'review', 'ground', 'restate', 'design', 'repair', 'ruling', 'objection', 'look', 'test_look', 'still_missing', 'agree_to_end'],
   // who works in a phase (its icon)
-  liveBy: p => (['reply', 'restate', 'repair'].includes(p) ? 'model' : ['sims', 'baseline'].includes(p) ? 'simulator' : ['judge', 'review', 'ground', 'design', 'ruling', 'objection', 'look', 'test_look'].includes(p) ? 'supervisor' : 'harness'),
+  liveBy: p => (['reply', 'restate', 'repair'].includes(p) ? 'model' : ['sims', 'baseline'].includes(p) ? 'simulator' : ['judge', 'review', 'ground', 'design', 'ruling', 'objection', 'look', 'test_look', 'still_missing', 'agree_to_end'].includes(p) ? 'supervisor' : 'harness'),
   // the simulations of the experiment that is being run which the harness has collected so far: the runs its index lists that no record holds yet
   // (the harness reads its simulations in the order it started them, so this is how many are in, not how many have ended)
   liveDone() { const M = EV.M, have = new Set(M.sims.map(s => s.run)); return (EV.files.index || []).filter(q => q && q.id && !have.has(q.id)).length; },
@@ -108,6 +108,8 @@ Object.assign(EV, {
       : now.phase === 'repair' ? `${t}the researcher repairs the test of ${e(now.about || 'a hypothesis')} that was sent back, for round ${now.round || 2} of ${now.rounds || 3}.`
       : now.phase === 'ruling' ? `${t}the supervisor rules on ${e(now.about || 'each test')}: what its checks mean.`
       : now.phase === 'objection' ? `${t}the supervisor looks again at its ruling on ${e(now.about || 'a hypothesis')}: the researcher objected to it.`
+      : now.phase === 'still_missing' ? `${t}the supervisor says what is still missing, from the harness’s lists (asked once, with 4 or fewer simulations left); the researcher reads its answer in this turn.`
+      : now.phase === 'agree_to_end' ? `${t}the supervisor is asked whether it agrees to end with the researcher’s final report; while simulations are left, a no holds the report back with what is missing.`
       : now.phase === 'test_look' ? `${t}the supervisor looks at the ruling ${e(now.about || 'on a test')}: does its result decide the whole idea, only the prediction, or only a part of it?`
       : now.phase === 'look' ? (now.turn ? `${t}the supervisor notes what the results of ${e(now.about || 'the experiment')} leave unexplained${fl.shown_by_reading ? ', and answers on each reading the researcher named as showing a guess holds (if any)' : ''}.` : 'Before turn 1: the supervisor notes what the baseline leaves unexplained.')
       : `${t}the harness is preparing the next turn.`;
@@ -122,7 +124,7 @@ Object.assign(EV, {
     const go = { reply: now.turn > 0 ? ['log', now.turn] : null, baseline: x && x.turn === 0 ? ['exp', x.id] : null, sims: x && x.turn > 0 ? ['exp', x.id] : null, checks: x && x.turn > 0 && ['between', 'ruling', 'look'].includes(now.phase) ? ['exp', x.id] : null,
       design: hid && ['design', 'repair'].includes(now.phase) ? ['hyp', hid] : null, ruling: hid && ['ruling', 'objection'].includes(now.phase) ? ['hyp', hid] : null, look: x ? ['exp', x.id] : null };
     // a step of an agent opens what the agent wrote in it, its tokens (2026-11-22, the operator: "When user clicks past or ongoing stage here they should be able to see tokens directly")
-    ['reply', 'ground', 'design', 'judge', 'ruling', 'look', 'test_look'].forEach(k => { go[k] = ['calls', `${now.turn}:${k}`]; });
+    ['reply', 'ground', 'design', 'judge', 'ruling', 'look', 'test_look', 'still_missing', 'agree_to_end'].forEach(k => { go[k] = ['calls', `${now.turn}:${k}`]; });
     const opens = { log: 'the work log of this turn', exp: 'this experiment', hyp: 'this hypothesis', calls: 'what the agent wrote in this step, its tokens' }, R = now.round || 1, of = now.rounds || 3, ab = now.about || '';
     // [key, who, its name, under it, its sentence, the phases it stands for]
     const TT = EV.turnTimes(); let head = `Turn ${now.turn}${TT && TT.turns[now.turn] != null ? `<small class="lv-tt" title="How long this turn has run, and the whole session, by the server's clock">${EV.CLOCK_ICON} ${EV.clock(TT.turns[now.turn])} this turn<br>${EV.clock(TT.total)} in all</small>` : ''}`, steps;
@@ -131,6 +133,11 @@ Object.assign(EV, {
       steps = [['baseline', now.phase === 'start' ? 'harness' : 'simulator', 'Baseline', now.phase === 'start' ? 'harness prepares' : 'ns-3, every default', 'The harness runs one simulation with every setting at its default, before the first turn', ['start', 'baseline']]]
         .concat(sup ? [['look', 'supervisor', 'Findings', 'supervisor', 'The supervisor notes what the baseline leaves unexplained', ['look']]] : [])
         .concat([['reply', 'model', 'First reply', 'researcher', 'The researcher writes its first reply', []]]);
+    } else if (now.phase === 'still_missing') {   /* --both-agree on (2026-12-30): asked once, at the start of a turn */
+      steps = [['still_missing', 'supervisor', 'Still missing', 'supervisor', 'With 4 or fewer simulations left, the supervisor says once what is still missing, from the harness’s lists', ['still_missing']], ['reply', 'model', 'Reply', 'researcher', 'The researcher writes its reply, with the supervisor’s list in its message', []]];
+    } else if (now.phase === 'agree_to_end') {
+      steps = [['reply', 'model', 'Final report', 'researcher', 'The researcher gave its final report', []], ['agree_to_end', 'supervisor', 'Agree to end?', 'supervisor', 'The supervisor is asked whether it agrees to end with the final report; while simulations are left, a no holds the report back with what is missing, at most twice', ['agree_to_end']],
+               ['end', 'harness', 'End, or back', 'harness', 'Accepted: the session ends with the report (both agreed, or not); held back: the researcher works on what is missing', []]];
     } else if (now.phase === 'reply' && now.mode) {
       steps = [['reply', 'model', 'Last reply', now.again ? 'researcher, again' : 'researcher', 'The last turn: the researcher writes its final report', ['reply']], ['end', 'harness', 'Final report', 'the session ends', 'The session ends with the final report', []]];
     } else {
@@ -246,8 +253,8 @@ Object.assign(EV, {
   // ---- what an agent wrote in one step of a turn, its tokens (2026-11-22, the operator: "When user clicks past or ongoing stage here they should be
   // able to see tokens directly"). The calls come from /api/agents (calls.jsonl: each call's step since 2026-11-22; an earlier call is placed by what it
   // was given); the call being made from live_call.json, which the harness rewrites about once a second while the agent writes. id: "<turn>:<step key>"
-  CALL_STEPS: { reply: ['reply'], ground: ['review', 'ground', 'restate'], design: ['review', 'design', 'repair'], judge: ['judge'], ruling: ['ruling', 'objection', 'same_claim'], look: ['look'] },
-  CALL_SAYS: { review: 'first review of the new guesses and tests, in one request', reply: 'reply', restate: 'restatement of a guess', repair: 'repair of a test', ground: 'reading of a guess', design: 'review of a test', ruling: 'ruling', objection: 'second look after an objection', look: 'look for findings', judge: 'link check', same_claim: 'reading of whether a tested hypothesis settles one never tested (the same claim)' },
+  CALL_STEPS: { reply: ['reply'], ground: ['review', 'ground', 'restate'], design: ['review', 'design', 'repair'], judge: ['judge'], ruling: ['ruling', 'objection', 'same_claim'], look: ['look'], still_missing: ['still_missing'], agree_to_end: ['agree_to_end'] },
+  CALL_SAYS: { review: 'first review of the new guesses and tests, in one request', reply: 'reply', restate: 'restatement of a guess', repair: 'repair of a test', ground: 'reading of a guess', design: 'review of a test', ruling: 'ruling', objection: 'second look after an objection', look: 'look for findings', judge: 'link check', same_claim: 'reading of whether a tested hypothesis settles one never tested (the same claim)', still_missing: 'what is still missing (asked once)', agree_to_end: 'whether it agrees to end with the final report' },
   callStep(c) {
     if (c.step) return typeof c.step === 'string' ? c.step : c.step.step;   // calls.jsonl, and live_call.json since stage 3 (2026-11-22), keep {step, about, round, by}; the held build of 2026-11-22 spread it into the call
     const s = c.system || '', u = c.user || '';

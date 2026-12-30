@@ -2125,6 +2125,70 @@ goes in a separate marked part; the supervisor sees the sentences, with no new q
   and `same_more.py` (the page of every stored session, part by part: 4,988 and 9,464 parts the same; the 77 "proposes" parts differ only in the scratch server's port inside the share link; no page error). With it on: `test_change_fixed.py` (a scripted
   session of the mode, 38 checks) and `ev_cf_page.py` (the page and the form on the fixture cf1, s078 with the mode's fields).
 
+### 8.13 The both-agree ending (2026-12-30; built on the branch `both-agree`, not merged, off by default)
+
+The operator, 2026-12-30 (about 23:15, build 3): "The 'both agree' ending, behind a new switch that is off by default. With it off,
+every text the agents read stays byte for byte, for all briefs. a. When 4 simulations are left, the supervisor gets one extra question
+with the harness's own lists: findings still open, ideas not tested, whether a single port or server has been read in detail, numeric
+settings run at fewer than three values or not at both ends of their range. It answers what is still missing, most important first, at
+most five lines. The researcher reads that list in its next turn. b. When the researcher gives its final report, the supervisor is
+asked: do you agree to end, yes or no, and if no, what is missing. If no and simulations are left, the report is refused with that
+list, at most twice a session. If none are left, or after the second refusal, the report is accepted and says that it ended without
+the supervisor's agreement, with its list. c. session.json and the report record how it ended: both agreed, or not agreed."
+
+- **The switch.** `loop.py --both-agree on|off` (default off), POST /api/session `both_agree: true` (passed as `--both-agree on`; false
+  or left out passes nothing), `both_agree` in the runner's SWITCHES, a tick on the RDMA form after "closing the finding a held test
+  explains in part". Only a new session of the arm supervised with `--ideas on` and an RDMA brief (the lists read each run's settings);
+  anything else is refused with no session folder left behind. A continued session keeps its own. session.json flags get
+  `both_agree: true` only with it on.
+- **(a) What is still missing.** Asked once a session, at the start of the first ordinary turn (not a continued reply of the same
+  turn, not a last turn) that begins with 1 to 4 simulations left. A turn spends at most half of what is left, so the count can pass
+  4 without stopping on it: in the 81 RDMA sessions s131-s212 (measured, test_both_agree U3) it would have come with 4 left in 39, 3 in
+  34, 2 in 8. It is not asked when the report comes first. The request: the supervisor's part of the brief (its system, never the
+  task: the supervisor stays neutral, 2026-12-12), WHAT HAS BEEN MEASURED, THE IDEAS SO FAR with their standing, and THE HARNESS'S
+  LISTS, from the records of the session so far: 1. the findings still open (open or working; parked ones are left out); 2. the ideas
+  not tested; 3. the readings of one part's own record (each probe request, each series with probe true or of the record "probe",
+  each instrument built, each reading named as showing an idea), or that there is none; 4. the numeric settings run at fewer than three
+  values or not at both ends of their allowed range (from runs/index.json, which gets each run as it is collected; a knob's range is
+  the brief's min and max; a knob of choices that are all numbers counts as numeric, its ends its smallest and largest choice (the
+  operator, 2026-12-30 ~23:57: "the both-agree list counts the dial (crossSiteReceivers) as numeric, with ends 8 and 1"); a fixed setting opened by the change-fixed mode has rdma.SAFE's range, a range that depends on the run is
+  taken per run), each with its values and its ends. The lists run to 10,117 characters in the median and 16,860 at most in those 81
+  sessions (measured); the whole request for s212 at turn 6 was 18,970 characters (measured). The answer: `missing`, at most five
+  lines, the most important first (temperature 0, draft on, at most 9,000 tokens). Its record `still_missing` (SM1, by the
+  supervisor; by the harness if it could not be asked) is left out of the ledger text; supervisor.jsonl has it with the gate
+  `still_missing`. The researcher's message of that turn only has, before the budget line, the block "STILL MISSING, IN THE
+  SUPERVISOR'S VIEW", the list or "nothing", and one sentence: a final report the supervisor does not agree to end with may be held
+  back while simulations are left. An answer that could not be used shows nothing.
+- **(b) Agreeing to end.** When an answer holds a final report (after the hold of a report while a finding is open, before the
+  harness adds its own parts), the supervisor is asked with the same parts, the report as the researcher wrote it (cut at 24,000
+  characters) and how many simulations are left: `missing` (at most five lines) and `agree` (yes or no). Its record `agreement`
+  (AG1, ...; gate `agree_to_end`). A yes: the report is accepted, both agreed. A no while simulations are left, in an ordinary turn,
+  with fewer than two reports held back before: the report is refused, and the note says "the report is held back: the supervisor
+  does not agree to end yet. What it says is still missing, the most important first: 1. ... N simulations are left. Work on what is
+  missing, then give the report again"; the turn goes on as after any refused part. A no with no simulation left, a no in a last
+  turn (the turn for the report only), or a no after the second hold: the report is accepted, not agreed. An answer that cannot be
+  used (neither yes nor no, a no that names nothing, a call that failed) holds nothing back: accepted, not agreed. The supervisor is
+  not told that its no holds the report back.
+- **(c) How it ended.** report.json gets `agreement`: `ended` ("both agreed" or "not agreed"), `says` ("The supervisor agreed to end
+  with this report (AGn)." or "The session ended without the supervisor's agreement: <why>. What it said was still missing: 1. ..."),
+  `missing`, `held_back_before`, `record`. session.json gets `agreement`, `reports_held_back` and, when not agreed, `agreement_why`
+  (a session with no report: "not agreed", "no report was accepted"). The page: "How it ended" adds "both agreed" or "not agreed"
+  (why in its hover box); the two answers stand in the supervisor's column of turn by turn; the live view names both steps.
+- **Proofs** (checks/both_agree). `off_check.py`: with the switch left out or off, 27 stored sessions (today's two briefs with their
+  own flags and with the runner's start body, older RDMA briefs, two-, three- and four-host networks) replayed on their stored answers
+  give every request each agent was sent, every answer form, every record, supervisor.jsonl, answers.jsonl, report.json and
+  session.json byte for byte as main's harness (63 comparisons, 3,872 requests, 23,396 records; with it on, they differ: the
+  control). `test_both_agree.py`: the answers' forms, the researcher's block, the four lists against checks/explore_counts/
+  count_conditions.py in 81 sessions (all equal), the dial of long-cable-multi-flow (U4), the loop on stored answers with given answers for the two questions (s212: a yes; a
+  no with none left; s199: no, no, no; no then yes; a no that names nothing; a no in a last turn), the start checks of loop.py and
+  control.py. `form_agree.py` and `page_agree.py`: the box, the head, turn by turn, the live view; `page_checks.sh TREE PORT SCRATCH`
+  runs them with form_bundle.py and evidence_checks/ev_live.py on a scratch copy of a tree's page. `replay_questions.py`: the two
+  questions put to the model on stored sessions' states (no session). `off_check.py` and `replay_questions.py` take `--tree` (and the
+  off check `--base`), so that they run on a merged tree.
+- **Limits.** (a) comes at most once, and not at all when the count passes from 5 or more straight to 0 or the report comes first.
+  The readings list does not count a measure request on one port's column (s205's Q5 read L2_h11_qmax_kb). A setting never changed
+  is listed with its one value.
+
 ## 9. What the model can reach: `tools.py`
 
 `open_session(id, brief)` makes one session's folder the only place the tools

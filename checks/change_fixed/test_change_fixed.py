@@ -220,6 +220,10 @@ say([(x["setting"], x["value"], type(x["value"]).__name__) for x in acc] == [("p
     and "kminKb=2000 is outside its allowed values: 5 to kmaxKb (with this simulation's own values), here 5 to 1600" in bad[2] and "simTimeMs=1001 is outside its allowed values: 100 to 1000" in bad[3],
     f"fixed_ok: a number as text read, 3.0 as 3, a change to the brief's own value (pfc on) left out; a choice, a range, a bound from the simulation's values refused: {bad}")
 say(len(loop.FIXED["open"]) == 28 and loop.fixed_open(b) == {k: rdma.safe_text(k) for k in rdma.SAFE}, "long-cable-compare-3 opens all 28")
+for v in ("fan_in", "permutation_fan_in"):   # the traffic choices of 2026-12-30: only a brief that lists them (traffic_choices) may pick them
+    a2, b2 = rdma.fixed_ok([F("traffic", v)], base, loop.FIXED["open"], b)
+    say(not a2 and b2 == [f"traffic={v!r} is not one of its allowed values: all_to_all or permutation"],
+        f"fixed_ok: traffic {v} (2026-12-30) is refused for long-cable-compare-3, which does not list it in traffic_choices: {b2}")
 two = rdma.fixed_ok([F("pmax", 0.3), F("pmax", 0.4)], base, loop.FIXED["open"])[1]
 say(two == ["pmax is changed twice in one simulation"], f"the same setting twice in one design is refused: {two}")
 cp = rdma.combo_problems({**base, "kminKb": 2000, "minRateMbps": 30000, "bufferMb": 1})

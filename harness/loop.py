@@ -40,14 +40,16 @@ FREE_TURNS = 2  # once the budget is used up, this many more turns to look and t
 UNUSABLE = 3  # the loop stops after this many turns in a row without a usable answer (each turn is already two attempts)
 PREFIX = {"why": "Y", "rethink": "K", "judge": "J", "hypothesis": "H", "drop": "W", "experiment": "X", "simulation": "S", "evidence": "E", "check": "C", "verdict": "V", "report": "R",
           "malformed": "M", "note": "N", "draft": "D", "request": "Q", "result": "T", "turn": "U", "review": "G", "objection": "O",
-          "finding": "F", "decision": "A", "findings_end": "Z", "repair": "P", "notebook": "B", "shown_by_reading": "L", "instrument": "I"}   # findings (2026-11-22): a thing the results do not explain, the researcher's decision on one, the end tally
+          "finding": "F", "decision": "A", "findings_end": "Z", "repair": "P", "notebook": "B", "shown_by_reading": "L", "instrument": "I",
+          "still_missing": "SM", "agreement": "AG"}   # findings (2026-11-22): a thing the results do not explain, the researcher's decision on one, the end tally; --both-agree on (2026-12-30): the supervisor's list at 4 simulations left, its answer on ending
 # who produced the content of a record, written into it as "by": the model (what it wrote), the simulator (what was
 # measured), the harness (what it computed, found or decided itself), the operator (the person; no record type is theirs yet)
 SOURCES = ("model", "harness", "simulator", "operator", "supervisor")   # supervisor: the second agent of the arm "supervised" (its reviews, and there the verdicts)
 BY = {"draft": "model", "why": "model", "rethink": "model", "judge": "harness", "hypothesis": "model", "drop": "model", "experiment": "model", "verdict": "model", "report": "model",
       "simulation": "simulator", "evidence": "harness", "check": "harness", "malformed": "harness", "note": "harness", "request": "model", "result": "harness", "turn": "harness", "review": "supervisor", "objection": "model",
-      "finding": "model", "decision": "model", "findings_end": "harness", "repair": "model", "notebook": "model", "shown_by_reading": "model", "instrument": "model"}
-HIDDEN = ("draft", "scratch", "simulation", "request", "result", "turn", "judge", "finding", "decision", "findings_end")  # kept on disk, not replayed: what the model wrote before its answer, and the
+      "finding": "model", "decision": "model", "findings_end": "harness", "repair": "model", "notebook": "model", "shown_by_reading": "model", "instrument": "model",
+      "still_missing": "supervisor", "agreement": "supervisor"}
+HIDDEN = ("draft", "scratch", "simulation", "request", "result", "turn", "judge", "finding", "decision", "findings_end", "still_missing", "agreement")  # kept on disk, not replayed: what the model wrote before its answer, and the
                                              # simulation records (the evidence record has one line for each of them)
 # ---- a brief with a network whose structure the model may change (TOPOLOGY.md, stage 5): a simulation may carry "structure", a list of changes
 # against the brief's network (network.apply); it is then run on the changed network, which has measures of its own
@@ -5489,6 +5491,231 @@ def findings_end(ledger, turn):
                      "turns_open": (f["since"] if ended else turn) - f["turn"], "looked_at": looked, "never_looked_at": not looked})
     return append(ledger, turn, "findings_end", None, {"findings": rows})
 
+# ---- --both-agree (the operator, 2026-12-30 ~23:15, build 3: "The 'both agree' ending, behind a new switch that is off by default. With it off,
+# every text the agents read stays byte for byte, for all briefs"; the professor's direction of 12-23: keep exploring until both agents agree they
+# know enough). With it on (a new session of the arm supervised with --ideas on and an RDMA brief):
+#   a. in the first turn that begins with AGREE_LEFT (4) or fewer simulations left, at least one, the supervisor is asked once, with the harness's
+#      own four lists (agree_lists), what is still missing: at most five lines, the most important first. The researcher reads that list in that
+#      turn's message, before the budget (missing_part), in each of its replies of the turn.
+#   b. when the researcher gives a final report the harness would accept, the supervisor is asked whether it agrees to end (yes or no, and if no,
+#      what is missing). A no while simulations are left, in an ordinary turn, holds the report back with that list, at most AGREE_REFUSALS (2)
+#      times a session. Otherwise (none left, a last turn, after the second refusal, or an answer that cannot be used) the report is accepted and
+#      says that it ended without the supervisor's agreement, with its list.
+#   c. the report ("agreement") and session.json ("agreement": both agreed | not agreed) record how it ended.
+# The lists come from what the harness records during the session (checks/explore_counts/count_conditions.py counts the same from the stored files):
+# the findings still open (finding_states: open, or being worked on), the ideas not tested (idea_list), the readings of one part's own record (the
+# probe, a series of the probe, an instrument built, a reading named as showing an idea) and the numeric settings the session may change that its
+# simulations ran at fewer than three values or not at both ends of their allowed range (runs/index.json; the brief's knobs with a range and, with
+# --change-fixed on, the fixed settings it opens that have one, with rdma.SAFE's ranges). Both questions go to the supervisor (supervise: its own
+# instructions, temperature 0) and are kept as records of their own (still_missing, agreement), which the researcher's ledger text leaves out.
+BOTH_AGREE = {"on": False}
+AGREE_LEFT = 4        # (a): asked in the first turn that begins with at most this many simulations left (and at least one)
+AGREE_LINES = 5       # what is missing: at most five lines, the most important first
+AGREE_REFUSALS = 2    # (b): the most times a session's report is held back for the supervisor's no
+AGREE_TOKENS = 9000   # each question's most tokens, as the supervisor's look after a test
+AGREE_REPORT_CHARS = 24000   # the report as the supervisor reads it in (b), cut beyond this (a report runs to about 9,000 characters)
+MISSING_ITEMS = {"type": "array", "maxItems": AGREE_LINES, "items": {"type": "string"},
+                 "description": "what is still missing, the most important first: at most five lines, each one thing in one plain sentence, with the record ids or settings it concerns; empty when nothing is missing"}
+STILL_MISSING_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["missing"], "properties": {"missing": MISSING_ITEMS}}
+AGREE_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["missing", "agree"], "properties": {
+    "missing": {**MISSING_ITEMS, "description": "if you do not agree: what is still missing, the most important first, at most five lines, each one thing in one plain sentence "
+                                                "with the record ids or settings it concerns; if you agree: empty"},
+    "agree": {"type": "string", "enum": ["yes", "no"], "description": "yes: you agree that the session ends with this report; no: something is still missing"}}}
+MISSING_ASK = ("ONE QUESTION, ASKED ONCE IN THIS SESSION: {left} of its {budget} simulations are left. From the lists above and what has been measured, "
+               "what is still missing? Name at most five things (missing), the most important first, each in one plain sentence with the record ids or "
+               "settings it concerns. Leave the list empty if nothing is missing.")
+AGREE_ASK = ("ONE QUESTION: the researcher has given its final report (above), and the session would end with it; {left}. Do you agree that the session "
+             "ends now (agree: yes or no)? If no, name what is still missing (missing): at most five things, the most important first, each in one plain "
+             "sentence with the record ids or settings it concerns. If yes, leave missing empty.")
+
+
+def detail_readings(ledger):
+    """--both-agree on, list 3: the readings of one part's own record so far, each as a short "id what": the probe, a series of the probe (probe
+    true, or the record "probe"), an instrument built (its outcome: build ok) and a reading named as showing an idea (shown_by_reading)."""
+    out = {"probe": [], "series_probe": [], "instrument": [], "shown_by_reading": []}
+    for r in ledger:
+        b = r.get("body") or {}
+        a = b.get("args") if isinstance(b.get("args"), dict) else {}
+        if r["type"] == "request" and b.get("tool") == "probe":
+            out["probe"].append(f"{r['id']} of {a.get('run_id')}")
+        elif r["type"] == "request" and b.get("tool") == "series" and (a.get("probe") is True or a.get("record") == "probe"):
+            cols = a.get("columns")
+            cols = ", ".join(map(str, cols)) if isinstance(cols, list) else str(cols or "")
+            out["series_probe"].append(f"{r['id']} of {a.get('run_id')}" + (f" ({_cut(cols, 120)})" if cols else ""))
+        elif r["type"] == "result" and b.get("tool") == "instrument" and isinstance(b.get("outcome"), dict) and b["outcome"].get("build") == "ok":
+            kept = [str(x.get("run")) for x in b["outcome"].get("runs") or [] if isinstance(x, dict) and x.get("kept")]
+            out["instrument"].append(f"{b.get('instrument')} built, " + (f"its record kept on {', '.join(kept)}" if kept else "no record kept"))
+        elif r["type"] == "shown_by_reading":
+            out["shown_by_reading"].append(f"{r['id']}: the reading {b.get('reading')} for {b.get('guess')}")
+    return out
+
+
+def _dial_num(v):
+    """A value of a knob of choices that are all numbers, as a number ("8" -> 8, "2.5" -> 2.5); None if it is not one."""
+    if _num(v):
+        return v
+    if isinstance(v, str):
+        for f in (int, float):
+            try:
+                return f(v.strip())
+            except ValueError:
+                continue
+    return None
+
+
+def settings_short(brief):
+    """--both-agree on, list 4: [{setting, values (as first run), lo, hi, low_end, high_end, range}] for each numeric setting the session may change
+    (the brief's knobs with a range; a knob of choices that are all numbers, as the dial crossSiteReceivers of long-cable-multi-flow ("8", "4", "2",
+    "1"), with its smallest and largest choice as its ends (the operator, 2026-12-30 ~23:57: "the both-agree list counts the dial
+    (crossSiteReceivers) as numeric, with ends 8 and 1"); with --change-fixed on, the fixed settings it opens that have a range) that its
+    simulations so far (runs/index.json, the first one included) ran at fewer than three values or not at both ends of its allowed range. A bound
+    worked out from a simulation's own values (rdma.SAFE_BOUND: kmaxKb up to bufferMb x 1024, ...) is each simulation's own, as
+    count_conditions.py takes it."""
+    runs = [r for r in tools.list_runs() if isinstance(r.get("params"), dict)]
+    knobs = brief.get("knobs") or {}
+    names = [k for k, s in knobs.items() if isinstance(s, dict) and "choices" not in s and _num(s.get("min")) and _num(s.get("max"))]
+    dials = {k: [_dial_num(c) for c in s["choices"]] for k, s in knobs.items() if isinstance(s, dict) and isinstance(s.get("choices"), list)
+             and len(s["choices"]) >= 2 and all(not isinstance(c, bool) and _dial_num(c) is not None for c in s["choices"])}
+    names += [k for k in dials if k not in names]
+    if FIXED["on"]:
+        names += [k for k in FIXED["open"] or {} if k not in names and isinstance(rdma.SAFE.get(k), tuple)]
+    out = []
+    for k in names:
+        dial = dials.get(k)
+        rule = (min(dial), max(dial)) if dial else (knobs[k]["min"], knobs[k]["max"]) if k in knobs else rdma.SAFE[k]
+        vals, low, high = [], False, False
+        for r in runs:
+            v = _dial_num(r["params"].get(k)) if dial else r["params"].get(k)
+            if not _num(v):
+                continue
+            if not any(_same(v, x) for x in vals):
+                vals.append(v)
+            try:
+                lo, hi = (rdma.SAFE_BOUND[x](r["params"]) if isinstance(x, str) else x for x in rule)
+            except (KeyError, TypeError, ValueError):
+                continue
+            low, high = low or _same(v, lo), high or _same(v, hi)
+        if len(vals) < 3 or not (low and high):
+            said = (f"one of {', '.join(str(c) for c in knobs[k]['choices'])} (its ends {rdma.num_text(rule[0])} and {rdma.num_text(rule[1])})" if dial else
+                    rdma.safe_text(k) if k not in knobs else f"{rdma.num_text(rule[0])} to {rdma.num_text(rule[1])}")
+            out.append({"setting": k, "values": vals, "lo": rule[0], "hi": rule[1], "low_end": low, "high_end": high, "range": said})
+    return out
+
+
+def agree_lists(ledger, brief):
+    """--both-agree on: the harness's four lists from the session's records so far, as the supervisor reads them: (text, data)."""
+    fs = [f for f in finding_states(ledger).values() if f["status"] in ("open", "working")]
+    ideas = [i for i in idea_list(ledger) if i["standing"] == "not tested"]
+    reads, sets, n_runs = detail_readings(ledger), settings_short(brief), len(tools.list_runs())
+    who = lambda f: "the researcher" if f["by"] == "model" else "you"
+    parts = [("the probe", reads["probe"]), ("a series of the probe", reads["series_probe"]), ("an instrument built", reads["instrument"]),
+             ("a reading named as showing an idea", reads["shown_by_reading"])]
+    ends = lambda s: "both ends run" if s["low_end"] and s["high_end"] else "not at its low end" if s["high_end"] else "not at its high end" if s["low_end"] else "at neither end"
+    text = ("THE HARNESS'S LISTS, from the records of this session so far:\n"
+            "1. FINDINGS STILL OPEN (results not yet explained: open, or being worked on; those closed, the same as another or parked are left out):\n"
+            + ("\n".join(f"  [{f['id']}] ({f['status']}; raised by {who(f)} in turn {f['turn']}) {_cut(f['text'], 300)}" for f in fs) or "  none")
+            + "\n2. IDEAS NOT TESTED (no ruling on any hypothesis from them; those given up are left out):\n"
+            + ("\n".join(f"  [{i['id']}] (turn {i['turn']}; {_cut(i['says'], 120)}) the result it explains: {_cut(i['result'], 160)}; the idea: {_cut(i['guess'], 200)}" for i in ideas) or "  none")
+            + "\n3. READINGS OF ONE PART'S OWN RECORD (whether a single port or server has been read in detail): "
+            + ("; ".join(f"{name}: {len(v)}" + (f" ({'; '.join(v[:6])}{'; ...' if len(v) > 6 else ''})" if v else "") for name, v in parts) if any(v for _n, v in parts)
+               else "none: no probe, no series of the probe, no instrument built, no reading named as showing an idea")
+            + f"\n4. NUMERIC SETTINGS RUN AT FEWER THAN THREE VALUES OR NOT AT BOTH ENDS OF THEIR ALLOWED RANGE (over the {n_runs} simulations run so far, the first one included):\n"
+            + ("\n".join(f"  {s['setting']}: run at {', '.join(rdma.num_text(v) for v in sorted(s['values']))} ({len(s['values'])} value{'' if len(s['values']) == 1 else 's'}); "
+                         f"allowed {s['range']}; {ends(s)}" for s in sets) or "  none"))
+    data = {"findings_open": [f["id"] for f in fs], "ideas_not_tested": [i["id"] for i in ideas], "readings": reads, "settings": sets, "simulations_run": n_runs}
+    return text, data
+
+
+def _agree_context(ledger, brief):
+    """What both questions show the supervisor: the system, what has been measured, the ideas with their standing, the harness's four lists."""
+    lists, data = agree_lists(ledger, brief)
+    return (_system_for_supervisor(brief) + f"\nWHAT HAS BEEN MEASURED:\n{_measured(ledger)}\n\nTHE IDEAS SO FAR, with their standing:\n"
+            + ("\n".join(f"  [{i['id']}] {_cut(i['says'], 300)}" for i in idea_list(ledger)) or "  none") + "\n\n" + lists), data
+
+
+def missing_request(ledger, brief, left, budget):
+    """--both-agree on (a): (the request, the lists' data)."""
+    ctx, data = _agree_context(ledger, brief)
+    return ctx + "\n\n" + MISSING_ASK.format(left=left, budget=budget), data
+
+
+def agree_request(ledger, brief, report, left, budget):
+    """--both-agree on (b): (the request, the lists' data). report: the final report as the researcher wrote it (before the harness's additions)."""
+    ctx, data = _agree_context(ledger, brief)
+    rep = json.dumps(report, ensure_ascii=False)
+    rep = rep if len(rep) <= AGREE_REPORT_CHARS else rep[:AGREE_REPORT_CHARS] + " ... (cut here: the report goes on)"
+    said = f"{left} of its {budget} simulations are left" if left else f"no simulation is left (all {budget} have run)"
+    return ctx + f"\n\nTHE RESEARCHER'S FINAL REPORT, as it wrote it:\n{rep}\n\n" + AGREE_ASK.format(left=said), data
+
+
+def missing_lines(d):
+    """The lines of an answer's missing: at most AGREE_LINES, each in one line; ValueError when the field is not a list of texts."""
+    m = d.get("missing") if isinstance(d, dict) else None
+    if not isinstance(m, list) or not all(isinstance(x, str) for x in m):
+        raise ValueError("missing is not a list of texts")
+    return [x for x in (_flat(x) for x in m) if x][:AGREE_LINES]
+
+
+def agree_of(d):
+    """(yes | no, the lines) of the supervisor's answer to (b); ValueError when agree is neither, or a no names nothing missing."""
+    a = _flat(d.get("agree") if isinstance(d, dict) else "").lower()
+    if a not in ("yes", "no"):
+        raise ValueError(f"agree is {a[:40]!r}, neither yes nor no")
+    try:
+        lines = missing_lines(d)
+    except ValueError:
+        if a == "no":
+            raise
+        lines = []   # a yes stands whatever its list
+    if a == "no" and not lines:
+        raise ValueError("a no that names nothing missing")
+    return a, lines
+
+
+def missing_part(ledger, turn):
+    """--both-agree on (a): the supervisor's answer in each reply of the turn it was asked in, before the budget; "" otherwise (and with it off)."""
+    if not BOTH_AGREE["on"]:
+        return ""
+    r = next((r for r in ledger if r["type"] == "still_missing" and r["turn"] == turn), None)
+    if r is None or "lines" not in r["body"]:
+        return ""
+    b = r["body"]
+    return (f"STILL MISSING, IN THE SUPERVISOR'S VIEW (asked by the harness at the start of this turn, with {b['left']} of {b['of']} simulations left, from its "
+            "lists of the findings still open, the ideas not tested, the readings of one part's own record and the numeric settings not yet run at three "
+            "values and at both ends of their range; the most important first):\n"
+            + ("\n".join(f"  {k}. {x}" for k, x in enumerate(b["lines"], 1)) if b["lines"] else "  nothing: the supervisor names nothing still missing")
+            + "\nWhen you give the final report, the supervisor is asked whether it agrees to end; while simulations are left, a report it does not agree "
+            "to may be held back, with what it says is missing.\n\n")
+
+
+def agreement_of_report(ledger):
+    """--both-agree on (c): (both agreed | not agreed, why not, the reports held back before, the record that accepted the report): from the
+    last agreement record that accepted a report, which (b) makes for the report about to be recorded."""
+    held = sum(1 for r in ledger if r["type"] == "agreement" and r["body"].get("outcome") == "refused")
+    last = next((r for r in reversed(ledger) if r["type"] == "agreement" and r["body"].get("outcome") == "accepted"), None)
+    if last is None:
+        return "not agreed", "the supervisor was not asked", held, None
+    if last["body"].get("agree") == "yes" and last["body"].get("usable", True):
+        return "both agreed", "", held, last["id"]
+    return "not agreed", last["body"].get("why") or "", held, last["id"]
+
+
+def agreement_end(ledger):
+    """--both-agree on (c): how the session ended, for session.json: as its report says, or not agreed when no report was accepted."""
+    if not any(r["type"] == "report" for r in ledger):
+        return "not agreed", "no report was accepted", sum(1 for r in ledger if r["type"] == "agreement" and r["body"].get("outcome") == "refused"), None
+    return agreement_of_report(ledger)
+
+
+def agreement_in_report(ledger):
+    """--both-agree on (c): the report's "agreement", from the record that accepted it."""
+    ended, why, held, rid = agreement_of_report(ledger)
+    lines = next((r["body"].get("missing") or [] for r in ledger if r["id"] == rid), []) if rid else []
+    if ended == "both agreed":
+        return {"ended": ended, "says": f"The supervisor agreed to end with this report ({rid}).", "held_back_before": held, "record": rid}
+    return {"ended": ended, "says": f"The session ended without the supervisor's agreement: {why}." + (" What it said was still missing: " + " ".join(f"{k}. {x}" for k, x in enumerate(lines, 1)) if lines else ""),
+            "missing": lines, "held_back_before": held, "record": rid}
+
 # The supervisor's findings (the arm "supervised"): when it rules on a test, and after the baseline and each explore experiment, where results come in
 # without a ruling. What is unexplained, never why. One is kept only if every id it cites is in the ledger and its text holds a measured number.
 SUP_FINDINGS_ASK = ("FINDINGS (findings, at most 2, or none): a measured result in what you are shown that nothing on record explains yet. State WHAT is "
@@ -5996,7 +6223,8 @@ FIXED_ITEM = {"type": "object", "additionalProperties": False, "required": ["set
 def fixed_open(brief):
     """The fixed settings a session of this brief may change in the mode, {name: their allowed values in words}: rdma.SAFE's that the brief fixes
     (one the brief makes a knob stays a knob)."""
-    return {k: rdma.safe_text(k) for k in rdma.SAFE if k in (brief.get("system") or {}) and k not in (brief.get("knobs") or {})}
+    return {k: rdma.safe_text(k, brief) for k in rdma.SAFE if k in (brief.get("system") or {}) and k not in (brief.get("knobs") or {})
+            and not (k == "traffic" and len(rdma.traffic_choices(brief)) < 2)}   # traffic: the choices the brief allows (2026-12-30); one alone is no choice
 
 
 def settings_part(brief):
@@ -6011,7 +6239,7 @@ def settings_part(brief):
     keys = [k for k in sysd if k in rdma.SETTINGS]
     if not keys:
         return ""
-    t = "WHAT EACH SETTING OF THE BRIEF'S system IS (its value is the brief's, above):\n" + "".join(f"  {k} ({rdma.SETTINGS[k][2]}): {rdma.SETTINGS[k][4]}\n" for k in keys)
+    t = "WHAT EACH SETTING OF THE BRIEF'S system IS (its value is the brief's, above):\n" + "".join(f"  {k} ({rdma.SETTINGS[k][2]}): {rdma.says(k, brief)}\n" for k in keys)
     try:
         kmin, kmax = float(sysd["kminKb"]), float(sysd["kmaxKb"])
         speeds = {"a server's port at its leaf": float(sysd["hostGbps"]), "a leaf-spine port": float(sysd["fabricGbps"])}
@@ -6032,7 +6260,7 @@ def fixed_part(brief):
     blank line after it; "" without the mode."""
     if not FIXED["on"]:
         return ""
-    lines = "".join(f"{k} ({rdma.SETTINGS[k][2]}; the brief: {brief['system'].get(k)}): {rdma.SETTINGS[k][4]}. Allowed: {t}\n" for k, t in FIXED["open"].items())
+    lines = "".join(f"{k} ({rdma.SETTINGS[k][2]}; the brief: {brief['system'].get(k)}): {rdma.says(k, brief)}. Allowed: {t}\n" for k, t in FIXED["open"].items())
     return FIXED_HEAD + FIXED_RULE + lines + "\n"
 
 
@@ -6046,7 +6274,7 @@ def fixed_checked(r, brief=None):
         knobs = tools.clamp(r.get("params") or {}, b)[0]
     except (ValueError, TypeError):
         knobs = {}
-    return rdma.fixed_ok(r["fixed"], {**rdma.values(b), **knobs}, FIXED["open"])
+    return rdma.fixed_ok(r["fixed"], {**rdma.values(b), **knobs}, FIXED["open"], b)
 
 
 def fixed_of(r, brief=None):
@@ -6145,7 +6373,7 @@ def beyond_problem(items, rec, brief, ledger):
     for x in items:
         if not isinstance(x, dict) or not isinstance(x.get("evidence"), list) or not x["evidence"]:
             return "each item states setting, value, why and evidence: the ids of the simulations that show it"
-        acc, bad = rdma.fixed_ok([{k: x.get(k) for k in ("setting", "value", "why")}], base, FIXED["open"])
+        acc, bad = rdma.fixed_ok([{k: x.get(k) for k in ("setting", "value", "why")}], base, FIXED["open"], brief)
         if bad:
             return bad[0]
         if not acc:
@@ -6418,6 +6646,10 @@ def main():
     ap.add_argument("--close-part", choices=["on", "off"], help="a new session with --test-look on (the operator's decision 3f of 2026-12-18): on: the look at a held "
                     "test is also shown the idea's open findings and names the one its part explains, and when it says only a part, the harness closes that "
                     "finding; off: as before. Default off. A session that is continued keeps its own")
+    ap.add_argument("--both-agree", choices=["on", "off"], help="a new session of the arm supervised with --ideas on and an RDMA brief (the operator, "
+                    "2026-12-30, build 3): on: with 4 or fewer simulations left the supervisor says once what is still missing, and the researcher reads it; while "
+                    "simulations are left, a final report the supervisor does not agree to end with is held back with what it says is missing (at most twice); "
+                    "the report and session.json say whether both agreed; off: as before. Default off. A session that is continued keeps its own")
     ap.add_argument("--findings-all", choices=["on", "off"], help="a new session (the operator, 2026-12-13): on: the supervisor's looks raise as many findings as it "
                     "sees, the most important first (the one that concerns the largest part of the result on top), and the researcher is shown them in that order; "
                     "off: at most 2 a look, as before. Default off. A session that is continued keeps its own")
@@ -6627,6 +6859,15 @@ def main():
         (tools.SESSION / "runs").rmdir()
         tools.SESSION.rmdir()
         ap.error("--close-part on needs --test-look on (it acts on the supervisor's look after each test)")
+    # --both-agree (build 3 of the operator's message of 2026-12-30 ~23:15): a new session takes it; a continued one keeps its own
+    kept_ba = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("both_agree", False)) if was else None
+    if was and a.both_agree and (a.both_agree == "on") != kept_ba:
+        ap.error(f"session {SID} works with --both-agree {'on' if kept_ba else 'off'}, not {a.both_agree}")
+    BOTH_AGREE["on"] = kept_ba if was else a.both_agree == "on"
+    if BOTH_AGREE["on"] and not was and not (arm == "supervised" and ideas and tools.is_rdma(brief)):   # a new session: no empty folder is left behind
+        (tools.SESSION / "runs").rmdir()
+        tools.SESSION.rmdir()
+        ap.error("--both-agree on is for the arm supervised with --ideas on and an RDMA brief (its lists read the ideas, the probe's readings and the settings' ranges)")
     # a finding is closed only by a tested idea (2026-12-13): a new session takes --close-by-idea; a continued one keeps its own
     kept_cb = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("close_by_idea", False)) if was else None
     if was and a.close_by_idea and (a.close_by_idea == "on") != kept_cb:
@@ -6953,7 +7194,7 @@ def main():
         meta.write_text(json.dumps({"id": SID, "brief": brief["id"], "model": model, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                     "models": {"researcher": res_rec, **({"judge": dict(res_rec)} if arm == "hypotheses" and a.judge == "on" else {}),
                                                **({"supervisor": {"model": SUP["model"], "server": SERVERS[SUP["server"]], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), **({"temperature": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {})}} if arm == "supervised" else {})},
-                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"shown_same_answer": True} if SHOWN_SAME["on"] else {}), **({"keep_open": True} if KEEP_OPEN["on"] else {}), **({"evidence_checks": True} if EVIDENCE_CHECKS["on"] else {}), **({"run_labels": True} if RUN_LABELS["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"close_part": True} if CLOSE_PART["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"prediction_source": True} if PRED_SOURCE["on"] else {}), **({"number_context": True} if NUMBER_CONTEXT["on"] else {}), **({"untested_label": True} if UNTESTED_LABEL["on"] else {}), **({"report_lines": True} if REPORT_LINES["on"] else {}), **({"untested_list": True} if UNTESTED_LIST["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"instrument_example": True} if example_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}), **({"idle_note": True} if IDLE_NOTE["on"] else {}), **({"not_yet_run": True} if NOT_RUN["on"] else {}), **({"gap_limit": True} if GAP_LIMIT["on"] else {}),
+                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"shown_same_answer": True} if SHOWN_SAME["on"] else {}), **({"keep_open": True} if KEEP_OPEN["on"] else {}), **({"evidence_checks": True} if EVIDENCE_CHECKS["on"] else {}), **({"run_labels": True} if RUN_LABELS["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"close_part": True} if CLOSE_PART["on"] else {}), **({"both_agree": True} if BOTH_AGREE["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"prediction_source": True} if PRED_SOURCE["on"] else {}), **({"number_context": True} if NUMBER_CONTEXT["on"] else {}), **({"untested_label": True} if UNTESTED_LABEL["on"] else {}), **({"report_lines": True} if REPORT_LINES["on"] else {}), **({"untested_list": True} if UNTESTED_LIST["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"instrument_example": True} if example_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}), **({"idle_note": True} if IDLE_NOTE["on"] else {}), **({"not_yet_run": True} if NOT_RUN["on"] else {}), **({"gap_limit": True} if GAP_LIMIT["on"] else {}),
                                               "researcher": {"model": RES["model"], "server_id": RES["server"], **({"providers": RES["providers"], "draft_rule": "on OpenRouter the harness ends the draft at draft_tokens, as the model server does"} if RES["server"] == "openrouter" else {}), **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature: the flag temperature is not sent"} if not RES["takes_temperature"] else {})},
                                               **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0 if SUP["takes_temperature"] else None, **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {}), **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": ("follows, honest, consistent" if no_rival else "follows, honest, consistent, correct") if competitors else "rival and defect", **({"rulings": "none: the harness rules from the checks (the no-rival mode)"} if no_rival else {}), "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)
@@ -7287,6 +7528,57 @@ def main():
             if not LOOK_AFTER_REPLY:
                 take_sup_findings(ledger, turn, ruling.get("findings"), vid)   # what it found unexplained in these results (2026-11-22)
 
+    def still_missing_step():
+        """--both-agree on (a): the supervisor asked once what is still missing; its record (still_missing) stands in this turn's message (missing_part)."""
+        left = budget - sims
+        user_m, data, d, lines, err = None, None, None, None, None
+        try:
+            user_m, data = missing_request(ledger, brief, left, budget)
+            stage("still_missing")
+            d = supervise(model, user_m, STILL_MISSING_SCHEMA, AGREE_TOKENS)
+            lines = missing_lines(d)
+        except Exception as e:   # not needed to go on: its record says so, and the researcher is shown nothing of it
+            err = f"{type(e).__name__}: {_cut(str(e), 300)}"
+        said = (f"what is still missing, in the supervisor's view, with {left} of {budget} simulations left: " + (" ".join(f"{k}. {x}" for k, x in enumerate(lines, 1)) or "nothing")
+                if err is None else f"the supervisor could not be asked what is still missing, with {left} of {budget} simulations left ({err})")
+        mid = append(ledger, turn, "still_missing", ledger[-1]["id"] if ledger else None, {"left": left, "of": budget, **({"lines": lines} if err is None else {"error": err}),
+                                                                                         "lists": data, "text": said}, by="supervisor" if d is not None else "harness")
+        sup_log(mid, "still_missing", user_m, d if d is not None else {"error": err})
+
+    def agree_step(report, mode, parent):
+        """--both-agree on (b): the supervisor asked whether it agrees to end with this report. Returns the report (accepted) or None (held back)."""
+        left = max(0, budget - sims)
+        held = sum(1 for r in ledger if r["type"] == "agreement" and r["body"].get("outcome") == "refused")
+        user_a, d, said, lines, err = None, None, None, [], None
+        try:
+            user_a, _data = agree_request(ledger, brief, report, left, budget)
+            stage("agree_to_end")
+            d = supervise(model, user_a, AGREE_SCHEMA, AGREE_TOKENS)
+            said, lines = agree_of(d)
+        except Exception as e:   # an answer that cannot be used holds nothing back: the report is accepted, not agreed
+            err = f"{type(e).__name__}: {_cut(str(e), 300)}"
+            if isinstance(d, dict):   # an answer that could not be used (a no that names nothing, an agree that is neither): what it said is kept
+                said = _flat(d.get("agree")).lower() if _flat(d.get("agree")).lower() in ("yes", "no") else None
+                lines = [x for x in (_flat(x) for x in d.get("missing") or [] if isinstance(x, str)) if x][:AGREE_LINES] if isinstance(d.get("missing"), list) else []
+        hold = err is None and said == "no" and left > 0 and mode is None and held < AGREE_REFUSALS
+        why = (f"its answer could not be used ({err})" if err else
+               "" if said == "yes" or hold else
+               "it said no, and no simulation was left" if left == 0 else
+               "it said no in a last turn, which takes only the final report" if mode is not None else
+               f"it said no after the report had been held back {held} times, the most a session allows")
+        text = (f"the supervisor does not agree to end with this report ({left} of {budget} simulations left): it is held back ({held + 1} of at most {AGREE_REFUSALS})" if hold else
+                "the supervisor agrees to end with this report" if said == "yes" and err is None else f"the report is accepted without the supervisor's agreement: {why}")
+        gid = append(ledger, turn, "agreement", parent, {"agree": said, "usable": err is None, "missing": lines, "left": left, "of": budget, "outcome": "refused" if hold else "accepted",
+                                                         **({"held_back": held + 1} if hold else {}), **({"why": why} if why else {}), **({"error": err} if err else {}),
+                                                         "text": text + ("; what it says is still missing: " + " ".join(f"{k}. {x}" for k, x in enumerate(lines, 1)) if lines else "")},
+                     by="supervisor" if d is not None else "harness")
+        sup_log(gid, "agree_to_end", user_a, d if d is not None else {"error": err})
+        if not hold:
+            return report
+        _note(ledger, turn, "report", "the report is held back: the supervisor does not agree to end yet. What it says is still missing, the most important first: "
+              + " ".join(f"{k}. {x}" for k, x in enumerate(lines, 1)) + f" {left} simulation{'s are' if left != 1 else ' is'} left. Work on what is missing, then give the report again")
+        return None
+
     def finish():
         """session.json: when and how the session ended, the report's ledger id, the hypotheses still open."""
         m = json.loads(meta.read_text())
@@ -7304,12 +7596,15 @@ def main():
             if sv is not None and D["served_by"]:
                 sv["served_by"] = {k: sv.get("served_by", {}).get(k, 0) + D["served_by"].get(k, 0) for k in {**sv.get("served_by", {}), **D["served_by"]}}
                 D["served_by"] = {}
+        if BOTH_AGREE["on"]:   # --both-agree on (c): whether both agreed to end
+            ended, why, held, _rid = agreement_end(ledger)
+            m.update(agreement=ended, reports_held_back=held, **({"agreement_why": why} if why else {}))
         meta.write_text(json.dumps(m, indent=1) + "\n")
 
     if meta.exists() and json.loads(meta.read_text()).get("report"):
         ap.error(f"session {SID} ended with its final report ({json.loads(meta.read_text())['report']}) and cannot be continued")
     if meta.exists() and "how" in (m := json.loads(meta.read_text())):  # a session that is continued is running again
-        meta.write_text(json.dumps({k: v for k, v in m.items() if k not in ("ended", "how", "report", "left_open")}, indent=1) + "\n")
+        meta.write_text(json.dumps({k: v for k, v in m.items() if k not in ("ended", "how", "report", "left_open", "agreement", "agreement_why", "reports_held_back")}, indent=1) + "\n")
     for sig in (signal.SIGTERM, signal.SIGHUP):  # stopped from outside, or its terminal closed: still record that it ended
         signal.signal(sig, lambda *_: sys.exit(143))
     try:
@@ -7351,6 +7646,8 @@ def main():
                 rule_missing()   # a checked hypothesis whose ruling could not be read: asked for once more, before the researcher's reply (s053, 2026-11-22)
                 if len(ledger) > n_was:   # what it added is in this turn's ledger text (the coherence audit, 2026-11-22: the text was rendered before it)
                     text = render(ledger, readings=True, rethinks=False, supervised=True)
+            if BOTH_AGREE["on"] and not staying and mode is None and 0 < budget - sims <= AGREE_LEFT and not any(r["type"] == "still_missing" for r in ledger):
+                still_missing_step()   # --both-agree on (a): asked once; the answer stands in this turn's message (missing_part), not in the ledger text
             # the last turn names the hypotheses that still need a verdict: "give your verdicts on the checked hypotheses" was read as "judge every one again"
             # (s030: seventeen second verdicts, each refused)
             st_now, checked_now = states(ledger)
@@ -7363,7 +7660,7 @@ def main():
             shown = {**brief, "how_to_run": HOW_TO_RUN["plain" if arm == "plain" else "other"]} if "how_to_run" in brief else brief
             if not asks_budget and shown["limits"].get("simulations") != budget:   # v2 (C9; s059: "limits": {"simulations": 20} beside "12 granted so far", in an arm that cannot ask for more)
                 shown = {**shown, "limits": {**shown["limits"], "simulations": budget}}
-            user = findings_block(ledger, turn, mode) + (ideas_block(ledger) if IDEAS["on"] else "") + (f"BRIEF:\n{json.dumps(shown, indent=1)}\n\n{settings_part(brief)}{fixed_part(brief)}{untested_part(ledger, mode)}{not_run_part(ledger, brief, mode)}{lines_part(ledger, brief, mode)}SIMULATION BUDGET: " + (f"used up. THIS IS THE LAST TURN: no experiment is accepted{' and budget_request is no longer possible' if asks_budget else ''}. "
+            user = findings_block(ledger, turn, mode) + (ideas_block(ledger) if IDEAS["on"] else "") + (f"BRIEF:\n{json.dumps(shown, indent=1)}\n\n{settings_part(brief)}{fixed_part(brief)}{untested_part(ledger, mode)}{not_run_part(ledger, brief, mode)}{lines_part(ledger, brief, mode)}{missing_part(ledger, turn)}SIMULATION BUDGET: " + (f"used up. THIS IS THE LAST TURN: no experiment is accepted{' and budget_request is no longer possible' if asks_budget else ''}. "
                     + last_ask if mode == "budget" else
                     f"closed. THIS IS THE LAST TURN: the last {UNUSABLE} turns gave no usable answer, so the session ends now. Only the final report (report) is accepted in this turn; "
                     "write it from what the ledger holds." if mode == "report" else
@@ -7633,6 +7930,8 @@ def main():
                 _note(ledger, turn, "report", f"the report is held back: these findings were never looked at (no reading, check or evidence reaches them): {', '.join(unseen)}. "
                       "Look at each first (a reading, a measurement on simulations already run, or a test), or close it with the records that explain it; then give the report")
                 report = None
+            if report is not None and BOTH_AGREE["on"]:   # --both-agree on (b): a report the harness would accept, and the supervisor's agreement to end
+                report = agree_step(report, mode, last)
             if report is not None and FIXED["on"]:   # the mode: each claim whose evidence rests on a simulation beyond the brief is marked, by the harness
                 report = fixed_marks(report, ledger)
             if report is not None:   # every finding not closed stands in open_questions by its id
@@ -7676,6 +7975,8 @@ def main():
                     _note(ledger, turn, "report", f"accepted although {ok['report_note']}: this is the last turn's second attempt, and a report refused here would leave the session without one", refused=False)
             if report is None and seen and seen[0]:   # an answer none of whose parts made a record (each was refused): its observations are kept all the same
                 append(ledger, turn, "note", last, {"observations": seen.pop()}, by="model")
+            if report is not None and BOTH_AGREE["on"]:   # --both-agree on (c): whether both agreed to end, in the report
+                report = {**report, "agreement": agreement_in_report(ledger)}
             if report is not None:  # accepted (sort_out): the ledger, report.json, and the session is over
                 append(ledger, turn, "report", last, report | obs())
                 (tools.SESSION / "report.json").write_text(json.dumps(report, indent=1) + "\n")

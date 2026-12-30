@@ -89,11 +89,12 @@ double g_sameSiteKm = 1, g_crossSiteKm = 1000;
 std::string g_cableKm = "";       // overrides, e.g. "L0-S2=1000,L1-S0=1"
 double g_hostCableM = 10, g_fiberUsPerKm = 5;
 // built-in traffic (used when --flows is not given)
-std::string g_traffic = "permutation";  // permutation | all_to_all
+std::string g_traffic = "permutation";  // permutation | all_to_all | fan_in | permutation_fan_in (2026-12-30)
 std::string g_trafficScope = "any";     // any | same_site | cross_site
 bool g_avoidSameLeaf = true;
 double g_flowSizeMb = 2000, g_startSpreadUs = 0;
 uint32_t g_trafficSeed = 1;
+uint32_t g_flowsInSite = 2, g_flowsCrossSite = 2, g_crossSiteReceivers = 8;   // multi_flow (2026-12-30); listed in summary.json only with it
 double g_longCableUs = 100;       // summary: a cable longer than this (one-way delay) counts as long
 uint32_t g_ccMode = 1;            // 0 none, 1 DCQCN, 3 HPCC, 7 TIMELY, 8 DCTCP (10 HPCC-PINT untested)
 std::string g_window = "auto";    // auto | off | bdp
@@ -1195,9 +1196,125 @@ GenerateFatTree()
     std::ofstream(g_topoFile) << o.str();
 }
 
+// The fan-in flows (2026-12-30, the operator's list P2, ~/project plans/autopilot.md): the 12 servers outside leaf 0 each send one
+// flow to a server under leaf 0, three per receiver (with the default sites AABB one from leaf 0's own site and two from the other):
+// server 0 receives from 5, 8, 12; 1 from 4, 9, 15; 2 from 7, 10, 14; 3 from 6, 11, 13. No pair is one of the seed-1 permutation's.
+// A fixed list: defined for the built-in fat tree of 4 leaves with 4 servers each only.
+static const uint32_t FAN_IN[12][2] = {{5, 0}, {8, 0}, {12, 0}, {4, 1}, {9, 1}, {15, 1}, {7, 2}, {10, 2}, {14, 2}, {6, 3}, {11, 3}, {13, 3}};
+
+// multi_flow (the operator, 2026-12-30 ~23:00, and the answers of 23:08): every server sends --flowsInSite long flows to servers in its
+// own site and --flowsCrossSite to servers in the other site, never under its own leaf, and receives as many. In-site flows, one draw
+// for each seed trafficSeed, trafficSeed+1, ...: "leaf to leaf", the generator's own random source (std::mt19937_64 of the seed,
+// std::shuffle, then the starts from the same source): leaf by leaf in order, the servers of the other leaf of its site are shuffled
+// and the leaf's servers, in order, send one each to them (a same_site permutation drawn so that it always succeeds). Cross-site flows,
+// one draw for each seed trafficSeed, trafficSeed+1, ...: the generator's own permutation as --trafficScope cross_site with that seed
+// draws it. Then the cross-site flows are re-aimed to --crossSiteReceivers servers a site (8: all of them; 4, 2, 1: the lowest servers
+// of the site's first leaf, leaf 0 and leaf 2): a flow to the k-th server of its site goes to chosen server k mod n ("same position").
+// The list: the in-site draws, then the cross-site draws. Defined for the built-in fat tree of 4 leaves with 4 servers each, leaves 0
+// and 1 in one site and 2 and 3 in the other.
+static void
+GenerateMultiFlow(const std::vector<uint32_t>& hosts)
+{
+    if (g_site.empty() || g_leaves != 4 || g_hostsPerLeaf != 4 || hosts.size() != 16)
+        Fail("--traffic multi_flow is defined for the built-in fat tree with 4 leaves of 4 servers only");
+    if (g_trafficScope != "any")
+        Fail("--traffic multi_flow takes --trafficScope any only (it draws its own in-site and cross-site flows)");
+    if (!g_avoidSameLeaf)
+        Fail("--traffic multi_flow takes --avoidSameLeaf yes only (no flow stays under its own leaf)");
+    if (g_crossSiteReceivers != 8 && g_crossSiteReceivers != 4 && g_crossSiteReceivers != 2 && g_crossSiteReceivers != 1)
+        Fail("--crossSiteReceivers must be 8, 4, 2 or 1");
+    if (g_flowsInSite + g_flowsCrossSite == 0)
+        Fail("--traffic multi_flow needs --flowsInSite or --flowsCrossSite above 0");
+    std::vector<std::vector<uint32_t>> leafHosts;   // the servers of each leaf, leaves and servers in order
+    for (uint32_t h : hosts)
+    {
+        if (leafHosts.empty() || g_hostLeaf[leafHosts.back()[0]] != g_hostLeaf[h])
+            leafHosts.push_back({});
+        leafHosts.back().push_back(h);
+    }
+    if (leafHosts.size() != 4 || g_site[leafHosts[0][0]] != g_site[leafHosts[1][0]] || g_site[leafHosts[2][0]] != g_site[leafHosts[3][0]] ||
+        g_site[leafHosts[0][0]] == g_site[leafHosts[2][0]])
+        Fail("--traffic multi_flow needs leaves 0 and 1 in one site and leaves 2 and 3 in the other");
+    uint64_t size = (uint64_t)llround(g_flowSizeMb * 1e6);
+    std::uniform_real_distribution<double> start(0, g_startSpreadUs);
+    std::ostringstream lines;
+    uint32_t n = 0;
+    auto put = [&](const std::pair<uint32_t, uint32_t>& pr, std::mt19937_64& r) {
+        lines << pr.first << " " << pr.second << " " << size << " " << (g_startSpreadUs > 0 ? start(r) : 0.0) << "\n";
+        n++;
+    };
+    for (uint32_t i = 0; i < g_flowsInSite; i++)
+    {
+        std::mt19937_64 r(g_trafficSeed + i);
+        std::vector<std::pair<uint32_t, uint32_t>> pairs;
+        for (size_t l = 0; l < leafHosts.size(); l++)
+        {
+            size_t other = (l ^ 1);   // the other leaf of its site (checked above: 0 with 1, 2 with 3)
+            std::vector<uint32_t> d = leafHosts[other];
+            std::shuffle(d.begin(), d.end(), r);
+            for (size_t j = 0; j < leafHosts[l].size(); j++)
+                pairs.push_back({leafHosts[l][j], d[j]});
+        }
+        for (auto& pr : pairs)
+            put(pr, r);
+    }
+    auto across = [&](uint32_t a, uint32_t b) { return a != b && g_hostLeaf[a] != g_hostLeaf[b] && g_site[a] != g_site[b]; };
+    for (uint32_t i = 0; i < g_flowsCrossSite; i++)
+    {
+        std::mt19937_64 r(g_trafficSeed + i);
+        std::vector<uint32_t> d = hosts;
+        std::vector<std::pair<uint32_t, uint32_t>> pairs;
+        for (int tries = 0; tries < 200000 && pairs.empty(); tries++)
+        {
+            std::shuffle(d.begin(), d.end(), r);
+            bool ok = true;
+            for (size_t k = 0; k < hosts.size() && ok; k++)
+                ok = across(hosts[k], d[k]);
+            if (ok)
+                for (size_t k = 0; k < hosts.size(); k++)
+                    pairs.push_back({hosts[k], d[k]});
+        }
+        if (pairs.empty())
+            Fail("traffic multi_flow: no cross-site permutation found for seed " + std::to_string(g_trafficSeed + i));
+        std::vector<std::pair<uint32_t, uint32_t>> aimed;
+        for (auto& pr : pairs)
+        {
+            std::vector<uint32_t> site, chosen;   // the receiver's site's servers in order; the chosen ones
+            for (uint32_t h : hosts)
+                if (g_site[h] == g_site[pr.second])
+                    site.push_back(h);
+            if (g_crossSiteReceivers == 8)
+                chosen = site;
+            else
+                for (auto& lh : leafHosts)
+                    if (g_site[lh[0]] == g_site[pr.second])
+                    {
+                        chosen.assign(lh.begin(), lh.begin() + g_crossSiteReceivers);
+                        break;
+                    }
+            size_t k = std::find(site.begin(), site.end(), pr.second) - site.begin();
+            aimed.push_back({pr.first, chosen[k % chosen.size()]});
+        }
+        for (auto& pr : aimed)
+            put(pr, r);
+    }
+    std::ostringstream o;
+    o << "# multi_flow (in its site " << g_flowsInSite << ", to the other site " << g_flowsCrossSite << ", cross-site receivers "
+      << g_crossSiteReceivers << " a site, not within a leaf), seed " << g_trafficSeed << "\n"
+      << n << "\n# src dst size_bytes start_us\n"
+      << lines.str();
+    g_flowFile = g_outDir + "/flows.txt";
+    std::ofstream(g_flowFile) << o.str();
+}
+
 // Writes <out>/flows.txt: a random permutation (every server sends one flow
 // to a different server) or all-to-all, limited by --trafficScope and
-// --avoidSameLeaf. Needs the topology read already (hosts and their leaves).
+// --avoidSameLeaf; or the fan-in flows above (fan_in), or the permutation and
+// after it the fan-in flows (permutation_fan_in; a pair the permutation has
+// already then appears twice, as two flows). The fan-in flows' starts are
+// drawn from a fresh stream of the seed, as all_to_all draws its first starts,
+// so they are the same with the permutation beside them and without it.
+// Needs the topology read already (hosts and their leaves).
 static void
 GenerateTraffic()
 {
@@ -1205,6 +1322,8 @@ GenerateTraffic()
     for (uint32_t i = 0; i < g_isSwitch.size(); i++)
         if (!g_isSwitch[i])
             hosts.push_back(i);
+    if (g_traffic == "multi_flow")
+        return GenerateMultiFlow(hosts);
     bool sitesKnown = !g_site.empty();
     if (g_trafficScope != "any" && !sitesKnown)
         Fail("--trafficScope needs sites, i.e. the built-in fat tree (no --topology)");
@@ -1221,6 +1340,19 @@ GenerateTraffic()
             return false;
         return true;
     };
+    std::vector<std::pair<uint32_t, uint32_t>> fan;   // the fan-in flows (fan_in, permutation_fan_in)
+    if (g_traffic == "fan_in" || g_traffic == "permutation_fan_in")
+    {
+        if (!sitesKnown || g_leaves != 4 || g_hostsPerLeaf != 4 || hosts.size() != 16)
+            Fail("--traffic " + g_traffic + " is defined for the built-in fat tree with 4 leaves of 4 servers only");
+        if (g_trafficScope != "any")
+            Fail("--traffic " + g_traffic + " takes --trafficScope any only (its fan-in flows are a fixed list)");
+        for (auto& f : FAN_IN)
+            fan.push_back({f[0], f[1]});
+        for (auto& f : fan)
+            if (g_hostLeaf[f.first] == g_hostLeaf[f.second] || g_hostLeaf[f.second] != g_hostLeaf[fan[0].second])
+                Fail("--traffic " + g_traffic + ": the fan-in list does not fit this network's leaves");
+    }
     uint64_t size = (uint64_t)llround(g_flowSizeMb * 1e6);
     std::mt19937_64 rng(g_trafficSeed);
     std::vector<std::pair<uint32_t, uint32_t>> pairs;
@@ -1231,7 +1363,7 @@ GenerateTraffic()
                 if (allowed(a, b))
                     pairs.push_back({a, b});
     }
-    else if (g_traffic == "permutation")
+    else if (g_traffic == "permutation" || g_traffic == "permutation_fan_in")
     {
         std::vector<uint32_t> d = hosts;
         for (int tries = 0; tries < 200000 && pairs.empty(); tries++)
@@ -1245,18 +1377,26 @@ GenerateTraffic()
                     pairs.push_back({hosts[i], d[i]});
         }
     }
-    else
-        Fail("--traffic must be permutation or all_to_all");
-    if (pairs.empty())
+    else if (g_traffic != "fan_in")
+        Fail("--traffic must be permutation, all_to_all, fan_in, permutation_fan_in or multi_flow");
+    if (pairs.empty() && g_traffic != "fan_in")
         Fail("traffic: no flows satisfy --trafficScope / --avoidSameLeaf on this network");
+    // permutation_fan_in: a pair the permutation already has stays twice, as two flows (the operator, 2026-12-30)
     std::uniform_real_distribution<double> start(0, g_startSpreadUs);
     std::ostringstream o;
     o << "# " << g_traffic << " (" << g_trafficScope << (g_avoidSameLeaf ? ", not within a leaf" : "")
       << "), seed " << g_trafficSeed << "\n"
-      << pairs.size() << "\n# src dst size_bytes start_us\n";
+      << pairs.size() + fan.size() << "\n# src dst size_bytes start_us\n";
     for (auto& pr : pairs)
         o << pr.first << " " << pr.second << " " << size << " " << (g_startSpreadUs > 0 ? start(rng) : 0.0)
           << "\n";
+    if (!fan.empty())
+    {
+        std::mt19937_64 fanRng(g_trafficSeed);   // the fan-in flows' starts: a fresh stream of the seed (see above)
+        for (auto& pr : fan)
+            o << pr.first << " " << pr.second << " " << size << " " << (g_startSpreadUs > 0 ? start(fanRng) : 0.0)
+              << "\n";
+    }
     g_flowFile = g_outDir + "/flows.txt";
     std::ofstream(g_flowFile) << o.str();
 }
@@ -2159,12 +2299,18 @@ main(int argc, char* argv[])
     Flag(cmd, "cableKm", "fat tree: per-cable overrides, e.g. L0-S2=1000,L1-S0=1 (km)", g_cableKm);
     Flag(cmd, "hostCableM", "fat tree: server-leaf cable (m)", g_hostCableM);
     Flag(cmd, "fiberUsPerKm", "propagation delay per km of fibre (us)", g_fiberUsPerKm);
-    Flag(cmd, "traffic", "built-in traffic: permutation | all_to_all", g_traffic);
+    Flag(cmd, "traffic", "built-in traffic: permutation | all_to_all | fan_in (the 12 servers outside leaf 0 into its 4; 4 leaves of 4 servers only) | permutation_fan_in (the permutation, then fan_in's flows) | multi_flow (in-site and cross-site flows: --flowsInSite, --flowsCrossSite, --crossSiteReceivers)", g_traffic);
     Flag(cmd, "trafficScope", "built-in traffic: any | same_site | cross_site", g_trafficScope);
     Flag(cmd, "avoidSameLeaf", "built-in traffic: never send to a server under the same leaf", g_avoidSameLeaf);
     Flag(cmd, "flowSizeMb", "built-in traffic: bytes per flow (MB; < 4000)", g_flowSizeMb);
     Flag(cmd, "startSpreadUs", "built-in traffic: flows start at random in [0, this] (us)", g_startSpreadUs);
     Flag(cmd, "trafficSeed", "built-in traffic: random seed", g_trafficSeed);
+    // multi_flow's settings: parsed always, listed in summary.json's settings only with --traffic=multi_flow (after cmd.Parse below),
+    // so that every other run's files stay byte for byte as before
+    cmd.AddValue("flowsInSite", "multi_flow: long flows each server sends to servers in its own site (never under its own leaf)", g_flowsInSite);
+    cmd.AddValue("flowsCrossSite", "multi_flow: long flows each server sends to servers in the other site", g_flowsCrossSite);
+    cmd.AddValue("crossSiteReceivers", "multi_flow: servers a site that receive the cross-site flows: 8 (all), 4, 2 or 1 (the lowest "
+                 "servers of leaf 0 and leaf 2)", g_crossSiteReceivers);
     Flag(cmd, "longCableUs", "summary: cables with a longer one-way delay count as long (us)", g_longCableUs);
     Flag(cmd, "routing", "ecmp (per-flow hash) | adaptive (per-packet, least-queued uplink) | adaptive_short (the same among "
                          "the uplinks whose path is at most --shortSlackUs longer than the shortest)", g_routing);
@@ -2227,6 +2373,16 @@ main(int argc, char* argv[])
     Flag(cmd, "seed", "random seed", g_seed);
     Flag(cmd, "printMmuDrops", "let SwitchMmu print a line per dropped packet", g_printMmuDrops);
     cmd.Parse(argc, argv);
+    if (g_traffic == "multi_flow")   // its settings in summary.json's list, after trafficSeed
+    {
+        size_t at = 0;
+        while (at < g_settings.size() && g_settings[at].name != "trafficSeed")
+            at++;
+        at = at < g_settings.size() ? at + 1 : g_settings.size();
+        g_settings.insert(g_settings.begin() + at, {{"flowsInSite", []() { return JsonLit(g_flowsInSite); }},
+                                                    {"flowsCrossSite", []() { return JsonLit(g_flowsCrossSite); }},
+                                                    {"crossSiteReceivers", []() { return JsonLit(g_crossSiteReceivers); }}});
+    }
 
     std::filesystem::create_directories(g_outDir);
     if (!(g_measureFromMs >= 0 && g_measureFromMs < g_simTimeMs))

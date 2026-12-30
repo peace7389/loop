@@ -20,6 +20,14 @@ Flags (default: the session's own, from its session.json):
                   at the token limit then goes the harness's way for a cut answer, as in the session (THIRD_TRY's check, 12-20)
   --cut-twice on  with --stored-finish on: a stored researcher answer cut at the token limit is given twice (two cut attempts) before
                   the next stored answer of its turn and step
+  --given FILE    answers for steps the stored session never asked (the both-agree build, 2026-12-30: still_missing, agree_to_end): a JSON
+                  object {step: answer, or a list of answers given in turn, the last one again}; a step it does not name keeps its fallback
+  --forms FILE    each call's answer form, as the loop hands it to the model, appended to FILE (agent, turn, step, schema): one JSON line a call
+  --requests FILE each supervisor request of the steps still_missing and agree_to_end (the both-agree build) appended to FILE as the loop
+                  hands it to the model (instructions, request, answer form, draft, temperature, most tokens), for checks/both_agree/
+                  replay_questions.py to send later; its answer here is still the given or fallback one
+  --report-again on   past the stored turns, every researcher reply is the stored final reply (not only in a last turn): a report held
+                  back is given again
   --name value    any loop.py flag, passed through as given and over the base flags (--keep-open on, --report-lines on, ...); a flag this tree's
                   loop.py does not know stops the replay at once, named
 Per session it says: turns, simulations, calls answered from the store and the fallbacks, probes and instruments, whether a report was made,
@@ -40,7 +48,7 @@ import common  # noqa: E402
 REAL = common.REAL
 EXTRA_TURNS = 6   # the replay stops itself this many turns after the stored session's last
 PROG_ERRORS = (TypeError, AttributeError, NameError, KeyError, IndexError, ZeroDivisionError, RecursionError, AssertionError)
-OWN_OPTS = ("--body", "--harness", "--stored-finish", "--cut-twice")
+OWN_OPTS = ("--body", "--harness", "--stored-finish", "--cut-twice", "--given", "--report-again", "--forms", "--requests")
 
 
 def parse(argv):
@@ -350,6 +358,7 @@ def replay(scr, sid, own, flags):
     cap = int(meta.get("turns") or 0) + EXTRA_TURNS
 
     # the model: each call answered from the store
+    given = json.loads(Path(own["given"]).read_text()) if own.get("given") else {}   # --given
     queue, asked = [], []
     orig_together = loop.called_together
 
@@ -366,10 +375,13 @@ def replay(scr, sid, own, flags):
         turn = loop.CALLS.get("turn")
         if (turn or 0) > cap:
             raise loop.ModelServerError(f"crash replay: turn {turn} is past the stored session's {meta.get('turns')} turns + {EXTRA_TURNS}")
-        if agent == "researcher" and (step or {}).get("step") == "reply" and (turn or 0) > int(meta.get("turns") or 0):
+        if agent == "supervisor" and (step or {}).get("step") in given:   # --given: an answer for a step the stored session never asked
+            got = given[step["step"]]
+            content, how, finish = json.dumps(got.pop(0) if isinstance(got, list) and len(got) > 1 else got[0] if isinstance(got, list) else got), "given", "stop"
+        elif agent == "researcher" and (step or {}).get("step") == "reply" and (turn or 0) > int(meta.get("turns") or 0):
             # past the stored turns (a replay that went another way): the stored final report in a last turn, else an empty answer, so that the
             # loop comes to its own end (three unusable turns, then a turn for the report only) instead of going round on old answers
-            last = "THIS IS THE LAST TURN" in user
+            last = "THIS IS THE LAST TURN" in user or own.get("report-again") == "on"   # --report-again on: in every turn
             content = next((c[6] for c in reversed(store.calls) if c[0] == "researcher" and c[2] == "reply"), "") if last else ""
             how = "fallback: past the stored turns, " + ("the stored final reply" if last else "an empty answer")
             finish = "stop"
@@ -389,6 +401,13 @@ def replay(scr, sid, own, flags):
                 if filled:
                     content = json.dumps(d, ensure_ascii=False)
         st = step or {}
+        if own.get("requests") and agent == "supervisor" and st.get("step") in ("still_missing", "agree_to_end"):   # --requests: the request as handed to the model
+            with open(own["requests"], "a") as fh:
+                fh.write(json.dumps({"session": sid, "agent": agent, "turn": turn, "step": st, "system": system, "user": user, "schema": schema, "draft": draft,
+                                     "temperature": temperature, "max_tokens": max_tokens}) + "\n")
+        if own.get("forms"):   # --forms: the answer form as handed to the model
+            with open(own["forms"], "a") as fh:
+                fh.write(json.dumps({"agent": agent, "turn": turn, "step": st, "schema": schema}) + "\n")
         asked.append({"agent": agent, "turn": turn, "step": st.get("step"), "about": st.get("about"), "round": st.get("round"), "how": how, "filled": filled, "finish": finish})
         return content, "", finish, {"completion_tokens": 0}
 
