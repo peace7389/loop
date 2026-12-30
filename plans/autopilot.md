@@ -476,6 +476,18 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   start an F session by hand while fchain runs). PAUSE stays the whole time. Before ending each reply tonight: wait.sh armed for the
   running session (a Claude background task) and fchain up.
   Exploratory sessions (not scored, not filed, no counts.jsonl rows): s214 F2 started 21:03.
+  Item 3 DONE 21:09: five runs on P2's corrected base, all exit 0 (checks/keys/fan-in/why_p2.md + why_p2.json; c56bf7ff).
+  Item 4 DONE 21:27 as a BRANCH ONLY: branch fan-in-traffic (worktree /research/silbmark/chunguck.kim/tools/fanin_wt, f396a116,
+  pushed; NOT merged, NOT built into the live program, whose sha256 is unchanged): --traffic fan_in (the operator's P2: a fixed list,
+  4 leaves of 4 servers, trafficScope any) and permutation_fan_in (the permutation, then the same flows with the same starts) in
+  rdma-sim/scratch/longcable/longcable.cc + README. Checks in the branch's checks/fan_in_traffic: build.sh builds with the live
+  build's own commands into /research/silbmark/chunguck.kim/tools/fanin_build/ (the live source built so = the live program byte for
+  byte); quick PASS (lists = P2, P2_draw2, P2_draw3, P4; permutation seeds 1-5 and all_to_all 1-3 unchanged; refusals); full PASS
+  (s212 r001 + r002, P1 all_to_all, P2, P4: every file the same, for P2/P4 the lines naming the traffic aside). Open for the
+  operator: permutation_fan_in refuses a seed whose permutation already has one of the fan-in pairs (24 of seeds 1-40; accepted:
+  1-5, 13, 21, 22, 26, 29, 31, 35, 37-40); the harness side is NOT on the branch (harness/rdma.py's list of choices, closing the
+  change_fixed trap: traffic is a setting researchers may change, the two checks that name the choices); run.py (an earlier wrapper,
+  "not maintained") unchanged.
 - **12-30 ~20:39 THE OPERATOR (a bare paste: "GO ... Act on it."; it replaces the two follow-ups sent under "Review this"), verbatim. READ THIS FIRST: it changes part A below (no trial tonight).**
   > GO. This replaces my two follow-ups sent under "Review this" (20:28 and the one after). Act on it.
   >
