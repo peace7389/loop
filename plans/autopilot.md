@@ -457,6 +457,43 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **DECIDED FOR THE OPERATOR, TO CONFIRM (the operator asleep since ~00:00 12-31; their rule: the option that changes least and keeps sessions running):**
+  (none yet)
+- **12-31 ~00:00 THE OPERATOR (a bare paste), verbatim. READ THIS FIRST: the go for the merge and the rounds, given in advance (asleep):**
+  > GO, given in advance: I will be asleep. Act on this without waiting for me.
+  >
+  > THE GO FOR THE MERGE
+  > When builds 1, 2 and 3 are ready: run every check of each build and the trial merge of all
+  > three. On the merged tree run again: both-agree's off check, test_change_fixed, check_two and
+  > the page checks. With Flash-Next loaded, replay the two new supervisor questions on stored
+  > states: both must give valid answers.
+  > If all pass: one pause, merge, deploy, then round 1. No further word from me is needed.
+  > If a build fails a check, leave that build out and go on with the rest:
+  > - build 3 out: round 1 runs without both-agree.
+  > - build 2 out: one session at a time, long-cable-multi-flow first, then long-cable-explore.
+  > - build 1 out: long-cable-explore only.
+  > If a check fails after the merge: put everything back as it was and run long-cable-explore
+  > on the old setup.
+  >
+  > THE ROUNDS (this replaces "start the same two again")
+  > Round 1: Flash-Next, long-cable-multi-flow and long-cable-explore side by side, both-agree on.
+  > Round 2, by itself when round 1 ends: the same two questions and switches on a new model.
+  > Which one: from the model-look table, the model whose three answers were all valid; if both
+  > were, the faster writer; if neither was, repeat round 1 on Flash-Next. Serve it as in the
+  > look (one GPU, 131,072). If that leaves room for one session at a time, run
+  > long-cable-explore first, then long-cable-multi-flow. If its first session ends without a
+  > report, put Flash-Next back with boot.sh's exact line and go on with round 1's questions.
+  > After round 2: Flash-Next back the same way, and keep the GPUs busy with round 1's two
+  > questions until I say stop. Reported and scored like s214; nothing in counts.jsonl.
+  >
+  > WHILE I SLEEP
+  > If a session ends within 10 minutes of its start or with a Traceback: start that question
+  > once more with both-agree off. If that fails too, leave it and keep the rest running.
+  > If you need a choice I did not make: take the option that changes least and keeps sessions
+  > running, write it at the top of "## Next" as "decided for the operator, to confirm", and go
+  > on. Stop and wait for me only for: compare-3's brief, key or scores; the hold-out key;
+  > deleting anything; merging something whose check failed.
+  > At 10:30 report everything that has ended, and every choice you made for me.
 - **12-30 ~23:15 THE OPERATOR (a bare paste), verbatim. READ THIS FIRST: it adds to ~23:00 below and replaces its "WHEN s214 ENDS" part B (no long-cable-explore restart):**
   > GO. This adds to my 23:00 message and replaces part B of its "WHEN s214 ENDS". The build of
   > the 23:00 message goes on as it is.
