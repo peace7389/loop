@@ -210,7 +210,7 @@ def table(out):
     for p in picks:
         k = f"{p['session']}/{p['n']}"
         r = res.get(k)
-        new = "" if not res else (f"{'-':>7} {'-':>7} {'-':6} {'-':>6} {r.get('error', 'not sent')[:60]} | " if not r or r.get("error") else
+        new = "" if not res else (f"{'-':>7} {'-':>7} {'-':6} {'-':>6} {(r or {}).get('error', 'not sent')[:60]} | " if not r or r.get("error") else
                                   f"{r['read']:>7} {r['written']:>7} {str(r['ended']):6} {r['seconds']:>6} {str(r['json']):5} {(r['form_check'] or 'holds')[:28]} | ")
         print(f"{k:9} {p['agent']:10} {str(p['step']):7} | {p['read']:>22} {p['written']:>7} {str(p['ended']):6} {p['seconds']:>6} | {new}{p['why']}")
 

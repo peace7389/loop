@@ -448,6 +448,34 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **12-30 ~20:58 THE OPERATOR (a bare paste), verbatim. READ THIS FIRST (with the 20:39 GO below):**
+  > 1. Stop the replay now and report the calls that are done. Then go on with the steps as
+  >    written: Flash-Next back, then F2, F1, F2, F1. The rest of the replay waits for my word.
+  > 2. Before you end each reply tonight: make sure the waiter for the running session is armed
+  >    and the next start is prepared, as on 12-15.
+  >
+  > Once the first session is running, and only if it delays nothing above:
+  > 3. Five more fan-in runs, to find why the senders inside the site starve in P2. Base: P2 at
+  >    1,000 km with the corrected headroom (leaves share 3.85 MB). Each run changes one thing:
+  >    a. only the 4 senders inside the site    b. only the 8 senders from the other site
+  >    c. ccMode dctcp    d. routing ecmp    e. cable 100 km, headroom as each port needs
+  >    Report per sender group: goodput in 50 ms steps, notices received, and what limits it.
+  >    Facts only; say where a cause is measured and where it is your reading.
+  > 4. Prepare the fan-in traffic choice for the simulator on a branch, with its checks (a default
+  >    run stays the same byte for byte). It should produce P2, and P2 beside the ordinary flows.
+  >    Do not merge and do not deploy: the live program stays untouched until I say go.
+
+  Done: replay stopped 20:56:33 (3 of its 10 calls done: checks/model_trial/qwen3.8-27b/results.json; the other 7 wait for the
+  operator's word). Qwen3.8-27B stopped 20:57:04 (server counters kept: ~/research/tools/model_trial/qwen27b_metrics_at_stop.txt).
+  Qwen3.8-Flash-Next back 21:02:55 with boot.sh's own line: its start settings are byte for byte the 12-21 start's (the server that
+  ran until 20:06 today), 536,972 tokens of room, 4.10x. s214 = F2 (long-cable-explore) started 21:03:01 by
+  checks/explore_sessions/start_session.py (the page server's own start call, current_setup.json with only the brief replaced; its
+  switches equal s212's but for budget 14), committer snap-s214, waiter armed. THE NEXT START IS PREPARED by tmux `fchain`
+  (checks/explore_sessions/chain.py): when the running F session ends it waits a minute and starts the other F brief; it holds on a
+  Traceback, an end within 10 min, a refused start, or checks/explore_sessions/STOP (create STOP when the operator says stop; never
+  start an F session by hand while fchain runs). PAUSE stays the whole time. Before ending each reply tonight: wait.sh armed for the
+  running session (a Claude background task) and fchain up.
+  Exploratory sessions (not scored, not filed, no counts.jsonl rows): s214 F2 started 21:03.
 - **12-30 ~20:39 THE OPERATOR (a bare paste: "GO ... Act on it."; it replaces the two follow-ups sent under "Review this"), verbatim. READ THIS FIRST: it changes part A below (no trial tonight).**
   > GO. This replaces my two follow-ups sent under "Review this" (20:28 and the one after). Act on it.
   >
