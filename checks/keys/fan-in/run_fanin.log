@@ -1,0 +1,61 @@
+20:12:35 started check_ref_1000km_300ms (pid 993895)
+20:16:31 ended check_ref_1000km_300ms: exit 0, 235.2 s, largest memory 1072.0 MB; 0 still running
+20:16:31 --flows check 2026-12-30 20:16: the reference run's own 16 flows (sessions/s078/runs/r001/flows.txt) through --flows, against sessions/s212/runs/r001 (the same settings, its probe from the harness's listening run): IDENTICAL; flows.csv: the same; flows.txt: the same; goodput.csv: the same; metrics.json: the same; params.json: the same; ports.csv: the same; probe.csv: the same; probe.json: the same; run_info.txt: the same; series.csv: the same; summary.json: the same; topology.txt: the same
+20:17:45 started P1_1km (pid 1001129)
+20:17:45 started P1_100km (pid 1001130)
+20:17:45 started P1_1000km (pid 1001131)
+20:17:48 lists written; P1: 192 flows, 192 different sender-receiver pairs, no pair twice; P2: 12 flows, 12 different sender-receiver pairs, no pair twice; P3: 3 flows, 3 different sender-receiver pairs, no pair twice; P4: 28 flows, 28 different sender-receiver pairs, no pair twice; P5: 19 flows, 19 different sender-receiver pairs, no pair twice
+20:17:48 started P2_1km (pid 1001188)
+20:17:48 started P2_100km (pid 1001189)
+20:17:48 started P2_1000km (pid 1001190)
+20:17:48 started P3_1km (pid 1001191)
+20:17:48 started P3_100km (pid 1001192)
+20:17:48 started P3_1000km (pid 1001193)
+20:17:48 started P4_1km (pid 1001194)
+20:17:48 started P4_100km (pid 1001195)
+20:17:48 started P4_1000km (pid 1001196)
+20:17:48 started P5_1km (pid 1001197)
+20:17:48 started P5_100km (pid 1001198)
+20:17:48 started P5_1000km (pid 1001199)
+20:17:48 started P2_1000km_headroom (pid 1001200)
+20:17:48 started P3_1000km_headroom (pid 1001201)
+20:17:48 started P4_1000km_headroom (pid 1001203)
+20:17:48 started P5_1000km_headroom (pid 1001204)
+20:17:48 started P2_1km_ecmp (pid 1001205)
+20:17:48 started P2_1000km_ecmp (pid 1001206)
+20:17:48 started P4_1km_ecmp (pid 1001207)
+20:17:48 started P4_1000km_ecmp (pid 1001208)
+20:17:58 ended P3_1000km: exit 0, 10.1 s, largest memory 436.0 MB; 22 still running
+20:18:08 ended P3_1000km_headroom: exit 0, 20.2 s, largest memory 322.0 MB; 21 still running
+20:18:20 ended P3_100km: exit 0, 32.2 s, largest memory 324.0 MB; 20 still running
+20:18:25 ended P3_1km: exit 0, 36.9 s, largest memory 344.0 MB; 19 still running
+20:18:41 ended P2_1000km: exit 0, 53.2 s, largest memory 722.0 MB; 18 still running
+20:18:52 ended P2_1000km_ecmp: exit 0, 64.2 s, largest memory 764.0 MB; 17 still running
+20:19:09 ended P2_1000km_headroom: exit 0, 81.5 s, largest memory 444.0 MB; 16 still running
+20:19:46 ended P2_1km_ecmp: exit 0, 118.0 s, largest memory 474.0 MB; 15 still running
+20:19:47 ended P2_1km: exit 0, 119.4 s, largest memory 478.0 MB; 14 still running
+20:19:52 ended P2_100km: exit 0, 123.8 s, largest memory 458.0 MB; 13 still running
+20:21:39 ended P5_1000km: exit 0, 231.2 s, largest memory 1340.0 MB; 12 still running
+20:21:44 ended P4_1000km_ecmp: exit 0, 236.5 s, largest memory 1246.0 MB; 11 still running
+20:22:44 ended P4_1000km: exit 0, 295.7 s, largest memory 1538.0 MB; 10 still running
+20:22:59 ended P4_1000km_headroom: exit 0, 311.0 s, largest memory 856.0 MB; 9 still running
+20:23:05 ended P1_1000km: exit 0, 320.0 s, largest memory 3594.0 MB; 8 still running
+20:23:39 ended P4_1km_ecmp: exit 0, 350.8 s, largest memory 870.0 MB; 7 still running
+20:24:11 draw lists written: P2_draw2, P2_draw3, P3_draw2, P3_draw3
+20:24:11 started P2_1000km_draw2 (pid 1009348)
+20:24:12 started P2_1000km_draw3 (pid 1009349)
+20:24:12 started P3_1000km_draw2 (pid 1009350)
+20:24:12 started P3_1000km_draw3 (pid 1009351)
+20:24:16 ended P5_1000km_headroom: exit 0, 387.9 s, largest memory 1000.0 MB; 6 still running
+20:24:22 ended P3_1000km_draw3: exit 0, 10.1 s, largest memory 440.0 MB; 3 still running
+20:24:22 ended P3_1000km_draw2: exit 0, 10.2 s, largest memory 442.0 MB; 2 still running
+20:24:56 ended P2_1000km_draw2: exit 0, 44.6 s, largest memory 942.0 MB; 1 still running
+20:25:05 ended P2_1000km_draw3: exit 0, 53.4 s, largest memory 738.0 MB; 0 still running
+20:25:05 all 4 runs of draws ended
+20:25:19 ended P4_1km: exit 0, 450.9 s, largest memory 1028.0 MB; 5 still running
+20:25:29 ended P5_1km: exit 0, 461.2 s, largest memory 1004.0 MB; 4 still running
+20:26:20 ended P4_100km: exit 0, 511.8 s, largest memory 1000.0 MB; 3 still running
+20:26:28 ended P5_100km: exit 0, 520.4 s, largest memory 946.0 MB; 2 still running
+20:27:19 ended P1_1km: exit 0, 574.0 s, largest memory 1204.0 MB; 1 still running
+20:27:20 ended P1_100km: exit 0, 575.4 s, largest memory 1072.0 MB; 0 still running
+20:27:20 all 23 runs of core,headroom,ecmp ended

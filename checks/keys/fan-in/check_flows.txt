@@ -1,0 +1,13 @@
+--flows check 2026-12-30 20:16: the reference run's own 16 flows (sessions/s078/runs/r001/flows.txt) through --flows, against sessions/s212/runs/r001 (the same settings, its probe from the harness's listening run): IDENTICAL
+flows.csv: the same
+flows.txt: the same
+goodput.csv: the same
+metrics.json: the same
+params.json: the same
+ports.csv: the same
+probe.csv: the same
+probe.json: the same
+run_info.txt: the same
+series.csv: the same
+summary.json: the same
+topology.txt: the same

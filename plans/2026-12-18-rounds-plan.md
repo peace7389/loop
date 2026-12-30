@@ -675,3 +675,55 @@ Where the plan as it stands differs (nothing above is changed by this section):
 - §1.7: a reason of the report that the last round did not test is labelled "not tested in the last round" and not refused; the rule
   asks for no idea without verification.
 - §1.4: details of a run or a component are given on request; the rule asks that one component's detailed behaviour is checked.
+
+### 10a. A fourth condition, from the same meeting (added 12-30 at the operator's word; NOT YET DECIDED: nothing decided, nothing built)
+
+The operator, 12-30 ~20:10: "Add to the rounds plan, section 10, still NOT YET DECIDED, one condition from the same meeting: when the AI
+finds something at one value of a setting, it should also test other values, including the extremes, to find what happens there and why."
+
+The four conditions as candidates (none is a rule yet): 1. no finding without an explanation; 2. no idea without verification; 3. one
+component's detailed behaviour checked; 4. no finding at a single value: for each setting a session changed, how many values it ran, and
+whether both ends of the allowed range were among them.
+
+What the records allow to count, sessions s131-s212 with an end of their own (81; s139 and s213 stopped from outside are left out), by
+checks/explore_counts/count_conditions.py (reads only; counts.json beside it). [m] measured from stored files, [c] read from code, [e] estimated.
+- How they ended [m]: 70 by the budget (12 simulations used, then 2 free turns and a report-only turn), 8 by the model's done in a free turn
+  after the budget was used, 3 by the model's done with budget left. None by the ledger limit, none by the window.
+- 1 [m]: the harness records every finding (finding) and, at the end, each one's state (findings_end): 1,504 findings (1,198 the
+  supervisor's, 306 the researcher's); at the end 110 closed by an idea, 10 the same as another, 235 parked, 1,149 still open (working or
+  unresolved). Open at the end per session: median 14 (0 to 28); 3 of 81 sessions ended with none open. Not recorded: whether a closing idea
+  was itself tested (a close may rest on an untested idea), and whether "parked" is an explanation.
+- 2 [m]: the final report's ideas list (the harness's, with --ideas on) gives each idea's standing: 498 tested, 787 not tested, 564 given up,
+  42 shown by a reading, 6 contradicted by a reading. Not tested per report: median 9 (3 to 22); 0 of 81 reports had none. The report's
+  explanation (added.reasons) rests on 145 tested reasons, 62 not tested, 12 shown by a reading, 2 given up; the harness's untested share of the
+  explanation: median 0.033, 0 in 34 of 81 reports. Not recorded: nothing missing for a count; "verified" would need a definition (tested,
+  or shown by a reading too).
+- 3 [m]: the records hold each reading of one part's own record: probe requests (each switch port's and server's own columns with --records
+  on) in 79 of 81 sessions (median 5), the probe's series in 56, model-written instruments in 29 (52 answered without an error), readings shown
+  (shown_by_reading) in 81 (403). Not recorded: which component a reading was about as a field of its own (it is in the request's columns), and
+  whether a test about one component held or failed; "checked" has no record. A count would need a definition (e.g. a hypothesis whose rule
+  reads one named part's own record, with a ruling).
+- 4 [m]: 549 settings changed against each session's first run (per session median 7, 2 to 10); of 326 numbers, 248 were run at only two
+  values (the first run's and one other), 99 at both ends of the range the session may use (a knob's from the brief, a fixed setting's from
+  rdma.SAFE), 101 at the high end only, 36 at the low end only, 90 at neither; of 223 choices, 161 with every choice run. The main brief's
+  crossSiteKm was run at both ends in 55 of 55 sessions, but at a median of 2 values (1 and 1,000 km); the hold-out's at a median of 7 values;
+  the hold-out's reorderPkts at both ends in 0 of 24. Not recorded: which finding a setting's values belong to (a count per finding needs the
+  finding's setting, which a finding does not name as a field).
+- The window [m]: the researcher's largest request per session median 94,269 tokens (71.9% of 131,072), max 116,145 (88.6%); the
+  supervisor's median 58,554 (44.7%), max 103,411 (78.9%). The request grows by about 5,500 tokens per simulation used and 6,500 per turn
+  (pooled line: 21,208 + 5,469 per simulation) [m]. At that rate it reaches 99,072 tokens, where the room for the answer falls below the
+  32,000 asked, at about 14 simulations; 115,072, below the 16,000 allowed for the part before the answer, at about 17; the window at about 20
+  [e]. The ledger limit of 100,000 tokens (the rendered ledger, the bulk of the request) falls at about 16-17 [e]. Under today's budget of 12
+  the budget ends the session first; a rule that asks for more simulations runs into the window and the ledger limit at about 14-17.
+
+How a session ends today [c] (harness/loop.py): the researcher ends it by giving the final report with done = true, in any turn; otherwise
+the harness ends it: after the 12th simulation, 2 free turns and one turn that takes only the report; also after 3 turns in a row without a
+usable answer, a rendered ledger over 100,000 tokens, or an error. The harness may hold a report back once per session (WAIT: a tested
+hypothesis without a ruling, tested guesses not looked at again, guesses marked worth verifying without a hypothesis), then takes it as it
+comes. The supervisor has no part in the ending: it is not asked whether the session may end and cannot hold a report back; near the end it
+only answers A4 (whether a ruling settles an open question the report names as the same claim), and its open findings go to the report's
+appendix.
+
+The smallest change asked for (the operator, 12-30: "the smallest change that makes a session end only when the researcher and the
+supervisor both agree that the four conditions of part C hold, and that makes the report name openly what fails them"): a design only,
+nothing built, in the reply of 12-30 and the criteria-page plan (plans/2026-12-30-criteria-page-plan.md).

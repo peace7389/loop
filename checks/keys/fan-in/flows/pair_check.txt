@@ -1,0 +1,5 @@
+P1: 192 flows, 192 different sender-receiver pairs, no pair twice
+P2: 12 flows, 12 different sender-receiver pairs, no pair twice
+P3: 3 flows, 3 different sender-receiver pairs, no pair twice
+P4: 28 flows, 28 different sender-receiver pairs, no pair twice
+P5: 19 flows, 19 different sender-receiver pairs, no pair twice

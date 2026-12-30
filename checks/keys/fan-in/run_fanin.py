@@ -84,7 +84,44 @@ def plan():
     for p in ("P2", "P4"):
         for km in (1, 1000):
             runs[f"{p}_{km}km_ecmp"] = {"group": "ecmp", "pattern": p, "km": km, "change": {"routing": "ecmp"}}
+    for p in ("P2", "P3"):   # contrast 1: two more draws of the fan-in flows' start times (trafficSeed 2 and 3 of the program's own generator)
+        for seed in DRAWS:
+            runs[f"{p}_1000km_draw{seed}"] = {"group": "draws", "pattern": p, "km": 1000, "change": {}, "list": f"{p}_draw{seed}"}
     return b, runs
+
+
+DRAWS = (2, 3)
+
+
+def draw_lists():
+    """Contrast 1's flow lists: P2 and P3 with the fan-in flows' starts drawn as the generator draws them for trafficSeed 2 and 3. The program's
+    own generator writes them: it is started with all_to_all and that seed (everything else as the reference run) into draws/seed<N>/, and stopped
+    as soon as its flows.txt holds all its lines (the list is written before the simulation starts); the first 12 starts go to P2, the first 3 to P3,
+    as for seed 1."""
+    b = base()
+    for seed in DRAWS:
+        out = HERE / "draws" / f"seed{seed}"
+        if not (out / "flows.txt").is_file():
+            out.mkdir(parents=True, exist_ok=True)
+            cmd = rdma.command({**b, "traffic": "all_to_all", "trafficSeed": seed}, out)
+            proc = subprocess.Popen(["nice", "-n", "19"] + cmd, cwd=out, env={"LD_LIBRARY_PATH": str(rdma.LIB)}, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+            for _ in range(600):
+                if (out / "flows.txt").is_file() and len(flow_lines(out / "flows.txt")) == 192:
+                    break
+                time.sleep(0.5)
+            proc.terminate()
+            proc.wait()
+            for f in out.iterdir():   # only the list and the settings are kept
+                if f.name not in ("flows.txt", "params.json"):
+                    f.unlink() if f.is_file() else shutil.rmtree(f)
+        starts = [l.split()[3] for l in flow_lines(out / "flows.txt")]
+        if len(starts) != 192:
+            sys.exit(f"draws/seed{seed}/flows.txt holds {len(starts)} flows, not 192")
+        for p, pairs in FANIN.items():
+            ls = [f"{s} {d} {SIZE} {starts[i]}" for i, (s, d) in enumerate(pairs)]
+            (LISTS / f"{p}_draw{seed}.txt").write_text(f"# {p} with the fan-in starts of trafficSeed {seed}: the first values of the program's own all_to_all list for that seed "
+                                                       f"(draws/seed{seed}/flows.txt)\n{len(ls)}\n# src dst size_bytes start_us\n" + "\n".join(ls) + "\n")
+    say("draw lists written: " + ", ".join(f"{p}_draw{s}" for p in FANIN for s in DRAWS))
 
 
 def opts_of(b, r):
@@ -219,9 +256,11 @@ def run(sel):
             if not lists():
                 say("a pair appears twice: the runs that use a hand-written list are not started")
                 later = []
+        if any(runs[n].get("list") for n in later):
+            draw_lists()
         for n in later:
             r = runs[n]
-            proc, t0, log = start(n, opts_of(b, r), flows=LISTS / f"{r['pattern']}.txt")
+            proc, t0, log = start(n, opts_of(b, r), flows=LISTS / f"{r.get('list') or r['pattern']}.txt")
             jobs[proc.pid] = (n, t0, log)
     wait_all(jobs)
     say(f"all {len(names)} runs of {sel} ended")

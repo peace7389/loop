@@ -1,0 +1,6 @@
+# P3 with the fan-in starts of trafficSeed 3: the first values of the program's own all_to_all list for that seed (draws/seed3/flows.txt)
+3
+# src dst size_bytes start_us
+5 0 2000000000 5587.66
+8 0 2000000000 1957.64
+12 0 2000000000 5902.41

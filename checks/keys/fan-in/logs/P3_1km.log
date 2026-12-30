@@ -1,0 +1,12 @@
+longcable: 24 nodes, 32 links, 3 flows, max RTT 21.668 us, running 600 ms
+longcable: 10% (60 ms simulated, 3 s wall)
+longcable: 20% (120 ms simulated, 7 s wall)
+longcable: 30% (180 ms simulated, 10 s wall)
+longcable: 40% (240 ms simulated, 14 s wall)
+longcable: 50% (300 ms simulated, 17 s wall)
+longcable: 60% (360 ms simulated, 21 s wall)
+longcable: 70% (420 ms simulated, 25 s wall)
+longcable: 80% (480 ms simulated, 29 s wall)
+longcable: 90% (540 ms simulated, 32 s wall)
+longcable: goodput 23.5184 Gb/s of 23.7643 possible (98.9656 %), drops 0, resent 0 % -> /home/chunguck.kim/project/checks/keys/fan-in/runs/P3_1km/summary.json
+longcable: done in 36 s wall

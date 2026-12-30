@@ -1,0 +1,10482 @@
+[
+ {
+  "sid": "s131",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 15,
+  "simulations": 12,
+  "findings": 22,
+  "findings_status": {
+   "working": 21,
+   "closed": 1
+  },
+  "findings_by": {
+   "model": 4,
+   "supervisor": 18
+  },
+  "ideas": {
+   "tested": 7,
+   "not tested": 12,
+   "given up": 6,
+   "shown by a reading": 1
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 2
+  },
+  "requests": {
+   "measure": 47,
+   "probe": 3,
+   "series": 24,
+   "series_probe": 3,
+   "instrument": 1
+  },
+  "instruments_built": 1,
+  "shown_by_reading": 2,
+  "changed": {
+   "feedbackRouting": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": true,
+    "run": [
+     "data",
+     "short",
+     "hash"
+    ]
+   },
+   "simTimeMs": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     300,
+     600,
+     1000
+    ]
+   },
+   "measureFromMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 10,
+    "hi": 200,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     400
+    ]
+   },
+   "seed": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000000,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     1,
+     2
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "timely",
+     "dctcp"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 103735,
+   "supervisor": 63066
+  }
+ },
+ {
+  "sid": "s132",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 10,
+  "simulations": 12,
+  "findings": 22,
+  "findings_status": {
+   "working": 16,
+   "closed": 2,
+   "parked": 4
+  },
+  "findings_by": {
+   "model": 5,
+   "supervisor": 17
+  },
+  "ideas": {
+   "shown by a reading": 1,
+   "given up": 6,
+   "tested": 9,
+   "not tested": 15
+  },
+  "untested_share": 0.15756,
+  "reasons_standing": {
+   "tested": 2,
+   "not tested": 1
+  },
+  "requests": {
+   "series": 33,
+   "measure": 15,
+   "probe": 4,
+   "series_probe": 7
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 4,
+  "changed": {
+   "holdSender": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "yes",
+     "no"
+    ]
+   },
+   "window": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "headroom": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "per_cable_capped",
+     "fixed"
+    ]
+   },
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     1600,
+     6144
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "measureFromMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 10,
+    "hi": 200,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     400
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "dctcp",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 105742,
+   "supervisor": 101785
+  }
+ },
+ {
+  "sid": "s133",
+  "brief": "long-cable-length",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 9,
+  "simulations": 12,
+  "findings": 18,
+  "findings_status": {
+   "closed": 1,
+   "working": 16,
+   "unresolved": 1
+  },
+  "findings_by": {
+   "model": 4,
+   "supervisor": 14
+  },
+  "ideas": {
+   "given up": 5,
+   "tested": 7,
+   "not tested": 6
+  },
+  "untested_share": 0.0311,
+  "reasons_standing": {
+   "tested": 2,
+   "not tested": 1
+  },
+  "requests": {
+   "measure": 23,
+   "series": 9,
+   "probe": 6,
+   "series_probe": 1
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 1,
+  "changed": {
+   "crossSiteKm": {
+    "values": 7,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     100.0,
+     200.0,
+     300.0,
+     350.0,
+     400.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "adaptive_short"
+    ]
+   },
+   "reorderPkts": {
+    "values": 3,
+    "from": "knob",
+    "kind": "number",
+    "lo": 0,
+    "hi": 8192,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     2048,
+     4096,
+     8192
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 88001,
+   "supervisor": 64289
+  }
+ },
+ {
+  "sid": "s134",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 9,
+  "simulations": 12,
+  "findings": 14,
+  "findings_status": {
+   "working": 7,
+   "parked": 6,
+   "unresolved": 1
+  },
+  "findings_by": {
+   "model": 5,
+   "supervisor": 9
+  },
+  "ideas": {
+   "tested": 8,
+   "given up": 3,
+   "not tested": 6
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 3
+  },
+  "requests": {
+   "series": 15,
+   "measure": 41,
+   "probe": 1,
+   "instrument": 2
+  },
+  "instruments_built": 2,
+  "shown_by_reading": 5,
+  "changed": {
+   "feedbackRouting": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "data",
+     "short"
+    ]
+   },
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     1600,
+     6144
+    ]
+   },
+   "ewmaGain": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0.0039,
+    "hi": 0.5,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     0.0039,
+     0.0625
+    ]
+   },
+   "simTimeMs": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     300,
+     600,
+     1000
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "timely",
+     "dctcp"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 87720,
+   "supervisor": 50410
+  }
+ },
+ {
+  "sid": "s135",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 11,
+  "simulations": 12,
+  "findings": 13,
+  "findings_status": {
+   "working": 10,
+   "closed": 2,
+   "parked": 1
+  },
+  "findings_by": {
+   "model": 2,
+   "supervisor": 11
+  },
+  "ideas": {
+   "tested": 8,
+   "given up": 7,
+   "not tested": 7
+  },
+  "untested_share": 0.038,
+  "reasons_standing": {
+   "tested": 2,
+   "not tested": 1
+  },
+  "requests": {
+   "measure": 56,
+   "probe": 2,
+   "series": 4,
+   "series_probe": 2,
+   "metrics": 2,
+   "instrument": 1
+  },
+  "instruments_built": 1,
+  "shown_by_reading": 4,
+  "changed": {
+   "holdSender": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "yes",
+     "no"
+    ]
+   },
+   "headroom": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "per_cable_capped",
+     "fixed"
+    ]
+   },
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     1600,
+     6144
+    ]
+   },
+   "minRateMbps": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 1,
+    "hi": 25000,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     100,
+     10000,
+     25000
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "measureFromMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 10,
+    "hi": 200,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     300
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "timely",
+     "dctcp"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 94777,
+   "supervisor": 48736
+  }
+ },
+ {
+  "sid": "s136",
+  "brief": "long-cable-length",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 10,
+  "simulations": 12,
+  "findings": 15,
+  "findings_status": {
+   "closed": 1,
+   "working": 6,
+   "parked": 8
+  },
+  "findings_by": {
+   "model": 6,
+   "supervisor": 9
+  },
+  "ideas": {
+   "tested": 5,
+   "not tested": 9,
+   "given up": 6
+  },
+  "untested_share": 0.106466,
+  "reasons_standing": {
+   "not tested": 2
+  },
+  "requests": {
+   "probe": 8,
+   "measure": 38,
+   "series": 7
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 3,
+  "changed": {
+   "ecn": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "kminKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     400,
+     1200
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "measureFromMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 10,
+    "hi": 200,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     400
+    ]
+   },
+   "seed": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000000,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     1,
+     2
+    ]
+   },
+   "crossSiteKm": {
+    "values": 6,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     100.0,
+     200.0,
+     300.0,
+     400.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "adaptive_short"
+    ]
+   },
+   "reorderPkts": {
+    "values": 3,
+    "from": "knob",
+    "kind": "number",
+    "lo": 0,
+    "hi": 8192,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     2048,
+     4096,
+     8192
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 85675,
+   "supervisor": 54349
+  }
+ },
+ {
+  "sid": "s137",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 12,
+  "simulations": 12,
+  "findings": 18,
+  "findings_status": {
+   "working": 17,
+   "parked": 1
+  },
+  "findings_by": {
+   "model": 3,
+   "supervisor": 15
+  },
+  "ideas": {
+   "given up": 14,
+   "tested": 4,
+   "not tested": 11
+  },
+  "untested_share": 0.1227,
+  "reasons_standing": {
+   "not tested": 2,
+   "tested": 1
+  },
+  "requests": {
+   "series": 10,
+   "measure": 69,
+   "probe": 6,
+   "series_probe": 2
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 2,
+  "changed": {
+   "holdSender": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "yes",
+     "no"
+    ]
+   },
+   "kminKb": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600,
+     3200
+    ]
+   },
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1600,
+     6144
+    ]
+   },
+   "ewmaGain": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0.0039,
+    "hi": 0.5,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     0.0039,
+     0.0625
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "dctcp",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 94269,
+   "supervisor": 86530
+  }
+ },
+ {
+  "sid": "s138",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 8,
+  "simulations": 12,
+  "findings": 12,
+  "findings_status": {
+   "parked": 11,
+   "closed": 1
+  },
+  "findings_by": {
+   "model": 1,
+   "supervisor": 11
+  },
+  "ideas": {
+   "tested": 6,
+   "not tested": 9,
+   "given up": 4,
+   "shown by a reading": 1
+  },
+  "untested_share": 0.0367,
+  "reasons_standing": {
+   "tested": 2,
+   "not tested": 1
+  },
+  "requests": {
+   "series": 4,
+   "measure": 38,
+   "probe": 4,
+   "series_probe": 1
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 4,
+  "changed": {
+   "feedbackRouting": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "data",
+     "short"
+    ]
+   },
+   "ownNotice": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "yes",
+     "no"
+    ]
+   },
+   "kminKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600
+    ]
+   },
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1600,
+     6144
+    ]
+   },
+   "ewmaGain": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0.0039,
+    "hi": 0.5,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     0.0039,
+     0.0625
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "dctcp",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 91918,
+   "supervisor": 51512
+  }
+ },
+ {
+  "sid": "s140",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 10,
+  "simulations": 12,
+  "findings": 13,
+  "findings_status": {
+   "working": 12,
+   "closed": 1
+  },
+  "findings_by": {
+   "model": 4,
+   "supervisor": 9
+  },
+  "ideas": {
+   "not tested": 13,
+   "tested": 4,
+   "given up": 5,
+   "shown by a reading": 1
+  },
+  "untested_share": 0.033,
+  "reasons_standing": {
+   "tested": 2,
+   "not tested": 2
+  },
+  "requests": {
+   "measure": 42,
+   "series": 10,
+   "probe": 4,
+   "series_probe": 1
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 5,
+  "changed": {
+   "trafficSeed": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000000,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     1,
+     2
+    ]
+   },
+   "lossRecovery": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "ours",
+     "as_received"
+    ]
+   },
+   "window": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     1600,
+     6144
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "timely",
+     "dctcp"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 77178,
+   "supervisor": 48643
+  }
+ },
+ {
+  "sid": "s141",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 16,
+  "simulations": 12,
+  "findings": 23,
+  "findings_status": {
+   "working": 13,
+   "closed": 3,
+   "parked": 7
+  },
+  "findings_by": {
+   "model": 5,
+   "supervisor": 18
+  },
+  "ideas": {
+   "shown by a reading": 1,
+   "given up": 6,
+   "not tested": 11,
+   "tested": 4
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 3
+  },
+  "requests": {
+   "probe": 7,
+   "measure": 38,
+   "series": 22,
+   "series_probe": 2,
+   "instrument": 4
+  },
+  "instruments_built": 4,
+  "shown_by_reading": 7,
+  "changed": {
+   "kminKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600
+    ]
+   },
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     1600,
+     6000
+    ]
+   },
+   "minRateMbps": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 1,
+    "hi": 25000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     18000
+    ]
+   },
+   "ewmaGain": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0.0039,
+    "hi": 0.5,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     0.0039,
+     0.0625
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "dctcp",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 114790,
+   "supervisor": 57932
+  }
+ },
+ {
+  "sid": "s142",
+  "brief": "long-cable-length",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 13,
+  "simulations": 12,
+  "findings": 16,
+  "findings_status": {
+   "working": 14,
+   "parked": 1,
+   "unresolved": 1
+  },
+  "findings_by": {
+   "model": 4,
+   "supervisor": 12
+  },
+  "ideas": {
+   "tested": 5,
+   "given up": 8,
+   "not tested": 7
+  },
+  "untested_share": 0.111,
+  "reasons_standing": {
+   "tested": 2,
+   "not tested": 1
+  },
+  "requests": {
+   "measure": 66,
+   "probe": 6
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 3,
+  "changed": {
+   "minRateMbps": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 1,
+    "hi": 25000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     20000
+    ]
+   },
+   "rateOnFirstCnp": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0.01,
+    "hi": 1,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     0.5,
+     1
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "measureFromMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 10,
+    "hi": 200,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     400
+    ]
+   },
+   "crossSiteKm": {
+    "values": 6,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     100.0,
+     250.0,
+     300.0,
+     500.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "adaptive_short"
+    ]
+   },
+   "reorderPkts": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 0,
+    "hi": 8192,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     2048,
+     8192
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 89060,
+   "supervisor": 51531
+  }
+ },
+ {
+  "sid": "s143",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 10,
+  "simulations": 12,
+  "findings": 23,
+  "findings_status": {
+   "closed": 1,
+   "working": 12,
+   "parked": 7,
+   "same_as": 1,
+   "unresolved": 2
+  },
+  "findings_by": {
+   "model": 3,
+   "supervisor": 20
+  },
+  "ideas": {
+   "tested": 9,
+   "given up": 7,
+   "not tested": 14
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 3
+  },
+  "requests": {
+   "probe": 9,
+   "measure": 36,
+   "series": 13,
+   "series_probe": 6
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 3,
+  "changed": {
+   "headroom": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "per_cable_capped",
+     "fixed"
+    ]
+   },
+   "kminKb": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     400,
+     1200,
+     1500
+    ]
+   },
+   "kmaxKb": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     1600,
+     4096,
+     6144
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "dctcp",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 91723,
+   "supervisor": 77664
+  }
+ },
+ {
+  "sid": "s144",
+  "brief": "long-cable-compare-3",
+  "how": "done by the model",
+  "ended": "model's done in a free turn (budget used)",
+  "turns": 11,
+  "simulations": 12,
+  "findings": 14,
+  "findings_status": {
+   "closed": 1,
+   "working": 7,
+   "parked": 6
+  },
+  "findings_by": {
+   "model": 4,
+   "supervisor": 10
+  },
+  "ideas": {
+   "tested": 5,
+   "given up": 7,
+   "not tested": 6,
+   "shown by a reading": 1
+  },
+  "untested_share": 0.152677,
+  "reasons_standing": {
+   "not tested": 2,
+   "shown by a reading": 1
+  },
+  "requests": {
+   "measure": 35,
+   "series": 11,
+   "probe": 2,
+   "series_probe": 3
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 10,
+  "changed": {
+   "feedbackRouting": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "data",
+     "short"
+    ]
+   },
+   "kminKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     5,
+     400
+    ]
+   },
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     1600,
+     6144
+    ]
+   },
+   "pmax": {
+    "values": 4,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0,
+    "hi": 1,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     0.05,
+     0.2,
+     0.5,
+     1.0
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "dctcp",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 86068,
+   "supervisor": 48236
+  }
+ },
+ {
+  "sid": "s145",
+  "brief": "long-cable-length",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 15,
+  "simulations": 12,
+  "findings": 16,
+  "findings_status": {
+   "closed": 1,
+   "same_as": 2,
+   "working": 10,
+   "unresolved": 3
+  },
+  "findings_by": {
+   "model": 5,
+   "supervisor": 11
+  },
+  "ideas": {
+   "given up": 15,
+   "tested": 3,
+   "not tested": 8
+  },
+  "untested_share": 0.22,
+  "reasons_standing": {
+   "not tested": 3
+  },
+  "requests": {
+   "measure": 70,
+   "probe": 5,
+   "series": 5,
+   "instrument": 1
+  },
+  "instruments_built": 1,
+  "shown_by_reading": 6,
+  "changed": {
+   "avoidSameLeaf": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "yes",
+     "no"
+    ]
+   },
+   "startSpreadUs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0,
+    "hi": 100000,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     0,
+     10000
+    ]
+   },
+   "kminKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     300,
+     1000
+    ]
+   },
+   "crossSiteKm": {
+    "values": 6,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     100.0,
+     250.0,
+     300.0,
+     500.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "adaptive_short"
+    ]
+   },
+   "reorderPkts": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 0,
+    "hi": 8192,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     2048,
+     8192
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 105597,
+   "supervisor": 53094
+  }
+ },
+ {
+  "sid": "s146",
+  "brief": "long-cable-compare-3",
+  "how": "done by the model",
+  "ended": "model's done in a free turn (budget used)",
+  "turns": 10,
+  "simulations": 12,
+  "findings": 21,
+  "findings_status": {
+   "closed": 3,
+   "working": 16,
+   "same_as": 1,
+   "unresolved": 1
+  },
+  "findings_by": {
+   "model": 4,
+   "supervisor": 17
+  },
+  "ideas": {
+   "tested": 5,
+   "given up": 8,
+   "not tested": 13
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 3
+  },
+  "requests": {
+   "series": 26,
+   "probe": 9,
+   "measure": 24,
+   "series_probe": 9
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 2,
+  "changed": {
+   "ecn": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "kminKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600
+    ]
+   },
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1600,
+     6144
+    ]
+   },
+   "minRateMbps": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 1,
+    "hi": 25000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     10000,
+     20000
+    ]
+   },
+   "crossSiteKm": {
+    "values": 4,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     250.0,
+     500.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 3,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": false,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 94255,
+   "supervisor": 64256
+  }
+ },
+ {
+  "sid": "s147",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 15,
+  "simulations": 12,
+  "findings": 17,
+  "findings_status": {
+   "closed": 4,
+   "parked": 11,
+   "unresolved": 2
+  },
+  "findings_by": {
+   "model": 4,
+   "supervisor": 13
+  },
+  "ideas": {
+   "shown by a reading": 2,
+   "tested": 7,
+   "given up": 7,
+   "not tested": 5
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 2,
+   "shown by a reading": 1
+  },
+  "requests": {
+   "measure": 63,
+   "probe": 6,
+   "series": 14,
+   "series_probe": 3
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 10,
+  "changed": {
+   "feedbackRouting": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "data",
+     "short"
+    ]
+   },
+   "holdSender": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "yes",
+     "no"
+    ]
+   },
+   "ecn": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "simTimeMs": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     300,
+     600,
+     1000
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "timely",
+     "dctcp"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 91296,
+   "supervisor": 80393
+  }
+ },
+ {
+  "sid": "s148",
+  "brief": "long-cable-length",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 9,
+  "simulations": 12,
+  "findings": 13,
+  "findings_status": {
+   "closed": 1,
+   "working": 9,
+   "parked": 2,
+   "unresolved": 1
+  },
+  "findings_by": {
+   "model": 3,
+   "supervisor": 10
+  },
+  "ideas": {
+   "given up": 7,
+   "tested": 4,
+   "not tested": 4
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 2
+  },
+  "requests": {
+   "probe": 4,
+   "measure": 20,
+   "series": 8,
+   "series_probe": 2,
+   "instrument": 1
+  },
+  "instruments_built": 1,
+  "shown_by_reading": 1,
+  "changed": {
+   "rtxMode": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "go_back_n",
+     "selective_repeat"
+    ]
+   },
+   "holdSender": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "yes",
+     "no"
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     500
+    ]
+   },
+   "crossSiteKm": {
+    "values": 8,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     100.0,
+     150.0,
+     200.0,
+     300.0,
+     400.0,
+     700.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "adaptive_short"
+    ]
+   },
+   "reorderPkts": {
+    "values": 3,
+    "from": "knob",
+    "kind": "number",
+    "lo": 0,
+    "hi": 8192,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     2048,
+     4096,
+     8192
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 79644,
+   "supervisor": 49059
+  }
+ },
+ {
+  "sid": "s149",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 12,
+  "simulations": 12,
+  "findings": 22,
+  "findings_status": {
+   "closed": 2,
+   "working": 7,
+   "parked": 11,
+   "unresolved": 2
+  },
+  "findings_by": {
+   "model": 4,
+   "supervisor": 18
+  },
+  "ideas": {
+   "shown by a reading": 1,
+   "given up": 8,
+   "tested": 8,
+   "not tested": 6
+  },
+  "untested_share": 0.052,
+  "reasons_standing": {
+   "tested": 1,
+   "not tested": 1
+  },
+  "requests": {
+   "measure": 44,
+   "probe": 2,
+   "series": 11,
+   "series_probe": 1
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 8,
+  "changed": {
+   "window": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "minRateMbps": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 1,
+    "hi": 25000,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     100,
+     2500,
+     25000
+    ]
+   },
+   "ewmaGain": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0.0039,
+    "hi": 0.5,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     0.0078,
+     0.0625
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "measureFromMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 10,
+    "hi": 200,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     400
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "dctcp",
+     "hpcc",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 95693,
+   "supervisor": 58614
+  }
+ },
+ {
+  "sid": "s150",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 10,
+  "simulations": 12,
+  "findings": 12,
+  "findings_status": {
+   "parked": 10,
+   "closed": 2
+  },
+  "findings_by": {
+   "model": 2,
+   "supervisor": 10
+  },
+  "ideas": {
+   "tested": 7,
+   "not tested": 9,
+   "shown by a reading": 1,
+   "given up": 2
+  },
+  "untested_share": 0.043,
+  "reasons_standing": {
+   "tested": 2,
+   "not tested": 1
+  },
+  "requests": {
+   "series": 23,
+   "probe": 3,
+   "measure": 19,
+   "series_probe": 2
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 6,
+  "changed": {
+   "ecn": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "kminKb": {
+    "values": 4,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600,
+     2400,
+     3200
+    ]
+   },
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1600,
+     6144
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "timely",
+     "dctcp"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 90447,
+   "supervisor": 64803
+  }
+ },
+ {
+  "sid": "s151",
+  "brief": "long-cable-length",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 10,
+  "simulations": 12,
+  "findings": 14,
+  "findings_status": {
+   "working": 12,
+   "closed": 1,
+   "unresolved": 1
+  },
+  "findings_by": {
+   "model": 6,
+   "supervisor": 8
+  },
+  "ideas": {
+   "contradicted by a reading": 1,
+   "given up": 12,
+   "not tested": 5,
+   "shown by a reading": 1,
+   "tested": 1
+  },
+  "untested_share": 0.111,
+  "reasons_standing": {
+   "tested": 1,
+   "not tested": 2
+  },
+  "requests": {
+   "measure": 58,
+   "probe": 4
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 4,
+  "changed": {
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "crossSiteKm": {
+    "values": 7,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     100.0,
+     200.0,
+     300.0,
+     400.0,
+     500.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "adaptive_short"
+    ]
+   },
+   "reorderPkts": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 0,
+    "hi": 8192,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     4096,
+     8192
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 90838,
+   "supervisor": 61531
+  }
+ },
+ {
+  "sid": "s152",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 10,
+  "simulations": 12,
+  "findings": 19,
+  "findings_status": {
+   "working": 17,
+   "parked": 2
+  },
+  "findings_by": {
+   "model": 4,
+   "supervisor": 15
+  },
+  "ideas": {
+   "tested": 7,
+   "not tested": 13,
+   "given up": 2
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 3
+  },
+  "requests": {
+   "series": 11,
+   "measure": 48,
+   "probe": 4
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 1,
+  "changed": {
+   "feedbackRouting": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "data",
+     "short"
+    ]
+   },
+   "kminKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600
+    ]
+   },
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1600,
+     6144
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "measureFromMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 10,
+    "hi": 200,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     400
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "timely",
+     "dctcp"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 90282,
+   "supervisor": 50666
+  }
+ },
+ {
+  "sid": "s153",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 8,
+  "simulations": 12,
+  "findings": 23,
+  "findings_status": {
+   "working": 22,
+   "closed": 1
+  },
+  "findings_by": {
+   "model": 5,
+   "supervisor": 18
+  },
+  "ideas": {
+   "tested": 4,
+   "given up": 5,
+   "not tested": 9
+  },
+  "untested_share": 0.033,
+  "reasons_standing": {
+   "tested": 2,
+   "not tested": 1
+  },
+  "requests": {
+   "probe": 4,
+   "measure": 23,
+   "series": 19,
+   "series_probe": 6
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 3,
+  "changed": {
+   "feedbackRouting": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "data",
+     "short"
+    ]
+   },
+   "ecn": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "kminKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600
+    ]
+   },
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1600,
+     6144
+    ]
+   },
+   "ewmaGain": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0.0039,
+    "hi": 0.5,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     0.0039,
+     0.0625
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "dctcp",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 90161,
+   "supervisor": 48394
+  }
+ },
+ {
+  "sid": "s154",
+  "brief": "long-cable-length",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 13,
+  "simulations": 12,
+  "findings": 15,
+  "findings_status": {
+   "closed": 1,
+   "working": 14
+  },
+  "findings_by": {
+   "model": 4,
+   "supervisor": 11
+  },
+  "ideas": {
+   "tested": 4,
+   "given up": 7,
+   "not tested": 14,
+   "shown by a reading": 1
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 1,
+   "given up": 1
+  },
+  "requests": {
+   "measure": 48,
+   "probe": 7,
+   "instrument": 3,
+   "series": 10,
+   "metrics": 1
+  },
+  "instruments_built": 3,
+  "shown_by_reading": 10,
+  "changed": {
+   "kminKb": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     50,
+     400,
+     1600
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "crossSiteKm": {
+    "values": 6,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     100.0,
+     250.0,
+     300.0,
+     500.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "adaptive_short"
+    ]
+   },
+   "reorderPkts": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 0,
+    "hi": 8192,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     2048,
+     8192
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 94659,
+   "supervisor": 58020
+  }
+ },
+ {
+  "sid": "s155",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 10,
+  "simulations": 12,
+  "findings": 18,
+  "findings_status": {
+   "working": 15,
+   "closed": 1,
+   "parked": 2
+  },
+  "findings_by": {
+   "model": 6,
+   "supervisor": 12
+  },
+  "ideas": {
+   "tested": 8,
+   "given up": 3,
+   "not tested": 10,
+   "shown by a reading": 1
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "shown by a reading": 1,
+   "tested": 2
+  },
+  "requests": {
+   "series": 15,
+   "measure": 23,
+   "series_probe": 2
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 9,
+  "changed": {
+   "window": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "kminKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600
+    ]
+   },
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     1600,
+     3200
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "dctcp",
+     "hpcc",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 99679,
+   "supervisor": 70740
+  }
+ },
+ {
+  "sid": "s156",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 12,
+  "simulations": 12,
+  "findings": 23,
+  "findings_status": {
+   "closed": 1,
+   "working": 21,
+   "unresolved": 1
+  },
+  "findings_by": {
+   "model": 4,
+   "supervisor": 19
+  },
+  "ideas": {
+   "tested": 6,
+   "given up": 5,
+   "contradicted by a reading": 1,
+   "not tested": 8
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 4
+  },
+  "requests": {
+   "series": 7,
+   "measure": 44,
+   "probe": 6
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 5,
+  "changed": {
+   "reorderPkts": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0,
+    "hi": 262144,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     1000,
+     262144
+    ]
+   },
+   "holdSender": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "yes",
+     "no"
+    ]
+   },
+   "ecn": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "kminKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600
+    ]
+   },
+   "measureFromMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 10,
+    "hi": 200,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     100,
+     200
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "dctcp",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 95533,
+   "supervisor": 69458
+  }
+ },
+ {
+  "sid": "s157",
+  "brief": "long-cable-length",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 13,
+  "simulations": 12,
+  "findings": 16,
+  "findings_status": {
+   "closed": 3,
+   "working": 10,
+   "unresolved": 3
+  },
+  "findings_by": {
+   "model": 5,
+   "supervisor": 11
+  },
+  "ideas": {
+   "not tested": 9,
+   "given up": 9,
+   "tested": 5,
+   "contradicted by a reading": 1
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 2
+  },
+  "requests": {
+   "measure": 59,
+   "series": 10,
+   "probe": 8,
+   "series_probe": 2
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 2,
+  "changed": {
+   "minRateMbps": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 1,
+    "hi": 25000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     20000
+    ]
+   },
+   "ewmaGain": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0.0039,
+    "hi": 0.5,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     0.0039,
+     0.0625
+    ]
+   },
+   "crossSiteKm": {
+    "values": 6,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     5.0,
+     20.0,
+     100.0,
+     300.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "adaptive_short"
+    ]
+   },
+   "reorderPkts": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 0,
+    "hi": 8192,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     2048,
+     8192
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 95725,
+   "supervisor": 61936
+  }
+ },
+ {
+  "sid": "s158",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 12,
+  "simulations": 12,
+  "findings": 22,
+  "findings_status": {
+   "closed": 2,
+   "working": 18,
+   "parked": 2
+  },
+  "findings_by": {
+   "model": 3,
+   "supervisor": 19
+  },
+  "ideas": {
+   "given up": 4,
+   "tested": 7,
+   "not tested": 16,
+   "shown by a reading": 1
+  },
+  "untested_share": 0.099242,
+  "reasons_standing": {
+   "tested": 1,
+   "not tested": 2
+  },
+  "requests": {
+   "series": 6,
+   "measure": 61,
+   "probe": 5,
+   "series_probe": 1
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 5,
+  "changed": {
+   "kminKb": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600,
+     6144
+    ]
+   },
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1600,
+     6144
+    ]
+   },
+   "pmax": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0,
+    "hi": 1,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     0.05,
+     0.2
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "timely",
+     "dctcp"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 93713,
+   "supervisor": 47167
+  }
+ },
+ {
+  "sid": "s159",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 11,
+  "simulations": 12,
+  "findings": 21,
+  "findings_status": {
+   "closed": 2,
+   "working": 13,
+   "parked": 6
+  },
+  "findings_by": {
+   "model": 3,
+   "supervisor": 18
+  },
+  "ideas": {
+   "tested": 8,
+   "given up": 8,
+   "not tested": 9
+  },
+  "untested_share": 0.04,
+  "reasons_standing": {
+   "tested": 2,
+   "not tested": 1
+  },
+  "requests": {
+   "measure": 41,
+   "series": 9,
+   "probe": 1,
+   "series_probe": 3
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 5,
+  "changed": {
+   "holdSender": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "yes",
+     "no"
+    ]
+   },
+   "window": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "ecn": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "ewmaGain": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0.0039,
+    "hi": 0.5,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     0.0039,
+     0.0625
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "measureFromMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 10,
+    "hi": 200,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     100,
+     500
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "dctcp",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 93409,
+   "supervisor": 42181
+  }
+ },
+ {
+  "sid": "s160",
+  "brief": "long-cable-length",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 13,
+  "simulations": 12,
+  "findings": 16,
+  "findings_status": {
+   "closed": 1,
+   "working": 15
+  },
+  "findings_by": {
+   "model": 4,
+   "supervisor": 12
+  },
+  "ideas": {
+   "given up": 4,
+   "not tested": 13,
+   "tested": 5
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 2
+  },
+  "requests": {
+   "measure": 55,
+   "probe": 5,
+   "series": 4,
+   "series_probe": 1
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 6,
+  "changed": {
+   "startSpreadUs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0,
+    "hi": 100000,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     0,
+     10000
+    ]
+   },
+   "ecn": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     300,
+     1000
+    ]
+   },
+   "crossSiteKm": {
+    "values": 5,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     100.0,
+     200.0,
+     350.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "adaptive_short"
+    ]
+   },
+   "reorderPkts": {
+    "values": 3,
+    "from": "knob",
+    "kind": "number",
+    "lo": 0,
+    "hi": 8192,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     2048,
+     4096,
+     8192
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 94891,
+   "supervisor": 49632
+  }
+ },
+ {
+  "sid": "s161",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 10,
+  "simulations": 12,
+  "findings": 12,
+  "findings_status": {
+   "closed": 2,
+   "working": 9,
+   "parked": 1
+  },
+  "findings_by": {
+   "model": 3,
+   "supervisor": 9
+  },
+  "ideas": {
+   "shown by a reading": 1,
+   "given up": 8,
+   "tested": 2,
+   "not tested": 8
+  },
+  "untested_share": 0.025326,
+  "reasons_standing": {
+   "tested": 1,
+   "not tested": 1
+  },
+  "requests": {
+   "probe": 2,
+   "series": 15,
+   "measure": 32
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 5,
+  "changed": {
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     1600,
+     6144
+    ]
+   },
+   "minRateMbps": {
+    "values": 4,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 1,
+    "hi": 25000,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     100,
+     20000,
+     23000,
+     25000
+    ]
+   },
+   "ewmaGain": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0.0039,
+    "hi": 0.5,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     0.0039,
+     0.0625
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "measureFromMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 10,
+    "hi": 200,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     300
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "dctcp",
+     "hpcc",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 94455,
+   "supervisor": 65678
+  }
+ },
+ {
+  "sid": "s162",
+  "brief": "long-cable-compare-3",
+  "how": "done by the model",
+  "ended": "model's done, budget left",
+  "turns": 8,
+  "simulations": 11,
+  "findings": 18,
+  "findings_status": {
+   "working": 16,
+   "parked": 1,
+   "unresolved": 1
+  },
+  "findings_by": {
+   "model": 2,
+   "supervisor": 16
+  },
+  "ideas": {
+   "tested": 8,
+   "given up": 2,
+   "not tested": 5
+  },
+  "untested_share": 0.073,
+  "reasons_standing": {
+   "tested": 1,
+   "not tested": 1
+  },
+  "requests": {
+   "series": 15,
+   "measure": 19,
+   "probe": 6,
+   "series_probe": 2
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 3,
+  "changed": {
+   "feedbackRouting": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "data",
+     "short"
+    ]
+   },
+   "kminKb": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     200,
+     400,
+     800
+    ]
+   },
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     1600,
+     6000
+    ]
+   },
+   "pmax": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0,
+    "hi": 1,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     0.2,
+     1.0
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "dctcp",
+     "timely"
+    ]
+   }
+  },
+  "runs": 12,
+  "largest_request": {
+   "researcher": 89052,
+   "supervisor": 55603
+  }
+ },
+ {
+  "sid": "s163",
+  "brief": "long-cable-length",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 9,
+  "simulations": 12,
+  "findings": 19,
+  "findings_status": {
+   "closed": 1,
+   "working": 14,
+   "same_as": 1,
+   "unresolved": 3
+  },
+  "findings_by": {
+   "model": 3,
+   "supervisor": 16
+  },
+  "ideas": {
+   "given up": 11,
+   "not tested": 7,
+   "tested": 5
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 2
+  },
+  "requests": {
+   "probe": 7,
+   "series": 13,
+   "measure": 16,
+   "series_probe": 2
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 2,
+  "changed": {
+   "ecn": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "kminKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "crossSiteKm": {
+    "values": 6,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     50.0,
+     250.0,
+     300.0,
+     750.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "adaptive_short"
+    ]
+   },
+   "reorderPkts": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 0,
+    "hi": 8192,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     4096,
+     8192
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 82195,
+   "supervisor": 53636
+  }
+ },
+ {
+  "sid": "s164",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 12,
+  "simulations": 12,
+  "findings": 25,
+  "findings_status": {
+   "working": 23,
+   "unresolved": 2
+  },
+  "findings_by": {
+   "model": 5,
+   "supervisor": 20
+  },
+  "ideas": {
+   "tested": 10,
+   "given up": 5,
+   "not tested": 7
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 4
+  },
+  "requests": {
+   "series": 9,
+   "probe": 5,
+   "measure": 36,
+   "series_probe": 3
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 1,
+  "changed": {
+   "window": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "kminKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600
+    ]
+   },
+   "ewmaGain": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0.0039,
+    "hi": 0.5,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     0.0039,
+     0.0625
+    ]
+   },
+   "sampleFeedback": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "no",
+     "yes"
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "measureFromMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 10,
+    "hi": 200,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     400
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "dctcp",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 92650,
+   "supervisor": 47554
+  }
+ },
+ {
+  "sid": "s165",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 15,
+  "simulations": 12,
+  "findings": 26,
+  "findings_status": {
+   "working": 22,
+   "closed": 2,
+   "parked": 1,
+   "unresolved": 1
+  },
+  "findings_by": {
+   "model": 5,
+   "supervisor": 21
+  },
+  "ideas": {
+   "given up": 7,
+   "tested": 7,
+   "not tested": 16,
+   "shown by a reading": 1
+  },
+  "untested_share": 0.073,
+  "reasons_standing": {
+   "tested": 1,
+   "not tested": 1
+  },
+  "requests": {
+   "measure": 89,
+   "probe": 6,
+   "series": 2,
+   "instrument": 1
+  },
+  "instruments_built": 1,
+  "shown_by_reading": 8,
+  "changed": {
+   "feedbackRouting": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "data",
+     "short"
+    ]
+   },
+   "ecn": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "simTimeMs": {
+    "values": 4,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     300,
+     600,
+     700,
+     1000
+    ]
+   },
+   "measureFromMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 10,
+    "hi": 200,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     500
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "dctcp",
+     "hpcc",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 106239,
+   "supervisor": 50850
+  }
+ },
+ {
+  "sid": "s166",
+  "brief": "long-cable-length",
+  "how": "done by the model",
+  "ended": "model's done in a free turn (budget used)",
+  "turns": 13,
+  "simulations": 12,
+  "findings": 11,
+  "findings_status": {
+   "working": 11
+  },
+  "findings_by": {
+   "model": 2,
+   "supervisor": 9
+  },
+  "ideas": {
+   "given up": 8,
+   "not tested": 11,
+   "tested": 4,
+   "shown by a reading": 1
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 2
+  },
+  "requests": {
+   "measure": 39,
+   "probe": 8,
+   "series": 25,
+   "series_probe": 10,
+   "instrument": 3
+  },
+  "instruments_built": 3,
+  "shown_by_reading": 14,
+  "changed": {
+   "ecn": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "crossSiteKm": {
+    "values": 6,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     10.0,
+     100.0,
+     200.0,
+     300.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "adaptive_short"
+    ]
+   },
+   "reorderPkts": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 0,
+    "hi": 8192,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     2048,
+     8192
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 100426,
+   "supervisor": 77608
+  }
+ },
+ {
+  "sid": "s167",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 12,
+  "simulations": 12,
+  "findings": 25,
+  "findings_status": {
+   "closed": 2,
+   "parked": 22,
+   "unresolved": 1
+  },
+  "findings_by": {
+   "model": 4,
+   "supervisor": 21
+  },
+  "ideas": {
+   "given up": 7,
+   "not tested": 12,
+   "tested": 5
+  },
+  "untested_share": 0.017351,
+  "reasons_standing": {
+   "tested": 2,
+   "not tested": 1
+  },
+  "requests": {
+   "series": 23,
+   "measure": 37,
+   "probe": 6,
+   "series_probe": 2,
+   "instrument": 2
+  },
+  "instruments_built": 2,
+  "shown_by_reading": 7,
+  "changed": {
+   "minRateMbps": {
+    "values": 6,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 1,
+    "hi": 25000,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     100,
+     5000,
+     10000,
+     15000,
+     20000,
+     25000
+    ]
+   },
+   "simTimeMs": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     400,
+     600
+    ]
+   },
+   "measureFromMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 10,
+    "hi": 200,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     400
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "dctcp",
+     "hpcc",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 102363,
+   "supervisor": 70721
+  }
+ },
+ {
+  "sid": "s168",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 12,
+  "simulations": 12,
+  "findings": 25,
+  "findings_status": {
+   "closed": 2,
+   "working": 23
+  },
+  "findings_by": {
+   "model": 5,
+   "supervisor": 20
+  },
+  "ideas": {
+   "shown by a reading": 2,
+   "not tested": 17,
+   "tested": 8,
+   "given up": 5
+  },
+  "untested_share": 0.033,
+  "reasons_standing": {
+   "tested": 2,
+   "not tested": 1
+  },
+  "requests": {
+   "series": 26,
+   "measure": 38,
+   "probe": 7,
+   "series_probe": 9
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 13,
+  "changed": {
+   "feedbackRouting": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "data",
+     "short"
+    ]
+   },
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     1600,
+     6144
+    ]
+   },
+   "simTimeMs": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     300,
+     600,
+     1000
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "timely",
+     "dctcp"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 101213,
+   "supervisor": 75545
+  }
+ },
+ {
+  "sid": "s169",
+  "brief": "long-cable-length",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 8,
+  "simulations": 12,
+  "findings": 18,
+  "findings_status": {
+   "closed": 2,
+   "working": 14,
+   "unresolved": 2
+  },
+  "findings_by": {
+   "model": 5,
+   "supervisor": 13
+  },
+  "ideas": {
+   "given up": 10,
+   "not tested": 10,
+   "tested": 2
+  },
+  "untested_share": 0.111,
+  "reasons_standing": {
+   "tested": 1,
+   "not tested": 1
+  },
+  "requests": {
+   "measure": 28,
+   "instrument": 1,
+   "probe": 5,
+   "series": 6,
+   "series_probe": 3
+  },
+  "instruments_built": 1,
+  "shown_by_reading": 1,
+  "changed": {
+   "rtxMode": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "go_back_n",
+     "selective_repeat"
+    ]
+   },
+   "holdSender": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "yes",
+     "no"
+    ]
+   },
+   "crossSiteKm": {
+    "values": 7,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     10.0,
+     100.0,
+     200.0,
+     300.0,
+     400.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "adaptive_short"
+    ]
+   },
+   "reorderPkts": {
+    "values": 3,
+    "from": "knob",
+    "kind": "number",
+    "lo": 0,
+    "hi": 8192,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     2500,
+     4000,
+     8192
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 79680,
+   "supervisor": 61825
+  }
+ },
+ {
+  "sid": "s170",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 12,
+  "simulations": 12,
+  "findings": 24,
+  "findings_status": {
+   "working": 21,
+   "parked": 3
+  },
+  "findings_by": {
+   "model": 5,
+   "supervisor": 19
+  },
+  "ideas": {
+   "tested": 7,
+   "given up": 4,
+   "contradicted by a reading": 1,
+   "not tested": 8
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 3
+  },
+  "requests": {
+   "measure": 48,
+   "instrument": 4,
+   "probe": 9,
+   "series": 5,
+   "series_probe": 1
+  },
+  "instruments_built": 4,
+  "shown_by_reading": 4,
+  "changed": {
+   "kminKb": {
+    "values": 5,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600,
+     2400,
+     3200,
+     6144
+    ]
+   },
+   "kmaxKb": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1600,
+     2000,
+     6144
+    ]
+   },
+   "ewmaGain": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0.0039,
+    "hi": 0.5,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     0.0039,
+     0.0625
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "dctcp",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 81744,
+   "supervisor": 56519
+  }
+ },
+ {
+  "sid": "s171",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 16,
+  "simulations": 12,
+  "findings": 25,
+  "findings_status": {
+   "working": 21,
+   "closed": 1,
+   "parked": 1,
+   "unresolved": 2
+  },
+  "findings_by": {
+   "model": 5,
+   "supervisor": 20
+  },
+  "ideas": {
+   "shown by a reading": 1,
+   "tested": 7,
+   "given up": 11,
+   "not tested": 11
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 3
+  },
+  "requests": {
+   "series": 20,
+   "probe": 4,
+   "measure": 52
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 5,
+  "changed": {
+   "holdSender": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "yes",
+     "no"
+    ]
+   },
+   "pfc": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "on",
+     "off"
+    ]
+   },
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     1600,
+     6144
+    ]
+   },
+   "ewmaGain": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0.0039,
+    "hi": 0.5,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     0.0078,
+     0.0625
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     300,
+     1000
+    ]
+   },
+   "crossSiteKm": {
+    "values": 3,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     100.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "dctcp",
+     "hpcc",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 115235,
+   "supervisor": 61297
+  }
+ },
+ {
+  "sid": "s172",
+  "brief": "long-cable-length",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 12,
+  "simulations": 12,
+  "findings": 12,
+  "findings_status": {
+   "closed": 2,
+   "parked": 10
+  },
+  "findings_by": {
+   "model": 4,
+   "supervisor": 8
+  },
+  "ideas": {
+   "tested": 4,
+   "given up": 12,
+   "shown by a reading": 1,
+   "not tested": 5
+  },
+  "untested_share": 0.066,
+  "reasons_standing": {
+   "tested": 2,
+   "not tested": 1
+  },
+  "requests": {
+   "series": 4,
+   "measure": 34,
+   "probe": 5
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 5,
+  "changed": {
+   "ecn": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "pmax": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0,
+    "hi": 1,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     0,
+     0.2
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "crossSiteKm": {
+    "values": 6,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     100.0,
+     250.0,
+     350.0,
+     500.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "adaptive_short"
+    ]
+   },
+   "reorderPkts": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 0,
+    "hi": 8192,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     2048,
+     8192
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 95068,
+   "supervisor": 78901
+  }
+ },
+ {
+  "sid": "s173",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 13,
+  "simulations": 12,
+  "findings": 27,
+  "findings_status": {
+   "working": 24,
+   "closed": 1,
+   "parked": 2
+  },
+  "findings_by": {
+   "model": 4,
+   "supervisor": 23
+  },
+  "ideas": {
+   "given up": 12,
+   "not tested": 15,
+   "tested": 6
+  },
+  "untested_share": 0.1,
+  "reasons_standing": {
+   "not tested": 1,
+   "tested": 1
+  },
+  "requests": {
+   "series": 9,
+   "measure": 62,
+   "probe": 9,
+   "instrument": 2,
+   "series_probe": 4
+  },
+  "instruments_built": 2,
+  "shown_by_reading": 8,
+  "changed": {
+   "pfc": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "on",
+     "off_long"
+    ]
+   },
+   "kminKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     400,
+     1200
+    ]
+   },
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     1600,
+     4000
+    ]
+   },
+   "pmax": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0,
+    "hi": 1,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     0.0,
+     0.2
+    ]
+   },
+   "ewmaGain": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0.0039,
+    "hi": 0.5,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     0.0039,
+     0.0625
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "measureFromMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 10,
+    "hi": 200,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     100,
+     500
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "dctcp",
+     "hpcc",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 115090,
+   "supervisor": 56043
+  }
+ },
+ {
+  "sid": "s174",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 13,
+  "simulations": 12,
+  "findings": 23,
+  "findings_status": {
+   "working": 19,
+   "parked": 1,
+   "unresolved": 3
+  },
+  "findings_by": {
+   "model": 4,
+   "supervisor": 19
+  },
+  "ideas": {
+   "tested": 8,
+   "given up": 7,
+   "not tested": 11
+  },
+  "untested_share": 0.1,
+  "reasons_standing": {
+   "not tested": 1,
+   "tested": 2
+  },
+  "requests": {
+   "probe": 5,
+   "measure": 69,
+   "series": 5,
+   "series_probe": 1,
+   "instrument": 2
+  },
+  "instruments_built": 2,
+  "shown_by_reading": 6,
+  "changed": {
+   "startSpreadUs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0,
+    "hi": 100000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     10000,
+     50000
+    ]
+   },
+   "window": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": true,
+    "run": [
+     "auto",
+     "off",
+     "bdp"
+    ]
+   },
+   "ewmaGain": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0.0039,
+    "hi": 0.5,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     0.0039,
+     0.0625
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "dctcp",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 102395,
+   "supervisor": 56958
+  }
+ },
+ {
+  "sid": "s175",
+  "brief": "long-cable-length",
+  "how": "done by the model",
+  "ended": "model's done in a free turn (budget used)",
+  "turns": 9,
+  "simulations": 12,
+  "findings": 9,
+  "findings_status": {
+   "closed": 1,
+   "working": 7,
+   "unresolved": 1
+  },
+  "findings_by": {
+   "model": 3,
+   "supervisor": 6
+  },
+  "ideas": {
+   "given up": 8,
+   "tested": 5,
+   "not tested": 3
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 2
+  },
+  "requests": {
+   "series": 6,
+   "measure": 29,
+   "probe": 5
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 2,
+  "changed": {
+   "ecn": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "ewmaGain": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0.0039,
+    "hi": 0.5,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     0.0039,
+     0.0625
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "measureFromMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 10,
+    "hi": 200,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     400
+    ]
+   },
+   "crossSiteKm": {
+    "values": 7,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     100.0,
+     200.0,
+     250.0,
+     300.0,
+     500.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "adaptive_short"
+    ]
+   },
+   "reorderPkts": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 0,
+    "hi": 8192,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     2048,
+     8192
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 79847,
+   "supervisor": 60209
+  }
+ },
+ {
+  "sid": "s176",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 10,
+  "simulations": 12,
+  "findings": 20,
+  "findings_status": {
+   "parked": 18,
+   "closed": 1,
+   "unresolved": 1
+  },
+  "findings_by": {
+   "model": 4,
+   "supervisor": 16
+  },
+  "ideas": {
+   "tested": 9,
+   "given up": 3,
+   "not tested": 9
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 3
+  },
+  "requests": {
+   "measure": 40,
+   "probe": 4,
+   "series": 15,
+   "series_probe": 6
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 3,
+  "changed": {
+   "ownNotice": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "yes",
+     "no"
+    ]
+   },
+   "ecn": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     1600,
+     6144
+    ]
+   },
+   "minRateMbps": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 1,
+    "hi": 25000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     5000
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     300,
+     1000
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "dctcp",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 104453,
+   "supervisor": 76295
+  }
+ },
+ {
+  "sid": "s177",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 12,
+  "simulations": 12,
+  "findings": 16,
+  "findings_status": {
+   "working": 12,
+   "closed": 2,
+   "same_as": 1,
+   "parked": 1
+  },
+  "findings_by": {
+   "model": 5,
+   "supervisor": 11
+  },
+  "ideas": {
+   "given up": 5,
+   "tested": 9,
+   "contradicted by a reading": 1,
+   "not tested": 9,
+   "shown by a reading": 2
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 3,
+   "shown by a reading": 1
+  },
+  "requests": {
+   "probe": 2,
+   "measure": 50,
+   "series": 11
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 12,
+  "changed": {
+   "feedbackRouting": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "data",
+     "short"
+    ]
+   },
+   "holdSender": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "yes",
+     "no"
+    ]
+   },
+   "kminKb": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600,
+     6144
+    ]
+   },
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1600,
+     6144
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     300,
+     1000
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "dctcp",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 101640,
+   "supervisor": 74967
+  }
+ },
+ {
+  "sid": "s178",
+  "brief": "long-cable-length",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 14,
+  "simulations": 12,
+  "findings": 17,
+  "findings_status": {
+   "closed": 4,
+   "working": 9,
+   "parked": 3,
+   "same_as": 1
+  },
+  "findings_by": {
+   "model": 3,
+   "supervisor": 14
+  },
+  "ideas": {
+   "tested": 8,
+   "given up": 11,
+   "not tested": 8
+  },
+  "untested_share": 0.083,
+  "reasons_standing": {
+   "tested": 2,
+   "not tested": 1
+  },
+  "requests": {
+   "measure": 57,
+   "series": 16,
+   "probe": 6,
+   "series_probe": 3,
+   "instrument": 2
+  },
+  "instruments_built": 2,
+  "shown_by_reading": 9,
+  "changed": {
+   "kminKb": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     100,
+     400,
+     1600
+    ]
+   },
+   "crossSiteKm": {
+    "values": 7,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     100.0,
+     200.0,
+     300.0,
+     400.0,
+     500.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "adaptive_short"
+    ]
+   },
+   "reorderPkts": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 0,
+    "hi": 8192,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     4096,
+     8192
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 95729,
+   "supervisor": 59989
+  }
+ },
+ {
+  "sid": "s179",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 10,
+  "simulations": 12,
+  "findings": 22,
+  "findings_status": {
+   "working": 10,
+   "parked": 7,
+   "same_as": 1,
+   "unresolved": 4
+  },
+  "findings_by": {
+   "model": 2,
+   "supervisor": 20
+  },
+  "ideas": {
+   "tested": 7,
+   "given up": 6,
+   "not tested": 10
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 3
+  },
+  "requests": {
+   "measure": 48,
+   "probe": 1,
+   "series": 8,
+   "instrument": 2,
+   "series_probe": 1
+  },
+  "instruments_built": 2,
+  "shown_by_reading": 2,
+  "changed": {
+   "feedbackRouting": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "data",
+     "short"
+    ]
+   },
+   "kminKb": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600,
+     3200
+    ]
+   },
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1600,
+     6144
+    ]
+   },
+   "pmax": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0,
+    "hi": 1,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     0.05,
+     0.2
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     300,
+     1000
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "dctcp",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 93320,
+   "supervisor": 61473
+  }
+ },
+ {
+  "sid": "s180",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 12,
+  "simulations": 12,
+  "findings": 24,
+  "findings_status": {
+   "parked": 9,
+   "working": 13,
+   "closed": 2
+  },
+  "findings_by": {
+   "model": 6,
+   "supervisor": 18
+  },
+  "ideas": {
+   "tested": 7,
+   "given up": 6,
+   "not tested": 14,
+   "shown by a reading": 1
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 3
+  },
+  "requests": {
+   "probe": 7,
+   "measure": 55,
+   "series": 7,
+   "series_probe": 4
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 9,
+  "changed": {
+   "lossRecovery": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "ours",
+     "as_received"
+    ]
+   },
+   "kminKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600
+    ]
+   },
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1600,
+     6144
+    ]
+   },
+   "ewmaGain": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0.0039,
+    "hi": 0.5,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     0.0039,
+     0.0625
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "measureFromMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 10,
+    "hi": 200,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     400
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "timely",
+     "dctcp"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 82729,
+   "supervisor": 62954
+  }
+ },
+ {
+  "sid": "s181",
+  "brief": "long-cable-length",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 9,
+  "simulations": 12,
+  "findings": 10,
+  "findings_status": {
+   "working": 10
+  },
+  "findings_by": {
+   "model": 1,
+   "supervisor": 9
+  },
+  "ideas": {
+   "tested": 7,
+   "given up": 5,
+   "not tested": 6
+  },
+  "untested_share": 0.21,
+  "reasons_standing": {
+   "tested": 1,
+   "not tested": 2
+  },
+  "requests": {
+   "measure": 26,
+   "instrument": 3,
+   "series": 8,
+   "probe": 7
+  },
+  "instruments_built": 3,
+  "shown_by_reading": 4,
+  "changed": {
+   "crossSiteKm": {
+    "values": 8,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     10.0,
+     200.0,
+     250.0,
+     270.0,
+     300.0,
+     400.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "adaptive_short"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 84964,
+   "supervisor": 51193
+  }
+ },
+ {
+  "sid": "s182",
+  "brief": "long-cable-compare-3",
+  "how": "done by the model",
+  "ended": "model's done in a free turn (budget used)",
+  "turns": 12,
+  "simulations": 12,
+  "findings": 28,
+  "findings_status": {
+   "closed": 1,
+   "working": 24,
+   "unresolved": 3
+  },
+  "findings_by": {
+   "model": 4,
+   "supervisor": 24
+  },
+  "ideas": {
+   "tested": 10,
+   "given up": 6,
+   "not tested": 17
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 3
+  },
+  "requests": {
+   "series": 38,
+   "measure": 19,
+   "probe": 7,
+   "series_probe": 10,
+   "metrics": 4,
+   "list_runs": 1
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 2,
+  "changed": {
+   "ownNotice": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "yes",
+     "no"
+    ]
+   },
+   "kminKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600
+    ]
+   },
+   "ewmaGain": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0.0039,
+    "hi": 0.5,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     0.0039,
+     0.0625
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     300,
+     1000
+    ]
+   },
+   "measureFromMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 10,
+    "hi": 200,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     300
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "dctcp",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 115184,
+   "supervisor": 58482
+  }
+ },
+ {
+  "sid": "s183",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 13,
+  "simulations": 12,
+  "findings": 30,
+  "findings_status": {
+   "closed": 2,
+   "working": 23,
+   "parked": 5
+  },
+  "findings_by": {
+   "model": 5,
+   "supervisor": 25
+  },
+  "ideas": {
+   "given up": 10,
+   "tested": 8,
+   "not tested": 22,
+   "shown by a reading": 1
+  },
+  "untested_share": 0.1367,
+  "reasons_standing": {
+   "tested": 1,
+   "not tested": 2
+  },
+  "requests": {
+   "series": 24,
+   "probe": 7,
+   "measure": 33,
+   "series_probe": 3,
+   "instrument": 1
+  },
+  "instruments_built": 1,
+  "shown_by_reading": 6,
+  "changed": {
+   "kminKb": {
+    "values": 4,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600,
+     2000,
+     3200
+    ]
+   },
+   "kmaxKb": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     1600,
+     2000,
+     3200
+    ]
+   },
+   "ewmaGain": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0.0039,
+    "hi": 0.5,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     0.0039,
+     0.0625
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     300,
+     1000
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "dctcp",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 116145,
+   "supervisor": 67379
+  }
+ },
+ {
+  "sid": "s184",
+  "brief": "long-cable-length",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 13,
+  "simulations": 12,
+  "findings": 16,
+  "findings_status": {
+   "closed": 1,
+   "working": 11,
+   "parked": 3,
+   "unresolved": 1
+  },
+  "findings_by": {
+   "model": 2,
+   "supervisor": 14
+  },
+  "ideas": {
+   "given up": 6,
+   "tested": 5,
+   "not tested": 11
+  },
+  "untested_share": 0.111,
+  "reasons_standing": {
+   "tested": 1,
+   "not tested": 1
+  },
+  "requests": {
+   "measure": 62,
+   "probe": 8,
+   "series": 18,
+   "series_probe": 2
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 10,
+  "changed": {
+   "ecn": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "kminKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "measureFromMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 10,
+    "hi": 200,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     400
+    ]
+   },
+   "crossSiteKm": {
+    "values": 8,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     50.0,
+     100.0,
+     200.0,
+     250.0,
+     300.0,
+     400.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "adaptive_short"
+    ]
+   },
+   "reorderPkts": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 0,
+    "hi": 8192,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     2048,
+     8192
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 99943,
+   "supervisor": 55278
+  }
+ },
+ {
+  "sid": "s185",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 9,
+  "simulations": 12,
+  "findings": 18,
+  "findings_status": {
+   "working": 12,
+   "closed": 1,
+   "same_as": 1,
+   "unresolved": 4
+  },
+  "findings_by": {
+   "model": 3,
+   "supervisor": 15
+  },
+  "ideas": {
+   "shown by a reading": 2,
+   "given up": 4,
+   "not tested": 7,
+   "tested": 4
+  },
+  "untested_share": 0.08,
+  "reasons_standing": {
+   "tested": 1,
+   "not tested": 1,
+   "shown by a reading": 1
+  },
+  "requests": {
+   "series": 12,
+   "measure": 28,
+   "probe": 2
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 4,
+  "changed": {
+   "reorderPkts": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0,
+    "hi": 262144,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     10000,
+     20000,
+     262144
+    ]
+   },
+   "kminKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "dctcp",
+     "hpcc",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 85603,
+   "supervisor": 59576
+  }
+ },
+ {
+  "sid": "s186",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 13,
+  "simulations": 12,
+  "findings": 32,
+  "findings_status": {
+   "closed": 4,
+   "working": 19,
+   "parked": 2,
+   "unresolved": 7
+  },
+  "findings_by": {
+   "model": 4,
+   "supervisor": 28
+  },
+  "ideas": {
+   "tested": 7,
+   "given up": 9,
+   "not tested": 13,
+   "shown by a reading": 2
+  },
+  "untested_share": 0.092677,
+  "reasons_standing": {
+   "tested": 1,
+   "not tested": 2
+  },
+  "requests": {
+   "measure": 54,
+   "series": 25,
+   "probe": 5,
+   "instrument": 3,
+   "series_probe": 1,
+   "metrics": 2
+  },
+  "instruments_built": 3,
+  "shown_by_reading": 10,
+  "changed": {
+   "feedbackRouting": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "data",
+     "short"
+    ]
+   },
+   "kminKb": {
+    "values": 4,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     200,
+     400,
+     800
+    ]
+   },
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     800,
+     1600
+    ]
+   },
+   "pmax": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0,
+    "hi": 1,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     0.05,
+     0.2
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "timely",
+     "dctcp"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 108937,
+   "supervisor": 81821
+  }
+ },
+ {
+  "sid": "s187",
+  "brief": "long-cable-length",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 11,
+  "simulations": 12,
+  "findings": 9,
+  "findings_status": {
+   "closed": 3,
+   "parked": 5,
+   "unresolved": 1
+  },
+  "findings_by": {
+   "model": 1,
+   "supervisor": 8
+  },
+  "ideas": {
+   "tested": 5,
+   "not tested": 8,
+   "given up": 4
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 2
+  },
+  "requests": {
+   "measure": 51,
+   "probe": 4,
+   "series": 2,
+   "instrument": 1
+  },
+  "instruments_built": 1,
+  "shown_by_reading": 2,
+  "changed": {
+   "minRateMbps": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 1,
+    "hi": 25000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     24000
+    ]
+   },
+   "ewmaGain": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0.0039,
+    "hi": 0.5,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     0.0039,
+     0.0625
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     300,
+     1000
+    ]
+   },
+   "crossSiteKm": {
+    "values": 8,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     50.0,
+     100.0,
+     150.0,
+     200.0,
+     300.0,
+     500.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "adaptive_short"
+    ]
+   },
+   "reorderPkts": {
+    "values": 3,
+    "from": "knob",
+    "kind": "number",
+    "lo": 0,
+    "hi": 8192,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     2048,
+     4096,
+     8192
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 85390,
+   "supervisor": 45071
+  }
+ },
+ {
+  "sid": "s188",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 9,
+  "simulations": 12,
+  "findings": 19,
+  "findings_status": {
+   "working": 18,
+   "parked": 1
+  },
+  "findings_by": {
+   "model": 3,
+   "supervisor": 16
+  },
+  "ideas": {
+   "given up": 3,
+   "tested": 7,
+   "not tested": 6
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 3
+  },
+  "requests": {
+   "series": 10,
+   "measure": 38
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 2,
+  "changed": {
+   "kminKb": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600,
+     3200
+    ]
+   },
+   "kmaxKb": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1600,
+     3200,
+     6144
+    ]
+   },
+   "minRateMbps": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 1,
+    "hi": 25000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     1000
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "timely",
+     "dctcp"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 75911,
+   "supervisor": 37552
+  }
+ },
+ {
+  "sid": "s189",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 10,
+  "simulations": 12,
+  "findings": 18,
+  "findings_status": {
+   "closed": 2,
+   "working": 16
+  },
+  "findings_by": {
+   "model": 3,
+   "supervisor": 15
+  },
+  "ideas": {
+   "shown by a reading": 2,
+   "tested": 6,
+   "not tested": 12,
+   "given up": 2
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 1,
+   "shown by a reading": 2
+  },
+  "requests": {
+   "series": 15,
+   "probe": 5,
+   "measure": 31
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 3,
+  "changed": {
+   "feedbackRouting": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "data",
+     "short"
+    ]
+   },
+   "ecn": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "kminKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     400
+    ]
+   },
+   "minRateMbps": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 1,
+    "hi": 25000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     10000
+    ]
+   },
+   "ewmaGain": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0.0039,
+    "hi": 0.5,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     0.0039,
+     0.0625
+    ]
+   },
+   "clampTargetRate": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "no",
+     "yes"
+    ]
+   },
+   "seed": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000000,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     1,
+     2
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "dctcp",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 76082,
+   "supervisor": 38891
+  }
+ },
+ {
+  "sid": "s190",
+  "brief": "long-cable-length",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 10,
+  "simulations": 12,
+  "findings": 11,
+  "findings_status": {
+   "closed": 1,
+   "working": 10
+  },
+  "findings_by": {
+   "model": 5,
+   "supervisor": 6
+  },
+  "ideas": {
+   "tested": 8,
+   "not tested": 8,
+   "given up": 6,
+   "shown by a reading": 1
+  },
+  "untested_share": 0.094,
+  "reasons_standing": {
+   "tested": 1,
+   "not tested": 1
+  },
+  "requests": {
+   "measure": 37,
+   "probe": 6,
+   "instrument": 2,
+   "list_runs": 1,
+   "series": 10
+  },
+  "instruments_built": 2,
+  "shown_by_reading": 6,
+  "changed": {
+   "rtxMode": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "go_back_n",
+     "selective_repeat"
+    ]
+   },
+   "ecn": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "measureFromMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 10,
+    "hi": 200,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     300
+    ]
+   },
+   "crossSiteKm": {
+    "values": 5,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     100.0,
+     250.0,
+     300.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "adaptive_short"
+    ]
+   },
+   "reorderPkts": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 0,
+    "hi": 8192,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     2048,
+     8192
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 78364,
+   "supervisor": 69462
+  }
+ },
+ {
+  "sid": "s191",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 11,
+  "simulations": 12,
+  "findings": 25,
+  "findings_status": {
+   "working": 21,
+   "same_as": 1,
+   "unresolved": 3
+  },
+  "findings_by": {
+   "model": 4,
+   "supervisor": 21
+  },
+  "ideas": {
+   "tested": 11,
+   "given up": 3,
+   "not tested": 14
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 3
+  },
+  "requests": {
+   "series": 37,
+   "probe": 7,
+   "measure": 14,
+   "series_probe": 4
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 2,
+  "changed": {
+   "pfc": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "on",
+     "off_long"
+    ]
+   },
+   "kminKb": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600,
+     3200
+    ]
+   },
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1600,
+     6144
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "dctcp",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 109619,
+   "supervisor": 71730
+  }
+ },
+ {
+  "sid": "s192",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 11,
+  "simulations": 12,
+  "findings": 20,
+  "findings_status": {
+   "working": 16,
+   "closed": 1,
+   "unresolved": 3
+  },
+  "findings_by": {
+   "model": 4,
+   "supervisor": 16
+  },
+  "ideas": {
+   "tested": 9,
+   "given up": 2,
+   "not tested": 6
+  },
+  "untested_share": 0.063,
+  "reasons_standing": {
+   "tested": 2,
+   "not tested": 1
+  },
+  "requests": {
+   "series": 5,
+   "measure": 57,
+   "probe": 1,
+   "instrument": 1
+  },
+  "instruments_built": 1,
+  "shown_by_reading": 2,
+  "changed": {
+   "window": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "ecn": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "kminKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600
+    ]
+   },
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1600,
+     6144
+    ]
+   },
+   "pmax": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0,
+    "hi": 1,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     0.05,
+     0.2
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 3,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": false,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 96980,
+   "supervisor": 49339
+  }
+ },
+ {
+  "sid": "s193",
+  "brief": "long-cable-length",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 10,
+  "simulations": 12,
+  "findings": 9,
+  "findings_status": {
+   "closed": 2,
+   "parked": 3,
+   "working": 4
+  },
+  "findings_by": {
+   "model": 1,
+   "supervisor": 8
+  },
+  "ideas": {
+   "tested": 5,
+   "not tested": 7,
+   "given up": 6
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 3
+  },
+  "requests": {
+   "measure": 32,
+   "series": 10,
+   "probe": 9
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 3,
+  "changed": {
+   "crossSiteKm": {
+    "values": 8,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     100.0,
+     200.0,
+     250.0,
+     300.0,
+     450.0,
+     600.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "adaptive_short"
+    ]
+   },
+   "reorderPkts": {
+    "values": 3,
+    "from": "knob",
+    "kind": "number",
+    "lo": 0,
+    "hi": 8192,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     2048,
+     4096,
+     8192
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 81770,
+   "supervisor": 53016
+  }
+ },
+ {
+  "sid": "s194",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 9,
+  "simulations": 12,
+  "findings": 20,
+  "findings_status": {
+   "closed": 5,
+   "working": 14,
+   "parked": 1
+  },
+  "findings_by": {
+   "model": 4,
+   "supervisor": 16
+  },
+  "ideas": {
+   "given up": 5,
+   "tested": 10,
+   "shown by a reading": 2,
+   "not tested": 10
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 3,
+   "shown by a reading": 1
+  },
+  "requests": {
+   "series": 29,
+   "measure": 21,
+   "probe": 8,
+   "series_probe": 6
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 12,
+  "changed": {
+   "ecn": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "kminKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600
+    ]
+   },
+   "minRateMbps": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 1,
+    "hi": 25000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     2500,
+     5000
+    ]
+   },
+   "ewmaGain": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0.0039,
+    "hi": 0.5,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     0.0039,
+     0.0625
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "dctcp",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 107932,
+   "supervisor": 73433
+  }
+ },
+ {
+  "sid": "s195",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 11,
+  "simulations": 12,
+  "findings": 21,
+  "findings_status": {
+   "working": 19,
+   "closed": 1,
+   "unresolved": 1
+  },
+  "findings_by": {
+   "model": 4,
+   "supervisor": 17
+  },
+  "ideas": {
+   "tested": 8,
+   "given up": 6,
+   "not tested": 8
+  },
+  "untested_share": 0.757374,
+  "reasons_standing": {
+   "not tested": 2
+  },
+  "requests": {
+   "probe": 8,
+   "series": 19,
+   "measure": 32,
+   "series_probe": 5,
+   "instrument": 1
+  },
+  "instruments_built": 1,
+  "shown_by_reading": 3,
+  "changed": {
+   "kminKb": {
+    "values": 4,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600,
+     2000,
+     3200
+    ]
+   },
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1600,
+     6144
+    ]
+   },
+   "ewmaGain": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0.0039,
+    "hi": 0.5,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     0.0039,
+     0.0156,
+     0.0625
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "timely",
+     "hpcc",
+     "dctcp"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 96366,
+   "supervisor": 55468
+  }
+ },
+ {
+  "sid": "s196",
+  "brief": "long-cable-length",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 11,
+  "simulations": 12,
+  "findings": 23,
+  "findings_status": {
+   "closed": 2,
+   "working": 19,
+   "unresolved": 2
+  },
+  "findings_by": {
+   "model": 5,
+   "supervisor": 18
+  },
+  "ideas": {
+   "tested": 6,
+   "given up": 2,
+   "not tested": 7
+  },
+  "untested_share": 0.039,
+  "reasons_standing": {
+   "tested": 1,
+   "not tested": 1
+  },
+  "requests": {
+   "series": 10,
+   "measure": 45,
+   "probe": 8,
+   "series_probe": 2
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 2,
+  "changed": {
+   "kminKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600
+    ]
+   },
+   "crossSiteKm": {
+    "values": 8,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     5.0,
+     20.0,
+     100.0,
+     200.0,
+     300.0,
+     400.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "adaptive_short"
+    ]
+   },
+   "reorderPkts": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 0,
+    "hi": 8192,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     2048,
+     8192
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 89250,
+   "supervisor": 48497
+  }
+ },
+ {
+  "sid": "s197",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 13,
+  "simulations": 12,
+  "findings": 26,
+  "findings_status": {
+   "closed": 3,
+   "working": 22,
+   "parked": 1
+  },
+  "findings_by": {
+   "model": 5,
+   "supervisor": 21
+  },
+  "ideas": {
+   "given up": 21,
+   "not tested": 12,
+   "tested": 7
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 2
+  },
+  "requests": {
+   "probe": 7,
+   "measure": 69,
+   "series": 3,
+   "series_probe": 3,
+   "metrics": 3
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 11,
+  "changed": {
+   "feedbackRouting": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "data",
+     "short"
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "measureFromMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 10,
+    "hi": 200,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     100,
+     500
+    ]
+   },
+   "crossSiteKm": {
+    "values": 3,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     500.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "dctcp",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 112787,
+   "supervisor": 68673
+  }
+ },
+ {
+  "sid": "s198",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 8,
+  "simulations": 12,
+  "findings": 17,
+  "findings_status": {
+   "working": 16,
+   "closed": 1
+  },
+  "findings_by": {
+   "model": 4,
+   "supervisor": 13
+  },
+  "ideas": {
+   "given up": 10,
+   "shown by a reading": 1,
+   "tested": 4,
+   "not tested": 11
+  },
+  "untested_share": 0.057,
+  "reasons_standing": {
+   "tested": 1,
+   "not tested": 1,
+   "shown by a reading": 1
+  },
+  "requests": {
+   "series": 21,
+   "probe": 3,
+   "series_probe": 2,
+   "measure": 14
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 4,
+  "changed": {
+   "holdSender": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "yes",
+     "no"
+    ]
+   },
+   "ecn": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "kminKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600
+    ]
+   },
+   "minRateMbps": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 1,
+    "hi": 25000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     2000
+    ]
+   },
+   "ewmaGain": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0.0039,
+    "hi": 0.5,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     0.0078,
+     0.0156,
+     0.0625
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "measureFromMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 10,
+    "hi": 200,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     400
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "timely",
+     "dctcp"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 87428,
+   "supervisor": 103411
+  }
+ },
+ {
+  "sid": "s199",
+  "brief": "long-cable-length",
+  "how": "done by the model",
+  "ended": "model's done, budget left",
+  "turns": 9,
+  "simulations": 11,
+  "findings": 14,
+  "findings_status": {
+   "working": 14
+  },
+  "findings_by": {
+   "model": 2,
+   "supervisor": 12
+  },
+  "ideas": {
+   "not tested": 9,
+   "given up": 5,
+   "tested": 4
+  },
+  "untested_share": 0.111114,
+  "reasons_standing": {
+   "tested": 1,
+   "not tested": 1
+  },
+  "requests": {
+   "series": 16,
+   "measure": 37,
+   "probe": 3,
+   "series_probe": 3
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 2,
+  "changed": {
+   "ecn": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "crossSiteKm": {
+    "values": 7,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     100.0,
+     270.0,
+     300.0,
+     310.0,
+     500.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "adaptive_short"
+    ]
+   }
+  },
+  "runs": 12,
+  "largest_request": {
+   "researcher": 79928,
+   "supervisor": 53845
+  }
+ },
+ {
+  "sid": "s200",
+  "brief": "long-cable-compare-3",
+  "how": "done by the model",
+  "ended": "model's done in a free turn (budget used)",
+  "turns": 8,
+  "simulations": 12,
+  "findings": 15,
+  "findings_status": {
+   "working": 7,
+   "closed": 4,
+   "parked": 4
+  },
+  "findings_by": {
+   "model": 4,
+   "supervisor": 11
+  },
+  "ideas": {
+   "tested": 6,
+   "given up": 3,
+   "shown by a reading": 3,
+   "not tested": 6
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "shown by a reading": 1,
+   "tested": 2
+  },
+  "requests": {
+   "probe": 3,
+   "series": 25,
+   "measure": 18,
+   "series_probe": 2,
+   "instrument": 3
+  },
+  "instruments_built": 3,
+  "shown_by_reading": 7,
+  "changed": {
+   "ecn": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "kminKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600
+    ]
+   },
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1600,
+     6144
+    ]
+   },
+   "pmax": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0,
+    "hi": 1,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     0.05,
+     0.2
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "dctcp",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 97068,
+   "supervisor": 71018
+  }
+ },
+ {
+  "sid": "s201",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 9,
+  "simulations": 12,
+  "findings": 17,
+  "findings_status": {
+   "closed": 1,
+   "working": 13,
+   "parked": 3
+  },
+  "findings_by": {
+   "model": 3,
+   "supervisor": 14
+  },
+  "ideas": {
+   "shown by a reading": 1,
+   "given up": 5,
+   "tested": 3,
+   "not tested": 9
+  },
+  "untested_share": 0.1022,
+  "reasons_standing": {
+   "tested": 1,
+   "not tested": 2
+  },
+  "requests": {
+   "series": 23,
+   "measure": 30,
+   "probe": 2
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 4,
+  "changed": {
+   "kminKb": {
+    "values": 5,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     400,
+     800,
+     1600,
+     2400,
+     3200
+    ]
+   },
+   "kmaxKb": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     1600,
+     3200,
+     6144
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "dctcp",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 97164,
+   "supervisor": 45324
+  }
+ },
+ {
+  "sid": "s202",
+  "brief": "long-cable-length",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 10,
+  "simulations": 12,
+  "findings": 15,
+  "findings_status": {
+   "working": 15
+  },
+  "findings_by": {
+   "model": 6,
+   "supervisor": 9
+  },
+  "ideas": {
+   "tested": 4,
+   "given up": 7,
+   "not tested": 4
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "tested": 2
+  },
+  "requests": {
+   "measure": 41,
+   "series": 2,
+   "probe": 5,
+   "series_probe": 1,
+   "instrument": 1
+  },
+  "instruments_built": 1,
+  "shown_by_reading": 2,
+  "changed": {
+   "ecn": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "crossSiteKm": {
+    "values": 7,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     100.0,
+     150.0,
+     250.0,
+     500.0,
+     750.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "adaptive_short"
+    ]
+   },
+   "reorderPkts": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 0,
+    "hi": 8192,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     4096,
+     8192
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 89709,
+   "supervisor": 50154
+  }
+ },
+ {
+  "sid": "s203",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 9,
+  "simulations": 12,
+  "findings": 15,
+  "findings_status": {
+   "closed": 3,
+   "working": 10,
+   "parked": 1,
+   "unresolved": 1
+  },
+  "findings_by": {
+   "model": 3,
+   "supervisor": 12
+  },
+  "ideas": {
+   "tested": 7,
+   "given up": 7,
+   "not tested": 10,
+   "shown by a reading": 1
+  },
+  "untested_share": 0,
+  "reasons_standing": {
+   "given up": 1,
+   "shown by a reading": 1,
+   "tested": 1
+  },
+  "requests": {
+   "series": 11,
+   "measure": 42,
+   "probe": 4,
+   "series_probe": 1
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 5,
+  "changed": {
+   "reorderPkts": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0,
+    "hi": 262144,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     999,
+     262144
+    ]
+   },
+   "holdSender": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "yes",
+     "no"
+    ]
+   },
+   "kminKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     400,
+     1200
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "dctcp",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 84595,
+   "supervisor": 51449
+  }
+ },
+ {
+  "sid": "s204",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 13,
+  "simulations": 12,
+  "findings": 25,
+  "findings_status": {
+   "parked": 24,
+   "unresolved": 1
+  },
+  "findings_by": {
+   "model": 7,
+   "supervisor": 18
+  },
+  "ideas": {
+   "given up": 9,
+   "tested": 5,
+   "not tested": 9
+  },
+  "untested_share": 0.143,
+  "reasons_standing": {
+   "not tested": 2,
+   "tested": 1
+  },
+  "requests": {
+   "series": 23,
+   "measure": 40,
+   "probe": 5,
+   "series_probe": 7
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 6,
+  "changed": {
+   "window": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "bdp"
+    ]
+   },
+   "ecn": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "kminKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600
+    ]
+   },
+   "kmaxKb": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1600,
+     3200,
+     6144
+    ]
+   },
+   "ewmaGain": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0.0039,
+    "hi": 0.5,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     0.0039,
+     0.0625
+    ]
+   },
+   "crossSiteKm": {
+    "values": 3,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     100.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "dctcp",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 102906,
+   "supervisor": 68622
+  }
+ },
+ {
+  "sid": "s205",
+  "brief": "long-cable-length",
+  "how": "done by the model",
+  "ended": "model's done, budget left",
+  "turns": 9,
+  "simulations": 11,
+  "findings": 8,
+  "findings_status": {
+   "closed": 1,
+   "working": 7
+  },
+  "findings_by": {
+   "model": 2,
+   "supervisor": 6
+  },
+  "ideas": {
+   "given up": 9,
+   "tested": 3,
+   "not tested": 6
+  },
+  "untested_share": 0.064,
+  "reasons_standing": {
+   "tested": 1,
+   "not tested": 1
+  },
+  "requests": {
+   "probe": 4,
+   "measure": 19,
+   "series": 2,
+   "instrument": 1
+  },
+  "instruments_built": 1,
+  "shown_by_reading": 5,
+  "changed": {
+   "kminKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600
+    ]
+   },
+   "ewmaGain": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0.0039,
+    "hi": 0.5,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     0.0039,
+     0.0625
+    ]
+   },
+   "crossSiteKm": {
+    "values": 6,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     100.0,
+     250.0,
+     300.0,
+     350.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "adaptive_short"
+    ]
+   },
+   "reorderPkts": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 0,
+    "hi": 8192,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     4096,
+     8192
+    ]
+   }
+  },
+  "runs": 12,
+  "largest_request": {
+   "researcher": 81541,
+   "supervisor": 45481
+  }
+ },
+ {
+  "sid": "s206",
+  "brief": "long-cable-compare-3",
+  "how": "done by the model",
+  "ended": "model's done in a free turn (budget used)",
+  "turns": 12,
+  "simulations": 12,
+  "findings": 20,
+  "findings_status": {
+   "closed": 1,
+   "working": 19
+  },
+  "findings_by": {
+   "model": 3,
+   "supervisor": 17
+  },
+  "ideas": {
+   "tested": 10,
+   "not tested": 12,
+   "given up": 6
+  },
+  "untested_share": 0.027,
+  "reasons_standing": {
+   "tested": 2,
+   "not tested": 1
+  },
+  "requests": {
+   "series": 36,
+   "probe": 5,
+   "measure": 21,
+   "series_probe": 7
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 2,
+  "changed": {
+   "feedbackRouting": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "data",
+     "short"
+    ]
+   },
+   "kminKb": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600,
+     3200
+    ]
+   },
+   "kmaxKb": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1600,
+     3200,
+     6144
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "dctcp",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 112785,
+   "supervisor": 92255
+  }
+ },
+ {
+  "sid": "s207",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 10,
+  "simulations": 12,
+  "findings": 29,
+  "findings_status": {
+   "working": 27,
+   "closed": 1,
+   "unresolved": 1
+  },
+  "findings_by": {
+   "model": 4,
+   "supervisor": 25
+  },
+  "ideas": {
+   "shown by a reading": 1,
+   "given up": 5,
+   "not tested": 14,
+   "tested": 8
+  },
+  "untested_share": 0.13,
+  "reasons_standing": {
+   "not tested": 1,
+   "shown by a reading": 1,
+   "tested": 1
+  },
+  "requests": {
+   "series": 24,
+   "measure": 25,
+   "probe": 7,
+   "instrument": 1,
+   "series_probe": 9
+  },
+  "instruments_built": 1,
+  "shown_by_reading": 4,
+  "changed": {
+   "feedbackRouting": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "data",
+     "short"
+    ]
+   },
+   "ecn": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "kminKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600
+    ]
+   },
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     1600,
+     6000
+    ]
+   },
+   "pmax": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0,
+    "hi": 1,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     0.05,
+     0.2
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "dctcp",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 111779,
+   "supervisor": 75238
+  }
+ },
+ {
+  "sid": "s208",
+  "brief": "long-cable-length",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 8,
+  "simulations": 12,
+  "findings": 10,
+  "findings_status": {
+   "closed": 1,
+   "working": 5,
+   "parked": 2,
+   "unresolved": 2
+  },
+  "findings_by": {
+   "model": 3,
+   "supervisor": 7
+  },
+  "ideas": {
+   "given up": 6,
+   "tested": 4,
+   "not tested": 4
+  },
+  "untested_share": 0.111,
+  "reasons_standing": {
+   "tested": 1,
+   "not tested": 1
+  },
+  "requests": {
+   "probe": 8,
+   "measure": 27,
+   "series": 5,
+   "series_probe": 2,
+   "instrument": 1
+  },
+  "instruments_built": 1,
+  "shown_by_reading": 2,
+  "changed": {
+   "crossSiteKm": {
+    "values": 8,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     50.0,
+     100.0,
+     200.0,
+     300.0,
+     400.0,
+     600.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "adaptive_short"
+    ]
+   },
+   "reorderPkts": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 0,
+    "hi": 8192,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     2048,
+     8192
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 75637,
+   "supervisor": 53374
+  }
+ },
+ {
+  "sid": "s209",
+  "brief": "long-cable-compare-3",
+  "how": "done by the model",
+  "ended": "model's done in a free turn (budget used)",
+  "turns": 11,
+  "simulations": 12,
+  "findings": 23,
+  "findings_status": {
+   "working": 21,
+   "parked": 1,
+   "unresolved": 1
+  },
+  "findings_by": {
+   "model": 3,
+   "supervisor": 20
+  },
+  "ideas": {
+   "tested": 3,
+   "given up": 12,
+   "contradicted by a reading": 1,
+   "not tested": 8
+  },
+  "untested_share": 0.135843,
+  "reasons_standing": {
+   "not tested": 2,
+   "tested": 1
+  },
+  "requests": {
+   "series": 3,
+   "probe": 5,
+   "measure": 33
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 6,
+  "changed": {
+   "ecn": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     1600,
+     3200
+    ]
+   },
+   "minRateMbps": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 1,
+    "hi": 25000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     1000
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "measureFromMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 10,
+    "hi": 200,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     300
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "timely",
+     "dctcp"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 100703,
+   "supervisor": 58554
+  }
+ },
+ {
+  "sid": "s210",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 12,
+  "simulations": 12,
+  "findings": 15,
+  "findings_status": {
+   "working": 15
+  },
+  "findings_by": {
+   "model": 3,
+   "supervisor": 12
+  },
+  "ideas": {
+   "not tested": 14,
+   "tested": 9,
+   "given up": 23
+  },
+  "untested_share": 0.151,
+  "reasons_standing": {
+   "not tested": 1,
+   "tested": 1
+  },
+  "requests": {
+   "series": 9,
+   "measure": 76,
+   "probe": 5,
+   "series_probe": 1,
+   "instrument": 1
+  },
+  "instruments_built": 1,
+  "shown_by_reading": 11,
+  "changed": {
+   "feedbackRouting": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "data",
+     "short"
+    ]
+   },
+   "holdSender": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "yes",
+     "no"
+    ]
+   },
+   "minRateMbps": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 1,
+    "hi": 25000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     100,
+     10000
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "timely",
+     "dctcp"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 95423,
+   "supervisor": 80044
+  }
+ },
+ {
+  "sid": "s211",
+  "brief": "long-cable-length",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 9,
+  "simulations": 12,
+  "findings": 14,
+  "findings_status": {
+   "closed": 2,
+   "working": 12
+  },
+  "findings_by": {
+   "model": 2,
+   "supervisor": 12
+  },
+  "ideas": {
+   "given up": 18,
+   "tested": 3,
+   "shown by a reading": 1,
+   "not tested": 10
+  },
+  "untested_share": 0.111114,
+  "reasons_standing": {
+   "tested": 1,
+   "not tested": 1
+  },
+  "requests": {
+   "measure": 31,
+   "series": 10,
+   "probe": 7,
+   "series_probe": 3
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 2,
+  "changed": {
+   "ecn": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "kmaxKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 400,
+    "hi": 6144,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     1600,
+     6144
+    ]
+   },
+   "ewmaGain": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 0.0039,
+    "hi": 0.5,
+    "low_end": true,
+    "high_end": false,
+    "run": [
+     0.0039,
+     0.0625
+    ]
+   },
+   "simTimeMs": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": false,
+    "run": [
+     300,
+     600
+    ]
+   },
+   "crossSiteKm": {
+    "values": 4,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     250.0,
+     500.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "adaptive_short"
+    ]
+   },
+   "reorderPkts": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 0,
+    "hi": 8192,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     4096,
+     8192
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 90376,
+   "supervisor": 91548
+  }
+ },
+ {
+  "sid": "s212",
+  "brief": "long-cable-compare-3",
+  "how": "all simulations used, report given in the last turn",
+  "ended": "budget",
+  "turns": 12,
+  "simulations": 12,
+  "findings": 23,
+  "findings_status": {
+   "working": 21,
+   "closed": 1,
+   "parked": 1
+  },
+  "findings_by": {
+   "model": 4,
+   "supervisor": 19
+  },
+  "ideas": {
+   "tested": 4,
+   "given up": 1,
+   "not tested": 14
+  },
+  "untested_share": 0.02,
+  "reasons_standing": {
+   "tested": 2,
+   "not tested": 1
+  },
+  "requests": {
+   "series": 12,
+   "probe": 4,
+   "measure": 46,
+   "series_probe": 2,
+   "metrics": 1
+  },
+  "instruments_built": 0,
+  "shown_by_reading": 2,
+  "changed": {
+   "holdSender": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "yes",
+     "no"
+    ]
+   },
+   "window": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "ecn": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "choice",
+    "choices": 3,
+    "all_choices": false,
+    "run": [
+     "auto",
+     "off"
+    ]
+   },
+   "kminKb": {
+    "values": 2,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 5,
+    "hi": 1600,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     400,
+     1600
+    ]
+   },
+   "simTimeMs": {
+    "values": 3,
+    "from": "fixed (change-fixed)",
+    "kind": "number",
+    "lo": 100,
+    "hi": 1000,
+    "low_end": false,
+    "high_end": true,
+    "run": [
+     300,
+     600,
+     1000
+    ]
+   },
+   "crossSiteKm": {
+    "values": 2,
+    "from": "knob",
+    "kind": "number",
+    "lo": 1,
+    "hi": 1000,
+    "low_end": true,
+    "high_end": true,
+    "run": [
+     1.0,
+     1000
+    ]
+   },
+   "routing": {
+    "values": 2,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 2,
+    "all_choices": true,
+    "run": [
+     "adaptive",
+     "ecmp"
+    ]
+   },
+   "ccMode": {
+    "values": 4,
+    "from": "knob",
+    "kind": "choice",
+    "choices": 4,
+    "all_choices": true,
+    "run": [
+     "dcqcn",
+     "hpcc",
+     "dctcp",
+     "timely"
+    ]
+   }
+  },
+  "runs": 13,
+  "largest_request": {
+   "researcher": 99217,
+   "supervisor": 42200
+  }
+ }
+]

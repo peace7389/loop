@@ -1,0 +1,4 @@
+flow,src,dst,size_bytes,start_us,sport,paths,hops,min_path_delay_us,max_path_delay_us,rtt_us,window_bytes,delivered_bytes,max_sent_bytes,tx_data_pkts,tx_wire_bytes,data_done_us,qp_done_us,max_reorder_pkts,max_gap_pkts
+0,5,0,2000000000,1338.77,10000,4,4,10.1,10.1,21.668,0,571258000,571297000,571297,601004444,-1,-1,4,0
+1,8,0,2000000000,1364.07,10000,4,4,10.1,10.1,21.668,0,573983000,574022000,574022,603871144,-1,-1,3,0
+2,12,0,2000000000,4512.15,10000,4,4,10.1,10.1,21.668,0,603695000,603737000,603737,635131324,-1,-1,5,0
