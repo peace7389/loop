@@ -1,0 +1,5 @@
+20:42:01 long-cable-explore: loads (task 663 characters, limits {'simulations': 14, 'simulations_per_experiment': 4}, traffic permutation); default run started (pid 1034725)
+20:42:01 long-cable-many-flows: loads (task 201 characters, limits {'simulations': 12, 'simulations_per_experiment': 4}, traffic all_to_all); default run started (pid 1034726)
+20:46:01 long-cable-explore: default run exit 0, 239.8 s, 1068 MB; goodput_frac 0.7582313144; settings that differ from compare-3's default: {}
+   against sessions/s212/runs/r001: every file the same
+20:46:01 long-cable-many-flows: default run exit 0, 239.9 s, 1910 MB; goodput_frac 0.029520172; settings that differ from compare-3's default: {'traffic': ['permutation', 'all_to_all']}

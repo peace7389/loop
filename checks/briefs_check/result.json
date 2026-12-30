@@ -1,0 +1,68 @@
+{
+ "long-cable-explore": {
+  "brief": "long-cable-explore",
+  "exit": 0,
+  "wall_s": 239.8,
+  "max_rss_mb": 1068,
+  "metrics": {
+   "goodput_gbps": 288.30088,
+   "ideal_gbps": 380.2281369,
+   "goodput_frac": 0.7582313144,
+   "local_frac": 0.7839097928,
+   "cross_site_frac": 0.732552836,
+   "slowest_flow_frac": 0.631141088,
+   "drops": 0,
+   "resent_frac": 0,
+   "paused_long_frac": 0,
+   "paused_short_frac": 0,
+   "paused_server_frac": 0,
+   "max_reorder_pkts": 29609,
+   "max_gap_local_pkts": 29609,
+   "max_gap_cross_pkts": 98
+  },
+  "params_differ_from_compare3_default": {},
+  "same_as_s212_r001": {
+   "ports.csv": true,
+   "topology.txt": true,
+   "params.json": true,
+   "probe.csv": true,
+   "metrics.json": true,
+   "summary.json": true,
+   "series.csv": true,
+   "probe.json": true,
+   "goodput.csv": true,
+   "flows.csv": true,
+   "run_info.txt": true,
+   "flows.txt": true
+  },
+  "files_only_in_one": []
+ },
+ "long-cable-many-flows": {
+  "brief": "long-cable-many-flows",
+  "exit": 0,
+  "wall_s": 239.9,
+  "max_rss_mb": 1910,
+  "metrics": {
+   "goodput_gbps": 11.2244,
+   "ideal_gbps": 380.2281369,
+   "goodput_frac": 0.029520172,
+   "local_frac": 0.0558208032,
+   "cross_site_frac": 0.0163698564,
+   "slowest_flow_frac": 0.0007877376,
+   "drops": 251037,
+   "resent_frac": 0.001770191101,
+   "paused_long_frac": 0.2062678959,
+   "paused_short_frac": 0.1348558106,
+   "paused_server_frac": 0.09449951094,
+   "max_reorder_pkts": 107884,
+   "max_gap_local_pkts": 12481,
+   "max_gap_cross_pkts": 107884
+  },
+  "params_differ_from_compare3_default": {
+   "traffic": [
+    "permutation",
+    "all_to_all"
+   ]
+  }
+ }
+}
