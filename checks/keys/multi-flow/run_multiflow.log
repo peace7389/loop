@@ -3,3 +3,63 @@
 23:12:00 dial4: 64 flows; every server sends 2 in its site and 2 across; receives 2 in its site and 4 across if chosen ([0, 1, 2, 3, 8, 9, 10, 11]), none otherwise; pairs that appear more than once: 2
 23:12:00 dial2: 64 flows; every server sends 2 in its site and 2 across; receives 2 in its site and 8 across if chosen ([0, 1, 8, 9]), none otherwise; pairs that appear more than once: 7
 23:12:00 dial1: 64 flows; every server sends 2 in its site and 2 across; receives 2 in its site and 16 across if chosen ([0, 8]), none otherwise; pairs that appear more than once: 17
+23:21:59 started flows4_1km (pid 1292089)
+23:21:59 started flows4_100km (pid 1292090)
+23:21:59 started flows4_1000km (pid 1292091)
+23:21:59 started flows4_1000km_shared385 (pid 1292092)
+23:21:59 started dial4_1km (pid 1292093)
+23:21:59 started dial4_1000km (pid 1292094)
+23:21:59 started dial4_1000km_shared385 (pid 1292095)
+23:21:59 started dial2_1km (pid 1292096)
+23:21:59 started dial2_1000km (pid 1292097)
+23:21:59 started dial2_1000km_shared385 (pid 1292098)
+23:21:59 started dial1_1km (pid 1292099)
+23:21:59 started dial1_1000km (pid 1292100)
+23:21:59 started dial1_1000km_shared385 (pid 1292101)
+23:21:59 started flows4_1000km_dctcp (pid 1292102)
+23:21:59 started flows4_1000km_hpcc (pid 1292103)
+23:21:59 started flows4_1000km_timely (pid 1292104)
+23:21:59 started flows4_1000km_ecmp (pid 1292105)
+23:21:59 started flows4_1000km_shared385_dctcp (pid 1292106)
+23:21:59 started flows4_1000km_shared385_hpcc (pid 1292107)
+23:21:59 started flows4_1000km_shared385_timely (pid 1292108)
+23:21:59 started flows4_1000km_shared385_ecmp (pid 1292109)
+23:21:59 started flows2_1km (pid 1292110)
+23:21:59 started flows2_100km (pid 1292111)
+23:21:59 started flows2_1000km (pid 1292112)
+23:21:59 started flows2_1000km_shared385 (pid 1292113)
+23:22:00 started flows1_1km (pid 1292137)
+23:22:02 started flows1_100km (pid 1292172)
+23:22:03 flows1_1000km: a stored run has exactly its settings, not run again: sessions/s140/runs/r013, sessions/s159/runs/r008, sessions/s141/runs/r013, sessions/s134/runs/r005, sessions/s212/runs/r011, sessions/s098/runs/r007, sessions/s155/runs/r007, sessions/s110/runs/r004, sessions/s168/runs/r009, sessions/s174/runs/r005, sessions/s161/runs/r007, sessions/s122/runs/r005, sessions/s201/runs/r007, sessions/s185/runs/r011, sessions/s165/runs/r010, sessions/s138/runs/r008, sessions/s114/runs/r007, sessions/s104/runs/r008, sessions/s194/runs/r004, sessions/s206/runs/r008, sessions/s101/runs/r007, sessions/s150/runs/r012, sessions/s170/runs/r005, sessions/s143/runs/r007, sessions/s095/runs/r011, sessions/s210/runs/r012
+23:22:05 started flows1_1000km_shared385 (pid 1292246)
+23:22:06 started flows12_1000km_shared385 (pid 1292262)
+23:22:33 ended flows4_1000km_dctcp: exit 0, 34.0 s, largest memory 904.0 MB; 28 still running
+23:22:39 ended flows4_1000km_shared385_timely: exit 0, 40.2 s, largest memory 646.0 MB; 27 still running
+23:22:53 ended flows4_1000km_hpcc: exit 0, 54.6 s, largest memory 1310.0 MB; 26 still running
+23:24:20 ended dial1_1000km: exit 0, 140.7 s, largest memory 1864.0 MB; 25 still running
+23:24:29 ended dial2_1000km: exit 0, 150.2 s, largest memory 2164.0 MB; 24 still running
+23:24:40 ended dial1_1000km_shared385: exit 0, 161.4 s, largest memory 592.0 MB; 23 still running
+23:25:10 ended flows4_1000km: exit 0, 191.5 s, largest memory 2540.0 MB; 22 still running
+23:25:34 ended dial2_1000km_shared385: exit 0, 215.0 s, largest memory 656.0 MB; 21 still running
+23:25:35 ended dial4_1000km: exit 0, 215.9 s, largest memory 2808.0 MB; 20 still running
+23:26:18 ended flows4_1000km_timely: exit 0, 259.4 s, largest memory 3510.0 MB; 19 still running
+23:26:43 ended flows2_1000km: exit 0, 284.4 s, largest memory 1626.0 MB; 18 still running
+23:26:49 ended flows4_1000km_ecmp: exit 0, 289.6 s, largest memory 1832.0 MB; 17 still running
+23:28:38 ended flows4_1000km_shared385_ecmp: exit 0, 398.6 s, largest memory 1044.0 MB; 16 still running
+23:28:49 ended dial4_1000km_shared385: exit 0, 410.1 s, largest memory 1004.0 MB; 15 still running
+23:29:20 ended flows12_1000km_shared385: exit 0, 434.2 s, largest memory 1038.0 MB; 14 still running
+23:29:49 ended flows1_1km: exit 0, 468.5 s, largest memory 1014.0 MB; 13 still running
+23:29:54 ended dial4_1km: exit 0, 475.3 s, largest memory 1066.0 MB; 12 still running
+23:30:00 ended flows2_1km: exit 0, 481.4 s, largest memory 1050.0 MB; 11 still running
+23:30:10 ended flows4_1000km_shared385: exit 0, 491.5 s, largest memory 1224.0 MB; 10 still running
+23:30:24 ended flows2_1000km_shared385: exit 0, 505.0 s, largest memory 1154.0 MB; 9 still running
+23:30:26 ended dial2_1km: exit 0, 507.1 s, largest memory 1122.0 MB; 8 still running
+23:30:28 ended flows4_1000km_shared385_dctcp: exit 0, 509.0 s, largest memory 1160.0 MB; 7 still running
+23:30:31 ended flows1_1000km_shared385: exit 0, 505.8 s, largest memory 1072.0 MB; 6 still running
+23:30:37 ended flows4_1km: exit 0, 518.2 s, largest memory 1142.0 MB; 5 still running
+23:30:45 ended flows1_100km: exit 0, 523.2 s, largest memory 960.0 MB; 4 still running
+23:30:48 ended flows2_100km: exit 0, 529.1 s, largest memory 998.0 MB; 3 still running
+23:30:50 ended flows4_100km: exit 0, 531.3 s, largest memory 1070.0 MB; 2 still running
+23:31:10 ended dial1_1km: exit 0, 551.4 s, largest memory 1166.0 MB; 1 still running
+23:31:37 ended flows4_1000km_shared385_hpcc: exit 0, 578.1 s, largest memory 1096.0 MB; 0 still running
+23:31:37 all runs of a,e,f,b,c,d ended
