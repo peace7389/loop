@@ -474,6 +474,25 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
      characters; (b)'s list also at most 5 lines; an answer that cannot be used is accepted as not agreed, nothing held back; no hold in a
      last turn; the switch only with arm supervised, ideas on, an RDMA brief; the supervisor's two questions at temperature 0, draft on, 9,000
      tokens (as its other questions); the page box after "closing the finding a held test explains in part", unticked by default.
+- **THE NIGHT'S SEQUENCE (my plan under the advance GO; where it stands is in the lines below it):**
+  1. s214 ends (waiter wait.sh) -> A: `python3 -I checks/explore_counts/beside_55.py s214`, its score from f2score (checks/explore_sessions/f2_scores.md).
+  2. B on Flash-Next: `python3 -I checks/model_trial/together.py 2 checks/model_trial/together/flash-next`, then `3 ...`, then `6 ... 2`.
+  3. Build 3's two supervisor questions on stored states while Flash-Next is still loaded (both must be valid):
+     `python3 -I /research/silbmark/chunguck.kim/tools/agree_wt/checks/both_agree/replay_questions.py send <OUT>` (the worker's command).
+  4. C: Flash-Next stopped (tmux vllm, mine); each new model at most 45 min: `tmux new-session -d -s vllm "bash -ic \"exec
+     ~/project/checks/model_trial/start_vllm036_one.sh MODEL 6\""`, then `checks/model_trial/replay_calls.py send checks/model_trial/<model>`
+     (folders muse-glimmer-1.5-30b, qwen4-35b-a3b-fp8). The table: Flash-Next, Qwen3.8-27B, the two.
+  5. D: Flash-Next back with boot.sh's exact line.
+  6. Meanwhile (CPU, nice 19): /research/silbmark/chunguck.kim/tools/merge3/deploy3.sh trial <the three final commits> (worktree merge3/wt),
+     each build's checks on its branch, then on the merged tree: both-agree's off check, test_change_fixed, check_two, the page checks.
+  7. All pass -> deploy3.sh sim, merge, install, sync, control, (live read-back), push; else leave the failing build out (the GO's rules), or
+     after the merge: deploy3.sh rollback and long-cable-explore on the old setup.
+  8. Round 1: `python3 -I checks/two_sessions/start_two.py long-cable-multi-flow --on both_agree`, the same for long-cable-explore; a waiter
+     per session; reports like s214 (beside_55 + agreement; explore scored by f2score; multi-flow not scored: no key).
+  9. Round 2 when both have ended: the look's model (all three valid; both: the faster writer; neither: round 1 again), one GPU, start_two.py
+     --model; one at a time (explore, then multi-flow) unless the server holds two full windows; a first session without a report ->
+     Flash-Next back, round 1's questions. After round 2: Flash-Next back, `checks/two_sessions/lanes.py long-cable-multi-flow
+     long-cable-explore --mode both --first --on both_agree` until the operator's stop. 10:30: the report (waiter armed).
 - **12-30 ~23:57 THE OPERATOR, answers (verbatim):** "1. Yes: one_at_a_time is false with MAX_LOOPS 2. 2. Yes: change that one part of
   ev_usable on the branch to expect the two-at-once wording. Nothing else in that check. 3. Yes: the both-agree list counts the dial
   (crossSiteReceivers) as numeric, with ends 8 and 1. 4. Both together: a new pair starts only when both sessions have ended, so there is a
