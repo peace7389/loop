@@ -489,6 +489,14 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   against its 400 ms limit (earlier tonight 396, 376, 380 ms); reruns alone running (merged, main, merged: merge3/words_rerun).**
 - **00:33-00:42 B, 2 at once and 3 at once done (checks/model_trial/together/flash-next/results_2.json, results_3.json); 6 at once rerun
   00:42 (my first call had the arguments in the wrong order: usage printed, nothing sent).**
+- **12-31 ~01:02 THE OPERATOR (verbatim):** "GO. Two decisions. 1. The words check's drawing-time limit is not a reason to leave any build
+  out tonight. Finish the comparison in the background and write its numbers under "to confirm", but do not wait for it: for the merge it
+  counts as passed. 2. Sessions first. As soon as the supervisor-question replay passes: merge, deploy, round 1. The model look (C and D)
+  moves to the gap between round 1 and round 2, where the model changes anyway."
+- **01:02 the supervisor-question replay PASSED: 16 of 16 answers usable, none cut, 56-59 s each (agree_to_end: "no" in all 8 stored final
+  states). C had begun at 01:02 (Flash-Next stopped, Muse loading): stopped at the operator's word, Muse stopped, Flash-Next started again
+  01:03 with boot.sh's line. Words comparison so far: s014 main 361, 368 ms; merged 409, 381, 408, 405 ms (restarted later with main's tree
+  in its own worktree, since the merge changes ~/project).**
 - **THE NIGHT'S SEQUENCE (my plan under the advance GO; where it stands is in the lines below it):**
   1. s214 ends (waiter wait.sh) -> A: `python3 -I checks/explore_counts/beside_55.py s214`, its score from f2score (checks/explore_sessions/f2_scores.md).
   2. B on Flash-Next: `python3 -I checks/model_trial/together.py 2 checks/model_trial/together/flash-next`, then `3 ...`, then `6 ... 2`.
