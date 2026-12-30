@@ -103,17 +103,21 @@ def session(d):
         ch[name] = row
     # the window: the researcher's and the supervisor's largest request (input tokens), as the calls record them
     big = {"researcher": 0, "supervisor": 0}
+    at_window = {"researcher": 0, "supervisor": 0}   # calls whose request and answer together reached the window (the answer cut there)
     for l in open(d / "calls.jsonl"):
         c = json.loads(l)
-        p = (c.get("usage") or {}).get("prompt_tokens")
+        u = c.get("usage") or {}
+        p = u.get("prompt_tokens")
         if p is not None:
             a = "researcher" if c.get("agent") == "researcher" else "supervisor"
             big[a] = max(big[a], p)
+            if c.get("finish_reason") == "length" and p + (u.get("completion_tokens") or 0) >= W - 64:
+                at_window[a] += 1
     return {"sid": d.name, "brief": m["brief"], "how": how, "ended": ended, "turns": m.get("turns"), "simulations": m.get("simulations"),
             "findings": len(rows), "findings_status": dict(fst), "findings_by": dict(Counter(x["by"] for x in rows)),
             "ideas": dict(ideas), "untested_share": ex.get("untested_share"), "reasons_standing": dict(rs),
             "requests": dict(req), "instruments_built": built, "shown_by_reading": sbr,
-            "changed": ch, "runs": len(runs), "largest_request": big}
+            "changed": ch, "runs": len(runs), "largest_request": big, "calls_cut_at_window": at_window, "ledger_limit_stopped": how == "ledger too large"}
 
 
 def main():
@@ -180,5 +184,32 @@ def main():
           f"the supervisor's median {st.median(sp):,.0f} ({st.median(sp) / W:.1%}), max {max(sp):,} ({max(sp) / W:.1%})")
 
 
+def one(sid):
+    """the per-session row of the exploratory sessions (the operator, 2026-12-30 ~20:39, part F): the four counts, how it ended, the largest
+    request, and whether the window or the ledger limit cut it short"""
+    s = session(P / "sessions" / sid)
+    if s is None:
+        return print(f"{sid}: stopped from outside")
+    f, i = s["findings_status"], s["ideas"]
+    nums = [r for r in s["changed"].values() if r["kind"] == "number"]
+    print(f"{sid} ({s['brief']}): ended: {s['how']} ({s['turns']} turns, {s['simulations']} simulations)")
+    print(f"  1 findings {s['findings']}: closed by an idea {f.get('closed', 0)}, same as another {f.get('same_as', 0)}, parked {f.get('parked', 0)}, "
+          f"open at the end {f.get('working', 0) + f.get('unresolved', 0)}")
+    print(f"  2 ideas in the report: tested {i.get('tested', 0)}, not tested {i.get('not tested', 0)}, given up {i.get('given up', 0)}, shown by a reading "
+          f"{i.get('shown by a reading', 0)}; the explanation's untested share {s['untested_share']}")
+    print(f"  3 probe requests {s['requests'].get('probe', 0)}, probe series {s['requests'].get('series_probe', 0)}, instruments {s['instruments_built']}, "
+          f"readings shown {s['shown_by_reading']}")
+    print(f"  4 settings changed {len(s['changed'])}; numbers {len(nums)}: at 3 or more values {sum(1 for r in nums if r['values'] >= 3)}, both ends "
+          f"{sum(1 for r in nums if r['low_end'] and r['high_end'])}, both ends and a value between {sum(1 for r in nums if r['low_end'] and r['high_end'] and r['values'] >= 3)}")
+    print(f"  largest request: researcher {s['largest_request']['researcher']:,} ({s['largest_request']['researcher'] / W:.1%}), supervisor "
+          f"{s['largest_request']['supervisor']:,} ({s['largest_request']['supervisor'] / W:.1%}); calls cut at the window: {s['calls_cut_at_window']}; "
+          f"stopped by the ledger limit: {'yes' if s['ledger_limit_stopped'] else 'no'}")
+    return s
+
+
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:]:
+        for sid in sys.argv[1:]:
+            one(sid)
+    else:
+        main()

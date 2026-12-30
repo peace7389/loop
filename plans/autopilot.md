@@ -448,7 +448,55 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
-- **12-30 ~20:10 THE OPERATOR (a bare paste: decisions; it replaces the earlier messages on timing and on fan-in), verbatim. READ THIS FIRST.**
+- **12-30 ~20:39 THE OPERATOR (a bare paste: "GO ... Act on it."; it replaces the two follow-ups sent under "Review this"), verbatim. READ THIS FIRST: it changes part A below (no trial tonight).**
+  > GO. This replaces my two follow-ups sent under "Review this" (20:28 and the one after). Act on it.
+  >
+  > 1. GPUS TONIGHT, changed: no trial session tonight. Let the replay finish and report it. Then
+  >    put Qwen3.8-Flash-Next back with exactly today's settings and run the sessions of part F.
+  >    The trial of Qwen3.8-27B waits for my word. No model tests on GPU 7 tonight.
+  >
+  > 2. FAN-IN: go for the four corrected headroom runs (bufferMb 93.4152, the leaves share 3.85 MB).
+  >    Keep the four "shared 1.00 MB" runs as they are.
+  >
+  > F. TWO NEW BRIEFS for the professor's directions 1 and 2. Prepare them now, while the replay runs.
+  >    F1 long-cable-many-flows: a copy of long-cable-compare-3 with traffic all_to_all. Nothing else.
+  >    F2 long-cable-explore: a copy of long-cable-compare-3 with simulations 14 instead of 12, and
+  >       this paragraph added at the end of the task:
+  >       "Before you finish: every result you report needs an explanation, and every explanation
+  >       needs a simulation that tested it. Look closely at one part of the network, a single port
+  >       or server, and report how it behaves. For each numeric setting your main conclusions rest
+  >       on, run it at both ends of its allowed range and at one value between, and say where the
+  >       behaviour changes and why. If something stays unexplained after you tried, say so and say
+  >       what you tried."
+  >    long-cable-compare-3 itself stays untouched.
+  >    Starting them: the runner accepts only the two old brief names (runner.py 52 and 127). If the
+  >    control page's own start call takes the new names with no file change, use that. Otherwise
+  >    the one change allowed is adding these two names to the names the runner accepts, with its
+  >    tests passing. If more than that is needed, stop and ask.
+  >    Before the first session: each brief loads and its default run completes.
+  >    Sessions: Qwen3.8-Flash-Next, the current setup's switches, filing and scoring off, recorded
+  >    as "exploratory, not scored", no rows in counts.jsonl. Order F2, F1, F2, F1 until I say stop.
+  >    Ordinary sessions do not run meanwhile.
+  >    Per session: the four counts of count_conditions.py, how it ended, the largest request, and
+  >    whether the window or the ledger limit cut it short.
+  >    F2's reports can be scored later with compare-3's key, stored apart. Not tonight.
+  >
+  > 3. Still plan only: fan-in for the AI (the generator change). I decide after reading the table.
+
+  How it is done (no harness or runner file changed): the page server's own start call (POST /api/session, control.py
+  start_session) takes any brief that tools.load_brief accepts, so the F sessions are started by hand with it, one at a time,
+  with checks/autopilot/current_setup.json's body and only "brief" replaced; PAUSE stays the whole time (the runner starts,
+  watches and files nothing; it never files a session of another brief anyway). Each start: the committer (snap.sh, as the runner
+  starts it) and a waiter (wait.sh). Briefs written 20:41 (briefs/long-cable-explore.json: id, limits.simulations 14, the paragraph
+  after one space at the end of the task; briefs/long-cable-many-flows.json: id, system.traffic all_to_all); both load with
+  tools.load_brief; default runs: checks/briefs_check/. Corrected fan-in runs started 20:40 (group headroom_ok, bufferMb
+  93.41520690917969). Steps: replay ends -> report it -> tmux kill-session -t vllm, GPUs 6+7 empty -> Flash-Next exactly as
+  boot.sh starts it -> check /v1/models, the non-default args line and the 536,972 cache line -> start F2 (s214), then F1, F2, F1
+  ... until the operator says stop. Not tonight: the 27B trial, GPU 7 tests. WHEN ORDINARY SESSIONS RESUME (the operator's word):
+  s213 (stopped by the operator) must not be filed by the runner: set filing.json {"on": false} before deleting PAUSE, then on
+  again once the first new session has started.
+- **12-30 ~20:10 THE OPERATOR (a bare paste: decisions; it replaces the earlier messages on timing and on fan-in), verbatim. (Part A's
+  trial and "keep 27B serving" are REPLACED by the 20:39 GO above.)**
   > This replaces my earlier messages on timing and on fan-in. Do not choose for me. Where one line
   > is unclear, ask about that line and go on with the rest.
   >

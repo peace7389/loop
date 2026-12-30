@@ -72,6 +72,22 @@ def smallest_buffer(v):
     return mb, need
 
 
+def shared_ref_buffer(b):
+    """the bufferMb (MB of 1,048,576 bytes) at which, with headroom per_cable at 1,000 km, every leaf keeps the shared part it has in the
+    reference run (headroom per_cable_capped, bufferMb 6): the program's split (run_info.txt: buffer = headroom + reserve + shared)"""
+    v = {**b, "crossSiteKm": 1000}
+    full = headroom_bytes({**v, "headroom": "per_cable"})["L0"]            # the leaf's headroom + reserve + 1 MB
+    L, S, H = v["leaves"], v["spines"], v["hostsPerLeaf"]
+    host, fab, wire = rdma._llround(v["hostGbps"] * 1e9), rdma._llround(v["fabricGbps"] * 1e9), v["mtu"] + 80
+    cap = int(v["headroomCapKb"] * 1024)
+    ns = lambda k: rdma._llround(k * v["fiberUsPerKm"] * 1000)
+    km = [v["sameSiteKm"] if v["leafSites"][0] == v["spineSites"][s] else v["crossSiteKm"] for s in range(S)]
+    need = lambda rate, d: rate * d * 3 // (8 * 10 ** 9) + 4 * wire
+    ref_ports = [min(need(host, rdma._llround(v["hostCableM"] / 1000 * v["fiberUsPerKm"] * 1000)), cap)] * H + [min(need(fab, ns(k)), cap) for k in km]
+    shared_ref = rdma._llround(v["bufferMb"] * 1048576) - sum(ref_ports) - 4096 * len(ref_ports)
+    return (full - 1048576 + shared_ref) / 1048576
+
+
 def plan():
     b = base()
     hr_mb, _ = smallest_buffer({**b, "crossSiteKm": 1000})
@@ -84,6 +100,9 @@ def plan():
     for p in ("P2", "P4"):
         for km in (1, 1000):
             runs[f"{p}_{km}km_ecmp"] = {"group": "ecmp", "pattern": p, "km": km, "change": {"routing": "ecmp"}}
+    shared_mb = shared_ref_buffer(b)   # contrast 2 as corrected (the operator, 12-30 ~20:45): full headroom, the leaves share what they share in the reference
+    for p in ("P2", "P3", "P4", "P5"):
+        runs[f"{p}_1000km_headroom_shared385"] = {"group": "headroom_ok", "pattern": p, "km": 1000, "change": {"headroom": "per_cable", "bufferMb": shared_mb}}
     for p in ("P2", "P3"):   # contrast 1: two more draws of the fan-in flows' start times (trafficSeed 2 and 3 of the program's own generator)
         for seed in DRAWS:
             runs[f"{p}_1000km_draw{seed}"] = {"group": "draws", "pattern": p, "km": 1000, "change": {}, "list": f"{p}_draw{seed}"}
