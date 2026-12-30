@@ -4,13 +4,13 @@ stop"; "If the control page's own start call takes the new names with no file ch
 committer as the runner does (snap.sh in tmux snap-<sid>). Nothing is filed or scored: the runner (held by PAUSE) never files a session of
 another brief, and this script files nothing. It refuses to start unless PAUSE is there, no session is running, and the model server
 serves Qwen3.8-Flash-Next.
-    python3 -I start_session.py long-cable-explore|long-cable-many-flows"""
+    python3 -I start_session.py long-cable-explore|long-cable-many-flows|long-cable-fan-in"""
 import json, shlex, subprocess, sys, time, urllib.request
 from pathlib import Path
 
 P = Path(__file__).resolve().parents[2]
 SERVER, MODEL_SERVER = "http://127.0.0.1:8600", "http://127.0.0.1:18000/v1"
-BRIEFS = ("long-cable-explore", "long-cable-many-flows")
+BRIEFS = ("long-cable-explore", "long-cable-many-flows", "long-cable-fan-in")   # long-cable-fan-in: the operator, 2026-12-30 22:20, item 7
 LOG = Path(__file__).resolve().parent / "started.jsonl"
 
 
