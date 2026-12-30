@@ -4,14 +4,14 @@ reported the same way, until I say stop"; ~23:57: "Both together: a new pair sta
 moment with no session running for a model change or a merge"). One lane per brief. Prepared, not started: it runs only at the operator's go.
   --mode both (the default): both are started again only when both sessions have ended;
   --mode lane: each lane starts its own brief again when its own session has ended.
---first starts at once a lane that has no running session; without it each lane must have a running session (the newest row of its brief
+--model NAME goes to start_two.py with every start (its default: Flash-Next). --first starts at once a lane that has no running session; without it each lane must have a running session (the newest row of its brief
 in started.jsonl) when lanes.py begins. Each start goes through start_two.py with the same --on switches, one minute after the end (as the
 runner and chain.py wait) and once the page server no longer lists the ended session as running. A lane is held (with --mode both: both
 are) when its session shows a Traceback in its log or ended within 10 minutes of its start, or when its start is refused or its switch is
 not recorded as on. Nothing more starts once checks/two_sessions/STOP exists; running sessions are left to end. It never stops a session
 and writes one line per start, end and hold to lanes.log; nothing else but what start_two.py writes. chain.py must not run beside it
 (start_two.py refuses while it does).
-    python3 -I lanes.py BRIEF BRIEF [--mode both|lane] [--first] [--on SWITCH ...]
+    python3 -I lanes.py BRIEF BRIEF [--mode both|lane] [--first] [--model NAME] [--on SWITCH ...]
 """
 import json, os, subprocess, sys, time, urllib.request
 from datetime import datetime
@@ -87,9 +87,9 @@ def ready(lane):
     return False
 
 
-def start(brief, on):
+def start(brief, on, model):
     """(the new row of started.jsonl, None), or (None, why it did not start)."""
-    r = subprocess.run([sys.executable, "-I", str(HERE / "start_two.py"), brief, *[x for s in on for x in ("--on", s)]],
+    r = subprocess.run([sys.executable, "-I", str(HERE / "start_two.py"), brief, *(["--model", model] if model else []), *[x for s in on for x in ("--on", s)]],
                        capture_output=True, text=True, timeout=180)
     said = " ".join((r.stdout + r.stderr).split())[-300:]
     row = newest(brief)
@@ -103,10 +103,12 @@ def start(brief, on):
 
 
 def main(argv):
-    briefs, on, mode, first, it = [], [], "both", False, iter(argv)
+    briefs, on, mode, first, model, it = [], [], "both", False, None, iter(argv)
     for a in it:
         if a == "--on":
             on.append(next(it, ""))
+        elif a == "--model":
+            model = next(it, "")
         elif a == "--mode":
             mode = next(it, "")
         elif a == "--first":
@@ -114,7 +116,7 @@ def main(argv):
         else:
             briefs.append(a)
     if len(briefs) != 2 or briefs[0] == briefs[1] or mode not in ("lane", "both"):
-        sys.exit("usage: lanes.py BRIEF BRIEF [--mode both|lane] [--first] [--on SWITCH ...]")
+        sys.exit("usage: lanes.py BRIEF BRIEF [--mode both|lane] [--first] [--model NAME] [--on SWITCH ...]")
     if STOP.exists():
         sys.exit(f"{STOP} is there: nothing starts until it is deleted")
     lanes = []
@@ -126,7 +128,7 @@ def main(argv):
             lanes.append({"brief": b, "cur": None, "ended": 0.0})
         else:
             sys.exit(f"no running session of {b} in {STARTED}: start it with start_two.py, or give --first")
-    log(f"armed, mode {mode}" + (f", switches {on}" if on else "") + ": " + "; ".join(
+    log(f"armed, mode {mode}" + (f", model {model}" if model else "") + (f", switches {on}" if on else "") + ": " + "; ".join(
         l["brief"] + (f" waits for {l['cur']['sid']} (pid {l['cur']['pid']})" if l["cur"] else " starts now") for l in lanes))
 
     def hold(lane, why):
@@ -157,7 +159,7 @@ def main(argv):
         for l, r in rs:
             if r is not True or l not in lanes or STOP.exists():
                 continue
-            row, why = start(l["brief"], on)
+            row, why = start(l["brief"], on, model)
             if why:
                 hold(l, why)
             else:

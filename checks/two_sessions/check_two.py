@@ -15,6 +15,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TREE = HERE.parents[1]
 MODEL = "Qwen/Qwen3.8-Flash-Next-FP8"
+MUSE, Q4 = "meta-models/Muse-Glimmer-1.5-30B", "Qwen/Qwen4-35B-A3B-FP8"
 EX, MF = "long-cable-explore", "long-cable-multi-flow"
 FAILED = []
 
@@ -137,7 +138,7 @@ def part_a(tmp):
     refused("no PAUSE", "PAUSE", EX)
     (root / "checks/autopilot/PAUSE").write_text("check\n")
     st.models = ["Qwen/Qwen3.8-27B"]
-    refused("another model served", "not Qwen3.8-Flash-Next", EX)
+    refused("another model served", f"not {MODEL}", EX)
     st.models = [MODEL]
     st.one = True
     refused("the page server still one at a time", "one session at a time", EX)
@@ -151,6 +152,8 @@ def part_a(tmp):
     st.ghosts = []
     refused("a brief that is not one of the two", "usage", "long-cable-compare-3")
     refused("a misspelt switch", "not a field", EX, "--on", "both_agre")
+    refused("a model name not accepted", "--model must be one of", EX, "--model", "Qwen/Qwen3.8-27B")
+    refused("--model naming a model the server does not serve", f"not {MUSE}", EX, "--model", MUSE)
     chain = root / "checks/explore_sessions/chain.py"
     chain.write_text("import time\ntime.sleep(60)\n")
     c = subprocess.Popen([sys.executable, str(chain)])
@@ -168,8 +171,12 @@ def part_a(tmp):
     say(rc == 0 and posted == 1 and st.posts[-1] == {**setup, "brief": EX, "both_agree": True},
         f"beside a {MF} session: started; the body is current_setup.json's with brief {EX} and both_agree true (exit {rc})")
     say(calls == [r.get("sid"), str(r.get("pid"))] and r.get("brief") == EX and r.get("by") == "start_two.py" and r.get("switches") == ["both_agree"]
-        and r.get("committer") is True, f"its committer started for {r.get('sid')} (pid {r.get('pid')}); its row in started.jsonl")
-    st.ghosts, st.drop = [], {"both_agree"}
+        and r.get("committer") is True and r.get("model") == MODEL, f"its committer started for {r.get('sid')} (pid {r.get('pid')}); its row in started.jsonl, model {r.get('model')}")
+    st.models, st.ghosts = [Q4], []   # the session of the case before runs on (brief long-cable-explore)
+    rc, out, posted = run(MF, "--model", Q4, "--on", "both_agree")
+    say(rc == 0 and posted == 1 and rows(root)[-1]["model"] == Q4 and rows(root)[-1]["brief"] == MF, f"--model {Q4}, served: started, the row's model is it (exit {rc})")
+    st.stop_all()   # the two stand-in sessions end
+    st.models, st.ghosts, st.drop = [MODEL], [], {"both_agree"}
     rc, out, posted = run(MF, "--on", "both_agree")
     say(rc == 3 and posted == 1 and "SWITCH NOT ON" in out and rows(root)[-1]["brief"] == MF,
         f"a switch the session does not record: exit 3, said, its row kept ({out.strip()[-90:]})")
@@ -245,11 +252,11 @@ def part_b(tmp):
     say(min(commits.values()) >= 2, f"commits on origin per session: {commits}")
 
 
-def lanes_run(tmp, name, args, life, until, trace=(), refuse_after=None, min_run=0, limit=90):
+def lanes_run(tmp, name, args, life, until, trace=(), refuse_after=None, min_run=0, limit=90, models=(MODEL,)):
     """lanes.py on a stand-in; until(rows) says when to create STOP. Returns (rows, its log, exit code, stand-in)."""
     root = project(tmp / name)
     st = Stand(root).serve()
-    st.life, st.trace = dict(life), set(trace)
+    st.life, st.trace, st.models = dict(life), set(trace), list(models)
     env = env_for(root, st, TWO_STOP=root / "STOP", TWO_LANES_LOG=root / "lanes.log", TWO_SETTLE_S=1, TWO_MIN_RUN_S=min_run, TWO_GONE_S=20, TWO_EVERY_S=0.3)
     p = subprocess.Popen([sys.executable, "-I", str(HERE / "lanes.py"), *args], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     t0 = time.time()
@@ -295,9 +302,10 @@ def part_c(tmp):
     say(overlaps(log)[0] >= 2, f"mode lane: starts while the other lane's session runs ({overlaps(log)[0]})")
     say(all(b.get("both_agree") is True for b in st.posts) and log.count("STARTED") == len(rs) and log.count("ENDED") >= len(rs) - 2,
         f"every start with both_agree; one log line per start ({log.count('STARTED')}) and per end")
-    rs, log, rc, _ = lanes_run(tmp, "c2", [EX, MF, "--first", *on], {EX: 2, MF: 5}, lambda rs: count(rs, MF) >= 3)
+    rs, log, rc, _ = lanes_run(tmp, "c2", [EX, MF, "--first", "--model", MUSE, *on], {EX: 2, MF: 5}, lambda rs: count(rs, MF) >= 3, models=[MUSE])
     pairs = [(a["sid"], b["sid"]) for a, b in zip([r for r in rs if r["brief"] == EX], [r for r in rs if r["brief"] == MF])]
     say(rc == 0 and count(rs, EX) == count(rs, MF) >= 3 and overlaps(log)[1] and "mode both" in log, f"mode both (the default): started again only when both have ended ({len(pairs)} pairs; none began beside a running one)")
+    say(rs and all(r["model"] == MUSE for r in rs) and f"model {MUSE}" in log, f"--model goes through to every start ({len(rs)} rows, model {MUSE})")
     rs, log, rc, _ = lanes_run(tmp, "c3", [EX, MF, "--mode", "lane", "--first", *on], {EX: 2, MF: 2}, lambda rs: count(rs, MF) >= 3, trace={EX})
     say(rc == 0 and count(rs, EX) == 1 and count(rs, MF) >= 3 and f"HELD lane {EX}" in log and "Traceback" in log,
         f"mode lane: a Traceback holds that lane, the other goes on ({EX} {count(rs, EX)}, {MF} {count(rs, MF)})")

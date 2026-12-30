@@ -7,13 +7,14 @@ checks/explore_sessions/started.jsonl (the F2 scorer's watcher scores a long-cab
 It starts nothing, and changes nothing, unless:
   - checks/autopilot/PAUSE is there (else the runner could start an ordinary session beside these);
   - chain.py does not run (it follows only the last row of started.jsonl);
-  - the model server serves Qwen3.8-Flash-Next;
+  - the model server serves the model named with --model, exactly that name (default Qwen/Qwen3.8-Flash-Next-FP8; the others accepted are the
+    two of round 2, the operator's advance GO of ~00:00: meta-models/Muse-Glimmer-1.5-30B and Qwen/Qwen4-35B-A3B-FP8);
   - the page server lets more than one session run (its /api/status says one_at_a_time false), fewer than two run now, and none of this brief;
   - each --on switch is a field that the page server's start call reads (harness/control.py: body.get("<switch>"): the server ignores any
     other field, so a misspelt switch would start a session without it).
 After the start it reads sessions/<sid>/session.json: each --on switch must be recorded there as on. If one is not, it says so and exits 3:
 the session runs; stopping it is a person's decision.
-    python3 -I start_two.py BRIEF [--on SWITCH ...]
+    python3 -I start_two.py BRIEF [--model NAME] [--on SWITCH ...]
 """
 import json, os, re, shlex, subprocess, sys, time, urllib.error, urllib.request
 from pathlib import Path
@@ -22,7 +23,8 @@ HERE = Path(__file__).resolve().parent
 P = Path(os.environ.get("TWO_PROJECT") or HERE.parents[1])   # TWO_*: for the checks only (check_two.py)
 SERVER = os.environ.get("TWO_SERVER", "http://127.0.0.1:8600")
 MODEL_SERVER = os.environ.get("TWO_MODEL_SERVER", "http://127.0.0.1:18000/v1")
-MODEL = "Qwen/Qwen3.8-Flash-Next-FP8"
+MODEL = "Qwen/Qwen3.8-Flash-Next-FP8"   # the default
+MODELS = (MODEL, "meta-models/Muse-Glimmer-1.5-30B", "Qwen/Qwen4-35B-A3B-FP8")   # round 2 (the operator, ~00:00): one of the two new models
 BRIEFS = ("long-cable-explore", "long-cable-multi-flow")   # the operator, 2026-12-30 ~23:15: "two sessions side by side ... long-cable-multi-flow and long-cable-explore"
 MOST = 2   # sessions running at the same time
 STARTED = Path(os.environ.get("TWO_STARTED") or P / "checks/explore_sessions/started.jsonl")
@@ -56,15 +58,19 @@ def chain_alive():
 
 
 def main(argv):
-    on, rest, it = [], [], iter(argv)
+    on, rest, model, it = [], [], MODEL, iter(argv)
     for a in it:
         if a == "--on":
             on.append(next(it, ""))
+        elif a == "--model":
+            model = next(it, "")
         else:
             rest.append(a)
     if len(rest) != 1 or rest[0] not in BRIEFS:
-        sys.exit(f"usage: start_two.py BRIEF [--on SWITCH ...], BRIEF one of {BRIEFS}")
+        sys.exit(f"usage: start_two.py BRIEF [--model NAME] [--on SWITCH ...], BRIEF one of {BRIEFS}")
     brief = rest[0]
+    if model not in MODELS:
+        sys.exit(f"--model must be one of {MODELS}, not {model!r}")
     bad = [s for s in on if not known_switch(s)]
     if bad:
         sys.exit(f"not a field of the page server's start call (harness/control.py): {bad}; it would be ignored and the session would run without it")
@@ -74,8 +80,8 @@ def main(argv):
     if pid:
         sys.exit(f"chain.py runs (pid {pid}): it follows only the last row of started.jsonl, so it must not run beside two at once")
     served = [m["id"] for m in get(MODEL_SERVER + "/models")["data"]]
-    if MODEL not in served:
-        sys.exit(f"the model server serves {served}, not Qwen3.8-Flash-Next")
+    if model not in served:
+        sys.exit(f"the model server serves {served}, not {model}")
     st = get(SERVER + "/api/status")
     if st.get("one_at_a_time") is not False:
         sys.exit("the page server runs one session at a time (MAX_LOOPS 1 in harness/control.py)")
@@ -100,11 +106,11 @@ def main(argv):
     if not (isinstance(sid, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,40}", sid) and isinstance(pid, int)):
         sys.exit(f"the server's answer has no session id and pid: {got}")
     snap = subprocess.run([x.format(sid=sid, pid=pid, here=HERE) for x in shlex.split(SNAP)], capture_output=True, text=True)
-    row = {"started": time.strftime("%Y-%m-%dT%H:%M:%S"), "sid": sid, "pid": pid, "brief": brief, "model": MODEL, "body": body,
+    row = {"started": time.strftime("%Y-%m-%dT%H:%M:%S"), "sid": sid, "pid": pid, "brief": brief, "model": model, "body": body,
            "committer": snap.returncode == 0, "recorded_as": "exploratory, not scored", "by": "start_two.py", "switches": on}
     with open(STARTED, "a") as f:
         f.write(json.dumps(row) + "\n")
-    print(json.dumps({k: row[k] for k in ("started", "sid", "pid", "brief", "committer", "switches")}))
+    print(json.dumps({k: row[k] for k in ("started", "sid", "pid", "brief", "model", "committer", "switches")}))
     meta, t0 = P / "sessions" / sid / "session.json", time.time()
     while not meta.is_file() and time.time() - t0 < 30:
         time.sleep(1)
