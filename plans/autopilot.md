@@ -398,6 +398,15 @@ everything is pushed.
    30 s. Status 3 after 2 min = restart it (an address nobody has yet). Then check view-only through it (POST /api/session 403).
 - A restart of Claude Code does not stop a session (loop.py is a child of the live server, tmux `control`). Restarting the live server
   would: never while a session runs.
+- **Tonight (12-30/31), the operator's rule of ~23:40: every running thing has a waiter (a Claude Code background task) before a reply
+  ends; after a restart check which are gone, start them again and tell the operator what was lost.** They die with the conversation:
+  (a) the session's waiter `~/project/checks/autopilot/wait.sh SID PID` (one per running session); (b) the two build workers (Claude
+  subagents) die too: their work is on GitHub, pushed after every step: branch both-agree (worktree
+  /research/silbmark/chunguck.kim/tools/agree_wt, build 3) and branch two-sessions (worktree .../tools/two_wt, build 2): read `git log`
+  there and start a new worker with what is left (the operator's ~23:15 text, build 2 answers of ~23:45, in "Next"); (c) their stall
+  waiters (a loop that exits when nothing in the worktree changed or was committed for 30 min); (d) a replay (steps B, C) runs as a
+  background task itself, with a timeout. Build 1 (branch fan-in-traffic, worktree .../tools/fanin_wt) is DONE (1b2529eb). The
+  F sessions' chain is held (checks/explore_sessions/STOP since 23:15): it starts nothing; PAUSE stays.
 
 ## The runner (from 2026-12-15 16:47)
 
@@ -499,6 +508,13 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   > my go: one pause, one merge, one deploy. Then two sessions side by side, both with the
   > both-agree switch on: long-cable-multi-flow and long-cable-explore. No session before that.
   Done/state 23:25: STOP created 23:15:18 (the chain held 23:15:26: "STOP is there: nothing more starts (s214 is left to end)"). Build 3 (both-agree) and build 2 (two-at-once list first) run as two workers in their own worktrees (branches both-agree, two-sessions). Build 1: lists 8b47e2c6; the branch program's multi_flow writes exactly flows4, dial4/2/1, flows2 [m]; 29 reference runs started 23:22 in tmux mflow (flows1_1000km = 26 stored session runs with exactly its settings, not rerun). The two new models: complete on disk (Muse-Glimmer-1.5-30B 12 files 55.5 GiB, Qwen4-35B-A3B-FP8 33 files 56.1 GiB), vLLM 0.36.0 knows both [m]; never started. Readings (stated to the operator): B "two at the same time" = calls 1 and 2 start together, call 3 when the first of them ends; "three" = all three start together; C one call at a time through replay_calls.py send (the 27B acceptance replay), no speed-up head.
+  ~23:45 the operator: build 2 list answered (1 yes MAX_LOOPS 2; 2+3 yes if every /api/status field stays as it is, additions only, and the
+  page checks pass on the branch, else leave the page; 4 no change, PAUSE stays; 5 yes; the three new files yes); B one more case: six at once
+  (each call twice), and for every case the wait for the first token beside the 30-minute limit (checks/model_trial/together.py N OUT [COPIES],
+  f672acc8). ~23:40: after the go keep the GPUs busy (the two sessions restart by themselves until stop), report at 10:30 every session that
+  ended and the state of any still running. ~23:35: push the three branches after every step. 23:43 BUILD 1 DONE: fan-in-traffic 1b2529eb
+  (multi_flow +300 -4 lines in 4 files since 77e235f2; checks PASS: harness traffic 12 old briefs byte for byte + 47 cases, brief check,
+  program quick + full byte for byte, change_fixed); reference runs + report main 75337999 (checks/keys/multi-flow/report.md).
 - **12-30 ~23:00 THE OPERATOR (a bare paste; its complete third version, two shorter versions came minutes before), verbatim. (Its "WHEN s214 ENDS" part B REPLACED by ~23:15 above.) It replaces items 5-7 of 22:20 below:**
   > GO. This replaces items 5, 6 and 7 of my 22:20 message, and steps b to e of your report.
   > Item 4 (your step a) stays.
