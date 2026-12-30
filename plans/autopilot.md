@@ -448,6 +448,74 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **12-30 21:37 THE OPERATOR (a bare paste), verbatim. READ THIS FIRST (with 21:34 and 20:58 below):**
+  > Answers to your ten points. Only A and B are a go tonight.
+  >
+  > GO TONIGHT
+  > A (your 10). Score each F2 report when its session ends: compare-3's key, the same blind
+  >    scorer, stored apart from all other scores, nothing in counts.jsonl. Show its points beside
+  >    the mean of the 55 ordinary runs.
+  > B (your 3, prepare only). On the fan-in branch, add the harness part: the two new traffic
+  >    values in the list of choices, the checks that name them, and a list per brief of which
+  >    traffic values its researcher may choose, so that sessions on the old briefs cannot pick the
+  >    new ones. Do not merge and do not deploy.
+  >
+  > DECIDED
+  > - 3: the AI gets P2 alone first. P2 beside the ordinary flows comes after. A pair may appear
+  >   twice. Merge and deploy wait for my go in the morning. I write the fan-in brief and its key.
+  > - 9: try the speed-up head in the same pause in which the fan-in branch is deployed: replay
+  >   the three stored calls with it on and off, for speed and valid answers. Not before.
+  >
+  > WAIT, no action
+  > - 1 and 4: the F sessions go on, and ordinary sessions stay paused.
+  > - 7: I decide after I have seen whether F2's paragraph changed the counts.
+  > - 2, 5, 6, 8: the model comparison waits until directions 1 and 2 have results.
+
+  A DONE 21:53: tmux `f2score` (checks/explore_sessions/score_f2.py --watch) scores each F2 session once, 60 s after its process
+  ended: build_blind.py with BLIND_OUT=/home/chunguck.kim/research/tools/autopilot/blind_f2 (its own map; nothing added to blind/;
+  blind2/ there is an older folder of 12-19, left alone), file_session.py's own scorer pieces and settings (claude-opus-5-5, effort
+  max, as the runner's), scorer_prompt_main.txt word for word but the input's folder; the key is blind/KEY.md, read where it is.
+  Verdict in blind_f2/scores, a line in blind_f2/scores.jsonl, the table checks/explore_sessions/f2_scores.md: its points beside the
+  55 (compare-3 s131-s212 in counts.jsonl, read only: mean 2.62, sd 0.70, with b 2.74; per point 0.11, 0.48, 0.95, 0.61, 0.46).
+  Nothing in counts.jsonl, HISTORY.md or blind/. A session without a report is not scored. Check: check_score_f2.sh PASS (a stand-in
+  scorer on s212 in a scratch folder; 145dc79e). Failures go to checks/explore_sessions/score_f2.log, left for a person.
+  B DONE 22:08 on branch fan-in-traffic ONLY (9e6ed831, pushed; NOT merged, NOT deployed; the live program's sha256 unchanged):
+  harness/rdma.py: traffic's choices all_to_all, fan_in, permutation, permutation_fan_in (alphabetical, as every list there), one
+  line each (TRAFFIC_SAYS); a brief's own list traffic_choices (optional: without it a traffic knob's choices, without that the two
+  old choices), so the texts the agents read (the setting's line, the allowed values) name only the brief's choices and a change
+  outside them is refused; the brief check: the list's form, the fixed traffic within it, a traffic knob's choices within it, a
+  fan-in choice only with 4 leaves of 4 servers and trafficScope any, fixed; the design check refuses a fan-in choice on another
+  network or scope. harness/loop.py: the settings' lines and the opened settings from the brief's list (traffic is not opened when
+  a brief allows one choice); fixed_ok gets the brief. Checks (branch checks/fan_in_traffic): check_harness_traffic.py PASS (all 12
+  RDMA briefs: 9 items each, everything the agents read or get back that traffic could touch, byte for byte the live harness's; 24
+  cases of the new list; a 100 ms fan_in run through rdma.command with the branch's program); test_change_fixed.py PASS (40, with
+  fan_in and permutation_fan_in refused for compare-3). Open for the operator: the line the researcher reads for fan_in names the
+  12 pairs (rdma.py TRAFFIC_SAYS; change it if unwanted, the brief is the operator's); the page's set-up form offers all four
+  choices but has no box for traffic_choices (a page-made brief can use a fan-in choice only as a knob's choice).
+  AT THE MORNING GO (merge + deploy, one pause): merge the branch; build the program from its source into the live tree (build.sh's
+  commands) and run check_fan_in.py full against it; the page checks (words, board, polish, lean) on the merged tree; in the same
+  pause item 9 (the speed-up head on and off on the three stored calls).
+- **12-30 21:34 THE OPERATOR (a bare paste), verbatim:**
+  > 1. Repeated pairs in permutation_fan_in: allow the pair twice. Do not refuse the seed.
+  > 2. One check from stored records only, no new run: in the base run, take one sender from the
+  >    other site and one inside the site. For each, in 1 ms steps: how many steps had no notice,
+  >    and how long the longest stretch without a notice was. For the other-site sender, do its
+  >    notice-free stretches fall where its leaf's uplinks are told to pause, or where the spine
+  >    queue is under the marking threshold? I want to know why it can climb back and the inside
+  >    sender cannot.
+  > 3. Everything else waits for the morning. The sessions go on as set.
+
+  1 DONE on the branch (9e6ed831, with B): the refusal removed, a pair the permutation already has is sent twice, as two flows;
+  quick PASS (all 40 seeds give their 28 flows; a pair twice for 24 of them), dup PASS (seed 6, a whole run: both flows of each
+  repeated pair deliver), full PASS (s212 r001, r002, P1, P2, P4: every file as before).
+  2 DONE 21:49 (checks/keys/fan-in/notice_gaps.md, 365007cb + c9b95fdb): server 8 (other site) 180 of 500 notice-free 1 ms steps,
+  all in 15 stretches of 11-13 ms, one every 33-34 ms; server 5 (inside) 67, longest 5 ms. Server 8's stretches fall where the spine
+  queues into leaf 0 were under the marking threshold 5 ms (spines 0, 1: 99.4% against 0%) and 10 ms (spines 2, 3: 100% against
+  43.8%) earlier, the time a mark needs to come back [m]; not where leaf 2's uplinks are paused (0% against 91.5% in the same step):
+  the pause comes first and empties the queue. Why [c + m]: the rate rises only after 1.5 ms without a notice, the target only after
+  9 ms; server 8's unbroken blocks keep its target and each quiet brings leaf 2 back from 0.4 to about 77 Gb/s in 4 ms; server 5
+  never has 9 ms, and each short quiet lets its next notice set its target down: it stays at the 100 Mb/s floor. Why server 5's
+  notices never stop for long is my reading only.
 - **12-30 ~20:58 THE OPERATOR (a bare paste), verbatim. READ THIS FIRST (with the 20:39 GO below):**
   > 1. Stop the replay now and report the calls that are done. Then go on with the steps as
   >    written: Flash-Next back, then F2, F1, F2, F1. The rest of the replay waits for my word.
