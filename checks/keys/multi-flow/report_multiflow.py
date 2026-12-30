@@ -165,10 +165,11 @@ READING = [
     "fill. From 2 flows a server today's headroom drops packets at the long-cable ports (1,024 KB given against 45,781 KB needed), and the share over "
     "300-600 ms falls to 0.362 (2 flows), 0.019 (4) and 0.040 (12).",
     "With today's headroom at 1,000 km, dctcp and hpcc have all their drops before 100 ms and afterwards every flow is below 1% of its ideal with nearly "
-    "empty queues: the flows stop after their early losses and do not come back (as in the 12-11 finding of dead flows after loss).",
-    "With the corrected headroom nothing is dropped and pausing limits goodput: the fewer servers take the cross-site flows (dial 8, 4, 2, 1), the longer "
-    "the leaf-to-spine ports are held (the longest 87, 81, 398 and 467 ms of the 600 ms run), and the flows inside a site lose most (0.383, 0.731, 0.200 "
-    "and 0.211 over 300-600 ms) although at dials 2 and 1 their receivers are mostly not the chosen, congested ones (into the others 0.206 and 0.213).",
+    "small queues (at most 558 KB): the flows stop after their early losses and do not come back (as in the 12-11 finding of dead flows after loss).",
+    "With the corrected headroom nothing is dropped and pausing limits goodput. The dial does not act in one direction: at 4 the longest pause of a "
+    "leaf-to-spine port (81 ms of the 600 ms run) is about that at 8 (87 ms) and the flows inside a site do best (0.731 against 0.383 over 300-600 "
+    "ms); at 2 and 1 the longest pauses reach 398 and 467 ms and the flows inside a site fall to 0.200 and 0.211, although most of them go to servers "
+    "that are not chosen (into the others 0.206 and 0.213).",
     "At 1,000 km with the corrected headroom, hpcc keeps every flow near its ideal (0.961, slowest 0.936); timely holds every flow at 0.016 with empty "
     "queues, as in the fan-in runs: its rate falls while the delay it measures is above its THigh of 500 us [c: the default, longcable.cc does not set "
     "it], and the 1,000 km cable alone gives 10 ms there and back.",
