@@ -45,4 +45,3 @@ IN THE SAME PROCESS
   ok   a recommendation that names a fixed setting is still refused: the recommendation stays the knobs
   ok   the request's part: 6,784 characters with the switch on for long-cable-compare-3 (28 settings), empty with it off
 RESULT: PASS
-EXIT 0
