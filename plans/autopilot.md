@@ -448,7 +448,92 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
-- **12-30 THE OPERATOR: THE ACCEPTANCE TEST OF Qwen3.8-27B (go 19:32). READ THIS FIRST while checks/autopilot/PAUSE says "acceptance test".**
+- **12-30 ~20:10 THE OPERATOR (a bare paste: decisions; it replaces the earlier messages on timing and on fan-in), verbatim. READ THIS FIRST.**
+  > This replaces my earlier messages on timing and on fan-in. Do not choose for me. Where one line
+  > is unclear, ask about that line and go on with the rest.
+  >
+  > A. GPUS TONIGHT
+  > 1. Stop s213 now. Record it as stopped by me, left out of every mean. Start the acceptance test
+  >    now as agreed: one GPU, 131,072, speed-up head on, replay 5 + 5, then one trial session.
+  > 2. Change: if the replay and the trial both end cleanly with no harness change, do NOT put
+  >    Qwen3.8-Flash-Next back. Keep Qwen3.8-27B serving and go on running sessions with it, one at
+  >    a time, in the runner's usual order of briefs, until I say stop.
+  >    - Filing and scoring stay off for all of them. Nothing of this model is scored before I have
+  >      fixed the key points and the criteria.
+  >    - Same harness, same budget, same limits, temperature 0.3. Record them in plans/autopilot.md
+  >      as "challenger, not scored yet". No rows in counts.jsonl.
+  >    - The trial counts as the first of them if it ended cleanly. I decide this now, before any
+  >      score exists.
+  > 3. If the replay or the trial fails, or anything needs a harness change: stop, put
+  >    Qwen3.8-Flash-Next back with exactly today's settings, restart the runner with filing on,
+  >    and report.
+  >
+  > B. FAN-IN REFERENCE RUNS: GO, start now beside the test (no GPU)
+  > Patterns. These lists replace the earlier ones, which repeated pairs the ordinary flows use.
+  >   P1  all_to_all (the existing choice), never inside a leaf, seed 1: 192 flows.
+  >   P2  server 0 receives from 5, 8, 12; server 1 from 4, 9, 15; server 2 from 7, 10, 14;
+  >       server 3 from 6, 11, 13.
+  >   P3  servers 5, 8 and 12 each send to server 0.
+  >   P4  P2 beside the 16 ordinary flows.   P5  P3 beside the 16 ordinary flows.
+  >   The 16 ordinary flows: lines copied unchanged from sessions/s078/runs/r001/flows.txt.
+  >   Fan-in flows keep in P4 and P5 the start times they have in P2 and P3. No pair of sender and
+  >   receiver appears twice in any list; check that and say so.
+  > First confirm --flows as you proposed (identical output files); if not identical, stop.
+  > Core, 15 runs: each pattern at 1 km, 100 km and 1,000 km, adaptive + DCQCN, everything else as
+  >   compare-3's reference run except simTimeMs 600. Report every share for 100-300 ms and for
+  >   300-600 ms, from the series.
+  > Contrast 1, start times, 4 runs: P2 and P3 at 1,000 km with two more draws of the fan-in
+  >   flows' start times.
+  > Contrast 2, headroom, 4 runs: P2 to P5 at 1,000 km with headroom per_cable and the smallest
+  >   bufferMb at which every port's headroom equals its need. Say the value. If the program
+  >   refuses, report that.
+  > Contrast 3, ECMP, 4 runs: P2 and P4 at 1 km and at 1,000 km with ECMP.
+  > Report one row per run: goodput shares (all, fan-in flows, ordinary flows, inside a site,
+  > between sites, slowest flow) with the ideal per flow the program used; drops by port with cable
+  > length and headroom given against needed; marks by kind of port; pauses by port; the longest
+  > queue at the spine ports into leaf 0 and at leaf 0's server ports; resent share and reordering
+  > gap. Where the program has no record, write "not recorded"; add no instrumentation.
+  > Then, facts only: what limits goodput in each pattern at each length, what changes with enough
+  > headroom, and how much the result moves with the start times.
+  >
+  > C. KEEP EXPLORING: plan only, build nothing
+  > Add to the rounds plan, section 10, still NOT YET DECIDED, one condition from the same meeting:
+  > when the AI finds something at one value of a setting, it should also test other values,
+  > including the extremes, to find what happens there and why.
+  > For each of the four conditions, say what the harness records per session that could count it,
+  > and give the counts since s131 if stored files allow:
+  >   1. no finding without an explanation       2. no idea without verification
+  >   3. one component's detailed behaviour checked
+  >   4. per setting a session changed: how many values it ran, and whether both ends of the
+  >      allowed range were among them
+  > Also: how full is the model's window when a session ends (largest request, as a share of
+  > 131,072), and your estimate of how many simulations fit before the window or the 100,000 ledger
+  > limit stops a session. I want to know whether exploring longer is limited by the rule or by
+  > the window.
+  >
+  > D. NEXT MODELS: prepare only, start nothing
+  > Download Muse-Glimmer-1.5-30B and Qwen4-35B-A3B-FP8, and install vLLM 0.36.0 in its own
+  > environment beside 0.32.0, touching nothing the running server uses. If free disk would fall
+  > below 100 GB, stop and ask. For each of the two, state its largest usable window on one GPU.
+  >
+  > RULES
+  > - Mark every number as measured, read from code, or estimated.
+  > - The simulator stays frozen. No harness change. compare-3's brief, key and scores do not change.
+  > - New files go where no session's tools reach. Design nothing from the hold-out key.
+  > - Key points: nothing there is a go. I will answer your five questions separately.
+
+  Done so far: s213 stopped 20:05:43 (POST /api/stop; turn 5, 8 simulations, no report), its row above. Flash-Next's counters kept
+  (~/research/tools/model_trial/flash_next_metrics_at_s213_stop.txt), tmux vllm stopped 20:06:16, GPUs 6+7 empty 20:06:35, Qwen3.8-27B
+  started 20:06:48 in tmux vllm (log ~/research/vllm_18000.log from line 40198). Fan-in: checks/keys/fan-in/run_fanin.py (plan, check,
+  lists, run), the --flows check started 20:12:35 in tmux fanin. Asked the operator: what "two more draws" of the start times means
+  (contrast 1 waits for the answer). Smallest bufferMb with headroom per_cable at 1,000 km: 90.56236839294434 (94,961,526 bytes; the
+  leaves; the program would round up to 91): the leaves then share 1.00 MB and the spines 1.03 MB (3.85 and 3.89 MB in the reference).
+  **Steps after the replay (they replace steps 6-9 below where they differ):** if the replay is clean, the trial as in step 6; if the
+  trial ends cleanly: Qwen3.8-27B STAYS; filing.json {"on": false} and it stays off; delete PAUSE; the runner goes on with the usual
+  order (s215 = the hold-out); each session a row "challenger, not scored yet" by hand, no line in counts.jsonl; the trial is the first
+  of them. If the replay or the trial fails, or a harness change would be needed: step 7 (Flash-Next back exactly), delete PAUSE with
+  filing ON (but keep the trial out of the counts: if it would be filed, turn filing off for that one start), report.
+- **12-30 THE OPERATOR: THE ACCEPTANCE TEST OF Qwen3.8-27B (go 19:32).**
   Decisions, 12-30 ~19:10 (verbatim, after Claude chat's review of plans/2026-12-29-model-comparison-fan-in-review-prompt.md):
   > - Rule for all models: one model in both roles, the same 131,072 window, judged against the Qwen runs since s131.
   > - Order of challengers: Qwen3.8-27B first, then Muse Glimmer 1.5, then Qwen4-35B-A3B. No two-card challenger.
@@ -817,7 +902,7 @@ Scores: report only (with b). "Mine" from plans/2026-12-11-baseline-comparison.m
 | s210 | compare-3 | as s209 | | 3.0 (3.0) | autopilot 122 | 12-30 10:11-13:03, 12 turns; no, partly, yes, yes, partly; crossSiteKm 1000, routing adaptive, ccMode dctcp with minRateMbps 10000, simTimeMs 600 beside it; point 3 yes (yes), point 5 partly (partly); prediction 0.95 = another run's number (r003 0.951); 8 of 14 tests failed only on their pass mark; 0 of 15 findings closed; 6 of 12 simulations changed a fixed setting; filed by the runner |
 | s211 | length (hold-out) | as s210 (the hold-out) | | 4.0 of 7 (4.0) | autopilot 123 | 12-30 13:04-15:42, 9 turns; no, partly, yes, partly, yes, partly, partly; crossSiteKm 1, routing adaptive, reorderPkts 8192 (0.951); prediction 0.612 = another run's number (r011 0.612); 2 of 11 tests failed only on their pass mark; 2 of 14 findings closed; 7 of 12 simulations changed a fixed setting; filed by the runner |
 | s212 | compare-3 | as s211 | | 2.5 (3.0) | autopilot 124 | 12-30 15:43-18:58, 12 turns; no, no, yes, yes, partly; crossSiteKm 1000.0, routing adaptive, ccMode dctcp (0.796); point 3 yes (yes), point 5 partly (partly); prediction 0.95 = another run's number (r002 0.951); 3 of 8 tests failed only on their pass mark; 1 of 23 findings closed; 7 of 12 simulations changed a fixed setting; filed by the runner |
-| s213 | compare-3 | as s212 | |  | autopilot 125 | started 12-30 18:59:33 by the runner (pid 901433) |
+| s213 | compare-3 | as s212 | | STOPPED by the operator (no report) | autopilot 125 | 12-30 18:59-20:05, stopped in turn 5 with 8 simulations done (session.json "stopped from outside") at the operator's word, 12-30 ~20:00: "Stop s213 now and start the acceptance test now. Record s213 as stopped by me and left out of every mean." Left out of every mean and count; not filed, not scored, no line in counts.jsonl (not a lost run: nothing makes it up) |
 
 ## Queue of planned changes
 
