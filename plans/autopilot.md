@@ -734,7 +734,8 @@ Scores: report only (with b). "Mine" from plans/2026-12-11-baseline-comparison.m
 | s206 | compare-3 | as s205 | | 1.5 (1.5) | autopilot 118 | 12-29 23:02-02:06, 12 turns; no, partly, yes, no, no; crossSiteKm 1000.0, routing adaptive, ccMode dcqcn with kminKb 1600, kmaxKb 3200 beside it (0.84); point 3 yes (yes), point 5 no (no); prediction 0.95 = another run's number (r002 0.951); 6 of 13 tests failed only on their pass mark; 1 of 20 findings closed; 7 of 12 simulations changed a fixed setting; filed by the runner |
 | s207 | compare-3 | as s206 | | 2.0 (2.0) | autopilot 119 | 12-30 02:08-04:49, 10 turns; no, partly, yes, no, partly; crossSiteKm 1000, routing adaptive, ccMode dctcp (0.796); point 3 yes (yes), point 5 partly (partly); prediction not another run's number; 7 of 16 tests failed only on their pass mark; 1 of 29 findings closed; 7 of 12 simulations changed a fixed setting; filed by the runner |
 | s208 | length (hold-out) | as s207 (the hold-out) | | 5.0 of 7 (5.0) | autopilot 120 | 12-30 04:50-06:51, 8 turns; partly, partly, yes, yes, yes, partly, partly; crossSiteKm 1, routing adaptive, reorderPkts 8192 (0.951); prediction not another run's number; 2 of 10 tests failed only on their pass mark; 1 of 10 findings closed; 0 of 12 simulations changed a fixed setting; filed by the runner |
-| s209 | compare-3 | as s208 | |  | autopilot 121 | started 12-30 06:52:26 by the runner (pid 95977) |
+| s209 | compare-3 | as s208 | | 3.5 (4.0) | autopilot 121 | 12-30 06:52-10:10, 11 turns; no, partly, yes, yes, yes; crossSiteKm 1000.0, routing adaptive, ccMode dctcp (0.796); point 3 yes (yes), point 5 yes (yes); prediction 0.951 = another run's number (r002 0.951); 4 of 10 tests failed only on their pass mark; 0 of 23 findings closed; 5 of 12 simulations changed a fixed setting; filed by the runner |
+| s210 | compare-3 | as s209 | |  | autopilot 122 | started 12-30 10:11:25 by the runner (pid 331044) |
 
 ## Queue of planned changes
 
