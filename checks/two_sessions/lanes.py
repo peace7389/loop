@@ -1,8 +1,9 @@
 """Keeps two sessions going side by side, back to back (build 2 of 2026-12-30; the operator, ~23:40: "After my go, keep the GPUs busy:
 whenever the two sessions end, start the same two again by themselves (long-cable-multi-flow and long-cable-explore, both-agree on),
-reported the same way, until I say stop"). One lane per brief. Prepared, not started: it runs only at the operator's go (tmux lanes).
-  --mode lane (the default): each lane starts its own brief again when its own session has ended;
-  --mode both: both are started again only when both sessions have ended.
+reported the same way, until I say stop"; ~23:57: "Both together: a new pair starts only when both sessions have ended, so there is a
+moment with no session running for a model change or a merge"). One lane per brief. Prepared, not started: it runs only at the operator's go.
+  --mode both (the default): both are started again only when both sessions have ended;
+  --mode lane: each lane starts its own brief again when its own session has ended.
 --first starts at once a lane that has no running session; without it each lane must have a running session (the newest row of its brief
 in started.jsonl) when lanes.py begins. Each start goes through start_two.py with the same --on switches, one minute after the end (as the
 runner and chain.py wait) and once the page server no longer lists the ended session as running. A lane is held (with --mode both: both
@@ -10,7 +11,7 @@ are) when its session shows a Traceback in its log or ended within 10 minutes of
 not recorded as on. Nothing more starts once checks/two_sessions/STOP exists; running sessions are left to end. It never stops a session
 and writes one line per start, end and hold to lanes.log; nothing else but what start_two.py writes. chain.py must not run beside it
 (start_two.py refuses while it does).
-    python3 -I lanes.py BRIEF BRIEF [--mode lane|both] [--first] [--on SWITCH ...]
+    python3 -I lanes.py BRIEF BRIEF [--mode both|lane] [--first] [--on SWITCH ...]
 """
 import json, os, subprocess, sys, time, urllib.request
 from datetime import datetime
@@ -102,7 +103,7 @@ def start(brief, on):
 
 
 def main(argv):
-    briefs, on, mode, first, it = [], [], "lane", False, iter(argv)
+    briefs, on, mode, first, it = [], [], "both", False, iter(argv)
     for a in it:
         if a == "--on":
             on.append(next(it, ""))
@@ -113,7 +114,7 @@ def main(argv):
         else:
             briefs.append(a)
     if len(briefs) != 2 or briefs[0] == briefs[1] or mode not in ("lane", "both"):
-        sys.exit("usage: lanes.py BRIEF BRIEF [--mode lane|both] [--first] [--on SWITCH ...]")
+        sys.exit("usage: lanes.py BRIEF BRIEF [--mode both|lane] [--first] [--on SWITCH ...]")
     if STOP.exists():
         sys.exit(f"{STOP} is there: nothing starts until it is deleted")
     lanes = []

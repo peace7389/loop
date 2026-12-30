@@ -5,7 +5,8 @@ scratch project and, for the committers and boot.sh, a scratch git repository wi
      writes its row; a switch the session does not record gives exit 3
   B  snap_two.sh: two committers at once while another git holds the index: everything of both sessions committed and pushed, files over
      50 MB left out
-  C  lanes.py: mode lane (each lane on its own), mode both (only when both ended), holds (Traceback, too short, refused), STOP
+  C  lanes.py: mode both (the default: a new pair only when both ended), mode lane (each lane on its own), holds (Traceback, too short,
+     refused), STOP
   D  boot.sh step 4: every changed session folder committed except the running ones and those whose only change is a file over 50 MB
     python3 -I check_two.py [A B C D]"""
 import http.server, json, os, shutil, subprocess, sys, tempfile, threading, time
@@ -288,24 +289,24 @@ def overlaps(log):
 def part_c(tmp):
     print("C  lanes.py")
     on = ["--on", "both_agree"]
-    rs, log, rc, st = lanes_run(tmp, "c1", [EX, MF, "--first", *on], {EX: 2, MF: 6}, lambda rs: count(rs, MF) >= 3)
+    rs, log, rc, st = lanes_run(tmp, "c1", [EX, MF, "--mode", "lane", "--first", *on], {EX: 2, MF: 6}, lambda rs: count(rs, MF) >= 3)
     say(rc == 0 and "STOP is there" in log and count(rs, MF) >= 3 and count(rs, EX) > count(rs, MF),
         f"mode lane: each lane starts its own brief again when its own session ends ({EX} {count(rs, EX)} starts, {MF} {count(rs, MF)})")
     say(overlaps(log)[0] >= 2, f"mode lane: starts while the other lane's session runs ({overlaps(log)[0]})")
     say(all(b.get("both_agree") is True for b in st.posts) and log.count("STARTED") == len(rs) and log.count("ENDED") >= len(rs) - 2,
         f"every start with both_agree; one log line per start ({log.count('STARTED')}) and per end")
-    rs, log, rc, _ = lanes_run(tmp, "c2", [EX, MF, "--mode", "both", "--first", *on], {EX: 2, MF: 5}, lambda rs: count(rs, MF) >= 3)
+    rs, log, rc, _ = lanes_run(tmp, "c2", [EX, MF, "--first", *on], {EX: 2, MF: 5}, lambda rs: count(rs, MF) >= 3)
     pairs = [(a["sid"], b["sid"]) for a, b in zip([r for r in rs if r["brief"] == EX], [r for r in rs if r["brief"] == MF])]
-    say(rc == 0 and count(rs, EX) == count(rs, MF) >= 3 and overlaps(log)[1], f"mode both: started again only when both have ended ({len(pairs)} pairs; none began beside a running one)")
-    rs, log, rc, _ = lanes_run(tmp, "c3", [EX, MF, "--first", *on], {EX: 2, MF: 2}, lambda rs: count(rs, MF) >= 3, trace={EX})
+    say(rc == 0 and count(rs, EX) == count(rs, MF) >= 3 and overlaps(log)[1] and "mode both" in log, f"mode both (the default): started again only when both have ended ({len(pairs)} pairs; none began beside a running one)")
+    rs, log, rc, _ = lanes_run(tmp, "c3", [EX, MF, "--mode", "lane", "--first", *on], {EX: 2, MF: 2}, lambda rs: count(rs, MF) >= 3, trace={EX})
     say(rc == 0 and count(rs, EX) == 1 and count(rs, MF) >= 3 and f"HELD lane {EX}" in log and "Traceback" in log,
         f"mode lane: a Traceback holds that lane, the other goes on ({EX} {count(rs, EX)}, {MF} {count(rs, MF)})")
-    rs, log, rc, _ = lanes_run(tmp, "c4", [EX, MF, "--mode", "both", "--first", *on], {EX: 2, MF: 2}, None, trace={EX}, limit=30)
+    rs, log, rc, _ = lanes_run(tmp, "c4", [EX, MF, "--first", *on], {EX: 2, MF: 2}, None, trace={EX}, limit=30)
     say(rc == 0 and count(rs, EX) == 1 and count(rs, MF) == 1 and "nothing more starts in either lane" in log and "no lane left" in log,
         "mode both: a Traceback holds both; lanes.py ends by itself")
-    rs, log, rc, _ = lanes_run(tmp, "c5", [EX, MF, "--first", *on], {EX: 2, MF: 2}, None, min_run=600, limit=30)
+    rs, log, rc, _ = lanes_run(tmp, "c5", [EX, MF, "--mode", "lane", "--first", *on], {EX: 2, MF: 2}, None, min_run=600, limit=30)
     say(rc == 0 and len(rs) == 2 and log.count("HELD lane") == 2 and "ended within 10 minutes" in log, "a session that ends within 10 minutes holds its lane")
-    rs, log, rc, _ = lanes_run(tmp, "c6", [EX, MF, "--first", *on], {EX: 2, MF: 30}, None, refuse_after=2, limit=12)
+    rs, log, rc, _ = lanes_run(tmp, "c6", [EX, MF, "--mode", "lane", "--first", *on], {EX: 2, MF: 30}, None, refuse_after=2, limit=12)
     say(count(rs, EX) == 1 and "was refused or failed" in log and f"HELD lane {EX}" in log, "a refused start holds its lane")
     for name, args, stop, want, label in (("c7", [EX, MF], False, "no running session", "without --first, a lane with no running session: it does not begin"),
                                           ("c8", [EX, MF, "--first"], True, "nothing starts until it is deleted", "with STOP there it does not begin")):
