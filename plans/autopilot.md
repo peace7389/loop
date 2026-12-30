@@ -810,6 +810,23 @@ From the review of s101-s116 (plans/2026-12-18-review-s101-s116.md), 12-18:
   Over s131-s202: main brief 48 runs, 2.65, sd 0.69 (with b 2.75), 0 lost; hold-out 23 runs, 4.57, sd 0.57, 1 lost (s139).
   s203 (main brief) running since 12-29 15:53. Nothing built, merged or decided since 12-27; the open items are the operator's
   (compare-4 go and choices; the model-comparison prompt; the rounds build; the professor's three directions of 12-23).
+- s203-s211 (12-30 19:00, counts only, from checks/autopilot/counts.jsonl and the sessions' run settings; not reviewed session by
+  session; written when the operator asked "where are we"): the bundle + THIRD_TRY, unchanged (s202's switches in all nine), all
+  clean, all filed by the runner, every one with a report (0 lost; no LOST or PAUSE line in runner.log since 12-21). Main brief,
+  6 runs: blind 2.42, sd 0.86 (with b 2.58), from 1.5 (s204, s206) to 3.5 (s209), against 2.65, sd 0.69 over the 48 before: lower,
+  inside the noise. Point 3 yes 6 of 6; point 4 partly or yes 3 of 6 (6 of 11); point 5 partly or yes 4 of 6, a full yes 1 (s209);
+  point 1 no in all six (partly with b in s203 and s209; partly 1 of 11 before); point 2 partly 6, never a full yes. Copied
+  predictions 4 of 6 (7 of 11). Tests failed only on the pass mark 32 of 75, 43% (34%). Findings closed 5 of 127, 4% (10%).
+  Simulations changing a fixed setting 35 of 72, 49% (54%). ECMP at 1 km and DCTCP at 1 km: no session of the six. A window other
+  than 100-300 ms: 8 of the 78 main-brief runs, in s206, s209 and s210 (5 of 143); hold-out 1 of 38 (s211). Hold-out, 3 runs: 4.50,
+  sd 0.50 (4.0 to 5.0), against 4.57, sd 0.57 over 23. Scorer $8.82 for the nine, $71.70 since s131.
+  Over s131-s211: main brief 54 runs, 2.62, sd 0.71 (with b 2.73), 0 lost; hold-out 26 runs, 4.56, sd 0.55, 1 lost (s139). The
+  main brief's two latest blocks both came in lower: s186-s210, 17 runs, 2.41, sd 0.80, against s131-s185, 37 runs, 2.72, sd 0.65
+  (a gap of 0.30, 1.4 times its standard error: not shown to be a change; nothing in the setup changed between them).
+  s212 (main brief) running since 12-30 15:43. Nothing built, merged or decided since 12-29 18:22 (the decisions of 12-29 under
+  "Next"; the review request plans/2026-12-29-model-comparison-fan-in-review-prompt.md); the open items are the operator's (the
+  criteria and the prompt for the model comparison, and when sessions pause for it; compare-4 after it; the rounds build, not this
+  week; the professor's rule, not yet decided).
 
 ## The operator's plan (2026-12-15, verbatim)
 
