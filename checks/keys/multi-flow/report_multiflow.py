@@ -164,7 +164,7 @@ READING = [
     "1 flow a server drops nothing at 1,000 km even with today's headroom, and the corrected headroom gives the same numbers: its long-cable ports never "
     "fill. From 2 flows a server today's headroom drops packets at the long-cable ports (1,024 KB given against 45,781 KB needed), and the share over "
     "300-600 ms falls to 0.362 (2 flows), 0.019 (4) and 0.040 (12).",
-    "With today's headroom at 1,000 km, dctcp and hpcc have all their drops before 100 ms and afterwards every flow is below 1% of its ideal with nearly "
+    "With today's headroom at 1,000 km, dctcp and hpcc have all their drops before 100 ms and afterwards every flow is below 1% of its ideal with "
     "small queues (at most 558 KB): the flows stop after their early losses and do not come back (as in the 12-11 finding of dead flows after loss).",
     "With the corrected headroom nothing is dropped and pausing limits goodput. The dial does not act in one direction: at 4 the longest pause of a "
     "leaf-to-spine port (81 ms of the 600 ms run) is about that at 8 (87 ms) and the flows inside a site do best (0.731 against 0.383 over 300-600 "
