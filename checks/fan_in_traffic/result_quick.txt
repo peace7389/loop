@@ -1,0 +1,20 @@
+2026-12-30 21:21 check_fan_in.py quick: branch program /research/silbmark/chunguck.kim/tools/fanin_build/branch/ns3.43-longcable-optimized (built by build.sh), live program /home/chunguck.kim/rdma/ns3-rdma/build/scratch/longcable/ns3.43-longcable-optimized
+fan_in seed 1: its 12 flows are the lines of flows/P2.txt (comment lines aside)
+fan_in seed 2: its 12 flows are the lines of flows/P2_draw2.txt (comment lines aside)
+fan_in seed 3: its 12 flows are the lines of flows/P2_draw3.txt (comment lines aside)
+permutation_fan_in seed 1: its 28 flows are the lines of flows/P4.txt (comment lines aside)
+permutation seed 1: flows.txt from the branch's program the same as the live program's, byte for byte
+permutation seed 2: flows.txt from the branch's program the same as the live program's, byte for byte
+permutation seed 3: flows.txt from the branch's program the same as the live program's, byte for byte
+permutation seed 4: flows.txt from the branch's program the same as the live program's, byte for byte
+permutation seed 5: flows.txt from the branch's program the same as the live program's, byte for byte
+all_to_all seed 1: flows.txt from the branch's program the same as the live program's, byte for byte
+all_to_all seed 2: flows.txt from the branch's program the same as the live program's, byte for byte
+all_to_all seed 3: flows.txt from the branch's program the same as the live program's, byte for byte
+refused, fan_in on 3 leaves: yes (exit 2: longcable: ERROR: --traffic fan_in is defined for the built-in fat tree with 4 leaves of 4 servers only)
+refused, fan_in with 8 servers a leaf: yes (exit 2: longcable: ERROR: --traffic fan_in is defined for the built-in fat tree with 4 leaves of 4 servers only)
+refused, fan_in with trafficScope cross_site: yes (exit 2: longcable: ERROR: --traffic fan_in takes --trafficScope any only (its fan-in flows are a fixed list))
+refused, permutation_fan_in with trafficScope same_site: yes (exit 2: longcable: ERROR: --traffic permutation_fan_in takes --trafficScope any only (its fan-in flows are a fixed list))
+refused, an unknown choice: yes (exit 2: longcable: ERROR: --traffic must be permutation, all_to_all, fan_in or permutation_fan_in)
+permutation_fan_in, seeds 1-40: refused for seeds [6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 27, 28, 30, 32, 33, 34, 36] (their permutation already has a pair of the fan-in flows); accepted for the other 16
+quick: PASS

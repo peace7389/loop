@@ -89,7 +89,7 @@ double g_sameSiteKm = 1, g_crossSiteKm = 1000;
 std::string g_cableKm = "";       // overrides, e.g. "L0-S2=1000,L1-S0=1"
 double g_hostCableM = 10, g_fiberUsPerKm = 5;
 // built-in traffic (used when --flows is not given)
-std::string g_traffic = "permutation";  // permutation | all_to_all
+std::string g_traffic = "permutation";  // permutation | all_to_all | fan_in | permutation_fan_in (2026-12-30)
 std::string g_trafficScope = "any";     // any | same_site | cross_site
 bool g_avoidSameLeaf = true;
 double g_flowSizeMb = 2000, g_startSpreadUs = 0;
@@ -1195,9 +1195,19 @@ GenerateFatTree()
     std::ofstream(g_topoFile) << o.str();
 }
 
+// The fan-in flows (2026-12-30, the operator's list P2, ~/project plans/autopilot.md): the 12 servers outside leaf 0 each send one
+// flow to a server under leaf 0, three per receiver (with the default sites AABB one from leaf 0's own site and two from the other):
+// server 0 receives from 5, 8, 12; 1 from 4, 9, 15; 2 from 7, 10, 14; 3 from 6, 11, 13. No pair is one of the seed-1 permutation's.
+// A fixed list: defined for the built-in fat tree of 4 leaves with 4 servers each only.
+static const uint32_t FAN_IN[12][2] = {{5, 0}, {8, 0}, {12, 0}, {4, 1}, {9, 1}, {15, 1}, {7, 2}, {10, 2}, {14, 2}, {6, 3}, {11, 3}, {13, 3}};
+
 // Writes <out>/flows.txt: a random permutation (every server sends one flow
 // to a different server) or all-to-all, limited by --trafficScope and
-// --avoidSameLeaf. Needs the topology read already (hosts and their leaves).
+// --avoidSameLeaf; or the fan-in flows above (fan_in), or the permutation and
+// after it the fan-in flows (permutation_fan_in). The fan-in flows' starts are
+// drawn from a fresh stream of the seed, as all_to_all draws its first starts,
+// so they are the same with the permutation beside them and without it.
+// Needs the topology read already (hosts and their leaves).
 static void
 GenerateTraffic()
 {
@@ -1221,6 +1231,19 @@ GenerateTraffic()
             return false;
         return true;
     };
+    std::vector<std::pair<uint32_t, uint32_t>> fan;   // the fan-in flows (fan_in, permutation_fan_in)
+    if (g_traffic == "fan_in" || g_traffic == "permutation_fan_in")
+    {
+        if (!sitesKnown || g_leaves != 4 || g_hostsPerLeaf != 4 || hosts.size() != 16)
+            Fail("--traffic " + g_traffic + " is defined for the built-in fat tree with 4 leaves of 4 servers only");
+        if (g_trafficScope != "any")
+            Fail("--traffic " + g_traffic + " takes --trafficScope any only (its fan-in flows are a fixed list)");
+        for (auto& f : FAN_IN)
+            fan.push_back({f[0], f[1]});
+        for (auto& f : fan)
+            if (g_hostLeaf[f.first] == g_hostLeaf[f.second] || g_hostLeaf[f.second] != g_hostLeaf[fan[0].second])
+                Fail("--traffic " + g_traffic + ": the fan-in list does not fit this network's leaves");
+    }
     uint64_t size = (uint64_t)llround(g_flowSizeMb * 1e6);
     std::mt19937_64 rng(g_trafficSeed);
     std::vector<std::pair<uint32_t, uint32_t>> pairs;
@@ -1231,7 +1254,7 @@ GenerateTraffic()
                 if (allowed(a, b))
                     pairs.push_back({a, b});
     }
-    else if (g_traffic == "permutation")
+    else if (g_traffic == "permutation" || g_traffic == "permutation_fan_in")
     {
         std::vector<uint32_t> d = hosts;
         for (int tries = 0; tries < 200000 && pairs.empty(); tries++)
@@ -1245,18 +1268,31 @@ GenerateTraffic()
                     pairs.push_back({hosts[i], d[i]});
         }
     }
-    else
-        Fail("--traffic must be permutation or all_to_all");
-    if (pairs.empty())
+    else if (g_traffic != "fan_in")
+        Fail("--traffic must be permutation, all_to_all, fan_in or permutation_fan_in");
+    if (pairs.empty() && g_traffic != "fan_in")
         Fail("traffic: no flows satisfy --trafficScope / --avoidSameLeaf on this network");
+    for (auto& f : fan)
+        for (auto& pr : pairs)
+            if (pr == f)
+                Fail("--traffic permutation_fan_in: the permutation of seed " + std::to_string(g_trafficSeed) + " has the pair " +
+                     std::to_string(f.first) + " " + std::to_string(f.second) +
+                     " of the fan-in flows already (no pair may appear twice): choose another --trafficSeed");
     std::uniform_real_distribution<double> start(0, g_startSpreadUs);
     std::ostringstream o;
     o << "# " << g_traffic << " (" << g_trafficScope << (g_avoidSameLeaf ? ", not within a leaf" : "")
       << "), seed " << g_trafficSeed << "\n"
-      << pairs.size() << "\n# src dst size_bytes start_us\n";
+      << pairs.size() + fan.size() << "\n# src dst size_bytes start_us\n";
     for (auto& pr : pairs)
         o << pr.first << " " << pr.second << " " << size << " " << (g_startSpreadUs > 0 ? start(rng) : 0.0)
           << "\n";
+    if (!fan.empty())
+    {
+        std::mt19937_64 fanRng(g_trafficSeed);   // the fan-in flows' starts: a fresh stream of the seed (see above)
+        for (auto& pr : fan)
+            o << pr.first << " " << pr.second << " " << size << " " << (g_startSpreadUs > 0 ? start(fanRng) : 0.0)
+              << "\n";
+    }
     g_flowFile = g_outDir + "/flows.txt";
     std::ofstream(g_flowFile) << o.str();
 }
@@ -2159,7 +2195,7 @@ main(int argc, char* argv[])
     Flag(cmd, "cableKm", "fat tree: per-cable overrides, e.g. L0-S2=1000,L1-S0=1 (km)", g_cableKm);
     Flag(cmd, "hostCableM", "fat tree: server-leaf cable (m)", g_hostCableM);
     Flag(cmd, "fiberUsPerKm", "propagation delay per km of fibre (us)", g_fiberUsPerKm);
-    Flag(cmd, "traffic", "built-in traffic: permutation | all_to_all", g_traffic);
+    Flag(cmd, "traffic", "built-in traffic: permutation | all_to_all | fan_in (the 12 servers outside leaf 0 into its 4; 4 leaves of 4 servers only) | permutation_fan_in (the permutation, then fan_in's flows)", g_traffic);
     Flag(cmd, "trafficScope", "built-in traffic: any | same_site | cross_site", g_trafficScope);
     Flag(cmd, "avoidSameLeaf", "built-in traffic: never send to a server under the same leaf", g_avoidSameLeaf);
     Flag(cmd, "flowSizeMb", "built-in traffic: bytes per flow (MB; < 4000)", g_flowSizeMb);
