@@ -1,12 +1,12 @@
-2026-12-30 21:19 check_fan_in.py full: branch program /research/silbmark/chunguck.kim/tools/fanin_build/branch/ns3.43-longcable-optimized (built by build.sh), live program /home/chunguck.kim/rdma/ns3-rdma/build/scratch/longcable/ns3.43-longcable-optimized
-21:19:21 started: default r001 (sessions/s212/runs/r001)
-21:19:21 started: default r002 (sessions/s212/runs/r002)
-21:19:21 started: P1_1000km (all_to_all, the stored run of the live program)
-21:19:21 started: P2_1000km (fan_in, the stored run of the live program made with --flows)
-21:19:21 started: P4_1000km (permutation_fan_in, the stored run of the live program made with --flows)
-21:23:16 default r001 (sessions/s212/runs/r001): exit 0, 235 s; every file the same
-21:23:17 default r002 (sessions/s212/runs/r002): exit 0, 235 s; DIFFERENT: picture_probe.csv, picture_probe.json, files only in the new run: probe.csv, probe.json
-21:24:49 P1_1000km (all_to_all, the stored run of the live program): exit 0, 328 s; DIFFERENT: params.json
-21:24:49 P2_1000km (fan_in, the stored run of the live program made with --flows): exit 0, 328 s; every file the same (the lines naming the traffic aside)
-21:24:49 P4_1000km (permutation_fan_in, the stored run of the live program made with --flows): exit 0, 328 s; every file the same (the lines naming the traffic aside)
-full: FAIL
+2026-12-30 21:39 check_fan_in.py full: branch program /research/silbmark/chunguck.kim/tools/fanin_build/branch/ns3.43-longcable-optimized (built by build.sh), live program /home/chunguck.kim/rdma/ns3-rdma/build/scratch/longcable/ns3.43-longcable-optimized
+21:39:32 started: default r001 (sessions/s212/runs/r001)
+21:39:32 started: default r002 (sessions/s212/runs/r002)
+21:39:32 started: P1_1000km (all_to_all, the stored run of the live program)
+21:39:32 started: P2_1000km (fan_in, the stored run of the live program made with --flows)
+21:39:32 started: P4_1000km (permutation_fan_in, the stored run of the live program made with --flows)
+21:43:23 default r001 (sessions/s212/runs/r001): exit 0, 232 s; every file the same
+21:43:23 default r002 (sessions/s212/runs/r002): exit 0, 232 s; every file the same
+21:44:49 P1_1000km (all_to_all, the stored run of the live program): exit 0, 318 s; every file the same
+21:44:49 P2_1000km (fan_in, the stored run of the live program made with --flows): exit 0, 318 s; every file the same (the lines naming the traffic aside)
+21:44:49 P4_1000km (permutation_fan_in, the stored run of the live program made with --flows): exit 0, 318 s; every file the same (the lines naming the traffic aside)
+full: PASS

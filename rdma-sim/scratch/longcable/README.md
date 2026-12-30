@@ -9,7 +9,7 @@ Examples: --crossSiteKm=1 (all cables short), --routing=ecmp, --rtxMode=1 --reor
 --headroom=per_cable --bufferMb=2000 (lossless long cables), --topology=FILE --flows=FILE (hand-written; formats at top of longcable.cc).
 Traffic (2026-12-30): --traffic=fan_in, the 12 servers outside leaf 0 each send one flow to a server under leaf 0, three per receiver
 (a fixed list; the built-in fat tree of 4 leaves with 4 servers only, --trafficScope any); --traffic=permutation_fan_in, the permutation
-and after it the same fan-in flows with the same start times (refused for a seed whose permutation already has one of their pairs).
+and after it the same fan-in flows with the same start times (a pair the permutation already has then appears twice, as two flows).
 Results in --out: summary.json (goodput vs ideal, local vs cross-site, PFC pauses, drops, resends, every setting used),
 plus goodput.csv (delivered bytes over time), flows.csv, ports.csv, topology.txt, flows.txt, run_info.txt.
 With --probe=SECONDS (2026-12-03): probe.csv, a finer record that only listens, one row a step (each kind of switch port:

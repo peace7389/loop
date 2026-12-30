@@ -12,6 +12,7 @@ ordinary flows. Do not merge and do not deploy"). The branch's program is built 
          flows.txt's comment lines): the default runs (sessions/s212/runs/r001, 1,000 km, and r002, 1 km), all_to_all (fan-in
          runs/P1_1000km), fan_in (runs/P2_1000km, made with --flows), permutation_fan_in (runs/P4_1000km, made with --flows)
   compare  full's comparisons again on the runs it made (nothing is run)
+  dup    a seed whose permutation already has a fan-in pair (6): the whole run ends and both flows of the pair deliver data
     python3 -I check_fan_in.py quick|full|compare [BRANCH_BINARY]"""
 import json, os, subprocess, sys, time
 from pathlib import Path
@@ -98,13 +99,18 @@ def quick():
         good = code == 2 and "ERROR" in err
         ok &= good
         say(f"refused, {what}: {'yes' if good else 'NO'} (exit {code}: {err.splitlines()[-1][:200] if err else ''})")
-    clash = []
-    for seed in range(1, 41):
-        code, err, _ = list_only(BRANCH, {**b, "traffic": "permutation_fan_in", "trafficSeed": seed}, RUNS / f"quick/pfi_seed{seed}", 28)
-        if code == 2:
-            clash.append(seed)
-    say(f"permutation_fan_in, seeds 1-40: refused for seeds {clash} (their permutation already has a pair of the fan-in flows); "
-        f"accepted for the other {40 - len(clash)}")
+    twice, refused = {}, []
+    for seed in range(1, 41):   # a pair may appear twice (the operator, 2026-12-30 ~21:40): every seed gives its 28 flows
+        code, err, text = list_only(BRANCH, {**b, "traffic": "permutation_fan_in", "trafficSeed": seed}, RUNS / f"quick/pfi_seed{seed}", 28)
+        pairs = [tuple(l.split()[:2]) for l in flow_lines_text(text)[1:]]
+        if code == 2 or len(pairs) != 28:
+            refused.append(seed)
+        dup = sorted({p for p in pairs if pairs.count(p) > 1})
+        if dup:
+            twice[seed] = [" ".join(p) for p in dup]
+    ok &= not refused
+    say(f"permutation_fan_in, seeds 1-40: all give their 28 flows: {'yes' if not refused else 'NO, not for ' + str(refused)}; a pair appears twice for "
+        f"{len(twice)} seeds: " + "; ".join(f"{k}: {', '.join(v)}" for k, v in twice.items()))
     return ok
 
 
@@ -162,6 +168,28 @@ def jobs_list():
     return jobs
 
 
+def dup():
+    """a seed whose permutation already has a fan-in pair (seed 6: 6 -> 3): the whole run (the reference settings, 300 ms) ends, and both flows
+    of that pair deliver data"""
+    b = ref()
+    out = RUNS / "dup/permutation_fan_in_seed6"
+    if out.exists():
+        sys.exit(f"{out} exists already")
+    out.mkdir(parents=True)
+    t0 = time.time()
+    code = subprocess.run(["nice", "-n", "19"] + cmd_of(BRANCH, {**b, "traffic": "permutation_fan_in", "trafficSeed": 6}, out), cwd=out, env=ENV,
+                          stdout=open(out / "terminal.log", "w"), stderr=subprocess.STDOUT).returncode
+    import csv
+    rows = list(csv.DictReader(open(out / "flows.csv"))) if (out / "flows.csv").is_file() else []
+    pairs = [(r["src"], r["dst"]) for r in rows]
+    dups = sorted({p for p in pairs if pairs.count(p) > 1})
+    got = {p: [int(r["delivered_bytes"]) for r in rows if (r["src"], r["dst"]) == p] for p in dups}
+    good = code == 0 and len(rows) == 28 and bool(dups) and all(all(x > 0 for x in v) for v in got.values())
+    say(f"permutation_fan_in seed 6, whole run: exit {code}, {time.time() - t0:.0f} s, {len(rows)} flows; the pair(s) twice: "
+        + "; ".join(f"{a} -> {b}: delivered {v[0]:,} and {v[1]:,} bytes" for (a, b), v in got.items()) + f": {'both deliver' if good else 'NOT AS EXPECTED'}")
+    return good
+
+
 def compare():
     """the comparisons of full() again, on the runs it made (nothing is run)"""
     ok = True
@@ -203,10 +231,10 @@ def full():
 
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
-    if mode not in ("quick", "full", "compare"):
+    if mode not in ("quick", "full", "compare", "dup"):
         sys.exit(__doc__)
     say(f"{time.strftime('%Y-%m-%d %H:%M')} check_fan_in.py {mode}: branch program {BRANCH} (built by build.sh), live program {LIVE}")
-    good = quick() if mode == "quick" else full() if mode == "full" else compare()
+    good = {"quick": quick, "full": full, "compare": compare, "dup": dup}[mode]()
     say(f"{mode}: {'PASS' if good else 'FAIL'}")
     with open(HERE / f"result_{mode}.txt", "w") as f:
         f.write("\n".join(OUT) + "\n")

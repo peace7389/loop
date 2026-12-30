@@ -1204,7 +1204,8 @@ static const uint32_t FAN_IN[12][2] = {{5, 0}, {8, 0}, {12, 0}, {4, 1}, {9, 1}, 
 // Writes <out>/flows.txt: a random permutation (every server sends one flow
 // to a different server) or all-to-all, limited by --trafficScope and
 // --avoidSameLeaf; or the fan-in flows above (fan_in), or the permutation and
-// after it the fan-in flows (permutation_fan_in). The fan-in flows' starts are
+// after it the fan-in flows (permutation_fan_in; a pair the permutation has
+// already then appears twice, as two flows). The fan-in flows' starts are
 // drawn from a fresh stream of the seed, as all_to_all draws its first starts,
 // so they are the same with the permutation beside them and without it.
 // Needs the topology read already (hosts and their leaves).
@@ -1272,12 +1273,7 @@ GenerateTraffic()
         Fail("--traffic must be permutation, all_to_all, fan_in or permutation_fan_in");
     if (pairs.empty() && g_traffic != "fan_in")
         Fail("traffic: no flows satisfy --trafficScope / --avoidSameLeaf on this network");
-    for (auto& f : fan)
-        for (auto& pr : pairs)
-            if (pr == f)
-                Fail("--traffic permutation_fan_in: the permutation of seed " + std::to_string(g_trafficSeed) + " has the pair " +
-                     std::to_string(f.first) + " " + std::to_string(f.second) +
-                     " of the fan-in flows already (no pair may appear twice): choose another --trafficSeed");
+    // permutation_fan_in: a pair the permutation already has stays twice, as two flows (the operator, 2026-12-30)
     std::uniform_real_distribution<double> start(0, g_startSpreadUs);
     std::ostringstream o;
     o << "# " << g_traffic << " (" << g_trafficScope << (g_avoidSameLeaf ? ", not within a leaf" : "")

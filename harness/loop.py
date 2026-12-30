@@ -5996,7 +5996,8 @@ FIXED_ITEM = {"type": "object", "additionalProperties": False, "required": ["set
 def fixed_open(brief):
     """The fixed settings a session of this brief may change in the mode, {name: their allowed values in words}: rdma.SAFE's that the brief fixes
     (one the brief makes a knob stays a knob)."""
-    return {k: rdma.safe_text(k) for k in rdma.SAFE if k in (brief.get("system") or {}) and k not in (brief.get("knobs") or {})}
+    return {k: rdma.safe_text(k, brief) for k in rdma.SAFE if k in (brief.get("system") or {}) and k not in (brief.get("knobs") or {})
+            and not (k == "traffic" and len(rdma.traffic_choices(brief)) < 2)}   # traffic: the choices the brief allows (2026-12-30); one alone is no choice
 
 
 def settings_part(brief):
@@ -6011,7 +6012,7 @@ def settings_part(brief):
     keys = [k for k in sysd if k in rdma.SETTINGS]
     if not keys:
         return ""
-    t = "WHAT EACH SETTING OF THE BRIEF'S system IS (its value is the brief's, above):\n" + "".join(f"  {k} ({rdma.SETTINGS[k][2]}): {rdma.SETTINGS[k][4]}\n" for k in keys)
+    t = "WHAT EACH SETTING OF THE BRIEF'S system IS (its value is the brief's, above):\n" + "".join(f"  {k} ({rdma.SETTINGS[k][2]}): {rdma.says(k, brief)}\n" for k in keys)
     try:
         kmin, kmax = float(sysd["kminKb"]), float(sysd["kmaxKb"])
         speeds = {"a server's port at its leaf": float(sysd["hostGbps"]), "a leaf-spine port": float(sysd["fabricGbps"])}
@@ -6032,7 +6033,7 @@ def fixed_part(brief):
     blank line after it; "" without the mode."""
     if not FIXED["on"]:
         return ""
-    lines = "".join(f"{k} ({rdma.SETTINGS[k][2]}; the brief: {brief['system'].get(k)}): {rdma.SETTINGS[k][4]}. Allowed: {t}\n" for k, t in FIXED["open"].items())
+    lines = "".join(f"{k} ({rdma.SETTINGS[k][2]}; the brief: {brief['system'].get(k)}): {rdma.says(k, brief)}. Allowed: {t}\n" for k, t in FIXED["open"].items())
     return FIXED_HEAD + FIXED_RULE + lines + "\n"
 
 
@@ -6046,7 +6047,7 @@ def fixed_checked(r, brief=None):
         knobs = tools.clamp(r.get("params") or {}, b)[0]
     except (ValueError, TypeError):
         knobs = {}
-    return rdma.fixed_ok(r["fixed"], {**rdma.values(b), **knobs}, FIXED["open"])
+    return rdma.fixed_ok(r["fixed"], {**rdma.values(b), **knobs}, FIXED["open"], b)
 
 
 def fixed_of(r, brief=None):
@@ -6145,7 +6146,7 @@ def beyond_problem(items, rec, brief, ledger):
     for x in items:
         if not isinstance(x, dict) or not isinstance(x.get("evidence"), list) or not x["evidence"]:
             return "each item states setting, value, why and evidence: the ids of the simulations that show it"
-        acc, bad = rdma.fixed_ok([{k: x.get(k) for k in ("setting", "value", "why")}], base, FIXED["open"])
+        acc, bad = rdma.fixed_ok([{k: x.get(k) for k in ("setting", "value", "why")}], base, FIXED["open"], brief)
         if bad:
             return bad[0]
         if not acc:

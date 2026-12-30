@@ -1,0 +1,3 @@
+2026-12-30 21:39 check_fan_in.py dup: branch program /research/silbmark/chunguck.kim/tools/fanin_build/branch/ns3.43-longcable-optimized (built by build.sh), live program /home/chunguck.kim/rdma/ns3-rdma/build/scratch/longcable/ns3.43-longcable-optimized
+permutation_fan_in seed 6, whole run: exit 0, 130 s, 28 flows; the pair(s) twice: 5 -> 0: delivered 36,029,000 and 263,000 bytes; 7 -> 2: delivered 1,141,000 and 2,474,000 bytes: both deliver
+dup: PASS
