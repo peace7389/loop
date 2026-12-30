@@ -458,7 +458,22 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 ## Next
 
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (the operator asleep since ~00:00 12-31; their rule: the option that changes least and keeps sessions running):**
-  (none yet)
+  1. B, "two at the same time" over three calls: calls 1 and 2 start together, call 3 when the first of them ends; "three": all three together;
+     six: each call twice, all six together (checks/model_trial/together.py; stated 23:25, not answered).
+  2. C: each new model through replay_calls.py send (one call at a time, as the 27B's acceptance replay), on GPU 6, vLLM 0.36.0 with the model's
+     own reasoning parser (muse_glimmer, qwen4) and --language-model-only, no speed-up head (checks/model_trial/start_vllm036_one.sh).
+  3. Build 1: the dial is a choice knob with text values "8", "4", "2", "1" (the answer form takes choices as text); flowsInSite and
+     flowsCrossSite take 0 to 16 in a brief (fixed at 2 in long-cable-multi-flow); the three settings are refused in a brief that does not allow
+     multi_flow and are not offered in the page's set-up form (/api/rdma); multi_flow requires trafficScope any and avoidSameLeaf yes.
+  4. Build 3 (the worker's 13, as built): (a) asked at the first ordinary turn that begins with 4 or fewer simulations left (a turn can skip
+     4), once, not at all if the report comes first; its list only in that turn's request, the two new record types not in the ledger text
+     the researcher reads; the researcher is told a report may be held back while simulations are left (not "at most twice"); the supervisor
+     is not told that its no holds the report; open findings = open or working (parked left out, as count_conditions); readings = probe
+     requests, series with probe, instruments built ok, readings named as showing an idea (a measure of one port's column not counted); a
+     setting never changed is listed with its one value; the supervisor never sees the task (12-12) and sees the report cut at 24,000
+     characters; (b)'s list also at most 5 lines; an answer that cannot be used is accepted as not agreed, nothing held back; no hold in a
+     last turn; the switch only with arm supervised, ideas on, an RDMA brief; the supervisor's two questions at temperature 0, draft on, 9,000
+     tokens (as its other questions); the page box after "closing the finding a held test explains in part", unticked by default.
 - **12-30 ~23:57 THE OPERATOR, answers (verbatim):** "1. Yes: one_at_a_time is false with MAX_LOOPS 2. 2. Yes: change that one part of
   ev_usable on the branch to expect the two-at-once wording. Nothing else in that check. 3. Yes: the both-agree list counts the dial
   (crossSiteReceivers) as numeric, with ends 8 and 1. 4. Both together: a new pair starts only when both sessions have ended, so there is a
