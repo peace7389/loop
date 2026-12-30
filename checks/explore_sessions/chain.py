@@ -15,15 +15,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 P = HERE.parents[1]
 STARTED, STOP, LOG = HERE / "started.jsonl", HERE / "STOP", HERE / "chain.log"
-FAN_IN = P / "briefs/long-cable-fan-in.json"
-
-
 def order():
-    """F2 -> F1 -> F2 ... (20:39); once the fan-in brief is live (the operator, 22:20, item 7: "Then start a session on long-cable-fan-in ...
-    After it: F1, F2, fan-in, F1, F2, until I say stop"): fan-in -> F1 -> F2 -> fan-in ..."""
-    if FAN_IN.is_file():
-        return {"long-cable-fan-in": "long-cable-many-flows", "long-cable-many-flows": "long-cable-explore", "long-cable-explore": "long-cable-fan-in"}
-    return {"long-cable-explore": "long-cable-many-flows", "long-cable-many-flows": "long-cable-explore"}
+    """long-cable-explore only (the operator, 2026-12-30 ~23:00, B: "Then start long-cable-explore again, and again after each one ends,
+    until I say stop ... No other brief. You may use fchain for this if its order is set to long-cable-explore only")"""
+    return {"long-cable-explore": "long-cable-explore"}
+
+
 PY = "/home/chunguck.kim/miniforge3/bin/python3"
 
 
