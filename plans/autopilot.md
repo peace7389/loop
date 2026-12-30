@@ -448,7 +448,58 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
-- **12-30 ~23:00 THE OPERATOR (a bare paste; its complete third version, two shorter versions came minutes before), verbatim. READ THIS FIRST: it replaces items 5-7 of 22:20 below:**
+- **12-30 ~23:15 THE OPERATOR (a bare paste), verbatim. READ THIS FIRST: it adds to ~23:00 below and replaces its "WHEN s214 ENDS" part B (no long-cable-explore restart):**
+  > GO. This adds to my 23:00 message and replaces part B of its "WHEN s214 ENDS". The build of
+  > the 23:00 message goes on as it is.
+  >
+  > THE AIM: build everything first, side by side, merge once, then run sessions two at a time.
+  > Order of importance if time runs short: build 1, build 3, build 2, the model look.
+  >
+  > WHEN s214 ENDS
+  > Do not restart long-cable-explore: create STOP so the chain starts nothing.
+  > A. Report s214 as planned: counts beside the 55, how it ended, the largest request, its score.
+  > B. Two at once, measured (Flash-Next is still loaded): replay the three stored calls
+  >    (s171/80, s182/71, s182/72) two at the same time, then three at the same time. Report
+  >    seconds per call beside the stored 321, 200 and 188 s, whether any answer was cut,
+  >    refused or invalid, and whether the server made a request wait.
+  > C. Then a first look at the two untested models: Muse-Glimmer-1.5-30B, then
+  >    Qwen4-35B-A3B-FP8, each on one GPU with the 131,072 window, on the same three stored
+  >    calls, through the same replay. One table with Flash-Next and Qwen3.8-27B beside them:
+  >    started or not, valid answer or cut on each call, reading and writing speed. At most 45
+  >    minutes a model: if one does not start or does not hold the window, stop it and report
+  >    that. No harness change for it. No head test tonight.
+  > D. Flash-Next back with boot.sh's exact line. Hold for my go.
+  >
+  > BUILD NOW, SIDE BY SIDE (build workers in their own worktrees if that is faster; all on
+  > branches, nothing merged, nothing deployed, the live program untouched)
+  > 1. The multi-flow traffic, brief and reference runs of my 23:00 message.
+  > 2. Sessions two at a time. Find everything that assumes one session at a time (MAX_LOOPS in
+  >    harness/control.py, start_session.py, the chain, the committer, session numbers, the F2
+  >    scorer's watcher, the page) and prepare what two at once needs. Give me the list before
+  >    you change anything a single session relies on.
+  > 3. The "both agree" ending, behind a new switch that is off by default. With it off, every
+  >    text the agents read stays byte for byte, for all briefs.
+  >    a. When 4 simulations are left, the supervisor gets one extra question with the harness's
+  >       own lists: findings still open, ideas not tested, whether a single port or server has
+  >       been read in detail, numeric settings run at fewer than three values or not at both
+  >       ends of their range. It answers what is still missing, most important first, at most
+  >       five lines. The researcher reads that list in its next turn.
+  >    b. When the researcher gives its final report, the supervisor is asked: do you agree to
+  >       end, yes or no, and if no, what is missing. If no and simulations are left, the report
+  >       is refused with that list, at most twice a session. If none are left, or after the
+  >       second refusal, the report is accepted and says that it ended without the supervisor's
+  >       agreement, with its list.
+  >    c. session.json and the report record how it ended: both agreed, or not agreed.
+  >    Checks: the switch off changes nothing; tests for a, b and c; the two new supervisor
+  >    questions answered validly on stored sessions' states (a replay, no session).
+  >    If a list in (a) cannot be had from the records during a session, stop and ask.
+  >
+  > WHEN IT IS READY AND CHECKED: tell me, with the size of the change per piece. If build 3 or
+  > build 2 is not ready when build 1 is, tell me and I decide whether to start without it. On
+  > my go: one pause, one merge, one deploy. Then two sessions side by side, both with the
+  > both-agree switch on: long-cable-multi-flow and long-cable-explore. No session before that.
+  Done/state 23:25: STOP created 23:15:18 (the chain held 23:15:26: "STOP is there: nothing more starts (s214 is left to end)"). Build 3 (both-agree) and build 2 (two-at-once list first) run as two workers in their own worktrees (branches both-agree, two-sessions). Build 1: lists 8b47e2c6; the branch program's multi_flow writes exactly flows4, dial4/2/1, flows2 [m]; 29 reference runs started 23:22 in tmux mflow (flows1_1000km = 26 stored session runs with exactly its settings, not rerun). The two new models: complete on disk (Muse-Glimmer-1.5-30B 12 files 55.5 GiB, Qwen4-35B-A3B-FP8 33 files 56.1 GiB), vLLM 0.36.0 knows both [m]; never started. Readings (stated to the operator): B "two at the same time" = calls 1 and 2 start together, call 3 when the first of them ends; "three" = all three start together; C one call at a time through replay_calls.py send (the 27B acceptance replay), no speed-up head.
+- **12-30 ~23:00 THE OPERATOR (a bare paste; its complete third version, two shorter versions came minutes before), verbatim. (Its "WHEN s214 ENDS" part B REPLACED by ~23:15 above.) It replaces items 5-7 of 22:20 below:**
   > GO. This replaces items 5, 6 and 7 of my 22:20 message, and steps b to e of your report.
   > Item 4 (your step a) stays.
   >
