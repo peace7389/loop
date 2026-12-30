@@ -32,9 +32,10 @@ Object.assign(EV, {
     return (st.running_now || []).map(x => { const r = rows.find(q => q.id === x.id) || {}, here = (S.view === 'session' || S.view === 'operator') && S.sid === x.id;
       const did = [r.brief ? `brief ${r.brief}` : '', r.turns ? `turn ${r.turns}` : 'starting', r.allowed ? `${r.simulations || 0} of ${r.allowed} simulations` : ''].filter(Boolean).join(' · ');
       return `<button class="run-now${here ? ' here' : ''}" data-act="pick" data-id="${e(x.id)}" data-running="${e(x.id)}" aria-current="${here ? 'page' : 'false'}" title="${e(here ? `Session ${x.id} is running now, and this is its page.` : `Session ${x.id} is running now. Click to open its page and watch it.`)}"><i class="run-dot"></i><b>Running now: ${e(x.id)}</b> <span>${e(did)} · started by ${e(x.by)}${x.by === st.you ? ' (you)' : ''}</span>${here ? ' <span class="run-go">this page</span>' : ' <span class="run-go">open it →</span>'}</button>`; }).join(''); },
-  // why a new session cannot start now (one session runs at a time), or null when it can
-  mustWait() { const st = EV.st || {}, r = (st.running_now || [])[0];
+  // why a new session cannot start now (as many run as the server allows: most_at_once, two since 2026-12-30; one before), or null when it can
+  mustWait() { const st = EV.st || {}, all = st.running_now || [], r = all[0], most = st.most_at_once || 1;
     if (st.view_only) return 'You are looking at this page over the network, where it can only be read. To start a session, open the page through an SSH tunnel (the command is at the foot of the page).';
+    if (most > 1 && all.length >= most) return `${all.map(x => `Session ${x.id} is running now, started by ${x.by}${x.by === st.you ? ' (you)' : ''}`).join('. ')}. ${most === 2 ? 'Two sessions' : most + ' sessions'} run at a time, so that nobody's work gets in another's way: a new one can start when one of them has ended.`;
     return st.one_at_a_time && r ? `Session ${r.id} is running now, started by ${r.by}${r.by === st.you ? ' (you)' : ''}. One session runs at a time, so that nobody's work gets in another's way: a new one can start when it has ended.` : null; },
   one: (text, cls) => `<td class="one ${cls || ''}" title="${EV.e(text)}">${EV.e(text)}</td>`,
   seqCell: x => (x.seq === undefined ? EV.nr : EV.seqHtml(x.seq) + (x.held + x.failed ? ` <span class="sq-n">${EV.tally(x.held, x.failed)}</span>` : '')),

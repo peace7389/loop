@@ -57,8 +57,8 @@ is accepted from any account of this machine, as application/json from this page
 the same browser can call it). The account is read from the connection (/proc/net/tcp; an SSH tunnel is opened by its
 user's own sshd process); a connection whose account cannot be found is refused. Three rules keep people out of each
 other's way:
-  - one session at a time: a session is not started while another is running, wherever that one was started. The
-    refusal and the page say which session is running and who started it;
+  - at most MAX_LOOPS sessions at a time (two since 2026-12-30; one from 2026-11-17): a session is not started while that many are
+    running, wherever they were started. The refusal and the page say which sessions are running and who started each;
   - a running session is stopped only by the account that started it, or by the owner (the account that runs this server);
   - every accepted POST is noted in checks/people.jsonl (time, account, what, the id it concerned). That file holds
     account names, so it is kept out of git and out of exports.
@@ -106,7 +106,7 @@ HOST, PORT = "127.0.0.1", 8600
 LOCK, RUN_LOCK = threading.Lock(), threading.Lock()
 SESSION = {}  # the newest session started here, if any: id, proc, flags, started, log (the older control page shows this one)
 STARTED = {}  # every session started here, by id (with "by": the account that started it); MAX_LOOPS: most loops running at the same time, wherever they were started
-MAX_LOOPS = 1  # one session at a time since the page is shared (2026-11-17); until then 6 ran side by side
+MAX_LOOPS = 2  # two sessions at a time (the operator, 2026-12-30, build 2: "Yes: MAX_LOOPS 2"); one from 2026-11-17, when the page was shared; until then 6 ran side by side
 ACCESS = CHECKS / "access.json"  # {key: name}: the personal links (harness/invite.py). Whoever shows a key from the network is that person and uses the page as the owner does
 VISITS, VISITS_LOCK, SEEN = CHECKS / "visits.jsonl", threading.Lock(), {}   # who opened the page and from where (2026-11-22, the operator: "Any other IPs who accessed the viewer? ... we should record from now"): not in git, not served to the network, not in exports
 PEOPLE, PEOPLE_LOCK = CHECKS / "people.jsonl", threading.Lock()  # who did what through the page: one line per accepted POST (account names: not in git, not in exports)
@@ -369,7 +369,8 @@ def status(you=None, local=True, trusted=False):
             "network_briefs": network_briefs(),  # those of the briefs that have a network: the set-up page offers them to its builder, the others to the two-host form
             "rdma_briefs": network_briefs("rdma"),  # those of an RDMA network (2026-11-30): offered to its own form
             "operator_runs": count(CHECKS / "control.jsonl"),
-            "sweeps": sorted(p.name for p in (CHECKS / "sweeps").iterdir() if (p / "status.json").is_file()) if (CHECKS / "sweeps").is_dir() else []}
+            "sweeps": sorted(p.name for p in (CHECKS / "sweeps").iterdir() if (p / "status.json").is_file()) if (CHECKS / "sweeps").is_dir() else [],
+            "most_at_once": MAX_LOOPS}   # added last (2026-12-30): every field before it stays as it was; the page's wait notice reads it
 
 
 def operator_run(body):
@@ -685,9 +686,9 @@ def model_choices(credit=False):
 
 
 def start_session(body, who=None):
-    """loop.py as a child process with the chosen flags; it then runs exactly as it does from a terminal. One session runs
-    at a time (MAX_LOOPS): while one is running, wherever it was started, a new one is refused, and the refusal says which
-    is running and who started it. who: the account that asks. With the scheduling policy "random" the server chooses share or cap itself and notes the session in
+    """loop.py as a child process with the chosen flags; it then runs exactly as it does from a terminal. At most MAX_LOOPS
+    sessions run at a time (two since 2026-12-30): while that many are running, wherever they were started, a new one is refused,
+    and the refusal says so. who: the account that asks. With the scheduling policy "random" the server chooses share or cap itself and notes the session in
     checks/random.json: the session list then withholds its policy until the session has a score."""
     budget, draft, policy, base = body.get("budget"), body.get("draft", "on"), body.get("policy", body.get("mode", "share")), body.get("baseline", True)
     tokens, temp, arm = body.get("max_tokens"), body.get("temperature"), body.get("arm")
@@ -1080,7 +1081,7 @@ def main():
     for f in (traffic.TRAFFIC, VISITS, PEOPLE, traffic.MINE):   # addresses and account names: readable by this account only (the home folder is open to its group)
         traffic.private(f)
     srv = http.server.ThreadingHTTPServer(("0.0.0.0" if a.network == "on" else HOST, a.port), Handler)
-    print(f"control.py: http://{HOST}:{a.port}/viewer/  (files of {ROOT}; run by {OWNER}; every account of this machine may use the page; one session at a time)"
+    print(f"control.py: http://{HOST}:{a.port}/viewer/  (files of {ROOT}; run by {OWNER}; every account of this machine may use the page; at most {MAX_LOOPS} session{'s' if MAX_LOOPS > 1 else ''} at a time)"
           + (f"; to look only, from the network: http://{socket.getfqdn()}:{a.port}/viewer/" if a.network == "on" else ""), flush=True)
     try:
         srv.serve_forever()
