@@ -528,6 +528,15 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   lists, run), the --flows check started 20:12:35 in tmux fanin. Asked the operator: what "two more draws" of the start times means
   (contrast 1 waits for the answer). Smallest bufferMb with headroom per_cable at 1,000 km: 90.56236839294434 (94,961,526 bytes; the
   leaves; the program would round up to 91): the leaves then share 1.00 MB and the spines 1.03 MB (3.85 and 3.89 MB in the reference).
+  20:31 state: Qwen3.8-27B serves on GPU 6 (vLLM 0.32.0, window 131,072, speed-up head mtp 3 tokens; the server states "GPU KV cache
+  size: 196,974 tokens, Maximum concurrency for 131,072 tokens per request: 1.50x"; weights 50.93 GiB, room 14.01 GiB). Replay running
+  in tmux replay since 20:17:37 (call 1 s171/80: 729 s, read 104,661, written 18,409, ended stop, JSON valid; today's model on it: 26,411,
+  length, 321 s); a waiter will tell when it ends. Expected end ~22:15-22:30 [e]; the trial then [e: 5-6 h, near the 6-hour limit].
+  Fan-in: 27 runs + the --flows check DONE (0d40da79; table checks/keys/fan-in/report.md). Part C counts DONE (checks/explore_counts,
+  rounds plan 10a). Part D: both models downloaded and size-checked (meta-models/Muse-Glimmer-1.5-30B 55.49 GiB, Qwen/Qwen4-35B-A3B-FP8
+  56.07 GiB, in /raid/grp_silbmark/chunguck.kim/hf_cache), vLLM 0.36.0 installing into /research/silbmark/chunguck.kim/venvs/vllm-0.36.0
+  (tmux vllm036). 20:28 the operator's follow-up came under "Review this" (B corrections, D replaced by tests on GPU 7, E plan only):
+  evaluated and asked; nothing of it started (contrast 2 corrected: bufferMb 93.41520690917969, waits for the go).
   **Steps after the replay (they replace steps 6-9 below where they differ):** if the replay is clean, the trial as in step 6; if the
   trial ends cleanly: Qwen3.8-27B STAYS; filing.json {"on": false} and it stays off; delete PAUSE; the runner goes on with the usual
   order (s215 = the hold-out); each session a row "challenger, not scored yet" by hand, no line in counts.jsonl; the trial is the first
