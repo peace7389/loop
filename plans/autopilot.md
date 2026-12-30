@@ -518,6 +518,15 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
      "close" as an open point with the numbers (0.91 with 5 runs, 0.67 with 10, 0.51 with 20: the gap caught 4 times in 5).
   Also asked 12-30 19:30 ("Review", plan only, reply in the chat; the test comes first): new key points for scoring (5 -> 8 main,
   7 -> 6 hold-out). Build nothing, re-score nothing, change no key, brief, scorer prompt or score until the operator says go.
+  Answered in the chat ~20:00 from stored files only (nothing built or re-scored); the facts found are in the chat reply.
+  Also 12-30 ~19:50 ("Review this" over a paste: evaluated, NOT started; waits for the operator's confirmation and one answer):
+  "GO for fan-in reference runs only" (the professor's direction 1: a. multiple flows both within a site and across sites; b. more
+  flows into the same destination switch; the 12-29 plan covers only b: record both lines in the plan). 5 patterns x 1 km and
+  1,000 km = 10 runs under checks/keys/ (P1 all_to_all 192 flows; P2 servers 4-15 each to server (sender mod 4); P3 servers 4, 8, 12
+  to server 0; P4 = P2 beside the 16 ordinary flows of seed 1; P5 = P3 beside them), everything else as compare-3's reference run;
+  first confirm --flows works with the built-in network without a code change (by reading: longcable.cc:2364-2366 always reads the
+  flow list, the built-in traffic included); no simulator, harness, brief or key change; the acceptance test comes first. Open: the
+  start times of the fan-in flows in P4/P5; per-port drops exist only as whole-run totals.
 - **12-29 THE OPERATOR (two pastes under "Review this"; recorded 12-29 ~18:10 at the operator's word): decisions, verbatim.**
   > 1. compare-4 (the longer run): no go for now. It waits until after the model comparison.
   > 2. Rounds mode: no build this week. Write the professor's rule into the plan as not yet decided: both agents do not stop until
