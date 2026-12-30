@@ -36,7 +36,8 @@ def get(url):
 
 def known_switch(name):
     """Whether the page server's start call reads this field (its source: body.get("<name>"...)."""
-    return bool(re.fullmatch(r"[a-z][a-z0-9_]{0,39}", name)) and f'body.get("{name}"' in (P / "harness/control.py").read_text()
+    src = (P / "harness/control.py").read_text()
+    return bool(re.fullmatch(r"[a-z][a-z0-9_]{0,39}", name)) and (f'body.get("{name}"' in src or f"body.get('{name}'" in src)
 
 
 def chain_alive():
