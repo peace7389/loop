@@ -1,4 +1,4 @@
-2026-12-30 21:39 check_fan_in.py quick: branch program /research/silbmark/chunguck.kim/tools/fanin_build/branch/ns3.43-longcable-optimized (built by build.sh), live program /home/chunguck.kim/rdma/ns3-rdma/build/scratch/longcable/ns3.43-longcable-optimized
+2026-12-30 23:35 check_fan_in.py quick: branch program /research/silbmark/chunguck.kim/tools/fanin_build/branch_mf/ns3.43-longcable-optimized (built by build.sh), live program /home/chunguck.kim/rdma/ns3-rdma/build/scratch/longcable/ns3.43-longcable-optimized
 fan_in seed 1: its 12 flows are the lines of flows/P2.txt (comment lines aside)
 fan_in seed 2: its 12 flows are the lines of flows/P2_draw2.txt (comment lines aside)
 fan_in seed 3: its 12 flows are the lines of flows/P2_draw3.txt (comment lines aside)
@@ -15,6 +15,6 @@ refused, fan_in on 3 leaves: yes (exit 2: longcable: ERROR: --traffic fan_in is 
 refused, fan_in with 8 servers a leaf: yes (exit 2: longcable: ERROR: --traffic fan_in is defined for the built-in fat tree with 4 leaves of 4 servers only)
 refused, fan_in with trafficScope cross_site: yes (exit 2: longcable: ERROR: --traffic fan_in takes --trafficScope any only (its fan-in flows are a fixed list))
 refused, permutation_fan_in with trafficScope same_site: yes (exit 2: longcable: ERROR: --traffic permutation_fan_in takes --trafficScope any only (its fan-in flows are a fixed list))
-refused, an unknown choice: yes (exit 2: longcable: ERROR: --traffic must be permutation, all_to_all, fan_in or permutation_fan_in)
+refused, an unknown choice: yes (exit 2: longcable: ERROR: --traffic must be permutation, all_to_all, fan_in, permutation_fan_in or multi_flow)
 permutation_fan_in, seeds 1-40: all give their 28 flows: yes; a pair appears twice for 24 seeds: 6: 5 0, 7 2; 7: 11 3, 14 2; 8: 4 1; 9: 10 2, 13 3; 10: 15 1; 11: 9 1; 12: 13 3; 14: 4 1, 6 3; 15: 6 3, 9 1; 16: 9 1; 17: 12 0, 13 3; 18: 5 0; 19: 12 0, 7 2; 20: 7 2, 9 1; 23: 7 2; 24: 15 1, 8 0; 25: 5 0; 27: 12 0, 7 2; 28: 9 1; 30: 10 2; 32: 4 1, 7 2; 33: 14 2; 34: 15 1; 36: 10 2
 quick: PASS
