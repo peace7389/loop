@@ -474,6 +474,13 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
      characters; (b)'s list also at most 5 lines; an answer that cannot be used is accepted as not agreed, nothing held back; no hold in a
      last turn; the switch only with arm supervised, ideas on, an RDMA brief; the supervisor's two questions at temperature 0, draft on, 9,000
      tokens (as its other questions); the page box after "closing the finding a held test explains in part", unticked by default.
+  5. Build 2: start_two.py --model (default Flash-Next; also meta-models/Muse-Glimmer-1.5-30B, Qwen/Qwen4-35B-A3B-FP8, the server must serve
+     exactly that name), lanes.py passes it (needed for round 2; added 12-31 00:05 at my request, checks pass).
+  6. Multi-flow sessions are reported (counts, how ended, largest request, agreement) but not scored: there is no key for that question and
+     making one is the operator's; f2score scores only long-cable-explore (as s214). The reports stay, so scoring can come later.
+- **00:20 STATE: builds 1, 2, 3 READY: fan-in-traffic 1b2529eb, two-sessions 8a4d52a5, both-agree e9af17bd (both workers done). Trial merge
+  merge3/wt 865b057d (base b85bcf31, tree 22717a24), CLEAN; every check of the three on it running (merge3/check_merged.sh ->
+  merge3/results/summary.txt); the 16 replay requests built (merge3/replay_q, 8 of 8 offline replays PASS); send waits for the server.**
 - **THE NIGHT'S SEQUENCE (my plan under the advance GO; where it stands is in the lines below it):**
   1. s214 ends (waiter wait.sh) -> A: `python3 -I checks/explore_counts/beside_55.py s214`, its score from f2score (checks/explore_sessions/f2_scores.md).
   2. B on Flash-Next: `python3 -I checks/model_trial/together.py 2 checks/model_trial/together/flash-next`, then `3 ...`, then `6 ... 2`.
