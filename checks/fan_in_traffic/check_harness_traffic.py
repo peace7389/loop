@@ -10,7 +10,11 @@ runs in a scratch home with a copy of a harness.
   2. the new list: test briefs (copies of long-cable-compare-3 in the scratch briefs folder) that allow the new choices, or break the rules,
      each with what it must give.
   3. one short simulation of traffic fan_in through the harness's own command line (rdma.command) with the branch's program
-     (fanin_build/branch, built by build.sh): it must end and write 12 flows and its measures.
+     (fanin_build/branch_mf, built by build.sh): it must end and write 12 flows and its measures.
+  4. multi_flow (2026-12-30 ~23:00, the operator: "Checks: a default run stays byte for byte; with its defaults, and at each dial position, it
+     produces exactly the lists of 2a and 2e"): test briefs that allow it or break its rules, and five short simulations through rdma.command
+     with the branch's program (its defaults; crossSiteReceivers 4, 2, 1; flowsInSite 1 and flowsCrossSite 1), whose flows.txt must have
+     exactly the flow lines of the hand-written lists (checks/keys/multi-flow/flows: flows4, dial4, dial2, dial1, flows2).
     python3 -I check_harness_traffic.py      (writes result_harness.txt beside it)"""
 import json, os, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
@@ -20,10 +24,11 @@ WT = HERE.parent.parent
 PY = "/home/chunguck.kim/miniforge3/bin/python3"
 LIVE_HARNESS, BRANCH_HARNESS = Path("/home/chunguck.kim/project/harness"), WT / "harness"
 LIVE_BRIEFS = Path("/home/chunguck.kim/project/briefs")
-BRANCH_BIN = Path("/research/silbmark/chunguck.kim/tools/fanin_build/branch/ns3.43-longcable-optimized")
+BRANCH_BIN = Path("/research/silbmark/chunguck.kim/tools/fanin_build/branch_mf/ns3.43-longcable-optimized")   # fan_in and multi_flow (2026-12-30 23:14)
+LISTS = Path("/home/chunguck.kim/project/checks/keys/multi-flow/flows")
 LIVE_LIB = Path("/home/chunguck.kim/rdma/ns3-rdma/build/lib")
 OUT = HERE / "result_harness.txt"
-PROBES = ("all_to_all", "fan_in", "permutation", "permutation_fan_in", "ring")
+PROBES = ("all_to_all", "fan_in", "multi_flow", "permutation", "permutation_fan_in", "ring")
 
 
 def home(scr, harness, briefs):
@@ -109,6 +114,18 @@ def new(scr):
          traffic_choices=["permutation"])
     make("t-hosts-knob", {"traffic": "fan_in"}, drop=("hostsPerLeaf",), knobs={"hostsPerLeaf": {"min": 2, "max": 4, "default": 4, "meaning": "servers per leaf"}},
          traffic_choices=["fan_in"])
+    dial = {"crossSiteReceivers": {"choices": ["8", "4", "2", "1"], "default": "8", "meaning": "servers a site that take the cross-site flows"}}
+    make("t-multi", {"traffic": "multi_flow", "flowsInSite": 2, "flowsCrossSite": 2}, knobs=dial, traffic_choices=["multi_flow", "permutation"])
+    make("t-multi-defaults", {"traffic": "multi_flow"}, traffic_choices=["multi_flow"])
+    make("t-multi-without", {"flowsInSite": 2})
+    make("t-multi-perm-dial", knobs=dial)
+    make("t-multi-hosts-knob", {"traffic": "multi_flow"}, drop=("hostsPerLeaf",), knobs={"hostsPerLeaf": {"min": 2, "max": 4, "default": 4, "meaning": "servers per leaf"}},
+         traffic_choices=["multi_flow"])
+    make("t-multi-scope", {"traffic": "multi_flow", "trafficScope": "same_site"}, traffic_choices=["multi_flow"])
+    make("t-multi-avoid", {"traffic": "multi_flow", "avoidSameLeaf": "no"}, traffic_choices=["multi_flow"])
+    make("t-multi-sites", {"traffic": "multi_flow", "leafSites": "ABAB"}, traffic_choices=["multi_flow"])
+    make("t-multi-dial-bad", {"traffic": "multi_flow", "crossSiteReceivers": "3"}, traffic_choices=["multi_flow"])
+    make("t-multi-none", {"traffic": "multi_flow", "flowsInSite": 0, "flowsCrossSite": 0}, traffic_choices=["multi_flow"])
     loop, tools, rdma, _ = home(Path(scr) / "h", BRANCH_HARNESS, bdir)
     res = []
 
@@ -131,7 +148,7 @@ def new(scr):
             return words in str(e), str(e)
 
     c = tools.load_brief("long-cable-compare-3")
-    case("the program's choices are the four, in alphabetical order", rdma.SETTINGS["traffic"][6] == ("all_to_all", "fan_in", "permutation", "permutation_fan_in"),
+    case("the program's choices are the five, in alphabetical order", rdma.SETTINGS["traffic"][6] == ("all_to_all", "fan_in", "multi_flow", "permutation", "permutation_fan_in"),
          rdma.SETTINGS["traffic"][6])
     case("compare-3 (no list): fan_in refused with the old allowed values", change(c, "fan_in")[1] == ["traffic='fan_in' is not one of its allowed values: all_to_all or permutation"],
          change(c, "fan_in"))
@@ -181,6 +198,60 @@ def new(scr):
     case(f"one simulation of t-fanin (100 ms) through rdma.command with the branch's program: ends, 12 flows, its measures ({time.time() - t0:.0f} s)",
          r.returncode == 0 and n[:1] == ["12"] and len(n) == 13 and "goodput_frac" in m and "--traffic=fan_in" in " ".join(map(str, cmd)),
          f"exit {r.returncode}; flows.txt {n[:2]}...; goodput_frac {m.get('goodput_frac')}; {' '.join(r.stderr.split())[-200:]}")
+    # 4: multi_flow
+    case("compare-3 (no list): multi_flow refused with the old allowed values",
+         change(c, "multi_flow")[1] == ["traffic='multi_flow' is not one of its allowed values: all_to_all or permutation"], change(c, "multi_flow"))
+    mf = tools.load_brief("t-multi")
+    ln = line(mf)
+    case("t-multi loads; its traffic line names multi_flow and permutation only", "multi_flow: every server sends flowsInSite" in ln and "permutation: every server" in ln
+         and "fan_in:" not in ln and "all_to_all:" not in ln, ln)
+    case("t-multi: the settings' lines name flowsInSite and flowsCrossSite (fixed) and crossSiteReceivers is a knob",
+         "  flowsInSite (flows to the own site): multi_flow:" in loop.settings_part(mf) and "  flowsCrossSite (flows to the other site): multi_flow:" in loop.settings_part(mf)
+         and "crossSiteReceivers" in mf["knobs"] and "crossSiteReceivers" not in mf["system"], [l for l in loop.settings_part(mf).splitlines() if "flows" in l][:3])
+    case("t-multi: the opened traffic allows multi_flow or permutation; flowsInSite and flowsCrossSite are not opened",
+         loop.fixed_open(mf).get("traffic") == "multi_flow or permutation" and "flowsInSite" not in loop.fixed_open(mf) and "flowsCrossSite" not in loop.fixed_open(mf),
+         loop.fixed_open(mf))
+    case("t-multi: a change to permutation is accepted, to fan_in refused with its own allowed values",
+         len(change(mf, "permutation")[0]) == 1 and change(mf, "fan_in")[1] == ["traffic='fan_in' is not one of its allowed values: multi_flow or permutation"],
+         [change(mf, "permutation"), change(mf, "fan_in")])
+    case("t-multi: a change of flowsInSite is refused as not opened",
+         "'flowsInSite' is not one of the fixed settings this session may change" in " ".join(rdma.fixed_ok([{"setting": "flowsInSite", "value": 3, "why": "a check"}],
+                                                                                                        rdma.values(mf), loop.fixed_open(mf), mf)[1]),
+         rdma.fixed_ok([{"setting": "flowsInSite", "value": 3, "why": "a check"}], rdma.values(mf), loop.fixed_open(mf), mf))
+    v = rdma.values(mf)
+    case("t-multi: the design check passes at its values and at every dial value",
+         all(rdma.problems({**v, "crossSiteReceivers": d}) == [] for d in ("8", "4", "2", "1")), [rdma.problems({**v, "crossSiteReceivers": d}) for d in ("8", "4", "2", "1")])
+    case("t-multi: the design check passes with traffic permutation (the dial is then unused)", rdma.problems({**v, "traffic": "permutation"}) == [],
+         rdma.problems({**v, "traffic": "permutation"}))
+    case("t-multi: the answer form takes the dial as one of four texts", (tools.load_brief("t-multi")["knobs"]["crossSiteReceivers"]["choices"] == ["8", "4", "2", "1"]), "")
+    d = tools.load_brief("t-multi-defaults")
+    case("t-multi-defaults (no multi_flow settings named) loads at the defaults 2, 2, 8", [d["system"].get(k) for k in ("flowsInSite", "flowsCrossSite", "crossSiteReceivers")] == [2, 2, "8"],
+         [d["system"].get(k) for k in ("flowsInSite", "flowsCrossSite", "crossSiteReceivers")])
+    for name, words in (("t-multi-without", "'flowsInSite' is a setting of traffic multi_flow, which this brief does not allow"),
+                        ("t-multi-perm-dial", "'crossSiteReceivers' is a setting of traffic multi_flow, which this brief does not allow"),
+                        ("t-multi-hosts-knob", "knob 'hostsPerLeaf' cannot be a knob in a brief that allows traffic multi_flow"),
+                        ("t-multi-scope", "traffic multi_flow takes trafficScope any only"), ("t-multi-avoid", "traffic multi_flow takes avoidSameLeaf yes only"),
+                        ("t-multi-sites", "needs leaves 0 and 1 in one site and leaves 2 and 3 in the other"),
+                        ("t-multi-dial-bad", "fixed setting 'crossSiteReceivers': '3' is not a value the program accepts"),
+                        ("t-multi-none", "needs flowsInSite or flowsCrossSite above 0")):
+        good, why = refused(name, words)
+        case(f"{name} refused: {words}", good, why)
+    procs = []
+    for tag, ch, ref in (("defaults", {}, "flows4"), ("dial4", {"crossSiteReceivers": "4"}, "dial4"), ("dial2", {"crossSiteReceivers": "2"}, "dial2"),
+                         ("dial1", {"crossSiteReceivers": "1"}, "dial1"), ("one_each", {"flowsInSite": 1, "flowsCrossSite": 1}, "flows2")):
+        out = Path(scr) / f"run_multi_{tag}"
+        out.mkdir()
+        cmd = rdma.command({**v, **ch, "simTimeMs": 100, "measureFromMs": 50}, out)
+        procs.append((tag, ref, out, cmd, time.time(), subprocess.Popen(["nice", "-n", "19"] + [str(x) for x in cmd], cwd=out, env={"LD_LIBRARY_PATH": str(rdma.LIB)},
+                                                                         stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)))
+    flow_lines = lambda f: [x for x in Path(f).read_text().splitlines() if x.strip() and not x.startswith("#")][1:] if Path(f).is_file() else []
+    for tag, ref, out, cmd, t0, pr in procs:
+        err = pr.communicate(timeout=1800)[1]
+        got, want = flow_lines(out / "flows.txt"), flow_lines(LISTS / f"{ref}.txt")
+        m = json.loads((out / "metrics.json").read_text()) if (out / "metrics.json").is_file() else {}
+        case(f"multi_flow {tag} (100 ms) through rdma.command with the branch's program: ends, its measures, and flows.txt has exactly the flow lines of {ref}.txt ({len(want)}) "
+             f"({time.time() - t0:.0f} s)", pr.returncode == 0 and got == want and len(want) in (32, 64) and "goodput_frac" in m and "--traffic=multi_flow" in " ".join(map(str, cmd)),
+             f"exit {pr.returncode}; {len(got)} lines, the same: {got == want}; goodput_frac {m.get('goodput_frac')}; {' '.join(err.split())[-200:]}")
     print(json.dumps(res))
 
 
