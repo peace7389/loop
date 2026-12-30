@@ -479,7 +479,7 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   55 (compare-3 s131-s212 in counts.jsonl, read only: mean 2.62, sd 0.70, with b 2.74; per point 0.11, 0.48, 0.95, 0.61, 0.46).
   Nothing in counts.jsonl, HISTORY.md or blind/. A session without a report is not scored. Check: check_score_f2.sh PASS (a stand-in
   scorer on s212 in a scratch folder; 145dc79e). Failures go to checks/explore_sessions/score_f2.log, left for a person.
-  B DONE 22:08 on branch fan-in-traffic ONLY (9e6ed831, pushed; NOT merged, NOT deployed; the live program's sha256 unchanged):
+  B DONE 22:06 on branch fan-in-traffic ONLY (9e6ed831, pushed; NOT merged, NOT deployed; the live program's sha256 unchanged):
   harness/rdma.py: traffic's choices all_to_all, fan_in, permutation, permutation_fan_in (alphabetical, as every list there), one
   line each (TRAFFIC_SAYS); a brief's own list traffic_choices (optional: without it a traffic knob's choices, without that the two
   old choices), so the texts the agents read (the setting's line, the allowed values) name only the brief's choices and a change
@@ -508,7 +508,7 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   1 DONE on the branch (9e6ed831, with B): the refusal removed, a pair the permutation already has is sent twice, as two flows;
   quick PASS (all 40 seeds give their 28 flows; a pair twice for 24 of them), dup PASS (seed 6, a whole run: both flows of each
   repeated pair deliver), full PASS (s212 r001, r002, P1, P2, P4: every file as before).
-  2 DONE 21:49 (checks/keys/fan-in/notice_gaps.md, 365007cb + c9b95fdb): server 8 (other site) 180 of 500 notice-free 1 ms steps,
+  2 DONE 21:47 (checks/keys/fan-in/notice_gaps.md, 365007cb + c9b95fdb): server 8 (other site) 180 of 500 notice-free 1 ms steps,
   all in 15 stretches of 11-13 ms, one every 33-34 ms; server 5 (inside) 67, longest 5 ms. Server 8's stretches fall where the spine
   queues into leaf 0 were under the marking threshold 5 ms (spines 0, 1: 99.4% against 0%) and 10 ms (spines 2, 3: 100% against
   43.8%) earlier, the time a mark needs to come back [m]; not where leaf 2's uplinks are paused (0% against 91.5% in the same step):
