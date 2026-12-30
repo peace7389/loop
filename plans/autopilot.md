@@ -478,6 +478,12 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
      exactly that name), lanes.py passes it (needed for round 2; added 12-31 00:05 at my request, checks pass).
   6. Multi-flow sessions are reported (counts, how ended, largest request, agreement) but not scored: there is no key for that question and
      making one is the operator's; f2score scores only long-cable-explore (as s214). The reports stay, so scoring can come later.
+  7. The words check (the operator ~01:02: "for the merge it counts as passed"; its numbers here): s014 drawn with its marks, limit 400 ms,
+     the words check alone, 3 rounds interleaved 01:07-01:52 (round 1's sessions running beside it) [m]: main before the merge 393, 381, 398
+     (mean 391); merged 395, 398, 367 (387); build 1 alone 368, 388, 360 (372); build 2 alone 387, 391, 417 FAIL (398); build 3 alone
+     402 FAIL, 371, 383 (385). Earlier, quieter: main 361, 368; merged 409, 381, 408, 405. My reading [r]: no build shows a slowdown that
+     stands out from the spread; every tree, main included, sits 360-420 ms, so the 400 ms limit is crossed by chance (main reached 398).
+     Folders: /research/silbmark/chunguck.kim/tools/merge3/words_ab2 (and words_ab, words_rerun).
 - **00:20 STATE: builds 1, 2, 3 READY: fan-in-traffic 1b2529eb, two-sessions 8a4d52a5, both-agree e9af17bd (both workers done). Trial merge
   merge3/wt 865b057d (base b85bcf31, tree 22717a24), CLEAN; every check of the three on it running (merge3/check_merged.sh ->
   merge3/results/summary.txt); the 16 replay requests built (merge3/replay_q, 8 of 8 offline replays PASS); send waits for the server.**
