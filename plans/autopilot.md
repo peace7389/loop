@@ -448,6 +448,76 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **12-30 THE OPERATOR: THE ACCEPTANCE TEST OF Qwen3.8-27B (go 19:32). READ THIS FIRST while checks/autopilot/PAUSE says "acceptance test".**
+  Decisions, 12-30 ~19:10 (verbatim, after Claude chat's review of plans/2026-12-29-model-comparison-fan-in-review-prompt.md):
+  > - Rule for all models: one model in both roles, the same 131,072 window, judged against the Qwen runs since s131.
+  > - Order of challengers: Qwen3.8-27B first, then Muse Glimmer 1.5, then Qwen4-35B-A3B. No two-card challenger.
+  > - GO, for the acceptance test only. When the running session is filed, pause the runner and serve Qwen3.8-27B on one GPU. Replay
+  > 10 stored calls (the largest ones, both roles), then run one trial session on the main brief. Keep the trial out of the counts for
+  > the current setup. Start no counted runs.
+  > - If the harness must change to make it work, stop and ask first.
+  > - When the test ends or fails, put Qwen3.8-Flash-Next back, restart the runner, then report: valid JSON on every call or not,
+  > largest request, reading and writing speed, session length, GPU-hours.
+  > - PLAN ONLY: a one-page criteria page for the professor. What is compared, what is held fixed, what is measured (score per key
+  > point, sessions ended by the model or by the budget, GPU-hours), and how many runs before a difference counts.
+  > - Unchanged: compare-4 waits, no rounds build, fan-in stays plan only, the simulator stays frozen, and compare-3's brief, key and
+  > scores do not change.
+  > Do not choose for me where I have not decided.
+
+  The go, 12-30 19:32 (verbatim, answering my five points):
+  > GO for the acceptance test as you describe. Start no counted runs.
+  > 1. Yes. Write PAUSE now, let s213 finish, file it with the runner's own program.
+  > 2. Yes: filing off for the trial's start, not scored. Put no row for it in counts.jsonl; record it in plans/autopilot.md as
+  > "trial, not counted". Turn filing on again once s215 has started, and confirm that in your report.
+  > 3. Yes: the same command with 131,072 on GPU 6, speed-up head on. Report the head as a setting and the room for tokens the server
+  > states at its start. If it does not start or does not hold 131,072, stop, put Qwen back and report.
+  > 4. Yes: 5 researcher and 5 supervisor calls, with a check script that only reads. No harness file changes. Beside each replayed
+  > call, show what today's model did on the same call (tokens read, tokens written, how it ended).
+  > 5. Yes: report cut answers, empty answers and how often the harness asked again.
+  > Also:
+  > - If the trial is still running 6 hours after its start, stop it, put Qwen back and report.
+  > - Put Qwen3.8-Flash-Next back with exactly today's start settings, and say so.
+  > - Temperature 0.3 stays fixed for every model.
+  > - Tell me whether Qwen3.8-Flash-Next has a speed-up head too, and why it is off today.
+  > - "Close" is mine to decide before any counted run. Put it in the criteria-page plan as an open point with the numbers. Do not choose.
+  > Everything else stays as in my last message.
+
+  **The steps, in order (tick each here as it is done):**
+  1. [x] 19:33 checks/autopilot/PAUSE written (mine; with it the runner neither starts, watches nor files). s213 (started 18:59:34,
+     pid 901433) goes on; a waiter (checks/autopilot/wait.sh s213 901433) is armed in the Claude Code session.
+  2. [x] 19:39 the replay is ready: checks/model_trial/replay_calls.py (pick, forms, send; reads only), the ten calls in
+     checks/model_trial/qwen3.8-27b/picks.json (researcher s171/80, s182/71, s182/72, s183/83, s173/76; supervisor s198/29, s132/46,
+     s206/36, s211/35, s132/57), their answer forms in forms.json (each taken from a replay of the stored answers where the request
+     text equals the stored one character for character; s182/71 and /72 are the same text).
+  3. [ ] When s213 has ended: `cd ~/project && /home/chunguck.kim/miniforge3/bin/python3 -I checks/autopilot/file_session.py s213 >>
+     checks/autopilot/filing/s213.log 2>&1` (the runner's own program; no next-session arguments). Before stopping the model server,
+     keep its counters: `curl -s http://127.0.0.1:18000/metrics > ~/research/tools/model_trial/flash_next_metrics_at_s213_end.txt`
+     (today's model's reading and writing times since 12-21 20:36, for the comparison).
+  4. [ ] Model server: `tmux kill-session -t vllm` (today's: Qwen/Qwen3.8-Flash-Next-FP8, started 12-21 20:33 by boot.sh), wait until
+     GPUs 6 and 7 are empty, then `tmux new-session -d -s vllm "bash -ic 'exec ~/research/tools/model_trial/start_vllm_one_131072.sh
+     Qwen/Qwen3.8-27B 6 18000'"` (= ~/start_vllm_one.sh with only --max-model-len 65536 -> 131072: GPU 6, port 18000, memory share 0.90,
+     the speed-up head on with 3 tokens, log ~/research/vllm_18000.log). Read its "GPU KV cache size" line (the room for tokens). If it
+     does not start or does not hold 131,072: stop, step 7, report.
+  5. [ ] The replay: `python3 -I checks/model_trial/replay_calls.py send checks/model_trial/qwen3.8-27b
+     ~/research/tools/model_trial/answers_27b.jsonl` (one call at a time, through the harness's own loop.ask; results.json).
+  6. [ ] The trial: POST /api/session with checks/autopilot/current_setup.json as it is (main brief; temperature 0.3), then the
+     committer as the runner starts it (`tmux new-session -d -s snap-SID ~/project/checks/autopilot/snap.sh SID PID`) and a waiter.
+     It is s214; it gets NO line in counts.jsonl, no blind file, no score. If it still runs 6 hours after its start: POST /api/stop
+     {"session": SID}, then steps 7 and 8, report.
+  7. [ ] Today's model back, exactly as boot.sh starts it: `tmux kill-session -t vllm`, GPUs empty, `tmux new-session -d -s vllm
+     "bash -ic \"exec $HOME/start_vllm.sh Qwen/Qwen3.8-Flash-Next-FP8\""`; check /v1/models and that the "non-default args" line of
+     ~/research/vllm.log equals the one of 12-21 20:33:05 and the cache line says 536,972 tokens. NEVER delete PAUSE before this: the
+     runner starts a counted session on whatever model the server lists.
+  8. [ ] The runner: checks/autopilot/filing.json -> {"on": false}; delete PAUSE (and, if the trial was stopped by hand, the PAUSE the
+     runner then writes about it); when the runner has started s215 (the hold-out: neither of the last two is one), filing.json ->
+     {"on": true}; check that no filing of s214 was started (runner.log) and that counts.jsonl has no s214 line.
+  9. [ ] The trial's row in the Sessions table by hand, marked "TRIAL, not counted (Qwen3.8-27B on GPU 6)"; the report to the operator
+     (valid JSON on every call or not, cut answers, empty answers, how often the harness asked again, largest request, reading and
+     writing speed, session length, GPU-hours, the head as a setting, the room the server stated, filing on again confirmed, today's
+     start settings restored, whether Flash-Next has a speed-up head and why it is off); the criteria page as a plan only, with
+     "close" as an open point with the numbers (0.91 with 5 runs, 0.67 with 10, 0.51 with 20: the gap caught 4 times in 5).
+  Also asked 12-30 19:30 ("Review", plan only, reply in the chat; the test comes first): new key points for scoring (5 -> 8 main,
+  7 -> 6 hold-out). Build nothing, re-score nothing, change no key, brief, scorer prompt or score until the operator says go.
 - **12-29 THE OPERATOR (two pastes under "Review this"; recorded 12-29 ~18:10 at the operator's word): decisions, verbatim.**
   > 1. compare-4 (the longer run): no go for now. It waits until after the model comparison.
   > 2. Rounds mode: no build this week. Write the professor's rule into the plan as not yet decided: both agents do not stop until
