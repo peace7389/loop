@@ -497,6 +497,14 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   states). C had begun at 01:02 (Flash-Next stopped, Muse loading): stopped at the operator's word, Muse stopped, Flash-Next started again
   01:03 with boot.sh's line. Words comparison so far: s014 main 361, 368 ms; merged 409, 381, 408, 405 ms (restarted later with main's tree
   in its own worktree, since the merge changes ~/project).**
+- **01:04-01:05 DEPLOYED (merge3/deploy3.sh, log merge3/state/deploy.log): simulator e6da1f2 (program SAME as the checked branch_mf,
+  2f197dd6), main merge cbcd422a (= the checked trial merge in every branch path; 18 other paths are main's own since), program installed
+  (the old one in merge3/live_before), rdma-sim/COMMIT 769a9f06, page server restarted (one_at_a_time false, most_at_once 2, multi_flow
+  offered), main and the simulator pushed. Rollback: deploy3.sh rollback no longer resets (pushed): a revert, by hand.
+- **01:12 Flash-Next ready again (KV 536,972 tokens as before; the 4,528 allocator OOM warnings at start are as in its 20:57 start).
+  ROUND 1 RUNNING: s215 long-cable-multi-flow (pid 1621749, started 01:12:52) and s216 long-cable-explore (pid 1621956, 01:13:00), both
+  with flags.both_agree true, arm supervised, ideas on; committers snap-s215, snap-s216; waiters wait.sh per session. When BOTH have
+  ended: C and D (checks/model_trial/look_c.sh: Muse, then Qwen4, each 45 min at most; then Flash-Next back) in the gap, then round 2.**
 - **THE NIGHT'S SEQUENCE (my plan under the advance GO; where it stands is in the lines below it):**
   1. s214 ends (waiter wait.sh) -> A: `python3 -I checks/explore_counts/beside_55.py s214`, its score from f2score (checks/explore_sessions/f2_scores.md).
   2. B on Flash-Next: `python3 -I checks/model_trial/together.py 2 checks/model_trial/together/flash-next`, then `3 ...`, then `6 ... 2`.
