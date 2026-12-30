@@ -109,6 +109,13 @@ def plan():
                              ("P2_1000km_shared385_dctcp", {"ccMode": "dctcp"}, None), ("P2_1000km_shared385_ecmp", {"routing": "ecmp"}, None)):
         runs[name] = {"group": "why_p2", "pattern": "P2", "km": 1000, "change": {"headroom": "per_cable", "bufferMb": shared_mb, **extra}, **({"list": lst} if lst else {})}
     runs["P2_100km_shared385"] = {"group": "why_p2", "pattern": "P2", "km": 100, "change": {"headroom": "per_cable", "bufferMb": shared_ref_buffer(b, 100)}}
+    # the key's lengths (the operator, 12-30 22:20, NOW 1): P2 with today's capped headroom, everything else as the core runs, at more lengths
+    for km in (5, 10, 20, 30, 50, 200, 300, 500):
+        runs[f"P2_{km}km"] = {"group": "lengths", "pattern": "P2", "km": km, "change": {}}
+    # NOW 2: P2 at 1,000 km with the corrected headroom (the leaves share 3.85 MB), one change each
+    for name, extra in (("P2_1000km_shared385_hpcc", {"ccMode": "hpcc"}), ("P2_1000km_shared385_timely", {"ccMode": "timely"}),
+                        ("P2_1000km_shared385_dctcp_ecmp", {"ccMode": "dctcp", "routing": "ecmp"})):
+        runs[name] = {"group": "cc_1000", "pattern": "P2", "km": 1000, "change": {"headroom": "per_cable", "bufferMb": shared_mb, **extra}}
     for p in ("P2", "P3"):   # contrast 1: two more draws of the fan-in flows' start times (trafficSeed 2 and 3 of the program's own generator)
         for seed in DRAWS:
             runs[f"{p}_1000km_draw{seed}"] = {"group": "draws", "pattern": p, "km": 1000, "change": {}, "list": f"{p}_draw{seed}"}

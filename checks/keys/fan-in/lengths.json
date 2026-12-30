@@ -1,0 +1,3104 @@
+{
+ "lengths": {
+  "P2_1km": {
+   "run": "P2_1km",
+   "pattern": "P2",
+   "flows": 12,
+   "ideal_per_flow": [
+    7.921
+   ],
+   "shares": {
+    "100-300": {
+     "all": 0.9724376016757937,
+     "local": 0.9383961461455143,
+     "cross": 0.9894583294409335,
+     "fanin": 0.9724376016757937
+    },
+    "300-600": {
+     "all": 0.9767849222720303,
+     "local": 0.9653246826220304,
+     "cross": 0.9825150420970301,
+     "fanin": 0.9767849222720303
+    }
+   },
+   "slowest": {
+    "100-300": 0.8210649100792534,
+    "300-600": 0.8579975374302818
+   },
+   "check_all_100_600": [
+    0.9750456461783169,
+    0.9750474624
+   ],
+   "drops_total": 0,
+   "drops_before_100": 0,
+   "drops_after_100": 0,
+   "drops_by_port": [],
+   "pauses_by_port": [],
+   "marks": {
+    "to_server": {
+     "marked_pkts": 265,
+     "share": 4.574586738e-05
+    },
+    "up_short": {
+     "marked_pkts": 0,
+     "share": 0
+    },
+    "up_long": {
+     "marked_pkts": 0,
+     "share": null
+    },
+    "down_short": {
+     "marked_pkts": 1610,
+     "share": 0.000277931177
+    },
+    "down_long": {
+     "marked_pkts": 0,
+     "share": null
+    }
+   },
+   "probe_window_s": [
+    0.1,
+    0.6
+   ],
+   "queues_kb": {
+    "spine_to_L0_window": 179.785,
+    "L0_to_servers_window": 135.609,
+    "spine_to_L0_run": 179.785,
+    "L0_to_servers_run": 321.559
+   },
+   "resent": 0,
+   "max_reorder": 91,
+   "gap_local": 54,
+   "gap_cross": 65,
+   "wall_s": 119.4,
+   "mem_mb": 478.0,
+   "dead_flows": 0,
+   "km": 1,
+   "long_headroom": null
+  },
+  "P2_5km": {
+   "run": "P2_5km",
+   "pattern": "P2",
+   "flows": 12,
+   "ideal_per_flow": [
+    7.921
+   ],
+   "shares": {
+    "100-300": {
+     "all": 0.9719284337067512,
+     "local": 0.9647348581441206,
+     "cross": 0.9755252214880665,
+     "fanin": 0.9719284337067512
+    },
+    "300-600": {
+     "all": 0.9756859874938971,
+     "local": 0.9912032496381434,
+     "cross": 0.9679273564217739,
+     "fanin": 0.9756859874938971
+    }
+   },
+   "slowest": {
+    "100-300": 0.7567784563878699,
+    "300-600": 0.8005981197797863
+   },
+   "check_all_100_600": [
+    0.9741826653146028,
+    0.9741794362
+   ],
+   "drops_total": 0,
+   "drops_before_100": 0,
+   "drops_after_100": 0,
+   "drops_by_port": [],
+   "pauses_by_port": [],
+   "marks": {
+    "to_server": {
+     "marked_pkts": 164,
+     "share": 2.833593915e-05
+    },
+    "up_short": {
+     "marked_pkts": 0,
+     "share": 0
+    },
+    "up_long": {
+     "marked_pkts": 0,
+     "share": null
+    },
+    "down_short": {
+     "marked_pkts": 1720,
+     "share": 0.0002971856005
+    },
+    "down_long": {
+     "marked_pkts": 0,
+     "share": null
+    }
+   },
+   "probe_window_s": [
+    0.1,
+    0.6
+   ],
+   "queues_kb": {
+    "spine_to_L0_window": 176.703,
+    "L0_to_servers_window": 133.555,
+    "spine_to_L0_run": 176.703,
+    "L0_to_servers_run": 409.91
+   },
+   "resent": 0,
+   "max_reorder": 217,
+   "gap_local": 121,
+   "gap_cross": 71,
+   "wall_s": 119.3,
+   "mem_mb": 466.0,
+   "dead_flows": 0,
+   "km": 5,
+   "long_headroom": {
+    "ends": 16,
+    "given_kb": [
+     233.101
+    ],
+    "needed_kb": [
+     233.101
+    ],
+    "short_of_need": 0
+   }
+  },
+  "P2_10km": {
+   "run": "P2_10km",
+   "pattern": "P2",
+   "flows": 12,
+   "ideal_per_flow": [
+    7.921
+   ],
+   "shares": {
+    "100-300": {
+     "all": 0.961568338336645,
+     "local": 0.8969124222677247,
+     "cross": 0.9938962963711051,
+     "fanin": 0.961568338336645
+    },
+    "300-600": {
+     "all": 0.970981839463804,
+     "local": 0.9227229998504255,
+     "cross": 0.9951112592704932,
+     "fanin": 0.970981839463804
+    }
+   },
+   "slowest": {
+    "100-300": 0.6754698021314359,
+    "300-600": 0.7545337822003714
+   },
+   "check_all_100_600": [
+    0.9672156857822041,
+    0.9672229389
+   ],
+   "drops_total": 0,
+   "drops_before_100": 0,
+   "drops_after_100": 0,
+   "drops_by_port": [],
+   "pauses_by_port": [],
+   "marks": {
+    "to_server": {
+     "marked_pkts": 141,
+     "share": 2.453715273e-05
+    },
+    "up_short": {
+     "marked_pkts": 0,
+     "share": 0
+    },
+    "up_long": {
+     "marked_pkts": 0,
+     "share": null
+    },
+    "down_short": {
+     "marked_pkts": 1801,
+     "share": 0.0003134096886
+    },
+    "down_long": {
+     "marked_pkts": 0,
+     "share": null
+    }
+   },
+   "probe_window_s": [
+    0.1,
+    0.6
+   ],
+   "queues_kb": {
+    "spine_to_L0_window": 195.195,
+    "L0_to_servers_window": 134.582,
+    "spine_to_L0_run": 195.195,
+    "L0_to_servers_run": 565.039
+   },
+   "resent": 0,
+   "max_reorder": 353,
+   "gap_local": 204,
+   "gap_cross": 86,
+   "wall_s": 121.9,
+   "mem_mb": 474.0,
+   "dead_flows": 0,
+   "km": 10,
+   "long_headroom": {
+    "ends": 16,
+    "given_kb": [
+     461.982
+    ],
+    "needed_kb": [
+     461.982
+    ],
+    "short_of_need": 0
+   }
+  },
+  "P2_20km": {
+   "run": "P2_20km",
+   "pattern": "P2",
+   "flows": 12,
+   "ideal_per_flow": [
+    7.921
+   ],
+   "shares": {
+    "100-300": {
+     "all": 0.9542392651822527,
+     "local": 0.7932643389695282,
+     "cross": 1.0347267282886148,
+     "fanin": 0.9542392651822527
+    },
+    "300-600": {
+     "all": 0.9619591247072834,
+     "local": 0.8534059207704725,
+     "cross": 1.0162357266756887,
+     "fanin": 0.9619591247072834
+    }
+   },
+   "slowest": {
+    "100-300": 0.6351992445798859,
+    "300-600": 0.7225221151903619
+   },
+   "check_all_100_600": [
+    0.9588705631849666,
+    0.9588702272
+   ],
+   "drops_total": 0,
+   "drops_before_100": 0,
+   "drops_after_100": 0,
+   "drops_by_port": [],
+   "pauses_by_port": [],
+   "marks": {
+    "to_server": {
+     "marked_pkts": 540,
+     "share": 9.479253688e-05
+    },
+    "up_short": {
+     "marked_pkts": 0,
+     "share": 0
+    },
+    "up_long": {
+     "marked_pkts": 0,
+     "share": null
+    },
+    "down_short": {
+     "marked_pkts": 1850,
+     "share": 0.0003247569414
+    },
+    "down_long": {
+     "marked_pkts": 0,
+     "share": null
+    }
+   },
+   "probe_window_s": [
+    0.1,
+    0.6
+   ],
+   "queues_kb": {
+    "spine_to_L0_window": 193.141,
+    "L0_to_servers_window": 144.855,
+    "spine_to_L0_run": 220.879,
+    "L0_to_servers_run": 839.34
+   },
+   "resent": 0,
+   "max_reorder": 585,
+   "gap_local": 243,
+   "gap_cross": 84,
+   "wall_s": 127.1,
+   "mem_mb": 472.0,
+   "dead_flows": 0,
+   "km": 20,
+   "long_headroom": {
+    "ends": 16,
+    "given_kb": [
+     919.746
+    ],
+    "needed_kb": [
+     919.746
+    ],
+    "short_of_need": 0
+   }
+  },
+  "P2_30km": {
+   "run": "P2_30km",
+   "pattern": "P2",
+   "flows": 12,
+   "ideal_per_flow": [
+    7.921
+   ],
+   "shares": {
+    "100-300": {
+     "all": 0.9387647669231022,
+     "local": 0.8594166197474695,
+     "cross": 0.9784388405109185,
+     "fanin": 0.9387647669231022
+    },
+    "300-600": {
+     "all": 0.9355249165112156,
+     "local": 0.8945267356094401,
+     "cross": 0.9560240069621031,
+     "fanin": 0.9355249165112156
+    }
+   },
+   "slowest": {
+    "100-300": 0.5435187125540623,
+    "300-600": 0.6880252167209178
+   },
+   "check_all_100_600": [
+    0.936821115915851,
+    0.9368278816
+   ],
+   "drops_total": 0,
+   "drops_before_100": 0,
+   "drops_after_100": 0,
+   "drops_by_port": [],
+   "pauses_by_port": [
+    {
+     "port": "S2>L0",
+     "km": 30.0,
+     "times": 1,
+     "ms": 0.002335
+    }
+   ],
+   "marks": {
+    "to_server": {
+     "marked_pkts": 1334,
+     "share": 0.0002396728232
+    },
+    "up_short": {
+     "marked_pkts": 0,
+     "share": 0
+    },
+    "up_long": {
+     "marked_pkts": 0,
+     "share": 0
+    },
+    "down_short": {
+     "marked_pkts": 685,
+     "share": 0.0002462650401
+    },
+    "down_long": {
+     "marked_pkts": 1066,
+     "share": 0.0003828224067
+    }
+   },
+   "probe_window_s": [
+    0.1,
+    0.6
+   ],
+   "queues_kb": {
+    "spine_to_L0_window": 201.359,
+    "L0_to_servers_window": 164.375,
+    "spine_to_L0_run": 287.656,
+    "L0_to_servers_run": 1062.27
+   },
+   "resent": 0,
+   "max_reorder": 881,
+   "gap_local": 460,
+   "gap_cross": 89,
+   "wall_s": 128.4,
+   "mem_mb": 474.0,
+   "dead_flows": 0,
+   "km": 30,
+   "long_headroom": {
+    "ends": 16,
+    "given_kb": [
+     1024.0
+    ],
+    "needed_kb": [
+     1377.51
+    ],
+    "short_of_need": 16
+   }
+  },
+  "P2_50km": {
+   "run": "P2_50km",
+   "pattern": "P2",
+   "flows": 12,
+   "ideal_per_flow": [
+    7.921
+   ],
+   "shares": {
+    "100-300": {
+     "all": 0.8956849487423552,
+     "local": 0.790257302352356,
+     "cross": 0.9483987719373547,
+     "fanin": 0.8956849487423552
+    },
+    "300-600": {
+     "all": 0.9227204742086985,
+     "local": 0.8354090397039626,
+     "cross": 0.9663761914610665,
+     "fanin": 0.9227204742086985
+    }
+   },
+   "slowest": {
+    "100-300": 0.4508787565865716,
+    "300-600": 0.5634403616081145
+   },
+   "check_all_100_600": [
+    0.911904100747469,
+    0.9118991846
+   ],
+   "drops_total": 0,
+   "drops_before_100": 0,
+   "drops_after_100": 0,
+   "drops_by_port": [],
+   "pauses_by_port": [
+    {
+     "port": "S3>L0",
+     "km": 50.0,
+     "times": 2,
+     "ms": 0.612586
+    },
+    {
+     "port": "S2>L0",
+     "km": 50.0,
+     "times": 5,
+     "ms": 0.568999
+    },
+    {
+     "port": "S0>L0",
+     "km": 1.0,
+     "times": 20,
+     "ms": 0.338921
+    },
+    {
+     "port": "S1>L0",
+     "km": 1.0,
+     "times": 18,
+     "ms": 0.318546
+    }
+   ],
+   "marks": {
+    "to_server": {
+     "marked_pkts": 1638,
+     "share": 0.0003023470102
+    },
+    "up_short": {
+     "marked_pkts": 0,
+     "share": 0
+    },
+    "up_long": {
+     "marked_pkts": 0,
+     "share": 0
+    },
+    "down_short": {
+     "marked_pkts": 1124,
+     "share": 0.0004152839264
+    },
+    "down_long": {
+     "marked_pkts": 1104,
+     "share": 0.0004072529388
+    }
+   },
+   "probe_window_s": [
+    0.1,
+    0.6
+   ],
+   "queues_kb": {
+    "spine_to_L0_window": 213.688,
+    "L0_to_servers_window": 172.594,
+    "spine_to_L0_run": 460.25,
+    "L0_to_servers_run": 1501.98
+   },
+   "resent": 0,
+   "max_reorder": 1459,
+   "gap_local": 700,
+   "gap_cross": 105,
+   "wall_s": 131.1,
+   "mem_mb": 470.0,
+   "dead_flows": 0,
+   "km": 50,
+   "long_headroom": {
+    "ends": 16,
+    "given_kb": [
+     1024.0
+    ],
+    "needed_kb": [
+     2293.04
+    ],
+    "short_of_need": 16
+   }
+  },
+  "P2_100km": {
+   "run": "P2_100km",
+   "pattern": "P2",
+   "flows": 12,
+   "ideal_per_flow": [
+    7.921
+   ],
+   "shares": {
+    "100-300": {
+     "all": 0.8147209296649675,
+     "local": 0.6910920011816063,
+     "cross": 0.8765353939066479,
+     "fanin": 0.8147209296649675
+    },
+    "300-600": {
+     "all": 0.8105236111403045,
+     "local": 0.6814812790060849,
+     "cross": 0.8750447772074142,
+     "fanin": 0.8105236111403045
+    }
+   },
+   "slowest": {
+    "100-300": 0.3267999929305604,
+    "300-600": 0.3922254251690329
+   },
+   "check_all_100_600": [
+    0.8122028744028222,
+    0.812177664
+   ],
+   "drops_total": 161,
+   "drops_before_100": 161,
+   "drops_after_100": 0,
+   "drops_by_port": [
+    {
+     "port": "S1 from L3",
+     "km": 100.0,
+     "pkts": 88,
+     "headroom_kb": 1024.0,
+     "needed_kb": 4581.86
+    },
+    {
+     "port": "S0 from L3",
+     "km": 100.0,
+     "pkts": 73,
+     "headroom_kb": 1024.0,
+     "needed_kb": 4581.86
+    }
+   ],
+   "pauses_by_port": [
+    {
+     "port": "L3>S1",
+     "km": 100.0,
+     "times": 2,
+     "ms": 1.88655
+    },
+    {
+     "port": "S2>L0",
+     "km": 100.0,
+     "times": 4,
+     "ms": 1.6689200000000002
+    },
+    {
+     "port": "L3>S0",
+     "km": 100.0,
+     "times": 4,
+     "ms": 1.66218
+    },
+    {
+     "port": "S3>L0",
+     "km": 100.0,
+     "times": 3,
+     "ms": 1.56843
+    },
+    {
+     "port": "L1>S2",
+     "km": 100.0,
+     "times": 1,
+     "ms": 1.25972
+    },
+    {
+     "port": "L1>S3",
+     "km": 100.0,
+     "times": 1,
+     "ms": 1.23895
+    },
+    {
+     "port": "L2>S1",
+     "km": 100.0,
+     "times": 2,
+     "ms": 0.8735890000000001
+    },
+    {
+     "port": "L2>S0",
+     "km": 100.0,
+     "times": 1,
+     "ms": 0.873464
+    },
+    {
+     "port": "S0>L0",
+     "km": 1.0,
+     "times": 33,
+     "ms": 0.524836
+    },
+    {
+     "port": "S1>L0",
+     "km": 1.0,
+     "times": 31,
+     "ms": 0.5245879999999999
+    },
+    {
+     "port": "L3>S2",
+     "km": 1.0,
+     "times": 10,
+     "ms": 0.254372
+    },
+    {
+     "port": "L3>S3",
+     "km": 1.0,
+     "times": 10,
+     "ms": 0.23871199999999998
+    }
+   ],
+   "marks": {
+    "to_server": {
+     "marked_pkts": 1274,
+     "share": 0.0002640168822
+    },
+    "up_short": {
+     "marked_pkts": 0,
+     "share": 0
+    },
+    "up_long": {
+     "marked_pkts": 0,
+     "share": 0
+    },
+    "down_short": {
+     "marked_pkts": 2265,
+     "share": 0.0009394730489
+    },
+    "down_long": {
+     "marked_pkts": 4080,
+     "share": 0.001689591413
+    }
+   },
+   "probe_window_s": [
+    0.1,
+    0.6
+   ],
+   "queues_kb": {
+    "spine_to_L0_window": 242.453,
+    "L0_to_servers_window": 219.852,
+    "spine_to_L0_run": 2169.75,
+    "L0_to_servers_run": 1319.11
+   },
+   "resent": 0,
+   "max_reorder": 52619,
+   "gap_local": 1155,
+   "gap_cross": 126,
+   "wall_s": 123.8,
+   "mem_mb": 458.0,
+   "dead_flows": 0,
+   "km": 100,
+   "long_headroom": {
+    "ends": 16,
+    "given_kb": [
+     1024.0
+    ],
+    "needed_kb": [
+     4581.86
+    ],
+    "short_of_need": 16
+   }
+  },
+  "P2_200km": {
+   "run": "P2_200km",
+   "pattern": "P2",
+   "flows": 12,
+   "ideal_per_flow": [
+    7.921
+   ],
+   "shares": {
+    "100-300": {
+     "all": 0.8673335504661202,
+     "local": 0.71419013257724,
+     "cross": 0.9439052594105602,
+     "fanin": 0.8673335504661202
+    },
+    "300-600": {
+     "all": 0.7957985586177817,
+     "local": 0.6515322194065142,
+     "cross": 0.8679317282234155,
+     "fanin": 0.7957985586177817
+    }
+   },
+   "slowest": {
+    "100-300": 0.4857007960693916,
+    "300-600": 0.4812694498985373
+   },
+   "check_all_100_600": [
+    0.8244182793012539,
+    0.8244407859
+   ],
+   "drops_total": 379,
+   "drops_before_100": 379,
+   "drops_after_100": 0,
+   "drops_by_port": [
+    {
+     "port": "S1 from L3",
+     "km": 200.0,
+     "pkts": 236,
+     "headroom_kb": 1024.0,
+     "needed_kb": 9159.49
+    },
+    {
+     "port": "S0 from L3",
+     "km": 200.0,
+     "pkts": 143,
+     "headroom_kb": 1024.0,
+     "needed_kb": 9159.49
+    }
+   ],
+   "pauses_by_port": [
+    {
+     "port": "S3>L0",
+     "km": 200.0,
+     "times": 9,
+     "ms": 6.36617
+    },
+    {
+     "port": "S2>L0",
+     "km": 200.0,
+     "times": 10,
+     "ms": 5.863770000000001
+    },
+    {
+     "port": "L3>S3",
+     "km": 1.0,
+     "times": 28,
+     "ms": 3.81385
+    },
+    {
+     "port": "L3>S2",
+     "km": 1.0,
+     "times": 27,
+     "ms": 3.46527
+    },
+    {
+     "port": "L3>S1",
+     "km": 200.0,
+     "times": 1,
+     "ms": 3.11083
+    },
+    {
+     "port": "L3>S0",
+     "km": 200.0,
+     "times": 1,
+     "ms": 2.94671
+    },
+    {
+     "port": "S1>L0",
+     "km": 1.0,
+     "times": 84,
+     "ms": 2.1415
+    },
+    {
+     "port": "S0>L0",
+     "km": 1.0,
+     "times": 75,
+     "ms": 2.11255
+    },
+    {
+     "port": "L2>S1",
+     "km": 200.0,
+     "times": 1,
+     "ms": 1.5440399999999999
+    },
+    {
+     "port": "L2>S0",
+     "km": 200.0,
+     "times": 1,
+     "ms": 1.46701
+    },
+    {
+     "port": "h15>L3",
+     "km": 0.01,
+     "times": 2,
+     "ms": 1.2587899999999999
+    },
+    {
+     "port": "L2>S3",
+     "km": 1.0,
+     "times": 9,
+     "ms": 0.890818
+    },
+    {
+     "port": "L2>S2",
+     "km": 1.0,
+     "times": 7,
+     "ms": 0.837132
+    },
+    {
+     "port": "L1>S2",
+     "km": 200.0,
+     "times": 2,
+     "ms": 0.600211
+    },
+    {
+     "port": "L1>S3",
+     "km": 200.0,
+     "times": 2,
+     "ms": 0.467675
+    },
+    {
+     "port": "h12>L3",
+     "km": 0.01,
+     "times": 69,
+     "ms": 0.26656599999999997
+    },
+    {
+     "port": "h13>L3",
+     "km": 0.01,
+     "times": 49,
+     "ms": 0.103831
+    },
+    {
+     "port": "h14>L3",
+     "km": 0.01,
+     "times": 8,
+     "ms": 0.019341999999999998
+    }
+   ],
+   "marks": {
+    "to_server": {
+     "marked_pkts": 4733,
+     "share": 0.001011062299
+    },
+    "up_short": {
+     "marked_pkts": 0,
+     "share": 0
+    },
+    "up_long": {
+     "marked_pkts": 0,
+     "share": 0
+    },
+    "down_short": {
+     "marked_pkts": 2153,
+     "share": 0.0009207677826
+    },
+    "down_long": {
+     "marked_pkts": 4795,
+     "share": 0.002047478442
+    }
+   },
+   "probe_window_s": [
+    0.1,
+    0.6
+   ],
+   "queues_kb": {
+    "spine_to_L0_window": 295.875,
+    "L0_to_servers_window": 232.18,
+    "spine_to_L0_run": 1866.68,
+    "L0_to_servers_run": 2536.51
+   },
+   "resent": 1.560456243e-05,
+   "max_reorder": 163757,
+   "gap_local": 2667,
+   "gap_cross": 163757,
+   "wall_s": 118.2,
+   "mem_mb": 492.0,
+   "dead_flows": 0,
+   "km": 200,
+   "long_headroom": {
+    "ends": 16,
+    "given_kb": [
+     1024.0
+    ],
+    "needed_kb": [
+     9159.49
+    ],
+    "short_of_need": 16
+   }
+  },
+  "P2_300km": {
+   "run": "P2_300km",
+   "pattern": "P2",
+   "flows": 12,
+   "ideal_per_flow": [
+    7.921
+   ],
+   "shares": {
+    "100-300": {
+     "all": 0.4023192811389877,
+     "local": 0.44033897962739,
+     "cross": 0.3833094318947865,
+     "fanin": 0.4023192811389877
+    },
+    "300-600": {
+     "all": 0.8235679894068928,
+     "local": 0.9527554056269895,
+     "cross": 0.7589742812968444,
+     "fanin": 0.8235679894068928
+    }
+   },
+   "slowest": {
+    "100-300": 0.0013987391149566618,
+    "300-600": 0.0013234362649835578
+   },
+   "check_all_100_600": [
+    0.6550347994617417,
+    0.6550600333
+   ],
+   "drops_total": 5909,
+   "drops_before_100": 5909,
+   "drops_after_100": 0,
+   "drops_by_port": [
+    {
+     "port": "S1 from L3",
+     "km": 300.0,
+     "pkts": 2875,
+     "headroom_kb": 1024.0,
+     "needed_kb": 13737.1
+    },
+    {
+     "port": "S0 from L3",
+     "km": 300.0,
+     "pkts": 2706,
+     "headroom_kb": 1024.0,
+     "needed_kb": 13737.1
+    },
+    {
+     "port": "S3 from L1",
+     "km": 300.0,
+     "pkts": 176,
+     "headroom_kb": 1024.0,
+     "needed_kb": 13737.1
+    },
+    {
+     "port": "S2 from L1",
+     "km": 300.0,
+     "pkts": 152,
+     "headroom_kb": 1024.0,
+     "needed_kb": 13737.1
+    }
+   ],
+   "pauses_by_port": [
+    {
+     "port": "S3>L0",
+     "km": 300.0,
+     "times": 6,
+     "ms": 9.03716
+    },
+    {
+     "port": "S2>L0",
+     "km": 300.0,
+     "times": 10,
+     "ms": 8.33949
+    },
+    {
+     "port": "L2>S1",
+     "km": 300.0,
+     "times": 3,
+     "ms": 7.04077
+    },
+    {
+     "port": "L2>S0",
+     "km": 300.0,
+     "times": 3,
+     "ms": 6.80218
+    },
+    {
+     "port": "L3>S3",
+     "km": 1.0,
+     "times": 24,
+     "ms": 5.781890000000001
+    },
+    {
+     "port": "L3>S0",
+     "km": 300.0,
+     "times": 2,
+     "ms": 5.6689
+    },
+    {
+     "port": "L3>S2",
+     "km": 1.0,
+     "times": 26,
+     "ms": 5.60528
+    },
+    {
+     "port": "L3>S1",
+     "km": 300.0,
+     "times": 2,
+     "ms": 5.59354
+    },
+    {
+     "port": "L1>S3",
+     "km": 300.0,
+     "times": 3,
+     "ms": 5.05801
+    },
+    {
+     "port": "L1>S2",
+     "km": 300.0,
+     "times": 4,
+     "ms": 4.17221
+    },
+    {
+     "port": "S1>L0",
+     "km": 1.0,
+     "times": 176,
+     "ms": 3.7595300000000003
+    },
+    {
+     "port": "L2>S3",
+     "km": 1.0,
+     "times": 26,
+     "ms": 3.69634
+    },
+    {
+     "port": "S0>L0",
+     "km": 1.0,
+     "times": 182,
+     "ms": 3.4871
+    },
+    {
+     "port": "L2>S2",
+     "km": 1.0,
+     "times": 25,
+     "ms": 2.9009899999999997
+    },
+    {
+     "port": "h12>L3",
+     "km": 0.01,
+     "times": 156,
+     "ms": 2.07851
+    },
+    {
+     "port": "h13>L3",
+     "km": 0.01,
+     "times": 111,
+     "ms": 1.85429
+    },
+    {
+     "port": "h14>L3",
+     "km": 0.01,
+     "times": 81,
+     "ms": 1.79323
+    },
+    {
+     "port": "h15>L3",
+     "km": 0.01,
+     "times": 6,
+     "ms": 0.901588
+    },
+    {
+     "port": "L1>S1",
+     "km": 1.0,
+     "times": 1,
+     "ms": 0.67492
+    },
+    {
+     "port": "L1>S0",
+     "km": 1.0,
+     "times": 4,
+     "ms": 0.631968
+    },
+    {
+     "port": "h9>L2",
+     "km": 0.01,
+     "times": 42,
+     "ms": 0.151038
+    },
+    {
+     "port": "h11>L2",
+     "km": 0.01,
+     "times": 33,
+     "ms": 0.134879
+    },
+    {
+     "port": "h10>L2",
+     "km": 0.01,
+     "times": 37,
+     "ms": 0.125978
+    },
+    {
+     "port": "h8>L2",
+     "km": 0.01,
+     "times": 25,
+     "ms": 0.05077
+    }
+   ],
+   "marks": {
+    "to_server": {
+     "marked_pkts": 22050,
+     "share": 0.005201412614
+    },
+    "up_short": {
+     "marked_pkts": 0,
+     "share": 0
+    },
+    "up_long": {
+     "marked_pkts": 0,
+     "share": 0
+    },
+    "down_short": {
+     "marked_pkts": 9503,
+     "share": 0.004480131703
+    },
+    "down_long": {
+     "marked_pkts": 2076,
+     "share": 0.0009795340607
+    }
+   },
+   "probe_window_s": [
+    0.1,
+    0.6
+   ],
+   "queues_kb": {
+    "spine_to_L0_window": 1593.41,
+    "L0_to_servers_window": 2046.47,
+    "spine_to_L0_run": 2649.52,
+    "L0_to_servers_run": 2046.47
+   },
+   "resent": 0.0002920640608,
+   "max_reorder": 262143,
+   "gap_local": 262143,
+   "gap_cross": 262143,
+   "wall_s": 111.3,
+   "mem_mb": 726.0,
+   "dead_flows": 3,
+   "km": 300,
+   "long_headroom": {
+    "ends": 16,
+    "given_kb": [
+     1024.0
+    ],
+    "needed_kb": [
+     13737.1
+    ],
+    "short_of_need": 16
+   }
+  },
+  "P2_500km": {
+   "run": "P2_500km",
+   "pattern": "P2",
+   "flows": 12,
+   "ideal_per_flow": [
+    7.921
+   ],
+   "shares": {
+    "100-300": {
+     "all": 0.19101331158639068,
+     "local": 0.5712056676706954,
+     "cross": 0.0009171335442382804,
+     "fanin": 0.19101331158639068
+    },
+    "300-600": {
+     "all": 0.41693069128949356,
+     "local": 1.2486166544608996,
+     "cross": 0.0010877097037905576,
+     "fanin": 0.41693069128949356
+    }
+   },
+   "slowest": {
+    "100-300": 0.0007978367514915255,
+    "300-600": 0.0008452480979920432
+   },
+   "check_all_100_600": [
+    0.326545662402475,
+    0.3266054349
+   ],
+   "drops_total": 23646,
+   "drops_before_100": 23646,
+   "drops_after_100": 0,
+   "drops_by_port": [
+    {
+     "port": "S1 from L3",
+     "km": 500.0,
+     "pkts": 8622,
+     "headroom_kb": 1024.0,
+     "needed_kb": 22892.4
+    },
+    {
+     "port": "S0 from L3",
+     "km": 500.0,
+     "pkts": 7362,
+     "headroom_kb": 1024.0,
+     "needed_kb": 22892.4
+    },
+    {
+     "port": "S1 from L2",
+     "km": 500.0,
+     "pkts": 4034,
+     "headroom_kb": 1024.0,
+     "needed_kb": 22892.4
+    },
+    {
+     "port": "S0 from L2",
+     "km": 500.0,
+     "pkts": 3628,
+     "headroom_kb": 1024.0,
+     "needed_kb": 22892.4
+    }
+   ],
+   "pauses_by_port": [
+    {
+     "port": "L3>S2",
+     "km": 1.0,
+     "times": 60,
+     "ms": 6.546729999999999
+    },
+    {
+     "port": "L2>S1",
+     "km": 500.0,
+     "times": 2,
+     "ms": 6.53836
+    },
+    {
+     "port": "L3>S0",
+     "km": 500.0,
+     "times": 3,
+     "ms": 6.375520000000001
+    },
+    {
+     "port": "L3>S3",
+     "km": 1.0,
+     "times": 63,
+     "ms": 6.36777
+    },
+    {
+     "port": "L3>S1",
+     "km": 500.0,
+     "times": 2,
+     "ms": 6.2885100000000005
+    },
+    {
+     "port": "L2>S0",
+     "km": 500.0,
+     "times": 2,
+     "ms": 6.232939999999999
+    },
+    {
+     "port": "S2>L0",
+     "km": 500.0,
+     "times": 2,
+     "ms": 4.5489
+    },
+    {
+     "port": "S3>L0",
+     "km": 500.0,
+     "times": 5,
+     "ms": 4.45678
+    },
+    {
+     "port": "h13>L3",
+     "km": 0.01,
+     "times": 192,
+     "ms": 4.09752
+    },
+    {
+     "port": "h15>L3",
+     "km": 0.01,
+     "times": 198,
+     "ms": 3.80712
+    },
+    {
+     "port": "h14>L3",
+     "km": 0.01,
+     "times": 240,
+     "ms": 3.79596
+    },
+    {
+     "port": "S1>L0",
+     "km": 1.0,
+     "times": 71,
+     "ms": 2.6204899999999998
+    },
+    {
+     "port": "L1>S2",
+     "km": 500.0,
+     "times": 2,
+     "ms": 2.33021
+    },
+    {
+     "port": "L1>S3",
+     "km": 500.0,
+     "times": 2,
+     "ms": 2.2102199999999996
+    },
+    {
+     "port": "S0>L0",
+     "km": 1.0,
+     "times": 65,
+     "ms": 2.0999299999999996
+    },
+    {
+     "port": "L2>S2",
+     "km": 1.0,
+     "times": 46,
+     "ms": 1.93312
+    },
+    {
+     "port": "L2>S3",
+     "km": 1.0,
+     "times": 43,
+     "ms": 1.90891
+    },
+    {
+     "port": "h9>L2",
+     "km": 0.01,
+     "times": 223,
+     "ms": 0.735319
+    },
+    {
+     "port": "h11>L2",
+     "km": 0.01,
+     "times": 248,
+     "ms": 0.721687
+    },
+    {
+     "port": "h10>L2",
+     "km": 0.01,
+     "times": 232,
+     "ms": 0.6790069999999999
+    },
+    {
+     "port": "h8>L2",
+     "km": 0.01,
+     "times": 234,
+     "ms": 0.65983
+    },
+    {
+     "port": "h12>L3",
+     "km": 0.01,
+     "times": 90,
+     "ms": 0.221709
+    }
+   ],
+   "marks": {
+    "to_server": {
+     "marked_pkts": 1888,
+     "share": 0.0005370363048
+    },
+    "up_short": {
+     "marked_pkts": 0,
+     "share": 0
+    },
+    "up_long": {
+     "marked_pkts": 0,
+     "share": 0
+    },
+    "down_short": {
+     "marked_pkts": 0,
+     "share": 0
+    },
+    "down_long": {
+     "marked_pkts": 60,
+     "share": 3.429510134e-05
+    }
+   },
+   "probe_window_s": [
+    0.1,
+    0.6
+   ],
+   "queues_kb": {
+    "spine_to_L0_window": 149.992,
+    "L0_to_servers_window": 186.977,
+    "spine_to_L0_run": 2945.39,
+    "L0_to_servers_run": 2615.62
+   },
+   "resent": 0.0005943119842,
+   "max_reorder": 262142,
+   "gap_local": 10053,
+   "gap_cross": 262142,
+   "wall_s": 79.0,
+   "mem_mb": 816.0,
+   "dead_flows": 8,
+   "km": 500,
+   "long_headroom": {
+    "ends": 16,
+    "given_kb": [
+     1024.0
+    ],
+    "needed_kb": [
+     22892.4
+    ],
+    "short_of_need": 16
+   }
+  },
+  "P2_1000km": {
+   "run": "P2_1000km",
+   "pattern": "P2",
+   "flows": 12,
+   "ideal_per_flow": [
+    7.921
+   ],
+   "shares": {
+    "100-300": {
+     "all": 0.003504422186931131,
+     "local": 0.009930037796253701,
+     "cross": 0.00029161438226984554,
+     "fanin": 0.003504422186931131
+    },
+    "300-600": {
+     "all": 0.23222966990844537,
+     "local": 0.6956711761093278,
+     "cross": 0.0005089168080041735,
+     "fanin": 0.23222966990844537
+    }
+   },
+   "slowest": {
+    "100-300": 0.00012623999232460847,
+    "300-600": 0.0004310428547529145
+   },
+   "check_all_100_600": [
+    0.14072126913968594,
+    0.1407784717
+   ],
+   "drops_total": 523294,
+   "drops_before_100": 235289,
+   "drops_after_100": 288005,
+   "drops_by_port": [
+    {
+     "port": "S0 from L2",
+     "km": 1000.0,
+     "pkts": 132237,
+     "headroom_kb": 1024.0,
+     "needed_kb": 45780.6
+    },
+    {
+     "port": "S1 from L2",
+     "km": 1000.0,
+     "pkts": 132103,
+     "headroom_kb": 1024.0,
+     "needed_kb": 45780.6
+    },
+    {
+     "port": "S0 from L3",
+     "km": 1000.0,
+     "pkts": 129488,
+     "headroom_kb": 1024.0,
+     "needed_kb": 45780.6
+    },
+    {
+     "port": "S1 from L3",
+     "km": 1000.0,
+     "pkts": 129344,
+     "headroom_kb": 1024.0,
+     "needed_kb": 45780.6
+    },
+    {
+     "port": "S2 from L1",
+     "km": 1000.0,
+     "pkts": 65,
+     "headroom_kb": 1024.0,
+     "needed_kb": 45780.6
+    },
+    {
+     "port": "S3 from L1",
+     "km": 1000.0,
+     "pkts": 57,
+     "headroom_kb": 1024.0,
+     "needed_kb": 45780.6
+    }
+   ],
+   "pauses_by_port": [
+    {
+     "port": "L2>S1",
+     "km": 1000.0,
+     "times": 12,
+     "ms": 113.891
+    },
+    {
+     "port": "L2>S0",
+     "km": 1000.0,
+     "times": 13,
+     "ms": 113.225
+    },
+    {
+     "port": "L3>S1",
+     "km": 1000.0,
+     "times": 11,
+     "ms": 112.902
+    },
+    {
+     "port": "L3>S0",
+     "km": 1000.0,
+     "times": 11,
+     "ms": 112.423
+    },
+    {
+     "port": "S3>L0",
+     "km": 1000.0,
+     "times": 248,
+     "ms": 86.56
+    },
+    {
+     "port": "S2>L0",
+     "km": 1000.0,
+     "times": 253,
+     "ms": 85.10130000000001
+    },
+    {
+     "port": "L2>S3",
+     "km": 1.0,
+     "times": 1587,
+     "ms": 51.353199999999994
+    },
+    {
+     "port": "L3>S2",
+     "km": 1.0,
+     "times": 1528,
+     "ms": 51.3209
+    },
+    {
+     "port": "L2>S2",
+     "km": 1.0,
+     "times": 1565,
+     "ms": 51.102599999999995
+    },
+    {
+     "port": "L3>S3",
+     "km": 1.0,
+     "times": 1534,
+     "ms": 50.6415
+    },
+    {
+     "port": "S0>L0",
+     "km": 1.0,
+     "times": 1246,
+     "ms": 17.595200000000002
+    },
+    {
+     "port": "S1>L0",
+     "km": 1.0,
+     "times": 1262,
+     "ms": 17.5031
+    },
+    {
+     "port": "h15>L3",
+     "km": 0.01,
+     "times": 794,
+     "ms": 9.113700000000001
+    },
+    {
+     "port": "h10>L2",
+     "km": 0.01,
+     "times": 3085,
+     "ms": 7.3356
+    },
+    {
+     "port": "h12>L3",
+     "km": 0.01,
+     "times": 2522,
+     "ms": 6.08925
+    },
+    {
+     "port": "L1>S3",
+     "km": 1000.0,
+     "times": 4,
+     "ms": 6.068989999999999
+    },
+    {
+     "port": "h11>L2",
+     "km": 0.01,
+     "times": 2365,
+     "ms": 6.00873
+    },
+    {
+     "port": "h9>L2",
+     "km": 0.01,
+     "times": 2410,
+     "ms": 5.88989
+    },
+    {
+     "port": "L1>S2",
+     "km": 1000.0,
+     "times": 5,
+     "ms": 5.8359
+    },
+    {
+     "port": "h14>L3",
+     "km": 0.01,
+     "times": 1850,
+     "ms": 4.8453100000000004
+    },
+    {
+     "port": "h13>L3",
+     "km": 0.01,
+     "times": 1821,
+     "ms": 4.564
+    },
+    {
+     "port": "h8>L2",
+     "km": 0.01,
+     "times": 1680,
+     "ms": 4.28462
+    }
+   ],
+   "marks": {
+    "to_server": {
+     "marked_pkts": 320758,
+     "share": 0.1650434582
+    },
+    "up_short": {
+     "marked_pkts": 8710,
+     "share": 0.008728005876
+    },
+    "up_long": {
+     "marked_pkts": 18243,
+     "share": 0.01450126706
+    },
+    "down_short": {
+     "marked_pkts": 398788,
+     "share": 0.4112110985
+    },
+    "down_long": {
+     "marked_pkts": 392234,
+     "share": 0.3978980792
+    }
+   },
+   "probe_window_s": [
+    0.1,
+    0.6
+   ],
+   "queues_kb": {
+    "spine_to_L0_window": 2894.03,
+    "L0_to_servers_window": 1760.87,
+    "spine_to_L0_run": 2951.56,
+    "L0_to_servers_run": 2657.74
+   },
+   "resent": 0.0003838708634,
+   "max_reorder": 262143,
+   "gap_local": 60262,
+   "gap_cross": 262143,
+   "wall_s": 53.2,
+   "mem_mb": 722.0,
+   "dead_flows": 8,
+   "km": 1000,
+   "long_headroom": {
+    "ends": 16,
+    "given_kb": [
+     1024.0
+    ],
+    "needed_kb": [
+     45780.6
+    ],
+    "short_of_need": 16
+   }
+  }
+ },
+ "cc_1000": {
+  "P2_1000km_headroom_shared385": {
+   "run": "P2_1000km_headroom_shared385",
+   "pattern": "P2",
+   "flows": 12,
+   "ideal_per_flow": [
+    7.921
+   ],
+   "shares": {
+    "100-300": {
+     "all": 0.5169889573670714,
+     "local": 0.033668205952973075,
+     "cross": 0.7586493330741205,
+     "fanin": 0.5169889573670714
+    },
+    "300-600": {
+     "all": 0.5178048218685839,
+     "local": 0.012133182856833992,
+     "cross": 0.7706406413744588,
+     "fanin": 0.5178048218685839
+    }
+   },
+   "slowest": {
+    "100-300": 0.02094068992680605,
+    "300-600": 0.012008584531631977
+   },
+   "check_all_100_600": [
+    0.5174784107857623,
+    0.5173759565
+   ],
+   "drops_total": 0,
+   "drops_before_100": 0,
+   "drops_after_100": 0,
+   "drops_by_port": [],
+   "pauses_by_port": [
+    {
+     "port": "L3>S1",
+     "km": 1000.0,
+     "times": 18,
+     "ms": 351.202
+    },
+    {
+     "port": "L3>S0",
+     "km": 1000.0,
+     "times": 18,
+     "ms": 350.947
+    },
+    {
+     "port": "L2>S1",
+     "km": 1000.0,
+     "times": 19,
+     "ms": 350.606
+    },
+    {
+     "port": "L2>S0",
+     "km": 1000.0,
+     "times": 18,
+     "ms": 350.066
+    },
+    {
+     "port": "L3>S2",
+     "km": 1.0,
+     "times": 3522,
+     "ms": 99.139
+    },
+    {
+     "port": "L3>S3",
+     "km": 1.0,
+     "times": 3485,
+     "ms": 98.8803
+    },
+    {
+     "port": "L2>S3",
+     "km": 1.0,
+     "times": 3465,
+     "ms": 91.38069999999999
+    },
+    {
+     "port": "L2>S2",
+     "km": 1.0,
+     "times": 3515,
+     "ms": 91.3541
+    },
+    {
+     "port": "h15>L3",
+     "km": 0.01,
+     "times": 13262,
+     "ms": 37.1719
+    },
+    {
+     "port": "h11>L2",
+     "km": 0.01,
+     "times": 14218,
+     "ms": 34.6839
+    },
+    {
+     "port": "h9>L2",
+     "km": 0.01,
+     "times": 14324,
+     "ms": 34.3494
+    },
+    {
+     "port": "h10>L2",
+     "km": 0.01,
+     "times": 14269,
+     "ms": 34.2859
+    },
+    {
+     "port": "h8>L2",
+     "km": 0.01,
+     "times": 14279,
+     "ms": 34.2704
+    },
+    {
+     "port": "h12>L3",
+     "km": 0.01,
+     "times": 14196,
+     "ms": 32.9033
+    },
+    {
+     "port": "h14>L3",
+     "km": 0.01,
+     "times": 11523,
+     "ms": 26.6067
+    },
+    {
+     "port": "h13>L3",
+     "km": 0.01,
+     "times": 10046,
+     "ms": 23.144599999999997
+    },
+    {
+     "port": "S3>L0",
+     "km": 1000.0,
+     "times": 21,
+     "ms": 22.453200000000002
+    },
+    {
+     "port": "S2>L0",
+     "km": 1000.0,
+     "times": 11,
+     "ms": 21.9425
+    },
+    {
+     "port": "L1>S3",
+     "km": 1000.0,
+     "times": 4,
+     "ms": 14.0921
+    },
+    {
+     "port": "L1>S2",
+     "km": 1000.0,
+     "times": 2,
+     "ms": 13.992899999999999
+    },
+    {
+     "port": "L1>S0",
+     "km": 1.0,
+     "times": 8,
+     "ms": 12.6999
+    },
+    {
+     "port": "L1>S1",
+     "km": 1.0,
+     "times": 8,
+     "ms": 10.625
+    },
+    {
+     "port": "S1>L0",
+     "km": 1.0,
+     "times": 379,
+     "ms": 7.92655
+    },
+    {
+     "port": "S0>L0",
+     "km": 1.0,
+     "times": 386,
+     "ms": 7.89117
+    },
+    {
+     "port": "h6>L1",
+     "km": 0.01,
+     "times": 1,
+     "ms": 2.48712
+    },
+    {
+     "port": "h7>L1",
+     "km": 0.01,
+     "times": 1,
+     "ms": 2.4838400000000003
+    }
+   ],
+   "marks": {
+    "to_server": {
+     "marked_pkts": 178726,
+     "share": 0.05814585622
+    },
+    "up_short": {
+     "marked_pkts": 111229,
+     "share": 0.09955008292
+    },
+    "up_long": {
+     "marked_pkts": 224429,
+     "share": 0.1147119512
+    },
+    "down_short": {
+     "marked_pkts": 1786687,
+     "share": 0.9132113256
+    },
+    "down_long": {
+     "marked_pkts": 921424,
+     "share": 0.8247117075
+    }
+   },
+   "probe_window_s": [
+    0.1,
+    0.6
+   ],
+   "queues_kb": {
+    "spine_to_L0_window": 30738.1,
+    "L0_to_servers_window": 1472.18,
+    "spine_to_L0_run": 38931.2,
+    "L0_to_servers_run": 2668.01
+   },
+   "resent": 0,
+   "max_reorder": 24236,
+   "gap_local": 5009,
+   "gap_cross": 10899,
+   "wall_s": 89.4,
+   "mem_mb": 448.0,
+   "dead_flows": 0,
+   "long_headroom": {
+    "ends": 16,
+    "given_kb": [
+     45780.6
+    ],
+    "needed_kb": [
+     45780.6
+    ],
+    "short_of_need": 0
+   }
+  },
+  "P2_1000km_shared385_dctcp": {
+   "run": "P2_1000km_shared385_dctcp",
+   "pattern": "P2",
+   "flows": 12,
+   "ideal_per_flow": [
+    7.921
+   ],
+   "shares": {
+    "100-300": {
+     "all": 0.81309243376398,
+     "local": 0.5311396189067112,
+     "cross": 0.9540688411926144,
+     "fanin": 0.81309243376398
+    },
+    "300-600": {
+     "all": 0.7926698497716618,
+     "local": 0.5612051686796594,
+     "cross": 0.908402190317663,
+     "fanin": 0.7926698497716618
+    }
+   },
+   "slowest": {
+    "100-300": 0.5113325641109802,
+    "300-600": 0.5551899319663595
+   },
+   "check_all_100_600": [
+    0.8008405175021351,
+    0.800845015
+   ],
+   "drops_total": 0,
+   "drops_before_100": 0,
+   "drops_after_100": 0,
+   "drops_by_port": [],
+   "pauses_by_port": [
+    {
+     "port": "L3>S0",
+     "km": 1000.0,
+     "times": 23,
+     "ms": 87.91789999999999
+    },
+    {
+     "port": "L2>S0",
+     "km": 1000.0,
+     "times": 26,
+     "ms": 86.4139
+    },
+    {
+     "port": "L3>S1",
+     "km": 1000.0,
+     "times": 21,
+     "ms": 80.5119
+    },
+    {
+     "port": "L2>S1",
+     "km": 1000.0,
+     "times": 29,
+     "ms": 78.4014
+    },
+    {
+     "port": "L2>S2",
+     "km": 1.0,
+     "times": 1401,
+     "ms": 61.5357
+    },
+    {
+     "port": "L3>S2",
+     "km": 1.0,
+     "times": 1365,
+     "ms": 61.0754
+    },
+    {
+     "port": "L3>S3",
+     "km": 1.0,
+     "times": 1419,
+     "ms": 60.9227
+    },
+    {
+     "port": "L2>S3",
+     "km": 1.0,
+     "times": 1414,
+     "ms": 60.747
+    },
+    {
+     "port": "h15>L3",
+     "km": 0.01,
+     "times": 2364,
+     "ms": 40.0421
+    },
+    {
+     "port": "L1>S0",
+     "km": 1.0,
+     "times": 580,
+     "ms": 39.4927
+    },
+    {
+     "port": "L1>S1",
+     "km": 1.0,
+     "times": 485,
+     "ms": 38.687599999999996
+    },
+    {
+     "port": "h13>L3",
+     "km": 0.01,
+     "times": 2398,
+     "ms": 38.173
+    },
+    {
+     "port": "h9>L2",
+     "km": 0.01,
+     "times": 1936,
+     "ms": 36.9694
+    },
+    {
+     "port": "h14>L3",
+     "km": 0.01,
+     "times": 2408,
+     "ms": 36.643800000000006
+    },
+    {
+     "port": "h10>L2",
+     "km": 0.01,
+     "times": 2072,
+     "ms": 36.5345
+    },
+    {
+     "port": "h11>L2",
+     "km": 0.01,
+     "times": 2073,
+     "ms": 35.1035
+    },
+    {
+     "port": "h8>L2",
+     "km": 0.01,
+     "times": 1854,
+     "ms": 31.880200000000002
+    },
+    {
+     "port": "h12>L3",
+     "km": 0.01,
+     "times": 2512,
+     "ms": 31.6632
+    },
+    {
+     "port": "L1>S2",
+     "km": 1000.0,
+     "times": 12,
+     "ms": 29.1564
+    },
+    {
+     "port": "L1>S3",
+     "km": 1000.0,
+     "times": 7,
+     "ms": 29.1079
+    },
+    {
+     "port": "h5>L1",
+     "km": 0.01,
+     "times": 569,
+     "ms": 21.0455
+    },
+    {
+     "port": "h7>L1",
+     "km": 0.01,
+     "times": 651,
+     "ms": 21.039900000000003
+    },
+    {
+     "port": "h4>L1",
+     "km": 0.01,
+     "times": 421,
+     "ms": 20.1523
+    },
+    {
+     "port": "h6>L1",
+     "km": 0.01,
+     "times": 52,
+     "ms": 18.735400000000002
+    },
+    {
+     "port": "S3>L0",
+     "km": 1000.0,
+     "times": 54,
+     "ms": 14.806
+    },
+    {
+     "port": "S2>L0",
+     "km": 1000.0,
+     "times": 64,
+     "ms": 14.5876
+    },
+    {
+     "port": "S1>L0",
+     "km": 1.0,
+     "times": 274,
+     "ms": 6.2085799999999995
+    },
+    {
+     "port": "S0>L0",
+     "km": 1.0,
+     "times": 278,
+     "ms": 6.15704
+    }
+   ],
+   "marks": {
+    "to_server": {
+     "marked_pkts": 201422,
+     "share": 0.04233303972
+    },
+    "up_short": {
+     "marked_pkts": 21489,
+     "share": 0.008688476337
+    },
+    "up_long": {
+     "marked_pkts": 1650,
+     "share": 0.0007187916981
+    },
+    "down_short": {
+     "marked_pkts": 544775,
+     "share": 0.2395503037
+    },
+    "down_long": {
+     "marked_pkts": 761289,
+     "share": 0.3058547545
+    }
+   },
+   "probe_window_s": [
+    0.1,
+    0.6
+   ],
+   "queues_kb": {
+    "spine_to_L0_window": 7265.38,
+    "L0_to_servers_window": 1078.71,
+    "spine_to_L0_run": 35273.8,
+    "L0_to_servers_run": 2672.12
+   },
+   "resent": 0,
+   "max_reorder": 23849,
+   "gap_local": 9172,
+   "gap_cross": 7533,
+   "wall_s": 123.0,
+   "mem_mb": 516.0,
+   "dead_flows": 0,
+   "long_headroom": {
+    "ends": 16,
+    "given_kb": [
+     45780.6
+    ],
+    "needed_kb": [
+     45780.6
+    ],
+    "short_of_need": 0
+   }
+  },
+  "P2_1000km_shared385_ecmp": {
+   "run": "P2_1000km_shared385_ecmp",
+   "pattern": "P2",
+   "flows": 12,
+   "ideal_per_flow": [
+    7.921
+   ],
+   "shares": {
+    "100-300": {
+     "all": 0.45420812598414595,
+     "local": 0.5897048761459436,
+     "cross": 0.3864597509032471,
+     "fanin": 0.45420812598414595
+    },
+    "300-600": {
+     "all": 0.501215845751485,
+     "local": 0.654786929712129,
+     "cross": 0.42443030377116303,
+     "fanin": 0.501215845751485
+    }
+   },
+   "slowest": {
+    "100-300": 0.15419962582466273,
+    "300-600": 0.0785407226672049
+   },
+   "check_all_100_600": [
+    0.482408996474694,
+    0.4823968723
+   ],
+   "drops_total": 0,
+   "drops_before_100": 0,
+   "drops_after_100": 0,
+   "drops_by_port": [],
+   "pauses_by_port": [
+    {
+     "port": "L3>S0",
+     "km": 1000.0,
+     "times": 26,
+     "ms": 198.017
+    },
+    {
+     "port": "L2>S0",
+     "km": 1000.0,
+     "times": 24,
+     "ms": 191.944
+    },
+    {
+     "port": "L1>S2",
+     "km": 1000.0,
+     "times": 15,
+     "ms": 135.294
+    },
+    {
+     "port": "L2>S3",
+     "km": 1.0,
+     "times": 2517,
+     "ms": 121.084
+    },
+    {
+     "port": "h10>L2",
+     "km": 0.01,
+     "times": 10118,
+     "ms": 119.41
+    },
+    {
+     "port": "h9>L2",
+     "km": 0.01,
+     "times": 7309,
+     "ms": 118.983
+    },
+    {
+     "port": "S3>L0",
+     "km": 1000.0,
+     "times": 73,
+     "ms": 117.659
+    },
+    {
+     "port": "S2>L0",
+     "km": 1000.0,
+     "times": 20,
+     "ms": 113.794
+    },
+    {
+     "port": "h11>L2",
+     "km": 0.01,
+     "times": 6419,
+     "ms": 77.10130000000001
+    },
+    {
+     "port": "S1>L0",
+     "km": 1.0,
+     "times": 3928,
+     "ms": 69.12589999999999
+    },
+    {
+     "port": "L1>S1",
+     "km": 1.0,
+     "times": 3549,
+     "ms": 62.5234
+    },
+    {
+     "port": "h4>L1",
+     "km": 0.01,
+     "times": 3208,
+     "ms": 53.3909
+    },
+    {
+     "port": "L3>S3",
+     "km": 1.0,
+     "times": 1773,
+     "ms": 52.2308
+    },
+    {
+     "port": "h15>L3",
+     "km": 0.01,
+     "times": 4575,
+     "ms": 38.655800000000006
+    },
+    {
+     "port": "h14>L3",
+     "km": 0.01,
+     "times": 4630,
+     "ms": 37.684400000000004
+    },
+    {
+     "port": "h12>L3",
+     "km": 0.01,
+     "times": 3767,
+     "ms": 34.2126
+    },
+    {
+     "port": "h6>L1",
+     "km": 0.01,
+     "times": 8,
+     "ms": 23.6573
+    },
+    {
+     "port": "h13>L3",
+     "km": 0.01,
+     "times": 1201,
+     "ms": 17.891299999999998
+    },
+    {
+     "port": "S0>L0",
+     "km": 1.0,
+     "times": 3,
+     "ms": 0.065595
+    }
+   ],
+   "marks": {
+    "to_server": {
+     "marked_pkts": 905961,
+     "share": 0.3161117144
+    },
+    "up_short": {
+     "marked_pkts": 579229,
+     "share": 0.3668281592
+    },
+    "up_long": {
+     "marked_pkts": 21701,
+     "share": 0.01724566792
+    },
+    "down_short": {
+     "marked_pkts": 920267,
+     "share": 0.6238946033
+    },
+    "down_long": {
+     "marked_pkts": 471566,
+     "share": 0.337274687
+    }
+   },
+   "probe_window_s": [
+    0.1,
+    0.6
+   ],
+   "queues_kb": {
+    "spine_to_L0_window": 22968.3,
+    "L0_to_servers_window": 11132.3,
+    "spine_to_L0_run": 29855.6,
+    "L0_to_servers_run": 11132.3
+   },
+   "resent": 0,
+   "max_reorder": 0,
+   "gap_local": 0,
+   "gap_cross": 0,
+   "wall_s": 92.3,
+   "mem_mb": 474.0,
+   "dead_flows": 0,
+   "long_headroom": {
+    "ends": 16,
+    "given_kb": [
+     45780.6
+    ],
+    "needed_kb": [
+     45780.6
+    ],
+    "short_of_need": 0
+   }
+  },
+  "P2_1000km_shared385_hpcc": {
+   "run": "P2_1000km_shared385_hpcc",
+   "pattern": "P2",
+   "flows": 12,
+   "ideal_per_flow": [
+    7.617
+   ],
+   "shares": {
+    "100-300": {
+     "all": 0.9015553609695112,
+     "local": 0.9555052899251836,
+     "cross": 0.874580396491675,
+     "fanin": 0.9015553609695112
+    },
+    "300-600": {
+     "all": 0.9253261539032103,
+     "local": 0.7993411860446741,
+     "cross": 0.9883186378324784,
+     "fanin": 0.9253261539032103
+    }
+   },
+   "slowest": {
+    "100-300": 0.8487143099073032,
+    "300-600": 0.7919555403354094
+   },
+   "check_all_100_600": [
+    0.9158159346858872,
+    0.9157810986
+   ],
+   "drops_total": 0,
+   "drops_before_100": 0,
+   "drops_after_100": 0,
+   "drops_by_port": [],
+   "pauses_by_port": [
+    {
+     "port": "L1>S0",
+     "km": 1.0,
+     "times": 1987,
+     "ms": 494.712
+    },
+    {
+     "port": "L1>S1",
+     "km": 1.0,
+     "times": 1985,
+     "ms": 494.274
+    },
+    {
+     "port": "L2>S3",
+     "km": 1.0,
+     "times": 4611,
+     "ms": 467.152
+    },
+    {
+     "port": "L3>S3",
+     "km": 1.0,
+     "times": 4627,
+     "ms": 466.977
+    },
+    {
+     "port": "L2>S2",
+     "km": 1.0,
+     "times": 3160,
+     "ms": 463.833
+    },
+    {
+     "port": "L3>S2",
+     "km": 1.0,
+     "times": 3159,
+     "ms": 463.596
+    },
+    {
+     "port": "h7>L1",
+     "km": 0.01,
+     "times": 38944,
+     "ms": 430.194
+    },
+    {
+     "port": "h5>L1",
+     "km": 0.01,
+     "times": 38353,
+     "ms": 429.513
+    },
+    {
+     "port": "h4>L1",
+     "km": 0.01,
+     "times": 38725,
+     "ms": 428.817
+    },
+    {
+     "port": "h6>L1",
+     "km": 0.01,
+     "times": 39039,
+     "ms": 427.906
+    },
+    {
+     "port": "h9>L2",
+     "km": 0.01,
+     "times": 43953,
+     "ms": 421.387
+    },
+    {
+     "port": "h11>L2",
+     "km": 0.01,
+     "times": 43501,
+     "ms": 420.937
+    },
+    {
+     "port": "h8>L2",
+     "km": 0.01,
+     "times": 44189,
+     "ms": 420.893
+    },
+    {
+     "port": "h13>L3",
+     "km": 0.01,
+     "times": 42980,
+     "ms": 419.464
+    },
+    {
+     "port": "h10>L2",
+     "km": 0.01,
+     "times": 44210,
+     "ms": 418.556
+    },
+    {
+     "port": "h15>L3",
+     "km": 0.01,
+     "times": 43343,
+     "ms": 418.236
+    },
+    {
+     "port": "h12>L3",
+     "km": 0.01,
+     "times": 42928,
+     "ms": 418.227
+    },
+    {
+     "port": "h14>L3",
+     "km": 0.01,
+     "times": 43453,
+     "ms": 417.716
+    },
+    {
+     "port": "L2>S0",
+     "km": 1000.0,
+     "times": 24,
+     "ms": 355.405
+    },
+    {
+     "port": "L2>S1",
+     "km": 1000.0,
+     "times": 24,
+     "ms": 355.383
+    },
+    {
+     "port": "L3>S0",
+     "km": 1000.0,
+     "times": 23,
+     "ms": 354.175
+    },
+    {
+     "port": "L3>S1",
+     "km": 1000.0,
+     "times": 23,
+     "ms": 352.995
+    },
+    {
+     "port": "L1>S3",
+     "km": 1000.0,
+     "times": 24,
+     "ms": 346.193
+    },
+    {
+     "port": "L1>S2",
+     "km": 1000.0,
+     "times": 25,
+     "ms": 345.646
+    },
+    {
+     "port": "S3>L0",
+     "km": 1000.0,
+     "times": 1083,
+     "ms": 94.4532
+    },
+    {
+     "port": "S2>L0",
+     "km": 1000.0,
+     "times": 1031,
+     "ms": 87.5658
+    },
+    {
+     "port": "S0>L0",
+     "km": 1.0,
+     "times": 1467,
+     "ms": 17.9099
+    },
+    {
+     "port": "S1>L0",
+     "km": 1.0,
+     "times": 1500,
+     "ms": 16.3201
+    }
+   ],
+   "marks": {
+    "to_server": {
+     "marked_pkts": 0,
+     "share": 0
+    },
+    "up_short": {
+     "marked_pkts": 0,
+     "share": 0
+    },
+    "up_long": {
+     "marked_pkts": 0,
+     "share": 0
+    },
+    "down_short": {
+     "marked_pkts": 0,
+     "share": 0
+    },
+    "down_long": {
+     "marked_pkts": 0,
+     "share": 0
+    }
+   },
+   "probe_window_s": [
+    0.1,
+    0.6
+   ],
+   "queues_kb": {
+    "spine_to_L0_window": 24031.7,
+    "L0_to_servers_window": 1482.88,
+    "spine_to_L0_run": 36925.7,
+    "L0_to_servers_run": 2742.48
+   },
+   "resent": 0.0003898289865,
+   "max_reorder": 25171,
+   "gap_local": 25171,
+   "gap_cross": 14734,
+   "wall_s": 129.3,
+   "mem_mb": 506.0,
+   "dead_flows": 0,
+   "long_headroom": {
+    "ends": 16,
+    "given_kb": [
+     45780.6
+    ],
+    "needed_kb": [
+     45780.6
+    ],
+    "short_of_need": 0
+   }
+  },
+  "P2_1000km_shared385_timely": {
+   "run": "P2_1000km_shared385_timely",
+   "pattern": "P2",
+   "flows": 12,
+   "ideal_per_flow": [
+    7.862
+   ],
+   "shares": {
+    "100-300": {
+     "all": 0.012083144653448051,
+     "local": 0.01208780865061234,
+     "cross": 0.012080812654865906,
+     "fanin": 0.012083144653448051
+    },
+    "300-600": {
+     "all": 0.011997821314861153,
+     "local": 0.011995559228874048,
+     "cross": 0.011998952357854706,
+     "fanin": 0.011997821314861153
+    }
+   },
+   "slowest": {
+    "100-300": 0.011992408708615504,
+    "300-600": 0.011987924688667564
+   },
+   "check_all_100_600": [
+    0.012031957477528445,
+    0.0120332896
+   ],
+   "drops_total": 0,
+   "drops_before_100": 0,
+   "drops_after_100": 0,
+   "drops_by_port": [],
+   "pauses_by_port": [
+    {
+     "port": "L3>S3",
+     "km": 1.0,
+     "times": 332,
+     "ms": 49.976099999999995
+    },
+    {
+     "port": "L3>S2",
+     "km": 1.0,
+     "times": 420,
+     "ms": 48.433099999999996
+    },
+    {
+     "port": "L2>S3",
+     "km": 1.0,
+     "times": 273,
+     "ms": 47.555699999999995
+    },
+    {
+     "port": "L1>S1",
+     "km": 1.0,
+     "times": 180,
+     "ms": 46.9021
+    },
+    {
+     "port": "L1>S0",
+     "km": 1.0,
+     "times": 162,
+     "ms": 46.6216
+    },
+    {
+     "port": "L2>S2",
+     "km": 1.0,
+     "times": 359,
+     "ms": 45.247
+    },
+    {
+     "port": "L3>S1",
+     "km": 1000.0,
+     "times": 2,
+     "ms": 41.786300000000004
+    },
+    {
+     "port": "L3>S0",
+     "km": 1000.0,
+     "times": 2,
+     "ms": 41.195800000000006
+    },
+    {
+     "port": "L1>S2",
+     "km": 1000.0,
+     "times": 3,
+     "ms": 40.5272
+    },
+    {
+     "port": "L1>S3",
+     "km": 1000.0,
+     "times": 3,
+     "ms": 40.433
+    },
+    {
+     "port": "h13>L3",
+     "km": 0.01,
+     "times": 2932,
+     "ms": 40.2465
+    },
+    {
+     "port": "h15>L3",
+     "km": 0.01,
+     "times": 2926,
+     "ms": 40.0409
+    },
+    {
+     "port": "h14>L3",
+     "km": 0.01,
+     "times": 3060,
+     "ms": 39.6706
+    },
+    {
+     "port": "L2>S1",
+     "km": 1000.0,
+     "times": 2,
+     "ms": 38.433
+    },
+    {
+     "port": "h7>L1",
+     "km": 0.01,
+     "times": 1101,
+     "ms": 38.316300000000005
+    },
+    {
+     "port": "L2>S0",
+     "km": 1000.0,
+     "times": 2,
+     "ms": 38.1049
+    },
+    {
+     "port": "h5>L1",
+     "km": 0.01,
+     "times": 1199,
+     "ms": 37.7045
+    },
+    {
+     "port": "h12>L3",
+     "km": 0.01,
+     "times": 1999,
+     "ms": 35.316300000000005
+    },
+    {
+     "port": "h4>L1",
+     "km": 0.01,
+     "times": 813,
+     "ms": 32.7597
+    },
+    {
+     "port": "h6>L1",
+     "km": 0.01,
+     "times": 743,
+     "ms": 32.0235
+    },
+    {
+     "port": "h9>L2",
+     "km": 0.01,
+     "times": 1293,
+     "ms": 31.9503
+    },
+    {
+     "port": "h8>L2",
+     "km": 0.01,
+     "times": 1313,
+     "ms": 29.732200000000002
+    },
+    {
+     "port": "h11>L2",
+     "km": 0.01,
+     "times": 1195,
+     "ms": 29.339299999999998
+    },
+    {
+     "port": "h10>L2",
+     "km": 0.01,
+     "times": 1199,
+     "ms": 28.7
+    },
+    {
+     "port": "S3>L0",
+     "km": 1000.0,
+     "times": 30,
+     "ms": 26.1436
+    },
+    {
+     "port": "S2>L0",
+     "km": 1000.0,
+     "times": 30,
+     "ms": 21.8906
+    },
+    {
+     "port": "S1>L0",
+     "km": 1.0,
+     "times": 426,
+     "ms": 12.3315
+    },
+    {
+     "port": "S0>L0",
+     "km": 1.0,
+     "times": 438,
+     "ms": 11.959
+    }
+   ],
+   "marks": {
+    "to_server": {
+     "marked_pkts": 0,
+     "share": 0
+    },
+    "up_short": {
+     "marked_pkts": 0,
+     "share": 0
+    },
+    "up_long": {
+     "marked_pkts": 0,
+     "share": 0
+    },
+    "down_short": {
+     "marked_pkts": 0,
+     "share": 0
+    },
+    "down_long": {
+     "marked_pkts": 0,
+     "share": 0
+    }
+   },
+   "probe_window_s": [
+    0.1,
+    0.6
+   ],
+   "queues_kb": {
+    "spine_to_L0_window": 1.03516,
+    "L0_to_servers_window": 1.03516,
+    "spine_to_L0_run": 35072.1,
+    "L0_to_servers_run": 2953.3
+   },
+   "resent": 0,
+   "max_reorder": 27702,
+   "gap_local": 165,
+   "gap_cross": 0,
+   "wall_s": 12.6,
+   "mem_mb": 424.0,
+   "dead_flows": 0,
+   "long_headroom": {
+    "ends": 16,
+    "given_kb": [
+     45780.6
+    ],
+    "needed_kb": [
+     45780.6
+    ],
+    "short_of_need": 0
+   }
+  },
+  "P2_1000km_shared385_dctcp_ecmp": {
+   "run": "P2_1000km_shared385_dctcp_ecmp",
+   "pattern": "P2",
+   "flows": 12,
+   "ideal_per_flow": [
+    7.921
+   ],
+   "shares": {
+    "100-300": {
+     "all": 0.6703953752399612,
+     "local": 1.3529834297386074,
+     "cross": 0.329101347990638,
+     "fanin": 0.6703953752399612
+    },
+    "300-600": {
+     "all": 0.7246863095236006,
+     "local": 1.4980911254549056,
+     "cross": 0.3379839015579479,
+     "fanin": 0.7246863095236006
+    }
+   },
+   "slowest": {
+    "100-300": 0.057479593305240724,
+    "300-600": 0.053422373810939346
+   },
+   "check_all_100_600": [
+    0.7029655916665734,
+    0.7029761926
+   ],
+   "drops_total": 0,
+   "drops_before_100": 0,
+   "drops_after_100": 0,
+   "drops_by_port": [],
+   "pauses_by_port": [
+    {
+     "port": "L2>S3",
+     "km": 1.0,
+     "times": 2148,
+     "ms": 96.31389999999999
+    },
+    {
+     "port": "h10>L2",
+     "km": 0.01,
+     "times": 1905,
+     "ms": 73.7235
+    },
+    {
+     "port": "h11>L2",
+     "km": 0.01,
+     "times": 1906,
+     "ms": 71.16510000000001
+    },
+    {
+     "port": "L1>S2",
+     "km": 1000.0,
+     "times": 7,
+     "ms": 67.37060000000001
+    },
+    {
+     "port": "S3>L0",
+     "km": 1000.0,
+     "times": 13,
+     "ms": 62.1787
+    },
+    {
+     "port": "S2>L0",
+     "km": 1000.0,
+     "times": 8,
+     "ms": 61.038599999999995
+    },
+    {
+     "port": "L1>S0",
+     "km": 1.0,
+     "times": 1347,
+     "ms": 59.7524
+    },
+    {
+     "port": "h9>L2",
+     "km": 0.01,
+     "times": 858,
+     "ms": 58.2044
+    },
+    {
+     "port": "L3>S3",
+     "km": 1.0,
+     "times": 398,
+     "ms": 53.658300000000004
+    },
+    {
+     "port": "h6>L1",
+     "km": 0.01,
+     "times": 7,
+     "ms": 49.357099999999996
+    },
+    {
+     "port": "h13>L3",
+     "km": 0.01,
+     "times": 244,
+     "ms": 46.4892
+    },
+    {
+     "port": "h12>L3",
+     "km": 0.01,
+     "times": 1991,
+     "ms": 45.6401
+    },
+    {
+     "port": "h14>L3",
+     "km": 0.01,
+     "times": 1975,
+     "ms": 45.6376
+    },
+    {
+     "port": "L3>S0",
+     "km": 1000.0,
+     "times": 6,
+     "ms": 44.37
+    },
+    {
+     "port": "h5>L1",
+     "km": 0.01,
+     "times": 469,
+     "ms": 44.2621
+    },
+    {
+     "port": "h15>L3",
+     "km": 0.01,
+     "times": 743,
+     "ms": 43.8664
+    },
+    {
+     "port": "h7>L1",
+     "km": 0.01,
+     "times": 455,
+     "ms": 42.043800000000005
+    },
+    {
+     "port": "L2>S0",
+     "km": 1000.0,
+     "times": 50,
+     "ms": 35.633900000000004
+    },
+    {
+     "port": "h8>L2",
+     "km": 0.01,
+     "times": 3,
+     "ms": 22.92
+    },
+    {
+     "port": "S1>L0",
+     "km": 1.0,
+     "times": 943,
+     "ms": 13.276299999999999
+    },
+    {
+     "port": "L1>S1",
+     "km": 1.0,
+     "times": 715,
+     "ms": 10.0821
+    },
+    {
+     "port": "h4>L1",
+     "km": 0.01,
+     "times": 387,
+     "ms": 3.26228
+    }
+   ],
+   "marks": {
+    "to_server": {
+     "marked_pkts": 298864,
+     "share": 0.07155968135
+    },
+    "up_short": {
+     "marked_pkts": 841746,
+     "share": 0.2333474253
+    },
+    "up_long": {
+     "marked_pkts": 162,
+     "share": 0.0002806832732
+    },
+    "down_short": {
+     "marked_pkts": 554660,
+     "share": 0.218572215
+    },
+    "down_long": {
+     "marked_pkts": 357924,
+     "share": 0.2165592918
+    }
+   },
+   "probe_window_s": [
+    0.1,
+    0.6
+   ],
+   "queues_kb": {
+    "spine_to_L0_window": 11361.4,
+    "L0_to_servers_window": 6417.82,
+    "spine_to_L0_run": 29741.6,
+    "L0_to_servers_run": 20903.4
+   },
+   "resent": 0,
+   "max_reorder": 0,
+   "gap_local": 0,
+   "gap_cross": 0,
+   "wall_s": 120.5,
+   "mem_mb": 528.0,
+   "dead_flows": 0,
+   "long_headroom": {
+    "ends": 16,
+    "given_kb": [
+     45780.6
+    ],
+    "needed_kb": [
+     45780.6
+    ],
+    "short_of_need": 0
+   }
+  }
+ }
+}
