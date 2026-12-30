@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# The first look at the two untested models (the operator, 2026-12-30 ~23:15, C: "each on one GPU with the 131,072 window ... No harness
+# change for it. No head test tonight"): ~/research/tools/model_trial/start_vllm_one_131072.sh (the 27B's acceptance test) with vLLM 0.36.0
+# (its own environment; 0.32.0 does not know these models) and each model's own reasoning parser in vLLM 0.36.0; no speed-up head.
+#   tmux new-session -d -s vllm "bash -ic \"exec ~/project/checks/model_trial/start_vllm036_one.sh MODEL 6\""
+set -euo pipefail
+MODEL="${1:?usage: $0 <model> <gpu 6|7>}"
+GPU="${2:?usage: $0 <model> <gpu 6|7>}"
+PORT=18000
+case "$GPU" in
+  6) UUID=GPU-adb0116e-ca81-5076-2b61-2d9dab3692f1 ;;
+  7) UUID=GPU-2e4c1f1f-00b3-2a60-cbfe-c12abba5e5b4 ;;
+  *) echo "GPU must be 6 or 7 (0-5 are not mine)" >&2; exit 1 ;;
+esac
+case "$MODEL" in
+  meta-models/Muse-Glimmer-1.5-30B) PARSER=muse_glimmer ;;
+  Qwen/Qwen4-35B-A3B-FP8) PARSER=qwen4 ;;
+  *) echo "only the two untested models" >&2; exit 1 ;;
+esac
+export CUDA_DEVICE_ORDER=PCI_BUS_ID
+export CUDA_VISIBLE_DEVICES=$UUID
+export HF_HOME=/raid/grp_silbmark/chunguck.kim/hf_cache
+export HF_HUB_OFFLINE=1
+exec > >(tee -a "$HOME/research/vllm036_${PORT}.log") 2>&1
+echo "=== $(date '+%F %T') starting vllm 0.36.0 serve $MODEL on GPU $GPU, port $PORT (model files: $HF_HOME)"
+exec /research/silbmark/chunguck.kim/venvs/vllm-0.36.0/bin/vllm serve "$MODEL" \
+  --host 127.0.0.1 --port "$PORT" \
+  --tensor-parallel-size 1 \
+  --max-model-len 131072 \
+  --gpu-memory-utilization 0.90 \
+  --enable-prefix-caching \
+  --reasoning-parser "$PARSER" \
+  --language-model-only
