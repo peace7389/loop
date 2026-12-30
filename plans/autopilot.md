@@ -459,6 +459,10 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (the operator asleep since ~00:00 12-31; their rule: the option that changes least and keeps sessions running):**
   (none yet)
+- **12-30 ~23:57 THE OPERATOR, answers (verbatim):** "1. Yes: one_at_a_time is false with MAX_LOOPS 2. 2. Yes: change that one part of
+  ev_usable on the branch to expect the two-at-once wording. Nothing else in that check. 3. Yes: the both-agree list counts the dial
+  (crossSiteReceivers) as numeric, with ends 8 and 1. 4. Both together: a new pair starts only when both sessions have ended, so there is a
+  moment with no session running for a model change or a merge." (Passed to the workers 23:58.)
 - **12-31 ~00:00 THE OPERATOR (a bare paste), verbatim. READ THIS FIRST: the go for the merge and the rounds, given in advance (asleep):**
   > GO, given in advance: I will be asleep. Act on this without waiting for me.
   >
