@@ -1,7 +1,7 @@
 #!/bin/bash
 # After this machine starts (crontab @reboot; the operator, 2026-12-21, after a shutdown cut s139 off: "I want it keeps running without
 # my permission"): bring back the model server (GPUs 6 and 7 only), the live server and the runner, each only if it is not there yet,
-# and commit what the cut-off session left (its committer died with the machine). Safe to run by hand at any time.
+# and commit what the cut-off sessions left (their committers died with the machine). Safe to run by hand at any time.
 # Not the public tunnel: a new address only at the operator's word. Log: checks/autopilot/boot.log.
 #   boot.sh            BOOT_DRY=1 boot.sh: say what it would start, start nothing (BOOT_MODEL, BOOT_LIVE, BOOT_TMUX, BOOT_LOG: for that check)
 P=$HOME/project; L=${BOOT_LOG:-$P/checks/autopilot/boot.log}
@@ -30,17 +30,18 @@ else start control -c "$P" "bash -ic \"umask 022; exec $HOME/miniforge3/bin/pyth
 # 3. the runner, in the loop that restarts it (it waits by itself for the live and model servers)
 if there runner; then say "runner: already there"
 else start runner "bash -ic 'umask 022; while :; do $HOME/miniforge3/bin/python3 -I $P/checks/autopilot/runner.py; echo \"runner exited (\$?), restarting in 30 s\"; sleep 30; done'"; fi
-# 4. the newest session's folder as the shutdown left it (only while no session runs; files over 50 MB skipped, as snap.sh does)
+# 4. every session folder the shutdown left with changes (two sessions may run at once since 2026-12-30: the operator's "5. Yes"), except the
+#    sessions running now; files over 50 MB are skipped, as snap.sh does (a folder whose only change is such a file is left alone). One commit each.
 cd "$P" || exit 0
-running=$(curl -s -m 5 "$LIVE" 2>/dev/null | python3 -c "import json,sys; s=(json.load(sys.stdin).get('session') or {}); print(s.get('id') if s.get('running') else '')" 2>/dev/null)
-sid=$(ls -d sessions/s[0-9]* 2>/dev/null | sed 's|sessions/s||' | sort -n | tail -1); sid=${sid:+s$sid}
-if [ -n "$sid" ] && [ "$sid" != "$running" ] && [ -n "$(git status --porcelain -- "sessions/$sid" 2>/dev/null)" ]; then
-  if [ -n "$BOOT_DRY" ]; then say "would commit sessions/$sid as it stood"
-  else
-    git add -- "sessions/$sid" "checks/sessions/$sid.log" 2>/dev/null
-    for f in $(find "sessions/$sid" -type f -size +50M 2>/dev/null); do git reset -q -- "$f"; done
-    git commit -q -m "$sid as the machine's shutdown left it (committed at boot)" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" -- "sessions/$sid" "checks/sessions/$sid.log" \
-      && { git push -q origin main 2>&1 | grep -v '^remote:' | tail -1; say "committed sessions/$sid ($(git log -1 --format=%h))"; } || say "sessions/$sid: nothing committed"
-  fi
-fi
+running=$(curl -s -m 5 "$LIVE" 2>/dev/null | python3 -c "import json,sys; d=json.load(sys.stdin); s=d.get('session') or {}; print(' '.join({x.get('id') or '' for x in d.get('running_now') or []} | ({s.get('id')} if s.get('running') else set())))" 2>/dev/null)
+changed=$(git status --porcelain --untracked-files=all -- sessions 2>/dev/null | cut -c4- | while read -r f; do
+  [ -f "$f" ] && [ "$(stat -c %s "$f")" -gt 52428800 ] && continue; echo "$f" | cut -d/ -f2; done | grep -E '^s[0-9]+$' | sort -u -V)
+for sid in $changed; do
+  case " $running " in *" $sid "*) say "sessions/$sid: running, left to its committer"; continue ;; esac
+  if [ -n "$BOOT_DRY" ]; then say "would commit sessions/$sid as it stood"; continue; fi
+  git add -- "sessions/$sid" 2>/dev/null; [ -e "checks/sessions/$sid.log" ] && git add -- "checks/sessions/$sid.log" 2>/dev/null
+  for f in $(find "sessions/$sid" -type f -size +50M 2>/dev/null); do git reset -q -- "$f"; done
+  git commit -q -m "$sid as the machine's shutdown left it (committed at boot)" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" -- "sessions/$sid" $([ -e "checks/sessions/$sid.log" ] && echo "checks/sessions/$sid.log") \
+    && { git push -q origin main 2>&1 | grep -v '^remote:' | tail -1; say "committed sessions/$sid ($(git log -1 --format=%h))"; } || say "sessions/$sid: nothing committed"
+done
 say "boot.sh done"
