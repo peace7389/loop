@@ -448,7 +448,95 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
-- **12-30 22:20 THE OPERATOR (a bare paste), verbatim. READ THIS FIRST (it adds to 21:37 below):**
+- **12-30 ~23:00 THE OPERATOR (a bare paste; its complete third version, two shorter versions came minutes before), verbatim. READ THIS FIRST: it replaces items 5-7 of 22:20 below:**
+  > GO. This replaces items 5, 6 and 7 of my 22:20 message, and steps b to e of your report.
+  > Item 4 (your step a) stays.
+  >
+  > CHANGE OF PLAN
+  > The fan-in question is dropped for now. Do not start any session on long-cable-fan-in. Do not
+  > merge, do not deploy, do not run deploy.sh. Keep what you prepared (the trial merge, deploy.sh,
+  > the page checks; let them finish) but run none of it: the branch will change, so the checks
+  > are run again before the real merge. The fan-in runs and findings stay as they are, as a
+  > second case for the professor.
+  >
+  > We build everything first and run sessions on my new design only when all of it is ready.
+  >
+  > The new traffic for direction 1, "multi-flow": all 16 servers are alike. Every server sends 4
+  > long flows, 2 to servers in its own site and 2 to servers in the other site, never under its
+  > own leaf, and every server receives 4. 64 flows: 32 inside a site, 32 across. One dial: how
+  > many servers per site take the cross-site flows.
+  >   8 = all of them: each receives 2 + 2
+  >   4 = the 4 servers of one leaf per site (leaf 0 and leaf 2): 2 + 4
+  >   2 = the two lowest servers of that leaf: 2 + 8
+  >   1 = the lowest server of that leaf: 2 + 16
+  > The in-site flows are the same at every position. The cross-site flows are spread evenly:
+  > every chosen server receives the same number.
+  >
+  > WHEN s214 ENDS
+  > A. Report s214 as planned: counts beside the 55, how it ended, the largest request, its score.
+  > B. Then start long-cable-explore again, and again after each one ends, until I say stop:
+  >    exploratory, scored like s214. No other brief. You may use fchain for this if its order
+  >    is set to long-cable-explore only. No head test tonight.
+  > No session on my new design starts until I say everything is built.
+  >
+  > NOW, NO GPU (it must delay nothing in A and B). Work in this order.
+  > 1. The hand-written flow lists for 2a and 2e below.
+  > 2. On branch fan-in-traffic: a traffic choice multi_flow with three settings: flowsInSite
+  >    (default 2), flowsCrossSite (default 2), crossSiteReceivers (default 8; 8, 4, 2 or 1).
+  >    Harness part as for fan_in: the old briefs cannot pick it and their texts stay byte for
+  >    byte. Checks: a default run stays byte for byte; with its defaults, and at each dial
+  >    position, it produces exactly the lists of 2a and 2e. Not merged, not deployed.
+  > 3. On the branch: briefs/long-cable-multi-flow.json, a copy of long-cable-compare-3 with
+  >    traffic multi_flow, simulations 14, crossSiteReceivers as a knob (8, 4, 2, 1; default 8),
+  >    and this task:
+  >    "Every server sends four long flows, two to servers in its own site and two to servers in
+  >    the other site, and every server also receives four. Compare goodput_frac with the cable
+  >    between sites at 1 km and at 1,000 km. Explain any difference, with the measurements that
+  >    show it. Then say which settings give the largest goodput_frac at 1,000 km, and what
+  >    still limits it there. Before you finish: every result you report needs an explanation,
+  >    and every explanation needs a simulation that tested it. Look closely at one part of the
+  >    network, a single port or server, and report how it behaves. For each numeric setting
+  >    your main conclusions rest on, run it at both ends of its allowed range and at one value
+  >    between, and say where the behaviour changes and why. If something stays unexplained
+  >    after you tried, say so and say what you tried."
+  >    Check that it loads and that its default run completes on the branch build.
+  > 4. Reference runs under checks/keys/multi-flow/, from the hand-written lists, 600 ms,
+  >    adaptive, dcqcn, everything else as the fan-in core runs. Four cases: cable 1 km, 100 km
+  >    and 1,000 km with today's headroom, and 1,000 km with the corrected headroom (bufferMb
+  >    93.4152, the leaves share 3.85 MB). Run them in this order:
+  >    a. 4 flows per server (dial 8), all four cases: four of the generator's own permutations
+  >       on top of each other, trafficScope same_site seeds 1 and 2, cross_site seeds 1 and 2.
+  >       A pair may appear twice.
+  >    e. Dial 4, 2 and 1 (a's cross-site flows re-aimed, its in-site flows unchanged): at 1 km,
+  >       at 1,000 km with today's headroom, and at 1,000 km with the corrected headroom.
+  >    f. a's traffic at 1,000 km, with today's headroom and with the corrected headroom, one
+  >       change each: ccMode dctcp; ccMode hpcc; ccMode timely; routing ecmp.
+  >    b. 2 flows per server, all four cases: same_site seed 1 and cross_site seed 1.
+  >    c. 1 flow per server, all four cases: the ordinary permutation, seed 1, scope any. If a
+  >       stored run matches a case exactly, name it and do not rerun it.
+  >    d. 12 flows per server: P1 is stored for three cases. Add P1 at 1,000 km with the
+  >       corrected headroom.
+  >    Report as fan-in's report.md, with goodput shares for: all / inside a site / between
+  >    sites / into the chosen servers / into the others / slowest. Drops by port with headroom
+  >    given against needed, pauses, marks, longest queues. One table with 1, 2, 4 and 12 flows
+  >    per server side by side, one for the dial, one for f. Facts only; mark what is measured
+  >    and what is your reading.
+  >
+  > If anything here needs a choice I did not make, stop and ask. Merge, deploy and every
+  > session on long-cable-multi-flow wait for my go.
+
+  My questions and the operator's answers (23:08, the question dialog): (1) the program cannot draw a same_site permutation here (with
+  avoidSameLeaf each leaf must send one-to-one to the other leaf of its site: ~1 in 60 million shuffles qualifies, the generator tries
+  200,000 and stops with "traffic: no flows satisfy --trafficScope / --avoidSameLeaf on this network" for seeds 1 and 2) -> "Leaf to
+  leaf, drawn": the generator's own random source and seeds (1 and 2; seed 1 for 4b), a draw that always succeeds: each leaf's servers
+  get the other leaf's servers in a shuffled order, start times drawn after as the generator does; the branch program does exactly
+  this for multi_flow, the old same_site path unchanged. (2) re-aiming at dials 4, 2, 1 -> "Same position": the flows that went to
+  the k-th server of the site (k = 0-7) go to chosen server k mod n (senders and start times kept). (3) the brief's traffic_choices ->
+  "multi_flow, permutation". (4) flowsInSite and flowsCrossSite -> "No, fixed at 2 and 2" (not changeable by the researcher).
+  Read as given: "2a and 2e" in item 1 = the lists of 4a and 4e; bufferMb 93.4152 = the fan-in runs' 93.41520690917969.
+  Done at once: fchain's order set to long-cable-explore only, STOP removed, fchain armed on s214 23:04 (285f22c9).
+
+- **12-30 22:20 THE OPERATOR (a bare paste), verbatim. (Items 5-7 REPLACED by ~23:00 above; item 4 stays.):**
   > I am awake and we work on. Prepare now, and act when s214 ends.
   >
   > NOW, no GPU
