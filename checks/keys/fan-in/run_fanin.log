@@ -59,3 +59,12 @@
 20:27:19 ended P1_1km: exit 0, 574.0 s, largest memory 1204.0 MB; 1 still running
 20:27:20 ended P1_100km: exit 0, 575.4 s, largest memory 1072.0 MB; 0 still running
 20:27:20 all 23 runs of core,headroom,ecmp ended
+20:40:35 started P2_1000km_headroom_shared385 (pid 1032967)
+20:40:35 started P3_1000km_headroom_shared385 (pid 1032968)
+20:40:35 started P4_1000km_headroom_shared385 (pid 1032969)
+20:40:35 started P5_1000km_headroom_shared385 (pid 1032970)
+20:41:05 ended P3_1000km_headroom_shared385: exit 0, 30.0 s, largest memory 346.0 MB; 3 still running
+20:42:04 ended P2_1000km_headroom_shared385: exit 0, 89.4 s, largest memory 448.0 MB; 2 still running
+20:47:34 ended P5_1000km_headroom_shared385: exit 0, 419.0 s, largest memory 1068.0 MB; 1 still running
+20:47:58 ended P4_1000km_headroom_shared385: exit 0, 442.9 s, largest memory 1062.0 MB; 0 still running
+20:47:58 all 4 runs of headroom_ok ended

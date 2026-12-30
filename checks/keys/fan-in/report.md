@@ -1,6 +1,6 @@
 # Fan-in reference runs (2026-12-30): one row per run, all numbers measured from the runs' own records
 
-Shares are goodput over the ideal the program used (each server's link shared fairly among its flows, out of the sender and into the receiver; the fabric assumed non-blocking), per window, from goodput.csv (300-600 ends at its last sample, 599.9 ms). fan-in = the fan-in flows (P2, P3: all of them; P4, P5: the 12 or 3 after the 16 ordinary ones); slowest = the lowest single flow's share. "shared 1.00 MB": headroom per_cable with bufferMb 90.5624 (every port's headroom equals its need; the leaves then share 1.00 MB instead of 3.85 MB).
+Shares are goodput over the ideal the program used (each server's link shared fairly among its flows, out of the sender and into the receiver; the fabric assumed non-blocking), per window, from goodput.csv (300-600 ends at its last sample, 599.9 ms). fan-in = the fan-in flows (P2, P3: all of them; P4, P5: the 12 or 3 after the 16 ordinary ones); slowest = the lowest single flow's share. "shared 1.00 MB": headroom per_cable with bufferMb 90.5624 (every port's headroom equals its need; the leaves then share 1.00 MB instead of 3.85 MB). "shared 3.85 MB": headroom per_cable with bufferMb 93.41520690917969 (every port's headroom equals its need and the leaves share 3.85284 MB, the spines 3.88673 MB, as in the reference run).
 
 | run | flows | ideal per flow (Gb/s) | 100-300: all / fan-in / ordinary / inside a site / between sites / slowest | 300-600: all / fan-in / ordinary / inside / between / slowest | flows below 1% of ideal (100-600) |
 |---|---|---|---|---|---|
@@ -27,6 +27,10 @@ Shares are goodput over the ideal the program used (each server's link shared fa
 | P3_1000km_headroom (shared 1.00 MB) | 3 | 7.921 | 0.579 / 0.579 / — / 0.045 / 0.846 / 0.045 | 0.557 / 0.557 / — / 0.028 / 0.821 / 0.028 | 0 |
 | P4_1000km_headroom (shared 1.00 MB) | 28 | 5.941, 17.823, 23.764 | 0.572 / 0.306 / 0.645 / 0.423 / 0.676 / 0.018 | 0.512 / 0.195 / 0.599 / 0.374 / 0.609 / 0.018 | 0 |
 | P5_1000km_headroom (shared 1.00 MB) | 19 | 5.941, 17.823, 23.764 | 0.545 / 0.747 / 0.535 / 0.363 / 0.722 / 0.163 | 0.646 / 0.828 / 0.636 / 0.508 / 0.779 / 0.202 | 0 |
+| P2_1000km_headroom_shared385 (shared 3.85 MB) | 12 | 7.921 | 0.517 / 0.517 / — / 0.034 / 0.759 / 0.021 | 0.518 / 0.518 / — / 0.012 / 0.771 / 0.012 | 0 |
+| P3_1000km_headroom_shared385 (shared 3.85 MB) | 3 | 7.921 | 0.735 / 0.735 / — / 0.657 / 0.774 / 0.657 | 0.811 / 0.811 / — / 0.614 / 0.909 / 0.614 | 0 |
+| P4_1000km_headroom_shared385 (shared 3.85 MB) | 28 | 5.941, 17.823, 23.764 | 0.702 / 0.739 / 0.692 / 0.506 / 0.838 / 0.238 | 0.763 / 0.762 / 0.763 / 0.648 / 0.843 / 0.241 | 0 |
+| P5_1000km_headroom_shared385 (shared 3.85 MB) | 19 | 5.941, 17.823, 23.764 | 0.596 / 0.807 / 0.586 / 0.460 / 0.729 / 0.271 | 0.764 / 0.704 / 0.767 / 0.731 / 0.796 / 0.579 | 0 |
 | P2_1km_ecmp | 12 | 7.921 | 0.769 / 0.769 / — / 1.050 / 0.628 / 0.409 | 0.785 / 0.785 / — / 1.123 / 0.616 / 0.378 | 0 |
 | P2_1000km_ecmp | 12 | 7.921 | 0.138 / 0.138 / — / 0.390 / 0.012 / 0.000 | 0.220 / 0.220 / — / 0.660 / 0.000 / 0.000 | 8 |
 | P4_1km_ecmp | 28 | 5.941, 17.823, 23.764 | 0.638 / 0.709 / 0.619 / 0.784 / 0.537 / 0.214 | 0.641 / 0.723 / 0.619 / 0.775 / 0.548 / 0.203 | 0 |
@@ -57,6 +61,10 @@ Shares are goodput over the ideal the program used (each server's link shared fa
 | P3_1000km_headroom | 0 / 0 / 0 | none | to_server 510726, up_short 0, up_long 0, down_short 225004, down_long 46 | L3>S1 219.9; L3>S0 217.8; L2>S1 215.1; L2>S0 212.8; S3>L0 203.8; +10 more | 5420 / 959 | 0.0000 | 1709 / 10718 | 20 / 322 |
 | P4_1000km_headroom | 0 / 0 / 0 | none | to_server 466214, up_short 0, up_long 0, down_short 384815, down_long 32745 | L3>S1 224.6; L3>S0 221.4; L2>S1 217.4; L2>S0 215.2; L3>S2 188.3; +43 more | 19447 / 972 | 0.0000 | 35937 / 22189 | 311 / 856 |
 | P5_1000km_headroom | 0 / 0 / 0 | none | to_server 79216, up_short 0, up_long 0, down_short 23096, down_long 11044 | L2>S0 38.7; L2>S1 34.8; L3>S1 33.6; L3>S0 33.1; S2>L1 21.9; +40 more | 456 / 268 | 0.0000 | 26171 / 9699 | 388 / 1000 |
+| P2_1000km_headroom_shared385 | 0 / 0 / 0 | none | to_server 178726, up_short 111229, up_long 224429, down_short 1786687, down_long 921424 | L3>S1 351.2; L3>S0 350.9; L2>S1 350.6; L2>S0 350.1; L3>S2 99.1; +21 more | 30738 / 1472 | 0.0000 | 5009 / 10899 | 89 / 448 |
+| P3_1000km_headroom_shared385 | 0 / 0 / 0 | none | to_server 857, up_short 0, up_long 0, down_short 0, down_long 0 | L3>S1 18.8; L3>S0 18.5; S1>L0 18.0; S0>L0 17.8; L2>S1 16.9; +7 more | 2 / 194 | 0.0000 | 9586 / 0 | 30 / 346 |
+| P4_1000km_headroom_shared385 | 0 / 0 / 0 | none | to_server 356599, up_short 320, up_long 4112, down_short 8004, down_long 32097 | L3>S0 39.7; L3>S1 39.5; L2>S0 36.2; L2>S1 36.1; S2>L0 32.2; +27 more | 2096 / 1482 | 0.0000 | 29295 / 7702 | 443 / 1062 |
+| P5_1000km_headroom_shared385 | 0 / 0 / 0 | none | to_server 509266, up_short 0, up_long 0, down_short 0, down_long 0 | S2>L0 15.4; L3>S0 15.4; S3>L0 15.4; L3>S1 15.3; L1>S3 14.5; +21 more | 49 / 288 | 0.0000 | 29374 / 883 | 419 / 1068 |
 | P2_1km_ecmp | 0 / 0 / 0 | none | to_server 584, up_short 0, up_long 0, down_short 1314, down_long 0 | none | 126 / 124 | 0.0000 | 0 / 0 | 118 / 474 |
 | P2_1000km_ecmp | 331095 / 153086 / 178009 | S0 from L3 (1000 km; 1024/45781): 116890; S2 from L1 (1000 km; 1024/45781): 92829; S0 from L2 (1000 km; 1024/45781): 75208; L0 from S2 (1000 km; 1024/45781): 27157; L0 from S3 (1000 km; 1024/45781): 19011 | to_server 630385, up_short 780134, up_long 33978, down_short 648348, down_long 430899 | h10>L2 168.4; h11>L2 145.3; L2>S3 119.4; L3>S0 116.7; L2>S0 112.8; +13 more | 2892 / 2845 | 0.0003 | 262141 / 262142 | 64 / 764 |
 | P4_1km_ecmp | 0 / 0 / 0 | none | to_server 625, up_short 2548, up_long 0, down_short 1519, down_long 0 | none | 145 / 148 | 0.0000 | 0 / 0 | 351 / 870 |

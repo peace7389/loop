@@ -106,6 +106,7 @@ def main():
     order = [f"{p}_{k}km" for p in ("P1", "P2", "P3", "P4", "P5") for k in (1, 100, 1000)]
     order += [f"P{i}_1000km_draw{s}" for i in (2, 3) for s in (2, 3)]
     order += [f"P{i}_1000km_headroom" for i in (2, 3, 4, 5)]
+    order += [f"P{i}_1000km_headroom_shared385" for i in (2, 3, 4, 5)]
     order += [f"P{i}_{k}km_ecmp" for i in (2, 4) for k in (1, 1000)]
     res = [run(n) for n in order if (RUNS / n / "summary.json").is_file()]
     (HERE / "report.json").write_text(json.dumps(res, indent=1) + "\n")
@@ -115,14 +116,15 @@ def main():
          "receiver; the fabric assumed non-blocking), per window, from goodput.csv (300-600 ends at its last sample, 599.9 ms). fan-in = the "
          "fan-in flows (P2, P3: all of them; P4, P5: the 12 or 3 after the 16 ordinary ones); slowest = the lowest single flow's share. "
          "\"shared 1.00 MB\": headroom per_cable with bufferMb 90.5624 (every port's headroom equals its need; the leaves then share 1.00 MB "
-         "instead of 3.85 MB).",
+         "instead of 3.85 MB). \"shared 3.85 MB\": headroom per_cable with bufferMb 93.41520690917969 (every port's headroom equals its need and "
+         "the leaves share 3.85284 MB, the spines 3.88673 MB, as in the reference run).",
          "",
          "| run | flows | ideal per flow (Gb/s) | 100-300: all / fan-in / ordinary / inside a site / between sites / slowest | 300-600: all / fan-in / ordinary / inside / between / slowest | flows below 1% of ideal (100-600) |",
          "|---|---|---|---|---|---|"]
     for r in res:
         a, b = r["shares"]["100-300"], r["shares"]["300-600"]
         cell = lambda x, w: " / ".join(f3(x.get(g)) for g in ("all", "fanin", "ordinary", "local", "cross")) + f" / {f3(r['slowest'][w])}"
-        L.append(f"| {r['run']}{' (shared 1.00 MB)' if r['run'].endswith('headroom') else ''} | {r['flows']} | {', '.join(f'{x:g}' for x in r['ideal_per_flow'])} | {cell(a, '100-300')} | {cell(b, '300-600')} | {r['dead_flows']} |")
+        L.append(f"| {r['run']}{' (shared 1.00 MB)' if r['run'].endswith('headroom') else ' (shared 3.85 MB)' if r['run'].endswith('shared385') else ''} | {r['flows']} | {', '.join(f'{x:g}' for x in r['ideal_per_flow'])} | {cell(a, '100-300')} | {cell(b, '300-600')} | {r['dead_flows']} |")
     L += ["", "| run | drops: all / before 100 ms / after | drops by port where the packets arrived (km; headroom given/needed KB) | marked packets by kind of port, 100-600 ms | ports held by pauses (sender>receiver, whole run, ms) | longest queue KB, 100-600 ms: spines into L0 / L0 to its servers | resent share | largest gap (local / cross) | run s / MB |",
           "|---|---|---|---|---|---|---|---|---|"]
     for r in res:
