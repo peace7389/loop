@@ -2150,7 +2150,8 @@ the supervisor's agreement, with its list. c. session.json and the report record
   not tested; 3. the readings of one part's own record (each probe request, each series with probe true or of the record "probe",
   each instrument built, each reading named as showing an idea), or that there is none; 4. the numeric settings run at fewer than three
   values or not at both ends of their allowed range (from runs/index.json, which gets each run as it is collected; a knob's range is
-  the brief's min and max; a fixed setting opened by the change-fixed mode has rdma.SAFE's range, a range that depends on the run is
+  the brief's min and max; a knob of choices that are all numbers counts as numeric, its ends its smallest and largest choice (the
+  operator, 2026-12-30 ~23:57: "the both-agree list counts the dial (crossSiteReceivers) as numeric, with ends 8 and 1"); a fixed setting opened by the change-fixed mode has rdma.SAFE's range, a range that depends on the run is
   taken per run), each with its values and its ends. The lists run to 10,117 characters in the median and 16,860 at most in those 81
   sessions (measured); the whole request for s212 at turn 6 was 18,970 characters (measured). The answer: `missing`, at most five
   lines, the most important first (temperature 0, draft on, at most 9,000 tokens). Its record `still_missing` (SM1, by the
@@ -2178,10 +2179,12 @@ the supervisor's agreement, with its list. c. session.json and the report record
   give every request each agent was sent, every answer form, every record, supervisor.jsonl, answers.jsonl, report.json and
   session.json byte for byte as main's harness (63 comparisons, 3,872 requests, 23,396 records; with it on, they differ: the
   control). `test_both_agree.py`: the answers' forms, the researcher's block, the four lists against checks/explore_counts/
-  count_conditions.py in 81 sessions (all equal), the loop on stored answers with given answers for the two questions (s212: a yes; a
+  count_conditions.py in 81 sessions (all equal), the dial of long-cable-multi-flow (U4), the loop on stored answers with given answers for the two questions (s212: a yes; a
   no with none left; s199: no, no, no; no then yes; a no that names nothing; a no in a last turn), the start checks of loop.py and
-  control.py. `form_agree.py` and `page_agree.py`: the box, the head, turn by turn, the live view. `replay_questions.py`: the two
-  questions put to the model on stored sessions' states (no session).
+  control.py. `form_agree.py` and `page_agree.py`: the box, the head, turn by turn, the live view; `page_checks.sh TREE PORT SCRATCH`
+  runs them with form_bundle.py and evidence_checks/ev_live.py on a scratch copy of a tree's page. `replay_questions.py`: the two
+  questions put to the model on stored sessions' states (no session). `off_check.py` and `replay_questions.py` take `--tree` (and the
+  off check `--base`), so that they run on a merged tree.
 - **Limits.** (a) comes at most once, and not at all when the count passes from 5 or more straight to 0 or the report comes first.
   The readings list does not count a measure request on one port's column (s205's Q5 read L2_h11_qmax_kb). A setting never changed
   is listed with its one value.

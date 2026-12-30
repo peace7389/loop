@@ -12,8 +12,11 @@ states (a replay, no session)"). Two steps:
                         lines and yes or no. The answers (only the answer) go to OUT/answers.jsonl; the part before the answer is never kept.
                         ONLY when the model server is free for it (port 18000 belongs to the main thread tonight).
   table OUT             the results beside each request.
-Default sessions: s205-s212 (today's two briefs, long-cable-compare-3 and long-cable-length).
-    python3 -I replay_questions.py build OUT [SIDS] | send OUT | table OUT"""
+Default sessions: s205-s212 (today's two briefs, long-cable-compare-3 and long-cable-length). RESULT PASS when every answer sent can be used by
+the harness and none was cut at its limit.
+    python3 -I replay_questions.py build OUT [SID,SID,...] [--tree TREE] | send OUT [--tree TREE] | table OUT
+  --tree TREE   the tree whose harness builds and sends the requests (its harness/ and checks/after_s116/crash_replay.py); default: the tree
+                that holds this file. Build and send with the same tree."""
 import json, subprocess, sys, time
 from pathlib import Path
 
@@ -128,12 +131,22 @@ def table(out):
         print(f"{c['call']:28} {c.get('seconds', '-'):>6} {c.get('read') or '-':>7} {c.get('written') or '-':>7} {c.get('before_answer') or '-':>7} {str(c.get('ended', '-')):6} "
               f"{str(c.get('usable', '-')):6} {str(c.get('agree', '')):5} {len(c.get('lines') or [])}" + (f"  {c.get('error') or c.get('why')}" if c.get("error") or c.get("why") else ""))
     ok = [c for c in res["calls"] if c.get("usable")]
+    cut = sum(c.get("ended") == "length" for c in res["calls"])
     print(f"\n{len(ok)} of {len(res['calls'])} answers usable by the harness"
-          + (f"; seconds {min(c['seconds'] for c in ok)}-{max(c['seconds'] for c in ok)}; cut at the limit {sum(c.get('ended') == 'length' for c in res['calls'])}" if ok else ""))
+          + (f"; seconds {min(c['seconds'] for c in ok)}-{max(c['seconds'] for c in ok)}" if ok else "") + f"; cut at the limit {cut}")
+    want = (out / "requests.jsonl").read_text().count("\n") if (out / "requests.jsonl").is_file() else 0
+    print("RESULT", "PASS" if res["calls"] and len(ok) == len(res["calls"]) == want and not cut else
+          f"FAIL ({len(ok)} usable of {len(res['calls'])} sent, {want} built, {cut} cut)")
 
 
 if __name__ == "__main__":
-    cmd, out = sys.argv[1], Path(sys.argv[2]).resolve()
+    args = sys.argv[1:]
+    if "--tree" in args:
+        i = args.index("--tree")
+        TREE = Path(args[i + 1]).resolve()
+        del args[i:i + 2]
+    cmd, out = args[0], Path(args[1]).resolve()
+    sys.argv = [sys.argv[0]] + args
     if cmd == "build":
         build(out, sys.argv[3].split(",") if len(sys.argv) > 3 else SIDS)
     elif cmd == "send":

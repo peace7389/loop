@@ -10,7 +10,12 @@ base: every request each agent was sent (calls.jsonl: agent, turn, step, instruc
 but not its time and seconds), every answer form handed to the model (crash_replay --forms), every record (ledger.jsonl, but not its time),
 supervisor.jsonl, answers.jsonl, report.json, session.json (but not its times and the loop's command line). Reads only answers, records and runs
 of the stored sessions (crash_replay.py never opens drafts.jsonl and keeps only the answer of calls.jsonl).
-    python3 -I off_check.py SCRATCH [SID,SID,...]"""
+The start body is the runner's, with both_agree taken out (the check is of the switch off, whatever the live body says).
+    python3 -I off_check.py SCRATCH [SID,SID,...] [--tree TREE] [--base REF|DIR]
+  --tree TREE    the tree to check (its harness and its checks/after_s116/crash_replay.py); default: the tree that holds this file
+  --base REF|DIR what it is compared with: a commit of TREE's git (git archive REF harness), or a folder that holds a harness/ folder;
+                 default 8b47e2c6 (main before tonight's builds). On a tree with builds 1 and 2 merged too, give the commit before build 3
+                 came in, so that only build 3 is checked (8b47e2c6 also checks that builds 1 and 2 leave the stored sessions' texts alone)"""
 import json, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -26,14 +31,30 @@ OTHER = ["s050", "s055", "s056", "s059", "s061", "s062", "s063", "s065", "s067",
 TIMES = {"ts", "at", "seconds"}
 META_TIMES = {"started", "ended", "command", "pid", "log"}
 
-scr = Path(sys.argv[1]).resolve()
+argv, opts = [], {}
+it = iter(sys.argv[1:])
+for x in it:
+    if x in ("--tree", "--base"):
+        opts[x[2:]] = next(it)
+    else:
+        argv.append(x)
+scr = Path(argv[0]).resolve()
 assert "scratch" in str(scr)
-sids = sys.argv[2].split(",") if len(sys.argv) > 2 else TODAY + OLDER + OTHER
+sids = argv[1].split(",") if len(argv) > 1 else TODAY + OLDER + OTHER
+if opts.get("tree"):
+    TREE = Path(opts["tree"]).resolve()
+BASE = opts.get("base", BASE)
+scr.mkdir(parents=True, exist_ok=True)
 base_tree = scr / "base_tree"
-if not (base_tree / "harness/loop.py").is_file():
+if Path(BASE).is_dir():
+    base_tree = Path(BASE).resolve()
+    assert (base_tree / "harness/loop.py").is_file(), f"{base_tree} holds no harness/loop.py"
+elif not (base_tree / "harness/loop.py").is_file():
     base_tree.mkdir(parents=True, exist_ok=True)
     subprocess.run(f"git -C {TREE} archive {BASE} harness | tar -x -C {base_tree}", shell=True, check=True)
-BODY = REAL / "checks/autopilot/current_setup.json"
+print(f"tree {TREE} (harness/ and checks/after_s116/crash_replay.py) against base {BASE} ({base_tree}/harness)")
+BODY = scr / "body.json"   # the runner's start body, both_agree taken out
+BODY.write_text(json.dumps({k: v for k, v in json.loads((REAL / "checks/autopilot/current_setup.json").read_text()).items() if k != "both_agree"}))
 
 
 def run(kind, sid):
