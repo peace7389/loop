@@ -481,6 +481,14 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 - **00:20 STATE: builds 1, 2, 3 READY: fan-in-traffic 1b2529eb, two-sessions 8a4d52a5, both-agree e9af17bd (both workers done). Trial merge
   merge3/wt 865b057d (base b85bcf31, tree 22717a24), CLEAN; every check of the three on it running (merge3/check_merged.sh ->
   merge3/results/summary.txt); the 16 replay requests built (merge3/replay_q, 8 of 8 offline replays PASS); send waits for the server.**
+- **00:31 s214 ENDED (A, all [m]): all 14 simulations used, report in the last turn (10 turns; as 48 of the 55). Largest request 111,214
+  tokens (the 55: median 95,693, 75,911-116,145), none cut. Beside the 55's medians: findings 21 (21), open at the end 20 (16), ideas tested
+  9 (7), readings shown 6 (5), settings changed 8 (7) (checks/explore_counts/beside_55.py s214). SCORE 3.0 of 5, with b 3.0 (the 55: mean
+  2.62, with b 2.74; points partly, partly, partly, yes, partly; blind R337, 470 s, $1.28; checks/explore_sessions/f2_scores.md).
+- **00:32 merged-tree checks (merge3/results/summary.txt): 10 of 10 ran; all PASS except build 2's page set's "words": s014 drawn in 409 ms
+  against its 400 ms limit (earlier tonight 396, 376, 380 ms); reruns alone running (merged, main, merged: merge3/words_rerun).**
+- **00:33-00:42 B, 2 at once and 3 at once done (checks/model_trial/together/flash-next/results_2.json, results_3.json); 6 at once rerun
+  00:42 (my first call had the arguments in the wrong order: usage printed, nothing sent).**
 - **THE NIGHT'S SEQUENCE (my plan under the advance GO; where it stands is in the lines below it):**
   1. s214 ends (waiter wait.sh) -> A: `python3 -I checks/explore_counts/beside_55.py s214`, its score from f2score (checks/explore_sessions/f2_scores.md).
   2. B on Flash-Next: `python3 -I checks/model_trial/together.py 2 checks/model_trial/together/flash-next`, then `3 ...`, then `6 ... 2`.
