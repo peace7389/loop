@@ -23,6 +23,9 @@ Flags (default: the session's own, from its session.json):
   --given FILE    answers for steps the stored session never asked (the both-agree build, 2026-12-30: still_missing, agree_to_end): a JSON
                   object {step: answer, or a list of answers given in turn, the last one again}; a step it does not name keeps its fallback
   --forms FILE    each call's answer form, as the loop hands it to the model, appended to FILE (agent, turn, step, schema): one JSON line a call
+  --requests FILE each supervisor request of the steps still_missing and agree_to_end (the both-agree build) appended to FILE as the loop
+                  hands it to the model (instructions, request, answer form, draft, temperature, most tokens), for checks/both_agree/
+                  replay_questions.py to send later; its answer here is still the given or fallback one
   --report-again on   past the stored turns, every researcher reply is the stored final reply (not only in a last turn): a report held
                   back is given again
   --name value    any loop.py flag, passed through as given and over the base flags (--keep-open on, --report-lines on, ...); a flag this tree's
@@ -45,7 +48,7 @@ import common  # noqa: E402
 REAL = common.REAL
 EXTRA_TURNS = 6   # the replay stops itself this many turns after the stored session's last
 PROG_ERRORS = (TypeError, AttributeError, NameError, KeyError, IndexError, ZeroDivisionError, RecursionError, AssertionError)
-OWN_OPTS = ("--body", "--harness", "--stored-finish", "--cut-twice", "--given", "--report-again", "--forms")
+OWN_OPTS = ("--body", "--harness", "--stored-finish", "--cut-twice", "--given", "--report-again", "--forms", "--requests")
 
 
 def parse(argv):
@@ -398,6 +401,10 @@ def replay(scr, sid, own, flags):
                 if filled:
                     content = json.dumps(d, ensure_ascii=False)
         st = step or {}
+        if own.get("requests") and agent == "supervisor" and st.get("step") in ("still_missing", "agree_to_end"):   # --requests: the request as handed to the model
+            with open(own["requests"], "a") as fh:
+                fh.write(json.dumps({"session": sid, "agent": agent, "turn": turn, "step": st, "system": system, "user": user, "schema": schema, "draft": draft,
+                                     "temperature": temperature, "max_tokens": max_tokens}) + "\n")
         if own.get("forms"):   # --forms: the answer form as handed to the model
             with open(own["forms"], "a") as fh:
                 fh.write(json.dumps({"agent": agent, "turn": turn, "step": st, "schema": schema}) + "\n")
