@@ -72,11 +72,12 @@ def smallest_buffer(v):
     return mb, need
 
 
-def shared_ref_buffer(b):
-    """the bufferMb (MB of 1,048,576 bytes) at which, with headroom per_cable at 1,000 km, every leaf keeps the shared part it has in the
-    reference run (headroom per_cable_capped, bufferMb 6): the program's split (run_info.txt: buffer = headroom + reserve + shared)"""
-    v = {**b, "crossSiteKm": 1000}
-    full = headroom_bytes({**v, "headroom": "per_cable"})["L0"]            # the leaf's headroom + reserve + 1 MB
+def shared_ref_buffer(b, km=1000):
+    """the bufferMb (MB of 1,048,576 bytes) at which, with headroom per_cable at km (the cable between the sites), every leaf keeps the shared
+    part it has in the reference run (1,000 km, headroom per_cable_capped, bufferMb 6): the program's split (run_info.txt: buffer = headroom +
+    reserve + shared)"""
+    v = {**b, "crossSiteKm": 1000}                                           # the reference run: its shared part
+    full = headroom_bytes({**b, "crossSiteKm": km, "headroom": "per_cable"})["L0"]   # the leaf's headroom at km + reserve + 1 MB
     L, S, H = v["leaves"], v["spines"], v["hostsPerLeaf"]
     host, fab, wire = rdma._llround(v["hostGbps"] * 1e9), rdma._llround(v["fabricGbps"] * 1e9), v["mtu"] + 80
     cap = int(v["headroomCapKb"] * 1024)
@@ -103,6 +104,11 @@ def plan():
     shared_mb = shared_ref_buffer(b)   # contrast 2 as corrected (the operator, 12-30 ~20:45): full headroom, the leaves share what they share in the reference
     for p in ("P2", "P3", "P4", "P5"):
         runs[f"{p}_1000km_headroom_shared385"] = {"group": "headroom_ok", "pattern": p, "km": 1000, "change": {"headroom": "per_cable", "bufferMb": shared_mb}}
+    # why P2's senders inside the site starve (the operator, 12-30 ~20:58, item 3): the corrected base, each run changing one thing
+    for name, extra, lst in (("P2_1000km_shared385_inside", {}, "P2_inside"), ("P2_1000km_shared385_other", {}, "P2_other"),
+                             ("P2_1000km_shared385_dctcp", {"ccMode": "dctcp"}, None), ("P2_1000km_shared385_ecmp", {"routing": "ecmp"}, None)):
+        runs[name] = {"group": "why_p2", "pattern": "P2", "km": 1000, "change": {"headroom": "per_cable", "bufferMb": shared_mb, **extra}, **({"list": lst} if lst else {})}
+    runs["P2_100km_shared385"] = {"group": "why_p2", "pattern": "P2", "km": 100, "change": {"headroom": "per_cable", "bufferMb": shared_ref_buffer(b, 100)}}
     for p in ("P2", "P3"):   # contrast 1: two more draws of the fan-in flows' start times (trafficSeed 2 and 3 of the program's own generator)
         for seed in DRAWS:
             runs[f"{p}_1000km_draw{seed}"] = {"group": "draws", "pattern": p, "km": 1000, "change": {}, "list": f"{p}_draw{seed}"}
@@ -110,6 +116,19 @@ def plan():
 
 
 DRAWS = (2, 3)
+
+
+SUBSETS = {"P2_inside": ("the 4 senders inside leaf 0's site (servers 4-7, leaf 1)", range(4, 8)),
+           "P2_other": ("the 8 senders from the other site (servers 8-15, leaves 2 and 3)", range(8, 16))}
+
+
+def subset_lists():
+    """Item 3 a and b: P2's own lines (flows/P2.txt, start times unchanged) of one sender group only"""
+    lines = flow_lines(LISTS / "P2.txt")
+    for name, (what, senders) in SUBSETS.items():
+        ls = [l for l in lines if int(l.split()[0]) in senders]
+        (LISTS / f"{name}.txt").write_text(f"# P2 with only {what}: its lines of flows/P2.txt, unchanged\n{len(ls)}\n# src dst size_bytes start_us\n" + "\n".join(ls) + "\n")
+    say("subset lists written: " + ", ".join(f"{n} ({len([l for l in lines if int(l.split()[0]) in s])} flows)" for n, (_, s) in SUBSETS.items()))
 
 
 def draw_lists():
@@ -275,8 +294,10 @@ def run(sel):
             if not lists():
                 say("a pair appears twice: the runs that use a hand-written list are not started")
                 later = []
-        if any(runs[n].get("list") for n in later):
+        if any(str(runs[n].get("list")).startswith(("P2_draw", "P3_draw")) for n in later):
             draw_lists()
+        if any(runs[n].get("list") in SUBSETS for n in later):
+            subset_lists()
         for n in later:
             r = runs[n]
             proc, t0, log = start(n, opts_of(b, r), flows=LISTS / f"{r.get('list') or r['pattern']}.txt")

@@ -1,0 +1,11 @@
+# P2 with only the 8 senders from the other site (servers 8-15, leaves 2 and 3): its lines of flows/P2.txt, unchanged
+8
+# src dst size_bytes start_us
+8 0 2000000000 1364.07
+12 0 2000000000 4512.15
+9 1 2000000000 3508.98
+15 1 2000000000 9113.58
+10 2 2000000000 744.25
+14 2 2000000000 5698.47
+11 3 2000000000 894.532
+13 3 2000000000 5561.79

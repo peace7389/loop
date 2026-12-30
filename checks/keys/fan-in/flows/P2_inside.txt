@@ -1,0 +1,7 @@
+# P2 with only the 4 senders inside leaf 0's site (servers 4-7, leaf 1): its lines of flows/P2.txt, unchanged
+4
+# src dst size_bytes start_us
+5 0 2000000000 1338.77
+4 1 2000000000 210.242
+7 2 2000000000 4707.52
+6 3 2000000000 6352.31

@@ -1,0 +1,2452 @@
+[
+ {
+  "label": "base",
+  "run": "P2_1000km_headroom_shared385",
+  "goodput_frac": 0.5173759565,
+  "groups": {
+   "inside": {
+    "what": "inside the site (servers 4-7, leaf 1)",
+    "flows": 4,
+    "ideal_gbps": 31.686,
+    "steps": [
+     {
+      "ms": "0-50",
+      "gbps": 11.412,
+      "share": 0.36,
+      "notices": 15271,
+      "marked": 36878,
+      "to_near_spines_gbps": 7.809,
+      "to_far_spines_gbps": 7.907,
+      "uplinks_paused": 0.219,
+      "spine_to_L0_qmax_kb": 33689,
+      "L0_to_receivers_qmax_kb": 2668,
+      "receivers_in_gbps": 57.014
+     },
+     {
+      "ms": "50-100",
+      "gbps": 4.471,
+      "share": 0.141,
+      "notices": 11438,
+      "marked": 13620,
+      "to_near_spines_gbps": 0.551,
+      "to_far_spines_gbps": 0.52,
+      "uplinks_paused": 0.038,
+      "spine_to_L0_qmax_kb": 38931,
+      "L0_to_receivers_qmax_kb": 2602,
+      "receivers_in_gbps": 50.884
+     },
+     {
+      "ms": "100-150",
+      "gbps": 2.284,
+      "share": 0.072,
+      "notices": 5096,
+      "marked": 6643,
+      "to_near_spines_gbps": 1.392,
+      "to_far_spines_gbps": 1.406,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 30443,
+      "L0_to_receivers_qmax_kb": 1472,
+      "receivers_in_gbps": 48.067
+     },
+     {
+      "ms": "150-200",
+      "gbps": 0.927,
+      "share": 0.029,
+      "notices": 2936,
+      "marked": 2552,
+      "to_near_spines_gbps": 0.289,
+      "to_far_spines_gbps": 0.292,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 30738,
+      "L0_to_receivers_qmax_kb": 1016,
+      "receivers_in_gbps": 54.995
+     },
+     {
+      "ms": "200-250",
+      "gbps": 0.537,
+      "share": 0.017,
+      "notices": 989,
+      "marked": 1200,
+      "to_near_spines_gbps": 0.321,
+      "to_far_spines_gbps": 0.313,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 30681,
+      "L0_to_receivers_qmax_kb": 430,
+      "receivers_in_gbps": 48.029
+     },
+     {
+      "ms": "250-300",
+      "gbps": 0.52,
+      "share": 0.016,
+      "notices": 1128,
+      "marked": 1190,
+      "to_near_spines_gbps": 0.233,
+      "to_far_spines_gbps": 0.244,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 30695,
+      "L0_to_receivers_qmax_kb": 617,
+      "receivers_in_gbps": 55.727
+     },
+     {
+      "ms": "300-350",
+      "gbps": 0.396,
+      "share": 0.012,
+      "notices": 667,
+      "marked": 744,
+      "to_near_spines_gbps": 0.212,
+      "to_far_spines_gbps": 0.21,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 30674,
+      "L0_to_receivers_qmax_kb": 398,
+      "receivers_in_gbps": 47.117
+     },
+     {
+      "ms": "350-400",
+      "gbps": 0.387,
+      "share": 0.012,
+      "notices": 780,
+      "marked": 838,
+      "to_near_spines_gbps": 0.203,
+      "to_far_spines_gbps": 0.2,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 30612,
+      "L0_to_receivers_qmax_kb": 487,
+      "receivers_in_gbps": 56.49
+     },
+     {
+      "ms": "400-450",
+      "gbps": 0.379,
+      "share": 0.012,
+      "notices": 564,
+      "marked": 639,
+      "to_near_spines_gbps": 0.198,
+      "to_far_spines_gbps": 0.203,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 30520,
+      "L0_to_receivers_qmax_kb": 413,
+      "receivers_in_gbps": 46.42
+     },
+     {
+      "ms": "450-500",
+      "gbps": 0.383,
+      "share": 0.012,
+      "notices": 804,
+      "marked": 824,
+      "to_near_spines_gbps": 0.206,
+      "to_far_spines_gbps": 0.194,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 30569,
+      "L0_to_receivers_qmax_kb": 501,
+      "receivers_in_gbps": 57.091
+     },
+     {
+      "ms": "500-550",
+      "gbps": 0.378,
+      "share": 0.012,
+      "notices": 558,
+      "marked": 613,
+      "to_near_spines_gbps": 0.203,
+      "to_far_spines_gbps": 0.197,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 30505,
+      "L0_to_receivers_qmax_kb": 564,
+      "receivers_in_gbps": 45.825
+     },
+     {
+      "ms": "550-600",
+      "gbps": 0.383,
+      "share": 0.012,
+      "notices": 781,
+      "marked": 819,
+      "to_near_spines_gbps": 0.204,
+      "to_far_spines_gbps": 0.196,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 30500,
+      "L0_to_receivers_qmax_kb": 439,
+      "receivers_in_gbps": 57.612
+     }
+    ],
+    "senders_paused_times": 2,
+    "senders_paused_ms": 5.0,
+    "paths_one_way_us": [
+     [
+      10.1,
+      10000.1
+     ]
+    ],
+    "max_reorder_pkts": 24236,
+    "max_gap_pkts": 5009,
+    "delivered_mb": 140.3,
+    "per_flow_share_100_600": [
+     0.03,
+     0.02,
+     0.017,
+     0.016
+    ]
+   },
+   "other": {
+    "what": "from the other site (servers 8-15, leaves 2, 3)",
+    "flows": 8,
+    "ideal_gbps": 63.371,
+    "steps": [
+     {
+      "ms": "0-50",
+      "gbps": 39.067,
+      "share": 0.616,
+      "notices": 62804,
+      "marked": 222100,
+      "to_near_spines_gbps": 18.724,
+      "to_far_spines_gbps": 41.418,
+      "uplinks_paused": 0.372,
+      "spine_to_L0_qmax_kb": 33689,
+      "L0_to_receivers_qmax_kb": 2668,
+      "receivers_in_gbps": 57.014
+     },
+     {
+      "ms": "50-100",
+      "gbps": 47.502,
+      "share": 0.75,
+      "notices": 101567,
+      "marked": 269702,
+      "to_near_spines_gbps": 11.446,
+      "to_far_spines_gbps": 19.64,
+      "uplinks_paused": 0.411,
+      "spine_to_L0_qmax_kb": 38931,
+      "L0_to_receivers_qmax_kb": 2602,
+      "receivers_in_gbps": 50.884
+     },
+     {
+      "ms": "100-150",
+      "gbps": 41.194,
+      "share": 0.65,
+      "notices": 72765,
+      "marked": 229067,
+      "to_near_spines_gbps": 22.817,
+      "to_far_spines_gbps": 42.389,
+      "uplinks_paused": 0.325,
+      "spine_to_L0_qmax_kb": 30443,
+      "L0_to_receivers_qmax_kb": 1472,
+      "receivers_in_gbps": 48.067
+     },
+     {
+      "ms": "150-200",
+      "gbps": 53.534,
+      "share": 0.845,
+      "notices": 129549,
+      "marked": 298019,
+      "to_near_spines_gbps": 12.66,
+      "to_far_spines_gbps": 21.821,
+      "uplinks_paused": 0.412,
+      "spine_to_L0_qmax_kb": 30738,
+      "L0_to_receivers_qmax_kb": 1016,
+      "receivers_in_gbps": 54.995
+     },
+     {
+      "ms": "200-250",
+      "gbps": 43.169,
+      "share": 0.681,
+      "notices": 75391,
+      "marked": 238075,
+      "to_near_spines_gbps": 24.213,
+      "to_far_spines_gbps": 43.155,
+      "uplinks_paused": 0.326,
+      "spine_to_L0_qmax_kb": 30681,
+      "L0_to_receivers_qmax_kb": 430,
+      "receivers_in_gbps": 48.029
+     },
+     {
+      "ms": "250-300",
+      "gbps": 54.411,
+      "share": 0.859,
+      "notices": 110440,
+      "marked": 303741,
+      "to_near_spines_gbps": 12.98,
+      "to_far_spines_gbps": 22.302,
+      "uplinks_paused": 0.41,
+      "spine_to_L0_qmax_kb": 30695,
+      "L0_to_receivers_qmax_kb": 617,
+      "receivers_in_gbps": 55.727
+     },
+     {
+      "ms": "300-350",
+      "gbps": 42.686,
+      "share": 0.674,
+      "notices": 72197,
+      "marked": 233426,
+      "to_near_spines_gbps": 23.872,
+      "to_far_spines_gbps": 42.333,
+      "uplinks_paused": 0.328,
+      "spine_to_L0_qmax_kb": 30674,
+      "L0_to_receivers_qmax_kb": 398,
+      "receivers_in_gbps": 47.117
+     },
+     {
+      "ms": "350-400",
+      "gbps": 55.017,
+      "share": 0.868,
+      "notices": 108414,
+      "marked": 308660,
+      "to_near_spines_gbps": 13.436,
+      "to_far_spines_gbps": 23.14,
+      "uplinks_paused": 0.407,
+      "spine_to_L0_qmax_kb": 30612,
+      "L0_to_receivers_qmax_kb": 487,
+      "receivers_in_gbps": 56.49
+     },
+     {
+      "ms": "400-450",
+      "gbps": 42.195,
+      "share": 0.666,
+      "notices": 79069,
+      "marked": 229178,
+      "to_near_spines_gbps": 23.582,
+      "to_far_spines_gbps": 41.61,
+      "uplinks_paused": 0.329,
+      "spine_to_L0_qmax_kb": 30520,
+      "L0_to_receivers_qmax_kb": 413,
+      "receivers_in_gbps": 46.42
+     },
+     {
+      "ms": "450-500",
+      "gbps": 55.439,
+      "share": 0.875,
+      "notices": 111233,
+      "marked": 312253,
+      "to_near_spines_gbps": 13.762,
+      "to_far_spines_gbps": 23.754,
+      "uplinks_paused": 0.405,
+      "spine_to_L0_qmax_kb": 30569,
+      "L0_to_receivers_qmax_kb": 501,
+      "receivers_in_gbps": 57.091
+     },
+     {
+      "ms": "500-550",
+      "gbps": 41.775,
+      "share": 0.659,
+      "notices": 76092,
+      "marked": 225815,
+      "to_near_spines_gbps": 23.263,
+      "to_far_spines_gbps": 41.018,
+      "uplinks_paused": 0.33,
+      "spine_to_L0_qmax_kb": 30505,
+      "L0_to_receivers_qmax_kb": 564,
+      "receivers_in_gbps": 45.825
+     },
+     {
+      "ms": "550-600",
+      "gbps": 55.922,
+      "share": 0.882,
+      "notices": 132714,
+      "marked": 315501,
+      "to_near_spines_gbps": 14.022,
+      "to_far_spines_gbps": 24.335,
+      "uplinks_paused": 0.404,
+      "spine_to_L0_qmax_kb": 30500,
+      "L0_to_receivers_qmax_kb": 439,
+      "receivers_in_gbps": 57.612
+     }
+    ],
+    "senders_paused_times": 106117,
+    "senders_paused_ms": 257.4,
+    "paths_one_way_us": [
+     [
+      5005.1,
+      5005.1
+     ]
+    ],
+    "max_reorder_pkts": 16922,
+    "max_gap_pkts": 10899,
+    "delivered_mb": 3573.7,
+    "per_flow_share_100_600": [
+     0.769,
+     0.774,
+     0.768,
+     0.769,
+     0.773,
+     0.756,
+     0.769,
+     0.748
+    ]
+   }
+  },
+  "ports_100_600": {
+   "S0_L0": {
+    "gbps": 16.46,
+    "qmax_kb": 30694,
+    "qmean_of_step_max_kb": 10118,
+    "paused": 0.001
+   },
+   "S1_L0": {
+    "gbps": 16.47,
+    "qmax_kb": 30738,
+    "qmean_of_step_max_kb": 10124,
+    "paused": 0.001
+   },
+   "S2_L0": {
+    "gbps": 9.4,
+    "qmax_kb": 893,
+    "qmean_of_step_max_kb": 282,
+    "paused": 0.008
+   },
+   "S3_L0": {
+    "gbps": 9.4,
+    "qmax_kb": 895,
+    "qmean_of_step_max_kb": 282,
+    "paused": 0.01
+   },
+   "L1_S0": {
+    "gbps": 0.17,
+    "qmax_kb": 1,
+    "qmean_of_step_max_kb": 1,
+    "paused": 0.0
+   },
+   "L1_S1": {
+    "gbps": 0.17,
+    "qmax_kb": 1,
+    "qmean_of_step_max_kb": 1,
+    "paused": 0.0
+   },
+   "L1_S2": {
+    "gbps": 0.17,
+    "qmax_kb": 1,
+    "qmean_of_step_max_kb": 1,
+    "paused": 0.0
+   },
+   "L1_S3": {
+    "gbps": 0.18,
+    "qmax_kb": 1,
+    "qmean_of_step_max_kb": 1,
+    "paused": 0.0
+   },
+   "L2_S0": {
+    "gbps": 8.19,
+    "qmax_kb": 334,
+    "qmean_of_step_max_kb": 95,
+    "paused": 0.586
+   },
+   "L2_S1": {
+    "gbps": 8.19,
+    "qmax_kb": 334,
+    "qmean_of_step_max_kb": 95,
+    "paused": 0.586
+   },
+   "L2_S2": {
+    "gbps": 4.63,
+    "qmax_kb": 334,
+    "qmean_of_step_max_kb": 95,
+    "paused": 0.15
+   },
+   "L2_S3": {
+    "gbps": 4.64,
+    "qmax_kb": 334,
+    "qmean_of_step_max_kb": 95,
+    "paused": 0.151
+   },
+   "L3_S0": {
+    "gbps": 8.1,
+    "qmax_kb": 334,
+    "qmean_of_step_max_kb": 91,
+    "paused": 0.585
+   },
+   "L3_S1": {
+    "gbps": 8.1,
+    "qmax_kb": 334,
+    "qmean_of_step_max_kb": 91,
+    "paused": 0.585
+   },
+   "L3_S2": {
+    "gbps": 4.6,
+    "qmax_kb": 334,
+    "qmean_of_step_max_kb": 92,
+    "paused": 0.149
+   },
+   "L3_S3": {
+    "gbps": 4.59,
+    "qmax_kb": 334,
+    "qmean_of_step_max_kb": 92,
+    "paused": 0.149
+   }
+  }
+ },
+ {
+  "label": "a: only the 4 inside",
+  "run": "P2_1000km_shared385_inside",
+  "goodput_frac": 0.942091753,
+  "groups": {
+   "inside": {
+    "what": "inside the site (servers 4-7, leaf 1)",
+    "flows": 4,
+    "ideal_gbps": 95.057,
+    "steps": [
+     {
+      "ms": "0-50",
+      "gbps": 64.401,
+      "share": 0.678,
+      "notices": 30,
+      "marked": 56,
+      "to_near_spines_gbps": 43.179,
+      "to_far_spines_gbps": 43.215,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 1,
+      "L0_to_receivers_qmax_kb": 130,
+      "receivers_in_gbps": 77.056
+     },
+     {
+      "ms": "50-100",
+      "gbps": 86.257,
+      "share": 0.907,
+      "notices": 25,
+      "marked": 25,
+      "to_near_spines_gbps": 45.371,
+      "to_far_spines_gbps": 45.389,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 1,
+      "L0_to_receivers_qmax_kb": 132,
+      "receivers_in_gbps": 90.755
+     },
+     {
+      "ms": "100-150",
+      "gbps": 89.909,
+      "share": 0.946,
+      "notices": 23,
+      "marked": 35,
+      "to_near_spines_gbps": 47.55,
+      "to_far_spines_gbps": 47.548,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 1,
+      "L0_to_receivers_qmax_kb": 138,
+      "receivers_in_gbps": 94.849
+     },
+     {
+      "ms": "150-200",
+      "gbps": 90.295,
+      "share": 0.95,
+      "notices": 61,
+      "marked": 124,
+      "to_near_spines_gbps": 46.618,
+      "to_far_spines_gbps": 46.602,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 1,
+      "L0_to_receivers_qmax_kb": 155,
+      "receivers_in_gbps": 94.112
+     },
+     {
+      "ms": "200-250",
+      "gbps": 87.726,
+      "share": 0.923,
+      "notices": 27,
+      "marked": 36,
+      "to_near_spines_gbps": 47.006,
+      "to_far_spines_gbps": 47.007,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 1,
+      "L0_to_receivers_qmax_kb": 132,
+      "receivers_in_gbps": 93.142
+     },
+     {
+      "ms": "250-300",
+      "gbps": 89.779,
+      "share": 0.944,
+      "notices": 45,
+      "marked": 67,
+      "to_near_spines_gbps": 47.204,
+      "to_far_spines_gbps": 47.175,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 1,
+      "L0_to_receivers_qmax_kb": 155,
+      "receivers_in_gbps": 94.415
+     },
+     {
+      "ms": "300-350",
+      "gbps": 90.796,
+      "share": 0.955,
+      "notices": 68,
+      "marked": 129,
+      "to_near_spines_gbps": 47.279,
+      "to_far_spines_gbps": 47.297,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 1,
+      "L0_to_receivers_qmax_kb": 178,
+      "receivers_in_gbps": 95.048
+     },
+     {
+      "ms": "350-400",
+      "gbps": 87.279,
+      "share": 0.918,
+      "notices": 82,
+      "marked": 93,
+      "to_near_spines_gbps": 46.251,
+      "to_far_spines_gbps": 46.288,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 1,
+      "L0_to_receivers_qmax_kb": 185,
+      "receivers_in_gbps": 92.166
+     },
+     {
+      "ms": "400-450",
+      "gbps": 87.993,
+      "share": 0.926,
+      "notices": 87,
+      "marked": 148,
+      "to_near_spines_gbps": 46.391,
+      "to_far_spines_gbps": 46.368,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 1,
+      "L0_to_receivers_qmax_kb": 214,
+      "receivers_in_gbps": 92.681
+     },
+     {
+      "ms": "450-500",
+      "gbps": 91.581,
+      "share": 0.963,
+      "notices": 45,
+      "marked": 67,
+      "to_near_spines_gbps": 47.8,
+      "to_far_spines_gbps": 47.798,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 1,
+      "L0_to_receivers_qmax_kb": 154,
+      "receivers_in_gbps": 95.963
+     },
+     {
+      "ms": "500-550",
+      "gbps": 89.388,
+      "share": 0.94,
+      "notices": 47,
+      "marked": 118,
+      "to_near_spines_gbps": 47.444,
+      "to_far_spines_gbps": 47.404,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 1,
+      "L0_to_receivers_qmax_kb": 164,
+      "receivers_in_gbps": 94.448
+     },
+     {
+      "ms": "550-600",
+      "gbps": 90.779,
+      "share": 0.955,
+      "notices": 71,
+      "marked": 89,
+      "to_near_spines_gbps": 47.699,
+      "to_far_spines_gbps": 47.692,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 1,
+      "L0_to_receivers_qmax_kb": 164,
+      "receivers_in_gbps": 95.446
+     }
+    ],
+    "senders_paused_times": 0,
+    "senders_paused_ms": 0.0,
+    "paths_one_way_us": [
+     [
+      10.1,
+      10000.1
+     ]
+    ],
+    "max_reorder_pkts": 29644,
+    "max_gap_pkts": 29644,
+    "delivered_mb": 6538.6,
+    "per_flow_share_100_600": [
+     0.925,
+     0.95,
+     0.935,
+     0.958
+    ]
+   }
+  },
+  "ports_100_600": {
+   "S0_L0": {
+    "gbps": 23.56,
+    "qmax_kb": 1,
+    "qmean_of_step_max_kb": 1,
+    "paused": 0.0
+   },
+   "S1_L0": {
+    "gbps": 23.56,
+    "qmax_kb": 1,
+    "qmean_of_step_max_kb": 1,
+    "paused": 0.0
+   },
+   "S2_L0": {
+    "gbps": 23.55,
+    "qmax_kb": 1,
+    "qmean_of_step_max_kb": 1,
+    "paused": 0.0
+   },
+   "S3_L0": {
+    "gbps": 23.56,
+    "qmax_kb": 1,
+    "qmean_of_step_max_kb": 1,
+    "paused": 0.0
+   },
+   "L1_S0": {
+    "gbps": 23.56,
+    "qmax_kb": 1,
+    "qmean_of_step_max_kb": 1,
+    "paused": 0.0
+   },
+   "L1_S1": {
+    "gbps": 23.56,
+    "qmax_kb": 1,
+    "qmean_of_step_max_kb": 1,
+    "paused": 0.0
+   },
+   "L1_S2": {
+    "gbps": 23.56,
+    "qmax_kb": 1,
+    "qmean_of_step_max_kb": 1,
+    "paused": 0.0
+   },
+   "L1_S3": {
+    "gbps": 23.56,
+    "qmax_kb": 1,
+    "qmean_of_step_max_kb": 1,
+    "paused": 0.0
+   },
+   "L2_S0": {
+    "gbps": 0.0,
+    "qmax_kb": 0,
+    "qmean_of_step_max_kb": 0,
+    "paused": 0.0
+   },
+   "L2_S1": {
+    "gbps": 0.0,
+    "qmax_kb": 0,
+    "qmean_of_step_max_kb": 0,
+    "paused": 0.0
+   },
+   "L2_S2": {
+    "gbps": 0.0,
+    "qmax_kb": 0,
+    "qmean_of_step_max_kb": 0,
+    "paused": 0.0
+   },
+   "L2_S3": {
+    "gbps": 0.0,
+    "qmax_kb": 0,
+    "qmean_of_step_max_kb": 0,
+    "paused": 0.0
+   },
+   "L3_S0": {
+    "gbps": 0.0,
+    "qmax_kb": 0,
+    "qmean_of_step_max_kb": 0,
+    "paused": 0.0
+   },
+   "L3_S1": {
+    "gbps": 0.0,
+    "qmax_kb": 0,
+    "qmean_of_step_max_kb": 0,
+    "paused": 0.0
+   },
+   "L3_S2": {
+    "gbps": 0.0,
+    "qmax_kb": 0,
+    "qmean_of_step_max_kb": 0,
+    "paused": 0.0
+   },
+   "L3_S3": {
+    "gbps": 0.0,
+    "qmax_kb": 0,
+    "qmean_of_step_max_kb": 0,
+    "paused": 0.0
+   }
+  }
+ },
+ {
+  "label": "b: only the 8 from the other site",
+  "run": "P2_1000km_shared385_other",
+  "goodput_frac": 0.5138237312,
+  "groups": {
+   "other": {
+    "what": "from the other site (servers 8-15, leaves 2, 3)",
+    "flows": 8,
+    "ideal_gbps": 95.057,
+    "steps": [
+     {
+      "ms": "0-50",
+      "gbps": 44.244,
+      "share": 0.465,
+      "notices": 60687,
+      "marked": 223564,
+      "to_near_spines_gbps": 24.794,
+      "to_far_spines_gbps": 41.419,
+      "uplinks_paused": 0.353,
+      "spine_to_L0_qmax_kb": 40723,
+      "L0_to_receivers_qmax_kb": 2743,
+      "receivers_in_gbps": 47.868
+     },
+     {
+      "ms": "50-100",
+      "gbps": 56.376,
+      "share": 0.593,
+      "notices": 104319,
+      "marked": 321905,
+      "to_near_spines_gbps": 14.645,
+      "to_far_spines_gbps": 25.623,
+      "uplinks_paused": 0.4,
+      "spine_to_L0_qmax_kb": 30800,
+      "L0_to_receivers_qmax_kb": 349,
+      "receivers_in_gbps": 58.282
+     },
+     {
+      "ms": "100-150",
+      "gbps": 41.297,
+      "share": 0.434,
+      "notices": 76281,
+      "marked": 218863,
+      "to_near_spines_gbps": 22.648,
+      "to_far_spines_gbps": 39.741,
+      "uplinks_paused": 0.336,
+      "spine_to_L0_qmax_kb": 30711,
+      "L0_to_receivers_qmax_kb": 311,
+      "receivers_in_gbps": 44.42
+     },
+     {
+      "ms": "150-200",
+      "gbps": 56.395,
+      "share": 0.593,
+      "notices": 110663,
+      "marked": 322774,
+      "to_near_spines_gbps": 14.83,
+      "to_far_spines_gbps": 25.946,
+      "uplinks_paused": 0.401,
+      "spine_to_L0_qmax_kb": 30696,
+      "L0_to_receivers_qmax_kb": 384,
+      "receivers_in_gbps": 58.463
+     },
+     {
+      "ms": "200-250",
+      "gbps": 41.279,
+      "share": 0.434,
+      "notices": 79793,
+      "marked": 216936,
+      "to_near_spines_gbps": 22.389,
+      "to_far_spines_gbps": 39.194,
+      "uplinks_paused": 0.337,
+      "spine_to_L0_qmax_kb": 30746,
+      "L0_to_receivers_qmax_kb": 345,
+      "receivers_in_gbps": 44.193
+     },
+     {
+      "ms": "250-300",
+      "gbps": 56.429,
+      "share": 0.594,
+      "notices": 103864,
+      "marked": 324771,
+      "to_near_spines_gbps": 15.11,
+      "to_far_spines_gbps": 26.548,
+      "uplinks_paused": 0.4,
+      "spine_to_L0_qmax_kb": 30707,
+      "L0_to_receivers_qmax_kb": 330,
+      "receivers_in_gbps": 58.749
+     },
+     {
+      "ms": "300-350",
+      "gbps": 41.301,
+      "share": 0.434,
+      "notices": 77038,
+      "marked": 215557,
+      "to_near_spines_gbps": 22.122,
+      "to_far_spines_gbps": 38.589,
+      "uplinks_paused": 0.338,
+      "spine_to_L0_qmax_kb": 30666,
+      "L0_to_receivers_qmax_kb": 451,
+      "receivers_in_gbps": 43.902
+     },
+     {
+      "ms": "350-400",
+      "gbps": 56.402,
+      "share": 0.593,
+      "notices": 103828,
+      "marked": 326128,
+      "to_near_spines_gbps": 15.393,
+      "to_far_spines_gbps": 27.024,
+      "uplinks_paused": 0.398,
+      "spine_to_L0_qmax_kb": 30669,
+      "L0_to_receivers_qmax_kb": 306,
+      "receivers_in_gbps": 59.002
+     },
+     {
+      "ms": "400-450",
+      "gbps": 41.26,
+      "share": 0.434,
+      "notices": 99366,
+      "marked": 213898,
+      "to_near_spines_gbps": 21.866,
+      "to_far_spines_gbps": 38.08,
+      "uplinks_paused": 0.339,
+      "spine_to_L0_qmax_kb": 30620,
+      "L0_to_receivers_qmax_kb": 265,
+      "receivers_in_gbps": 43.621
+     },
+     {
+      "ms": "450-500",
+      "gbps": 56.416,
+      "share": 0.593,
+      "notices": 102881,
+      "marked": 327576,
+      "to_near_spines_gbps": 15.641,
+      "to_far_spines_gbps": 27.531,
+      "uplinks_paused": 0.397,
+      "spine_to_L0_qmax_kb": 30620,
+      "L0_to_receivers_qmax_kb": 302,
+      "receivers_in_gbps": 59.245
+     },
+     {
+      "ms": "500-550",
+      "gbps": 41.219,
+      "share": 0.434,
+      "notices": 78643,
+      "marked": 212439,
+      "to_near_spines_gbps": 21.597,
+      "to_far_spines_gbps": 37.549,
+      "uplinks_paused": 0.34,
+      "spine_to_L0_qmax_kb": 30571,
+      "L0_to_receivers_qmax_kb": 291,
+      "receivers_in_gbps": 43.324
+     },
+     {
+      "ms": "550-600",
+      "gbps": 56.397,
+      "share": 0.593,
+      "notices": 104229,
+      "marked": 328823,
+      "to_near_spines_gbps": 15.851,
+      "to_far_spines_gbps": 27.975,
+      "uplinks_paused": 0.396,
+      "spine_to_L0_qmax_kb": 30560,
+      "L0_to_receivers_qmax_kb": 337,
+      "receivers_in_gbps": 59.485
+     }
+    ],
+    "senders_paused_times": 117386,
+    "senders_paused_ms": 267.4,
+    "paths_one_way_us": [
+     [
+      5005.1,
+      5005.1
+     ]
+    ],
+    "max_reorder_pkts": 17204,
+    "max_gap_pkts": 10997,
+    "delivered_mb": 3681.5,
+    "per_flow_share_100_600": [
+     0.516,
+     0.517,
+     0.515,
+     0.515,
+     0.515,
+     0.506,
+     0.515,
+     0.511
+    ]
+   }
+  },
+  "ports_100_600": {
+   "S0_L0": {
+    "gbps": 16.34,
+    "qmax_kb": 30696,
+    "qmean_of_step_max_kb": 10149,
+    "paused": 0.0
+   },
+   "S1_L0": {
+    "gbps": 16.35,
+    "qmax_kb": 30746,
+    "qmean_of_step_max_kb": 10164,
+    "paused": 0.0
+   },
+   "S2_L0": {
+    "gbps": 9.37,
+    "qmax_kb": 835,
+    "qmean_of_step_max_kb": 276,
+    "paused": 0.0
+   },
+   "S3_L0": {
+    "gbps": 9.37,
+    "qmax_kb": 835,
+    "qmean_of_step_max_kb": 276,
+    "paused": 0.0
+   },
+   "L1_S0": {
+    "gbps": 0.0,
+    "qmax_kb": 0,
+    "qmean_of_step_max_kb": 0,
+    "paused": 0.0
+   },
+   "L1_S1": {
+    "gbps": 0.0,
+    "qmax_kb": 0,
+    "qmean_of_step_max_kb": 0,
+    "paused": 0.0
+   },
+   "L1_S2": {
+    "gbps": 0.0,
+    "qmax_kb": 0,
+    "qmean_of_step_max_kb": 0,
+    "paused": 0.0
+   },
+   "L1_S3": {
+    "gbps": 0.0,
+    "qmax_kb": 0,
+    "qmean_of_step_max_kb": 0,
+    "paused": 0.0
+   },
+   "L2_S0": {
+    "gbps": 8.23,
+    "qmax_kb": 334,
+    "qmean_of_step_max_kb": 95,
+    "paused": 0.587
+   },
+   "L2_S1": {
+    "gbps": 8.23,
+    "qmax_kb": 334,
+    "qmean_of_step_max_kb": 95,
+    "paused": 0.588
+   },
+   "L2_S2": {
+    "gbps": 4.7,
+    "qmax_kb": 334,
+    "qmean_of_step_max_kb": 95,
+    "paused": 0.15
+   },
+   "L2_S3": {
+    "gbps": 4.69,
+    "qmax_kb": 334,
+    "qmean_of_step_max_kb": 95,
+    "paused": 0.15
+   },
+   "L3_S0": {
+    "gbps": 8.18,
+    "qmax_kb": 334,
+    "qmean_of_step_max_kb": 93,
+    "paused": 0.586
+   },
+   "L3_S1": {
+    "gbps": 8.18,
+    "qmax_kb": 334,
+    "qmean_of_step_max_kb": 93,
+    "paused": 0.587
+   },
+   "L3_S2": {
+    "gbps": 4.67,
+    "qmax_kb": 334,
+    "qmean_of_step_max_kb": 94,
+    "paused": 0.149
+   },
+   "L3_S3": {
+    "gbps": 4.68,
+    "qmax_kb": 334,
+    "qmean_of_step_max_kb": 94,
+    "paused": 0.149
+   }
+  }
+ },
+ {
+  "label": "c: ccMode dctcp",
+  "run": "P2_1000km_shared385_dctcp",
+  "goodput_frac": 0.800845015,
+  "groups": {
+   "inside": {
+    "what": "inside the site (servers 4-7, leaf 1)",
+    "flows": 4,
+    "ideal_gbps": 31.686,
+    "steps": [
+     {
+      "ms": "0-50",
+      "gbps": 19.1,
+      "share": 0.603,
+      "notices": 29029,
+      "marked": 82730,
+      "to_near_spines_gbps": 10.146,
+      "to_far_spines_gbps": 14.592,
+      "uplinks_paused": 0.486,
+      "spine_to_L0_qmax_kb": 35274,
+      "L0_to_receivers_qmax_kb": 2672,
+      "receivers_in_gbps": 69.276
+     },
+     {
+      "ms": "50-100",
+      "gbps": 13.183,
+      "share": 0.416,
+      "notices": 10276,
+      "marked": 12569,
+      "to_near_spines_gbps": 6.788,
+      "to_far_spines_gbps": 5.389,
+      "uplinks_paused": 0.052,
+      "spine_to_L0_qmax_kb": 5653,
+      "L0_to_receivers_qmax_kb": 541,
+      "receivers_in_gbps": 49.741
+     },
+     {
+      "ms": "100-150",
+      "gbps": 19.799,
+      "share": 0.625,
+      "notices": 6765,
+      "marked": 15237,
+      "to_near_spines_gbps": 10.445,
+      "to_far_spines_gbps": 10.524,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 1059,
+      "L0_to_receivers_qmax_kb": 1079,
+      "receivers_in_gbps": 83.868
+     },
+     {
+      "ms": "150-200",
+      "gbps": 16.75,
+      "share": 0.529,
+      "notices": 3623,
+      "marked": 12859,
+      "to_near_spines_gbps": 8.835,
+      "to_far_spines_gbps": 8.861,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 1235,
+      "L0_to_receivers_qmax_kb": 800,
+      "receivers_in_gbps": 87.357
+     },
+     {
+      "ms": "200-250",
+      "gbps": 15.394,
+      "share": 0.486,
+      "notices": 3821,
+      "marked": 17704,
+      "to_near_spines_gbps": 8.644,
+      "to_far_spines_gbps": 8.794,
+      "uplinks_paused": 0.004,
+      "spine_to_L0_qmax_kb": 2128,
+      "L0_to_receivers_qmax_kb": 648,
+      "receivers_in_gbps": 85.744
+     },
+     {
+      "ms": "250-300",
+      "gbps": 15.375,
+      "share": 0.485,
+      "notices": 14904,
+      "marked": 24923,
+      "to_near_spines_gbps": 7.149,
+      "to_far_spines_gbps": 6.977,
+      "uplinks_paused": 0.009,
+      "spine_to_L0_qmax_kb": 1749,
+      "L0_to_receivers_qmax_kb": 1031,
+      "receivers_in_gbps": 67.973
+     },
+     {
+      "ms": "300-350",
+      "gbps": 18.085,
+      "share": 0.571,
+      "notices": 9166,
+      "marked": 40606,
+      "to_near_spines_gbps": 10.625,
+      "to_far_spines_gbps": 10.74,
+      "uplinks_paused": 0.005,
+      "spine_to_L0_qmax_kb": 1858,
+      "L0_to_receivers_qmax_kb": 360,
+      "receivers_in_gbps": 86.621
+     },
+     {
+      "ms": "350-400",
+      "gbps": 18.24,
+      "share": 0.576,
+      "notices": 14806,
+      "marked": 19077,
+      "to_near_spines_gbps": 9.213,
+      "to_far_spines_gbps": 9.3,
+      "uplinks_paused": 0.003,
+      "spine_to_L0_qmax_kb": 3136,
+      "L0_to_receivers_qmax_kb": 151,
+      "receivers_in_gbps": 73.531
+     },
+     {
+      "ms": "400-450",
+      "gbps": 20.888,
+      "share": 0.659,
+      "notices": 28339,
+      "marked": 69054,
+      "to_near_spines_gbps": 10.414,
+      "to_far_spines_gbps": 11.335,
+      "uplinks_paused": 0.027,
+      "spine_to_L0_qmax_kb": 2397,
+      "L0_to_receivers_qmax_kb": 607,
+      "receivers_in_gbps": 82.153
+     },
+     {
+      "ms": "450-500",
+      "gbps": 16.197,
+      "share": 0.511,
+      "notices": 4177,
+      "marked": 7869,
+      "to_near_spines_gbps": 8.661,
+      "to_far_spines_gbps": 8.687,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 1810,
+      "L0_to_receivers_qmax_kb": 201,
+      "receivers_in_gbps": 83.783
+     },
+     {
+      "ms": "500-550",
+      "gbps": 19.401,
+      "share": 0.612,
+      "notices": 26772,
+      "marked": 65853,
+      "to_near_spines_gbps": 9.252,
+      "to_far_spines_gbps": 10.408,
+      "uplinks_paused": 0.079,
+      "spine_to_L0_qmax_kb": 7265,
+      "L0_to_receivers_qmax_kb": 1037,
+      "receivers_in_gbps": 80.474
+     },
+     {
+      "ms": "550-600",
+      "gbps": 13.874,
+      "share": 0.438,
+      "notices": 9177,
+      "marked": 11596,
+      "to_near_spines_gbps": 6.976,
+      "to_far_spines_gbps": 7.271,
+      "uplinks_paused": 0.019,
+      "spine_to_L0_qmax_kb": 6715,
+      "L0_to_receivers_qmax_kb": 78,
+      "receivers_in_gbps": 69.367
+     }
+    ],
+    "senders_paused_times": 1693,
+    "senders_paused_ms": 81.0,
+    "paths_one_way_us": [
+     [
+      10.1,
+      10000.1
+     ]
+    ],
+    "max_reorder_pkts": 23849,
+    "max_gap_pkts": 9172,
+    "delivered_mb": 1289.3,
+    "per_flow_share_100_600": [
+     0.542,
+     0.54,
+     0.555,
+     0.56
+    ]
+   },
+   "other": {
+    "what": "from the other site (servers 8-15, leaves 2, 3)",
+    "flows": 8,
+    "ideal_gbps": 63.371,
+    "steps": [
+     {
+      "ms": "0-50",
+      "gbps": 44.698,
+      "share": 0.705,
+      "notices": 63570,
+      "marked": 257334,
+      "to_near_spines_gbps": 22.347,
+      "to_far_spines_gbps": 26.898,
+      "uplinks_paused": 0.498,
+      "spine_to_L0_qmax_kb": 35274,
+      "L0_to_receivers_qmax_kb": 2672,
+      "receivers_in_gbps": 69.276
+     },
+     {
+      "ms": "50-100",
+      "gbps": 34.754,
+      "share": 0.548,
+      "notices": 8145,
+      "marked": 13524,
+      "to_near_spines_gbps": 19.176,
+      "to_far_spines_gbps": 20.576,
+      "uplinks_paused": 0.045,
+      "spine_to_L0_qmax_kb": 5653,
+      "L0_to_receivers_qmax_kb": 541,
+      "receivers_in_gbps": 49.741
+     },
+     {
+      "ms": "100-150",
+      "gbps": 59.883,
+      "share": 0.945,
+      "notices": 18662,
+      "marked": 46317,
+      "to_near_spines_gbps": 31.673,
+      "to_far_spines_gbps": 32.109,
+      "uplinks_paused": 0.004,
+      "spine_to_L0_qmax_kb": 1059,
+      "L0_to_receivers_qmax_kb": 1079,
+      "receivers_in_gbps": 83.868
+     },
+     {
+      "ms": "150-200",
+      "gbps": 66.245,
+      "share": 1.045,
+      "notices": 14356,
+      "marked": 54815,
+      "to_near_spines_gbps": 35.391,
+      "to_far_spines_gbps": 34.56,
+      "uplinks_paused": 0.014,
+      "spine_to_L0_qmax_kb": 1235,
+      "L0_to_receivers_qmax_kb": 800,
+      "receivers_in_gbps": 87.357
+     },
+     {
+      "ms": "200-250",
+      "gbps": 65.147,
+      "share": 1.028,
+      "notices": 13832,
+      "marked": 70575,
+      "to_near_spines_gbps": 34.603,
+      "to_far_spines_gbps": 34.821,
+      "uplinks_paused": 0.004,
+      "spine_to_L0_qmax_kb": 2128,
+      "L0_to_receivers_qmax_kb": 648,
+      "receivers_in_gbps": 85.744
+     },
+     {
+      "ms": "250-300",
+      "gbps": 50.568,
+      "share": 0.798,
+      "notices": 41229,
+      "marked": 99553,
+      "to_near_spines_gbps": 27.769,
+      "to_far_spines_gbps": 23.628,
+      "uplinks_paused": 0.113,
+      "spine_to_L0_qmax_kb": 1749,
+      "L0_to_receivers_qmax_kb": 1031,
+      "receivers_in_gbps": 67.973
+     },
+     {
+      "ms": "300-350",
+      "gbps": 59.765,
+      "share": 0.943,
+      "notices": 30503,
+      "marked": 127977,
+      "to_near_spines_gbps": 36.15,
+      "to_far_spines_gbps": 29.981,
+      "uplinks_paused": 0.152,
+      "spine_to_L0_qmax_kb": 1858,
+      "L0_to_receivers_qmax_kb": 360,
+      "receivers_in_gbps": 86.621
+     },
+     {
+      "ms": "350-400",
+      "gbps": 55.379,
+      "share": 0.874,
+      "notices": 15014,
+      "marked": 69935,
+      "to_near_spines_gbps": 28.963,
+      "to_far_spines_gbps": 27.662,
+      "uplinks_paused": 0.029,
+      "spine_to_L0_qmax_kb": 3136,
+      "L0_to_receivers_qmax_kb": 151,
+      "receivers_in_gbps": 73.531
+     },
+     {
+      "ms": "400-450",
+      "gbps": 56.852,
+      "share": 0.897,
+      "notices": 54472,
+      "marked": 239022,
+      "to_near_spines_gbps": 34.112,
+      "to_far_spines_gbps": 26.286,
+      "uplinks_paused": 0.209,
+      "spine_to_L0_qmax_kb": 2397,
+      "L0_to_receivers_qmax_kb": 607,
+      "receivers_in_gbps": 82.153
+     },
+     {
+      "ms": "450-500",
+      "gbps": 63.671,
+      "share": 1.005,
+      "notices": 23637,
+      "marked": 34270,
+      "to_near_spines_gbps": 34.584,
+      "to_far_spines_gbps": 32.743,
+      "uplinks_paused": 0.021,
+      "spine_to_L0_qmax_kb": 1810,
+      "L0_to_receivers_qmax_kb": 201,
+      "receivers_in_gbps": 83.783
+     },
+     {
+      "ms": "500-550",
+      "gbps": 57.181,
+      "share": 0.902,
+      "notices": 60186,
+      "marked": 265733,
+      "to_near_spines_gbps": 31.977,
+      "to_far_spines_gbps": 24.225,
+      "uplinks_paused": 0.262,
+      "spine_to_L0_qmax_kb": 7265,
+      "L0_to_receivers_qmax_kb": 1037,
+      "receivers_in_gbps": 80.474
+     },
+     {
+      "ms": "550-600",
+      "gbps": 52.543,
+      "share": 0.829,
+      "notices": 36040,
+      "marked": 65126,
+      "to_near_spines_gbps": 30.865,
+      "to_far_spines_gbps": 27.469,
+      "uplinks_paused": 0.092,
+      "spine_to_L0_qmax_kb": 6715,
+      "L0_to_receivers_qmax_kb": 78,
+      "receivers_in_gbps": 69.367
+     }
+    ],
+    "senders_paused_times": 17617,
+    "senders_paused_ms": 287.0,
+    "paths_one_way_us": [
+     [
+      5005.1,
+      5005.1
+     ]
+    ],
+    "max_reorder_pkts": 10732,
+    "max_gap_pkts": 7533,
+    "delivered_mb": 4166.9,
+    "per_flow_share_100_600": [
+     0.927,
+     0.933,
+     0.921,
+     0.93,
+     0.996,
+     0.871,
+     0.967,
+     0.867
+    ]
+   }
+  },
+  "ports_100_600": {
+   "S0_L0": {
+    "gbps": 19.03,
+    "qmax_kb": 6715,
+    "qmean_of_step_max_kb": 397,
+    "paused": 0.001
+   },
+   "S1_L0": {
+    "gbps": 19.24,
+    "qmax_kb": 7265,
+    "qmean_of_step_max_kb": 370,
+    "paused": 0.001
+   },
+   "S2_L0": {
+    "gbps": 20.98,
+    "qmax_kb": 1504,
+    "qmean_of_step_max_kb": 287,
+    "paused": 0.004
+   },
+   "S3_L0": {
+    "gbps": 20.91,
+    "qmax_kb": 1641,
+    "qmean_of_step_max_kb": 282,
+    "paused": 0.005
+   },
+   "L1_S0": {
+    "gbps": 4.51,
+    "qmax_kb": 1,
+    "qmean_of_step_max_kb": 1,
+    "paused": 0.025
+   },
+   "L1_S1": {
+    "gbps": 4.51,
+    "qmax_kb": 1,
+    "qmean_of_step_max_kb": 1,
+    "paused": 0.023
+   },
+   "L1_S2": {
+    "gbps": 4.66,
+    "qmax_kb": 1,
+    "qmean_of_step_max_kb": 1,
+    "paused": 0.004
+   },
+   "L1_S3": {
+    "gbps": 4.63,
+    "qmax_kb": 1,
+    "qmean_of_step_max_kb": 1,
+    "paused": 0.006
+   },
+   "L2_S0": {
+    "gbps": 7.5,
+    "qmax_kb": 335,
+    "qmean_of_step_max_kb": 29,
+    "paused": 0.125
+   },
+   "L2_S1": {
+    "gbps": 7.63,
+    "qmax_kb": 336,
+    "qmean_of_step_max_kb": 28,
+    "paused": 0.109
+   },
+   "L2_S2": {
+    "gbps": 8.37,
+    "qmax_kb": 335,
+    "qmean_of_step_max_kb": 28,
+    "paused": 0.067
+   },
+   "L2_S3": {
+    "gbps": 8.34,
+    "qmax_kb": 336,
+    "qmean_of_step_max_kb": 28,
+    "paused": 0.067
+   },
+   "L3_S0": {
+    "gbps": 7.07,
+    "qmax_kb": 343,
+    "qmean_of_step_max_kb": 27,
+    "paused": 0.122
+   },
+   "L3_S1": {
+    "gbps": 7.15,
+    "qmax_kb": 344,
+    "qmean_of_step_max_kb": 29,
+    "paused": 0.107
+   },
+   "L3_S2": {
+    "gbps": 7.95,
+    "qmax_kb": 343,
+    "qmean_of_step_max_kb": 27,
+    "paused": 0.061
+   },
+   "L3_S3": {
+    "gbps": 7.94,
+    "qmax_kb": 344,
+    "qmean_of_step_max_kb": 27,
+    "paused": 0.062
+   }
+  }
+ },
+ {
+  "label": "d: routing ecmp",
+  "run": "P2_1000km_shared385_ecmp",
+  "goodput_frac": 0.4823968723,
+  "groups": {
+   "inside": {
+    "what": "inside the site (servers 4-7, leaf 1)",
+    "flows": 4,
+    "ideal_gbps": 31.686,
+    "steps": [
+     {
+      "ms": "0-50",
+      "gbps": 24.447,
+      "share": 0.772,
+      "notices": 62470,
+      "marked": 92419,
+      "to_near_spines_gbps": 16.666,
+      "to_far_spines_gbps": 10.337,
+      "uplinks_paused": 0.15,
+      "spine_to_L0_qmax_kb": 29856,
+      "L0_to_receivers_qmax_kb": 9781,
+      "receivers_in_gbps": 56.984
+     },
+     {
+      "ms": "50-100",
+      "gbps": 21.992,
+      "share": 0.694,
+      "notices": 83357,
+      "marked": 77357,
+      "to_near_spines_gbps": 15.378,
+      "to_far_spines_gbps": 10.178,
+      "uplinks_paused": 0.08,
+      "spine_to_L0_qmax_kb": 22562,
+      "L0_to_receivers_qmax_kb": 7404,
+      "receivers_in_gbps": 46.672
+     },
+     {
+      "ms": "100-150",
+      "gbps": 20.399,
+      "share": 0.644,
+      "notices": 97484,
+      "marked": 82015,
+      "to_near_spines_gbps": 12.705,
+      "to_far_spines_gbps": 7.84,
+      "uplinks_paused": 0.089,
+      "spine_to_L0_qmax_kb": 20248,
+      "L0_to_receivers_qmax_kb": 11132,
+      "receivers_in_gbps": 47.167
+     },
+     {
+      "ms": "150-200",
+      "gbps": 17.477,
+      "share": 0.552,
+      "notices": 87083,
+      "marked": 85672,
+      "to_near_spines_gbps": 10.621,
+      "to_far_spines_gbps": 6.605,
+      "uplinks_paused": 0.157,
+      "spine_to_L0_qmax_kb": 22968,
+      "L0_to_receivers_qmax_kb": 10750,
+      "receivers_in_gbps": 44.4
+     },
+     {
+      "ms": "200-250",
+      "gbps": 19.426,
+      "share": 0.613,
+      "notices": 66250,
+      "marked": 76210,
+      "to_near_spines_gbps": 11.161,
+      "to_far_spines_gbps": 8.253,
+      "uplinks_paused": 0.122,
+      "spine_to_L0_qmax_kb": 20308,
+      "L0_to_receivers_qmax_kb": 9731,
+      "receivers_in_gbps": 46.956
+     },
+     {
+      "ms": "250-300",
+      "gbps": 17.439,
+      "share": 0.55,
+      "notices": 68441,
+      "marked": 59567,
+      "to_near_spines_gbps": 12.434,
+      "to_far_spines_gbps": 7.267,
+      "uplinks_paused": 0.049,
+      "spine_to_L0_qmax_kb": 5334,
+      "L0_to_receivers_qmax_kb": 7550,
+      "receivers_in_gbps": 43.312
+     },
+     {
+      "ms": "300-350",
+      "gbps": 18.417,
+      "share": 0.581,
+      "notices": 60441,
+      "marked": 64556,
+      "to_near_spines_gbps": 12.55,
+      "to_far_spines_gbps": 7.633,
+      "uplinks_paused": 0.065,
+      "spine_to_L0_qmax_kb": 7354,
+      "L0_to_receivers_qmax_kb": 4630,
+      "receivers_in_gbps": 45.359
+     },
+     {
+      "ms": "350-400",
+      "gbps": 17.941,
+      "share": 0.566,
+      "notices": 73469,
+      "marked": 61199,
+      "to_near_spines_gbps": 12.501,
+      "to_far_spines_gbps": 5.913,
+      "uplinks_paused": 0.097,
+      "spine_to_L0_qmax_kb": 10896,
+      "L0_to_receivers_qmax_kb": 4007,
+      "receivers_in_gbps": 40.856
+     },
+     {
+      "ms": "400-450",
+      "gbps": 24.384,
+      "share": 0.77,
+      "notices": 42658,
+      "marked": 43701,
+      "to_near_spines_gbps": 12.627,
+      "to_far_spines_gbps": 13.611,
+      "uplinks_paused": 0.026,
+      "spine_to_L0_qmax_kb": 2053,
+      "L0_to_receivers_qmax_kb": 669,
+      "receivers_in_gbps": 56.182
+     },
+     {
+      "ms": "450-500",
+      "gbps": 19.468,
+      "share": 0.614,
+      "notices": 61913,
+      "marked": 60870,
+      "to_near_spines_gbps": 11.609,
+      "to_far_spines_gbps": 8.751,
+      "uplinks_paused": 0.058,
+      "spine_to_L0_qmax_kb": 6212,
+      "L0_to_receivers_qmax_kb": 1258,
+      "receivers_in_gbps": 47.983
+     },
+     {
+      "ms": "500-550",
+      "gbps": 23.624,
+      "share": 0.746,
+      "notices": 56773,
+      "marked": 58798,
+      "to_near_spines_gbps": 11.826,
+      "to_far_spines_gbps": 11.347,
+      "uplinks_paused": 0.057,
+      "spine_to_L0_qmax_kb": 8580,
+      "L0_to_receivers_qmax_kb": 1273,
+      "receivers_in_gbps": 56.23
+     },
+     {
+      "ms": "550-600",
+      "gbps": 20.651,
+      "share": 0.652,
+      "notices": 48977,
+      "marked": 49604,
+      "to_near_spines_gbps": 12.12,
+      "to_far_spines_gbps": 11.574,
+      "uplinks_paused": 0.038,
+      "spine_to_L0_qmax_kb": 1845,
+      "L0_to_receivers_qmax_kb": 916,
+      "receivers_in_gbps": 53.953
+     }
+    ],
+    "senders_paused_times": 3216,
+    "senders_paused_ms": 77.0,
+    "paths_one_way_us": [
+     [
+      10.1,
+      10000.1
+     ]
+    ],
+    "max_reorder_pkts": 0,
+    "max_gap_pkts": 0,
+    "delivered_mb": 1535.4,
+    "per_flow_share_100_600": [
+     0.183,
+     1.099,
+     0.16,
+     1.073
+    ]
+   },
+   "other": {
+    "what": "from the other site (servers 8-15, leaves 2, 3)",
+    "flows": 8,
+    "ideal_gbps": 63.371,
+    "steps": [
+     {
+      "ms": "0-50",
+      "gbps": 28.8,
+      "share": 0.454,
+      "notices": 156160,
+      "marked": 173996,
+      "to_near_spines_gbps": 13.311,
+      "to_far_spines_gbps": 19.258,
+      "uplinks_paused": 0.149,
+      "spine_to_L0_qmax_kb": 29856,
+      "L0_to_receivers_qmax_kb": 9781,
+      "receivers_in_gbps": 56.984
+     },
+     {
+      "ms": "50-100",
+      "gbps": 23.293,
+      "share": 0.368,
+      "notices": 145131,
+      "marked": 141810,
+      "to_near_spines_gbps": 12.141,
+      "to_far_spines_gbps": 17.214,
+      "uplinks_paused": 0.206,
+      "spine_to_L0_qmax_kb": 22562,
+      "L0_to_receivers_qmax_kb": 7404,
+      "receivers_in_gbps": 46.672
+     },
+     {
+      "ms": "100-150",
+      "gbps": 24.299,
+      "share": 0.383,
+      "notices": 158540,
+      "marked": 146166,
+      "to_near_spines_gbps": 13.18,
+      "to_far_spines_gbps": 10.333,
+      "uplinks_paused": 0.204,
+      "spine_to_L0_qmax_kb": 20248,
+      "L0_to_receivers_qmax_kb": 11132,
+      "receivers_in_gbps": 47.167
+     },
+     {
+      "ms": "150-200",
+      "gbps": 24.866,
+      "share": 0.392,
+      "notices": 132145,
+      "marked": 139701,
+      "to_near_spines_gbps": 12.747,
+      "to_far_spines_gbps": 12.549,
+      "uplinks_paused": 0.177,
+      "spine_to_L0_qmax_kb": 22968,
+      "L0_to_receivers_qmax_kb": 10750,
+      "receivers_in_gbps": 44.4
+     },
+     {
+      "ms": "200-250",
+      "gbps": 24.032,
+      "share": 0.379,
+      "notices": 129638,
+      "marked": 130856,
+      "to_near_spines_gbps": 12.202,
+      "to_far_spines_gbps": 12.785,
+      "uplinks_paused": 0.156,
+      "spine_to_L0_qmax_kb": 20308,
+      "L0_to_receivers_qmax_kb": 9731,
+      "receivers_in_gbps": 46.956
+     },
+     {
+      "ms": "250-300",
+      "gbps": 24.765,
+      "share": 0.391,
+      "notices": 122687,
+      "marked": 128360,
+      "to_near_spines_gbps": 12.327,
+      "to_far_spines_gbps": 12.76,
+      "uplinks_paused": 0.117,
+      "spine_to_L0_qmax_kb": 5334,
+      "L0_to_receivers_qmax_kb": 7550,
+      "receivers_in_gbps": 43.312
+     },
+     {
+      "ms": "300-350",
+      "gbps": 24.218,
+      "share": 0.382,
+      "notices": 114340,
+      "marked": 110733,
+      "to_near_spines_gbps": 12.698,
+      "to_far_spines_gbps": 12.617,
+      "uplinks_paused": 0.098,
+      "spine_to_L0_qmax_kb": 7354,
+      "L0_to_receivers_qmax_kb": 4630,
+      "receivers_in_gbps": 45.359
+     },
+     {
+      "ms": "350-400",
+      "gbps": 21.52,
+      "share": 0.34,
+      "notices": 95654,
+      "marked": 82680,
+      "to_near_spines_gbps": 11.446,
+      "to_far_spines_gbps": 12.32,
+      "uplinks_paused": 0.071,
+      "spine_to_L0_qmax_kb": 10896,
+      "L0_to_receivers_qmax_kb": 4007,
+      "receivers_in_gbps": 40.856
+     },
+     {
+      "ms": "400-450",
+      "gbps": 28.956,
+      "share": 0.457,
+      "notices": 50780,
+      "marked": 51652,
+      "to_near_spines_gbps": 18.615,
+      "to_far_spines_gbps": 12.316,
+      "uplinks_paused": 0.053,
+      "spine_to_L0_qmax_kb": 2053,
+      "L0_to_receivers_qmax_kb": 669,
+      "receivers_in_gbps": 56.182
+     },
+     {
+      "ms": "450-500",
+      "gbps": 26.21,
+      "share": 0.414,
+      "notices": 64956,
+      "marked": 64083,
+      "to_near_spines_gbps": 14.719,
+      "to_far_spines_gbps": 12.308,
+      "uplinks_paused": 0.064,
+      "spine_to_L0_qmax_kb": 6212,
+      "L0_to_receivers_qmax_kb": 1258,
+      "receivers_in_gbps": 47.983
+     },
+     {
+      "ms": "500-550",
+      "gbps": 29.824,
+      "share": 0.471,
+      "notices": 64870,
+      "marked": 66035,
+      "to_near_spines_gbps": 18.103,
+      "to_far_spines_gbps": 12.462,
+      "uplinks_paused": 0.064,
+      "spine_to_L0_qmax_kb": 8580,
+      "L0_to_receivers_qmax_kb": 1273,
+      "receivers_in_gbps": 56.23
+     },
+     {
+      "ms": "550-600",
+      "gbps": 30.66,
+      "share": 0.484,
+      "notices": 55253,
+      "marked": 54082,
+      "to_near_spines_gbps": 19.589,
+      "to_far_spines_gbps": 12.56,
+      "uplinks_paused": 0.051,
+      "spine_to_L0_qmax_kb": 1845,
+      "L0_to_receivers_qmax_kb": 916,
+      "receivers_in_gbps": 53.953
+     }
+    ],
+    "senders_paused_times": 38019,
+    "senders_paused_ms": 443.9,
+    "paths_one_way_us": [
+     [
+      5005.1,
+      5005.1
+     ]
+    ],
+    "max_reorder_pkts": 0,
+    "max_gap_pkts": 0,
+    "delivered_mb": 1946.4,
+    "per_flow_share_100_600": [
+     0.738,
+     0.134,
+     0.145,
+     0.419,
+     0.696,
+     0.247,
+     0.338,
+     0.558
+    ]
+   }
+  },
+  "ports_100_600": {
+   "S0_L0": {
+    "gbps": 15.67,
+    "qmax_kb": 20248,
+    "qmean_of_step_max_kb": 1313,
+    "paused": 0.0
+   },
+   "S1_L0": {
+    "gbps": 9.16,
+    "qmax_kb": 478,
+    "qmean_of_step_max_kb": 188,
+    "paused": 0.114
+   },
+   "S2_L0": {
+    "gbps": 8.96,
+    "qmax_kb": 22968,
+    "qmean_of_step_max_kb": 1725,
+    "paused": 0.16
+   },
+   "S3_L0": {
+    "gbps": 14.57,
+    "qmax_kb": 866,
+    "qmean_of_step_max_kb": 271,
+    "paused": 0.173
+   },
+   "L1_S0": {
+    "gbps": 2.86,
+    "qmax_kb": 1,
+    "qmean_of_step_max_kb": 1,
+    "paused": 0.0
+   },
+   "L1_S1": {
+    "gbps": 9.16,
+    "qmax_kb": 444,
+    "qmean_of_step_max_kb": 163,
+    "paused": 0.103
+   },
+   "L1_S2": {
+    "gbps": 8.88,
+    "qmax_kb": 443,
+    "qmean_of_step_max_kb": 35,
+    "paused": 0.201
+   },
+   "L1_S3": {
+    "gbps": 0.0,
+    "qmax_kb": 0,
+    "qmean_of_step_max_kb": 0,
+    "paused": 0.0
+   },
+   "L2_S0": {
+    "gbps": 5.89,
+    "qmax_kb": 193,
+    "qmean_of_step_max_kb": 19,
+    "paused": 0.288
+   },
+   "L2_S1": {
+    "gbps": 0.0,
+    "qmax_kb": 0,
+    "qmean_of_step_max_kb": 0,
+    "paused": 0.0
+   },
+   "L2_S2": {
+    "gbps": 0.0,
+    "qmax_kb": 0,
+    "qmean_of_step_max_kb": 0,
+    "paused": 0.0
+   },
+   "L2_S3": {
+    "gbps": 9.88,
+    "qmax_kb": 1096,
+    "qmean_of_step_max_kb": 289,
+    "paused": 0.185
+   },
+   "L3_S0": {
+    "gbps": 6.41,
+    "qmax_kb": 1002,
+    "qmean_of_step_max_kb": 74,
+    "paused": 0.298
+   },
+   "L3_S1": {
+    "gbps": 0.0,
+    "qmax_kb": 0,
+    "qmean_of_step_max_kb": 0,
+    "paused": 0.0
+   },
+   "L3_S2": {
+    "gbps": 0.0,
+    "qmax_kb": 0,
+    "qmean_of_step_max_kb": 0,
+    "paused": 0.0
+   },
+   "L3_S3": {
+    "gbps": 4.68,
+    "qmax_kb": 443,
+    "qmean_of_step_max_kb": 60,
+    "paused": 0.072
+   }
+  }
+ },
+ {
+  "label": "e: cable 100 km",
+  "run": "P2_100km_shared385",
+  "goodput_frac": 0.8344945395,
+  "groups": {
+   "inside": {
+    "what": "inside the site (servers 4-7, leaf 1)",
+    "flows": 4,
+    "ideal_gbps": 31.686,
+    "steps": [
+     {
+      "ms": "0-50",
+      "gbps": 15.882,
+      "share": 0.501,
+      "notices": 3007,
+      "marked": 8069,
+      "to_near_spines_gbps": 8.582,
+      "to_far_spines_gbps": 8.48,
+      "uplinks_paused": 0.012,
+      "spine_to_L0_qmax_kb": 2244,
+      "L0_to_receivers_qmax_kb": 1448,
+      "receivers_in_gbps": 61.792
+     },
+     {
+      "ms": "50-100",
+      "gbps": 20.783,
+      "share": 0.656,
+      "notices": 176,
+      "marked": 216,
+      "to_near_spines_gbps": 11.026,
+      "to_far_spines_gbps": 11.012,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 204,
+      "L0_to_receivers_qmax_kb": 261,
+      "receivers_in_gbps": 78.636
+     },
+     {
+      "ms": "100-150",
+      "gbps": 24.215,
+      "share": 0.764,
+      "notices": 99,
+      "marked": 119,
+      "to_near_spines_gbps": 12.72,
+      "to_far_spines_gbps": 12.775,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 172,
+      "L0_to_receivers_qmax_kb": 153,
+      "receivers_in_gbps": 88.075
+     },
+     {
+      "ms": "150-200",
+      "gbps": 22.813,
+      "share": 0.72,
+      "notices": 175,
+      "marked": 243,
+      "to_near_spines_gbps": 11.954,
+      "to_far_spines_gbps": 12.043,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 115,
+      "L0_to_receivers_qmax_kb": 201,
+      "receivers_in_gbps": 82.04
+     },
+     {
+      "ms": "200-250",
+      "gbps": 20.519,
+      "share": 0.648,
+      "notices": 274,
+      "marked": 377,
+      "to_near_spines_gbps": 10.714,
+      "to_far_spines_gbps": 10.774,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 37,
+      "L0_to_receivers_qmax_kb": 211,
+      "receivers_in_gbps": 76.698
+     },
+     {
+      "ms": "250-300",
+      "gbps": 21.68,
+      "share": 0.684,
+      "notices": 197,
+      "marked": 245,
+      "to_near_spines_gbps": 11.448,
+      "to_far_spines_gbps": 11.366,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 92,
+      "L0_to_receivers_qmax_kb": 172,
+      "receivers_in_gbps": 80.197
+     },
+     {
+      "ms": "300-350",
+      "gbps": 21.36,
+      "share": 0.674,
+      "notices": 218,
+      "marked": 282,
+      "to_near_spines_gbps": 11.241,
+      "to_far_spines_gbps": 11.292,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 35,
+      "L0_to_receivers_qmax_kb": 200,
+      "receivers_in_gbps": 78.477
+     },
+     {
+      "ms": "350-400",
+      "gbps": 20.964,
+      "share": 0.662,
+      "notices": 213,
+      "marked": 256,
+      "to_near_spines_gbps": 10.962,
+      "to_far_spines_gbps": 11.018,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 251,
+      "L0_to_receivers_qmax_kb": 193,
+      "receivers_in_gbps": 78.781
+     },
+     {
+      "ms": "400-450",
+      "gbps": 23.754,
+      "share": 0.75,
+      "notices": 107,
+      "marked": 123,
+      "to_near_spines_gbps": 12.543,
+      "to_far_spines_gbps": 12.552,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 173,
+      "L0_to_receivers_qmax_kb": 188,
+      "receivers_in_gbps": 88.512
+     },
+     {
+      "ms": "450-500",
+      "gbps": 22.922,
+      "share": 0.723,
+      "notices": 144,
+      "marked": 193,
+      "to_near_spines_gbps": 12.062,
+      "to_far_spines_gbps": 11.998,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 220,
+      "L0_to_receivers_qmax_kb": 145,
+      "receivers_in_gbps": 82.19
+     },
+     {
+      "ms": "500-550",
+      "gbps": 24.753,
+      "share": 0.781,
+      "notices": 91,
+      "marked": 116,
+      "to_near_spines_gbps": 12.991,
+      "to_far_spines_gbps": 13.052,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 168,
+      "L0_to_receivers_qmax_kb": 161,
+      "receivers_in_gbps": 90.633
+     },
+     {
+      "ms": "550-600",
+      "gbps": 24.12,
+      "share": 0.761,
+      "notices": 95,
+      "marked": 111,
+      "to_near_spines_gbps": 12.736,
+      "to_far_spines_gbps": 12.708,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 172,
+      "L0_to_receivers_qmax_kb": 172,
+      "receivers_in_gbps": 88.931
+     }
+    ],
+    "senders_paused_times": 0,
+    "senders_paused_ms": 0.0,
+    "paths_one_way_us": [
+     [
+      10.1,
+      1000.1
+     ]
+    ],
+    "max_reorder_pkts": 2943,
+    "max_gap_pkts": 1144,
+    "delivered_mb": 1648.6,
+    "per_flow_share_100_600": [
+     0.676,
+     0.39,
+     0.887,
+     0.914
+    ]
+   },
+   "other": {
+    "what": "from the other site (servers 8-15, leaves 2, 3)",
+    "flows": 8,
+    "ideal_gbps": 63.371,
+    "steps": [
+     {
+      "ms": "0-50",
+      "gbps": 42.684,
+      "share": 0.674,
+      "notices": 11716,
+      "marked": 29026,
+      "to_near_spines_gbps": 22.588,
+      "to_far_spines_gbps": 22.759,
+      "uplinks_paused": 0.014,
+      "spine_to_L0_qmax_kb": 2244,
+      "L0_to_receivers_qmax_kb": 1448,
+      "receivers_in_gbps": 61.792
+     },
+     {
+      "ms": "50-100",
+      "gbps": 53.887,
+      "share": 0.85,
+      "notices": 621,
+      "marked": 823,
+      "to_near_spines_gbps": 28.497,
+      "to_far_spines_gbps": 28.412,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 204,
+      "L0_to_receivers_qmax_kb": 261,
+      "receivers_in_gbps": 78.636
+     },
+     {
+      "ms": "100-150",
+      "gbps": 59.495,
+      "share": 0.939,
+      "notices": 300,
+      "marked": 353,
+      "to_near_spines_gbps": 31.365,
+      "to_far_spines_gbps": 31.279,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 172,
+      "L0_to_receivers_qmax_kb": 153,
+      "receivers_in_gbps": 88.075
+     },
+     {
+      "ms": "150-200",
+      "gbps": 55.153,
+      "share": 0.87,
+      "notices": 699,
+      "marked": 913,
+      "to_near_spines_gbps": 29.015,
+      "to_far_spines_gbps": 28.999,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 115,
+      "L0_to_receivers_qmax_kb": 201,
+      "receivers_in_gbps": 82.04
+     },
+     {
+      "ms": "200-250",
+      "gbps": 52.451,
+      "share": 0.828,
+      "notices": 1072,
+      "marked": 1210,
+      "to_near_spines_gbps": 27.456,
+      "to_far_spines_gbps": 27.482,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 37,
+      "L0_to_receivers_qmax_kb": 211,
+      "receivers_in_gbps": 76.698
+     },
+     {
+      "ms": "250-300",
+      "gbps": 54.54,
+      "share": 0.861,
+      "notices": 664,
+      "marked": 792,
+      "to_near_spines_gbps": 28.864,
+      "to_far_spines_gbps": 28.744,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 92,
+      "L0_to_receivers_qmax_kb": 172,
+      "receivers_in_gbps": 80.197
+     },
+     {
+      "ms": "300-350",
+      "gbps": 53.203,
+      "share": 0.84,
+      "notices": 765,
+      "marked": 1004,
+      "to_near_spines_gbps": 27.968,
+      "to_far_spines_gbps": 28.028,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 35,
+      "L0_to_receivers_qmax_kb": 200,
+      "receivers_in_gbps": 78.477
+     },
+     {
+      "ms": "350-400",
+      "gbps": 53.988,
+      "share": 0.852,
+      "notices": 660,
+      "marked": 836,
+      "to_near_spines_gbps": 28.404,
+      "to_far_spines_gbps": 28.317,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 251,
+      "L0_to_receivers_qmax_kb": 193,
+      "receivers_in_gbps": 78.781
+     },
+     {
+      "ms": "400-450",
+      "gbps": 60.303,
+      "share": 0.952,
+      "notices": 322,
+      "marked": 421,
+      "to_near_spines_gbps": 31.826,
+      "to_far_spines_gbps": 31.715,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 173,
+      "L0_to_receivers_qmax_kb": 188,
+      "receivers_in_gbps": 88.512
+     },
+     {
+      "ms": "450-500",
+      "gbps": 55.248,
+      "share": 0.872,
+      "notices": 483,
+      "marked": 514,
+      "to_near_spines_gbps": 28.96,
+      "to_far_spines_gbps": 28.982,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 220,
+      "L0_to_receivers_qmax_kb": 145,
+      "receivers_in_gbps": 82.19
+     },
+     {
+      "ms": "500-550",
+      "gbps": 61.396,
+      "share": 0.969,
+      "notices": 276,
+      "marked": 334,
+      "to_near_spines_gbps": 32.347,
+      "to_far_spines_gbps": 32.313,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 168,
+      "L0_to_receivers_qmax_kb": 161,
+      "receivers_in_gbps": 90.633
+     },
+     {
+      "ms": "550-600",
+      "gbps": 60.344,
+      "share": 0.952,
+      "notices": 293,
+      "marked": 342,
+      "to_near_spines_gbps": 31.787,
+      "to_far_spines_gbps": 31.815,
+      "uplinks_paused": 0.0,
+      "spine_to_L0_qmax_kb": 172,
+      "L0_to_receivers_qmax_kb": 172,
+      "receivers_in_gbps": 88.931
+     }
+    ],
+    "senders_paused_times": 0,
+    "senders_paused_ms": 0.0,
+    "paths_one_way_us": [
+     [
+      505.1,
+      505.1
+     ]
+    ],
+    "max_reorder_pkts": 1094,
+    "max_gap_pkts": 130,
+    "delivered_mb": 4142.0,
+    "per_flow_share_100_600": [
+     0.705,
+     1.11,
+     0.731,
+     1.27,
+     0.618,
+     1.037,
+     0.657,
+     1.018
+    ]
+   }
+  },
+  "ports_100_600": {
+   "S0_L0": {
+    "gbps": 20.83,
+    "qmax_kb": 220,
+    "qmean_of_step_max_kb": 28,
+    "paused": 0.0
+   },
+   "S1_L0": {
+    "gbps": 20.87,
+    "qmax_kb": 210,
+    "qmean_of_step_max_kb": 28,
+    "paused": 0.0
+   },
+   "S2_L0": {
+    "gbps": 20.88,
+    "qmax_kb": 251,
+    "qmean_of_step_max_kb": 28,
+    "paused": 0.0
+   },
+   "S3_L0": {
+    "gbps": 20.88,
+    "qmax_kb": 172,
+    "qmean_of_step_max_kb": 28,
+    "paused": 0.0
+   },
+   "L1_S0": {
+    "gbps": 5.97,
+    "qmax_kb": 1,
+    "qmean_of_step_max_kb": 1,
+    "paused": 0.0
+   },
+   "L1_S1": {
+    "gbps": 5.97,
+    "qmax_kb": 1,
+    "qmean_of_step_max_kb": 1,
+    "paused": 0.0
+   },
+   "L1_S2": {
+    "gbps": 5.98,
+    "qmax_kb": 1,
+    "qmean_of_step_max_kb": 1,
+    "paused": 0.0
+   },
+   "L1_S3": {
+    "gbps": 5.98,
+    "qmax_kb": 1,
+    "qmean_of_step_max_kb": 1,
+    "paused": 0.0
+   },
+   "L2_S0": {
+    "gbps": 5.64,
+    "qmax_kb": 1,
+    "qmean_of_step_max_kb": 1,
+    "paused": 0.0
+   },
+   "L2_S1": {
+    "gbps": 5.67,
+    "qmax_kb": 1,
+    "qmean_of_step_max_kb": 1,
+    "paused": 0.0
+   },
+   "L2_S2": {
+    "gbps": 5.65,
+    "qmax_kb": 1,
+    "qmean_of_step_max_kb": 1,
+    "paused": 0.0
+   },
+   "L2_S3": {
+    "gbps": 5.64,
+    "qmax_kb": 1,
+    "qmean_of_step_max_kb": 1,
+    "paused": 0.0
+   },
+   "L3_S0": {
+    "gbps": 9.23,
+    "qmax_kb": 1,
+    "qmean_of_step_max_kb": 1,
+    "paused": 0.0
+   },
+   "L3_S1": {
+    "gbps": 9.23,
+    "qmax_kb": 1,
+    "qmean_of_step_max_kb": 1,
+    "paused": 0.0
+   },
+   "L3_S2": {
+    "gbps": 9.25,
+    "qmax_kb": 1,
+    "qmean_of_step_max_kb": 1,
+    "paused": 0.0
+   },
+   "L3_S3": {
+    "gbps": 9.26,
+    "qmax_kb": 1,
+    "qmean_of_step_max_kb": 1,
+    "paused": 0.0
+   }
+  }
+ }
+]

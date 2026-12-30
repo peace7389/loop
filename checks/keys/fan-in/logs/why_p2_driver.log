@@ -1,0 +1,12 @@
+21:07:15 subset lists written: P2_inside (4 flows), P2_other (8 flows)
+21:07:15 started P2_1000km_shared385_inside (pid 1074681)
+21:07:15 started P2_1000km_shared385_other (pid 1074682)
+21:07:15 started P2_1000km_shared385_dctcp (pid 1074683)
+21:07:15 started P2_1000km_shared385_ecmp (pid 1074684)
+21:07:15 started P2_100km_shared385 (pid 1074685)
+21:08:42 ended P2_1000km_shared385_other: exit 0, 86.5 s, largest memory 452.0 MB; 4 still running
+21:08:48 ended P2_1000km_shared385_ecmp: exit 0, 92.3 s, largest memory 474.0 MB; 3 still running
+21:09:18 ended P2_1000km_shared385_dctcp: exit 0, 123.0 s, largest memory 516.0 MB; 2 still running
+21:09:21 ended P2_100km_shared385: exit 0, 126.1 s, largest memory 470.0 MB; 1 still running
+21:09:35 ended P2_1000km_shared385_inside: exit 0, 139.8 s, largest memory 500.0 MB; 0 still running
+21:09:35 all 5 runs of why_p2 ended
