@@ -1,0 +1,5 @@
+23:12:00 flows4: 64 flows; every server sends 2 in its site and 2 across; receives 2 in its site and 2 across; pairs that appear more than once: 1
+23:12:00 flows2: 32 flows; every server sends 1 in its site and 1 across; receives 1 in its site and 1 across; pairs that appear more than once: 0
+23:12:00 dial4: 64 flows; every server sends 2 in its site and 2 across; receives 2 in its site and 4 across if chosen ([0, 1, 2, 3, 8, 9, 10, 11]), none otherwise; pairs that appear more than once: 2
+23:12:00 dial2: 64 flows; every server sends 2 in its site and 2 across; receives 2 in its site and 8 across if chosen ([0, 1, 8, 9]), none otherwise; pairs that appear more than once: 7
+23:12:00 dial1: 64 flows; every server sends 2 in its site and 2 across; receives 2 in its site and 16 across if chosen ([0, 8]), none otherwise; pairs that appear more than once: 17
