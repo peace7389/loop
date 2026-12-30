@@ -5550,22 +5550,42 @@ def detail_readings(ledger):
     return out
 
 
+def _dial_num(v):
+    """A value of a knob of choices that are all numbers, as a number ("8" -> 8, "2.5" -> 2.5); None if it is not one."""
+    if _num(v):
+        return v
+    if isinstance(v, str):
+        for f in (int, float):
+            try:
+                return f(v.strip())
+            except ValueError:
+                continue
+    return None
+
+
 def settings_short(brief):
     """--both-agree on, list 4: [{setting, values (as first run), lo, hi, low_end, high_end, range}] for each numeric setting the session may change
-    (the brief's knobs with a range; with --change-fixed on, the fixed settings it opens that have one) that its simulations so far (runs/index.json,
-    the first one included) ran at fewer than three values or not at both ends of its allowed range. A bound worked out from a simulation's own
-    values (rdma.SAFE_BOUND: kmaxKb up to bufferMb x 1024, ...) is each simulation's own, as count_conditions.py takes it."""
+    (the brief's knobs with a range; a knob of choices that are all numbers, as the dial crossSiteReceivers of long-cable-multi-flow ("8", "4", "2",
+    "1"), with its smallest and largest choice as its ends (the operator, 2026-12-30 ~23:57: "the both-agree list counts the dial
+    (crossSiteReceivers) as numeric, with ends 8 and 1"); with --change-fixed on, the fixed settings it opens that have a range) that its
+    simulations so far (runs/index.json, the first one included) ran at fewer than three values or not at both ends of its allowed range. A bound
+    worked out from a simulation's own values (rdma.SAFE_BOUND: kmaxKb up to bufferMb x 1024, ...) is each simulation's own, as
+    count_conditions.py takes it."""
     runs = [r for r in tools.list_runs() if isinstance(r.get("params"), dict)]
     knobs = brief.get("knobs") or {}
     names = [k for k, s in knobs.items() if isinstance(s, dict) and "choices" not in s and _num(s.get("min")) and _num(s.get("max"))]
+    dials = {k: [_dial_num(c) for c in s["choices"]] for k, s in knobs.items() if isinstance(s, dict) and isinstance(s.get("choices"), list)
+             and len(s["choices"]) >= 2 and all(not isinstance(c, bool) and _dial_num(c) is not None for c in s["choices"])}
+    names += [k for k in dials if k not in names]
     if FIXED["on"]:
         names += [k for k in FIXED["open"] or {} if k not in names and isinstance(rdma.SAFE.get(k), tuple)]
     out = []
     for k in names:
-        rule = (knobs[k]["min"], knobs[k]["max"]) if k in knobs else rdma.SAFE[k]
+        dial = dials.get(k)
+        rule = (min(dial), max(dial)) if dial else (knobs[k]["min"], knobs[k]["max"]) if k in knobs else rdma.SAFE[k]
         vals, low, high = [], False, False
         for r in runs:
-            v = r["params"].get(k)
+            v = _dial_num(r["params"].get(k)) if dial else r["params"].get(k)
             if not _num(v):
                 continue
             if not any(_same(v, x) for x in vals):
@@ -5576,7 +5596,8 @@ def settings_short(brief):
                 continue
             low, high = low or _same(v, lo), high or _same(v, hi)
         if len(vals) < 3 or not (low and high):
-            said = rdma.safe_text(k) if k not in knobs else f"{rdma.num_text(rule[0])} to {rdma.num_text(rule[1])}"
+            said = (f"one of {', '.join(str(c) for c in knobs[k]['choices'])} (its ends {rdma.num_text(rule[0])} and {rdma.num_text(rule[1])})" if dial else
+                    rdma.safe_text(k) if k not in knobs else f"{rdma.num_text(rule[0])} to {rdma.num_text(rule[1])}")
             out.append({"setting": k, "values": vals, "lo": rule[0], "hi": rule[1], "low_end": low, "high_end": high, "range": said})
     return out
 

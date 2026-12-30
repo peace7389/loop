@@ -248,6 +248,44 @@ res, f, _ = replay("s199_default", "s199")   # the answers as the format makes t
 L, m, rep, sm, ag, held, blocks = look(f)
 say(res == "RESULT PASS" and not held and m.get("agreement") == "both agreed" and len(sm) == 1 and sm[0]["body"]["lines"] == [], "s199: the format's own answers (nothing missing, a yes): both agreed at once")
 
+print("U4 a dial (a knob of choices that are all numbers) counts as numeric (the operator, 2026-12-30 ~23:57: \"the both-agree list counts the dial (crossSiteReceivers) as numeric, with ends 8 and 1\")")
+MF = TREE / "briefs/long-cable-multi-flow.json"
+if MF.is_file():
+    mf, src = json.loads(MF.read_text()), str(MF)
+else:   # a tree without build 1: the brief as build 1's branch has it, else its knobs as they stand there (2026-12-30)
+    got = subprocess.run(["git", "-C", str(TREE), "show", "origin/fan-in-traffic:briefs/long-cable-multi-flow.json"], capture_output=True, text=True)
+    mf, src = (json.loads(got.stdout), "origin/fan-in-traffic:briefs/long-cable-multi-flow.json") if got.returncode == 0 else (
+        {"knobs": {"crossSiteKm": {"min": 1, "max": 1000, "default": 1000}, "routing": {"choices": ["adaptive", "ecmp"], "default": "adaptive"},
+                   "ccMode": {"choices": ["dcqcn", "dctcp", "hpcc", "timely"], "default": "dcqcn"}, "crossSiteReceivers": {"choices": ["8", "4", "2", "1"], "default": "8"}}},
+        "its knobs as build 1's branch has them (copied here)")
+print(f"  the brief: {src}; its knob crossSiteReceivers: {mf['knobs'].get('crossSiteReceivers')}")
+tools.SESSION = SCR / "u_dial"
+
+
+def dial_runs(values, km=(1000,)):
+    (tools.SESSION / "runs").mkdir(parents=True, exist_ok=True)
+    rows = [{"id": f"r{i + 1:03d}", "params": {"crossSiteKm": km[i % len(km)], "routing": "adaptive", "ccMode": "dcqcn", "crossSiteReceivers": v}, "metrics": {}}
+            for i, v in enumerate(values)]
+    (tools.SESSION / "runs/index.json").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    return {s["setting"]: s for s in loop.settings_short(mf)}
+
+
+s = dial_runs(["8"])
+say(set(s) == {"crossSiteKm", "crossSiteReceivers"} and s["crossSiteReceivers"]["values"] == [8] and (s["crossSiteReceivers"]["lo"], s["crossSiteReceivers"]["hi"]) == (1, 8)
+    and s["crossSiteReceivers"]["high_end"] and not s["crossSiteReceivers"]["low_end"] and s["crossSiteReceivers"]["range"] == "one of 8, 4, 2, 1 (its ends 1 and 8)",
+    f"run at 8 only: listed, its ends 1 and 8, the high end run ({s.get('crossSiteReceivers')}); routing and ccMode (choices of names) not listed")
+s = dial_runs(["8", "1"])
+say("crossSiteReceivers" in s and s["crossSiteReceivers"]["low_end"] and s["crossSiteReceivers"]["high_end"] and s["crossSiteReceivers"]["values"] == [8, 1], "run at 8 and 1: both ends, two values: listed")
+s = dial_runs(["8", "4", "1"], km=(1, 500, 1000))
+say("crossSiteReceivers" not in s and "crossSiteKm" not in s, "run at 8, 4 and 1 (and crossSiteKm at 1, 500, 1000): three values and both ends: neither listed")
+s = dial_runs(["8", "4", "2"])
+say("crossSiteReceivers" in s and not s["crossSiteReceivers"]["low_end"] and len(s["crossSiteReceivers"]["values"]) == 3, "run at 8, 4 and 2: three values, not at its low end: listed")
+text, _data = loop.agree_lists([], mf)
+say("  crossSiteReceivers: run at 2, 4, 8 (3 values); " in text and "one of 8, 4, 2, 1 (its ends 1 and 8)" in text, "the supervisor's text: “crossSiteReceivers: run at 2, 4, 8 (3 values); … one of 8, 4, 2, 1 (its ends 1 and 8)”")
+for name, ch in (("names", ["8", "x"]), ("yes or no", [True, False]), ("one choice", ["8"])):
+    say(not any(x["setting"] == "k" for x in loop.settings_short({"knobs": {"k": {"choices": ch, "default": ch[0]}}})), f"not a dial: choices {ch} ({name})")
+tools.SESSION = None
+
 print("S1 start")
 rc, err, left = common.start(["--brief", "long-cable-compare-3", "--arm", "supervised", "--both-agree", "on", "--session", "agree_t1"])
 say(rc != 0 and "--both-agree on is for the arm supervised with --ideas on and an RDMA brief" in err and not left, "loop.py: on without --ideas on is refused, no folder left")
