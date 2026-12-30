@@ -448,7 +448,64 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
-- **12-30 21:37 THE OPERATOR (a bare paste), verbatim. READ THIS FIRST (with 21:34 and 20:58 below):**
+- **12-30 22:20 THE OPERATOR (a bare paste), verbatim. READ THIS FIRST (it adds to 21:37 below):**
+  > I am awake and we work on. Prepare now, and act when s214 ends.
+  >
+  > NOW, no GPU
+  > 1. Fan-in runs for the key: P2 with today's capped headroom, everything else as the core runs,
+  >    at cable 5, 10, 20, 30, 50, 200, 300 and 500 km. Per run: goodput shares, drops by port
+  >    with headroom given against needed, pauses. I want the length where drops begin and the
+  >    length where goodput collapses.
+  > 2. P2 at 1,000 km with the corrected headroom (leaves share 3.85 MB), one change each:
+  >    ccMode hpcc; ccMode timely; dctcp with ecmp. Same report.
+  > 3. On the fan-in branch, write briefs/long-cable-fan-in.json: a copy of long-cable-compare-3
+  >    with traffic fan_in, traffic_choices fan_in and permutation, simulations 14, and this task:
+  >    "Twelve servers each send one long flow to the four servers under leaf 0, three senders per
+  >    receiver. Compare goodput_frac with the cable between sites at 1 km and at 1,000 km. Explain
+  >    any difference, with the measurements that show it. Then say which settings give the largest
+  >    goodput_frac at 1,000 km, and what still limits it there. Before you finish: every result
+  >    you report needs an explanation, and every explanation needs a simulation that tested it.
+  >    Look closely at one part of the network, a single port or server, and report how it behaves.
+  >    For each numeric setting your main conclusions rest on, run it at both ends of its allowed
+  >    range and at one value between, and say where the behaviour changes and why. If something
+  >    stays unexplained after you tried, say so and say what you tried."
+  >    Keep the line that lists the 12 pairs. Check that the brief loads and that its default run
+  >    completes on the branch build.
+  >
+  > WHEN s214 ENDS: hold the chain. I am here to answer.
+  > 4. Report s214 as planned: the counts, how it ended, the largest request, then its score.
+  > 5. Merge and deploy the fan-in branch by the steps in the plan. If any check fails, put
+  >    everything back as it was and start F1 as before.
+  > 6. In the same pause, the speed-up head test: the three stored calls with the head on and off.
+  >    Report speed and valid answers. Do not switch it on for sessions; I decide from the numbers.
+  > 7. Then start a session on long-cable-fan-in: the current setup's switches, filing and scoring
+  >    off, "exploratory, not scored". After it: F1, F2, fan-in, F1, F2, until I say stop.
+
+  Done (NOW): 1 and 2 ran 22:23-22:25 (11 runs, run_fanin.py groups lengths and cc_1000; table checks/keys/fan-in/lengths.md, 12a23f9c):
+  drops begin between 50 km (0) and 100 km (161, all before 100 ms); the long cables' headroom is short of need from 30 km (1,024 of
+  1,378 KB); all flows' share 300-600 ms 0.977 (1 km) ... 0.811 (100) 0.796 (200) 0.824 (300) 0.417 (500) 0.232 (1,000); first dead
+  flows at 300 km (3 of 12), all 8 senders between sites dead at 500 km (which is "collapse" is the operator's). At 1,000 km, shared 3.85
+  MB: base 0.518, dctcp 0.793, ecmp 0.501, hpcc 0.925, timely 0.012 (every flow at 0.1 Gb/s; TimelyTHigh default 500 us, not set by
+  the program [c]), dctcp+ecmp 0.725; no drops. 3: briefs/long-cable-fan-in.json on the branch (77e235f2), check_fan_in_brief.py PASS
+  (loads, the 12 pairs in the traffic line, allowed fan_in or permutation, default run 32 s, 12 flows, 288,005 drops = P2_1000km's).
+  Held: checks/explore_sessions/STOP created 22:22 (fchain logged it and ended); s214 left to end.
+  PREPARED for the pause: the trial merge (git merge-tree: clean; main changed none of the branch's files, so the merged harness,
+  viewer and briefs are the branch's, compared file by file); page checks on the merged tree running on scratch port 8630 (ev_all.sh
+  with EV_SRC, EV_ONLY home page lean polish words board, then ev_rdmaform, ev_rdmafix, ev_rdmatask, ev_rdmabrief);
+  /research/silbmark/chunguck.kim/tools/fanin_build/deploy.sh (sim: the branch's two simulator files committed in ~/rdma/ns3-rdma
+  and built with build.sh's commands into live_new, sha256 beside the branch's program; merge; install: the live program kept in
+  live_before, the new one put in place by one rename; sync: rdma-sim/ only COMMIT may change; control: the page server restarted with
+  boot.sh's line, /api/rdma must offer four traffic values; rollback). Then check_fan_in.py full against the live program,
+  test_change_fixed.py, check_fan_in_brief.py from ~/project; push main and the simulator only after every check passed.
+  Speed-up head (item 6; point 9 was Flash-Next's own head, in its files, off in every session): checks/model_trial/flash_next_head/
+  (start_vllm_head_on.sh = ~/start_vllm.sh plus --speculative-config mtp 3 for Flash-Next; on/ and off/ hold the three calls the 27B
+  replay finished: s171/80, s182/71, s182/72, stored on Flash-Next 321, 200, 188 s, each ended at 131,072). Order: head on first
+  (restart), then Flash-Next back with boot.sh's exact line and the three calls again (both on a fresh server); full form check after
+  with the model server's venv python (jsonschema 4.26.0). Then start_session.py long-cable-fan-in (it accepts it now, f3f65776),
+  delete STOP, start fchain (its order() is fan-in -> F1 -> F2 once briefs/long-cable-fan-in.json is live). s214's counts:
+  checks/explore_counts/beside_55.py s214 (885b7b5c).
+
+- **12-30 21:37 THE OPERATOR (a bare paste), verbatim. (Was READ THIS FIRST; 22:20 above adds to it.):**
   > Answers to your ten points. Only A and B are a go tonight.
   >
   > GO TONIGHT
