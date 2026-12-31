@@ -581,6 +581,17 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
      stops their server).
   4. B's first try waits for A's replay result (if Qwen4 fails, Flash-Next needs GPU 7 at once).
   5. B's 20 minutes count from the moment the try's server serves (Muse's load alone took 535 s this morning); the load is written beside.
+- **14:32-14:42 THE QWEN4 REPLAY FAILED (replay_questions.py send/table, /research/silbmark/chunguck.kim/tools/round4/replay_q, table.txt;
+  all [m]): 15 of 16 answers usable, none cut at its 9,000 limit, 3.0-37.2 s each (Flash-Next at 01:02: 16 of 16, 56-59 s). agree_to_end: 8
+  of 8 usable (all "no"); still_missing: 7 of 8: s209/still_missing (turn 6) ended by itself after 358 tokens written, 357 of them before
+  the answer, and an EMPTY answer (0 characters; JSONDecodeError at char 0; not gently ended). Flash-Next on the same request at 01:02: 4,788
+  written, 4,504 before the answer, usable. Typical Qwen4 answer: ~4,850 written, ~4,520 before the answer, ~35 s (s207/still_missing: 702
+  written, 329 before, 5.6 s, usable). By the operator's rule ("both must give valid answers. If they do not, say so and go back to
+  Flash-Next pairs"): not rerun; round 4 NOT started; 14:43 Qwen4 stopped, Flash-Next started with boot.sh's exact line; the pairs again on
+  Flash-Next once it serves (my STOP of 14:17 removed, lanes.py as before). qwen4_guard.py not started (no Qwen4 session).
+- **B after the failure:** B.1 done (muse_form_ways.md). B.2 NOT STARTED: Flash-Next's line takes GPUs 6 and 7 (tensor parallel 2), so
+  GPU 7 is not free while the Flash-Next pairs run, and B must not touch A. Waits for the operator (options in the report: tries in a gap
+  between pairs, which stops Flash-Next for ~1-1.5 h; or later). B.3 not reached (no try has failed).
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three

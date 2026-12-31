@@ -12,7 +12,7 @@
 
 All numbers measured [m] (from results.json, server.log, picks.json, results_2.json); "not split": no prefill and decode seconds were kept for those calls. The first look (05:10-05:45) kept no answers, so its missing fields cannot be listed; its "reasoning 0" is vLLM 0.36.0's count, which the muse_glimmer parser never makes (it returns 0 always); the r2 rows give the size of the part before the answer as the stream gave it.
 
-Required fields missing in the r2 answers (top level, or list[item].field):
+Required fields missing in the r2 answers and in B's tries (top level, or list[item].field):
 
 - Muse-Glimmer-1.5-30B, s171/80: shown_by_reading, instrument
 - Muse-Glimmer-1.5-30B, s182/71: shown_by_reading, instrument
@@ -20,7 +20,7 @@ Required fields missing in the r2 answers (top level, or list[item].field):
 - Qwen4-35B-A3B-FP8, s171/80: none missing
 - Qwen4-35B-A3B-FP8, s182/72: none missing
 
-The full check of the r2 answers against their answer form (form_check_full.json: jsonschema, where each fault is: the path, the rule broken; anyOf = matches none of its allowed shapes, type = the wrong type):
+The full check of the r2 answers and of B's tries against their answer form (form_check_full.json: jsonschema, where each fault is: the path, the rule broken; anyOf = matches none of its allowed shapes, type = the wrong type):
 
 - Muse-Glimmer-1.5-30B, s171/80: 4 faults: top: required; top: required; observations: type; report: anyOf
 - Muse-Glimmer-1.5-30B, s182/71: 3 faults: top: required; top: required; experiment: anyOf

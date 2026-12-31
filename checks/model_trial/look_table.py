@@ -20,6 +20,27 @@ NEW = (("Muse-Glimmer-1.5-30B", "meta-models/Muse-Glimmer-1.5-30B", "muse-glimme
 AGAIN = (("Muse-Glimmer-1.5-30B, again (12-31, r2: the same server line and calls; answers, missing fields and the size before the answer kept)",
           "meta-models/Muse-Glimmer-1.5-30B", "muse-glimmer-1.5-30b-r2"),
          ("Qwen4-35B-A3B-FP8, again (12-31, r2: served with --trust-remote-code, the one change)", "Qwen/Qwen4-35B-A3B-FP8", "qwen4-35b-a3b-fp8-r2"))
+# B (the operator, 12-31 ~14:20): Muse made to keep the answer form, one server change per try (muse_tries.sh, GPU 7, port 18001)
+TRIES = {"hf": "--reasoning-parser hf in place of muse_glimmer",
+         "inreason": "--structured-outputs-config '{\"enable_in_reasoning\": true}' added",
+         "noparser": "--reasoning-parser left out",
+         "plugin": "--reasoning-parser-plugin muse_answer_parser.py --reasoning-parser muse_answer"}
+
+
+def try_started(n, name):
+    p = T / "muse_tries.log"
+    st = "not tried"
+    for l in (p.read_text().splitlines() if p.is_file() else []):
+        if f" try {n} ({name}): " not in l:
+            continue
+        m = re.search(r"ready after (\d+) s", l)
+        if m:
+            st = f"yes, ready after {int(m.group(1)) // 60} min {int(m.group(1)) % 60} s"
+        if "DID NOT START" in l:
+            st = "NO: " + l.split(": ", 1)[1]
+        if "replay exit 124" in l:
+            st += "; replay STOPPED at the 20 minutes"
+    return st
 
 
 def valid(c):
@@ -148,6 +169,25 @@ def main():
                 missing.append(f"- {name.split(',')[0]}, {k}: " + ", ".join(c["missing_fields"]))
             elif c and c.get("missing_fields") == [] and not c.get("error"):
                 missing.append(f"- {name.split(',')[0]}, {k}: none missing")
+    for folder in sorted(T.glob("muse-glimmer-1.5-30b-t[0-9]-*")):
+        n, name = folder.name.split("-t", 1)[1].split("-", 1)
+        res, fcp = folder / "results.json", folder / "form_check_full.json"
+        kv, mc, at = room(folder.name)
+        calls = by_call(json.loads(res.read_text())["calls"]) if res.is_file() else [None] * 3
+        fc = json.loads(fcp.read_text())["calls"] if fcp.is_file() else {}
+        rd, wr = speeds([c for c in calls if c and not c.get("error")]) if any(c and not c.get("error") for c in calls) else (None, None)
+        label = f"Muse-Glimmer-1.5-30B, try {n} (12-31, B: {TRIES.get(name, name)}; GPU 7)"
+        cells = [cell(c) + (f"; full check: {'holds' if fc.get(k) == 'holds' else fc[k].split(':')[0]}" if c and k in fc else "")
+                 for k, c in zip(CALLS, calls)]
+        rows.append((f"{label} (one GPU, vLLM 0.36.0)", try_started(n, name), cells, f"{rd:,.0f}" if rd else "-",
+                     f"{wr:.1f}" if wr else "-", f"{mc:.2f} ({kv} tokens)" if mc is not None else "-"))
+        for k, v in fc.items():
+            full.append(f"- Muse try {n} ({name}), {k}: {v}")
+        for k, c in zip(CALLS, calls):
+            if c and c.get("missing_fields"):
+                missing.append(f"- Muse try {n} ({name}), {k}: " + ", ".join(c["missing_fields"]))
+            elif c and c.get("missing_fields") == [] and not c.get("error"):
+                missing.append(f"- Muse try {n} ({name}), {k}: none missing")
     out = ["# The model look (C), 12-31: three stored calls, one at a time, temperature 0.3, window 131,072", "",
            "| model | started | " + " | ".join(CALLS) + " | reading, tokens/s | writing, tokens/s | requests of 131,072 at once (vLLM) |",
            "|---|---|---|---|---|---|---|---|"]
@@ -167,8 +207,8 @@ def main():
             "decode seconds were kept for those calls. The first look (05:10-05:45) kept no answers, so its missing fields cannot be listed; "
             "its \"reasoning 0\" is vLLM 0.36.0's count, which the muse_glimmer parser never makes (it returns 0 always); the r2 rows give the "
             "size of the part before the answer as the stream gave it.", "",
-            "Required fields missing in the r2 answers (top level, or list[item].field):", ""] + (missing or ["- (no r2 answers yet)"]) + [
-            "", "The full check of the r2 answers against their answer form (form_check_full.json: jsonschema, where each fault is: the path, the "
+            "Required fields missing in the r2 answers and in B's tries (top level, or list[item].field):", ""] + (missing or ["- (no r2 answers yet)"]) + [
+            "", "The full check of the r2 answers and of B's tries against their answer form (form_check_full.json: jsonschema, where each fault is: the path, the "
             "rule broken; anyOf = matches none of its allowed shapes, type = the wrong type):", ""] + (full or ["- (not run yet)"]) + [
             "", "Qwen4's s182/71 was cut AT THE WINDOW (115,159 read + 15,913 written = 131,072), as Flash-Next (stored) and Qwen3.8-27B were on the "
             "same call; its part before the answer was 14,532 tokens. Muse wrote exactly as many tokens in r2 as at 05:21 on each call (4,129, "
