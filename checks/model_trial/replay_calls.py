@@ -186,6 +186,9 @@ def in_form(content, schema):
 def send(out, answers):
     sys.path.insert(0, str(REAL / "harness"))
     import loop, requests
+    # REPLAY_API: another model server than the harness's own (12-31: Muse's tries on GPU 7, port 18001, beside the sessions' server on 18000);
+    # unset, the harness's address as before
+    loop.API = os.environ.get("REPLAY_API") or loop.API
     picks = json.loads((out / "picks.json").read_text())["picks"]
     form = json.loads((out / "forms.json").read_text())
     served = requests.get(loop.API + "/models", timeout=20).json()["data"][0]["id"]

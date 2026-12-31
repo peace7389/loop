@@ -524,6 +524,63 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   settings changed 9 (7), numeric at 3 or more values 3 (1), numeric at both ends 3 (1). SCORE 3.0 of 5, with b 3.5 (points partly, yes, yes,
   no, partly; with b partly, yes, yes, partly, partly; blind, 409.1 s, $1.09; the 55: mean 2.62 sd 0.70; s214 3.0, s216 2.0, s218 3.5). The next
   pair waits for s219 (--mode both); s219 at turn 10 at 13:56, 1 researcher call cut at the writing limit (turn 5: 45,930 read, 32,000 written, 420 s), its retry ended normally.**
+- **14:16 s219 ENDED (pair 3, multi-flow, all [m]): all 14 simulations used, report given in the last turn, 11 turns, 193 min. Both-agree:
+  "not agreed" (AG1 in turn 11: no, usable, report accepted, no simulation left, 5 rulings still missing; SM1 in turn 7, 3 of 14 left). 71
+  calls (researcher 22, supervisor 49), all Flash-Next; 1 cut at the writing limit (turn 5, researcher: 45,930 read, 32,000 written, 420 s),
+  its retry in the same turn ended normally; none at the window. Largest request 90,781 tokens. Beside the 55's medians (beside_55.py s219):
+  turns 11 (11), simulations 14 (12), findings 15 (21), open at the end 13 (16), closed by an idea 0 (1), ideas tested 7 (7), not tested 10
+  (10), given up 9 (6), shown by a reading 0 (0), probe requests 3 (5), probe series 1 (2), instruments without an error 3 (0), readings shown
+  5 (5), settings changed 8 (7), numeric at 3 or more values 1 (1), numeric at both ends 1 (1). Not scored (no key for multi-flow). ROUND 3
+  (s219, s220) OVER 14:16.**
+- **12-31 ~14:17 THE OPERATOR (a bare paste), verbatim:** "GO. When round 3 (s219, s220) ends, do not start the next pair on Flash-Next.
+  Round 4: the same two questions and the same switches (both-agree on) on Qwen4-35B-A3B-FP8, served exactly as in the look again (one GPU,
+  131,072, --trust-remote-code). Both sessions side by side if the server holds them, else long-cable-explore first. Before it starts, on
+  Qwen4: replay the two both-agree supervisor questions on stored states; both must give valid answers. If they do not, say so, put
+  Flash-Next back and go on. Reported and scored like the other rounds; nothing in counts.jsonl. If a Qwen4 session ends within 10 minutes,
+  with a Traceback, or without a report: put Flash-Next back with boot.sh's exact line and go on with the pairs on Flash-Next. If round 4
+  works, keep the pairs going on Qwen4 until I say stop."
+- **14:17-14:25 done (all [m]):** the GO arrived as round 3 ended (s219's end logged 14:17:08); checks/two_sessions/STOP created 14:17:29,
+  lanes.py: "STOP is there: nothing more starts" 14:17:49; no pair started on Flash-Next. The 16 supervisor requests (still_missing and
+  agree_to_end on s205-s212, as at 01:02) rebuilt with the live tree: replay_questions.py build /research/silbmark/chunguck.kim/tools/round4/
+  replay_q: 8 of 8 PASS, 16 requests, each identical to merge3/replay_q's (the ones Flash-Next answered at 01:02). Next: Flash-Next stopped,
+  Qwen4 started as in the look again (start_vllm036_one.sh Qwen/Qwen4-35B-A3B-FP8 6), replay_questions.py send, then round 4 or Flash-Next back.
+- **12-31 ~14:20 THE OPERATOR (a bare paste; it replaces ~14:17's A), verbatim:** "GO. Two things, side by side. A. THE NEXT PAIR RUNS ON
+  QWEN4, ON GPU 6 Do not start the next pair on Flash-Next. If it started less than 15 minutes ago, stop both sessions; they are not
+  counted. Round 4: long-cable-multi-flow and long-cable-explore, both-agree on, on Qwen4-35B-A3B-FP8, served exactly as in the look again
+  (GPU 6, 131,072, --trust-remote-code). Both side by side if the server holds them, else long-cable-explore first. Before it starts, on
+  Qwen4: replay the two both-agree supervisor questions on stored states; both must give valid answers. If they do not, say so and go back
+  to Flash-Next pairs. Reported and scored like the other rounds; nothing in counts.jsonl. If a Qwen4 session ends within 10 minutes, with a
+  Traceback, or without a report: Flash-Next back with boot.sh's exact line and the pairs go on. If round 4 works, keep the pairs going on
+  Qwen4 until I say stop. B. MAKE MUSE-GLIMMER KEEP THE ANSWER FORM, ON GPU 7, without touching A 1. No GPU: from vLLM 0.36.0's code and
+  options, list every way to make the server enforce the answer form for Muse-Glimmer-1.5-30B with no harness change: another reasoning
+  parser, an option that applies the form while it reasons, its reasoning switched off at the server so the form applies from the first
+  token, anything else you find. For each: the exact change to the server line, and what the model loses by it. 2. GPU 7, its own port: try
+  them in that order, smallest change first, on the same three stored calls. Per try: valid or not, missing fields, size before the answer,
+  speed. Stop at the first with three valid answers. At most four tries, 20 minutes each. 3. If none works: PLAN ONLY, build nothing. The
+  smallest harness change that writes the form into the request text for a model whose server does not enforce it: a switch that is off by
+  default, the exact text added, and the check that old sessions stay byte for byte. Add each try as a row in look_table.md."
+- **14:21-14:40 done (all [m] unless marked):** no pair had started (nothing to stop). Flash-Next stopped 14:21:28 (tmux vllm); Qwen4 by
+  start_vllm036_one.sh Qwen/Qwen4-35B-A3B-FP8 6 (unchanged): serving after 625 s (the look again: 293 s; this time 5 min passed before its
+  first log line: reading from /research slow), KV 1,430,054 tokens, 10.91 requests of 131,072 at once (as in the look again). The 16
+  supervisor questions sent 14:32 (replay_questions.py send /research/silbmark/chunguck.kim/tools/round4/replay_q). Built for round 4 and
+  B, nothing of the harness changed: checks/two_sessions/qwen4_guard.py (the fallback rule; --judge on stored sessions: s219, s220 fine;
+  s097, s038 no report; s060, s007 within 10 min and no report; s064 within 10 min, Traceback, no report); replay_calls.py: REPLAY_API
+  (another server; unset as before); start_muse_try.sh (GPU 7, port 18001, one change per try), muse_tries.sh, form_check_full.py (the
+  full check, its verdicts equal the hand-made ones of the look again), muse_answer_parser.py (try 4's plugin: registers; its rule on
+  sample text as intended). B.1's list: checks/model_trial/muse_form_ways.md (from the code, [r]): 1 --reasoning-parser hf, 2
+  --structured-outputs-config '{"enable_in_reasoning": true}', 3 no --reasoning-parser, 4 the plugin; reasoning cannot be switched off in
+  Muse's template (low = strength 8 is its least).
+- **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~14:30):**
+  1. Round 4 side by side: the server holds them [r]: two sessions side by side had at most 5 (s219+s220) and 6 (s217+s218) calls at
+     once [m], Qwen4 holds 10.91 requests of the full window at once [m].
+  2. The Qwen4 pairs by lanes.py (--model Qwen/Qwen4-35B-A3B-FP8 --mode both --first --on both_agree), and beside it the guard
+     (qwen4_guard.py, tmux guard4) for the fallback (lanes.py holds on a Traceback or an end within 10 minutes but not on a missing
+     report, and never changes the model). The STOP I made at 14:17:29 (only to keep the next pair off Flash-Next) is removed for that start.
+  3. With --mode both, a failed Qwen4 session's partner is left to end on Qwen4 (stopping a session is a person's); the fallback comes
+     when both have ended. Flash-Next needs GPU 7 too (tensor parallel 2): Muse's tries yield (FALLBACK file; after 25 minutes the guard
+     stops their server).
+  4. B's first try waits for A's replay result (if Qwen4 fails, Flash-Next needs GPU 7 at once).
+  5. B's 20 minutes count from the moment the try's server serves (Muse's load alone took 535 s this morning); the load is written beside.
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
