@@ -924,6 +924,34 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   waits for turn 3's "turn" record, then prints set-up + baseline, turn 1 and turn 2 in minutes and an estimate = minutes to the end of
   turn 2 / the share the first two turns took of s215-s224 (median 0.18, range 0.14-0.26). Tried on s223/s224 (inside their own reference
   set): 1.8 h (1.3-2.5) against 2.1 h run; 3.3 h (2.3-4.4) against 2.9 h run.
+- **21:06 STEP 1 PASSED [m]:** Muse with the repaired plugin (GPU 7, port 18001) answered Qwen4's 16 both-agree requests of 14:32: 16 of
+  16 usable by the harness (8 still_missing with 5 lines each, 8 agree_to_end all "no"), 119.0-222.8 s each, 3,145-5,904 tokens written,
+  none cut; table checks/model_trial/muse_both_agree_table.txt; muse7 stopped, GPU 7 empty 21:06:37.
+- **STEP 4: the worker's replay RAN BEFORE THE SWITCH [m]:** 8 card-check requests to Qwen4 on port 18000, one at a time, sent 20:55:12-
+  20:55:47 (state file "done 20:55:47"; the hold file, made 21:07, was never needed).
+- **21:08 THE SWITCH (step 2) [m]:** no session running (page running_now [], no loop.py); Qwen4 stopped 21:08:28 (tmux vllm), GPU 6
+  empty 21:08:30. 21:08:56 Muse in tmux vllm: MUSE_PARSER=plugin start_vllm036_one.sh meta-models/Muse-Glimmer-1.5-30B 6 = vllm serve
+  ... --port 18000 ... --reasoning-parser muse_answer --language-model-only --reasoning-parser-plugin checks/model_trial/muse_answer_parser.py
+  (otherwise the look's line).
+- **~21:00 THE COMPACT-RECORD BUILD REPORTED (the worker; not merged):** branch compact-record, 4 commits on main 86339850 (1e525859,
+  bd41d79c, ef111db1, 268041df), PUSHED 21:06 (a branch only). Check 1 (switch off) PASS: off_check.py 37 sessions, 84 comparisons,
+  5,616 requests with their forms, 36,406 records byte for byte against main's harness, and 756 of 756 stored requests of s214-s223 as
+  sent; the existing loop.py checks as on main (6 old failures on both trees; test_report_lines 1 failure, its line identical on main).
+  Check 2 PASS: test_compact.py 46 of 46 (rules 1-4, C, D, F, the loop on stored answers of s216/s217/s220/s221/s223; F forced on s221:
+  5 notes, nothing over the limit, the newest run never shortened). Check 3 PASS: 8 of 8 card checks valid in the form, usable, none cut,
+  16.4-34.7 s. OPEN, the operator's choice (the worker stopped there): how the supervisor calls detail: 1 a detail field in every
+  supervisor answer (asked again with those runs in full), 2 only inside the card check, 3 nothing until the supervisor's texts are
+  compacted too. 14 choices decided for the operator, to confirm (in the worker's report; summarized in my report). Not built: the
+  supervisor's detail, a tick on the page form and the runner's SWITCHES entry, compaction of the supervisor's own texts (about 60,000
+  tokens at 14 simulations: a risk at 30). Proposed pre-merge check (not run): merge rehearsal, off_check on the merged tree, test_compact,
+  the 17 loop.py checks, replay_cards only if the card text changed, page_checks.sh with a switch-on session: about 15-20 min.
+- **21:06 THE TRIAL SET UP (item 2 of ~20:40; all three conditions hold) [m]:** branch compact-record-trial (4b35c73f) = compact-record +
+  one TRIAL-ONLY commit (never merge): LOOP_API in harness/loop.py and PORT in checks/model_trial/start_vllm036_one.sh (unset: as on main),
+  checks/compact_trial/ (README.md, run_trial.sh, snap_trial.sh); worktree /research/silbmark/chunguck.kim/tools/compact_trial/home/project,
+  outside ~/project; pushed (a branch only). Checked: with HOME=<its parent> the harness's ROOT and sessions/ are that worktree, API is
+  18001 with LOOP_API and 18000 without; long-cable-multi-flow-30 has 30 simulations; run_trial.sh's flags = s223's (byte for byte), plus
+  --compact-record on. 21:08:56 Qwen4 on GPU 7 in tmux qwen7 from the trial copy: PORT=18001 start_vllm036_one.sh
+  Qwen/Qwen4-35B-A3B-FP8 7 (the line of 14:44 but --port 18001).
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three

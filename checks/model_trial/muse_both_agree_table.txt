@@ -1,0 +1,21 @@
+model: meta-models/Muse-Glimmer-1.5-30B
+call                              s    read written  before ended  usable agree lines
+s205/still_missing/4/0        222.8    9768    5904    4539 stop   True         5
+s205/agree_to_end/9/1         212.5   12553    5643    4519 stop   True   no    5
+s206/still_missing/5/2        196.1   10728    5144    4565 stop   True         5
+s206/agree_to_end/12/3        200.3   15927    5278    4548 stop   True   no    5
+s207/still_missing/6/4        189.8   12728    5034    4538 stop   True         5
+s207/agree_to_end/10/5        186.4   18913    4892    4506 stop   True   no    5
+s208/still_missing/4/6        212.4    9906    5612    4533 stop   True         5
+s208/agree_to_end/8/7         194.1   14013    5135    4533 stop   True   no    5
+s209/still_missing/6/8        206.4   11336    5457    4530 stop   True         5
+s209/agree_to_end/11/9        119.0   11117    3145       - stop   True   no    5
+s210/still_missing/8/10       196.6   12317    5172    4546 stop   True         5
+s210/agree_to_end/12/11       184.0   16512    4838    4504 stop   True   no    5
+s211/still_missing/5/12       213.4   10982    5689    4558 stop   True         5
+s211/agree_to_end/9/13        205.2   15399    5434    4530 stop   True   no    5
+s212/still_missing/6/14       212.9   10688    5484    4528 stop   True         5
+s212/agree_to_end/12/15       192.9   15730    5066    4545 stop   True   no    5
+
+16 of 16 answers usable by the harness; seconds 119.0-222.8; cut at the limit 0
+RESULT PASS
