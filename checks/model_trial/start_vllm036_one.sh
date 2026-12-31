@@ -6,7 +6,8 @@
 set -euo pipefail
 MODEL="${1:?usage: $0 <model> <gpu 6|7>}"
 GPU="${2:?usage: $0 <model> <gpu 6|7>}"
-PORT=18000
+# TRIAL ONLY (branch compact-record-trial, never merged): PORT names another port (the compact record's trial: Qwen4 on GPU 7, 18001)
+PORT=${PORT:-18000}
 case "$GPU" in
   6) UUID=GPU-adb0116e-ca81-5076-2b61-2d9dab3692f1 ;;
   7) UUID=GPU-2e4c1f1f-00b3-2a60-cbfe-c12abba5e5b4 ;;
