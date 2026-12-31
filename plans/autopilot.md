@@ -872,6 +872,16 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   GiB for the KV cache), then the same start-up warm-up step (run_kv_cache_sizing_warmup -> run_mixed_prefill_decode_warmup) ended with
   "torch.AcceleratorError: CUDA error: an illegal memory access was encountered" where the compiled code had asserted an index out of bounds.
   Way 2 with the flag not run. GPU 7 empty 19:52:43. Rows speed 5 and 6 in muse_speed_table.md.
+- **19:49 s223 ENDED (round 5, Qwen4, long-cable-multi-flow; all [m]):** all simulations used, report given in the last turn; 11 turns,
+  14 simulations, 127 min; guard4: fine (19:50). 65 calls (researcher 23, supervisor 42), 0 faulty answers, 0 cut; largest researcher
+  request 86,577. Both-agree: SM turn 6 (3 of 14 left), AG turn 11 "no", both usable (not usable: 0). Beside the 55: findings 32, open 5,
+  closed by an idea 2; ideas tested 5, not tested 12, given up 12, shown by a reading 1; settings changed 7. SCORED (mfscore, 19:57, 310 s,
+  $0.94): 3.0 of 6 (with b 3.5): partly, yes, no (with b partly), partly, partly, partly. Point 5 partly: its recommendation (ecmp, dcqcn,
+  dial 4) is its own run at 0.299; its 0.551 run (reorderPkts 0) is not what it recommends; the verdict does not touch the beyond_brief,
+  so the 19:52 key line (in or not when its scorer read the key) changes nothing here. 19:52 waiter for s224 armed (wait.sh s224 3039074).
+- **19:58 A STARTED:** a build worker in its own worktree, branch compact-record (from main), with the decisions of 14:46, 17:07, 17:17,
+  17:36 and part A above; checks: switch off byte for byte on the stored sessions, tests for 1-4, C, D, F, the new supervisor question in
+  a replay (at most 8 requests, one at a time, to Qwen4 on port 18000), and a proposed pre-merge check written, not run. No merge, no push.
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
