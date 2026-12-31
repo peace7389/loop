@@ -1007,6 +1007,24 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   /research/silbmark/chunguck.kim/tools/compact_merge/home/project); page checks on port 8611 with a copy of the trial's folder.
   Trial at 22:11: 4 simulations (21:38, 21:46, 22:02, 22:02), turn 5; researcher's largest 46,422 stored (about 35,697 first sent),
   supervisor's 39,899; cards 3 written, 2 checked (1 both yes, 1 corrected: something left out); detail 0; F nothing.
+- **22:55 THE PRE-MERGE CHECK (the build worker, on a merged tree; nothing merged, no ref moved) [m]:** merge rehearsal: git merge-tree
+  origin/main (8f1a5429) + compact-record (d03121d5): no conflict; merge commit a631e851 (commit-tree, same tree/parents/message as
+  merge --no-ff) in a detached worktree /research/silbmark/chunguck.kim/tools/compact_merge/home/project (umask 022: files 644). Main moved
+  since to 7fd8abf1 with session records and the plan only: a merge onto it is also conflict-free and differs only in sessions/ and the plan.
+  Item 2 off_check PASS (84 comparisons, 37 sessions, 5,616 requests, 36,406 records byte for byte; s214-s223 756/756 as sent). Item 3
+  test_compact 46/46. Item 4: 10 PASS, 7 with the known failures, line for line as on the branch (test_names 1, test_report_lines 1,
+  test_instruments 1, test_look_for 1, test_records 2, test_shown 1, test_test_look 1). Item 5: the card-check requests built on the merged
+  tree are byte-identical to the replayed ones (160,467 B): nothing sent. Item 7 (item 1's tests): test_runner 70 PASS (R14c), check_two
+  A-D 39 ok, PASS. Item 6 page_checks.sh with a copy of trial-compact-1 among the extras: 12 of 13 PASS, 1 FAIL: "usable", the home table
+  at 1,440 px 1,418 px wide in 1,366 (the check makes the LAST row a running session on a 42-character brief; the last row was
+  trial-compact-1, whose 15-character id widens the id column by 52 px; viewer/ is byte-identical to main's and passed this check at 00:30
+  without it). The worker's own check of the switch-on session's pages: PASS (home lists it; full and lean pages, 10 boxes of the new kinds
+  VW/CD/CK open their panels, no page or console errors). Note for the page later (not a failure): the new records show in turn by turn as
+  boxes with only their kind name (evidence_turns.js has no case for them; the page tick was left out tonight).
+- **22:58 item 6 again, with a representative switch-on session [m]:** round 7's sessions will be sNNN sessions with the switch on, so the
+  copy of the trial (now 336 records: view 10, card 9, card_check 6) goes in as s900 (scratch copy only):
+  page_checks.sh <merged> 8611 /research/silbmark/chunguck.kim/tools/compact_merge/pages_s900, plus the worker's ev_trial.py on s900 while
+  its server is up (result in compact_merge/trial_page_check_s900.txt). Both runs go into my report; a merge only if all 13 pass.
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
