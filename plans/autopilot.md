@@ -457,6 +457,18 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 night, under the advance GO of ~22:05; its rule for choices from the advance GO of ~00:00):**
+  1. start_two.py's brief list gets the two 30-simulation copies (in item 1's commit d03121d5, tested): item 3's round 7 starts them.
+  2. guard4 stays stopped through round 7: its fallback takes GPU 7, where the trial runs to its end (item 5). Each end is judged by hand;
+     the ~00:00 rule (a session that ends within 10 min or with a Traceback: that question once more with both-agree off) applied by hand.
+  3. The decision point for items 3/4: when s225 and s226 are both scored and Qwen4 serves on GPU 6. If the trial has not passed 15
+     simulations by then but runs without a Traceback and within the limit, I wait for it at most 30 minutes; if it still has not, round 7
+     starts as in item 4.
+  4. "A researcher request as first sent": calls.jsonl's prompt_tokens, less the pre-answer part sent back when the harness ended it
+     (draft_ended_at); a figure within 200 of 99,072 is checked against F's own count before deciding.
+  5. If item 3 happens: the scorers watch only the two plain briefs; each -30 session is scored with the same scorer and key, stored apart
+     and labelled "-30, compact record".
+
 - **12-31 ~09:00 THE OPERATOR (a bare paste), verbatim:** "GO. When round 2 (s217, s218) ends, do not start the next pair yet. First redo the model
   look for the two new models, at most 30 minutes each, then Flash-Next back and the pairs go on. - Qwen4-35B-A3B-FP8: start it so that the
   harness's requests are accepted (the server refused them: "the qwen4 tokenizer mode requires native chat encoding"). Change only how the server
@@ -975,6 +987,25 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   trial-compact-1 --wait 3352919 --past 15 (fires at the 16th simulation as the budget counts, or when the trial stops). At 21:33: 2
   simulations, turn 3; researcher's largest request 44,280 as stored (about 28,266 as first sent), supervisor's 36,729 (about 16,690);
   cards written 2 (r001, r002), checked 0 (no run has left the last 3 yet); detail 0; F nothing. No merge.
+- **~22:05 THE OPERATOR (a bare paste), verbatim: "GO, given in advance for tonight; I may be asleep.** 1. Now: on branch compact-record,
+  add the compact-record entry to the runner's switch list (lanes / start_two), with its test. Not the page tick. 2. When s225 and s226 have
+  both ended, score them as usual and do not start a Muse round 7. 3. Then, only if all of this holds: the trial has passed 15 simulations
+  with no Traceback, and no researcher request as first sent was over 99,072; and your proposed pre-merge check (all six items, plus item 1's
+  test) passes on the merged tree: merge compact-record (never the trial branch), deploy, serve Qwen4 on GPU 6, port 18000, and start round
+  7: long-cable-multi-flow-30 and long-cable-explore-30 on Qwen4, compact record on, both-agree on, nothing else changed. Repeat that pair
+  until I say. 4. If any of that does not hold: merge nothing, tell me what failed, and start round 7 as rounds 4 and 5 were (Qwen4, 14
+  simulations, compact record off). 5. The trial keeps running on GPU 7 to its end either way. Stop and wait for me only for what my
+  earlier advance GO named." (That GO, ~00:00: stop only for compare-3's brief, key or scores; the hold-out key; deleting anything;
+  merging something whose check failed.)
+- **22:06-22:25 done [m]:** (2) checks/two_sessions/STOP made 22:06 (lanes exited 22:06:11: no Muse round 7; s225/s226 run on). (1) on
+  compact-record d03121d5 (pushed): runner.py SWITCHES += compact_record; start_two.py BRIEFS += long-cable-explore-30,
+  long-cable-multi-flow-30 (start_two accepts the switch already: control.py's source reads body.get("compact_record")); tests
+  test_runner.py R14c (all passed) and check_two.py A (3 new cases, PASS), run on a copy with the live tree's file modes (in the worker's
+  worktree runner.py is 0664, and the runner pauses on a group-writable file). (3) The pre-merge check: the build worker (resumed, its own
+  checks) runs all six items + test_runner and check_two A-D on a merged tree (detached worktree of main + compact-record, umask 022,
+  /research/silbmark/chunguck.kim/tools/compact_merge/home/project); page checks on port 8611 with a copy of the trial's folder.
+  Trial at 22:11: 4 simulations (21:38, 21:46, 22:02, 22:02), turn 5; researcher's largest 46,422 stored (about 35,697 first sent),
+  supervisor's 39,899; cards 3 written, 2 checked (1 both yes, 1 corrected: something left out); detail 0; F nothing.
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
