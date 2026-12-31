@@ -98,6 +98,18 @@ def report(sid, pid=None):
     else:
         print("  F shortened nothing (no note of the compact record's size limit)")
     print(f"  views (one per accepted answer): {sum(r['type'] == 'view' for r in recs)}")
+    # both-agree (the operator, 12-31 ~23:45: "whether both agents agreed to finish"): the harness's own records and session.json's ending
+    # (loop.py agreement_end), outcomes and counts only, no text
+    sm = [r for r in recs if r["type"] == "still_missing"]
+    ag = [r for r in recs if r["type"] == "agreement"]
+    meta = json.loads((D / "session.json").read_text()) if (D / "session.json").is_file() else {}
+    asks = "; ".join(f"turn {r['turn']} ({r['id']}): agree {r['body'].get('agree')!r}, {r['body'].get('outcome')}"
+                     f"{'' if r['body'].get('usable', True) else ', not usable'}, {len(r['body'].get('missing') or [])} lines missing, "
+                     f"{r['body'].get('left')} of {r['body'].get('of')} simulations left" for r in ag)
+    print(f"  both-agree: still missing asked {len(sm)} times" + (f" (turn {', '.join(str(r['turn']) for r in sm)})" if sm else "")
+          + f"; asked to agree to end {len(ag)} times" + (f": {asks}" if ag else "")
+          + (f"; the session ended: {meta['agreement']} (reports held back {meta.get('reports_held_back', 0)})" if meta.get("agreement")
+             else "; not ended yet (session.json has no agreement)"))
 
 
 def main(argv):
