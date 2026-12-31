@@ -765,6 +765,15 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   noise myself before reporting; the hold-out's only by the program, nothing printed). Tested on 11 sample sentences. Also shown: the 55
   with the noise changes left out. s220: point 5 partly -> yes, its beyond_brief kminKb 1600, kmaxKb 3200, the reason names neither:
   scorer noise. s222: no beyond_brief, 2.5 in both columns. The watcher restarts on the new code between two reports (never mid-call).
+- **17:41 s221 ENDED (round 4, Qwen4, long-cable-multi-flow; all [m]):** all simulations used, report given in the last turn; 14 turns,
+  14 simulations, 171 min; guard4: fine. 85 calls (researcher 32, supervisor 53). 3 researcher answers cut, all put right by a retry in
+  the same turn: turn 4 and turn 7 at the writing limit (60,414 / 78,306 read, 32,000 written), turn 14 AT THE WINDOW (120,213 read +
+  10,859 written = 131,072); supervisor 0 faulty; no malformed turn. Largest request 127,389 (turn 13; the 55: at most 116,145).
+  Both-agree: SM1 turn 9 (4 of 14 left), AG1 turn 14 "no", both usable (not usable: 0). Beside the 55: findings 58 (the 55: median 21),
+  open 39, closed by an idea 16; ideas tested 6, not tested 15, given up 14; instruments answered 1; settings changed 6. Score: mfscore.
+- **17:42 ROUND 5 STARTED (lanes, Qwen4, both-agree on):** s223 long-cable-multi-flow (pid 3038941), s224 long-cable-explore (pid
+  3039074); guard4 watches them; committers snap-s223, snap-s224 (started with the pair); waiters armed. The second-way watcher moved to
+  the new code at 17:42:45, between two reports (s089 done 17:42:42: 1.5 both ways).
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
