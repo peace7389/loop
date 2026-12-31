@@ -1,0 +1,1229 @@
+{
+ "surprise": "F14 surprised me most: kmax3200 raises goodput_frac from 0.8141526888 (S15) to 0.8395502832 (S21), but local_frac falls from 0.7955447024 to 0.7673142824 and slowest_flow_frac falls from 0.7297749248 to 0.6065646848. The best aggregate setting improves the total by letting cross-site flows take capacity from local flows.",
+ "tree": {
+  "size": 0.0253975944,
+  "reasons": [
+   {
+    "idea": "Y2",
+    "share": 0.018,
+    "evidence": [
+     {
+      "record": "E7",
+      "says": "E7 gives to_server_marked_mean 0.031191 for kmin1600 and 0.001185 for kmax3200, so the wider ECN ramp lowers receiver-side marking."
+     },
+     {
+      "record": "C11",
+      "says": "C11 shows raising kminKb raises goodput_frac above the default, supporting that ECN marking holds senders down."
+     },
+     {
+      "record": "C12",
+      "says": "C12 shows pmax=0 raises goodput_frac above the default, again supporting ECN marking as a limiter."
+     }
+    ]
+   },
+   {
+    "idea": "Y26",
+    "share": 0.0073975944,
+    "evidence": [
+     {
+      "record": "E8",
+      "says": "E8 gives cross_site_gbps_mean rising from 158.31952 to 173.3434 while local_f9_f11_gbps_mean falls from 53.59736 to 43.56796."
+     },
+     {
+      "record": "C17",
+      "says": "C17 held that lower marking coincides with higher cross-site throughput and lower local f9-f11 throughput."
+     }
+    ]
+   }
+  ],
+  "ruled_out": {
+   "idea": "Y8",
+   "evidence": [
+    {
+     "record": "T17",
+     "says": "T17 shows r005 sent_gbps=0 at every 10 ms sample after 100 ms, so hpcc was silent rather than pinned at the 100 Mb/s floor."
+    }
+   ]
+  }
+ },
+ "prediction": {
+  "params": {
+   "crossSiteKm": 500,
+   "routing": "adaptive",
+   "ccMode": "dcqcn"
+  },
+  "output": "goodput_frac",
+  "value": 0.81
+ },
+ "lesson": "Aggregate goodput can improve while fairness worsens when ECN thresholds are widened, so per-class and slowest-flow shares must be checked. The single receiver port L2_h9 in r001 swings from about 1 KB to 828 KB in bursts and drives notice bursts, showing that receiver-side queue bursts, not fabric loss, set DCQCN behavior.",
+ "compared": [
+  {
+   "setting": "crossSiteKm",
+   "gave": "goodput_frac 0.951 at 1 km (S3); 0.868 at 200 km (S10); 0.758 at 1000 km (S0)",
+   "why": "The 1 km run reaches 0.951 (S3), 200 km reaches 0.868 (S10), and 1000 km reaches 0.758 (S0) because longer cables make the ECN loop slower and let adaptive routing mix 10 ms-delay paths for local flows.",
+   "records": [
+    "S3",
+    "S10",
+    "S0"
+   ]
+  },
+  {
+   "setting": "routing=ecmp",
+   "gave": "goodput_frac 0.283 at 1000 km (S2)",
+   "why": "ECMP pins each flow to one uplink, causing uplink collisions, PFC, and headroom-cap drops on long cables, so goodput collapses to 0.283 (S2).",
+   "records": [
+    "S2"
+   ]
+  },
+  {
+   "setting": "ccMode=hpcc",
+   "gave": "goodput_frac 0.00067 at 1000 km (S6)",
+   "why": "hpcc collapses to 0.00067 (S6) because after pre-100 ms loss its senders are silent after 100 ms (T17), not because queues remain congested.",
+   "records": [
+    "S6"
+   ]
+  },
+  {
+   "setting": "ccMode=timely",
+   "gave": "goodput_frac 0.000858 at 1000 km (S7)",
+   "why": "timely stays near zero at 0.000858 (S7) because it keeps sending but per-flow gaps and long gap ages stall in-order delivery (T50).",
+   "records": [
+    "S7"
+   ]
+  },
+  {
+   "setting": "ccMode=dctcp",
+   "gave": "goodput_frac 0.796 at 1000 km (S8)",
+   "why": "dctcp reaches 0.796 (S8) because its window cut per RTT gives sparse marking and avoids dcqcn's notice-burst floor stalls (T19/T20).",
+   "records": [
+    "S8"
+   ]
+  },
+  {
+   "setting": "measureFromMs",
+   "gave": "goodput_frac 0.764 at 200 (S4)",
+   "why": "Measuring from 200 ms gives 0.764 (S4) because it excludes the early ramp, confirming the 100-300 ms average is start-up affected.",
+   "records": [
+    "S4"
+   ]
+  },
+  {
+   "setting": "simTimeMs",
+   "gave": "goodput_frac 0.685 at 1000 (S9)",
+   "why": "The 1000 ms run gives 0.685 (S9) because the measured average includes flow completion and idle tail after mid-run shares reach 0.90-0.93.",
+   "records": [
+    "S9"
+   ]
+  },
+  {
+   "setting": "minRateMbps",
+   "gave": "goodput_frac 0.777 at 5000 (S14)",
+   "why": "minRateMbps=5000 gives 0.777 (S14) because it removes the 44 ms floor stall but weak flows still ramp slowly and lose share.",
+   "records": [
+    "S14"
+   ]
+  },
+  {
+   "setting": "kminKb",
+   "gave": "goodput_frac 0.814 at 1600 (S15); 0.607 at 5 (S18); 0.84 at 1600, kmaxKb 3200 (S21)",
+   "why": "kminKb=5 throttles everywhere to 0.607 (S18), kminKb=1600 disables the default ramp for 0.814 (S15), and kmaxKb=3200 with kminKb=1600 opens a 400-800 KB ramp for 0.840 (S21).",
+   "records": [
+    "S15",
+    "S18",
+    "S21"
+   ]
+  },
+  {
+   "setting": "pmax",
+   "gave": "goodput_frac 0.814 at 0 (S16); 0.716 at 1 (S19)",
+   "why": "pmax=0 removes marking for 0.814 (S16), while pmax=1 over-marks, lowers goodput to 0.716 (S19), and creates oscillatory gaps and tiny pauses.",
+   "records": [
+    "S16",
+    "S19"
+   ]
+  }
+ ],
+ "recommendation": {
+  "crossSiteKm": 1000,
+  "routing": "adaptive",
+  "ccMode": "dcqcn"
+ },
+ "open_questions": [
+  "H18: pmax=1 raises to_server marking more than 1%; T43/T48 suggest it but no test ran.",
+  "F3: within-site goodput_frac still climbs 0.35 to 0.87, so the 300 ms 0.758 is a transient average; Y3/Y11 were not confirmed.",
+  "F4: ECMP collapse to 0.283 with drops and pauses is explained by Y21 only as an idea, not tested.",
+  "F5: ECMP flow1 gap 262142 with share 0 while other cross-site gaps are 0 remains untested.",
+  "F6: ECMP local flow11 gap 46117 and local_frac 0.315 remain untested.",
+  "F7: hpcc collapse to 0.00067 with empty queues after 100 ms remains mechanistically unexplained.",
+  "F8: dctcp advantage 0.796 over dcqcn 0.758 is supported by readings but Y14 was not tested.",
+  "F9: hpcc silence versus timely continued sending but near-zero delivery remains untested.",
+  "F10: identical kmin1600 and pmax0 outputs are consistent with Y15/Y17 but not confirmed.",
+  "F11: minRateMbps=5000 raises goodput to 0.777 but lowers slowest_flow_frac; Y23 was not tested.",
+  "F12: pmax=1 tiny pauses and larger cross-site gaps with no drops remain untested.",
+  "F13: kminKb=5 lowers queues, gaps, and stalls but also goodput; Y25 was not tested.",
+  "F14: kmax3200 raises aggregate goodput while lowering local and slowest shares; Y26 was only partly tested.",
+  "F15: local f9-f11 shares fall from 0.79/0.74/0.73 to 0.61/0.62/0.61 under kmax3200; not fully tested.",
+  "F16: kmax3200 has lower to_server max queue but lower local_frac; not fully tested.",
+  "F17: S21's max_gap_local_pkts=29590 and max_reorder_pkts=29741 are within 1% of S15's 29605 and 30032, yet S21's local_frac=0.7673142824 and slowest_flow_frac=0.6065646848 fall below S15's 0.7955447024 and 0.7297749248. (not resolved; added by the harness: the report did not name it)",
+  "F18: S21's max_gap_cross_pkts=726 exceeds S15's 663 even though cross_site_gbps_mean rises from 158.31952 to 173.3434 Gb/s and to_server_marked_mean falls from 0.031191 to 0.001185. (not resolved; added by the harness: the report did not name it)"
+ ],
+ "beyond_brief": [
+  {
+   "setting": "kminKb",
+   "value": 1600,
+   "why": "Raises the marking start to 400 KB on 25 Gb/s ports, avoiding default receiver-side marking bursts.",
+   "evidence": [
+    "S15",
+    "S21"
+   ]
+  },
+  {
+   "setting": "kmaxKb",
+   "value": 3200,
+   "why": "With kminKb=1600 it opens a 400-800 KB ECN ramp, lowers to_server marking from 0.031191 to 0.001185, and gives the best measured goodput_frac 0.8395502832.",
+   "evidence": [
+    "S21"
+   ]
+  }
+ ],
+ "expected": {},
+ "no_difference": [],
+ "holds_when": "",
+ "breaks_when": "",
+ "settled_by_another_test": [],
+ "claims": [],
+ "ideas": [
+  {
+   "id": "Y1",
+   "turn": 1,
+   "about": [
+    "E0"
+   ],
+   "result": "E0 default r001 defaults achieved goodput_gbps=288.30088, goodput_frac=0.7582313144, local_frac=0.7839097928, cross_site_frac=0.732552836, slowest_flow_frac=0.631141088, drops=0, resent_frac=0, paused_long_frac=0, paused_short_frac=0, paused_server_frac=0, max_reorder_pkts=29609 of 262144 (11%), max_gap_local_pkts=29609 of 262144 (11%), and max_gap_cross_pkts=98 of 262144 (0.04%).",
+   "guess": "Unseen: with leafSites AABB and spineSites AABB, adaptive routing can spread each within-site flow over all four equal-cost paths, two all-short paths and two paths that detour through the other site with a 5000 us longer one-way cable, so local packets arrive about 5 ms out of order while every cross-site path has exactly one long cable and therefore equal delay; this matters because local reorder-buffer occupancy and local delivery stalls can lower local_frac and slowest_flow_frac; it is worth verifying now because E0 shows max_reorder_pkts=29609 and max_gap_local_pkts=29609 with drops=0, resent_frac=0, and paused_*_frac=0, pointing to out-of-order local delivery rather than loss or pause-driven congestion.",
+   "standing": "shown by a reading",
+   "says": "shown by a reading: T6 (L2; the supervisor: yes, T6's local flows have path_delay_min 10.1 us, path_delay_max 10000.1 us and max_gap_age_ms 10.05-11.99 ms, while cross flows have equal 5005.1 us path delays a\u2026); tested: H1 failed (V1: refuted; the supervisor: it decides only the prediction)",
+   "tests": [
+    {
+     "hypothesis": "H1",
+     "ruling": "V1",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "prediction",
+     "part": "",
+     "look": "G8"
+    }
+   ],
+   "joined": [],
+   "shown_by": {
+    "reading": "T6",
+    "claim": "L2",
+    "review": "G28",
+    "because": "T6's local flows have path_delay_min 10.1 us, path_delay_max 10000.1 us and max_gap_age_ms 10.05-11.99 ms, while cross flows have equal 5005.1 us path delays and gap ages 0.058-0.242 ms, so the reading itself shows the predicted local-only delay spread and reorder (at 10 ms, not 5 ms).",
+    "shows": "holds"
+   },
+   "readings": [
+    {
+     "claim": "L2",
+     "reading": "T6",
+     "shows": "holds",
+     "status": "agreed",
+     "review": "G28",
+     "because": "T6's local flows have path_delay_min 10.1 us, path_delay_max 10000.1 us and max_gap_age_ms 10.05-11.99 ms, while cross flows have equal 5005.1 us path delays and gap ages 0.058-0.242 ms, so the reading itself shows the predicted local-only delay spread and reorder (at 10 ms, not 5 ms)."
+    }
+   ]
+  },
+  {
+   "id": "Y2",
+   "turn": 1,
+   "about": [
+    "E0"
+   ],
+   "result": "goodput_frac=0.758 with drops=0, resent_frac=0 and paused_frac=0 everywhere.",
+   "guess": "Senders are held down by ECN marking on queues above 100 KB (kmin 400 scaled to 25 Gb/s), not by loss: the 5 ms cable delay makes the congestion loop slow, so senders sit well below the rate the links could carry.",
+   "standing": "tested",
+   "says": "tested: H2 held (V2: supported; the supervisor: it decides only a part of the idea (the part that the long cross-site cable delay slows the DCQCN loop and thereby keeps goodput below the link capacity.)); H4 failed (V4: refuted; the supervisor: it decides only the prediction); H5 failed (V5: refuted; the supervisor: it decides only the prediction); H6 held (V6: supported; the supervisor: it decides only the prediction); H9 held (V9: supported; the supervisor: it decides only a part of the idea (The cable-delay part: that the 5 ms cross-site cable delay makes the congestion loop slow, so senders sit below the links' rate.)); H10 failed (V10: refuted; the supervisor: it decides only the prediction); H11 held (V11: supported; the supervisor: it decides only a part of the idea (The ECN marking at the default kminKb=400 (queues above 100 KB) is holding senders down and limiting goodput.)); H12 held (V12: supported; the supervisor: it decides only a part of the idea (the part saying senders are held down by ECN marking, not by loss.)); H13 held (V13: supported; the supervisor: it decides only a part of the idea (The ECN-marking part: that the kmin marking threshold can hold senders down, while the runs show no drops, resends, or pauses.)); H14 held (V14: supported; the supervisor: it decides only a part of the idea (the ECN-marking part of the cause: stronger ECN marking (higher pmax) holds senders down and lowers goodput))",
+   "tests": [
+    {
+     "hypothesis": "H2",
+     "ruling": "V2",
+     "result": "supported",
+     "outcome": "held",
+     "decides": "part",
+     "part": "the part that the long cross-site cable delay slows the DCQCN loop and thereby keeps goodput below the link capacity.",
+     "look": "G9"
+    },
+    {
+     "hypothesis": "H4",
+     "ruling": "V4",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "prediction",
+     "part": "",
+     "look": "G16"
+    },
+    {
+     "hypothesis": "H5",
+     "ruling": "V5",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "prediction",
+     "part": "",
+     "look": "G17"
+    },
+    {
+     "hypothesis": "H6",
+     "ruling": "V6",
+     "result": "supported",
+     "outcome": "held",
+     "decides": "prediction",
+     "part": "",
+     "look": "G18"
+    },
+    {
+     "hypothesis": "H9",
+     "ruling": "V9",
+     "result": "supported",
+     "outcome": "held",
+     "decides": "part",
+     "part": "The cable-delay part: that the 5 ms cross-site cable delay makes the congestion loop slow, so senders sit below the links' rate.",
+     "look": "G27"
+    },
+    {
+     "hypothesis": "H10",
+     "ruling": "V10",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "prediction",
+     "part": "",
+     "look": "G34"
+    },
+    {
+     "hypothesis": "H11",
+     "ruling": "V11",
+     "result": "supported",
+     "outcome": "held",
+     "decides": "part",
+     "part": "The ECN marking at the default kminKb=400 (queues above 100 KB) is holding senders down and limiting goodput.",
+     "look": "G35"
+    },
+    {
+     "hypothesis": "H12",
+     "ruling": "V12",
+     "result": "supported",
+     "outcome": "held",
+     "decides": "part",
+     "part": "the part saying senders are held down by ECN marking, not by loss.",
+     "look": "G36"
+    },
+    {
+     "hypothesis": "H13",
+     "ruling": "V13",
+     "result": "supported",
+     "outcome": "held",
+     "decides": "part",
+     "part": "The ECN-marking part: that the kmin marking threshold can hold senders down, while the runs show no drops, resends, or pauses.",
+     "look": "G45"
+    },
+    {
+     "hypothesis": "H14",
+     "ruling": "V14",
+     "result": "supported",
+     "outcome": "held",
+     "decides": "part",
+     "part": "the ECN-marking part of the cause: stronger ECN marking (higher pmax) holds senders down and lowers goodput",
+     "look": "G46"
+    }
+   ],
+   "joined": [
+    {
+     "turn": 2,
+     "by": "supervisor",
+     "guess": "The 10-20 ms RTT makes DCQCN's ECN feedback and additive increase too slow to reach fair share in the measured window; a ccMode with faster or more direct feedback should raise goodput.",
+     "note": "N3"
+    },
+    {
+     "turn": 4,
+     "by": "supervisor",
+     "guess": "dcqcn senders are cut down to the minRateMbps=100 Mb/s floor by the notice bursts from the receiver-side queues (server5 48681 notices, to_server marking 3.6%) and then climb back only 5 Mb/s every 1.5 ms, so they idle at the floor; dctcp cuts its window once per RTT (marking 0.35%, 146 notices) and never stalls.",
+     "note": "N11"
+    }
+   ]
+  },
+  {
+   "id": "Y3",
+   "turn": 1,
+   "about": [
+    "E0"
+   ],
+   "result": "Within-site goodput_frac rises monotonically from 0.35 to 0.87 over the 300 ms run.",
+   "guess": "The measured 0.758 is dominated by start-up, not steady state: after the initial queue build-up cuts rates, dcqcn's increase step (5 Mb/s every 1.5 ms) recovers only about 0.66 Gb/s per 200 ms, so flows are still ramping when the run ends.",
+   "standing": "tested",
+   "says": "tested: H3 held (V3: supported; the supervisor: it decides only the prediction); H7 failed (V7: refuted; the supervisor: it decides only the prediction)",
+   "tests": [
+    {
+     "hypothesis": "H3",
+     "ruling": "V3",
+     "result": "supported",
+     "outcome": "held",
+     "decides": "prediction",
+     "part": "",
+     "look": "G10"
+    },
+    {
+     "hypothesis": "H7",
+     "ruling": "V7",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "prediction",
+     "part": "",
+     "look": "G25"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y4",
+   "turn": 1,
+   "about": [
+    "T2",
+    "E0"
+   ],
+   "result": "In r001's probe, only leaf-to-server ports mark (to_server qmax 828 KB, 3.6% of data packets marked; up_short, up_long, down_short, down_long all have 0 marked and qmax <=105 KB), and the servers receiving many notices are senders of cross-site flows.",
+   "guess": "The ECN feedback that lowers senders comes from receiver-side leaf-to-server queues, not from leaf-spine fabric queues.",
+   "standing": "not tested",
+   "says": "not tested; the reading T2 named as showing it holds (L1): the supervisor: no, T2's measured_part only covers 100-300 ms, does not cover the pre-100 ms start when spine-to-leaf queues reached 365/754 KB, and does not map notices to cross-\u2026",
+   "tests": [],
+   "joined": [],
+   "readings": [
+    {
+     "claim": "L1",
+     "reading": "T2",
+     "shows": "holds",
+     "status": "not agreed",
+     "review": "G11",
+     "because": "T2's measured_part only covers 100-300 ms, does not cover the pre-100 ms start when spine-to-leaf queues reached 365/754 KB, and does not map notices to cross-site senders or show they lowered rates, so it does not show Y4 holds."
+    }
+   ]
+  },
+  {
+   "id": "Y5",
+   "turn": 2,
+   "about": [
+    "E0",
+    "E1",
+    "T6"
+   ],
+   "result": "r001 local max_gap_pkts=29609 with path_delay_min_us=10.1 and path_delay_max_us=10000.1, while r003 at crossSiteKm=1 has local max_gap_pkts at most 146.",
+   "guess": "Adaptive routing spreads within-site flows over both all-short paths and cross-site detours, creating about a 10 ms packet-delay spread; cross-site paths all contain one long cable, so they have equal delay.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y6",
+   "turn": 3,
+   "about": [
+    "E1"
+   ],
+   "result": "ECMP r002 gives goodput_frac=0.283 with drops=28228 and paused_server_frac=0.084, while adaptive r001 gives 0.758 with drops=0 and no pauses.",
+   "guess": "Under ecmp each flow is pinned to one of its four equal uplinks; with only four flows per leaf hashed onto four 25 Gb/s uplinks, two flows often land on the same uplink (50 Gb/s demand on 25 Gb/s), that uplink queues and pauses, and the pause backs up hop by hop to the servers' ports, starving flows.",
+   "standing": "tested",
+   "says": "tested: H8 failed (V8: refuted; the supervisor: it decides only the prediction)",
+   "tests": [
+    {
+     "hypothesis": "H8",
+     "ruling": "V8",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "prediction",
+     "part": "",
+     "look": "G26"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y7",
+   "turn": 3,
+   "about": [
+    "E1"
+   ],
+   "result": "In r002, 15 of 16 flows have max_gap_pkts=0 while flow1 has 262142 (share 0.00) and flow11 has 46117, whereas adaptive r001 local flows have gaps 22895-29609.",
+   "guess": "Under ecmp a flow keeps one path so no reordering gap can form; the two nonzero gaps come from dropped packets, and for flow1 the missing packet plus holdSender=yes filled the whole 262144-packet reorder buffer, so its sender could put nothing more on the cable and its share fell to 0.",
+   "standing": "given up",
+   "says": "given up: replaced by Y10, which revises it",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y8",
+   "turn": 3,
+   "about": [
+    "E2"
+   ],
+   "result": "hpcc r005 and timely r006 collapse to goodput_frac 0.00067 and 0.00086 after dropping 73558 and 10744 packets before 100 ms, with all queues at 1-5 KB afterwards.",
+   "guess": "hpcc and timely take feedback only from acknowledgements, which return after the 10 ms cable; by then the initial 25 Gb/s bursts have overflowed the spine queues, and their multiplicative cuts then pin every sender near minRateMbps=100 Mb/s, from which the ramp cannot recover inside 300 ms.",
+   "standing": "given up",
+   "says": "given up: replaced by Y9, which revises it",
+   "tests": [],
+   "joined": [],
+   "shown_by": {
+    "reading": "T17",
+    "claim": "L3",
+    "review": "G37",
+    "because": "T17 shows sent_gbps=0 at every 10 ms sample after 100 ms in r005, so the hpcc senders were not sending near the 100 Mb/s floor that Y8 predicts.",
+    "shows": "wrong"
+   },
+   "readings": [
+    {
+     "claim": "L3",
+     "reading": "T17",
+     "shows": "wrong",
+     "status": "agreed",
+     "review": "G37",
+     "because": "T17 shows sent_gbps=0 at every 10 ms sample after 100 ms in r005, so the hpcc senders were not sending near the 100 Mb/s floor that Y8 predicts."
+    }
+   ]
+  },
+  {
+   "id": "Y9",
+   "turn": 4,
+   "about": [
+    "T17",
+    "T23",
+    "E2"
+   ],
+   "result": "hpcc r005 sends nothing after 100 ms (sent_gbps=0 at every 10 ms sample) while timely r006 keeps sent_gbps above 0.1 for the whole measured part, yet both deliver ~0 in order with reorder buffers at 62505 and 262143 packets.",
+   "guess": "Both collapse in the pre-100 ms loss burst but differently: with hpcc the receiver holds a whole BDP window (about 31250 packets, matching its 31285-packet gap) behind one missing packet, no acknowledgement advances and the sender falls silent; with timely the sender keeps retransmitting into a reorder buffer pinned at 262143 packets, so holdSender blocks new data and nothing is ever delivered in order.",
+   "standing": "given up",
+   "says": "given up: replaced by Y13, which revises it",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y10",
+   "turn": 4,
+   "about": [
+    "T13",
+    "T16",
+    "E1"
+   ],
+   "result": "In ecmp r002 the only nonzero gaps are flow1's 262142 (share 0.00, 23 resends) and flow11's 46117, and essentially all dropped packets sit on the two long spine-to-leaf ports S1_L2 (55654) and S2_L0 (28306), whose headroom_needed_kb=45780 far exceeds the 1024 KB cap.",
+   "guess": "Under ecmp a flow keeps one path so a gap can only be a dropped packet; on a 5 ms cable a pause needs 45.8 MB of headroom but the cap gives 1024 KB, so the in-flight burst after a pause is dropped and opens the gap; flow1's gap then grew to the whole 262144-packet reorder buffer and holdSender stopped its sender, which is why 15 flows show gap 0 while adaptive local flows show 22895-29609 from path mixing.",
+   "standing": "given up",
+   "says": "given up: replaced by Y12, which revises it",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y11",
+   "turn": 5,
+   "about": [
+    "E0",
+    "E3",
+    "T22"
+   ],
+   "result": "r008's within-site share reaches 0.90-0.93 between 300-700 ms and then falls to 0 by 986 ms, while r001's 100-300 ms local_frac is 0.7839097928.",
+   "guess": "The 300 ms measured value is a transient average of DCQCN start-up ramp and, in longer runs, flow completion; steady within-site share is about 0.90.",
+   "standing": "not tested",
+   "says": "not tested; the reading T28 named as showing it holds (L6): the supervisor: no, T28 gives only a mean local_gbps=165.292 over 0.3-0.7 s, which is about 0.869 of the cited 190.114 Gb/s ideal and does not itself show a settled 0.90 within-si\u2026",
+   "tests": [],
+   "joined": [],
+   "readings": [
+    {
+     "claim": "L6",
+     "reading": "T28",
+     "shows": "holds",
+     "status": "not agreed",
+     "review": "G57",
+     "because": "T28 gives only a mean local_gbps=165.292 over 0.3-0.7 s, which is about 0.869 of the cited 190.114 Gb/s ideal and does not itself show a settled 0.90 within-site share or the flow-completion effect in Y11."
+    }
+   ]
+  },
+  {
+   "id": "Y12",
+   "turn": 5,
+   "about": [
+    "T13",
+    "T16",
+    "E1"
+   ],
+   "result": "ecmp r002 has drops only on S1_L2 (55654) and S2_L0 (28306) with headroom_needed 45780 KB against a 1024 KB cap, and only flow1 (gap 262142, share 0) and flow11 (gap 46117) have nonzero gaps.",
+   "guess": "Under ecmp, PFC on long cables needs 45.8 MB headroom but the cap gives 1 MB, so post-pause bursts are dropped; a dropped packet on flow1 fills the reorder buffer and holdSender stops it, while other one-path flows show zero gaps.",
+   "standing": "given up",
+   "says": "given up: replaced by Y21, which revises it",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y13",
+   "turn": 5,
+   "about": [
+    "T17",
+    "T23",
+    "E2"
+   ],
+   "result": "hpcc r005 sends 0 Gb/s after 100 ms with 62505-packet gaps, while timely r006 sends above 0.1 Gb/s throughout with 262143-packet reorder.",
+   "guess": "hpcc stalls because a lost packet stops acknowledgements and the sender goes silent; timely keeps retransmitting but the reorder buffer and holdSender prevent in-order delivery.",
+   "standing": "given up",
+   "says": "given up: replaced by Y22, which revises it; the reading T37 named as showing it holds (L4): the supervisor: no, The shown T37 is truncated and gives no measured_part numbers, and even no marks, notices or queues would only be consistent with silence, not that a lost pack\u2026; the reading T38 named as showing it holds (L5): the supervisor: no, The shown T38 is truncated and gives no retransmission or holdSender evidence, so arrivals and a to_server queue do not show that timely's reorder buffer and h\u2026",
+   "tests": [],
+   "joined": [],
+   "readings": [
+    {
+     "claim": "L4",
+     "reading": "T37",
+     "shows": "holds",
+     "status": "not agreed",
+     "review": "G51",
+     "because": "The shown T37 is truncated and gives no measured_part numbers, and even no marks, notices or queues would only be consistent with silence, not that a lost packet stopped acknowledgements."
+    },
+    {
+     "claim": "L5",
+     "reading": "T38",
+     "shows": "holds",
+     "status": "not agreed",
+     "review": "G52",
+     "because": "The shown T38 is truncated and gives no retransmission or holdSender evidence, so arrivals and a to_server queue do not show that timely's reorder buffer and holdSender prevent in-order delivery."
+    }
+   ]
+  },
+  {
+   "id": "Y14",
+   "turn": 5,
+   "about": [
+    "T18",
+    "T19",
+    "T20",
+    "T21",
+    "E2"
+   ],
+   "result": "dctcp r007 reaches 0.7959786524 versus dcqcn r001's 0.7582313144, with flow5 never below 1 Gb/s (dcqcn 44 ms at the floor) and to_server marking 0.0035 versus 0.036.",
+   "guess": "dctcp's window-based cut per RTT produces sparse marking and a smooth ramp, avoiding dcqcn's notice-burst cuts to the rate floor.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y15",
+   "turn": 6,
+   "about": [
+    "E4",
+    "S15",
+    "S16"
+   ],
+   "result": "kmin1600 and pmax0 have identical goodput_frac=0.8141526888 and identical outputs.",
+   "guess": "kminKb=1600 equals kmaxKb=1600, so the ECN marking ramp is empty and marking is disabled, making it equivalent to pmax=0.",
+   "standing": "tested",
+   "says": "tested: H15 failed (V15: refuted; the supervisor: it decides only the prediction)",
+   "tests": [
+    {
+     "hypothesis": "H15",
+     "ruling": "V15",
+     "result": "refuted",
+     "outcome": "failed",
+     "decides": "prediction",
+     "part": "",
+     "look": "G50"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y16",
+   "turn": 6,
+   "about": [
+    "E4",
+    "T39",
+    "S14",
+    "T18"
+   ],
+   "result": "minRateMbps=5000 gives goodput_frac=0.7771610024 and stall_seconds=0.0 but slowest_flow_frac=0.5932808704; flow3 and flow15 only reach about 17 Gb/s by 300 ms.",
+   "guess": "The higher floor stops floor stalls but keeps weak flows sending at 5 Gb/s, raising queue/marking pressure and slowing their ramp, so the slowest share falls.",
+   "standing": "given up",
+   "says": "given up: replaced by Y18, which revises it",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y17",
+   "turn": 7,
+   "about": [
+    "E4",
+    "E6",
+    "T40",
+    "T41"
+   ],
+   "result": "kmin1600 and pmax0 have identical goodput_frac=0.8141526888 and identical to_server_marked mean=0.031191, while kmax3200 with kmin1600 gives goodput_frac=0.8395502832.",
+   "guess": "When kminKb=kmaxKb or pmax=0, the ECN ramp collapses to a step at the scaled kmax queue (400 KB on a 25 Gb/s port), so both runs mark the same to_server packets; raising kmaxKb to 3200 opens a 400-800 KB ramp, reducing marking and cuts.",
+   "standing": "given up",
+   "says": "given up: replaced by Y26, which revises it",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y18",
+   "turn": 7,
+   "about": [
+    "E4",
+    "T39",
+    "T42",
+    "T43",
+    "S14"
+   ],
+   "result": "minRateMbps=5000 gives goodput_frac=0.7771610024, stall_seconds=0.0, slowest_flow_frac=0.5932808704, queue_mean_kb=328.4572, while to_server_marked mean=0.034579 is slightly below default 0.035285.",
+   "guess": "The 5 Gb/s floor removes idle stalls but keeps weak flows in flight, raising queue occupancy and contention; the slowest flows ramp at about 31.7 Gb/s/s and only reach about 17 Gb/s by 300 ms, so their share falls even though marking is not higher.",
+   "standing": "given up",
+   "says": "given up: replaced by Y23, which revises it",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y19",
+   "turn": 7,
+   "about": [
+    "E5",
+    "S19"
+   ],
+   "result": "pmax=1 gives goodput_frac=0.7162039144, slowest_flow_frac=0.4396838208, max_gap_cross_pkts=476, and tiny paused_long_frac=0.0001013440625 with drops=0.",
+   "guess": "pmax=1 makes marking nearly certain through the whole 100-400 KB ramp, so notice bursts cut weak flows deeply and create rate oscillations that open cross-site gaps and occasional PFC pauses.",
+   "standing": "given up",
+   "says": "given up: replaced by Y24, which revises it",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y20",
+   "turn": 7,
+   "about": [
+    "E5",
+    "S18"
+   ],
+   "result": "kminKb=5 gives goodput_frac=0.6067386856, local_frac=0.5648169064, slowest_flow_frac=0.4099669248, queue_mean_kb=195.899032, stall_seconds=0.033.",
+   "guess": "Marking starts at about 1.25 KB on a 25 Gb/s port, so almost every packet is marked and senders are throttled to low rates; queues, gaps and stalls fall because the network is underloaded, not because delivery improved.",
+   "standing": "given up",
+   "says": "given up: replaced by Y25, which revises it",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y21",
+   "turn": 8,
+   "about": [
+    "T49",
+    "T16",
+    "T51",
+    "E1"
+   ],
+   "result": "ecmp r002 has flow1 gap 262142 with 23 resends, flow11 gap 46117 with 71777 resends, all other gaps 0, and drops only on S1_L2 and S2_L0.",
+   "guess": "Under ecmp only flows whose single path crosses the congested long spine-to-leaf ports lose packets; flow1's loss fills the reorder buffer and holdSender stops it, flow11's loss causes its gap and resends, while flows avoiding those ports stay gap-free.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y22",
+   "turn": 8,
+   "about": [
+    "T17",
+    "T23",
+    "T26",
+    "T27",
+    "T50",
+    "E2"
+   ],
+   "result": "T17 shows r005 sent_gbps is 0 at 0.101 s and every later sampled step; T26 shows r005 flow3 is below 0.2 Gb/s for the full 0.1-0.3 s measured part. T23 shows r006 sent_gbps is above 0.1 Gb/s for the full measured part; T27 shows r006 flow3 is below 0.2 Gb/s for the full measured part. E2 gives r006 goodput_frac=0.000857752 and slowest_flow_frac=7.1232e-05, with aggregate max_reorder_pkts=262143 of 262144 (100%). T50 gives the new per-flow detail: r006 shares are near zero (largest 0.004888), but reorder is not uniformly full; flow2 is 20381 of 262144 (7.8%), flow4 50198 of 262144 (19%), flow8 48441 of 262144 (18%), flow9 49722 of 262144 (19%), flow6 50825 of 262144 (19%), flow3 165041 of 262144 (63%), flow11 190981 of 262144 (73%), flow5 and flow10 74%, flow7 76%, flow15 77%, while flows0, 1, 12, 13, and 14 are 100%; many flows also have large max_gap_age_ms, e.g. flow2 79.9907 ms and flow4 250.432 ms.",
+   "guess": "The corrected records support that hpcc r005 becomes silent after the pre-100 ms loss burst because ACK-driven feedback and loss recovery leave no data in flight, while timely r006 keeps sending but delivers almost nothing in order because per-flow receiver in-order delivery is stalled by large gaps and long gap ages, with sender hold or recovery state possibly contributing. The new per-flow T50 evidence refines the earlier idea: timely's near-zero share is not explained by every flow having a full reorder buffer, since several flows have far-from-full reorder yet still near-zero share; the relevant effect is per-flow gap/hold or recovery-state behavior rather than a uniform full-buffer condition.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y23",
+   "turn": 8,
+   "about": [
+    "E4",
+    "T39",
+    "T42",
+    "T43",
+    "S14"
+   ],
+   "result": "minRateMbps=5000 gives goodput_frac=0.7771610024, stall_seconds=0.0 and slowest_flow_frac=0.5932808704, with flow3 and flow15 ramping only to about 17 Gb/s by 300 ms.",
+   "guess": "The 5 Gb/s floor removes idle stalls but keeps weak flows in a long ramp, so they lose measured share to faster flows; the lower slowest share is contention and ramp, not extra marking.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y24",
+   "turn": 8,
+   "about": [
+    "E5",
+    "S19",
+    "T48"
+   ],
+   "result": "pmax=1 gives goodput_frac=0.7162039144, slowest_flow_frac=0.4396838208, max_gap_cross_pkts=476, tiny PFC pauses, and to_server marking 0.04965.",
+   "guess": "pmax=1 makes marking likely through the 100-400 KB ramp, causing deeper cuts and oscillations; the larger cross-site gaps and tiny pauses are side effects of oscillation, not loss.",
+   "standing": "not tested",
+   "says": "not tested (H18 not tested yet)",
+   "tests": [
+    {
+     "hypothesis": "H18",
+     "ruling": null,
+     "result": "open",
+     "outcome": "not tested yet"
+    }
+   ],
+   "joined": []
+  },
+  {
+   "id": "Y25",
+   "turn": 8,
+   "about": [
+    "E5",
+    "S18"
+   ],
+   "result": "kminKb=5 gives goodput_frac=0.6067386856, local_frac=0.5648169064, slowest_flow_frac=0.4099669248, queue_mean_kb=195.899032 and stall_seconds=0.033.",
+   "guess": "Marking starts at about 1.25 KB on a 25 Gb/s port, so senders are throttled everywhere; lower queues, gaps and stalls show underload, not better delivery.",
+   "standing": "not tested",
+   "says": "not tested",
+   "tests": [],
+   "joined": []
+  },
+  {
+   "id": "Y26",
+   "turn": 8,
+   "about": [
+    "E6",
+    "S15",
+    "S21",
+    "T40",
+    "T41"
+   ],
+   "result": "kmax3200 gives goodput_frac=0.8395502832 and cross_site_frac=0.911786284 but local_frac=0.7673142824 and slowest_flow_frac=0.6065646848, while kmin1600 gives 0.8141526888, 0.8327606752, 0.7955447024 and 0.7297749248.",
+   "guess": "kmax3200 opens a 400-800 KB ECN ramp, lowering marking versus kmin1600's step at 400 KB; cross-site flows ramp harder and take receiver/server capacity, so local f9-f11 shares and gaps fall while to_server max queue falls because local flows send less.",
+   "standing": "tested",
+   "says": "tested: H16 held (V16: supported; the supervisor: it decides only a part of the idea (kmax3200 lowers ECN marking relative to kmin1600)); H17 held (V17: supported; the supervisor: it decides only a part of the idea (The lower-marking capacity-shift part: lower marking lets cross-site flows take capacity from local flows f9-f11, shown by lower to_server_marked_mean, higher cross_site_gbps_mean, and lower local_f9_f11_gbps_mean.))",
+   "tests": [
+    {
+     "hypothesis": "H16",
+     "ruling": "V16",
+     "result": "supported",
+     "outcome": "held",
+     "decides": "part",
+     "part": "kmax3200 lowers ECN marking relative to kmin1600",
+     "look": "G71"
+    },
+    {
+     "hypothesis": "H17",
+     "ruling": "V17",
+     "result": "supported",
+     "outcome": "held",
+     "decides": "part",
+     "part": "The lower-marking capacity-shift part: lower marking lets cross-site flows take capacity from local flows f9-f11, shown by lower to_server_marked_mean, higher cross_site_gbps_mean, and lower local_f9_f11_gbps_mean.",
+     "look": "G72"
+    }
+   ],
+   "joined": []
+  }
+ ],
+ "added": {
+  "reasons": [
+   {
+    "idea": "Y2",
+    "standing": "tested",
+    "says": "tested: H2 held (V2: supported; the supervisor: it decides only a part of the idea (the part that the long cross-site cable delay slows the DCQCN loop and thereby keeps goodput below the link capacity.)); H4 failed (V4: refuted; the supervisor: it decides only the prediction); H5 failed (V5: refuted; the supervisor: it decides only the prediction); H6 held (V6: supported; the supervisor: it decides only the prediction); H9 held (V9: supported; the supervisor: it decides only a part of the idea (The cable-delay part: that the 5 ms cross-site cable delay makes the congestion loop slow, so senders sit below the links' rate.)); H10 failed (V10: refuted; the supervisor: it decides only the prediction); H11 held (V11: supported; the supervisor: it decides only a part of the idea (The ECN marking at the default kminKb=400 (queues above 100 KB) is holding senders down and limiting goodput.)); H12 held (V12: supported; the supervisor: it decides only a part of the idea (the part saying senders are held down by ECN marking, not by loss.)); H13 held (V13: supported; the supervisor: it decides only a part of the idea (The ECN-marking part: that the kmin marking threshold can hold senders down, while the runs show no drops, resends, or pauses.)); H14 held (V14: supported; the supervisor: it decides only a part of the idea (the ECN-marking part of the cause: stronger ECN marking (higher pmax) holds senders down and lowers goodput))",
+    "supported": true,
+    "evidence": [
+     {
+      "record": "E7",
+      "known": "a measurement",
+      "runs": [
+       {
+        "run": "r011",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       },
+       {
+        "run": "r015",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       }
+      ]
+     },
+     {
+      "record": "C11",
+      "known": "tested: its rule held; the supervisor: part",
+      "runs": []
+     },
+     {
+      "record": "C12",
+      "known": "tested: its rule held; the supervisor: part",
+      "runs": []
+     }
+    ]
+   },
+   {
+    "idea": "Y26",
+    "standing": "tested",
+    "says": "tested: H16 held (V16: supported; the supervisor: it decides only a part of the idea (kmax3200 lowers ECN marking relative to kmin1600)); H17 held (V17: supported; the supervisor: it decides only a part of the idea (The lower-marking capacity-shift part: lower marking lets cross-site flows take capacity from local flows f9-f11, shown by lower to_server_marked_mean, higher cross_site_gbps_mean, and lower local_f9_f11_gbps_mean.))",
+    "supported": true,
+    "evidence": [
+     {
+      "record": "E8",
+      "known": "a measurement",
+      "runs": [
+       {
+        "run": "r011",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       },
+       {
+        "run": "r015",
+        "cc": "dcqcn",
+        "window": [
+         0.1,
+         0.3
+        ],
+        "part": "measured part"
+       }
+      ]
+     },
+     {
+      "record": "C17",
+      "known": "tested: its rule held; the supervisor: part",
+      "runs": []
+     }
+    ]
+   }
+  ],
+  "ruled_out": {
+   "idea": "Y8",
+   "standing": "given up",
+   "says": "given up: replaced by Y9, which revises it",
+   "supported": true,
+   "evidence": [
+    {
+     "record": "T17",
+     "known": "shown by a reading: it shows that Y8 is wrong, the supervisor agreed",
+     "runs": []
+    }
+   ]
+  },
+  "sum": {
+   "shares": 0.025398,
+   "size": 0.0253975944,
+   "per_cent": 100
+  },
+  "practical": {
+   "measure": "goodput_frac",
+   "direction": "max",
+   "at_recommendation": {
+    "simulation": "S17",
+    "value": 0.7582313144
+   },
+   "best": [
+    {
+     "simulation": "S3",
+     "value": 0.950908586,
+     "differs": {
+      "crossSiteKm": 1.0
+     }
+    },
+    {
+     "simulation": "S10",
+     "value": 0.8677707092,
+     "differs": {
+      "crossSiteKm": 200.0
+     }
+    },
+    {
+     "simulation": "S21",
+     "value": 0.8395502832,
+     "differs": {},
+     "fixed_changed": {
+      "kminKb": 1600,
+      "kmaxKb": 3200
+     }
+    }
+   ]
+  },
+  "appendix": {
+   "findings": [
+    {
+     "id": "F1",
+     "text": "goodput_frac=0.758 (288.3 of ~380 Gb/s) although drops=0, resent_frac=0 and all three paused_frac=0: nothing is lost or paused, yet senders put out only 76% of what the server links could carry.",
+     "status": "closed"
+    },
+    {
+     "id": "F2",
+     "text": "Within-site flows show max_gap 22895-29609 packets (9-11% of the reorder buffer) while cross-site flows show only 13-98 packets: the shorter-distance flows reorder ~300x more.",
+     "status": "closed"
+    },
+    {
+     "id": "F3",
+     "text": "Within-site goodput_frac climbs monotonically 0.35,0.40,0.63,0.67,0.68,0.72,0.75,0.78,0.80,0.82,0.86,0.87 across the run, so the measured 0.758 is not a settled value.",
+     "status": "working"
+    },
+    {
+     "id": "F4",
+     "text": "The ECMP run has goodput_frac=0.283016, drops=28228, resent_frac=0.008045, paused_long_frac=0.026581, paused_short_frac=0.012916, paused_server_frac=0.084343, and slowest_flow_frac=5.72288e-05, while the adaptive default has goodput_frac=0.758231, drops=0, resent_frac=0, all paused fractions 0, and slowest_flow_frac=0.631141.",
+     "status": "working"
+    },
+    {
+     "id": "F5",
+     "text": "In the ECMP run, max_gap_cross_pkts=262142 is flow1 with share 0.00 while the other seven cross-site flows have gap 0 and shares 0.16-0.59, whereas adaptive cross-site gaps are 13-98.",
+     "status": "working"
+    },
+    {
+     "id": "F6",
+     "text": "The ECMP run's local flows have max_gap 0 except flow11=46117 and local_frac=0.314519, while adaptive local flows have max_gap 22895-29609 and local_frac=0.783910.",
+     "status": "working"
+    },
+    {
+     "id": "F7",
+     "text": "hpcc r005 and timely r006 end at goodput_frac 0.00067 and 0.00086 with every flow at 0.00 after ~75 ms, having dropped 73558 and 10744 packets before 100 ms, yet all queues after 100 ms are only 1-5 KB: the senders stopped sending instead of being throttled.",
+     "status": "working"
+    },
+    {
+     "id": "F8",
+     "text": "dctcp r007 reaches goodput_frac=0.7959786524, slowest_flow_frac=0.711429728 and 25 ms shares 0.91 and 0.93, while default r001 reaches 0.7582313144, 0.631141088 and late 25 ms shares 0.73-0.79, although both have drops=0, resent_frac=0, paused_*_frac=0 and local max_gap about 29k packets (29261 vs 29609).",
+     "status": "working"
+    },
+    {
+     "id": "F9",
+     "text": "After 100 ms hpcc r005 sends nothing (sent_gbps=0 at every 10 ms sample) while timely r006 keeps sent_gbps above 0.1 for the whole 200 ms measured part, yet both deliver ~0 in order with reorder buffers at 62505 and 262143 packets: two different collapse modes.",
+     "status": "working"
+    },
+    {
+     "id": "F10",
+     "text": "kmin1600 and pmax0 report identical goodput_gbps=309.56376, goodput_frac=0.8141526888, max_gap_cross_pkts=663 and queue_mean_kb=368.836927 even though kminKb=1600 and pmax=0.0 are different settings.",
+     "status": "working"
+    },
+    {
+     "id": "F11",
+     "text": "Raising minRateMbps to 5000 gives goodput_gbps=295.49848 (goodput_frac=0.777161) and stall_seconds=0.0, yet slowest_flow_frac falls from 0.631141 to 0.593281.",
+     "status": "working"
+    },
+    {
+     "id": "F12",
+     "text": "pmax1 reports paused_long_frac=0.0001013440625 and paused_short_frac=6.41484375e-05 with drops=0 and resent_frac=0, while max_gap_cross_pkts is 476 packets against default's 98 and slowest_flow_frac is 0.4396838208 against default's 0.631141088.",
+     "status": "working"
+    },
+    {
+     "id": "F13",
+     "text": "kmin5 lowers max_gap_local_pkts to 21462, queue_mean_kb to 195.899032 and stall_seconds to 0.033, yet local_frac falls to 0.5648169064 and slowest_flow_frac to 0.4099669248 from default's 0.7839097928 and 0.631141088.",
+     "status": "working"
+    },
+    {
+     "id": "F15",
+     "text": "S21's local flows f9, f10 and f11 get shares 0.61, 0.62 and 0.61 with gaps 22178, 22542 and 22149 packets, while in S15 the same flows had shares 0.79, 0.74 and 0.73 with gaps 28469, 27391 and 27107 packets.",
+     "status": "working"
+    },
+    {
+     "id": "F16",
+     "text": "S21's after-100 ms leaf-to-server max queue is 804 KB, below S15's 1129 KB, yet S21's local_frac=0.7673142824 is below S15's 0.7955447024.",
+     "status": "working"
+    },
+    {
+     "id": "F17",
+     "text": "S21's max_gap_local_pkts=29590 and max_reorder_pkts=29741 are within 1% of S15's 29605 and 30032, yet S21's local_frac=0.7673142824 and slowest_flow_frac=0.6065646848 fall below S15's 0.7955447024 and 0.7297749248.",
+     "status": "open"
+    },
+    {
+     "id": "F18",
+     "text": "S21's max_gap_cross_pkts=726 exceeds S15's 663 even though cross_site_gbps_mean rises from 158.31952 to 173.3434 Gb/s and to_server_marked_mean falls from 0.031191 to 0.001185.",
+     "status": "open"
+    }
+   ],
+   "open_questions": [
+    "H18: pmax=1 raises to_server marking more than 1%; T43/T48 suggest it but no test ran.",
+    "F3: within-site goodput_frac still climbs 0.35 to 0.87, so the 300 ms 0.758 is a transient average; Y3/Y11 were not confirmed.",
+    "F4: ECMP collapse to 0.283 with drops and pauses is explained by Y21 only as an idea, not tested.",
+    "F5: ECMP flow1 gap 262142 with share 0 while other cross-site gaps are 0 remains untested.",
+    "F6: ECMP local flow11 gap 46117 and local_frac 0.315 remain untested.",
+    "F7: hpcc collapse to 0.00067 with empty queues after 100 ms remains mechanistically unexplained.",
+    "F8: dctcp advantage 0.796 over dcqcn 0.758 is supported by readings but Y14 was not tested.",
+    "F9: hpcc silence versus timely continued sending but near-zero delivery remains untested.",
+    "F10: identical kmin1600 and pmax0 outputs are consistent with Y15/Y17 but not confirmed.",
+    "F11: minRateMbps=5000 raises goodput to 0.777 but lowers slowest_flow_frac; Y23 was not tested.",
+    "F12: pmax=1 tiny pauses and larger cross-site gaps with no drops remain untested.",
+    "F13: kminKb=5 lowers queues, gaps, and stalls but also goodput; Y25 was not tested.",
+    "F14: kmax3200 raises aggregate goodput while lowering local and slowest shares; Y26 was only partly tested.",
+    "F15: local f9-f11 shares fall from 0.79/0.74/0.73 to 0.61/0.62/0.61 under kmax3200; not fully tested.",
+    "F16: kmax3200 has lower to_server max queue but lower local_frac; not fully tested.",
+    "F17: S21's max_gap_local_pkts=29590 and max_reorder_pkts=29741 are within 1% of S15's 29605 and 30032, yet S21's local_frac=0.7673142824 and slowest_flow_frac=0.6065646848 fall below S15's 0.7955447024 and 0.7297749248. (not resolved; added by the harness: the report did not name it)",
+    "F18: S21's max_gap_cross_pkts=726 exceeds S15's 663 even though cross_site_gbps_mean rises from 158.31952 to 173.3434 Gb/s and to_server_marked_mean falls from 0.031191 to 0.001185. (not resolved; added by the harness: the report did not name it)"
+   ]
+  },
+  "surprise_numbers": [
+   {
+    "number": "0.8141526888",
+    "records": [
+     {
+      "record": "S15",
+      "of": "goodput_frac",
+      "run": "r011",
+      "cc": "dcqcn",
+      "window": [
+       0.1,
+       0.3
+      ],
+      "part": "measured part"
+     },
+     {
+      "record": "S16",
+      "of": "goodput_frac",
+      "run": "r012",
+      "cc": "dcqcn",
+      "window": [
+       0.1,
+       0.3
+      ],
+      "part": "measured part"
+     }
+    ]
+   },
+   {
+    "number": "0.8395502832",
+    "records": [
+     {
+      "record": "S21",
+      "of": "goodput_frac",
+      "run": "r015",
+      "cc": "dcqcn",
+      "window": [
+       0.1,
+       0.3
+      ],
+      "part": "measured part"
+     }
+    ]
+   },
+   {
+    "number": "0.7955447024",
+    "records": [
+     {
+      "record": "S15",
+      "of": "local_frac",
+      "run": "r011",
+      "cc": "dcqcn",
+      "window": [
+       0.1,
+       0.3
+      ],
+      "part": "measured part"
+     },
+     {
+      "record": "S16",
+      "of": "local_frac",
+      "run": "r012",
+      "cc": "dcqcn",
+      "window": [
+       0.1,
+       0.3
+      ],
+      "part": "measured part"
+     }
+    ]
+   },
+   {
+    "number": "0.7673142824",
+    "records": [
+     {
+      "record": "S21",
+      "of": "local_frac",
+      "run": "r015",
+      "cc": "dcqcn",
+      "window": [
+       0.1,
+       0.3
+      ],
+      "part": "measured part"
+     }
+    ]
+   },
+   {
+    "number": "0.7297749248",
+    "records": [
+     {
+      "record": "S15",
+      "of": "slowest_flow_frac",
+      "run": "r011",
+      "cc": "dcqcn",
+      "window": [
+       0.1,
+       0.3
+      ],
+      "part": "measured part"
+     },
+     {
+      "record": "S16",
+      "of": "slowest_flow_frac",
+      "run": "r012",
+      "cc": "dcqcn",
+      "window": [
+       0.1,
+       0.3
+      ],
+      "part": "measured part"
+     }
+    ]
+   },
+   {
+    "number": "0.6065646848",
+    "records": [
+     {
+      "record": "S21",
+      "of": "slowest_flow_frac",
+      "run": "r015",
+      "cc": "dcqcn",
+      "window": [
+       0.1,
+       0.3
+      ],
+      "part": "measured part"
+     }
+    ]
+   }
+  ],
+  "explanation": {
+   "untested": [],
+   "untested_share": 0,
+   "shares": 0.025398,
+   "per_cent": 0,
+   "label": null
+  }
+ },
+ "agreement": {
+  "ended": "not agreed",
+  "says": "The session ended without the supervisor's agreement: it said no, and no simulation was left. What it said was still missing: 1. The report must justify or withdraw recommending crossSiteKm=1000 and must mark the crossSiteKm=500 prediction as untested, because r003 (1 km) and r009 (200 km) have higher goodput_frac than r001 (1000 km). 2. A time-resolved goodput check of r001 and r008 is needed to settle F3 before the report treats the 100-300 ms goodput_frac as a settled value or explains r008's lower 1000 ms average by flow completion. 3. A record-based check of pmax0 r012 against kmin1600 r011 is needed to compare their to_server_marked_mean, because their identical goodput_gbps=309.56376 is used as evidence about ECN marking. 4. A per-flow record check of r011 and r015 is needed for F14/F15/F17, comparing local flows f9-f11 and the slowest flow's rate, marking, and gap to show whether lower to_server_marked_mean caused the lower local_frac and slowest_flow_frac. 5. A record-based association of r002 ecmp per-flow paths with drops, pauses, max_gap_cross_pkts=262142, max_gap_local_pkts=46117, and flow shares is needed before the report states the ECMP collapse mechanism.",
+  "missing": [
+   "The report must justify or withdraw recommending crossSiteKm=1000 and must mark the crossSiteKm=500 prediction as untested, because r003 (1 km) and r009 (200 km) have higher goodput_frac than r001 (1000 km).",
+   "A time-resolved goodput check of r001 and r008 is needed to settle F3 before the report treats the 100-300 ms goodput_frac as a settled value or explains r008's lower 1000 ms average by flow completion.",
+   "A record-based check of pmax0 r012 against kmin1600 r011 is needed to compare their to_server_marked_mean, because their identical goodput_gbps=309.56376 is used as evidence about ECN marking.",
+   "A per-flow record check of r011 and r015 is needed for F14/F15/F17, comparing local flows f9-f11 and the slowest flow's rate, marking, and gap to show whether lower to_server_marked_mean caused the lower local_frac and slowest_flow_frac.",
+   "A record-based association of r002 ecmp per-flow paths with drops, pauses, max_gap_cross_pkts=262142, max_gap_local_pkts=46117, and flow shares is needed before the report states the ECMP collapse mechanism."
+  ],
+  "held_back_before": 0,
+  "record": "AG1"
+ }
+}
