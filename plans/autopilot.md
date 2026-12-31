@@ -484,6 +484,11 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
      402 FAIL, 371, 383 (385). Earlier, quieter: main 361, 368; merged 409, 381, 408, 405. My reading [r]: no build shows a slowdown that
      stands out from the spread; every tree, main included, sits 360-420 ms, so the 400 ms limit is crossed by chance (main reached 398).
      Folders: /research/silbmark/chunguck.kim/tools/merge3/words_ab2 (and words_ab, words_rerun).
+  8. Round 2's "room" (the GO: "If that leaves room for one session at a time, run long-cable-explore first, then long-cable-multi-flow"):
+     the two side by side only if vLLM's own figure "Maximum concurrency for 131,072 tokens per request" on the one GPU is 2.0 or more;
+     below 2.0, one at a time, explore first. (A session also sends 2 or 3 calls together at times: s215 10 of its 72 calls, s216 6 of 86 [m].)
+  9. The gap runs C and D as one script (checks/model_trial/look_c.sh, as written in the plan at 01:12): D brings Flash-Next back even when
+     a new model wins round 2 and then replaces it; that costs about 10 minutes of loading [e], for a known-good server between the two.
 - **00:20 STATE: builds 1, 2, 3 READY: fan-in-traffic 1b2529eb, two-sessions 8a4d52a5, both-agree e9af17bd (both workers done). Trial merge
   merge3/wt 865b057d (base b85bcf31, tree 22717a24), CLEAN; every check of the three on it running (merge3/check_merged.sh ->
   merge3/results/summary.txt); the 16 replay requests built (merge3/replay_q, 8 of 8 offline replays PASS); send waits for the server.**
@@ -520,6 +525,14 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   idea 3 (1), ideas tested 8 (7), readings shown 6 (5), settings changed 9 (7), numeric settings at both ends 2 (1), probe series 7 (2),
   instruments without an error 2 (0). Not scored: no key for multi-flow (decided item 6). Committed and pushed by snap-s215 (247552b4).
   s216 still running (turn 12 at 04:44); C and D wait until it ends.**
+- **05:09 s216 ENDED (round 1, explore, all [m]): all 14 simulations used, report given in the last turn, 13 turns, 3 h 56 min. Both-agree:
+  "not agreed" (AG1: no at the end, no simulation left, report accepted; SM1 in turn 8, 4 of 14 left, 5 lines). 86 calls (researcher 34,
+  supervisor 52), all Flash-Next, all ended normally, none cut. Largest request 100,096 tokens. Beside the 55's medians
+  (beside_55.py s216): turns 13 (11), simulations 14 (12), findings 28 (21), open at the end 26 (16), closed by an idea 2 (1), ideas tested
+  5 (7), not tested 17 (10), given up 10 (6), probe requests 12 (5), readings shown 1 (5), settings changed 7 (7), numeric settings at
+  both ends 3 (1). Committed and pushed by snap-s216 (279ed4bc). Score: f2score began 05:10:54. ROUND 1 OVER.**
+- **05:10 THE GAP: C and D running (checks/model_trial/look_c.sh, background; log checks/model_trial/look_c.log): Flash-Next stopped
+  05:10:47, GPUs 6 and 7 empty 05:11:06, Muse-Glimmer loading on GPU 6; then Qwen4; then Flash-Next back. Then the table and round 2.**
 - **THE NIGHT'S SEQUENCE (my plan under the advance GO; where it stands is in the lines below it):**
   1. s214 ends (waiter wait.sh) -> A: `python3 -I checks/explore_counts/beside_55.py s214`, its score from f2score (checks/explore_sessions/f2_scores.md).
   2. B on Flash-Next: `python3 -I checks/model_trial/together.py 2 checks/model_trial/together/flash-next`, then `3 ...`, then `6 ... 2`.
