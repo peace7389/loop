@@ -1,0 +1,3 @@
+2026-12-31 17:36:14 s220 (explore): old 3.0 (with b 3.5), new 3.5 (with b 4); 466.4 s
+2026-12-31 17:36:36 watching: the 52 earlier reports with a beyond_brief, then each new compare-3, hold-out or explore session once it has its first score (new ones first); one scorer at a time
+2026-12-31 17:36:38 s222 (explore): no beyond_brief, the same input both ways: its score 2.5 stands in both columns
