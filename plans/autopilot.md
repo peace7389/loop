@@ -497,6 +497,14 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   requests 5 (5), instruments without an error 3 (0), readings shown 7 (5), settings changed 8 (7), numeric at both ends 2 (1). SCORE 3.5 of 5,
   with b 3.5 (points no, partly, yes, yes, yes; blind, 391.8 s, $1.10; the 55: mean 2.62 sd 0.70; s214 3.0, s216 2.0). s217 still running
   (turn 16 at 10:04); the look again waits for it.**
+- **10:26 s217 ENDED (round 2, multi-flow, all [m]): all 14 simulations used, report given in the last turn, 17 turns. Both-agree: "not
+  agreed" (AG1 in turn 17: no, report accepted; SM1 in turn 11, 4 of 14 left). 103 calls (researcher 44, supervisor 59), all Flash-Next; 4
+  researcher calls cut, each retried in the same turn and ended normally: 2 at the writing limit (turn 1: 32,000 written, 410 s; turn 3: 32,000,
+  422 s) and 2 AT THE WINDOW (turn 16: 109,332 read + 21,740 written = 131,072; turn 17: 112,538 + 18,534 = 131,072). Largest request
+  122,658 tokens (the 55: median 95,693, at most 116,145). Beside the 55's medians (beside_55.py s217): turns 17 (11), simulations 14 (12),
+  findings 26 (21), open at the end 26 (16), closed by an idea 0 (1), ideas tested 8 (7), not tested 23 (10), given up 19 (6), readings shown 7
+  (5), settings changed 8 (7), numeric at both ends 2 (1), probe series 3 (2), instruments without an error 0 (0). Not scored (no key for
+  multi-flow). ROUND 2 OVER 10:26; the look again started 10:27 (Flash-Next stopped, Muse loading on GPU 6).**
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
