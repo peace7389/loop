@@ -595,6 +595,37 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 - **B after the failure:** B.1 done (muse_form_ways.md). B.2 NOT STARTED: Flash-Next's line takes GPUs 6 and 7 (tensor parallel 2), so
   GPU 7 is not free while the Flash-Next pairs run, and B must not touch A. Waits for the operator (options in the report: tries in a gap
   between pairs, which stops Flash-Next for ~1-1.5 h; or later). B.3 not reached (no try has failed).
+- **12-31 ~14:44 THE OPERATOR (a bare paste), verbatim:** "GO. Round 4 on Qwen4 after all: 15 of 16 usable answers is enough, because an
+  unusable both-agree answer only skips that step for the turn. If a Flash-Next pair has started less than 15 minutes ago, stop it; it is
+  not counted. Qwen4 on GPU 6 as prepared, both questions, both-agree on; the fallback rules of my 14:17 message stay. Then the Muse tries on
+  GPU 7. In each Qwen4 session's report, count the both-agree answers that were not usable."
+- **12-31 ~14:46 THE OPERATOR (a bare paste), verbatim:** "GO. Build on a new branch with a build worker; nothing merged, nothing deployed;
+  round 4 and the Muse tries come first. A "compact record" switch, off by default (off: every text the agents read stays byte for byte), so
+  a session can pass 14 simulations: 1. The last 3 simulations stay in the rendered ledger as today. 2. An older simulation and what hangs on
+  it (picture, settings list, readings, reviews) becomes a card: the result row of the rounds plan (section 2), made by the program, plus at
+  most two sentences by the researcher on what the run showed and which finding it bears on, written in the turn it reads the result (a new
+  required part of its answer form). 3. The supervisor checks each card against the full results before they leave the window: true to the
+  numbers, nothing important left out. If no, the card is corrected first. 4. detail(run) of the rounds plan (section 1.4): a run back in
+  full for one turn. The researcher and the supervisor may both call it. 5. Findings, ideas and hypotheses stay in full. 6. A copy of each
+  of the two briefs with 30 simulations for the first trial. FIRST, before building: render s214 to s220 again with rules 1, 2 and 5 and tell
+  me the tokens per simulation and how many simulations fit in 131,072 with 32,000 kept for the answer. If fewer than 25 fit, stop and tell
+  me. Checks: switch off changes nothing on the stored sessions; tests for 1 to 4; the new supervisor question answered validly in a
+  replay. If a choice is needed that I did not make, stop and ask."
+- **12-31 ~14:48 THE OPERATOR (a bare paste), verbatim:** "GO. Two small additions. 1. Muse tries on GPU 7 in this order: a (the hf parser),
+  then d (the plugin parser), then b. Leave c out. a and d keep Muse's reasoning; b takes it away, and a pass without reasoning is not the
+  model I want to compare. In the table say for each try whether the reasoning was kept and its size. Stop at the first try with three
+  valid answers. For d, show me the plugin's lines in your report; it runs only in the Muse server on GPU 7. 2. Qwen4 sessions: in each
+  report also count every answer that came back empty or unusable, researcher and supervisor, and how many a retry in the same turn put right."
+- **14:44-14:52 done (all [m]):** no Flash-Next pair had started (lanes.py still held by STOP; Flash-Next still loading): nothing to stop.
+  Flash-Next stopped 14:44:10, Qwen4 by start_vllm036_one.sh Qwen/Qwen4-35B-A3B-FP8 6: serving after 406 s (KV 1,430,054, 10.91 at once).
+  14:50:57 my STOP of 14:17 removed; tmux guard4 (qwen4_guard.py, "watching the Qwen4 sessions"); tmux lanes: lanes.py long-cable-multi-flow
+  long-cable-explore --mode both --first --model Qwen/Qwen4-35B-A3B-FP8 --on both_agree. ROUND 4 STARTED: s221 long-cable-multi-flow (pid
+  2634524, 14:50:58) and s222 long-cable-explore (pid 2634656, 14:50:59), side by side, both Qwen4, both_agree on, committers snap-s221 and
+  snap-s222; waiters wait.sh s221 2634524 and wait.sh s222 2634656. Each Qwen4 session's report adds checks/two_sessions/answer_faults.py
+  SID (empty, cut, not JSON, refused, per agent; how many a retry in the same turn put right; both-agree answers not usable). 14:52 Muse's
+  tries on GPU 7 (muse_tries.sh hf plugin inreason: a, d, b; c left out). The compact record: a build worker in its own worktree measures
+  first (re-render s214-s220 with rules 1, 2, 5; tokens with the Flash-Next and Qwen4 tokenizers), builds nothing until the numbers are
+  reported; at fewer than 25 simulations it stops.
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
