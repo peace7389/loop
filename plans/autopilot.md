@@ -1025,6 +1025,14 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   copy of the trial (now 336 records: view 10, card 9, card_check 6) goes in as s900 (scratch copy only):
   page_checks.sh <merged> 8611 /research/silbmark/chunguck.kim/tools/compact_merge/pages_s900, plus the worker's ev_trial.py on s900 while
   its server is up (result in compact_merge/trial_page_check_s900.txt). Both runs go into my report; a merge only if all 13 pass.
+- **23:17 ITEM 6 AGAIN: 13 of 13 PASS [m]** (page_checks.sh on a631e851 with the switch-on session as s900, 1,675 s): home, page, lean 28,
+  polish 109, words 36, board 44, rdmaform 38, rdmafix 23, rdmatask 17, rdmabrief 20, usable 134 (the home table fits), shared 40,
+  wait_notice 7. ev_trial.py on s900: PASS (full and lean: 326 records on the page, drafts 0; 25 boxes of the new kinds open their panels;
+  no page or console errors; s074 as the reference the same as before). So the pre-merge check passes on the merged tree, all six items
+  and item 1's tests, with the first run's one failure (the trial's 15-character id) in the report. Still open for item 3: the trial past
+  15 simulations without a Traceback, and no researcher request as first sent over 99,072 (at 23:25: 14 simulations, turn 10, no
+  Traceback; researcher's largest about 56,750 as first sent, 72,759 stored; supervisor's 60,713 stored; cards 11 written, 11 checked: 2
+  both yes, 9 corrected; detail 0; F nothing).
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
