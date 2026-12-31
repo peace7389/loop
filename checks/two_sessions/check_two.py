@@ -17,6 +17,7 @@ TREE = HERE.parents[1]
 MODEL = "Qwen/Qwen3.8-Flash-Next-FP8"
 MUSE, Q4 = "meta-models/Muse-Glimmer-1.5-30B", "Qwen/Qwen4-35B-A3B-FP8"
 EX, MF = "long-cable-explore", "long-cable-multi-flow"
+EX30, MF30 = EX + "-30", MF + "-30"   # their copies with 30 simulations (the compact record, 2026-12-31 ~22:05)
 FAILED = []
 
 
@@ -150,7 +151,7 @@ def part_a(tmp):
     st.ghosts = [("?", None)]
     refused("a running session of unknown brief", "brief cannot be read", EX)
     st.ghosts = []
-    refused("a brief that is not one of the two", "usage", "long-cable-compare-3")
+    refused("a brief that is not one of the four", "usage", "long-cable-compare-3")
     refused("a misspelt switch", "not a field", EX, "--on", "both_agre")
     refused("a model name not accepted", "--model must be one of", EX, "--model", "Qwen/Qwen3.8-27B")
     refused("--model naming a model the server does not serve", f"not {MUSE}", EX, "--model", MUSE)
@@ -176,6 +177,14 @@ def part_a(tmp):
     rc, out, posted = run(MF, "--model", Q4, "--on", "both_agree")
     say(rc == 0 and posted == 1 and rows(root)[-1]["model"] == Q4 and rows(root)[-1]["brief"] == MF, f"--model {Q4}, served: started, the row's model is it (exit {rc})")
     st.stop_all()   # the two stand-in sessions end
+    rc, out, posted = run(MF30, "--model", Q4, "--on", "both_agree", "--on", "compact_record")
+    r = rows(root)[-1]
+    say(rc == 0 and posted == 1 and st.posts[-1] == {**setup, "brief": MF30, "both_agree": True, "compact_record": True} and r["brief"] == MF30
+        and r.get("switches") == ["both_agree", "compact_record"], f"{MF30} with both_agree and compact_record: started, both true in the body and in its row (exit {rc})")
+    rc, out, posted = run(EX30, "--model", Q4, "--on", "both_agree", "--on", "compact_record")
+    say(rc == 0 and posted == 1 and rows(root)[-1]["brief"] == EX30, f"{EX30} beside it: started (exit {rc})")
+    refused("a third session beside the two 30-simulation ones", "2 sessions are running", MF, "--model", Q4)
+    st.stop_all()
     st.models, st.ghosts, st.drop = [MODEL], [], {"both_agree"}
     rc, out, posted = run(MF, "--on", "both_agree")
     say(rc == 3 and posted == 1 and "SWITCH NOT ON" in out and rows(root)[-1]["brief"] == MF,

@@ -59,7 +59,7 @@ SWITCHES = {"baseline", "no_rival", "change_fixed", "picture", "ideas", "look_fo
             "findings_all", "close_by_idea", "trim", "one_name", "report_tree", "records", "instruments", "prediction_source",
             "number_context", "untested_label", "idle_note", "untested_list", "instrument_example", "keep_open",
             "shown_same_answer", "report_lines", "not_yet_run", "gap_limit", "evidence_checks", "run_labels",
-            "close_part", "both_agree"}   # keep_open: queue item 2 (12-16); shown_same_answer: queue item 1's box (12-18); the bundle's six (3a-3f of 12-18); both_agree: build 3 (12-30)
+            "close_part", "both_agree", "compact_record"}   # keep_open: queue item 2 (12-16); shown_same_answer: queue item 1's box (12-18); the bundle's six (3a-3f of 12-18); both_agree: build 3 (12-30); compact_record: the operator, 12-31 ~22:05 ("add the compact-record entry to the runner's switch list")
 FIXED = {"draft": "on", "temperature": 0.3, "policy": "share", "arm": "supervised", "supervisor_model": "local"}
 ME = os.getuid()
 STATE = {"said": None, "size": None, "changed": time.time(), "watching": None, "retry_after": 0, "filers": [], "lost": set()}
