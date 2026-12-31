@@ -486,6 +486,17 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
      refuses (renderers/qwen4.py:92). CPU check: with trust_remote_code the native class loads and renders s182/71 as 115,159 tokens (Flash-Next
      read 115,184), reasoning on by default ("high"), enable_thinking False -> "<think></think>". The code read before use: imports only stdlib,
      tiktoken, tokenizers, transformers, xgrammar; no network or process calls.
+- **09:30 multi-flow reference runs DONE (28 runs, all exit 0; checks/keys/multi-flow/report_brief.md, commit 280a4209). g4 run both ways: the
+  two best single settings (go_back_n + rateOnFirstCnp 0.01: 0.735, the largest) and the two best list items (go_back_n + ecmp + hpcc: 0.563).
+  Check: b_1000km_defaults and b_1km_defaults equal the earlier flows4_1000km and flows4_1km to the last digit.**
+- **09:56 s218 ENDED (round 2, explore, all [m]): all 14 simulations used, report given in the last turn, 13 turns. Both-agree: "not agreed"
+  (AG1: no at the end, no simulation left, report accepted; SM1 in turn 7, 4 of 14 left). 76 calls (researcher 30, supervisor 46), all
+  Flash-Next; 1 cut at its writing limit (turn 9, researcher, 32,000 written, 429 s), its retry in the same turn ended normally (17,328).
+  Largest request 115,037 tokens, none cut at the window. Beside the 55's medians (beside_55.py s218): turns 13 (11), simulations 14 (12),
+  findings 21 (21), open at the end 15 (16), closed by an idea 4 (1), ideas tested 6 (7), given up 15 (6), shown by a reading 2 (0), probe
+  requests 5 (5), instruments without an error 3 (0), readings shown 7 (5), settings changed 8 (7), numeric at both ends 2 (1). SCORE 3.5 of 5,
+  with b 3.5 (points no, partly, yes, yes, yes; blind, 391.8 s, $1.10; the 55: mean 2.62 sd 0.70; s214 3.0, s216 2.0). s217 still running
+  (turn 16 at 10:04); the look again waits for it.**
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
