@@ -1,0 +1,12 @@
+longcable: 24 nodes, 32 links, 64 flows, max RTT 10001.7 us, running 600 ms
+longcable: 10% (60 ms simulated, 24 s wall)
+longcable: 20% (120 ms simulated, 59 s wall)
+longcable: 30% (180 ms simulated, 103 s wall)
+longcable: 40% (240 ms simulated, 150 s wall)
+longcable: 50% (300 ms simulated, 195 s wall)
+longcable: 60% (360 ms simulated, 239 s wall)
+longcable: 70% (420 ms simulated, 266 s wall)
+longcable: 80% (480 ms simulated, 298 s wall)
+longcable: 90% (540 ms simulated, 328 s wall)
+longcable: goodput 95.6316 Gb/s of 380.228 possible (25.1511 %), drops 26189, resent 0.0501481 % -> /home/chunguck.kim/project/checks/keys/multi-flow/runs/b_500km_defaults/summary.json
+longcable: done in 358 s wall

@@ -63,3 +63,62 @@
 23:31:10 ended dial1_1km: exit 0, 551.4 s, largest memory 1166.0 MB; 1 still running
 23:31:37 ended flows4_1000km_shared385_hpcc: exit 0, 578.1 s, largest memory 1096.0 MB; 0 still running
 23:31:37 all runs of a,e,f,b,c,d ended
+09:12:27 started b_1000km_defaults (pid 2291550)
+09:12:27 started b_1000km_pfc_off (pid 2291552)
+09:12:27 started b_1000km_pfc_off_long (pid 2291554)
+09:12:27 started b_1000km_window_bdp (pid 2291560)
+09:12:27 started b_1000km_window_off (pid 2291563)
+09:12:27 started b_1000km_spread_max (pid 2291565)
+09:12:27 started b_1000km_kmin5 (pid 2291566)
+09:12:27 started b_1000km_kmax400 (pid 2291568)
+09:12:27 started b_1000km_minrate_min (pid 2291570)
+09:12:27 started b_1000km_firstcnp_min (pid 2291572)
+09:12:27 started b_1000km_go_back_n (pid 2291574)
+09:12:27 started b_1000km_as_received (pid 2291576)
+09:12:27 started b_1000km_ecmp_dctcp (pid 2291578)
+09:12:27 started b_1000km_ecmp_hpcc (pid 2291580)
+09:12:27 started b_10km_defaults (pid 2291582)
+09:12:27 started b_30km_defaults (pid 2291585)
+09:12:27 started b_50km_defaults (pid 2291586)
+09:12:27 started b_200km_defaults (pid 2291588)
+09:12:27 started b_300km_defaults (pid 2291590)
+09:12:27 started b_500km_defaults (pid 2291592)
+09:12:27 started b_1km_defaults (pid 2291594)
+09:12:27 started b_1km_ecmp (pid 2291596)
+09:12:27 started b_1km_dctcp (pid 2291598)
+09:12:27 started b_1km_hpcc (pid 2291600)
+09:12:27 started b_1km_ecmp_dctcp (pid 2291602)
+09:12:27 started b_1km_ecmp_hpcc (pid 2291604)
+09:13:16 ended b_1000km_window_bdp: exit 0, 49.1 s, largest memory 862.0 MB; 25 still running
+09:15:22 ended b_1000km_pfc_off_long: exit 0, 174.5 s, largest memory 2330.0 MB; 24 still running
+09:15:44 ended b_1000km_defaults: exit 0, 197.1 s, largest memory 2542.0 MB; 23 still running
+09:15:45 ended b_1000km_window_off: exit 0, 197.3 s, largest memory 2540.0 MB; 22 still running
+09:15:51 ended b_1000km_pfc_off: exit 0, 204.1 s, largest memory 2804.0 MB; 21 still running
+09:16:04 ended b_1000km_minrate_min: exit 0, 216.7 s, largest memory 2872.0 MB; 20 still running
+09:16:19 ended b_1000km_spread_max: exit 0, 231.4 s, largest memory 3066.0 MB; 19 still running
+09:16:21 ended b_1000km_kmax400: exit 0, 233.5 s, largest memory 2812.0 MB; 18 still running
+09:16:34 ended b_1000km_kmin5: exit 0, 246.6 s, largest memory 2684.0 MB; 17 still running
+09:17:38 ended b_1000km_as_received: exit 0, 310.9 s, largest memory 2632.0 MB; 16 still running
+09:17:54 ended b_1000km_firstcnp_min: exit 0, 326.6 s, largest memory 2858.0 MB; 15 still running
+09:18:28 ended b_500km_defaults: exit 0, 360.5 s, largest memory 2966.0 MB; 14 still running
+09:19:07 ended b_1000km_ecmp_dctcp: exit 0, 399.9 s, largest memory 1046.0 MB; 13 still running
+09:19:16 ended b_1000km_go_back_n: exit 0, 409.1 s, largest memory 754.0 MB; 12 still running
+09:19:31 ended b_1000km_ecmp_hpcc: exit 0, 423.9 s, largest memory 1004.0 MB; 11 still running
+09:20:24 ended b_1km_ecmp: exit 0, 476.5 s, largest memory 1086.0 MB; 10 still running
+09:20:33 ended b_1km_ecmp_hpcc: exit 0, 485.9 s, largest memory 1050.0 MB; 9 still running
+09:20:51 ended b_1km_hpcc: exit 0, 503.2 s, largest memory 998.0 MB; 8 still running
+09:21:04 ended b_300km_defaults: exit 0, 516.9 s, largest memory 1854.0 MB; 7 still running
+09:21:14 ended b_200km_defaults: exit 0, 526.6 s, largest memory 1418.0 MB; 6 still running
+09:21:16 ended b_1km_dctcp: exit 0, 529.0 s, largest memory 1036.0 MB; 5 still running
+09:21:21 ended b_1km_defaults: exit 0, 534.1 s, largest memory 1144.0 MB; 4 still running
+09:21:44 ended b_1km_ecmp_dctcp: exit 0, 556.3 s, largest memory 1116.0 MB; 3 still running
+09:21:45 ended b_30km_defaults: exit 0, 557.9 s, largest memory 1030.0 MB; 2 still running
+09:21:53 ended b_10km_defaults: exit 0, 566.0 s, largest memory 1058.0 MB; 1 still running
+09:22:05 ended b_50km_defaults: exit 0, 577.5 s, largest memory 1020.0 MB; 0 still running
+09:22:05 all runs of g1,g2,g3 ended
+09:22:44 started b_1000km_go_back_n+ecmp_hpcc (pid 2302235)
+09:22:44 started b_1000km_go_back_n+firstcnp_min (pid 2302238)
+09:29:18 ended b_1000km_go_back_n+ecmp_hpcc: exit 0, 393.7 s, largest memory 690.0 MB; 0 still running
+09:29:18 all runs of g4 ended
+09:29:32 ended b_1000km_go_back_n+firstcnp_min: exit 0, 408.1 s, largest memory 746.0 MB; 0 still running
+09:29:32 all runs of g4 ended
