@@ -1033,6 +1033,13 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   15 simulations without a Traceback, and no researcher request as first sent over 99,072 (at 23:25: 14 simulations, turn 10, no
   Traceback; researcher's largest about 56,750 as first sent, 72,759 stored; supervisor's 60,713 stored; cards 11 written, 11 checked: 2
   both yes, 9 corrected; detail 0; F nothing).
+- **23:37 THE TRIAL PASSED 15 SIMULATIONS [m]** (trial_report.py, 23:37:17): 16 simulations (as the budget counts), turn 11, running, no
+  Traceback. Researcher's largest request 72,759 as stored (turn 9; with 16,000 of its own pre-answer part sent back), about 56,750 as
+  first sent; supervisor's largest 60,713 as stored (turn 9, a review), about 47,779 as first sent (turn 10). Cards written 15 (r001-r015),
+  checked 12: both yes 2, corrected 10 (not true to the numbers 5, something left out 10), no without a correction 0, unreadable 0. Detail
+  0 times. F shortened nothing. Calls 73 (researcher 24: 1 cut, put right by a retry in the same turn; supervisor 49: none faulty).
+  Beside s221 (14 simulations, no compact record): its researcher's largest 127,389 stored / about 120,213 first sent; its supervisor's
+  60,672 stored. Item 3's conditions now: (a) holds, (b) holds so far (checked again at the decision point), (c) holds.
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
