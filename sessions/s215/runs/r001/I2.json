@@ -1,0 +1,33 @@
+{
+ "name": "I2",
+ "every": 0.001,
+ "reproduces": {
+  "of": "sends",
+  "stat": "sum",
+  "where": null,
+  "equals": {
+   "record": "flows",
+   "of": "pkts_sent",
+   "stat": "sum",
+   "where": null
+  }
+ },
+ "known": {
+  "ok": true,
+  "its": 8222031.0,
+  "known": 8222031.0,
+  "why": null
+ },
+ "same_named": null,
+ "unchanged": true,
+ "seconds": 139.5,
+ "rows": 64,
+ "cut": false,
+ "events": [
+  "start",
+  "tick",
+  "drop",
+  "send",
+  "end"
+ ]
+}
