@@ -711,6 +711,28 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   the same, s217 only gains its beyond_brief. NOT CHANGED, the operator's: the other briefs' blind inputs also leave it out: 40
   compare-3 reports (s089-s210), 10 hold-out reports (s106-s205) and 2 explore reports (s214, s220) had a beyond_brief their scorers did
   not see; whether that changed any of those scores is not checked.
+- **~17:20 THE OPERATOR, verbatim:** "GO. Yes, with these limits.
+  1. Show beyond_brief in the blind inputs of compare-3, hold-out and explore too, and score the 52 reports again with it. Keep every
+  existing score exactly as it is: the new scores go into new files and a new column, never over the old ones. counts.jsonl does not change.
+  2. Lowest priority: no GPU, and it must not slow round 4 or the compact-record work.
+  3. Report: per report the old and the new score; how many changed, by how much, on which point; and the mean of the 55 both ways. For the
+  hold-out give me only the scores, nothing about its key.
+  4. Until I decide which score counts, score every new compare-3, hold-out and explore session both ways.
+  Confirmed: the multi-flow fix as you made it."
+- **17:27 s222 ENDED (round 4, Qwen4, long-cable-explore; all [m]):** all simulations used, report given in the last turn; 13 turns,
+  14 simulations, 156 min; guard4: fine. 69 calls (researcher 24, supervisor 45); 1 researcher answer cut at the writing limit (turn 7:
+  61,304 read, 32,000 written), put right by a retry in the same turn; supervisor 0 faulty; largest request 105,999 (turn 13); no
+  malformed turn. Both-agree: SM1 turn 9 (3 of 14 left), AG1 turn 13 "no", both usable (not usable: 0). Beside the 55: findings 28,
+  open 22, closed 1; ideas tested 7, not tested 8, given up 6, shown by a reading 1; settings changed 7. Score: f2score (both ways, below).
+- **17:28 the second way built (all [m] unless marked):** checks/autopilot/score_bb.py (the first way's scorer and settings; blind inputs,
+  verdicts, scores.jsonl in /home/chunguck.kim/research/tools/autopilot/blind_bb, mode 700; table checks/autopilot/bb_scores.md, log
+  score_bb.log); build_blind.py: BLIND_BEYOND=1 shows a report's beyond_brief for every brief (unset: as before; filing and score_f2 do not
+  set it). Checked: switch off, s220's input byte for byte the stored one; on, it only gains its beyond_brief; each prompt differs from the
+  old one in one line only (the input's folder and the clause of scorer_prompt_mf.txt). Never written: counts.jsonl, blind/, blind_f2/.
+  Of the hold-out only its scores leave blind_bb. Decided for the operator, to confirm: (a) a report without a beyond_brief has the same
+  input both ways, so it is not scored again and its first score stands in both columns (new sessions too); (b) new sessions go before
+  the 52; one scorer at a time, nice 19, no GPU; (c) 13 of the 52 old scores (10 compare-3, 3 hold-out) have no scorer recorded: marked
+  "not recorded" in the table (they may come from another scorer than today's). First real one: s220, then tmux bbscore (--watch).
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
