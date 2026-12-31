@@ -952,6 +952,19 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   18001 with LOOP_API and 18000 without; long-cable-multi-flow-30 has 30 simulations; run_trial.sh's flags = s223's (byte for byte), plus
   --compact-record on. 21:08:56 Qwen4 on GPU 7 in tmux qwen7 from the trial copy: PORT=18001 start_vllm036_one.sh
   Qwen/Qwen4-35B-A3B-FP8 7 (the line of 14:44 but --port 18001).
+- **21:16 ROUND 6 STARTED (Muse's first pair) [m]:** both servers answered 21:16:21 (18000 Muse 131072, 18001 Qwen4 131072; the start
+  took 7.5 min, 5 of them importing from /research, slow tonight). My STOP removed 21:16:48 (a line in lanes.log); tmux lanes: lanes.py
+  long-cable-multi-flow long-cable-explore --mode both --first --model meta-models/Muse-Glimmer-1.5-30B --on both_agree. s225
+  long-cable-multi-flow (pid 3350803) 21:16:49, s226 long-cable-explore (pid 3350934) 21:16:50: command lines = s223's and s224's but the
+  id; session.json: Muse for both agents at 18000; committers snap-s225/snap-s226. Waiters wait.sh s225/s226 and turn2_watch.py s225/s226
+  (item 1) armed. No guard for Muse sessions (guard4 watches Qwen4 only and is stopped): lanes holds on a Traceback or an end within 10 min;
+  I judge each end by hand. Lanes starts round 7 on Muse when both have ended (the operator's standing rule of 12-30: "until I say stop").
+- **21:18 THE TRIAL STARTED [m]:** tmux trial7: checks/compact_trial/run_trial.sh trial-compact-1 long-cable-multi-flow-30 (trial worktree):
+  loop.py pid 3352919, HOME=/research/silbmark/chunguck.kim/tools/compact_trial/home, LOOP_API 18001; session.json: Qwen4 at 18001,
+  compact_record true, 30 simulations. Committer tmux snap-trial (snap_trial.sh: branch compact-record-trial only, under the snap_two lock;
+  first commit 410ec3ad pushed). Checked: nothing in ~/project/sessions; the live page's running_now = s225, s226 only. Waiter: wait.sh
+  with HOME of the trial (reads only). The trial runs the build as reported: the supervisor cannot call detail (the open choice) and its
+  own texts are not compacted (the worker's warning: about 60,000 tokens at 14 simulations, so it may reach the window before 30).
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
