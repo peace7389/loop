@@ -530,7 +530,8 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   supervisor 52), all Flash-Next, all ended normally, none cut. Largest request 100,096 tokens. Beside the 55's medians
   (beside_55.py s216): turns 13 (11), simulations 14 (12), findings 28 (21), open at the end 26 (16), closed by an idea 2 (1), ideas tested
   5 (7), not tested 17 (10), given up 10 (6), probe requests 12 (5), readings shown 1 (5), settings changed 7 (7), numeric settings at
-  both ends 3 (1). Committed and pushed by snap-s216 (279ed4bc). Score: f2score began 05:10:54. ROUND 1 OVER.**
+  both ends 3 (1). Committed and pushed by snap-s216 (279ed4bc). SCORE 2.0 of 5, with b 2.0 (the 55: mean 2.62, sd 0.70; with b 2.74;
+  points no, partly, yes, no, partly; blind, 396.6 s, $1.11; checks/explore_sessions/f2_scores.md, beside s214's 3.0). ROUND 1 OVER.**
 - **05:10 THE GAP: C and D running (checks/model_trial/look_c.sh, background; log checks/model_trial/look_c.log): Flash-Next stopped
   05:10:47, GPUs 6 and 7 empty 05:11:06, Muse-Glimmer loading on GPU 6; then Qwen4; then Flash-Next back. Then the table and round 2.**
   Prepared (05:20, not run yet): `python3 -I checks/model_trial/look_table.py` (the table -> look_table.md, and round 2's model by the
