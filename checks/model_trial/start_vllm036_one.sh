@@ -12,9 +12,13 @@ case "$GPU" in
   7) UUID=GPU-2e4c1f1f-00b3-2a60-cbfe-c12abba5e5b4 ;;
   *) echo "GPU must be 6 or 7 (0-5 are not mine)" >&2; exit 1 ;;
 esac
+# Qwen4 (2026-12-31, the operator: "start it so that the harness's requests are accepted ... Change only how the server is started"): its
+# tokenizer is the checkpoint's own code (tokenization_qwen4.py, encoding_qwen4.py: auto_map), loaded only with --trust-remote-code; without
+# it transformers gives a generic tokenizer and vLLM 0.36.0's qwen4 mode refuses every chat request ("requires native chat encoding").
+EXTRA=()
 case "$MODEL" in
   meta-models/Muse-Glimmer-1.5-30B) PARSER=muse_glimmer ;;
-  Qwen/Qwen4-35B-A3B-FP8) PARSER=qwen4 ;;
+  Qwen/Qwen4-35B-A3B-FP8) PARSER=qwen4; EXTRA=(--trust-remote-code) ;;
   *) echo "only the two untested models" >&2; exit 1 ;;
 esac
 export CUDA_DEVICE_ORDER=PCI_BUS_ID
@@ -22,7 +26,7 @@ export CUDA_VISIBLE_DEVICES=$UUID
 export HF_HOME=/raid/grp_silbmark/chunguck.kim/hf_cache
 export HF_HUB_OFFLINE=1
 exec > >(tee -a "$HOME/research/vllm036_${PORT}.log") 2>&1
-echo "=== $(date '+%F %T') starting vllm 0.36.0 serve $MODEL on GPU $GPU, port $PORT (model files: $HF_HOME)"
+echo "=== $(date '+%F %T') starting vllm 0.36.0 serve $MODEL on GPU $GPU, port $PORT (model files: $HF_HOME) ${EXTRA[*]}"
 exec /research/silbmark/chunguck.kim/venvs/vllm-0.36.0/bin/vllm serve "$MODEL" \
   --host 127.0.0.1 --port "$PORT" \
   --tensor-parallel-size 1 \
@@ -30,4 +34,4 @@ exec /research/silbmark/chunguck.kim/venvs/vllm-0.36.0/bin/vllm serve "$MODEL" \
   --gpu-memory-utilization 0.90 \
   --enable-prefix-caching \
   --reasoning-parser "$PARSER" \
-  --language-model-only
+  --language-model-only "${EXTRA[@]}"

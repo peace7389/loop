@@ -16,6 +16,10 @@ T = Path(__file__).resolve().parent
 CALLS = ("s171/80", "s182/71", "s182/72")
 NEW = (("Muse-Glimmer-1.5-30B", "meta-models/Muse-Glimmer-1.5-30B", "muse-glimmer-1.5-30b"),
        ("Qwen4-35B-A3B-FP8", "Qwen/Qwen4-35B-A3B-FP8", "qwen4-35b-a3b-fp8"))
+# the look again (2026-12-31 ~09:00, look_r2.sh, at most 30 minutes a model): Muse's server line unchanged, Qwen4 with --trust-remote-code
+AGAIN = (("Muse-Glimmer-1.5-30B, again (12-31, r2: the same server line and calls; answers, missing fields and the size before the answer kept)",
+          "meta-models/Muse-Glimmer-1.5-30B", "muse-glimmer-1.5-30b-r2"),
+         ("Qwen4-35B-A3B-FP8, again (12-31, r2: served with --trust-remote-code, the one change)", "Qwen/Qwen4-35B-A3B-FP8", "qwen4-35b-a3b-fp8-r2"))
 
 
 def valid(c):
@@ -29,6 +33,14 @@ def cell(c):
         m = re.search(r'"message": "([^"]*)"', str(c["error"]))
         return "REFUSED by the server: " + (m.group(1) if m else " ".join(str(c["error"]).split())[:150]).replace("|", "/")
     w, s = c.get("written") or 0, c.get("seconds") or 0
+    if "reasoning_chars" in c:   # r2 rows: the part before the answer as the stream gave it (its size only)
+        s_txt = f"{s:.0f} s; before the answer {c['reasoning_chars']:,} characters, {c.get('reasoning_tokens_counted') or 0:,} tokens"
+        if valid(c):
+            return f"valid ({w:,} written, {s_txt})"
+        if c.get("cut"):
+            return f"cut at {w:,} written ({c.get('ended')}, {s_txt})"
+        why = "empty" if c.get("empty") else f"JSON {c.get('json')}, fields {c.get('required_fields')}"
+        return f"not valid ({why}; {c.get('ended')}, {w:,} written, {s_txt})"
     if c.get("json") is None and not c.get("cut"):
         return f"ended {c.get('ended')} ({w:,} written, {s:.0f} s)"
     if valid(c):
@@ -57,10 +69,10 @@ def by_call(calls):
     return [d.get(k) for k in CALLS]
 
 
-def look_block():
-    p = T / "look_c.log"
+def look_block(name="look_c.log", head="=== C and D"):
+    p = T / name
     lines = p.read_text().splitlines() if p.is_file() else []
-    starts = [k for k, l in enumerate(lines) if l.endswith("=== C and D")]   # not "=== C and D DONE"
+    starts = [k for k, l in enumerate(lines) if l.endswith(head) or (head.endswith("(r2)") and head in l)]   # not "=== C and D DONE"
     return lines[starts[-1]:] if starts else []
 
 
@@ -76,7 +88,7 @@ def started(model, block):
         if "DOES NOT HOLD" in l:
             st = "started, but DOES NOT HOLD the 131,072 window"
         if "replay exit 124" in l:
-            st += "; replay STOPPED at the 45 minutes"
+            st += "; replay STOPPED at the " + ("30" if "30 minutes" in l else "45") + " minutes"
     return st
 
 
@@ -117,6 +129,21 @@ def main():
         new.append((name, model, allv, wr, mc))
         rows.append((f"{name} (one GPU, vLLM 0.36.0)", st, [cell(c) for c in calls], f"{rd:,.0f}" if rd else "-",
                      f"{wr:.1f}" if wr else "-", f"{mc:.2f} ({kv} tokens)" if mc is not None else "-"))
+    block2 = look_block("look_r2.log", "=== the look again (r2)")
+    missing = []
+    for name, model, folder in AGAIN:
+        res = T / folder / "results.json"
+        kv, mc, at = room(folder)
+        st = started(model, block2) if block2 else "not tried yet"
+        calls = by_call(json.loads(res.read_text())["calls"]) if res.is_file() else [None] * 3
+        rd, wr = speeds([c for c in calls if c and not c.get("error")]) if any(c and not c.get("error") for c in calls) else (None, None)
+        rows.append((f"{name} (one GPU, vLLM 0.36.0)", st, [cell(c) for c in calls], f"{rd:,.0f}" if rd else "-",
+                     f"{wr:.1f}" if wr else "-", f"{mc:.2f} ({kv} tokens)" if mc is not None else "-"))
+        for k, c in zip(CALLS, calls):
+            if c and c.get("missing_fields"):
+                missing.append(f"- {name.split(',')[0]}, {k}: " + ", ".join(c["missing_fields"]))
+            elif c and c.get("missing_fields") == [] and not c.get("error"):
+                missing.append(f"- {name.split(',')[0]}, {k}: none missing")
     out = ["# The model look (C), 12-31: three stored calls, one at a time, temperature 0.3, window 131,072", "",
            "| model | started | " + " | ".join(CALLS) + " | reading, tokens/s | writing, tokens/s | requests of 131,072 at once (vLLM) |",
            "|---|---|---|---|---|---|---|---|"]
@@ -133,7 +160,12 @@ def main():
         pick = "neither new model had all three answers valid: round 1 again on Flash-Next"
     chosen = ok[0] if len(ok) == 1 else (w if len(ok) == 2 else None)
     out += ["", "All numbers measured [m] (from results.json, server.log, picks.json, results_2.json); \"not split\": no prefill and "
-            "decode seconds were kept for those calls.", "", f"ROUND 2 (the advance GO's rule): {pick}."]
+            "decode seconds were kept for those calls. The first look (05:10-05:45) kept no answers, so its missing fields cannot be listed; "
+            "its \"reasoning 0\" is vLLM 0.36.0's count, which the muse_glimmer parser never makes (it returns 0 always); the r2 rows give the "
+            "size of the part before the answer as the stream gave it.", "",
+            "Required fields missing in the r2 answers (top level, or list[item].field):", ""] + (missing or ["- (no r2 answers yet)"]) + [
+            "", f"ROUND 2 (the advance GO's rule, applied at 05:45 to the first look only): {pick}. The look again (r2) picks no model: "
+            "after it Flash-Next is back and the pairs go on (the operator, 12-31 ~09:00)."]
     if chosen:
         mc = chosen[4]
         out.append(f"Room: {mc} requests of 131,072 at once on one GPU -> " +

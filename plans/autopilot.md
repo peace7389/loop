@@ -457,6 +457,51 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **12-31 ~09:00 THE OPERATOR (a bare paste), verbatim:** "GO. When round 2 (s217, s218) ends, do not start the next pair yet. First redo the model
+  look for the two new models, at most 30 minutes each, then Flash-Next back and the pairs go on. - Qwen4-35B-A3B-FP8: start it so that the
+  harness's requests are accepted (the server refused them: "the qwen4 tokenizer mode requires native chat encoding"). Change only how the server
+  is started, not the harness. If that cannot be done, stop and say what it would need. - Muse-Glimmer-1.5-30B: its three answers were written
+  without reasoning. Send the same three calls with reasoning on. Say exactly what you changed. Meanwhile, without the GPUs: for Muse's three
+  stored answers, list which required fields were missing. Add the new rows to look_table.md beside the old ones."
+- **12-31 ~09:10 THE OPERATOR (a bare paste), verbatim:** "GO. The buffer stays closed in long-cable-multi-flow: its brief does not change.
+  Reference runs for its key, no GPU, at the lowest priority (they must not slow the sessions or the model retest), under checks/keys/multi-flow/,
+  600 ms, reported as the earlier ones: 1. flows4 at 1,000 km with the brief's defaults, one change each, over the settings a researcher may change
+  in this brief: pfc off; pfc off_long; each window choice; startSpreadUs at its highest allowed value; kminKb 5; kmaxKb 400; minRateMbps at its
+  lowest; rateOnFirstCnp at its lowest; each rtxMode choice; each lossRecovery choice; ecmp with dctcp; ecmp with hpcc. Then the two best single
+  changes together. 2. flows4 with the defaults at 10, 30, 50, 200, 300 and 500 km. 3. flows4 at 1 km with ecmp, with dctcp and with hpcc. Facts
+  only; mark what is measured and what is your reading."
+- **09:01-09:20 done/found (all [m] unless marked):**
+  1. Muse's "three stored answers" do not exist: look_c.sh ran `replay_calls.py send OUT` without ANSWERS, so only yes/no on the fields was kept.
+     Fixed: replay_calls.py now keeps the answers by default (OUT/answers.jsonl) and records missing_fields (paths), reasoning_chars and
+     reasoning_tokens_counted (the server's /tokenize; the text is not kept), answer_tokens_counted.
+  2. Muse's reasoning WAS on at 05:21: its chat template defaults to reasoning_effort xhigh; the stored s171/80 rendered with that template, no
+     extra kwargs, gives exactly 88,248 tokens (= the server's count at 05:21) and carries "Reasoning strength: 512." (the highest). The "reasoning
+     0" was vLLM 0.36.0's count: the muse_glimmer parser (glimmer_compat) uses the base count_reasoning_tokens, which returns 0 always. [r, from the
+     counts] about 2,000 tokens a call were written beyond the answer (4,129 written for 6,406 characters; 2,409 for 1,755).
+  3. [r, from vLLM 0.36.0's code] Muse's answer form was never enforced: structured output starts only when the reasoning parser's
+     is_reasoning_end is true, and the Muse parser says so only when a tool channel opens; the rendered prompt has no schema either (vLLM does not
+     pass response_format to the template: the 88,248 match is without it; with it 92,660).
+  4. Qwen4's refusal: its tokenizer is the checkpoint's own code (auto_map tokenization_qwen4.Qwen4Tokenizer), loaded only with
+     trust_remote_code; without it transformers 5.27.1 gives TokenizersBackend, whose apply_chat_template is the base one, which vLLM's qwen4 mode
+     refuses (renderers/qwen4.py:92). CPU check: with trust_remote_code the native class loads and renders s182/71 as 115,159 tokens (Flash-Next
+     read 115,184), reasoning on by default ("high"), enable_thinking False -> "<think></think>". The code read before use: imports only stdlib,
+     tiktoken, tokenizers, transformers, xgrammar; no network or process calls.
+- **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
+  1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
+  2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
+     calls again, into muse-glimmer-1.5-30b-r2, with the answers, missing fields and the size of the part before the answer kept. Enforcing the
+     form on Muse would need a server change that also stops its reasoning (no reasoning parser, or structured outputs from the first token):
+     not done; the operator's to choose.
+  3. The look again runs by itself (checks/model_trial/look_r2.sh 2044585 2044854, log look_r2.log): waits for both pids, server idle, Flash-Next
+     stopped, Muse then Qwen4 (30 min each from start to the end of its replay), Flash-Next back with boot.sh's line, then lanes.py in tmux lanes
+     (--mode both --first --on both_agree) unless checks/two_sessions/STOP exists. New rows: look_table.py AGAIN (r2 folders) beside the old ones.
+  4. Multi-flow reference runs (checks/keys/multi-flow/run_brief.py; started 09:12 in tmux mflow2, 26 runs at nice 19 and idle I/O, all at once):
+     settings = the brief's system + knob defaults (= s215's r001 except simTimeMs 600; the program's flows = flows/flows4.txt), the earlier
+     probe. "each window choice" = bdp and off (auto is the default); "each rtxMode choice" = go_back_n; "each lossRecovery choice" =
+     as_received; highest startSpreadUs = measureFromMs x 1000 = 100,000; lowest minRateMbps 1, rateOnFirstCnp 0.01. Item 3 read as three single
+     changes (ecmp; dctcp; hpcc), with ecmp+dctcp and ecmp+hpcc at 1 km run as well (the other reading), and b_1km_defaults added as their
+     reference. The two best single changes together (g4) after g1 ends: "best" = the largest goodput_frac (100-600 ms).
+
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (the operator asleep since ~00:00 12-31; their rule: the option that changes least and keeps sessions running):**
   1. B, "two at the same time" over three calls: calls 1 and 2 start together, call 3 when the first of them ends; "three": all three together;
      six: each call twice, all six together (checks/model_trial/together.py; stated 23:25, not answered).

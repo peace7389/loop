@@ -13,6 +13,7 @@ Three steps; no harness or session file is written by any of them (each writes o
                      time: the same instructions, request, answer form, temperature, most tokens and limit of the part before the answer.
                      Kept per call: OUT/results.json (tokens read and written, how it ended, whether the answer is in its form, seconds,
                      the server's own reading and writing times). The part before the answer is never kept; the answers go to ANSWERS.
+                     ANSWERS: OUT/answers.jsonl unless given (12-31: the first look at Muse kept no answers, so its missing fields could not be listed).
     python3 -I replay_calls.py pick OUT | forms OUT SCRATCH | forms-one OUT SCRATCH SID [stored-finish[,cut-twice]] | send OUT [ANSWERS] | table OUT"""
 import json, os, subprocess, sys, threading, time, urllib.request
 from pathlib import Path
@@ -133,6 +134,40 @@ def metrics(api):
     return got
 
 
+def missing_fields(content, schema):
+    """the required fields the answer lacks, as paths (top level: "name"; in a list's items: "list[i].name"; in an object: "obj.name"); None when
+    the answer is not a JSON object (2026-12-31, the operator: "list which required fields were missing")"""
+    try:
+        a = json.loads(content)
+    except ValueError:
+        return None
+    if not isinstance(a, dict):
+        return None
+    out = []
+    for k in schema.get("required", []):
+        if k not in a:
+            out.append(k)
+            continue
+        sub = (schema.get("properties") or {}).get(k) or {}
+        if isinstance(a[k], list) and (sub.get("items") or {}).get("required"):
+            for i, it in enumerate(a[k]):
+                out += [f"{k}[{i}].{r}" for r in sub["items"]["required"] if not isinstance(it, dict) or r not in it]
+        elif isinstance(a[k], dict) and sub.get("required"):
+            out += [f"{k}.{r}" for r in sub["required"] if r not in a[k]]
+    return out
+
+
+def count_tokens(api, model, text):
+    """tokens of a text by the model server's own tokenizer (POST /tokenize); only the count is kept"""
+    try:
+        body = json.dumps({"model": model, "prompt": text, "add_special_tokens": False}).encode()
+        req = urllib.request.Request(api.rsplit("/v1", 1)[0] + "/tokenize", data=body, headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.loads(r.read().decode()).get("count")
+    except Exception:
+        return None
+
+
 def in_form(content, schema):
     """(parses as JSON, has every required field, None or what a full check against the form says)"""
     try:
@@ -191,7 +226,13 @@ def send(out, answers):
         row.update(seconds=round(t1 - t0, 1), read=usage.get("prompt_tokens"), written=usage.get("completion_tokens"), ended=finish,
                    before_answer=(usage.get("completion_tokens_details") or {}).get("reasoning_tokens"), gently_ended="draft_ended_at" in usage,
                    answer_chars=len(content or ""), empty=not (content or "").strip(), cut=finish == "length", json=is_json,
-                   required_fields=has_required, form_check=full, server=d)
+                   required_fields=has_required, form_check=full, server=d,
+                   # 2026-12-31: the fields missing, and the size of the part before the answer as the stream gave it (its characters and its
+                   # tokens counted by the server's tokenizer; its text is not kept): a parser may report 0 reasoning tokens (vLLM 0.36.0's
+                   # muse_glimmer counts none) while the model wrote some
+                   missing_fields=missing_fields(content or "", f["schema"]), reasoning_chars=len(reasoning or ""),
+                   reasoning_tokens_counted=count_tokens(loop.API, served, reasoning) if reasoning else 0,
+                   answer_tokens_counted=count_tokens(loop.API, served, content) if content else 0)
         done["calls"].append(row)
         (out / "results.json").write_text(json.dumps(done, indent=1) + "\n")
         if answers:
@@ -224,7 +265,7 @@ if __name__ == "__main__":
     elif len(a) in (4, 5) and a[0] == "forms-one":
         forms_one(Path(a[1]).resolve(), Path(a[2]).resolve(), a[3], {k: "on" for k in a[4].split(",")} if len(a) == 5 else None)
     elif len(a) >= 2 and a[0] == "send":
-        send(Path(a[1]).resolve(), Path(a[2]).resolve() if len(a) > 2 else None)
+        send(Path(a[1]).resolve(), Path(a[2]).resolve() if len(a) > 2 else Path(a[1]).resolve() / "answers.jsonl")   # answers kept by default (12-31)
     elif len(a) == 2 and a[0] == "table":
         table(Path(a[1]).resolve())
     else:
