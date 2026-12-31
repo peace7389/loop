@@ -2189,6 +2189,81 @@ the supervisor's agreement, with its list. c. session.json and the report record
   The readings list does not count a measure request on one port's column (s205's Q5 read L2_h11_qmax_kb). A setting never changed
   is listed with its one value.
 
+### 8.14 The compact record (2026-12-31; built on the branch `compact-record`, not merged, off by default)
+
+The operator, 2026-12-31 14:46: "A "compact record" switch, off by default (off: every text the agents read stays byte for byte), so a
+session can pass 14 simulations: 1. The last 3 simulations stay in the rendered ledger as today. 2. An older simulation and what hangs on it
+(picture, settings list, readings, reviews) becomes a card: the result row of the rounds plan (section 2), made by the program, plus at
+most two sentences by the researcher on what the run showed and which finding it bears on, written in the turn it reads the result (a new
+required part of its answer form). 3. The supervisor checks each card against the full results before they leave the window: true to the
+numbers, nothing important left out. If no, the card is corrected first. 4. detail(run) of the rounds plan (section 1.4): a run back in
+full for one turn. The researcher and the supervisor may both call it. 5. Findings, ideas and hypotheses stay in full. 6. A copy of each of
+the two briefs with 30 simulations for the first trial." 17:07: choice 1, the last 3 NEW runs; choice 3, the records neither rule names
+also leave the window once older than the last 3 new runs, keeping one line with the outcome where there is one, nothing otherwise. ~19:50:
+"C: c2. Stated by its outcome: no record is shortened or dropped before the researcher has given one accepted answer with it in view. A
+retry after a cut or rejected answer sees what the failed request saw. D: yes, the worker's choice of which kinds keep a line, refusal notes
+included. F: no limit in turns. Instead a limit in size: before a researcher request is sent, count it; if it is over 99,072 tokens,
+shorten the oldest records still in full (already seen ones only, oldest first, never the newest run) until it fits, and write a note that
+this happened." The measurement it rests on: checks/compact_record (compact_r2.py: rule set 2).
+
+- **The switch.** `loop.py --compact-record on|off` (default off), POST /api/session `compact_record: true` (passed as `--compact-record on`;
+  false or left out passes nothing). Only a new session of the arm supervised with `--picture on` (so an RDMA brief: the cards are read
+  from each run's own files); anything else is refused with no session folder left behind. A continued session keeps its own.
+  session.json flags get `compact_record: true` only with it on. Not on the page's form and not in the runner's SWITCHES (not part of
+  this build). The briefs `long-cable-multi-flow-30` and `long-cable-explore-30` are the two briefs with `limits.simulations` 30, all
+  else the same (rule 6).
+- **What the researcher's LEDGER part shows** (`compact_render`, the arm supervised's render with a plan, `compact_plan`). The cut: the
+  earliest simulation record of the last 3 new runs (a repeat of a run does not count). A simulation before the cut that an accepted
+  answer has had in view stands as a card in the place of its evidence line and picture, and what hangs on it leaves (its experiment and
+  the reviews of its tests, its checks and rulings, the looks at them, the harness's notes on them once every simulation of the
+  experiment is a card; the readings of its run once every simulation of the run is a card): `rNNN XN|the settings that differ from the
+  base|goodput_frac and its change|local_frac cross_site_frac slowest_flow_frac|shape|unusual|the researcher's sentences`, the row by
+  harness/cards.py (the rounds plan's rule, as checks/rounds_plan/rows.py; the base is the session's first run), a repeat as
+  `rNNN XN|reused`. The same plan with choice 3 and D: a record neither rule names (reviews of guesses, reading-shows claims and their
+  answers, reviews and repairs of tests never run, notes not tied to a run, instruments with their reviews and readings, malformed
+  answers, reviews of closes and parks, readings that name no single run, a turn's observations) leaves once it stands before the cut,
+  keeping one line (`outcome_line`, checks/compact_record/compact_r2.py's outcome: the review's outcome, a refused part, a test not run, a
+  simulation repeated, ...) or nothing. Guesses (ideas), hypotheses and drops stay in full; the findings block is not changed. A legend
+  heads the LEDGER part once anything is shortened. Nothing compacted (no answer accepted yet): today's text byte for byte.
+- **C.** After each accepted researcher answer a record `view` (VW1, ...; by the harness, left out of the text) keeps how many records its
+  request showed. Only records before the latest view are ever shortened; a retry (the attempts of one reply) is sent the same request.
+- **Rule 2, the researcher's sentences.** A request that shows new runs no accepted answer has had in view yet (an ordinary or a free
+  turn) ends with "CARDS: in cards, for each run whose results you read here for the first time (r005, r006), write at most two
+  sentences (at most 400 characters): what the run showed and which finding it bears on. ...", and its answer form has `cards` (after
+  `observations`, required: a text for each of those runs, at most 400 characters). The accepted answer's texts become records `card`
+  (CD1, ...; by the model, left out of the text); a run read first in a last turn has none ("(no sentences of yours)").
+- **Rule 3, the supervisor's check.** Before a request in which a run first stands as a card, the supervisor is asked (several at once,
+  as other requests of one kind): its part of the brief, "A CARD TO CHECK, BEFORE ITS RUN LEAVES THE RESEARCHER'S WINDOW ...", the card,
+  the run in full as the researcher's ledger showed it (its line and picture under its evidence head, the records of the experiment it was
+  made in, every reading of the run) and the base run's line. Answer: `true_to_numbers` and `nothing_left_out` (yes or no), `because`,
+  `corrected` (at most 400 characters, kept only with a no). Temperature 0, draft on, at most 9,000 tokens. Its record `card_check` (CK1,
+  ...; gate `card` in supervisor.jsonl). The card then shows the correction in place of the sentences "(corrected by the supervisor)", or
+  with a no and no correction the sentences and "(the supervisor: its reason)"; an answer that cannot be read leaves the card as written,
+  "(not checked: the supervisor's answer could not be read)" (record by the harness). A repeat of a run is not checked.
+- **Rule 4, detail(run_id).** A tool of the researcher's requests (its line in the BRIEF's tools; `detail` in the answer form's list of
+  tools); it costs no simulation. The run stands in full again (line, picture, the records of its experiment, its readings) in the rest
+  of the turn when the reply held only requests, else in the next turn, and in any case until an accepted answer has had it in view; then
+  a card again. A run that is not the session's gets an error. The supervisor's detail is not built: its requests are not compacted
+  (they show every run's line and picture and every reading, as today), and how it would call detail is a choice the operator has not made.
+- **F, the size limit.** After the CARDS part, the request is counted as it will be sent (the room line and one name added as called()
+  adds them) by the model server's /tokenize with the chat template (two fifths of its characters when the model server cannot count).
+  Over 99,072 tokens (131,072 less 32,000 for the answer): the oldest units still in full that an accepted answer has had in view are
+  shortened, oldest first, until the estimate fits (a run to its card, its card checked by the supervisor first; a record of choice 3 to
+  its line or nothing; a turn's observations), never the newest run, never a run brought back by detail, never guesses, hypotheses or
+  drops; a note by the harness says so in the ledger (its body keeps what was shortened, so every later request keeps it shortened) and
+  stands in the request itself; counted again, at most 3 rounds; a request that still does not fit is sent as it is.
+- **Other texts with the switch on.** The TOOL RESULTS sentence on readings says that a run's readings leave with it; the LEDGER_TOKENS
+  check reads the compact text; reading_forms still counts every reading of the session for READINGS_ROOM. The supervisor's own texts
+  (_measured, _looked: the last 60 evidence lines with pictures, every reading) are not changed: at 14 simulations they ran to about 60,000
+  tokens; at 30 they may pass the window (not part of this build).
+- **Proofs** (checks/compact_record). `off_check.py`: with the switch left out or off, 37 stored sessions (today's two briefs s214-s223
+  with their own flags and the runner's body, compare-3 and length, older RDMA briefs, two-, three- and four-host networks) give every
+  request, answer form, record, supervisor.jsonl, answers.jsonl, report.json and session.json byte for byte as main's harness (86339850):
+  84 comparisons, 5,616 requests, 36,406 records; and s214-s223's 756 requests byte for byte as stored; with it on they differ (the
+  control). `test_compact.py` (46 checks, no model): the row (150 of 150 runs), the stored LEDGER parts with nothing compacted (122 of
+  122), rules 1-4, C, D (1,716 older records' lines as compact_r2's), F, the loop on stored answers (s216, s217, s220, s221, s223, and
+  s221 with F forced), the start checks. `replay_cards.py`: the card check put to Qwen4 on 8 stored states (results/replay).
+
 ## 9. What the model can reach: `tools.py`
 
 `open_session(id, brief)` makes one session's folder the only place the tools
