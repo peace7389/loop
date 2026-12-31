@@ -1,5 +1,5 @@
-sim_time_ms 300
-wall_seconds 82.9634
+sim_time_ms 1000
+wall_seconds 120.841
 max_rtt_us 20001.7
 nic_gbps 25
 data_packet_wire_bytes 1052
