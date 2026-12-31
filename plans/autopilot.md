@@ -781,6 +781,47 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   as one setting. The scorer gave yes ("the beyond_brief changes are listed separately and do not replace this recommendation"). If the
   operator's rule ("When a report recommends a setting it never ran, "no" applies") counts the beyond_brief as part of the recommended
   setting, point 5 is no and s221 scores 3.0. Left as scored until the operator says.
+- **~19:05 THE OPERATOR (a bare paste), verbatim:** "GO. Muse speed, on GPU 7 and port 18001 only; do not touch Qwen4 on GPU 6 or the
+  harness. No session. 1. Repair muse_answer_parser.py so it does not decode the whole text at every token (I read that it does; confirm or
+  correct me). Same three stored calls: the answers must still hold their form; report the writing speed. 2. Then try Muse's own drafter:
+  download meta-models/Muse-Glimmer-1.5-30B-assistant and add --speculative-config '{"method":"dflash","model":"meta-models/Muse-Glimmer-1.5-30B-assistant","num_speculative_tokens":15}',
+  with the repaired parser. Same three calls: valid answers, writing speed, seconds per call, and whether the form still holds. 3. If the
+  drafter does not start on the A100, give me the server's error line and stop. Report as one table beside today's Muse rows."
+- **19:05-19:22 done (all [r] from vLLM 0.36.0's code unless marked):** CONFIRMED, and worse: vLLM's structured-output check
+  (v1/structured_output/__init__.py, accept_tokens -> _get_constraint_bounds) asks the parser's is_reasoning_end_streaming at EVERY written
+  token, and with a drafter at every drafted token too, with the WHOLE PROMPT plus everything written so far (request._all_token_ids);
+  muse_glimmer's own answer decodes all of it (so r2 and try a paid one full decode a token as well), and the first plugin decoded it TWICE
+  (muse_glimmer's tool rule, then its own). The frontend's stream asks it too, on the written tokens only. REPAIRED (muse_answer_parser.py):
+  one decode for both rules; at a written token only the last 48 tokens before the newest are decoded, the full check only when they
+  complete <|message|>, <atem:function_calls> or <atem:invoke (between those neither rule can turn true). Check muse_parser_check.py
+  (CPU only, Muse's tokenizer, s171/80 rendered = 88,248 tokens [m]; output muse_parser_check.txt): first version vs repaired, the first yes at the same token in
+  132 of 132 sequences (12 made up, 120 random mixes; the quick run 32 of 32), asked token by token, in blocks of 4 and 16, and on the written tokens alone [m]; 55.1 ms vs 0.51 ms per written
+  token [m]. The drafter downloaded (meta-models/Muse-Glimmer-1.5-30B-assistant, revision f8417c12, one 5.16 GiB safetensors, no code
+  files); vLLM 0.36.0 knows it (MuseGlimmerAssistantModel -> qwen3_dflash, non-causal). start_muse_try.sh: new try dflash (plugin + the
+  operator's --speculative-config, word for word); muse_speed.sh runs plugin, then dflash (only if the first holds its form), GPU 7, port
+  18001, tmux muse7 (the guard can stop it), the same picks/forms, 20 min a try, spec-decode counters kept; started 19:21:53.
+- **19:32 STEP 1 DONE (muse-glimmer-1.5-30b-speed1-plugin; all [m]):** ready after 222 s; the three answers valid and the full check holds
+  3 of 3; the same tokens written as try d (4,056 / 2,472 / 2,391) and the same size before the answer (2,173 / 1,758 / 1,598); 179 / 120 /
+  91 s a call (try d 243 / 179 / 149); WRITING 26.4 tokens/s (try d 17.2; r2 25.7; try a 26.4); reading 3,619. So the parser's cost is
+  gone and 26.4 is the model's own speed on one A100 (a dense 30B in BF16).
+  STEP 2, first start 19:32:11: did not start, BY MY MISTAKE, not the A100: "ValidationError: 1 validation error for SpeculativeConfig /
+  Value error, Invalid repository ID or local directory specified: 'meta-models/Muse-Glimmer-1.5-30B-assistant'". I had downloaded the
+  drafter at a fixed revision, which writes no refs/main, and start_muse_try.sh serves offline (HF_HUB_OFFLINE=1). Fixed: refs/main
+  written with the same revision (f8417c12); an offline lookup finds it [m]. Its folder kept as ...-speed2-dflash-first-start. Started
+  again (muse_speed.sh dflash), since the operator's rule 3 is about the drafter on the A100 and this failure said nothing about that.
+- **19:35 STEP 2: THE DRAFTER DID NOT START; STOPPED (the operator's rule 3; all [m] from muse-glimmer-1.5-30b-speed2-dflash/server.log,
+  the reading [r] from vLLM 0.36.0's code):** the engine's error line: KeyError: "Reasoning parser 'muse_answer' not found. Available
+  parsers: ..." (then "RuntimeError: Engine core initialization failed"). NOT the A100: the drafter never reached the GPU. While loading
+  it, vLLM builds the drafter's own config (v1/worker/gpu/spec_decode/dflash/utils.py load_dflash_model -> replace(vllm_config) ->
+  config/vllm.py __post_init__ -> config/reasoning.py initialize_token_ids), which looks the reasoning parser up by name; in the engine
+  process the plugin file is imported only later, by the structured-output manager (v1/structured_output/__init__.py lines 98-102), so
+  'muse_answer' is not registered yet; the error is not caught there. Without a drafter this lookup never runs in the engine. GPU 7 empty
+  19:35:27, tmux muse7 gone. Table: checks/model_trial/muse_speed_table.md (muse_speed_table.py). Ways on, for the operator (none taken):
+  (1) the drafter with vLLM's own muse_glimmer parser (registered, so it gets past this point): answers whether the drafter runs on the A100
+  and how fast, but the form is not enforced there (r2: 0 of 3 valid); (2) make the plugin registered in the engine process before the
+  drafter loads, only for the Muse server: a sitecustomize.py on PYTHONPATH set in start_muse_try.sh that imports muse_answer_parser.py
+  (nothing installed in the venv Qwen4 also uses); (3) the same by a vLLM general plugin installed in the venv (would load in Qwen4's server
+  too at its next start).
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three

@@ -1,0 +1,22 @@
+W1231 19:22:03.683000 3162246 torch/utils/cpp_extension.py:183] No CUDA runtime is found, using CUDA_HOME='/usr/local/cuda'
+prompt: 88,248 tokens (s171/80 rendered by Muse's template)
+  <|message|> -> [200023]
+  <|eom|> -> [200007]
+  <|eot|> -> [200008]
+  <|start|> -> [200022]
+prompt alone: both say False
+same: reasoning then answer (820 tokens): engine 807/807; blocks of 4 808/808; blocks of 16 816/816; frontend (written only) 807/807
+same: two reasoning spans (421 tokens): engine 411/411; blocks of 4 412/412; blocks of 16 416/416; frontend (written only) 411/411
+same: open reasoning, then answer (312 tokens): engine 305/305; blocks of 4 308/308; blocks of 16 312/312; frontend (written only) 305/305
+same: answer header inside reasoning (217 tokens): engine 109/109; blocks of 4 112/112; blocks of 16 112/112; frontend (written only) 109/109
+same: talks about to=user, no header (217 tokens): engine 215/215; blocks of 4 216/216; blocks of 16 217/217; frontend (written only) 215/215
+same: tool echoed in reasoning (183 tokens): engine 181/181; blocks of 4 183/183; blocks of 16 183/183; frontend (written only) 181/181
+same: tool call (190 tokens): engine 174/174; blocks of 4 176/176; blocks of 16 176/176; frontend (written only) 174/174
+same: open reasoning, then tool (175 tokens): engine 171/171; blocks of 4 172/172; blocks of 16 175/175; frontend (written only) 171/171
+same: never answers (605 tokens): engine None/None; blocks of 4 None/None; blocks of 16 None/None; frontend (written only) None/None
+same: answer at once (10 tokens): engine 3/3; blocks of 4 4/4; blocks of 16 10/10; frontend (written only) 3/3
+same: new assistant turn (135 tokens): engine 133/133; blocks of 4 135/135; blocks of 16 135/135; frontend (written only) 133/133
+same: non-latin text (140 tokens): engine 133/133; blocks of 4 136/136; blocks of 16 140/140; frontend (written only) 133/133
+132 of 132 sequences: the first yes at the same token in every way of asking (first version / repaired)
+first version: 55.12 ms per written token (prompt 88,248 tokens)
+repaired: 0.51 ms per written token (prompt 88,248 tokens)

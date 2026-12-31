@@ -6,9 +6,11 @@
 #   inreason  --structured-outputs-config '{"enable_in_reasoning": true}' added (the form applies from the first token)
 #   noparser  --reasoning-parser left out (no reasoning phase: the form applies from the first token)
 #   plugin    --reasoning-parser-plugin muse_answer_parser.py --reasoning-parser muse_answer (reasoning ends at the answer header to=user)
+#   dflash    plugin + Muse's own drafter (the operator, 12-31 evening): --speculative-config
+#             '{"method":"dflash","model":"meta-models/Muse-Glimmer-1.5-30B-assistant","num_speculative_tokens":15}'
 #   tmux new-session -d -s muse7 "bash -ic \"exec ~/project/checks/model_trial/start_muse_try.sh TRY\""
 set -euo pipefail
-TRY="${1:?usage: $0 hf|inreason|noparser|plugin}"
+TRY="${1:?usage: $0 hf|inreason|noparser|plugin|dflash}"
 MODEL=meta-models/Muse-Glimmer-1.5-30B
 PORT=18001
 UUID=GPU-2e4c1f1f-00b3-2a60-cbfe-c12abba5e5b4   # GPU 7
@@ -19,6 +21,8 @@ case "$TRY" in
   inreason) EXTRA=(--structured-outputs-config '{"enable_in_reasoning": true}') ;;
   noparser) PARSER=() ;;
   plugin) PARSER=(--reasoning-parser-plugin "$HERE/muse_answer_parser.py" --reasoning-parser muse_answer) ;;
+  dflash) PARSER=(--reasoning-parser-plugin "$HERE/muse_answer_parser.py" --reasoning-parser muse_answer)
+          EXTRA=(--speculative-config '{"method":"dflash","model":"meta-models/Muse-Glimmer-1.5-30B-assistant","num_speculative_tokens":15}') ;;
   *) echo "unknown try: $TRY" >&2; exit 1 ;;
 esac
 export CUDA_DEVICE_ORDER=PCI_BUS_ID

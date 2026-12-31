@@ -1,0 +1,3 @@
+vllm:generation_tokens_total{engine="0",model_name="/raid/grp_silbmark/chunguck.kim/hf_cache/hub/models--meta-models--Muse-Glimmer-1.5-30B/snapshots/4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa"} 8919.0
+vllm:request_decode_time_seconds_count{engine="0",model_name="/raid/grp_silbmark/chunguck.kim/hf_cache/hub/models--meta-models--Muse-Glimmer-1.5-30B/snapshots/4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa"} 3.0
+vllm:request_decode_time_seconds_sum{engine="0",model_name="/raid/grp_silbmark/chunguck.kim/hf_cache/hub/models--meta-models--Muse-Glimmer-1.5-30B/snapshots/4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa"} 338.14695125212893

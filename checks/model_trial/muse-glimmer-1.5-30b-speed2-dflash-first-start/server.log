@@ -1,0 +1,68 @@
+=== 2026-12-31 19:32:11 try dflash: vllm 0.36.0 serve meta-models/Muse-Glimmer-1.5-30B on GPU 7, port 18001: --reasoning-parser-plugin /home/chunguck.kim/project/checks/model_trial/muse_answer_parser.py --reasoning-parser muse_answer --speculative-config {"method":"dflash","model":"meta-models/Muse-Glimmer-1.5-30B-assistant","num_speculative_tokens":15}
+FlashInfer kernels are disabled: flashinfer-cubin is not installed and nvcc (CUDA_HOME, CUDA_PATH, PATH or /usr/local/cuda) or ninja (PATH) is missing. Set CUDA_HOME to a CUDA toolkit and put ninja on PATH, or run `vllm download-kernels`.
+(MainProcess pid=3175080) INFO 12-31 19:32:26 [frontend_selection.py:266] Frontend selection: frontend=python mode=forced
+(APIServer pid=3175080) INFO 12-31 19:32:26 [startup.py:38] 
+(APIServer pid=3175080) INFO 12-31 19:32:26 [startup.py:38]        █     █     █▄   ▄█
+(APIServer pid=3175080) INFO 12-31 19:32:26 [startup.py:38]  ▄▄ ▄█ █     █     █ ▀▄▀ █  version 0.36.0
+(APIServer pid=3175080) INFO 12-31 19:32:26 [startup.py:38]   █▄█▀ █     █     █     █  model   meta-models/Muse-Glimmer-1.5-30B
+(APIServer pid=3175080) INFO 12-31 19:32:26 [startup.py:38]    ▀▀  ▀▀▀▀▀ ▀▀▀▀▀ ▀     ▀
+(APIServer pid=3175080) INFO 12-31 19:32:26 [startup.py:38] 
+(APIServer pid=3175080) INFO 12-31 19:32:26 [startup.py:96] non-default args: {'model_tag': 'meta-models/Muse-Glimmer-1.5-30B', 'host': '127.0.0.1', 'port': 18001, 'model': 'meta-models/Muse-Glimmer-1.5-30B', 'max_model_len': 131072, 'reasoning_parser': 'muse_answer', 'reasoning_parser_plugin': '/home/chunguck.kim/project/checks/model_trial/muse_answer_parser.py', 'gpu_memory_utilization': 0.9, 'enable_prefix_caching': True, 'language_model_only': True, 'speculative_config': {'method': 'dflash', 'model': 'meta-models/Muse-Glimmer-1.5-30B-assistant', 'num_speculative_tokens': 15}}
+(APIServer pid=3175080) INFO 12-31 19:32:26 [arg_utils.py:968] HF_HUB_OFFLINE is True, replace model_id [meta-models/Muse-Glimmer-1.5-30B] to model_path [/raid/grp_silbmark/chunguck.kim/hf_cache/hub/models--meta-models--Muse-Glimmer-1.5-30B/snapshots/4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa]
+(APIServer pid=3175080) INFO 12-31 19:32:26 [model.py:800] Resolved architecture: MuseGlimmerForConditionalGeneration
+(APIServer pid=3175080) INFO 12-31 19:32:26 [model.py:2479] Using max model len 131072
+(APIServer pid=3175080) INFO 12-31 19:32:28 [model.py:1060] All limits of multimodal modalities supported by the model are set to 0, running in text-only mode.
+(APIServer pid=3175080) INFO 12-31 19:32:28 [model.py:1117] Disabled mm_prefix attention mode because multimodal inputs are configuration-disabled. Attention backends without mm_prefix support may now be selected.
+Traceback (most recent call last):
+  File "/research/silbmark/chunguck.kim/venvs/vllm-0.36.0/bin/vllm", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/research/silbmark/chunguck.kim/venvs/vllm-0.36.0/lib/python3.12/site-packages/vllm/entrypoints/cli/main.py", line 117, in main
+    args.dispatch_function(args)
+  File "/research/silbmark/chunguck.kim/venvs/vllm-0.36.0/lib/python3.12/site-packages/vllm/entrypoints/cli/serve.py", line 171, in cmd
+    uvloop.run(run_server(args))
+  File "/research/silbmark/chunguck.kim/venvs/vllm-0.36.0/lib/python3.12/site-packages/uvloop/__init__.py", line 93, in run
+    return __asyncio.run(
+           ^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/runners.py", line 194, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "uvloop/loop.pyx", line 1514, in uvloop.loop.Loop.run_until_complete
+  File "/research/silbmark/chunguck.kim/venvs/vllm-0.36.0/lib/python3.12/site-packages/uvloop/__init__.py", line 48, in wrapper
+    return await main
+           ^^^^^^^^^^
+  File "/research/silbmark/chunguck.kim/venvs/vllm-0.36.0/lib/python3.12/site-packages/vllm/entrypoints/launchers/api_server/entry.py", line 176, in run_server
+    await run_server_worker(listen_address, sock, args, **uvicorn_kwargs)
+  File "/research/silbmark/chunguck.kim/venvs/vllm-0.36.0/lib/python3.12/site-packages/vllm/entrypoints/launchers/api_server/entry.py", line 190, in run_server_worker
+    async with build_async_engine_client(
+  File "/usr/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/research/silbmark/chunguck.kim/venvs/vllm-0.36.0/lib/python3.12/site-packages/vllm/entrypoints/launchers/api_server/entry.py", line 60, in build_async_engine_client
+    async with build_async_engine_client_from_engine_args(
+  File "/usr/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/research/silbmark/chunguck.kim/venvs/vllm-0.36.0/lib/python3.12/site-packages/vllm/entrypoints/launchers/api_server/entry.py", line 82, in build_async_engine_client_from_engine_args
+    vllm_config = engine_args.create_engine_config(usage_context=usage_context)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/research/silbmark/chunguck.kim/venvs/vllm-0.36.0/lib/python3.12/site-packages/vllm/engine/arg_utils.py", line 2742, in create_engine_config
+    speculative_config = self.create_speculative_config(
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/research/silbmark/chunguck.kim/venvs/vllm-0.36.0/lib/python3.12/site-packages/vllm/engine/arg_utils.py", line 2238, in create_speculative_config
+    return SpeculativeConfig(**self.speculative_config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/research/silbmark/chunguck.kim/venvs/vllm-0.36.0/lib/python3.12/site-packages/pydantic/_internal/_dataclasses.py", line 121, in __init__
+    s.__pydantic_validator__.validate_python(ArgsKwargs(args, kwargs), self_instance=s)
+pydantic_core._pydantic_core.ValidationError: 1 validation error for SpeculativeConfig
+  Value error, Invalid repository ID or local directory specified: 'meta-models/Muse-Glimmer-1.5-30B-assistant'.
+Please verify the following requirements:
+1. Provide a valid Hugging Face repository ID.
+2. Specify a local directory that contains a recognized configuration file.
+   - For Hugging Face models: ensure the presence of a 'config.json'.
+   - For Mistral models: ensure the presence of a 'params.json'.
+ [type=value_error, input_value=ArgsKwargs((), {'model': ...config_format': 'auto'}), input_type=ArgsKwargs]
+    For further information visit https://errors.pydantic.dev/2.14/v/value_error
