@@ -25,7 +25,11 @@ ROWS = (("first look (05:21, GPU 6)", "muse_glimmer parser (vLLM's own)", "muse-
         ("speed 3 = way 1 (tonight, GPU 7)", "vLLM's own muse_glimmer parser + the same drafter (speed only)",
          "muse-glimmer-1.5-30b-speed3-dflashglimmer", None),
         ("speed 4 = way 2 (tonight, GPU 7)", "REPAIRED plugin + the same drafter + startup file muse_site/sitecustomize.py (this server only)",
-         "muse-glimmer-1.5-30b-speed4-dflashsite", None))
+         "muse-glimmer-1.5-30b-speed4-dflashsite", None),
+        ("speed 5 = way 1 + --enforce-eager (tonight, GPU 7)", "as speed 3, with --enforce-eager added (speed only)",
+         "muse-glimmer-1.5-30b-speed5-dflashglimmereager", None),
+        ("speed 6 = way 2 + --enforce-eager (tonight, GPU 7)", "as speed 4, with --enforce-eager added (only if speed 5 wrote faster than 26.4)",
+         "muse-glimmer-1.5-30b-speed6-dflashsiteeager", None))
 
 
 def metric(txt, name):
@@ -93,7 +97,11 @@ def main():
             "config.json declares, model_type qwen3) and was compiled (backbone, dflash_head, dflash2_candidate_selector), then the server's "
             "start-up warm-up (KV-cache sizing, a mixed prefill and decode step) hit a device-side assert in the compiled code of the "
             "dflash_head: an index out of bounds (< 1,048,576). Whether this is the A100 or vLLM 0.36.0's DFlash2 path for this drafter is not "
-            "known. Stopped there (the operator's rule 3); way 2 not run."]
+            "known. Stopped there (the operator's rule 3); way 2 not run.",
+            "", "speed 5 (way 1 with --enforce-eager, the operator's last drafter try) did not start either: no torch.compile, no CUDA graphs; "
+            "the drafter loaded as before (12.55 GiB for the KV cache), then the same start-up warm-up step (KV-cache sizing, mixed prefill and "
+            "decode) ended with an illegal memory access, where the compiled code had asserted an index out of bounds. Speed 6 not run. "
+            "No further drafter tries (the operator)."]
     text = "\n".join(out) + "\n"
     (T / "muse_speed_table.md").write_text(text)
     print(text)

@@ -26,7 +26,12 @@ stop7() {
 say "=== Muse's speed: ${*:-plugin dflash}"
 TRIES=("$@"); [ ${#TRIES[@]} -eq 0 ] && TRIES=(plugin dflash)
 for try in "${TRIES[@]}"; do
-  case $try in plugin) n=1 ;; dflash) n=2 ;; dflashglimmer) n=3 ;; dflashsite) n=4 ;; *) say "unknown try $try"; exit 1 ;; esac
+  case $try in plugin) n=1 ;; dflash) n=2 ;; dflashglimmer) n=3 ;; dflashsite) n=4 ;; dflashglimmereager) n=5 ;; dflashsiteeager) n=6 ;; *) say "unknown try $try"; exit 1 ;; esac
+  if [ "$try" = dflashsiteeager ]; then   # C (12-31 ~20:00): way 2 with the flag only if way 1 with the flag wrote faster than 26.4 tokens/s
+    w1=$($PY -I -c "import json,sys; sys.path.insert(0,'$T'); from look_table import speeds; c=json.load(open('$T/muse-glimmer-1.5-30b-speed5-dflashglimmereager/results.json'))['calls']; r,w=speeds([x for x in c if not x.get('error')]); print(f'{w:.1f}' if w else 0)" 2>/dev/null || echo 0)
+    if ! $PY -I -c "import sys; sys.exit(0 if float('${w1:-0}') > 26.4 else 1)"; then say "=== way 1 with --enforce-eager wrote ${w1:-?} tokens/s, not faster than 26.4: way 2 not run (the operator's C)"; exit 0; fi
+    say "way 1 with --enforce-eager wrote $w1 tokens/s (> 26.4): way 2 with the same flag"
+  fi
   out=$T/muse-glimmer-1.5-30b-speed$n-$try
   [ -e $HOME/project/checks/two_sessions/FALLBACK ] && { say "=== FALLBACK is there (A needs GPU 7): no more tries"; exit 3; }
   nvidia-smi --query-compute-apps=gpu_uuid --format=csv,noheader | grep -q "$G7" && { say "=== GPU 7 is not empty: try $n ($try) not started"; exit 2; }
@@ -57,7 +62,7 @@ for try in "${TRIES[@]}"; do
   /research/silbmark/chunguck.kim/venvs/vllm-0.36.0/bin/python -I $T/form_check_full.py "$out" 2>&1 | cut -c1-230 | tee -a "$LOG"
   valid=$($PY -I -c "import json; c=json.load(open('$out/form_check_full.json'))['calls']; print(sum(v == 'holds' for v in c.values()), len(c))" 2>/dev/null)
   say "try $n ($try): valid (the full check holds) $valid"
-  [ "$try" = dflashglimmer ] && continue   # way 1: speed only (the operator: "I know the answers will not hold their form")
+  case $try in dflashglimmer|dflashglimmereager) continue ;; esac   # way 1: speed only (the operator: "I know the answers will not hold their form")
   [ "$valid" = "3 3" ] || { say "=== try $n ($try) did not give three answers in their form: nothing more tried"; exit 5; }
 done
 say "=== both tries done"

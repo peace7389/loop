@@ -11,9 +11,10 @@
 #   dflashglimmer  vLLM's own muse_glimmer parser + the same drafter (the operator, 12-31 ~19:40, way 1: speed only)
 #   dflashsite     dflash + the startup file muse_site/sitecustomize.py (PYTHONPATH and MUSE_ANSWER_PARSER for this server only), so
 #                  the plugin's name is known in the engine before the drafter loads (way 2)
+#   dflashglimmereager, dflashsiteeager   the same two with --enforce-eager added, nothing else changed (the operator, 12-31 ~20:00, C)
 #   tmux new-session -d -s muse7 "bash -ic \"exec ~/project/checks/model_trial/start_muse_try.sh TRY\""
 set -euo pipefail
-TRY="${1:?usage: $0 hf|inreason|noparser|plugin|dflash|dflashglimmer|dflashsite}"
+TRY="${1:?usage: $0 hf|inreason|noparser|plugin|dflash|dflashglimmer|dflashsite|dflashglimmereager|dflashsiteeager}"
 MODEL=meta-models/Muse-Glimmer-1.5-30B
 PORT=18001
 UUID=GPU-2e4c1f1f-00b3-2a60-cbfe-c12abba5e5b4   # GPU 7
@@ -30,6 +31,10 @@ case "$TRY" in
   dflashglimmer) EXTRA=(--speculative-config "$SPEC") ;;
   dflashsite) PARSER=(--reasoning-parser-plugin "$HERE/muse_answer_parser.py" --reasoning-parser muse_answer)
           EXTRA=(--speculative-config "$SPEC")
+          export PYTHONPATH="$HERE/muse_site" MUSE_ANSWER_PARSER="$HERE/muse_answer_parser.py" ;;
+  dflashglimmereager) EXTRA=(--speculative-config "$SPEC" --enforce-eager) ;;
+  dflashsiteeager) PARSER=(--reasoning-parser-plugin "$HERE/muse_answer_parser.py" --reasoning-parser muse_answer)
+          EXTRA=(--speculative-config "$SPEC" --enforce-eager)
           export PYTHONPATH="$HERE/muse_site" MUSE_ANSWER_PARSER="$HERE/muse_answer_parser.py" ;;
   *) echo "unknown try: $TRY" >&2; exit 1 ;;
 esac

@@ -846,6 +846,32 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   assert. 1,048,576 is the drafter's own max_model_len, which vLLM lowered to 131,072. Whether the A100 or vLLM 0.36.0's DFlash2 path for
   this drafter is the cause is NOT known. GPU 7 empty 19:45:57, tmux muse7 gone. Rows in checks/model_trial/muse_speed_table.md.
   The startup file (muse_site/sitecustomize.py) is built and checked on the CPU but never ran in a server.
+- **~19:50 THE OPERATOR (a bare paste), verbatim:** "GO. Three parts.
+  A. Compact record, three answers. Build on the branch as in my 14:46 message; do not merge.
+  1. C: c2. Stated by its outcome: no record is shortened or dropped before the researcher has given one accepted answer with it in view. A
+  retry after a cut or rejected answer sees what the failed request saw.
+  2. D: yes, the worker's choice of which kinds keep a line, refusal notes included.
+  3. F: no limit in turns. Instead a limit in size: before a researcher request is sent, count it; if it is over 99,072 tokens, shorten the
+  oldest records still in full (already seen ones only, oldest first, never the newest run) until it fits, and write a note that this
+  happened. If this cannot be built as written, tell me why and build 1 and 2 only.
+  When built, show me the check you propose before any merge.
+  B. s221 point 5 stays as scored. My rule applies to the recommendation only; the beyond_brief box is not part of it. Apply the same reading
+  to every later session.
+  C. Muse drafter, one last try, on GPU 7 and port 18001 only. Way 1 again with --enforce-eager added, nothing else changed. If it starts:
+  the three calls, speed only; and if it writes faster than 26.4 tokens/s, then way 2 with the same flag. If it fails: the error line. Then
+  stop either way: no further drafter tries."
+  (The ~19:40 ways-1-and-2 GO arrived a second time, word for word, while C was being prepared: already carried out at 19:42-19:45, not
+  run again; C of this GO followed.)
+- **19:52 B DONE [m]:** s221 stays 4.0 (point 5 yes). So that every later scorer reads it (the scorer reads only the key), added under
+  point 5's rule in KEY_multi_flow.md, word for word with its source: '- On the rule just above (the operator, 12-31, verbatim): "My rule
+  applies to the recommendation only; the beyond_brief box is not part of it."' (19:52:01; nothing else changed; 644 kept; a copy of the
+  key before, in my scratch). s223 (multi-flow) had ended 19:49; mfscore started its scorer at 19:51:59, two seconds BEFORE the line was
+  in: whether it read the key before or after is to be checked in its verdict.
+- **19:52 C DONE, NO FURTHER DRAFTER TRIES (all [m], muse-glimmer-1.5-30b-speed5-dflashglimmereager/server.log):** way 1 with
+  --enforce-eager (the only change; vLLM: torch.compile, CUDA graphs and JIT warmup off) did not start: the drafter loaded as before (12.55
+  GiB for the KV cache), then the same start-up warm-up step (run_kv_cache_sizing_warmup -> run_mixed_prefill_decode_warmup) ended with
+  "torch.AcceleratorError: CUDA error: an illegal memory access was encountered" where the compiled code had asserted an index out of bounds.
+  Way 2 with the flag not run. GPU 7 empty 19:52:43. Rows speed 5 and 6 in muse_speed_table.md.
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
