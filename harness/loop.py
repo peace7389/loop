@@ -6831,13 +6831,17 @@ def compact_render(P, turn, extra=(), plan=None):
 
 
 def run_full(P, run):
-    """One run as the researcher's ledger shows it in full: its line and picture under its evidence record's head, the records of its experiment
-    (the experiment, the reviews of its tests, its checks and rulings, the looks at them, the harness's notes on them) and the readings of this run."""
+    """One run as the researcher's ledger shows it in full: its line and picture under its evidence record's head, the records of the experiment
+    it was made in (the experiment, the reviews of its tests, its checks and rulings, the looks at them, the harness's notes on them; not those of
+    later experiments that repeated it) and every reading of this run."""
     sims = [s for s in P if s["type"] == "simulation"]
-    exps = {s.get("parent") for s in sims if s["body"].get("run_id") == run}
+    exps = {s.get("parent") for s in sims if s["body"].get("run_id") == run and not s["body"].get("same_as")}
     cat = compact_classify(P, {s["id"] for s in sims if s.get("parent") not in exps})
     st, by, sims_of, seen, forms, out = compact_states(P), {r["id"]: r for r in P}, line_sims(P), set(), reading_forms(P), []
     for r in P:
+        if r["type"] == "result" and reading_run(r, by) == run:
+            out.append(forms[r["id"]])
+            continue
         if cat.get(r["id"]) != "old":
             continue
         if r["type"] == "evidence":
@@ -6846,9 +6850,6 @@ def run_full(P, run):
                 if s is not None and s["body"].get("run_id") == run:
                     lines += ["    " + l] + picture_block(s, by, seen, "      ")
             out.append("\n".join(lines))
-        elif r["type"] == "result":
-            if reading_run(r, by) == run:
-                out.append(forms[r["id"]])
         elif r["type"] not in HIDDEN:
             out.append(f"[{r['id']}] turn {r['turn']} {r['type']} " + shown(ev_shown(r, P), st)[:CAP])
     return "\n".join(out) or "(nothing)"
