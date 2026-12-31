@@ -644,7 +644,7 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   Scored the way s218 was (score_f2.py's pieces): checks/keys/multi-flow/score_mf.py (blind inputs and verdicts in
   /home/chunguck.kim/research/tools/autopilot/blind_mf), checks/autopilot/scorer_prompt_mf.txt (scorer_prompt_main.txt with only the key's
   file, the input's folder and "six" for "five"), build_blind.py: for long-cable-multi-flow every one of the six points counts (the key
-  ties no point to a setting having been run; its grades say what a run must show) [decided for the operator, to confirm]. The key's
+  ties no point to a setting having been run; its grades say what a run must show) [CONFIRMED by the operator at 17:07: "all six points count for every multi-flow session"]. The key's
   figures checked against the two reports: its goodput figures are the reports' 100-300 ms columns; the drop counts are there too [m].
   (CORRECTED 16:25: I first wrote "gradeable as written"; the verdicts show one point that is not, see 16:22.) A caution for later
   sessions: change_fixed lets a session set simTimeMs 100-1000 and measureFromMs, and a figure over another window can differ from the
@@ -683,6 +683,20 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   the top; (8) card text: column 1 dropped, column 2 = run id + experiment id, compared with r001, a reused simulation "rNNN XN|reused";
   (9) the 400-character allowance was measured on the researcher's own observation text (about 2.5 characters a token); (10) the head's
   COMPARED list kept as it is.
+- **17:07 THE OPERATOR, verbatim:** "GO. Three answers.
+  1. Point 5: keep partly for s217 and s219. From now on the key's "partly" for point 5 reads: "its best own run at 1,000 km is between
+  0.15 and 0.5; or it is 0.5 or more but the report does not recommend that setting or does not say it is still well below the 1 km
+  value." If that does not cover the case you saw, tell me the case in one sentence and change nothing.
+  2. Compact record: go on. Your choice 3: the records neither rule names also leave the window once they are older than the last 3 new
+  runs; keep one line with the outcome where there is one (a verdict, a ruling), nothing otherwise. Your choice 1: the last 3 new runs.
+  Every other choice: as the worker did. Measure again first. If at least 28 fit in the worst session, build on the branch as in my 14:46
+  message; if not, stop and tell me.
+  3. Yes: all six points count for every multi-flow session."
+- **17:07 done:** (1) the new wording covers the case of s217 and s219 (a best run of 0.5 or more that the report recommends without
+  saying it is still well below the 1 km value), so KEY_multi_flow.md's point 5 partly line now reads exactly as given (nothing else in
+  the key changed; still 644); s217 and s219 stay partly; s215 stays as scored. (3) recorded above. (2) the build worker (its own
+  context) measures again with choices 1 and 3 as given, every other choice as before; the 28 is checked on the worst session's fit with
+  the researcher's sentences on the cards (the lower of the two figures; decided for the operator, to confirm).
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
