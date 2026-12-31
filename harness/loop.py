@@ -20,7 +20,7 @@ import argparse, json, os, re, signal, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import requests
-import decision_rules, instruments, network, picture, rdma, records, thinking_cut, tools
+import cards, decision_rules, instruments, network, picture, rdma, records, thinking_cut, tools
 
 ROOT = Path.home() / "project"
 H, OPERATOR, API = ROOT / "harness", ROOT / "checks/operator.jsonl", "http://127.0.0.1:18000/v1"
@@ -41,15 +41,15 @@ UNUSABLE = 3  # the loop stops after this many turns in a row without a usable a
 PREFIX = {"why": "Y", "rethink": "K", "judge": "J", "hypothesis": "H", "drop": "W", "experiment": "X", "simulation": "S", "evidence": "E", "check": "C", "verdict": "V", "report": "R",
           "malformed": "M", "note": "N", "draft": "D", "request": "Q", "result": "T", "turn": "U", "review": "G", "objection": "O",
           "finding": "F", "decision": "A", "findings_end": "Z", "repair": "P", "notebook": "B", "shown_by_reading": "L", "instrument": "I",
-          "still_missing": "SM", "agreement": "AG"}   # findings (2026-11-22): a thing the results do not explain, the researcher's decision on one, the end tally; --both-agree on (2026-12-30): the supervisor's list at 4 simulations left, its answer on ending
+          "still_missing": "SM", "agreement": "AG", "view": "VW", "card": "CD", "card_check": "CK"}   # findings (2026-11-22): a thing the results do not explain, the researcher's decision on one, the end tally; --both-agree on (2026-12-30): the supervisor's list at 4 simulations left, its answer on ending
 # who produced the content of a record, written into it as "by": the model (what it wrote), the simulator (what was
 # measured), the harness (what it computed, found or decided itself), the operator (the person; no record type is theirs yet)
 SOURCES = ("model", "harness", "simulator", "operator", "supervisor")   # supervisor: the second agent of the arm "supervised" (its reviews, and there the verdicts)
 BY = {"draft": "model", "why": "model", "rethink": "model", "judge": "harness", "hypothesis": "model", "drop": "model", "experiment": "model", "verdict": "model", "report": "model",
       "simulation": "simulator", "evidence": "harness", "check": "harness", "malformed": "harness", "note": "harness", "request": "model", "result": "harness", "turn": "harness", "review": "supervisor", "objection": "model",
       "finding": "model", "decision": "model", "findings_end": "harness", "repair": "model", "notebook": "model", "shown_by_reading": "model", "instrument": "model",
-      "still_missing": "supervisor", "agreement": "supervisor"}
-HIDDEN = ("draft", "scratch", "simulation", "request", "result", "turn", "judge", "finding", "decision", "findings_end", "still_missing", "agreement")  # kept on disk, not replayed: what the model wrote before its answer, and the
+      "still_missing": "supervisor", "agreement": "supervisor", "view": "harness", "card": "model", "card_check": "supervisor"}   # --compact-record on (2026-12-31)
+HIDDEN = ("draft", "scratch", "simulation", "request", "result", "turn", "judge", "finding", "decision", "findings_end", "still_missing", "agreement", "view", "card", "card_check")  # kept on disk, not replayed: what the model wrote before its answer, and the
                                              # simulation records (the evidence record has one line for each of them)
 # ---- a brief with a network whose structure the model may change (TOPOLOGY.md, stage 5): a simulation may carry "structure", a list of changes
 # against the brief's network (network.apply); it is then run on the changed network, which has measures of its own
@@ -6488,6 +6488,538 @@ def cited_pictured(r, text, ledger, seen):
         named = [q for q in ledger if q["type"] == "simulation" and run and q["body"].get("run_id") == run and not q["body"].get("same_as")][:1]
     return "\n".join([text] + [x for s in named for x in picture_block(s, by, seen, "    ")])
 
+# ---- the compact record (--compact-record on; the operator, 2026-12-31: 14:46 rules 1-6, 17:07 choices 1 and 3, ~19:50 C, D and F; plans/autopilot.md).
+# The researcher's LEDGER part keeps the last COMPACT_KEEP new runs in full with what hangs on them. An older run becomes a card: its result row
+# (cards.row, against the session's first run) and the researcher's own sentences on it, written in the turn it first reads the run (cards, then a
+# required part of its answer) and checked by the supervisor before the card stands (card_check). A record neither rule names keeps one line with
+# its outcome (outcome_line) or leaves; findings, ideas, hypotheses and drops stay in full. No record is shortened before the researcher has given one
+# accepted answer with it in view (the record "view"); a second attempt of a turn is sent the very request the first was. A request over
+# COMPACT_LIMIT tokens has its oldest records still in full, already seen, shortened, oldest first, never the newest run, with a note (compact_fit).
+# detail(run_id) brings a run back in full for one turn. The supervisor's own requests do not change. Off (the default): nothing of it anywhere.
+COMPACT = {"on": False}
+COMPACT_KEEP = 3   # choice 1: the last 3 new runs
+COMPACT_LIMIT = 131_072 - 32_000   # F: 99,072 tokens, so that 32,000 stay for the answer
+CARD_CHARS = 400   # the researcher's sentences on one card, at most (the allowance measured on s214-s220)
+CARD_TOKENS = 9000   # the supervisor's check of one card: its usual most
+COMPACT_C3 = ("ground", "shown", "review_unrun", "note", "reading_other", "other")   # choice 3: what neither rule names
+CARD_COLUMNS = ("columns separated by |: run id and its experiment | the settings that differ from {base} | goodput_frac and its change against {base} | "
+                "local_frac cross_site_frac slowest_flow_frac | the shape of goodput over the measured part (steady, climbing, falling, collapsed) | "
+                "unusual: counters that rose from 0 and measures that changed 2-fold or more against {base} (+N: N more) | {said}")
+CARD_LEGEND = ("THE COMPACT RECORD: a run older than the last {keep} new runs stands, once you have answered with it in view, as one card in the place of "
+               "its records (its line, picture, readings and reviews); " + CARD_COLUMNS + ". A repeat of an earlier run is \"rNNN XN|reused\". An older record "
+               "of another kind keeps one line with its outcome, or leaves; findings, ideas, hypotheses and drops stay in full. detail(run_id) brings a run "
+               "back in full for one turn.")
+CARDS_ASK = ("\n\nCARDS: in cards, for each run whose results you read here for the first time ({runs}), write at most two sentences (at most {chars} "
+             "characters): what the run showed and which finding it bears on. Once the run is older than the last {keep} new runs, the ledger keeps it as a "
+             "card: its result row and these sentences, as the supervisor checked them.")
+DETAIL_TOOL = ("detail(run_id): brings a run that stands as a card back in full in the LEDGER (its line, picture, readings and reviews) for one turn: "
+               "the rest of this turn when the reply holds only requests, else the next turn. It costs no simulation.")
+READINGS_KEPT = (" A reading of a run stays in the ledger while the run stands in full, and leaves with it when the run becomes a card (detail(run_id) "
+                 "brings it back for one turn); another reading stays until it is older than the last {keep} new runs. One longer than {cap:,} characters is "
+                 "cut to that, and once the readings pass {room:,} characters in all the older long ones are shortened.")
+CARD_ASK = ("A CARD TO CHECK, BEFORE ITS RUN LEAVES THE RESEARCHER'S WINDOW. The researcher's ledger keeps the last {keep} new runs in full; an older run "
+            "is kept there only as a card: a result row the harness computes from the run's own files, and at most two sentences the researcher wrote when "
+            "it read the run. Below are the card and the run in full, as the researcher's ledger has shown it. Check the card against the full results: is "
+            "it true to the numbers, and is nothing important left out? If either answer is no, write the card's sentences as they should stand (at most two "
+            "sentences, at most {chars} characters): they take the place of the researcher's on the card. If both answers are yes, corrected is empty.")
+CARD_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["true_to_numbers", "nothing_left_out", "because", "corrected"], "properties": {
+    "true_to_numbers": {"type": "string", "enum": ["yes", "no"], "description": "whether every number and direction the card states (its row and its sentences) agrees with the run in full"},
+    "nothing_left_out": {"type": "string", "enum": ["yes", "no"], "description": "whether the card leaves out nothing important that the run in full shows"},
+    "because": {"type": "string", "description": "one or two sentences: what is wrong or missing, with its numbers; or why the card holds"},
+    "corrected": {"type": "string", "maxLength": CARD_CHARS, "description": "when either answer is no: the card's sentences as they should stand; else empty"}}}
+
+
+def compact_classify(P, kept):
+    """Each record's category, given the simulations kept in full (the measurement's rule, checks/compact_record/compact.py classify): 'old' (it
+    hangs on simulations that are all cards: their experiment and its reviews, checks, rulings and notes, the readings of their run), 'kept_sim'
+    (it hangs on a simulation in full), 'idea', 'hyp', 'drop', or one of COMPACT_C3."""
+    sims = [r for r in P if r["type"] == "simulation"]
+    by, pos = {r["id"]: r for r in P}, {r["id"]: i for i, r in enumerate(P)}
+    exp_sims, run_sims = {}, {}
+    for s in sims:
+        exp_sims.setdefault(s.get("parent"), []).append(s["id"])
+        run_sims.setdefault(s["body"].get("run_id"), []).append(s["id"])
+    first_kept = min((pos[i] for i in kept if i in pos), default=len(P))
+    def exp_cat(xid):
+        ss = exp_sims.get(xid)
+        if ss:
+            return "kept_sim" if any(s in kept for s in ss) else "old"
+        return "kept_sim" if pos.get(xid, len(P)) >= first_kept else "old"
+    def review_exp(r):
+        b, t = r["body"], r["turn"]
+        m = [x for x in P if x["type"] == "experiment" and x["turn"] == t and b.get("for") in (x["body"].get("tests") or []) and pos[x["id"]] > pos[r["id"]]]
+        return m[0]["id"] if m else None
+    cat = {}
+    def of(r, depth=0):
+        if r["id"] in cat:
+            return cat[r["id"]]
+        t, b = r["type"], r.get("body") or {}
+        if t == "simulation":
+            c = "kept_sim" if r["id"] in kept else "old"
+        elif t == "experiment":
+            c = exp_cat(r["id"])
+        elif t in ("evidence", "check", "verdict") and b.get("experiment") in exp_sims:
+            c = exp_cat(b["experiment"])
+        elif t == "review" and b.get("gate") == "test_look":
+            v = by.get(b.get("verdict"))
+            c = exp_cat(v["body"].get("experiment")) if v and v["body"].get("experiment") else "other"
+        elif (t == "review" and b.get("round")) or t == "repair":
+            rv = r if t == "review" else by.get(r.get("parent"))
+            x = review_exp(rv) if rv else None
+            c = exp_cat(x) if x else "review_unrun"
+        elif t == "review" and b.get("gate") == "ground":
+            c = "ground"
+        elif (t == "review" and b.get("gate") == "shown_by_reading") or t == "shown_by_reading":
+            c = "shown"
+        elif t == "result":
+            run = reading_run(r, by)
+            c = ("kept_sim" if any(s in kept for s in run_sims[run]) else "old") if run and run in run_sims else "reading_other"
+        elif t == "why":
+            c = "idea"
+        elif t == "hypothesis":
+            c = "hyp"
+        elif t == "drop":
+            c = "drop"
+        elif t == "note":
+            p, c = by.get(r.get("parent")), "note"
+            if p is not None and r.get("by") == "harness" and depth < 6 and p["type"] in ("simulation", "experiment", "evidence", "check", "verdict", "review", "repair"):
+                pc = of(p, depth + 1)
+                c = pc if pc in ("old", "kept_sim") else "note"
+        else:
+            c = "other"
+        cat[r["id"]] = c
+        return c
+    for r in P:
+        of(r)
+    return cat
+
+
+def reading_run(r, by):
+    """The run a reading was asked about (its request's run_id), or None."""
+    a = ((by.get(r.get("parent")) or {}).get("body") or {}).get("args")
+    return a.get("run_id") if isinstance(a, dict) else None
+
+
+def compact_seen(P):
+    """C: how many records stood in the request of the researcher's latest accepted answer (its view record); records from there on are not yet seen."""
+    return max((r["body"].get("upto", 0) for r in P if r["type"] == "view"), default=0)
+
+
+def compact_plan(P, turn, extra=()):
+    """What the researcher's request in this turn shows: kept (simulations in full), cat (compact_classify, then 'fresh' for a record not yet seen
+    that would hang on a card, 'older' for a record of COMPACT_C3 that leaves), cut (where the last new runs begin), seen, newest, detail (runs
+    brought back for this turn), short and short_obs (what F shortened; extra: units it is about to)."""
+    pos = {r["id"]: i for i, r in enumerate(P)}
+    seen_n = compact_seen(P)
+    sims = [r for r in P if r["type"] == "simulation"]
+    new = [s for s in sims if not s["body"].get("same_as")]
+    cut = min((pos[s["id"]] for s in new[-COMPACT_KEEP:]), default=0)
+    newest = new[-1]["id"] if new else None
+    detail = {r["body"].get("run") for r in P if r["type"] == "result" and r["body"].get("tool") == "detail" and r["body"].get("for_turn") == turn and r["body"].get("run")}
+    short, short_obs = set(), set()
+    for r in P:
+        c = (r.get("body") or {}).get("compact") if r["type"] == "note" and r.get("by") == "harness" else None
+        if isinstance(c, dict):
+            short.update(c.get("shortened") or ())
+            short_obs.update(c.get("observations") or ())
+    for k, i in extra:
+        (short_obs if k == "obs" else short).add(i)
+    def card(s):
+        return pos[s["id"]] < seen_n and s["id"] != newest and s["body"].get("run_id") not in detail and (pos[s["id"]] < cut or s["id"] in short)
+    kept = {s["id"] for s in sims if not card(s)}
+    cat = compact_classify(P, kept)
+    for r in P:
+        c = cat[r["id"]]
+        if pos[r["id"]] >= seen_n:
+            if c == "old":
+                cat[r["id"]] = "fresh"
+        elif c in COMPACT_C3 and (pos[r["id"]] < cut or r["id"] in short):
+            cat[r["id"]] = "older"
+    return {"kept": kept, "cat": cat, "cut": cut, "seen": seen_n, "newest": newest, "detail": detail, "short": short, "short_obs": short_obs, "pos": pos}
+
+
+def obs_shown(plan, r):
+    """Whether a record's observations ("turn N your observations") stand in full: not yet seen, or after the cut and not shortened by F."""
+    i = plan["pos"][r["id"]]
+    return i >= plan["seen"] or (i >= plan["cut"] and r["id"] not in plan["short_obs"])
+
+
+def compact_base(P):
+    """The run the cards are computed against: the session's first run (the harness's X0), else its first new run."""
+    sims = [s for s in P if s["type"] == "simulation" and not s["body"].get("same_as")]
+    return next((s["body"].get("run_id") for s in sims if s["id"] == "S0"), None) or next((s["body"].get("run_id") for s in sims), "r001")
+
+
+CARD_ROWS = {}
+def card_row(run, base):
+    """cards.row for a run of this session against base (the files do not change: kept once computed)."""
+    k = (str(tools.SESSION), run, base)
+    if k not in CARD_ROWS:
+        try:
+            CARD_ROWS[k] = cards.row(tools._runs() / base, tools._runs() / run, base)
+        except Exception as e:   # a row that cannot be computed never stops the session
+            return f"|(its result row could not be computed: {type(e).__name__})"
+    return CARD_ROWS[k]
+
+
+def card_says(P, run):
+    """A card's last column: the researcher's sentences, or the supervisor's in their place where it corrected them, with a mark when needed."""
+    said = next((r["body"].get("says") for r in reversed(P) if r["type"] == "card" and r["body"].get("run") == run), None)
+    chk = next((r["body"] for r in reversed(P) if r["type"] == "card_check" and r["body"].get("run") == run), None)
+    if chk and chk.get("corrected"):
+        return f"{chk['corrected']} (corrected by the supervisor)"
+    text = said or "(no sentences of yours)"
+    if chk and chk.get("unread"):
+        return text + " (not checked: the supervisor's answer could not be read)"
+    if chk and "no" in (chk.get("true_to_numbers"), chk.get("nothing_left_out")):
+        return text + f" (the supervisor: {_flat(chk.get('because'))[:CARD_CHARS]})"
+    return text
+
+
+def card_text(P, s, xid):
+    """One card: run id and experiment, the row, the sentences; a reused simulation "rNNN XN|reused"."""
+    b = s["body"]
+    if b.get("same_as"):
+        return f"{b.get('run_id')} {xid}|reused"
+    return f"{b.get('run_id')} {xid}" + card_row(b.get("run_id"), compact_base(P)) + "|" + card_says(P, b.get("run_id"))
+
+
+def outcome_line(r):
+    """D (the operator, ~19:50: the measurement's choice): the one line an older record neither rule names keeps, where it has an outcome; None:
+    it leaves (checks/compact_record/compact_r2.py outcome)."""
+    t, b, rid = r["type"], r.get("body") or {}, r["id"]
+    if t == "review" and b.get("gate") == "ground":
+        if b.get("decision") == "sent_back":
+            ab = [str(x) for x in (b.get("about") or [])]
+            about = f" about {', '.join(ab[:3])}{', ...' if len(ab) > 3 else ''}" if ab else ""
+            return f"[{rid}] review of a guess{about}: not accepted ({b.get('defect')})"
+        out = ("accepted unread" if b.get("unread") else "sound" if b.get("defect") == "none" else f"accepted with a warning ({b.get('defect')})" if b.get("warning")
+               else f"accepted, still objected ({b.get('defect')})")
+        return f"[{rid}] review of {b.get('for')}: {out}"
+    if t == "review" and b.get("gate") == "shown_by_reading":
+        return f"[{rid}] review of {b.get('for')} ({b.get('reading')} shows {b.get('guess')} {SHOWS.get(b.get('shows'), 'holds')}): {b.get('answer')}"
+    if t == "review" and b.get("round"):
+        return f"[{rid}] review of the test of {b.get('for')}: {str(b.get('decision')).replace('_', ' ')}"
+    if t == "review" and b.get("gate") in ("close", "park"):
+        return f"[{rid}] review of the {b['gate']} {b.get('for')} of {b.get('finding')}: {b.get('answer')}"
+    if t == "review" and b.get("gate") == "instrument":
+        return f"[{rid}] review of {b.get('for')}: {'approved' if b.get('decision') == 'approved' else 'sent back'}"
+    if t == "result" and b.get("tool") == "instrument":   # an instrument's reading (another reading that names no single run leaves)
+        o = b.get("outcome") if isinstance(b.get("outcome"), dict) else {}
+        if str(o.get("build", "")).startswith("ok"):
+            runs = [x for x in o.get("runs") or [] if isinstance(x, dict)]
+            kept = [str(x.get("run")) for x in runs if x.get("kept")]
+            gone = [str(x.get("run")) for x in runs if not x.get("kept")]
+            out = "built" + (f", kept for {', '.join(kept)}" if kept else "") + (f", thrown away for {', '.join(gone)}" if gone else "")
+        elif o.get("build"):
+            out = "build failed"
+        elif o.get("dropped") or o.get("as"):
+            out = "not run"
+        else:
+            out = "not built"
+        return f"[{rid}] instrument {b.get('instrument')}: {out}"
+    if t == "malformed":
+        return f"[{rid}] answer not used"
+    if t == "note" and r.get("by") != "model":
+        text = str(b.get("text", ""))
+        m = re.match(r"refused part of the answer: (.*?)\. Reason:", text, re.S)
+        if m:
+            return f"[{rid}] refused: {' '.join(m.group(1).split(' (')[0].split())[:40]}"
+        m = re.match(r"the test of (H\d+) is not run and (H\d+) stays open", text)
+        if m:
+            return f"[{rid}] the test of {m.group(1)}: not run, {m.group(2)} stays open"
+        m = re.match(r"the test of (H\d+) is not run", text)
+        if m:
+            return f"[{rid}] the test of {m.group(1)}: not run"
+        m = re.match(r"([HY]\d+) stays open", text)
+        if m:
+            return f"[{rid}] {m.group(1)}: stays open"
+        m = re.match(r"simulation (\S+) of (X\d+) has the same settings and seed as (S\d+) \(run (r\d+)\)", text)
+        if m:
+            return f"[{rid}] {m.group(1)} of {m.group(2)}: same as {m.group(3)} ({m.group(4)})"
+        if text.startswith("a finding of the supervisor was left out"):
+            return f"[{rid}] a finding of the supervisor: left out"
+        m = re.match(r"decision for (F\d+): left out", text)
+        if m:
+            return f"[{rid}] decision for {m.group(1)}: not recorded"
+        m = re.search(r"says again what (Y\d+) says", text)
+        if text.startswith("your guess") and m:
+            return f"[{rid}] a guess joined to {m.group(1)}"
+        if text.startswith("report: open_questions did not name"):
+            return f"[{rid}] report: open questions added"
+    return None
+
+
+def compact_states(P):
+    """The standings render gives the guesses in the arm supervised (rethinks off)."""
+    st = dict(states(P)[0])
+    for y, w in why_states(P).items():
+        st[y] = {**w, "stale": [], "idle": w["worth"] == "verify" and not any(r["type"] == "hypothesis" and r["body"].get("from_why") == y for r in P)}
+    for y, v in guess_refutations(P).items():
+        if isinstance(st.get(y), dict) and st[y].get("worth") == "verify":
+            hid = next((r["body"].get("for") for r in P if r["id"] == v), None)
+            own = any(r["type"] == "hypothesis" and r["id"] == hid and r["body"].get("from_why") == y for r in P)
+            st[y] = {**st[y], "worth": "refuted", "by": v, "through": "own" if own else "fit", "idle": False}
+    return st
+
+
+def compact_render(P, turn, extra=(), plan=None):
+    """The LEDGER part of the researcher's request (the arm supervised) under the compact record: render's text with the plan applied. Nothing
+    compacted (no view yet, or every record not yet seen): render's text byte for byte."""
+    plan = plan or compact_plan(P, turn, extra)
+    st, by, kept, cat = compact_states(P), {r["id"]: r for r in P}, plan["kept"], plan["cat"]
+    out, forms, seen, sims_of, base = [], reading_forms(P), set(), line_sims(P), compact_base(P)
+    newest_ins = next((q["id"] for q in reversed(P) if q["type"] == "instrument"), None)
+    any_short = False
+    for r in P:
+        b = r.get("body") or {}
+        if r["type"] == "notebook":
+            continue
+        if r.get("by") == "model" and b.get("observations"):
+            if obs_shown(plan, r):
+                out.append(f"turn {r['turn']} your observations: " + " ".join(str(b["observations"]).split())[:CAP])
+            else:
+                any_short = True
+        if r["type"] == "note" and r.get("by") == "model" and not b.get("requests"):
+            continue
+        if r["type"] == "evidence" and PICTURE["on"]:
+            ls = list(zip(ev_lines(r, P, sims_of), sims_of(r)))
+            if ls and all(s is not None and s["id"] not in kept for _, s in ls):
+                out += [card_text(P, s, b.get("experiment")) for _, s in ls]
+                any_short = True
+                continue
+            lines = [f"[{r['id']}] turn {r['turn']} evidence " + shown(r, {}).split("\n", 1)[0]]
+            for l, s in ls:
+                if s is not None and s["id"] not in kept:
+                    lines.append("    " + card_text(P, s, b.get("experiment")))
+                    any_short = True
+                else:
+                    lines += ["    " + l] + picture_block(s, by, seen, "      ")
+            out.append("\n".join(lines))
+            continue
+        if r["type"] in HIDDEN and r["type"] != "result":
+            continue
+        c = cat.get(r["id"], "other")
+        if c == "old":
+            any_short = True
+            continue
+        if c == "older":
+            line = outcome_line(r)
+            if line:
+                out.append(line)
+            any_short = True
+            continue
+        if r["type"] == "result":
+            out.append(forms[r["id"]])
+        elif r["type"] == "instrument":
+            out.append(instrument_line(r, newest=r["id"] == newest_ins))
+        else:
+            out.append(f"[{r['id']}] turn {r['turn']} {r['type']} " + shown(ev_shown(r, P), st)[:CAP])
+    nb = notebook_block(P)
+    if nb:
+        out.append(nb)
+    if any_short:
+        out.insert(0, CARD_LEGEND.format(keep=COMPACT_KEEP, base=base, said="your sentences on it, as the supervisor checked them"))
+    return "\n".join(out) or "(empty)"
+
+
+def run_full(P, run):
+    """One run as the researcher's ledger shows it in full: its line and picture under its evidence record's head, the records of its experiment
+    (the experiment, the reviews of its tests, its checks and rulings, the looks at them, the harness's notes on them) and the readings of this run."""
+    sims = [s for s in P if s["type"] == "simulation"]
+    exps = {s.get("parent") for s in sims if s["body"].get("run_id") == run}
+    cat = compact_classify(P, {s["id"] for s in sims if s.get("parent") not in exps})
+    st, by, sims_of, seen, forms, out = compact_states(P), {r["id"]: r for r in P}, line_sims(P), set(), reading_forms(P), []
+    for r in P:
+        if cat.get(r["id"]) != "old":
+            continue
+        if r["type"] == "evidence":
+            lines = [f"[{r['id']}] turn {r['turn']} evidence " + shown(r, {}).split("\n", 1)[0]]
+            for l, s in zip(ev_lines(r, P, sims_of), sims_of(r)):
+                if s is not None and s["body"].get("run_id") == run:
+                    lines += ["    " + l] + picture_block(s, by, seen, "      ")
+            out.append("\n".join(lines))
+        elif r["type"] == "result":
+            if reading_run(r, by) == run:
+                out.append(forms[r["id"]])
+        elif r["type"] not in HIDDEN:
+            out.append(f"[{r['id']}] turn {r['turn']} {r['type']} " + shown(ev_shown(r, P), st)[:CAP])
+    return "\n".join(out) or "(nothing)"
+
+
+def base_line(P, base):
+    """The base run's line as its evidence record shows it (no picture), or ""."""
+    sims = line_sims(P)
+    for e in P:
+        if e["type"] == "evidence":
+            for l, s in zip(ev_lines(e, P, sims), sims(e)):
+                if s is not None and s["body"].get("run_id") == base and not s["body"].get("same_as"):
+                    return f"  [{e['id']}] {l}"
+    return ""
+
+
+def cards_due(P, upto, mode):
+    """Rule 2: the runs whose results the researcher reads for the first time in a request that shows the first upto records: new runs not yet
+    seen and without a card. Only in an ordinary or a free turn (a last turn takes the report alone)."""
+    if mode not in (None, "free"):
+        return []
+    seen_n, have = compact_seen(P), {r["body"].get("run") for r in P if r["type"] == "card"}
+    return [s["body"]["run_id"] for i, s in enumerate(P[:upto]) if s["type"] == "simulation" and not s["body"].get("same_as") and i >= seen_n
+            and s["body"].get("run_id") and s["body"]["run_id"] not in have]
+
+
+def cards_format(schema, due):
+    """The answer format of a request with runs due: the part cards (a text for each of those runs, all required) after observations."""
+    if not due:
+        return schema
+    s = json.loads(json.dumps(schema))
+    part = {"type": "object", "additionalProperties": False, "required": list(due), "properties": {r: {"type": "string", "maxLength": CARD_CHARS} for r in due},
+            "description": "for each run you read here for the first time: at most two sentences, what it showed and which finding it bears on"}
+    props = {}
+    for k, v in s["properties"].items():
+        props[k] = v
+        if k == "observations":
+            props["cards"] = part
+    s["properties"] = props if "cards" in props else {"cards": part, **props}
+    req = [x for x in s.get("required") or [] if x != "cards"]
+    i = req.index("observations") + 1 if "observations" in req else 0
+    s["required"] = req[:i] + ["cards"] + req[i:]
+    return s
+
+
+def take_cards(ledger, turn, due, got):
+    """An accepted answer's cards: a card record for each run due, its text as written (cut to CARD_CHARS; empty where it wrote none)."""
+    got = got if isinstance(got, dict) else {}
+    sims = {s["body"].get("run_id"): s["id"] for s in ledger if s["type"] == "simulation" and not s["body"].get("same_as")}
+    for run in due:
+        append(ledger, turn, "card", sims.get(run), {"run": run, "sim": sims.get(run), "says": " ".join(str(got.get(run) or "").split())[:CARD_CHARS]})
+
+
+def cards_leaving(P, turn, extra=()):
+    """Rule 3: the new runs that stand as cards in this request (extra: F's units about to be shortened) and whose card the supervisor has not checked."""
+    plan, done = compact_plan(P, turn, extra), {r["body"].get("run") for r in P if r["type"] == "card_check"}
+    return [s for s in P if s["type"] == "simulation" and not s["body"].get("same_as") and s["id"] not in plan["kept"] and s["body"].get("run_id") not in done]
+
+
+def card_request(P, brief, s):
+    """The supervisor's check of one card: (the request, the card as checked)."""
+    run, base = s["body"].get("run_id"), compact_base(P)
+    card, bl, cols = card_text(P, s, s.get("parent")), base_line(P, base), CARD_COLUMNS.format(base=base, said="the researcher's sentences")
+    user = (_system_for_supervisor(brief) + "\n" + CARD_ASK.format(keep=COMPACT_KEEP, chars=CARD_CHARS)
+            + f"\n\nTHE CARD ({cols}):\n  {card}"
+            + f"\n\nTHE RUN IN FULL, as the researcher's ledger has shown it:\n{run_full(P, run)}"
+            + (f"\n\nTHE BASE RUN {base}, against which the row is computed:\n{bl}" if bl and run != base else ""))
+    return user, card
+
+
+def card_answer(d):
+    """The supervisor's check of a card as the harness takes it; ValueError when it cannot be used."""
+    if not isinstance(d, dict):
+        raise ValueError("the answer is not a JSON object")
+    a, b = _flat(d.get("true_to_numbers")).lower(), _flat(d.get("nothing_left_out")).lower()
+    if a not in ("yes", "no") or b not in ("yes", "no"):
+        raise ValueError("true_to_numbers or nothing_left_out is neither yes nor no")
+    return {"true_to_numbers": a, "nothing_left_out": b, "because": _flat(d.get("because"))[:1000],
+            "corrected": " ".join(str(d.get("corrected") or "").split())[:CARD_CHARS] if "no" in (a, b) else ""}
+
+
+def check_cards(model, brief, ledger, turn, sims, log, ask_fn=None):
+    """Rule 3: the supervisor checks each card against its run in full before the run leaves the window (several are sent together). A record
+    card_check each: the supervisor's answer, or, when it cannot be read, the harness's mark (the card then stands as written, marked so)."""
+    reqs = [(s, *card_request(ledger, brief, s)) for s in sims if not s["body"].get("same_as")]
+    if len(reqs) > 1 and ask_fn is None:
+        supervise_ahead(model, [(u, CARD_SCHEMA, CARD_TOKENS, {"step": "card", "about": s["body"].get("run_id"), "round": None, "by": None}) for s, u, _c in reqs])
+    for s, u, card in reqs:
+        run = s["body"].get("run_id")
+        try:
+            stage("card", run)
+            d = card_answer((ask_fn or supervise)(model, u, CARD_SCHEMA, CARD_TOKENS))
+        except Exception as e:   # the card is not needed to go on: it stands as written, marked
+            append(ledger, turn, "card_check", s["id"], {"run": run, "sim": s["id"], "card": card, "unread": True, "error": f"{type(e).__name__}: {_flat(e)[:200]}"}, by="harness")
+            continue
+        log(append(ledger, turn, "card_check", s["id"], {"run": run, "sim": s["id"], "card": card, **d}, by="supervisor"), "card", u, d)
+    AHEAD.clear()
+
+
+def compact_units(P, turn, extra=()):
+    """F: what may still be shortened, oldest first: a run in full (to its card), a record neither rule names in full (to its outcome line or
+    nothing), a turn's observations; only records the researcher has already seen, never the newest run, never a run brought back for this turn."""
+    plan = compact_plan(P, turn, extra)
+    units = []
+    for i, r in enumerate(P[:plan["seen"]]):
+        b = r.get("body") or {}
+        if r["type"] == "simulation":
+            if r["id"] in plan["kept"] and r["id"] != plan["newest"] and b.get("run_id") not in plan["detail"]:
+                units.append(("sim", r["id"]))
+            continue
+        if r.get("by") == "model" and b.get("observations") and obs_shown(plan, r):
+            units.append(("obs", r["id"]))
+        if (r["type"] in HIDDEN and r["type"] != "result") or (r["type"] == "note" and r.get("by") == "model" and not b.get("requests")):
+            continue
+        if plan["cat"].get(r["id"]) in COMPACT_C3:
+            units.append(("rec", r["id"]))
+    return units
+
+
+def sent_tokens(model, system, user, schema, draft, max_tokens):
+    """F: a researcher request's tokens as it is sent (called(): its room line, one name), by the model server's tokenizer with the chat template;
+    a third of its characters when the model server cannot count."""
+    s, u, _sent = named_call(system, user + room_text(model, system, draft, max_tokens), schema)
+    body = {"model": LOCAL["model"], "messages": [{"role": "system", "content": s}, {"role": "user", "content": u}], "add_generation_prompt": True}
+    if not draft:
+        body["chat_template_kwargs"] = {"enable_thinking": False}
+    try:
+        return int(post(API.removesuffix("/v1") + "/tokenize", body, 300)["count"])
+    except Exception:
+        return (len(s) + len(u)) // 3
+
+
+def compact_fit(model, brief, ledger, turn, user, text, count, log, ask_fn=None):
+    """F (the operator, ~19:50): before a researcher request is sent, count it (count(user)); over COMPACT_LIMIT, shorten the oldest records still
+    in full that the researcher has already seen (compact_units), oldest first, never the newest run, until it fits, and write a note that this
+    happened (its body keeps what was shortened, for every later request). A run's card is checked by the supervisor first. Returns (user, text,
+    tokens); user's LEDGER part is text."""
+    n, rounds = count(user), 0
+    while n > COMPACT_LIMIT and rounds < 3:
+        units = compact_units(ledger, turn)
+        if not units:
+            break
+        ratio, chosen = len(user) / max(1, n), []
+        for u in units:
+            chosen.append(u)
+            if n + (len(compact_render(ledger, turn, chosen)) - len(text)) / ratio <= COMPACT_LIMIT - 400:   # 400: about the note's own tokens
+                break
+        check_cards(model, brief, ledger, turn, cards_leaving(ledger, turn, chosen), log, ask_fn)
+        by = {r["id"]: r for r in ledger}
+        names = [f"{by[i]['body'].get('run_id')} ({i})" if k == "sim" else f"your observations of turn {by[i]['turn']}" if k == "obs" else i for k, i in chosen]
+        append(ledger, turn, "note", None, {"text": f"the compact record: this request came to {n:,} tokens, over the limit of {COMPACT_LIMIT:,} (131,072 less 32,000 for "
+                                                    f"the answer), so the harness shortened the oldest records still in full that you had already read: {', '.join(names)}. "
+                                                    "A run stands as its card; another record keeps one line with its outcome, or leaves. detail(run_id) brings a run "
+                                                    "back in full for one turn.",
+                                            "compact": {"tokens": n, "limit": COMPACT_LIMIT, "shortened": [i for k, i in chosen if k != "obs"], "observations": [i for k, i in chosen if k == "obs"]}})
+        new = compact_render(ledger, turn)
+        user, text, rounds = user.replace(f"\n\nLEDGER:\n{text}", f"\n\nLEDGER:\n{new}", 1), new, rounds + 1
+        n = count(user)
+    return user, text, n
+
+
+def detail_answer(ledger, q):
+    """A detail request: (what it returned, the run or None). A run of this session that stands as a card or in full."""
+    a = q.get("args") if isinstance(q.get("args"), dict) else {}
+    run = str(a.get("run_id") or "").strip()
+    if not any(s["type"] == "simulation" and not s["body"].get("same_as") and s["body"].get("run_id") == run for s in ledger):
+        return f"error: no run {run or '(none named)'} in this session (run ids are in the evidence lines and on the cards, e.g. r003)", None
+    return f"{run} stands in full in the LEDGER, in its place, for one turn; then it stands as its card again.", run
+
+
+def compact_format(schema):
+    """The answer format with the compact record on: detail among the tools a request may name."""
+    s = json.loads(json.dumps(schema))
+    tool = ((((s["properties"].get("requests") or {}).get("items") or {}).get("properties") or {}).get("tool") or {})
+    if isinstance(tool.get("enum"), list) and "detail" not in tool["enum"]:
+        tool["enum"] = tool["enum"] + ["detail"]
+    return s
+
 FINDING_ABOUT = {"plain": "the ids of the records it rests on: evidence tables, simulations or readings (for example E2, T7)",
                  "supervised": "the ids of the records it rests on: evidence tables, simulations, checks, rulings or readings (for example E2, C3, T7)"}
 
@@ -6543,6 +7075,8 @@ def built_texts(schema, system, brief, arm, competitors, short, rival=True):
         schema, system = notebook_format(schema), system + NOTEBOOK_TEXT[arm]
     if FIXED["on"]:   # the mode in which fixed settings may change (--change-fixed on): the format's parts only; the rule goes in each request
         schema = fixed_format(schema)
+    if COMPACT["on"] and arm == "supervised":   # --compact-record on: detail among the tools a request names; cards come per request (cards_format)
+        schema = compact_format(schema)
     stated_rules(system, arm)
     stated_new_link(system, brief)
     if arm == "plain" and [w for w in PLAIN_WORDS if w in system.lower()]:   # the plain arm is told nothing of hypotheses (the coherence audit, 2026-11-22: STRUCTURE was added after plain_prompt's check)
@@ -6650,6 +7184,11 @@ def main():
                     "2026-12-30, build 3): on: with 4 or fewer simulations left the supervisor says once what is still missing, and the researcher reads it; while "
                     "simulations are left, a final report the supervisor does not agree to end with is held back with what it says is missing (at most twice); "
                     "the report and session.json say whether both agreed; off: as before. Default off. A session that is continued keeps its own")
+    ap.add_argument("--compact-record", choices=["on", "off"], help="a new session of the arm supervised with --picture on and an RDMA brief (the operator, 2026-12-31): "
+                    "on: the researcher's ledger keeps the last 3 new runs in full; an older run stands as a card (its result row and the researcher's own sentences on "
+                    "it, checked by the supervisor), another older record as one line with its outcome or nothing; findings, ideas, hypotheses and drops stay in full; "
+                    "nothing is shortened before the researcher has answered with it in view; a request over 99,072 tokens has its oldest records shortened, with a "
+                    "note; detail(run_id) brings a run back in full for one turn. Default off. A session that is continued keeps its own")
     ap.add_argument("--findings-all", choices=["on", "off"], help="a new session (the operator, 2026-12-13): on: the supervisor's looks raise as many findings as it "
                     "sees, the most important first (the one that concerns the largest part of the result on top), and the researcher is shown them in that order; "
                     "off: at most 2 a look, as before. Default off. A session that is continued keeps its own")
@@ -6868,6 +7407,18 @@ def main():
         (tools.SESSION / "runs").rmdir()
         tools.SESSION.rmdir()
         ap.error("--both-agree on is for the arm supervised with --ideas on and an RDMA brief (its lists read the ideas, the probe's readings and the settings' ranges)")
+    # the compact record (2026-12-31): a new session takes --compact-record; a continued one keeps its own
+    kept_cr = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("compact_record", False)) if was else None
+    if was and a.compact_record and (a.compact_record == "on") != kept_cr:
+        ap.error(f"session {SID} works with --compact-record {'on' if kept_cr else 'off'}, not {a.compact_record}")
+    COMPACT["on"] = kept_cr if was else a.compact_record == "on"
+    if COMPACT["on"] and not was and not (arm == "supervised" and pictures and tools.is_rdma(brief)):   # a new session: no empty folder is left behind
+        (tools.SESSION / "runs").rmdir()
+        tools.SESSION.rmdir()
+        ap.error("--compact-record on is for the arm supervised with --picture on and an RDMA brief (a card stands in the place of a run's line and picture, "
+                 "the supervisor checks it, and its row is read from the run's own files)")
+    if COMPACT["on"] and not was:   # the tools' lines: detail beside the others (a continued session keeps the lines it was given)
+        brief["tools"] = {**brief["tools"], "detail": DETAIL_TOOL}
     # a finding is closed only by a tested idea (2026-12-13): a new session takes --close-by-idea; a continued one keeps its own
     kept_cb = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("close_by_idea", False)) if was else None
     if was and a.close_by_idea and (a.close_by_idea == "on") != kept_cb:
@@ -7194,7 +7745,7 @@ def main():
         meta.write_text(json.dumps({"id": SID, "brief": brief["id"], "model": model, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                     "models": {"researcher": res_rec, **({"judge": dict(res_rec)} if arm == "hypotheses" and a.judge == "on" else {}),
                                                **({"supervisor": {"model": SUP["model"], "server": SERVERS[SUP["server"]], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), **({"temperature": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {})}} if arm == "supervised" else {})},
-                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"shown_same_answer": True} if SHOWN_SAME["on"] else {}), **({"keep_open": True} if KEEP_OPEN["on"] else {}), **({"evidence_checks": True} if EVIDENCE_CHECKS["on"] else {}), **({"run_labels": True} if RUN_LABELS["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"close_part": True} if CLOSE_PART["on"] else {}), **({"both_agree": True} if BOTH_AGREE["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"prediction_source": True} if PRED_SOURCE["on"] else {}), **({"number_context": True} if NUMBER_CONTEXT["on"] else {}), **({"untested_label": True} if UNTESTED_LABEL["on"] else {}), **({"report_lines": True} if REPORT_LINES["on"] else {}), **({"untested_list": True} if UNTESTED_LIST["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"instrument_example": True} if example_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}), **({"idle_note": True} if IDLE_NOTE["on"] else {}), **({"not_yet_run": True} if NOT_RUN["on"] else {}), **({"gap_limit": True} if GAP_LIMIT["on"] else {}),
+                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"shown_same_answer": True} if SHOWN_SAME["on"] else {}), **({"keep_open": True} if KEEP_OPEN["on"] else {}), **({"evidence_checks": True} if EVIDENCE_CHECKS["on"] else {}), **({"run_labels": True} if RUN_LABELS["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"close_part": True} if CLOSE_PART["on"] else {}), **({"both_agree": True} if BOTH_AGREE["on"] else {}), **({"compact_record": True} if COMPACT["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"prediction_source": True} if PRED_SOURCE["on"] else {}), **({"number_context": True} if NUMBER_CONTEXT["on"] else {}), **({"untested_label": True} if UNTESTED_LABEL["on"] else {}), **({"report_lines": True} if REPORT_LINES["on"] else {}), **({"untested_list": True} if UNTESTED_LIST["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"instrument_example": True} if example_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}), **({"idle_note": True} if IDLE_NOTE["on"] else {}), **({"not_yet_run": True} if NOT_RUN["on"] else {}), **({"gap_limit": True} if GAP_LIMIT["on"] else {}),
                                               "researcher": {"model": RES["model"], "server_id": RES["server"], **({"providers": RES["providers"], "draft_rule": "on OpenRouter the harness ends the draft at draft_tokens, as the model server does"} if RES["server"] == "openrouter" else {}), **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature: the flag temperature is not sent"} if not RES["takes_temperature"] else {})},
                                               **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0 if SUP["takes_temperature"] else None, **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {}), **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": ("follows, honest, consistent" if no_rival else "follows, honest, consistent, correct") if competitors else "rival and defect", **({"rulings": "none: the harness rules from the checks (the no-rival mode)"} if no_rival else {}), "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)
@@ -7628,7 +8179,8 @@ def main():
             else:
                 mode, need_now = "report" if giving_up else ("free" if free_left > 0 else "budget") if sims >= budget else None, False
                 free_left -= mode == "free"
-            text = render(ledger, readings=arm == "supervised", rethinks=arm == "hypotheses", supervised=arm == "supervised")
+            text = (render(ledger, readings=arm == "supervised", rethinks=arm == "hypotheses", supervised=arm == "supervised") if not COMPACT["on"] else
+                    compact_render(ledger, turn if staying else turn + 1))   # --compact-record on: the size check reads the compact text
             size = draft_count(text)   # the model server's tokenizer (a third of the characters when it does not answer), whatever the researcher's model
             if size > LEDGER_TOKENS:
                 append(ledger, turn, "note", ledger[-1]["id"] if ledger else None, {"text": f"loop stopped by the harness: the rendered ledger is {size} tokens, over the limit of {LEDGER_TOKENS}"})
@@ -7645,7 +8197,7 @@ def main():
                 n_was = len(ledger)
                 rule_missing()   # a checked hypothesis whose ruling could not be read: asked for once more, before the researcher's reply (s053, 2026-11-22)
                 if len(ledger) > n_was:   # what it added is in this turn's ledger text (the coherence audit, 2026-11-22: the text was rendered before it)
-                    text = render(ledger, readings=True, rethinks=False, supervised=True)
+                    text = render(ledger, readings=True, rethinks=False, supervised=True) if not COMPACT["on"] else compact_render(ledger, turn)
             if BOTH_AGREE["on"] and not staying and mode is None and 0 < budget - sims <= AGREE_LEFT and not any(r["type"] == "still_missing" for r in ledger):
                 still_missing_step()   # --both-agree on (a): asked once; the answer stands in this turn's message (missing_part), not in the ledger text
             # the last turn names the hypotheses that still need a verdict: "give your verdicts on the checked hypotheses" was read as "judge every one again"
@@ -7660,6 +8212,9 @@ def main():
             shown = {**brief, "how_to_run": HOW_TO_RUN["plain" if arm == "plain" else "other"]} if "how_to_run" in brief else brief
             if not asks_budget and shown["limits"].get("simulations") != budget:   # v2 (C9; s059: "limits": {"simulations": 20} beside "12 granted so far", in an arm that cannot ask for more)
                 shown = {**shown, "limits": {**shown["limits"], "simulations": budget}}
+            if COMPACT["on"]:   # --compact-record on (rule 3): the supervisor checks each card that leaves the window with this request; then the LEDGER part
+                check_cards(model, brief, ledger, turn, cards_leaving(ledger, turn), sup_log)
+                text, view_n = compact_render(ledger, turn), len(ledger)   # view_n (C): the records this request shows
             user = findings_block(ledger, turn, mode) + (ideas_block(ledger) if IDEAS["on"] else "") + (f"BRIEF:\n{json.dumps(shown, indent=1)}\n\n{settings_part(brief)}{fixed_part(brief)}{untested_part(ledger, mode)}{not_run_part(ledger, brief, mode)}{lines_part(ledger, brief, mode)}{missing_part(ledger, turn)}SIMULATION BUDGET: " + (f"used up. THIS IS THE LAST TURN: no experiment is accepted{' and budget_request is no longer possible' if asks_budget else ''}. "
                     + last_ask if mode == "budget" else
                     f"closed. THIS IS THE LAST TURN: the last {UNUSABLE} turns gave no usable answer, so the session ends now. Only the final report (report) is accepted in this turn; "
@@ -7680,7 +8235,7 @@ def main():
                     + f"\n\nLEDGER:\n{text}")
             if pending:
                 ids = [p for p in pending if p != "limit"]
-                user += ("\n\nTOOL RESULTS: your last requests were answered" + (f": {', '.join(ids)}, in the LEDGER above" if ids else "") + f". Every reading stays in the ledger for the rest of the session (one longer than {CAP:,} characters is cut to that, and once the readings pass {READINGS_ROOM:,} characters in all the older long ones are shortened)."
+                user += ("\n\nTOOL RESULTS: your last requests were answered" + (f": {', '.join(ids)}, in the LEDGER above" if ids else "") + (f". Every reading stays in the ledger for the rest of the session (one longer than {CAP:,} characters is cut to that, and once the readings pass {READINGS_ROOM:,} characters in all the older long ones are shortened)." if not COMPACT["on"] else "." + READINGS_KEPT.format(keep=COMPACT_KEEP, cap=CAP, room=READINGS_ROOM))
                          + (" The limit of turns with requests only is reached: decide now." if "limit" in pending else ""))
                 pending = []
             if staying:   # the same turn goes on (CONTINUES): why, and what ends it
@@ -7693,6 +8248,15 @@ def main():
                 n_y_now, n_h_now = sum(r["type"] == "why" for r in ledger), sum(r["type"] == "hypothesis" for r in ledger)
                 user += (f"\n\nNEW IDS: the {'guesses' if arm == 'supervised' else 'whys'} you write in this answer are recorded as Y{n_y_now + 1}, Y{n_y_now + 2}, ... and your new hypotheses "
                          f"as H{n_h_now + 1}, H{n_h_now + 2}, ..., in the order you write them: name them by these ids (in from_why, competes_with, revises, tests and decision rules).")
+            due, turn_schema = [], schema
+            if COMPACT["on"]:   # --compact-record on: the runs read here for the first time get the researcher's sentences (rule 2); the request kept within its limit (F)
+                due = cards_due(ledger, view_n, mode)
+                if due:
+                    user += CARDS_ASK.format(runs=", ".join(due), chars=CARD_CHARS, keep=COMPACT_KEEP)
+                    turn_schema = cards_format(schema, due)
+                user, text, _n = compact_fit(model, brief, ledger, turn, user, text, lambda u: sent_tokens(model, system, u, turn_schema, a.draft == "on", a.max_tokens), sup_log)
+                view_n = len(ledger)
+            got_cards = None   # the answer's cards, taken out before it is sorted out
             last, parsed, err, content, refused = (ledger[-1]["id"] if ledger else None), None, None, "", []
             ins = None   # --instruments on: the answer's instrument (set when an attempt's answer is read)
             again = ""   # the second attempt of a turn is told why the first could not be used (it was asked the very same thing before: a refused answer cost a whole reply and taught nothing)
@@ -7702,12 +8266,12 @@ def main():
             for _attempt in range(3):
                 if _attempt == 2 and not third_try(mode, was_cut):   # a third attempt only in a last turn whose second attempt was cut off
                     break
-                was_cut = False
+                was_cut, got_cards = False, None
                 if _attempt and NOTEBOOK["on"]:   # the second attempt: the LEDGER part with the notebook the first attempt's answer wrote
                     user, text = notebook_renewed(user, text, nb_shown, notebook_block(ledger))
                     nb_shown = notebook_block(ledger)
                 stage("reply", round_no=stay + 1 if staying else None, again=_attempt > 0)
-                content, draft, finish_reason, usage = called("researcher", model, system, user + again, schema, a.draft == "on", a.temperature, a.max_tokens)
+                content, draft, finish_reason, usage = called("researcher", model, system, user + again, turn_schema, a.draft == "on", a.temperature, a.max_tokens)
                 count["calls"] += 1
                 count["length"] += finish_reason == "length"
                 if a.draft == "on":
@@ -7722,12 +8286,16 @@ def main():
                 except ValueError as e:
                     err, parsed = f"invalid JSON: {e}", None
                     continue
+                if COMPACT["on"] and isinstance(parsed, dict):   # --compact-record on: the cards are the harness's to keep (take_cards), not a step
+                    got_cards = parsed.pop("cards", None)
                 nb_got = keep_notebook(parsed, ledger, turn, last) if NOTEBOOK["on"] else None   # the notebook (--notebook on): out of the answer and kept, never checked
                 if arm == "supervised" and isinstance(parsed, dict):
                     parsed = lean_fill(parsed, brief)
                 elif short and isinstance(parsed, dict):
                     parsed = short_fill(parsed, brief)
                 received = json.loads(json.dumps(parsed))   # answers.jsonl keeps the answer as before findings (what findings_fill and findings_in_whys add is the harness's)
+                if got_cards is not None:   # and the cards as they came (--compact-record on)
+                    received["cards"] = got_cards
                 if nb_got is not None:   # and the notebook as it came
                     received["notebook"] = nb_got
                 if isinstance(parsed, dict):   # findings (2026-11-22): none given is none; a why about a finding is about the records it rests on
@@ -7768,6 +8336,9 @@ def main():
             unusable = 0
             with (tools.SESSION / "answers.jsonl").open("a") as f:  # the accepted answer as it was received, before any part was refused or cut: what was asked, to compare with what was run. No tool reads it
                 f.write(json.dumps({"turn": turn, "answer": received}) + "\n")
+            if COMPACT["on"]:   # --compact-record on: what this accepted answer had in view (C), and its sentences on the runs it read first (rule 2)
+                append(ledger, turn, "view", None, {"upto": view_n})
+                take_cards(ledger, turn, due, got_cards)
             for part, why in no:  # each refused part: a note, shown to the model in the next turn; the rest of the answer was accepted
                 append(ledger, turn, "note", last, {"text": f"refused part of the answer: {part}. Reason: {why.rstrip('.')}. The other parts of that answer were accepted.", "part": part, "reason": why})
             for k, g in grounded.items():   # a guess the supervisor did not accept: its reading is a record of its own, so that a person sees on what ground
@@ -7784,7 +8355,13 @@ def main():
             if len(asked_for) > len(rq):   # what was not answered, and why (the coherence audit, 2026-11-22: they were dropped silently)
                 append(ledger, turn, "note", last, {"text": (f"requests are not answered in the last turns: {len(asked_for)} left unanswered" if mode not in (None, "free") else
                                                              f"only the first {len(rq)} requests of a reply are answered: {len(asked_for) - len(rq)} more were left unanswered ({', '.join(str(q.get('tool')) for q in asked_for[len(rq):])})")})
+            goes_on = COMPACT["on"] and mode in (None, "free") and stay < CONTINUES and not (ok["hypotheses"] or ok["drop"] or ok.get("shown") or ok["verdicts"] or ok["objections"] or ok["experiment"] is not None or ok["report"] is not None)
             for q in rq:  # each tool request and what came back are kept in the ledger (request: by the model; result: by the harness);
+                if COMPACT["on"] and q.get("tool") == "detail":   # --compact-record on: a run back in full for one turn (the rest of this one when the turn goes on, else the next)
+                    out, run = detail_answer(ledger, q)
+                    qid = append(ledger, turn, "request", last, {"tool": "detail", "args": q.get("args") or {}})
+                    pending.append(append(ledger, turn, "result", qid, {"tool": "detail", "result": out, **({"run": run, "for_turn": turn if goes_on else turn + 1} if run else {})}))
+                    continue
                 out = call(q)  # the result (a reading) stays in the ledger text of every later turn, and the supervisor is given it too
                 qid = append(ledger, turn, "request", last, {"tool": q.get("tool"), "args": q.get("args") or {}})
                 tid = append(ledger, turn, "result", qid, {"tool": q.get("tool"), "result": out})
