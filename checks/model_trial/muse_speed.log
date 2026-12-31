@@ -25,3 +25,8 @@ valid 3 of 3
 19:35:27 try 2 (dflash): DID NOT START (1 min): RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
 19:35:27 GPU 7 empty
 19:35:27 === stopped (the operator's rule 3)
+19:42:45 === Muse's speed: dflashglimmer dflashsite
+19:42:45 try 3 (dflashglimmer): starting on GPU 7, port 18001
+19:45:57 try 3 (dflashglimmer): DID NOT START (3 min): RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+19:45:57 GPU 7 empty
+19:45:57 === stopped (the operator's rule 3)

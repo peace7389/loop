@@ -6,11 +6,15 @@
 # server's spec-decode counters kept (metrics.txt), the server stopped, the full form check. The drafter try runs only if the first gave
 # three answers in their form (it uses the same parser). A server that does not start: its error line written, nothing more tried (3).
 # No try starts while checks/two_sessions/FALLBACK is there; GPU 6 and port 18000 are never touched.
-#     muse_speed.sh [TRY ...]          (in the background; default: plugin dflash; folder speed1-plugin, speed2-dflash)
+#     [CAP=seconds] muse_speed.sh [TRY ...]   (in the background; default: plugin dflash; folders speed1-plugin, speed2-dflash,
+#                                             speed3-dflashglimmer, speed4-dflashsite)
+# 12-31 ~19:40 the operator: way 1 (dflashglimmer, speed only: its form is not checked as a condition), then, if its server started,
+# way 2 (dflashsite); a server that does not start stops everything (exit 4).
 # 19:32 the first dflash start found no drafter: downloaded at a fixed revision, the cache had no refs/main, and the server runs offline
 # (HF_HUB_OFFLINE=1); refs/main written (the same revision), its folder kept as muse-glimmer-1.5-30b-speed2-dflash-first-start.
 set -u
 T=$HOME/project/checks/model_trial; PY=$HOME/miniforge3/bin/python3; LOG=$T/muse_speed.log; VLOG=$HOME/research/vllm036_18001.log
+CAP=${CAP:-1200}   # seconds for the three calls from the moment the server serves (12-31 ~19:40: 2700 for ways 1 and 2)
 G7=GPU-2e4c1f1f-00b3-2a60-cbfe-c12abba5e5b4; API=http://127.0.0.1:18001/v1; FIRST=$T/muse-glimmer-1.5-30b
 say() { echo "$(date '+%H:%M:%S') $*" | tee -a "$LOG"; }
 served() { curl -s -m 5 $API/models | $PY -I -c "import json,sys; d=json.load(sys.stdin)['data'][0]; print(d['id'], d.get('max_model_len'))" 2>/dev/null; }
@@ -22,7 +26,7 @@ stop7() {
 say "=== Muse's speed: ${*:-plugin dflash}"
 TRIES=("$@"); [ ${#TRIES[@]} -eq 0 ] && TRIES=(plugin dflash)
 for try in "${TRIES[@]}"; do
-  case $try in plugin) n=1 ;; dflash) n=2 ;; *) say "unknown try $try"; exit 1 ;; esac
+  case $try in plugin) n=1 ;; dflash) n=2 ;; dflashglimmer) n=3 ;; dflashsite) n=4 ;; *) say "unknown try $try"; exit 1 ;; esac
   out=$T/muse-glimmer-1.5-30b-speed$n-$try
   [ -e $HOME/project/checks/two_sessions/FALLBACK ] && { say "=== FALLBACK is there (A needs GPU 7): no more tries"; exit 3; }
   nvidia-smi --query-compute-apps=gpu_uuid --format=csv,noheader | grep -q "$G7" && { say "=== GPU 7 is not empty: try $n ($try) not started"; exit 2; }
@@ -43,16 +47,17 @@ for try in "${TRIES[@]}"; do
     stop7; say "=== stopped (the operator's rule 3)"; exit 4
   fi
   load=$(( $(date +%s) - t0 ))
-  say "try $n ($try): ready after $load s, serving: $ready; the three calls, one at a time, at most 20 min"
-  (cd $T && REPLAY_API=$API timeout 1200 $PY -I replay_calls.py send "$out") 2>&1 | cut -c1-230 | tee -a "$LOG"; rc=${PIPESTATUS[0]}
+  say "try $n ($try): ready after $load s, serving: $ready; the three calls, one at a time, at most $((CAP / 60)) min"
+  (cd $T && REPLAY_API=$API timeout $CAP $PY -I replay_calls.py send "$out") 2>&1 | cut -c1-230 | tee -a "$LOG"; rc=${PIPESTATUS[0]}
   curl -s -m 10 http://127.0.0.1:18001/metrics | grep -E '^vllm:(spec_decode|generation_tokens_total|request_decode_time_seconds_(sum|count))' > "$out/metrics.txt"
   tail -n +$((l0 + 1)) "$VLOG" > "$out/server.log" 2>/dev/null
   echo "{\"try\": \"$try\", \"load_s\": $load, \"replay_exit\": $rc}" > "$out/try.json"
-  say "try $n ($try): replay exit $rc ($([ $rc = 124 ] && echo 'stopped at the 20 minutes' || echo ended))"
+  say "try $n ($try): replay exit $rc ($([ $rc = 124 ] && echo "stopped at the $((CAP / 60)) minutes" || echo ended))"
   stop7
   /research/silbmark/chunguck.kim/venvs/vllm-0.36.0/bin/python -I $T/form_check_full.py "$out" 2>&1 | cut -c1-230 | tee -a "$LOG"
   valid=$($PY -I -c "import json; c=json.load(open('$out/form_check_full.json'))['calls']; print(sum(v == 'holds' for v in c.values()), len(c))" 2>/dev/null)
   say "try $n ($try): valid (the full check holds) $valid"
+  [ "$try" = dflashglimmer ] && continue   # way 1: speed only (the operator: "I know the answers will not hold their form")
   [ "$valid" = "3 3" ] || { say "=== try $n ($try) did not give three answers in their form: nothing more tried"; exit 5; }
 done
 say "=== both tries done"

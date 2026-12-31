@@ -21,7 +21,11 @@ ROWS = (("first look (05:21, GPU 6)", "muse_glimmer parser (vLLM's own)", "muse-
         ("speed 2, first start (19:32, GPU 7)", "REPAIRED plugin + drafter: dflash, Muse-Glimmer-1.5-30B-assistant, 15 tokens",
          "muse-glimmer-1.5-30b-speed2-dflash-first-start", None),
         ("speed 2 (tonight, GPU 7)", "REPAIRED plugin + drafter: dflash, Muse-Glimmer-1.5-30B-assistant, 15 tokens",
-         "muse-glimmer-1.5-30b-speed2-dflash", None))
+         "muse-glimmer-1.5-30b-speed2-dflash", None),
+        ("speed 3 = way 1 (tonight, GPU 7)", "vLLM's own muse_glimmer parser + the same drafter (speed only)",
+         "muse-glimmer-1.5-30b-speed3-dflashglimmer", None),
+        ("speed 4 = way 2 (tonight, GPU 7)", "REPAIRED plugin + the same drafter + startup file muse_site/sitecustomize.py (this server only)",
+         "muse-glimmer-1.5-30b-speed4-dflashsite", None))
 
 
 def metric(txt, name):
@@ -42,9 +46,15 @@ def main():
             if err and k is not None and k + 1 < len(log) and log[k + 1].startswith("  "):   # pydantic: the reason is on the next line
                 err += " / " + log[k + 1].strip()
             if "See root cause above" in err:   # the engine's own error line (the root cause) from its traceback
-                root = [re.sub(r"^.*\[core\.py:\d+\] ", "", l) for l in log if re.search(r"\[core\.py:\d+\] \w+(Error|Exception): ", l)]
+                root = [re.sub(r"^.*\[core\.py:\d+\] ", "", l) for l in log if re.search(r"\[core\.py:\d+\] [\w.]+(Error|Exception): ", l)]
                 if root:
                     err = root[-1].split(" Available parsers:")[0] + (" Available parsers: ... (the list left out)\"" if " Available parsers:" in root[-1] else "")
+                    first = [root[0]] if root and root[0] != root[-1] and "AcceleratorError" in root[0] else []
+                    if first:   # the first error of the start (a later one comes from shutting down after it)
+                        err = first[0]
+                    asserts = [re.sub(r"^.*?(Assertion `)", r"\1", l) for l in log if "Assertion `" in l]
+                    if asserts:
+                        err += f" / the kernel's message ({len(asserts)} times, in the drafter head's compiled code): " + asserts[0]
             out.append(f"| {label} | {change} | {'NO: ' + err.replace('|', '/') if err else 'not run'} | - | - | - | - | - | - | - | - |")
             continue
         calls = by_call(json.loads((d / "results.json").read_text())["calls"])
@@ -56,7 +66,7 @@ def main():
         ld = tj.get("load_s", load)
         started = f"yes, ready after {ld // 60} min {ld % 60} s" if ld else "yes"
         if tj.get("replay_exit") == 124:
-            started += "; STOPPED at the 20 minutes"
+            started += "; STOPPED at its time limit"
         reason = " / ".join(f"{c.get('reasoning_tokens_counted'):,}" if c and c.get("reasoning_tokens_counted") is not None else "not kept"
                             for c in calls)
         drafter = "-"
@@ -78,7 +88,12 @@ def main():
             "drafter's own config, which looks up the reasoning parser by name (dflash/utils.py load_dflash_model -> config/vllm.py "
             "__post_init__ -> reasoning.py initialize_token_ids); in the engine process the plugin file is imported only later, by the "
             "structured-output manager (v1/structured_output/__init__.py), so 'muse_answer' is not registered yet: KeyError. Stopped there "
-            "(the operator's rule 3)."]
+            "(the operator's rule 3).",
+            "", "speed 3 (way 1) did not start: the drafter loaded (weights 1 s; vLLM resolved its architecture as DFlash2DraftModel, as its "
+            "config.json declares, model_type qwen3) and was compiled (backbone, dflash_head, dflash2_candidate_selector), then the server's "
+            "start-up warm-up (KV-cache sizing, a mixed prefill and decode step) hit a device-side assert in the compiled code of the "
+            "dflash_head: an index out of bounds (< 1,048,576). Whether this is the A100 or vLLM 0.36.0's DFlash2 path for this drafter is not "
+            "known. Stopped there (the operator's rule 3); way 2 not run."]
     text = "\n".join(out) + "\n"
     (T / "muse_speed_table.md").write_text(text)
     print(text)

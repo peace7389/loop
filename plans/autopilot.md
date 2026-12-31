@@ -822,6 +822,30 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   drafter loads, only for the Muse server: a sitecustomize.py on PYTHONPATH set in start_muse_try.sh that imports muse_answer_parser.py
   (nothing installed in the venv Qwen4 also uses); (3) the same by a vLLM general plugin installed in the venv (would load in Qwen4's server
   too at its next start).
+- **~19:40 THE OPERATOR (a bare paste), verbatim:** "GO. Muse drafter, GPU 7 and port 18001 only; no change to the shared vLLM environment,
+  Qwen4 or the harness. No session. 1. Way 1 first: the drafter with vLLM's own muse_glimmer parser, the same three calls. Speed only: writing
+  tokens/s and seconds per call (I know the answers will not hold their form). 2. If the drafter started in step 1: way 2, the startup file
+  for the Muse server only, with the repaired plugin and the drafter. Same three calls: valid answers, the form check, writing tokens/s,
+  seconds per call. 3. If the drafter does not start in step 1, give me the error line and stop. Never way 3. Add the rows to
+  muse_speed_table.md."
+- **19:42 set up and started (all [m] unless marked):** checks/model_trial/muse_site/sitecustomize.py: imports the plugin the way vLLM does
+  (ReasoningParserManager.import_reasoning_parser) only when MUSE_ANSWER_PARSER is set; it shadows Ubuntu's /etc/python3.12/sitecustomize.py,
+  so it also does that file's one job (apport's hook). Checked in a fresh process (CPU only): with it 'muse_answer' is known, without it
+  KeyError, as in the engine at 19:35. start_muse_try.sh: tries dflashglimmer (muse_glimmer + the drafter; way 1) and dflashsite (the
+  repaired plugin + the drafter + PYTHONPATH=muse_site and MUSE_ANSWER_PARSER for this server only; way 2). muse_speed.sh: way 1's form is
+  not a condition; a server that does not start stops all; the three calls may take up to 45 min a try (CAP=2700; decided for the operator,
+  to confirm: way 1 may be slow because vLLM's muse_glimmer parser decodes the whole text for every DRAFTED token too [r]). Started
+  `CAP=2700 muse_speed.sh dflashglimmer dflashsite`; rows speed 3 (way 1) and speed 4 (way 2) in muse_speed_table.py.
+- **19:45 WAY 1: THE DRAFTER DID NOT START; STOPPED (the operator's rule 3; way 2 not run, never way 3; all [m] from
+  muse-glimmer-1.5-30b-speed3-dflashglimmer/server.log):** the error line: "torch.AcceleratorError: CUDA error: device-side assert
+  triggered"; the kernel's message, 48 times: "Assertion `index out of bounds: 0 <= tl.broadcast_to(tmp29, [XBLOCK, R0_BLOCK]) < 1048576`
+  failed." in a compiled kernel of the dflash_head (its AOT cache folder c7f56b78... is the one the log names for dflash_head). This time
+  the drafter got further than at 19:35: vLLM resolved it as DFlash2DraftModel (its config.json says so, model_type qwen3, 5 layers,
+  block_size 16, target layers 1/13/25/37/49), loaded it (1 s), compiled backbone, dflash_head and dflash2_candidate_selector (FLASH_ATTN
+  for both models), found 12.41 GiB for the KV cache, then the start-up warm-up (KV-cache sizing, a mixed prefill and decode step) hit the
+  assert. 1,048,576 is the drafter's own max_model_len, which vLLM lowered to 131,072. Whether the A100 or vLLM 0.36.0's DFlash2 path for
+  this drafter is the cause is NOT known. GPU 7 empty 19:45:57, tmux muse7 gone. Rows in checks/model_trial/muse_speed_table.md.
+  The startup file (muse_site/sitecustomize.py) is built and checked on the CPU but never ran in a server.
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
