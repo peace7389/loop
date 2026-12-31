@@ -61,11 +61,11 @@ def sentence_pool(L):
     return out or ["x" * SENTENCE_CHARS]
 
 
-def classify(P, keep):
+def classify(P, keep, kept_ids=None):
     """For a ledger prefix: the kept simulation ids, and for every record whether it is 'old' (it goes into the cards), 'kept_sim' (it hangs on one of
-    the last simulations) or the part it stays in."""
+    the last simulations) or the part it stays in. kept_ids: the kept simulation records given by the caller (compact_r2.py); None: by keep, as before."""
     sims = [r for r in P if r["type"] == "simulation"]
-    kept = {r["id"] for r in sims} if keep is None else {r["id"] for r in sims[-keep:]} if keep else set()
+    kept = set(kept_ids) if kept_ids is not None else {r["id"] for r in sims} if keep is None else {r["id"] for r in sims[-keep:]} if keep else set()
     by = {r["id"]: r for r in P}
     exp_sims = {}
     for s in sims:

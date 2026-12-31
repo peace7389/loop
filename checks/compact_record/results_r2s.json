@@ -1,0 +1,1786 @@
+{
+ "flash": [
+  {
+   "sid": "s214",
+   "calls": 18,
+   "stored_max": 95203,
+   "stored_max_turn": 10,
+   "c0_at_stored_max": 60545,
+   "c400_at_stored_max": 62414,
+   "c0_max": 60545,
+   "c400_max": 62414,
+   "c0_max_turn": 10,
+   "c0_max_mode": "budget",
+   "c0_last": 60545,
+   "c400_last": 62414,
+   "last_turn": 10,
+   "last_mode": "budget",
+   "runs": 15,
+   "cards": 12,
+   "cards_reused": 3,
+   "kept_full_runs": 3,
+   "fixed": 45824,
+   "row": 65.5,
+   "sent400": 156.83333333333334,
+   "outcome_tokens": 616,
+   "outcome_lines": 45,
+   "outcome_per_line": 13.688888888888888,
+   "outcome_per_older_run": 51.333333333333336,
+   "reused_per_run": 1.9333333333333333,
+   "g5_total": 13290,
+   "g5_per_run": 886.0,
+   "rule5_per_turn": 1281.6,
+   "g5_parts": {
+    "head_findings": 2381,
+    "head_ideas": 4073,
+    "head_compared": 395,
+    "c0.idea": 5059,
+    "c0.hyp": 1303,
+    "c0.drop": 79
+   },
+   "window": 33278,
+   "window_max_over_calls": 33278,
+   "window_parts": {
+    "c0.kept_sim": 23978,
+    "c0.recent_shown": 414,
+    "c0.recent_obs": 434,
+    "c0.recent_ground": 662,
+    "c0.recent_other": 57,
+    "c0.recent_note": 413,
+    "c0.fresh": 5939,
+    "c0.recent_review_unrun": 1381
+   },
+   "system": 2315,
+   "template": 52,
+   "head_brief_etc": 9866,
+   "tail": 160,
+   "legend": 134,
+   "older_kinds": {
+    "observations": [
+     0,
+     10
+    ],
+    "requests-only note": [
+     0,
+     1
+    ],
+    "note: refused part": [
+     13,
+     0
+    ],
+    "idea review": [
+     20,
+     0
+    ],
+    "note: stays open": [
+     2,
+     0
+    ],
+    "note: decision not recorded": [
+     1,
+     0
+    ],
+    "reading-shows claim": [
+     0,
+     4
+    ],
+    "reading-shows answer": [
+     3,
+     0
+    ],
+    "idea review (not accepted)": [
+     1,
+     0
+    ],
+    "review of a test never run": [
+     3,
+     0
+    ],
+    "repair of a test never run": [
+     0,
+     2
+    ],
+    "note: test not run": [
+     1,
+     0
+    ],
+    "park review": [
+     1,
+     0
+    ]
+   },
+   "old_records": {
+    "experiment": 6,
+    "evidence": 6,
+    "review": 22,
+    "check": 9,
+    "verdict": 9,
+    "repair": 4,
+    "note": 3
+   },
+   "cut": 322,
+   "fresh_records": 38,
+   "kept_sim_records": 7,
+   "per_sim_0": 1004.7666666666667,
+   "fit_0": 53,
+   "fit_cons_0": 53,
+   "per_sim_400": 1161.6,
+   "fit_400": 46,
+   "fit_cons_400": 46,
+   "fit_stress_0": 46,
+   "fit_stress_400": 41
+  },
+  {
+   "sid": "s215",
+   "calls": 17,
+   "stored_max": 112049,
+   "stored_max_turn": 13,
+   "c0_at_stored_max": 54416,
+   "c400_at_stored_max": 56303,
+   "c0_max": 58464,
+   "c400_max": 59089,
+   "c0_max_turn": 6,
+   "c0_max_mode": null,
+   "c0_last": 54416,
+   "c400_last": 56303,
+   "last_turn": 13,
+   "last_mode": "budget",
+   "runs": 15,
+   "cards": 12,
+   "cards_reused": 4,
+   "kept_full_runs": 3,
+   "fixed": 41175,
+   "row": 74.58333333333333,
+   "sent400": 158.25,
+   "outcome_tokens": 609,
+   "outcome_lines": 48,
+   "outcome_per_line": 12.6875,
+   "outcome_per_older_run": 50.75,
+   "reused_per_run": 2.6,
+   "g5_total": 11698,
+   "g5_per_run": 779.8666666666667,
+   "rule5_per_turn": 848.0,
+   "g5_parts": {
+    "head_findings": 2002,
+    "head_ideas": 3605,
+    "head_compared": 416,
+    "c0.idea": 3952,
+    "c0.hyp": 1465,
+    "c0.drop": 258
+   },
+   "window": 27998,
+   "window_max_over_calls": 39655,
+   "window_parts": {
+    "c0.kept_sim": 17288,
+    "c0.recent_note": 2211,
+    "c0.recent_shown": 446,
+    "c0.recent_other": 54,
+    "c0.recent_obs": 607,
+    "c0.recent_ground": 1651,
+    "c0.recent_review_unrun": 646,
+    "c0.fresh": 5095
+   },
+   "system": 2315,
+   "template": 52,
+   "head_brief_etc": 10497,
+   "tail": 160,
+   "legend": 134,
+   "older_kinds": {
+    "observations": [
+     0,
+     11
+    ],
+    "requests-only note": [
+     0,
+     1
+    ],
+    "idea review": [
+     14,
+     0
+    ],
+    "note: refused part": [
+     18,
+     0
+    ],
+    "note: stays open": [
+     2,
+     0
+    ],
+    "note: idea joined": [
+     3,
+     0
+    ],
+    "idea review (not accepted)": [
+     2,
+     0
+    ],
+    "reading-shows claim": [
+     0,
+     4
+    ],
+    "instrument": [
+     0,
+     2
+    ],
+    "instrument review": [
+     2,
+     0
+    ],
+    "instrument reading": [
+     2,
+     0
+    ],
+    "reading-shows answer": [
+     2,
+     0
+    ],
+    "park review": [
+     3,
+     0
+    ]
+   },
+   "old_records": {
+    "experiment": 7,
+    "evidence": 7,
+    "review": 24,
+    "note": 4,
+    "check": 11,
+    "verdict": 11,
+    "repair": 2
+   },
+   "cut": 324,
+   "fresh_records": 38,
+   "kept_sim_records": 5,
+   "per_sim_0": 907.8000000000001,
+   "fit_0": 64,
+   "fit_cons_0": 51,
+   "per_sim_400": 1066.05,
+   "fit_400": 55,
+   "fit_cons_400": 44,
+   "fit_stress_0": 51,
+   "fit_stress_400": 44
+  },
+  {
+   "sid": "s216",
+   "calls": 16,
+   "stored_max": 90886,
+   "stored_max_turn": 13,
+   "c0_at_stored_max": 56943,
+   "c400_at_stored_max": 58777,
+   "c0_max": 57166,
+   "c400_max": 59000,
+   "c0_max_turn": 13,
+   "c0_max_mode": "budget",
+   "c0_last": 57166,
+   "c400_last": 59000,
+   "last_turn": 13,
+   "last_mode": "budget",
+   "runs": 15,
+   "cards": 12,
+   "cards_reused": 6,
+   "kept_full_runs": 3,
+   "fixed": 38427,
+   "row": 62.583333333333336,
+   "sent400": 154.0,
+   "outcome_tokens": 705,
+   "outcome_lines": 53,
+   "outcome_per_line": 13.30188679245283,
+   "outcome_per_older_run": 58.75,
+   "reused_per_run": 4.0,
+   "g5_total": 17223,
+   "g5_per_run": 1148.2,
+   "rule5_per_turn": 1268.6153846153845,
+   "g5_parts": {
+    "head_findings": 3198,
+    "head_ideas": 4550,
+    "head_compared": 393,
+    "c0.idea": 7328,
+    "c0.hyp": 1416,
+    "c0.drop": 338
+   },
+   "window": 25882,
+   "window_max_over_calls": 25882,
+   "window_parts": {
+    "c0.kept_sim": 20999,
+    "c0.recent_note": 378,
+    "c0.recent_obs": 1021,
+    "c0.recent_ground": 2315,
+    "c0.recent_shown": 220,
+    "c0.fresh": 275,
+    "c0.recent_review_unrun": 674
+   },
+   "system": 2315,
+   "template": 52,
+   "head_brief_etc": 9866,
+   "tail": 160,
+   "legend": 134,
+   "older_kinds": {
+    "note: refused part": [
+     11,
+     0
+    ],
+    "idea review (not accepted)": [
+     4,
+     0
+    ],
+    "instrument": [
+     0,
+     1
+    ],
+    "instrument reading": [
+     1,
+     0
+    ],
+    "observations": [
+     0,
+     9
+    ],
+    "idea review": [
+     24,
+     0
+    ],
+    "review of a test never run": [
+     9,
+     0
+    ],
+    "repair of a test never run": [
+     0,
+     6
+    ],
+    "note: test not run": [
+     3,
+     0
+    ],
+    "note: idea joined": [
+     1,
+     0
+    ]
+   },
+   "old_records": {
+    "experiment": 7,
+    "evidence": 7,
+    "review": 17,
+    "check": 8,
+    "verdict": 8,
+    "note": 6,
+    "repair": 1
+   },
+   "cut": 348,
+   "fresh_records": 52,
+   "kept_sim_records": 8,
+   "per_sim_0": 1273.5333333333333,
+   "fit_0": 47,
+   "fit_cons_0": 47,
+   "per_sim_400": 1427.5333333333333,
+   "fit_400": 43,
+   "fit_cons_400": 43,
+   "fit_stress_0": 37,
+   "fit_stress_400": 33
+  },
+  {
+   "sid": "s217",
+   "calls": 28,
+   "stored_max": 112538,
+   "stored_max_turn": 17,
+   "c0_at_stored_max": 65999,
+   "c400_at_stored_max": 67947,
+   "c0_max": 65999,
+   "c400_max": 67947,
+   "c0_max_turn": 17,
+   "c0_max_mode": "budget",
+   "c0_last": 65999,
+   "c400_last": 67947,
+   "last_turn": 17,
+   "last_mode": "budget",
+   "runs": 15,
+   "cards": 12,
+   "cards_reused": 7,
+   "kept_full_runs": 3,
+   "fixed": 41057,
+   "row": 68.33333333333333,
+   "sent400": 163.5,
+   "outcome_tokens": 1122,
+   "outcome_lines": 83,
+   "outcome_per_line": 13.518072289156626,
+   "outcome_per_older_run": 93.5,
+   "reused_per_run": 4.666666666666667,
+   "g5_total": 22930,
+   "g5_per_run": 1528.6666666666667,
+   "rule5_per_turn": 1310.4117647058824,
+   "g5_parts": {
+    "head_findings": 3383,
+    "head_ideas": 6570,
+    "head_compared": 405,
+    "c0.idea": 11047,
+    "c0.hyp": 1277,
+    "c0.drop": 248
+   },
+   "window": 27974,
+   "window_max_over_calls": 29872,
+   "window_parts": {
+    "c0.kept_sim": 21998,
+    "c0.recent_shown": 206,
+    "c0.recent_obs": 873,
+    "c0.recent_ground": 3726,
+    "c0.recent_note": 1171
+   },
+   "system": 2315,
+   "template": 52,
+   "head_brief_etc": 10497,
+   "tail": 69,
+   "legend": 134,
+   "older_kinds": {
+    "observations": [
+     0,
+     14
+    ],
+    "requests-only note": [
+     0,
+     2
+    ],
+    "idea review": [
+     31,
+     0
+    ],
+    "note: refused part": [
+     35,
+     0
+    ],
+    "idea review (not accepted)": [
+     4,
+     0
+    ],
+    "reading-shows claim": [
+     0,
+     7
+    ],
+    "review of a test never run": [
+     3,
+     0
+    ],
+    "repair of a test never run": [
+     0,
+     2
+    ],
+    "note: test not run": [
+     1,
+     0
+    ],
+    "reading-shows answer": [
+     5,
+     0
+    ],
+    "note: idea joined": [
+     2,
+     0
+    ],
+    "park review": [
+     1,
+     0
+    ],
+    "malformed answer": [
+     1,
+     0
+    ]
+   },
+   "old_records": {
+    "experiment": 7,
+    "evidence": 7,
+    "review": 23,
+    "note": 7,
+    "check": 11,
+    "verdict": 11,
+    "repair": 2
+   },
+   "cut": 424,
+   "fresh_records": 8,
+   "kept_sim_records": 8,
+   "per_sim_0": 1695.1666666666667,
+   "fit_0": 34,
+   "fit_cons_0": 33,
+   "per_sim_400": 1858.6666666666667,
+   "fit_400": 31,
+   "fit_cons_400": 30,
+   "fit_stress_0": 27,
+   "fit_stress_400": 25
+  },
+  {
+   "sid": "s218",
+   "calls": 18,
+   "stored_max": 102469,
+   "stored_max_turn": 13,
+   "c0_at_stored_max": 54147,
+   "c400_at_stored_max": 55965,
+   "c0_max": 54147,
+   "c400_max": 55965,
+   "c0_max_turn": 13,
+   "c0_max_mode": "budget",
+   "c0_last": 54147,
+   "c400_last": 55965,
+   "last_turn": 13,
+   "last_mode": "budget",
+   "runs": 15,
+   "cards": 12,
+   "cards_reused": 2,
+   "kept_full_runs": 3,
+   "fixed": 37317,
+   "row": 66.5,
+   "sent400": 152.58333333333334,
+   "outcome_tokens": 760,
+   "outcome_lines": 58,
+   "outcome_per_line": 13.10344827586207,
+   "outcome_per_older_run": 63.333333333333336,
+   "reused_per_run": 1.2666666666666666,
+   "g5_total": 15253,
+   "g5_per_run": 1016.8666666666667,
+   "rule5_per_turn": 1129.3846153846155,
+   "g5_parts": {
+    "head_findings": 2494,
+    "head_ideas": 4231,
+    "head_compared": 426,
+    "c0.idea": 6772,
+    "c0.hyp": 1185,
+    "c0.drop": 145
+   },
+   "window": 24770,
+   "window_max_over_calls": 28603,
+   "window_parts": {
+    "c0.kept_sim": 17362,
+    "c0.recent_other": 1120,
+    "c0.recent_reading_other": 405,
+    "c0.recent_obs": 1295,
+    "c0.recent_shown": 549,
+    "c0.recent_ground": 2000,
+    "c0.recent_note": 751,
+    "c0.fresh": 583,
+    "c0.recent_review_unrun": 705
+   },
+   "system": 2315,
+   "template": 52,
+   "head_brief_etc": 9866,
+   "tail": 160,
+   "legend": 134,
+   "older_kinds": {
+    "observations": [
+     0,
+     11
+    ],
+    "idea review": [
+     22,
+     0
+    ],
+    "note: idea joined": [
+     2,
+     0
+    ],
+    "review of a test never run": [
+     6,
+     0
+    ],
+    "repair of a test never run": [
+     0,
+     4
+    ],
+    "note: test not run": [
+     2,
+     0
+    ],
+    "note: refused part": [
+     16,
+     0
+    ],
+    "idea review (not accepted)": [
+     2,
+     0
+    ],
+    "reading-shows claim": [
+     0,
+     5
+    ],
+    "reading-shows answer": [
+     3,
+     0
+    ],
+    "park review": [
+     3,
+     0
+    ],
+    "requests-only note": [
+     0,
+     2
+    ],
+    "instrument": [
+     0,
+     1
+    ],
+    "instrument review": [
+     1,
+     0
+    ],
+    "instrument reading": [
+     1,
+     0
+    ]
+   },
+   "old_records": {
+    "experiment": 8,
+    "evidence": 8,
+    "review": 16,
+    "note": 2,
+    "check": 8,
+    "verdict": 8
+   },
+   "cut": 382,
+   "fresh_records": 32,
+   "kept_sim_records": 6,
+   "per_sim_0": 1147.9666666666667,
+   "fit_0": 54,
+   "fit_cons_0": 50,
+   "per_sim_400": 1300.55,
+   "fit_400": 48,
+   "fit_cons_400": 45,
+   "fit_stress_0": 41,
+   "fit_stress_400": 36
+  },
+  {
+   "sid": "s219",
+   "calls": 13,
+   "stored_max": 89424,
+   "stored_max_turn": 11,
+   "c0_at_stored_max": 54745,
+   "c400_at_stored_max": 56686,
+   "c0_max": 54745,
+   "c400_max": 56686,
+   "c0_max_turn": 11,
+   "c0_max_mode": "budget",
+   "c0_last": 54745,
+   "c400_last": 56686,
+   "last_turn": 11,
+   "last_mode": "budget",
+   "runs": 15,
+   "cards": 12,
+   "cards_reused": 3,
+   "kept_full_runs": 3,
+   "fixed": 40582,
+   "row": 71.0,
+   "sent400": 162.83333333333334,
+   "outcome_tokens": 540,
+   "outcome_lines": 40,
+   "outcome_per_line": 13.5,
+   "outcome_per_older_run": 45.0,
+   "reused_per_run": 1.9333333333333333,
+   "g5_total": 12742,
+   "g5_per_run": 849.4666666666667,
+   "rule5_per_turn": 1099.8181818181818,
+   "g5_parts": {
+    "head_findings": 2039,
+    "head_ideas": 3808,
+    "head_compared": 464,
+    "c0.idea": 5283,
+    "c0.hyp": 968,
+    "c0.drop": 180
+   },
+   "window": 27407,
+   "window_max_over_calls": 27407,
+   "window_parts": {
+    "c0.kept_sim": 15209,
+    "c0.recent_shown": 226,
+    "c0.recent_obs": 592,
+    "c0.recent_ground": 2024,
+    "c0.fresh": 8879,
+    "c0.recent_note": 477
+   },
+   "system": 2315,
+   "template": 52,
+   "head_brief_etc": 10497,
+   "tail": 160,
+   "legend": 134,
+   "older_kinds": {
+    "idea review (not accepted)": [
+     3,
+     0
+    ],
+    "observations": [
+     0,
+     8
+    ],
+    "idea review": [
+     16,
+     0
+    ],
+    "note: idea joined": [
+     2,
+     0
+    ],
+    "review of a test never run": [
+     3,
+     0
+    ],
+    "repair of a test never run": [
+     0,
+     2
+    ],
+    "note: test not run": [
+     1,
+     0
+    ],
+    "note: refused part": [
+     4,
+     0
+    ],
+    "instrument": [
+     0,
+     3
+    ],
+    "instrument review": [
+     3,
+     0
+    ],
+    "instrument reading": [
+     3,
+     0
+    ],
+    "note: stays open": [
+     1,
+     0
+    ],
+    "note: decision not recorded": [
+     1,
+     0
+    ],
+    "reading-shows claim": [
+     0,
+     4
+    ],
+    "reading-shows answer": [
+     3,
+     0
+    ]
+   },
+   "old_records": {
+    "experiment": 6,
+    "evidence": 6,
+    "review": 15,
+    "repair": 1,
+    "note": 3,
+    "check": 7,
+    "verdict": 7
+   },
+   "cut": 272,
+   "fresh_records": 33,
+   "kept_sim_records": 6,
+   "per_sim_0": 967.4,
+   "fit_0": 60,
+   "fit_cons_0": 60,
+   "per_sim_400": 1130.2333333333333,
+   "fit_400": 52,
+   "fit_cons_400": 52,
+   "fit_stress_0": 48,
+   "fit_stress_400": 41
+  },
+  {
+   "sid": "s220",
+   "calls": 12,
+   "stored_max": 90613,
+   "stored_max_turn": 9,
+   "c0_at_stored_max": 46201,
+   "c400_at_stored_max": 48194,
+   "c0_max": 46734,
+   "c400_max": 47705,
+   "c0_max_turn": 4,
+   "c0_max_mode": null,
+   "c0_last": 46201,
+   "c400_last": 48194,
+   "last_turn": 9,
+   "last_mode": "budget",
+   "runs": 15,
+   "cards": 12,
+   "cards_reused": 6,
+   "kept_full_runs": 3,
+   "fixed": 32513,
+   "row": 61.583333333333336,
+   "sent400": 167.16666666666666,
+   "outcome_tokens": 319,
+   "outcome_lines": 25,
+   "outcome_per_line": 12.76,
+   "outcome_per_older_run": 26.583333333333332,
+   "reused_per_run": 4.0,
+   "g5_total": 12570,
+   "g5_per_run": 838.0,
+   "rule5_per_turn": 1351.7777777777778,
+   "g5_parts": {
+    "head_findings": 2090,
+    "head_ideas": 3704,
+    "head_compared": 404,
+    "c0.idea": 5146,
+    "c0.hyp": 1226,
+    "c0.drop": 0
+   },
+   "window": 19969,
+   "window_max_over_calls": 28942,
+   "window_parts": {
+    "c0.kept_sim": 11764,
+    "c0.recent_obs": 667,
+    "c0.recent_note": 1469,
+    "c0.recent_shown": 492,
+    "c0.recent_ground": 3647,
+    "c0.fresh": 1380,
+    "c0.recent_review_unrun": 550
+   },
+   "system": 2315,
+   "template": 52,
+   "head_brief_etc": 9866,
+   "tail": 160,
+   "legend": 134,
+   "older_kinds": {
+    "observations": [
+     0,
+     7
+    ],
+    "idea review": [
+     14,
+     0
+    ],
+    "reading-shows claim": [
+     0,
+     3
+    ],
+    "reading-shows answer": [
+     3,
+     0
+    ],
+    "note: stays open": [
+     2,
+     0
+    ],
+    "note: idea joined": [
+     2,
+     0
+    ],
+    "note: refused part": [
+     3,
+     0
+    ],
+    "requests-only note": [
+     0,
+     1
+    ],
+    "close review": [
+     1,
+     0
+    ]
+   },
+   "old_records": {
+    "experiment": 5,
+    "evidence": 5,
+    "review": 24,
+    "note": 7,
+    "check": 12,
+    "verdict": 12
+   },
+   "cut": 244,
+   "fresh_records": 68,
+   "kept_sim_records": 8,
+   "per_sim_0": 930.1666666666666,
+   "fit_0": 71,
+   "fit_cons_0": 62,
+   "per_sim_400": 1097.3333333333333,
+   "fit_400": 61,
+   "fit_cons_400": 53,
+   "fit_stress_0": 50,
+   "fit_stress_400": 43
+  }
+ ],
+ "qwen4": [
+  {
+   "sid": "s214",
+   "calls": 18,
+   "stored_max": 95178,
+   "stored_max_turn": 10,
+   "c0_at_stored_max": 60520,
+   "c400_at_stored_max": 62389,
+   "c0_max": 60520,
+   "c400_max": 62389,
+   "c0_max_turn": 10,
+   "c0_max_mode": "budget",
+   "c0_last": 60520,
+   "c400_last": 62389,
+   "last_turn": 10,
+   "last_mode": "budget",
+   "runs": 15,
+   "cards": 12,
+   "cards_reused": 3,
+   "kept_full_runs": 3,
+   "fixed": 45799,
+   "row": 65.5,
+   "sent400": 156.83333333333334,
+   "outcome_tokens": 616,
+   "outcome_lines": 45,
+   "outcome_per_line": 13.688888888888888,
+   "outcome_per_older_run": 51.333333333333336,
+   "reused_per_run": 1.9333333333333333,
+   "g5_total": 13290,
+   "g5_per_run": 886.0,
+   "rule5_per_turn": 1281.6,
+   "g5_parts": {
+    "head_findings": 2381,
+    "head_ideas": 4073,
+    "head_compared": 395,
+    "c0.idea": 5059,
+    "c0.hyp": 1303,
+    "c0.drop": 79
+   },
+   "window": 33278,
+   "window_max_over_calls": 33278,
+   "window_parts": {
+    "c0.kept_sim": 23978,
+    "c0.recent_shown": 414,
+    "c0.recent_obs": 434,
+    "c0.recent_ground": 662,
+    "c0.recent_other": 57,
+    "c0.recent_note": 413,
+    "c0.fresh": 5939,
+    "c0.recent_review_unrun": 1381
+   },
+   "system": 2315,
+   "template": 27,
+   "head_brief_etc": 9866,
+   "tail": 160,
+   "legend": 134,
+   "older_kinds": {
+    "observations": [
+     0,
+     10
+    ],
+    "requests-only note": [
+     0,
+     1
+    ],
+    "note: refused part": [
+     13,
+     0
+    ],
+    "idea review": [
+     20,
+     0
+    ],
+    "note: stays open": [
+     2,
+     0
+    ],
+    "note: decision not recorded": [
+     1,
+     0
+    ],
+    "reading-shows claim": [
+     0,
+     4
+    ],
+    "reading-shows answer": [
+     3,
+     0
+    ],
+    "idea review (not accepted)": [
+     1,
+     0
+    ],
+    "review of a test never run": [
+     3,
+     0
+    ],
+    "repair of a test never run": [
+     0,
+     2
+    ],
+    "note: test not run": [
+     1,
+     0
+    ],
+    "park review": [
+     1,
+     0
+    ]
+   },
+   "old_records": {
+    "experiment": 6,
+    "evidence": 6,
+    "review": 22,
+    "check": 9,
+    "verdict": 9,
+    "repair": 4,
+    "note": 3
+   },
+   "cut": 322,
+   "fresh_records": 38,
+   "kept_sim_records": 7,
+   "per_sim_0": 1004.7666666666667,
+   "fit_0": 53,
+   "fit_cons_0": 53,
+   "per_sim_400": 1161.6,
+   "fit_400": 46,
+   "fit_cons_400": 46,
+   "fit_stress_0": 47,
+   "fit_stress_400": 41
+  },
+  {
+   "sid": "s215",
+   "calls": 17,
+   "stored_max": 112024,
+   "stored_max_turn": 13,
+   "c0_at_stored_max": 54391,
+   "c400_at_stored_max": 56278,
+   "c0_max": 58439,
+   "c400_max": 59064,
+   "c0_max_turn": 6,
+   "c0_max_mode": null,
+   "c0_last": 54391,
+   "c400_last": 56278,
+   "last_turn": 13,
+   "last_mode": "budget",
+   "runs": 15,
+   "cards": 12,
+   "cards_reused": 4,
+   "kept_full_runs": 3,
+   "fixed": 41150,
+   "row": 74.58333333333333,
+   "sent400": 158.25,
+   "outcome_tokens": 609,
+   "outcome_lines": 48,
+   "outcome_per_line": 12.6875,
+   "outcome_per_older_run": 50.75,
+   "reused_per_run": 2.6,
+   "g5_total": 11698,
+   "g5_per_run": 779.8666666666667,
+   "rule5_per_turn": 848.0,
+   "g5_parts": {
+    "head_findings": 2002,
+    "head_ideas": 3605,
+    "head_compared": 416,
+    "c0.idea": 3952,
+    "c0.hyp": 1465,
+    "c0.drop": 258
+   },
+   "window": 27998,
+   "window_max_over_calls": 39655,
+   "window_parts": {
+    "c0.kept_sim": 17288,
+    "c0.recent_note": 2211,
+    "c0.recent_shown": 446,
+    "c0.recent_other": 54,
+    "c0.recent_obs": 607,
+    "c0.recent_ground": 1651,
+    "c0.recent_review_unrun": 646,
+    "c0.fresh": 5095
+   },
+   "system": 2315,
+   "template": 27,
+   "head_brief_etc": 10497,
+   "tail": 160,
+   "legend": 134,
+   "older_kinds": {
+    "observations": [
+     0,
+     11
+    ],
+    "requests-only note": [
+     0,
+     1
+    ],
+    "idea review": [
+     14,
+     0
+    ],
+    "note: refused part": [
+     18,
+     0
+    ],
+    "note: stays open": [
+     2,
+     0
+    ],
+    "note: idea joined": [
+     3,
+     0
+    ],
+    "idea review (not accepted)": [
+     2,
+     0
+    ],
+    "reading-shows claim": [
+     0,
+     4
+    ],
+    "instrument": [
+     0,
+     2
+    ],
+    "instrument review": [
+     2,
+     0
+    ],
+    "instrument reading": [
+     2,
+     0
+    ],
+    "reading-shows answer": [
+     2,
+     0
+    ],
+    "park review": [
+     3,
+     0
+    ]
+   },
+   "old_records": {
+    "experiment": 7,
+    "evidence": 7,
+    "review": 24,
+    "note": 4,
+    "check": 11,
+    "verdict": 11,
+    "repair": 2
+   },
+   "cut": 324,
+   "fresh_records": 38,
+   "kept_sim_records": 5,
+   "per_sim_0": 907.8000000000001,
+   "fit_0": 64,
+   "fit_cons_0": 51,
+   "per_sim_400": 1066.05,
+   "fit_400": 55,
+   "fit_cons_400": 44,
+   "fit_stress_0": 51,
+   "fit_stress_400": 44
+  },
+  {
+   "sid": "s216",
+   "calls": 16,
+   "stored_max": 90861,
+   "stored_max_turn": 13,
+   "c0_at_stored_max": 56918,
+   "c400_at_stored_max": 58752,
+   "c0_max": 57141,
+   "c400_max": 58975,
+   "c0_max_turn": 13,
+   "c0_max_mode": "budget",
+   "c0_last": 57141,
+   "c400_last": 58975,
+   "last_turn": 13,
+   "last_mode": "budget",
+   "runs": 15,
+   "cards": 12,
+   "cards_reused": 6,
+   "kept_full_runs": 3,
+   "fixed": 38402,
+   "row": 62.583333333333336,
+   "sent400": 154.0,
+   "outcome_tokens": 705,
+   "outcome_lines": 53,
+   "outcome_per_line": 13.30188679245283,
+   "outcome_per_older_run": 58.75,
+   "reused_per_run": 4.0,
+   "g5_total": 17223,
+   "g5_per_run": 1148.2,
+   "rule5_per_turn": 1268.6153846153845,
+   "g5_parts": {
+    "head_findings": 3198,
+    "head_ideas": 4550,
+    "head_compared": 393,
+    "c0.idea": 7328,
+    "c0.hyp": 1416,
+    "c0.drop": 338
+   },
+   "window": 25882,
+   "window_max_over_calls": 25882,
+   "window_parts": {
+    "c0.kept_sim": 20999,
+    "c0.recent_note": 378,
+    "c0.recent_obs": 1021,
+    "c0.recent_ground": 2315,
+    "c0.recent_shown": 220,
+    "c0.fresh": 275,
+    "c0.recent_review_unrun": 674
+   },
+   "system": 2315,
+   "template": 27,
+   "head_brief_etc": 9866,
+   "tail": 160,
+   "legend": 134,
+   "older_kinds": {
+    "note: refused part": [
+     11,
+     0
+    ],
+    "idea review (not accepted)": [
+     4,
+     0
+    ],
+    "instrument": [
+     0,
+     1
+    ],
+    "instrument reading": [
+     1,
+     0
+    ],
+    "observations": [
+     0,
+     9
+    ],
+    "idea review": [
+     24,
+     0
+    ],
+    "review of a test never run": [
+     9,
+     0
+    ],
+    "repair of a test never run": [
+     0,
+     6
+    ],
+    "note: test not run": [
+     3,
+     0
+    ],
+    "note: idea joined": [
+     1,
+     0
+    ]
+   },
+   "old_records": {
+    "experiment": 7,
+    "evidence": 7,
+    "review": 17,
+    "check": 8,
+    "verdict": 8,
+    "note": 6,
+    "repair": 1
+   },
+   "cut": 348,
+   "fresh_records": 52,
+   "kept_sim_records": 8,
+   "per_sim_0": 1273.5333333333333,
+   "fit_0": 47,
+   "fit_cons_0": 47,
+   "per_sim_400": 1427.5333333333333,
+   "fit_400": 43,
+   "fit_cons_400": 43,
+   "fit_stress_0": 37,
+   "fit_stress_400": 33
+  },
+  {
+   "sid": "s217",
+   "calls": 28,
+   "stored_max": 112513,
+   "stored_max_turn": 17,
+   "c0_at_stored_max": 65974,
+   "c400_at_stored_max": 67922,
+   "c0_max": 65974,
+   "c400_max": 67922,
+   "c0_max_turn": 17,
+   "c0_max_mode": "budget",
+   "c0_last": 65974,
+   "c400_last": 67922,
+   "last_turn": 17,
+   "last_mode": "budget",
+   "runs": 15,
+   "cards": 12,
+   "cards_reused": 7,
+   "kept_full_runs": 3,
+   "fixed": 41032,
+   "row": 68.33333333333333,
+   "sent400": 163.5,
+   "outcome_tokens": 1122,
+   "outcome_lines": 83,
+   "outcome_per_line": 13.518072289156626,
+   "outcome_per_older_run": 93.5,
+   "reused_per_run": 4.666666666666667,
+   "g5_total": 22930,
+   "g5_per_run": 1528.6666666666667,
+   "rule5_per_turn": 1310.4117647058824,
+   "g5_parts": {
+    "head_findings": 3383,
+    "head_ideas": 6570,
+    "head_compared": 405,
+    "c0.idea": 11047,
+    "c0.hyp": 1277,
+    "c0.drop": 248
+   },
+   "window": 27974,
+   "window_max_over_calls": 29872,
+   "window_parts": {
+    "c0.kept_sim": 21998,
+    "c0.recent_shown": 206,
+    "c0.recent_obs": 873,
+    "c0.recent_ground": 3726,
+    "c0.recent_note": 1171
+   },
+   "system": 2315,
+   "template": 27,
+   "head_brief_etc": 10497,
+   "tail": 69,
+   "legend": 134,
+   "older_kinds": {
+    "observations": [
+     0,
+     14
+    ],
+    "requests-only note": [
+     0,
+     2
+    ],
+    "idea review": [
+     31,
+     0
+    ],
+    "note: refused part": [
+     35,
+     0
+    ],
+    "idea review (not accepted)": [
+     4,
+     0
+    ],
+    "reading-shows claim": [
+     0,
+     7
+    ],
+    "review of a test never run": [
+     3,
+     0
+    ],
+    "repair of a test never run": [
+     0,
+     2
+    ],
+    "note: test not run": [
+     1,
+     0
+    ],
+    "reading-shows answer": [
+     5,
+     0
+    ],
+    "note: idea joined": [
+     2,
+     0
+    ],
+    "park review": [
+     1,
+     0
+    ],
+    "malformed answer": [
+     1,
+     0
+    ]
+   },
+   "old_records": {
+    "experiment": 7,
+    "evidence": 7,
+    "review": 23,
+    "note": 7,
+    "check": 11,
+    "verdict": 11,
+    "repair": 2
+   },
+   "cut": 424,
+   "fresh_records": 8,
+   "kept_sim_records": 8,
+   "per_sim_0": 1695.1666666666667,
+   "fit_0": 34,
+   "fit_cons_0": 33,
+   "per_sim_400": 1858.6666666666667,
+   "fit_400": 31,
+   "fit_cons_400": 30,
+   "fit_stress_0": 27,
+   "fit_stress_400": 25
+  },
+  {
+   "sid": "s218",
+   "calls": 18,
+   "stored_max": 102444,
+   "stored_max_turn": 13,
+   "c0_at_stored_max": 54122,
+   "c400_at_stored_max": 55940,
+   "c0_max": 54122,
+   "c400_max": 55940,
+   "c0_max_turn": 13,
+   "c0_max_mode": "budget",
+   "c0_last": 54122,
+   "c400_last": 55940,
+   "last_turn": 13,
+   "last_mode": "budget",
+   "runs": 15,
+   "cards": 12,
+   "cards_reused": 2,
+   "kept_full_runs": 3,
+   "fixed": 37292,
+   "row": 66.5,
+   "sent400": 152.58333333333334,
+   "outcome_tokens": 760,
+   "outcome_lines": 58,
+   "outcome_per_line": 13.10344827586207,
+   "outcome_per_older_run": 63.333333333333336,
+   "reused_per_run": 1.2666666666666666,
+   "g5_total": 15253,
+   "g5_per_run": 1016.8666666666667,
+   "rule5_per_turn": 1129.3846153846155,
+   "g5_parts": {
+    "head_findings": 2494,
+    "head_ideas": 4231,
+    "head_compared": 426,
+    "c0.idea": 6772,
+    "c0.hyp": 1185,
+    "c0.drop": 145
+   },
+   "window": 24770,
+   "window_max_over_calls": 28603,
+   "window_parts": {
+    "c0.kept_sim": 17362,
+    "c0.recent_other": 1120,
+    "c0.recent_reading_other": 405,
+    "c0.recent_obs": 1295,
+    "c0.recent_shown": 549,
+    "c0.recent_ground": 2000,
+    "c0.recent_note": 751,
+    "c0.fresh": 583,
+    "c0.recent_review_unrun": 705
+   },
+   "system": 2315,
+   "template": 27,
+   "head_brief_etc": 9866,
+   "tail": 160,
+   "legend": 134,
+   "older_kinds": {
+    "observations": [
+     0,
+     11
+    ],
+    "idea review": [
+     22,
+     0
+    ],
+    "note: idea joined": [
+     2,
+     0
+    ],
+    "review of a test never run": [
+     6,
+     0
+    ],
+    "repair of a test never run": [
+     0,
+     4
+    ],
+    "note: test not run": [
+     2,
+     0
+    ],
+    "note: refused part": [
+     16,
+     0
+    ],
+    "idea review (not accepted)": [
+     2,
+     0
+    ],
+    "reading-shows claim": [
+     0,
+     5
+    ],
+    "reading-shows answer": [
+     3,
+     0
+    ],
+    "park review": [
+     3,
+     0
+    ],
+    "requests-only note": [
+     0,
+     2
+    ],
+    "instrument": [
+     0,
+     1
+    ],
+    "instrument review": [
+     1,
+     0
+    ],
+    "instrument reading": [
+     1,
+     0
+    ]
+   },
+   "old_records": {
+    "experiment": 8,
+    "evidence": 8,
+    "review": 16,
+    "note": 2,
+    "check": 8,
+    "verdict": 8
+   },
+   "cut": 382,
+   "fresh_records": 32,
+   "kept_sim_records": 6,
+   "per_sim_0": 1147.9666666666667,
+   "fit_0": 54,
+   "fit_cons_0": 50,
+   "per_sim_400": 1300.55,
+   "fit_400": 48,
+   "fit_cons_400": 45,
+   "fit_stress_0": 41,
+   "fit_stress_400": 36
+  },
+  {
+   "sid": "s219",
+   "calls": 13,
+   "stored_max": 89399,
+   "stored_max_turn": 11,
+   "c0_at_stored_max": 54720,
+   "c400_at_stored_max": 56661,
+   "c0_max": 54720,
+   "c400_max": 56661,
+   "c0_max_turn": 11,
+   "c0_max_mode": "budget",
+   "c0_last": 54720,
+   "c400_last": 56661,
+   "last_turn": 11,
+   "last_mode": "budget",
+   "runs": 15,
+   "cards": 12,
+   "cards_reused": 3,
+   "kept_full_runs": 3,
+   "fixed": 40557,
+   "row": 71.0,
+   "sent400": 162.83333333333334,
+   "outcome_tokens": 540,
+   "outcome_lines": 40,
+   "outcome_per_line": 13.5,
+   "outcome_per_older_run": 45.0,
+   "reused_per_run": 1.9333333333333333,
+   "g5_total": 12742,
+   "g5_per_run": 849.4666666666667,
+   "rule5_per_turn": 1099.8181818181818,
+   "g5_parts": {
+    "head_findings": 2039,
+    "head_ideas": 3808,
+    "head_compared": 464,
+    "c0.idea": 5283,
+    "c0.hyp": 968,
+    "c0.drop": 180
+   },
+   "window": 27407,
+   "window_max_over_calls": 27407,
+   "window_parts": {
+    "c0.kept_sim": 15209,
+    "c0.recent_shown": 226,
+    "c0.recent_obs": 592,
+    "c0.recent_ground": 2024,
+    "c0.fresh": 8879,
+    "c0.recent_note": 477
+   },
+   "system": 2315,
+   "template": 27,
+   "head_brief_etc": 10497,
+   "tail": 160,
+   "legend": 134,
+   "older_kinds": {
+    "idea review (not accepted)": [
+     3,
+     0
+    ],
+    "observations": [
+     0,
+     8
+    ],
+    "idea review": [
+     16,
+     0
+    ],
+    "note: idea joined": [
+     2,
+     0
+    ],
+    "review of a test never run": [
+     3,
+     0
+    ],
+    "repair of a test never run": [
+     0,
+     2
+    ],
+    "note: test not run": [
+     1,
+     0
+    ],
+    "note: refused part": [
+     4,
+     0
+    ],
+    "instrument": [
+     0,
+     3
+    ],
+    "instrument review": [
+     3,
+     0
+    ],
+    "instrument reading": [
+     3,
+     0
+    ],
+    "note: stays open": [
+     1,
+     0
+    ],
+    "note: decision not recorded": [
+     1,
+     0
+    ],
+    "reading-shows claim": [
+     0,
+     4
+    ],
+    "reading-shows answer": [
+     3,
+     0
+    ]
+   },
+   "old_records": {
+    "experiment": 6,
+    "evidence": 6,
+    "review": 15,
+    "repair": 1,
+    "note": 3,
+    "check": 7,
+    "verdict": 7
+   },
+   "cut": 272,
+   "fresh_records": 33,
+   "kept_sim_records": 6,
+   "per_sim_0": 967.4,
+   "fit_0": 60,
+   "fit_cons_0": 60,
+   "per_sim_400": 1130.2333333333333,
+   "fit_400": 52,
+   "fit_cons_400": 52,
+   "fit_stress_0": 48,
+   "fit_stress_400": 41
+  },
+  {
+   "sid": "s220",
+   "calls": 12,
+   "stored_max": 90588,
+   "stored_max_turn": 9,
+   "c0_at_stored_max": 46176,
+   "c400_at_stored_max": 48169,
+   "c0_max": 46709,
+   "c400_max": 47680,
+   "c0_max_turn": 4,
+   "c0_max_mode": null,
+   "c0_last": 46176,
+   "c400_last": 48169,
+   "last_turn": 9,
+   "last_mode": "budget",
+   "runs": 15,
+   "cards": 12,
+   "cards_reused": 6,
+   "kept_full_runs": 3,
+   "fixed": 32488,
+   "row": 61.583333333333336,
+   "sent400": 167.16666666666666,
+   "outcome_tokens": 319,
+   "outcome_lines": 25,
+   "outcome_per_line": 12.76,
+   "outcome_per_older_run": 26.583333333333332,
+   "reused_per_run": 4.0,
+   "g5_total": 12570,
+   "g5_per_run": 838.0,
+   "rule5_per_turn": 1351.7777777777778,
+   "g5_parts": {
+    "head_findings": 2090,
+    "head_ideas": 3704,
+    "head_compared": 404,
+    "c0.idea": 5146,
+    "c0.hyp": 1226,
+    "c0.drop": 0
+   },
+   "window": 19969,
+   "window_max_over_calls": 28942,
+   "window_parts": {
+    "c0.kept_sim": 11764,
+    "c0.recent_obs": 667,
+    "c0.recent_note": 1469,
+    "c0.recent_shown": 492,
+    "c0.recent_ground": 3647,
+    "c0.fresh": 1380,
+    "c0.recent_review_unrun": 550
+   },
+   "system": 2315,
+   "template": 27,
+   "head_brief_etc": 9866,
+   "tail": 160,
+   "legend": 134,
+   "older_kinds": {
+    "observations": [
+     0,
+     7
+    ],
+    "idea review": [
+     14,
+     0
+    ],
+    "reading-shows claim": [
+     0,
+     3
+    ],
+    "reading-shows answer": [
+     3,
+     0
+    ],
+    "note: stays open": [
+     2,
+     0
+    ],
+    "note: idea joined": [
+     2,
+     0
+    ],
+    "note: refused part": [
+     3,
+     0
+    ],
+    "requests-only note": [
+     0,
+     1
+    ],
+    "close review": [
+     1,
+     0
+    ]
+   },
+   "old_records": {
+    "experiment": 5,
+    "evidence": 5,
+    "review": 24,
+    "note": 7,
+    "check": 12,
+    "verdict": 12
+   },
+   "cut": 244,
+   "fresh_records": 68,
+   "kept_sim_records": 8,
+   "per_sim_0": 930.1666666666666,
+   "fit_0": 71,
+   "fit_cons_0": 62,
+   "per_sim_400": 1097.3333333333333,
+   "fit_400": 61,
+   "fit_cons_400": 53,
+   "fit_stress_0": 50,
+   "fit_stress_400": 43
+  }
+ ]
+}

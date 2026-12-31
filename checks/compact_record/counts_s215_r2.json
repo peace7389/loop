@@ -1,0 +1,2299 @@
+[
+{
+"sid": "s215",
+"n": 1,
+"turn": 1,
+"round": null,
+"mode": null,
+"prompt_tokens": 14529,
+"draft_cut": false,
+"runs": 1,
+"sim_records": 1,
+"cards": 0,
+"cards_reused": 0,
+"compared_lines": 0,
+"old_records": {},
+"outcome_lines": 0,
+"older_kinds": {},
+"cut": 1,
+"fresh_records": 0,
+"kept_sim_records": 1,
+"chars": {
+"stored_user": 42910,
+"user_c0": 42910,
+"user_c400": 42910,
+"system": 9959,
+"c0.kept_sim": 2720
+},
+"flash": {
+"stored": 14529,
+"c0": 14529,
+"c400": 14529,
+"system": 2315,
+"stored_user": 12162,
+"user_c0": 12162,
+"user_c400": 12162,
+"tail": 132,
+"head_findings": 25,
+"head_ideas": 24,
+"head_rest": 10663,
+"head_brief_etc": 10523,
+"head_untested": 0,
+"head_not_run": 140,
+"head_compared": 0,
+"head_missing": 0,
+"c0.kept_sim": 1313,
+"c400.card_sent": 0
+},
+"qwen4": {
+"stored": 14504,
+"c0": 14504,
+"c400": 14504,
+"system": 2315,
+"stored_user": 12162,
+"user_c0": 12162,
+"user_c400": 12162,
+"tail": 132,
+"head_findings": 25,
+"head_ideas": 24,
+"head_rest": 10663,
+"head_brief_etc": 10523,
+"head_untested": 0,
+"head_not_run": 140,
+"head_compared": 0,
+"head_missing": 0,
+"c0.kept_sim": 1313,
+"c400.card_sent": 0
+},
+"qwen4_own_equals_compat": true
+},
+{
+"sid": "s215",
+"n": 2,
+"turn": 1,
+"round": 2,
+"mode": null,
+"prompt_tokens": 22598,
+"draft_cut": false,
+"runs": 1,
+"sim_records": 1,
+"cards": 0,
+"cards_reused": 0,
+"compared_lines": 0,
+"old_records": {},
+"outcome_lines": 0,
+"older_kinds": {},
+"cut": 1,
+"fresh_records": 0,
+"kept_sim_records": 1,
+"chars": {
+"stored_user": 54821,
+"user_c0": 54821,
+"user_c400": 54821,
+"system": 9959,
+"c0.kept_sim": 12439,
+"c0.recent_obs": 385,
+"c0.recent_note": 608
+},
+"flash": {
+"stored": 22598,
+"c0": 22598,
+"c400": 22598,
+"system": 2315,
+"stored_user": 20231,
+"user_c0": 20231,
+"user_c400": 20231,
+"tail": 297,
+"head_findings": 193,
+"head_ideas": 24,
+"head_rest": 10663,
+"head_brief_etc": 10523,
+"head_untested": 0,
+"head_not_run": 140,
+"head_compared": 0,
+"head_missing": 0,
+"c0.kept_sim": 8649,
+"c0.recent_obs": 172,
+"c0.recent_note": 226,
+"c400.card_sent": 0
+},
+"qwen4": {
+"stored": 22573,
+"c0": 22573,
+"c400": 22573,
+"system": 2315,
+"stored_user": 20231,
+"user_c0": 20231,
+"user_c400": 20231,
+"tail": 297,
+"head_findings": 193,
+"head_ideas": 24,
+"head_rest": 10663,
+"head_brief_etc": 10523,
+"head_untested": 0,
+"head_not_run": 140,
+"head_compared": 0,
+"head_missing": 0,
+"c0.kept_sim": 8649,
+"c0.recent_obs": 172,
+"c0.recent_note": 226,
+"c400.card_sent": 0
+},
+"qwen4_own_equals_compat": true
+},
+{
+"sid": "s215",
+"n": 8,
+"turn": 2,
+"round": null,
+"mode": null,
+"prompt_tokens": 49532,
+"draft_cut": true,
+"runs": 4,
+"sim_records": 5,
+"cards": 1,
+"cards_reused": 1,
+"compared_lines": 0,
+"old_records": {
+"experiment": 1,
+"evidence": 1,
+"note": 1
+},
+"outcome_lines": 3,
+"older_kinds": {
+"observations": [
+0,
+2
+],
+"requests-only note": [
+0,
+1
+],
+"idea review": [
+3,
+0
+]
+},
+"cut": 35,
+"fresh_records": 0,
+"kept_sim_records": 3,
+"chars": {
+"stored_user": 77316,
+"user_c0": 56931,
+"user_c400": 57325,
+"system": 9959,
+"c0.legend": 555,
+"c0.card_row": 56,
+"c0.idea": 1391,
+"c0.outcome": 72,
+"c0.hyp": 568,
+"c0.kept_sim": 11007,
+"c0.card_reused": 19
+},
+"flash": {
+"stored": 33500,
+"c0": 19871,
+"c400": 20054,
+"system": 2315,
+"stored_user": 31133,
+"user_c0": 17504,
+"user_c400": 17687,
+"tail": 202,
+"head_findings": 374,
+"head_ideas": 511,
+"head_rest": 10655,
+"head_brief_etc": 10523,
+"head_untested": 0,
+"head_not_run": 132,
+"head_compared": 0,
+"head_missing": 0,
+"c0.legend": 134,
+"c0.card_row": 44,
+"c0.idea": 405,
+"c0.outcome": 29,
+"c0.hyp": 166,
+"c0.kept_sim": 4963,
+"c0.card_reused": 10,
+"c400.card_sent": 184
+},
+"qwen4": {
+"stored": 33475,
+"c0": 19846,
+"c400": 20029,
+"system": 2315,
+"stored_user": 31133,
+"user_c0": 17504,
+"user_c400": 17687,
+"tail": 202,
+"head_findings": 374,
+"head_ideas": 511,
+"head_rest": 10655,
+"head_brief_etc": 10523,
+"head_untested": 0,
+"head_not_run": 132,
+"head_compared": 0,
+"head_missing": 0,
+"c0.legend": 134,
+"c0.card_row": 44,
+"c0.idea": 405,
+"c0.outcome": 29,
+"c0.hyp": 166,
+"c0.kept_sim": 4963,
+"c0.card_reused": 10,
+"c400.card_sent": 184
+},
+"qwen4_own_equals_compat": true
+},
+{
+"sid": "s215",
+"n": 11,
+"turn": 3,
+"round": null,
+"mode": null,
+"prompt_tokens": 55154,
+"draft_cut": true,
+"runs": 4,
+"sim_records": 5,
+"cards": 1,
+"cards_reused": 1,
+"compared_lines": 0,
+"old_records": {
+"experiment": 1,
+"evidence": 1,
+"note": 1
+},
+"outcome_lines": 3,
+"older_kinds": {
+"observations": [
+0,
+2
+],
+"requests-only note": [
+0,
+1
+],
+"idea review": [
+3,
+0
+]
+},
+"cut": 35,
+"fresh_records": 0,
+"kept_sim_records": 3,
+"chars": {
+"stored_user": 92090,
+"user_c0": 68390,
+"user_c400": 68784,
+"system": 9959,
+"c0.legend": 555,
+"c0.card_row": 56,
+"c0.idea": 2702,
+"c0.outcome": 72,
+"c0.hyp": 1016,
+"c0.kept_sim": 11007,
+"c0.card_reused": 19,
+"c0.recent_note": 5241,
+"c0.recent_obs": 408,
+"c0.recent_ground": 1804
+},
+"flash": {
+"stored": 39087,
+"c0": 23458,
+"c400": 23641,
+"system": 2315,
+"stored_user": 36720,
+"user_c0": 21091,
+"user_c400": 21274,
+"tail": 217,
+"head_findings": 714,
+"head_ideas": 855,
+"head_rest": 10655,
+"head_brief_etc": 10523,
+"head_untested": 0,
+"head_not_run": 132,
+"head_compared": 0,
+"head_missing": 0,
+"c0.legend": 134,
+"c0.card_row": 44,
+"c0.idea": 763,
+"c0.outcome": 29,
+"c0.hyp": 312,
+"c0.kept_sim": 4963,
+"c0.card_reused": 10,
+"c0.recent_note": 1678,
+"c0.recent_obs": 134,
+"c0.recent_ground": 569,
+"c400.card_sent": 184
+},
+"qwen4": {
+"stored": 39062,
+"c0": 23433,
+"c400": 23616,
+"system": 2315,
+"stored_user": 36720,
+"user_c0": 21091,
+"user_c400": 21274,
+"tail": 217,
+"head_findings": 714,
+"head_ideas": 855,
+"head_rest": 10655,
+"head_brief_etc": 10523,
+"head_untested": 0,
+"head_not_run": 132,
+"head_compared": 0,
+"head_missing": 0,
+"c0.legend": 134,
+"c0.card_row": 44,
+"c0.idea": 763,
+"c0.outcome": 29,
+"c0.hyp": 312,
+"c0.kept_sim": 4963,
+"c0.card_reused": 10,
+"c0.recent_note": 1678,
+"c0.recent_obs": 134,
+"c0.recent_ground": 569,
+"c400.card_sent": 184
+},
+"qwen4_own_equals_compat": true
+},
+{
+"sid": "s215",
+"n": 17,
+"turn": 4,
+"round": null,
+"mode": null,
+"prompt_tokens": 48561,
+"draft_cut": false,
+"runs": 6,
+"sim_records": 8,
+"cards": 3,
+"cards_reused": 1,
+"compared_lines": 0,
+"old_records": {
+"experiment": 1,
+"evidence": 1,
+"note": 1
+},
+"outcome_lines": 3,
+"older_kinds": {
+"observations": [
+0,
+2
+],
+"requests-only note": [
+0,
+1
+],
+"idea review": [
+3,
+0
+]
+},
+"cut": 37,
+"fresh_records": 0,
+"kept_sim_records": 4,
+"chars": {
+"stored_user": 116029,
+"user_c0": 83198,
+"user_c400": 84391,
+"system": 9959,
+"c0.legend": 555,
+"c0.card_row": 277,
+"c0.idea": 4403,
+"c0.outcome": 72,
+"c0.hyp": 1025,
+"c0.kept_sim": 17356,
+"c0.card_reused": 19,
+"c0.recent_note": 6553,
+"c0.recent_obs": 871,
+"c0.recent_ground": 4425,
+"c0.drop": 264,
+"c0.recent_shown": 235
+},
+"flash": {
+"stored": 48561,
+"c0": 28528,
+"c400": 28993,
+"system": 2315,
+"stored_user": 46194,
+"user_c0": 26161,
+"user_c400": 26626,
+"tail": 212,
+"head_findings": 883,
+"head_ideas": 1184,
+"head_rest": 10654,
+"head_brief_etc": 10522,
+"head_untested": 0,
+"head_not_run": 132,
+"head_compared": 0,
+"head_missing": 0,
+"c0.legend": 134,
+"c0.card_row": 194,
+"c0.idea": 1311,
+"c0.outcome": 29,
+"c0.hyp": 315,
+"c0.kept_sim": 7401,
+"c0.card_reused": 10,
+"c0.recent_note": 1994,
+"c0.recent_obs": 324,
+"c0.recent_ground": 1358,
+"c0.drop": 79,
+"c0.recent_shown": 63,
+"c400.card_sent": 468
+},
+"qwen4": {
+"stored": 48536,
+"c0": 28503,
+"c400": 28968,
+"system": 2315,
+"stored_user": 46194,
+"user_c0": 26161,
+"user_c400": 26626,
+"tail": 212,
+"head_findings": 883,
+"head_ideas": 1184,
+"head_rest": 10654,
+"head_brief_etc": 10522,
+"head_untested": 0,
+"head_not_run": 132,
+"head_compared": 0,
+"head_missing": 0,
+"c0.legend": 134,
+"c0.card_row": 194,
+"c0.idea": 1311,
+"c0.outcome": 29,
+"c0.hyp": 315,
+"c0.kept_sim": 7401,
+"c0.card_reused": 10,
+"c0.recent_note": 1994,
+"c0.recent_obs": 324,
+"c0.recent_ground": 1358,
+"c0.drop": 79,
+"c0.recent_shown": 63,
+"c400.card_sent": 468
+},
+"qwen4_own_equals_compat": true
+},
+{
+"sid": "s215",
+"n": 18,
+"turn": 4,
+"round": null,
+"mode": null,
+"prompt_tokens": 64595,
+"draft_cut": true,
+"runs": 6,
+"sim_records": 8,
+"cards": 3,
+"cards_reused": 1,
+"compared_lines": 0,
+"old_records": {
+"experiment": 1,
+"evidence": 1,
+"note": 1
+},
+"outcome_lines": 3,
+"older_kinds": {
+"observations": [
+0,
+2
+],
+"requests-only note": [
+0,
+1
+],
+"idea review": [
+3,
+0
+]
+},
+"cut": 37,
+"fresh_records": 0,
+"kept_sim_records": 4,
+"chars": {
+"stored_user": 116029,
+"user_c0": 83198,
+"user_c400": 84391,
+"system": 9959,
+"c0.legend": 555,
+"c0.card_row": 277,
+"c0.idea": 4403,
+"c0.outcome": 72,
+"c0.hyp": 1025,
+"c0.kept_sim": 17356,
+"c0.card_reused": 19,
+"c0.recent_note": 6553,
+"c0.recent_obs": 871,
+"c0.recent_ground": 4425,
+"c0.drop": 264,
+"c0.recent_shown": 235
+},
+"flash": {
+"stored": 48561,
+"c0": 28528,
+"c400": 28993,
+"system": 2315,
+"stored_user": 46194,
+"user_c0": 26161,
+"user_c400": 26626,
+"tail": 212,
+"head_findings": 883,
+"head_ideas": 1184,
+"head_rest": 10654,
+"head_brief_etc": 10522,
+"head_untested": 0,
+"head_not_run": 132,
+"head_compared": 0,
+"head_missing": 0,
+"c0.legend": 134,
+"c0.card_row": 194,
+"c0.idea": 1311,
+"c0.outcome": 29,
+"c0.hyp": 315,
+"c0.kept_sim": 7401,
+"c0.card_reused": 10,
+"c0.recent_note": 1994,
+"c0.recent_obs": 324,
+"c0.recent_ground": 1358,
+"c0.drop": 79,
+"c0.recent_shown": 63,
+"c400.card_sent": 468
+},
+"qwen4": {
+"stored": 48536,
+"c0": 28503,
+"c400": 28968,
+"system": 2315,
+"stored_user": 46194,
+"user_c0": 26161,
+"user_c400": 26626,
+"tail": 212,
+"head_findings": 883,
+"head_ideas": 1184,
+"head_rest": 10654,
+"head_brief_etc": 10522,
+"head_untested": 0,
+"head_not_run": 132,
+"head_compared": 0,
+"head_missing": 0,
+"c0.legend": 134,
+"c0.card_row": 194,
+"c0.idea": 1311,
+"c0.outcome": 29,
+"c0.hyp": 315,
+"c0.kept_sim": 7401,
+"c0.card_reused": 10,
+"c0.recent_note": 1994,
+"c0.recent_obs": 324,
+"c0.recent_ground": 1358,
+"c0.drop": 79,
+"c0.recent_shown": 63,
+"c400.card_sent": 468
+},
+"qwen4_own_equals_compat": true
+},
+{
+"sid": "s215",
+"n": 22,
+"turn": 5,
+"round": null,
+"mode": null,
+"prompt_tokens": 54435,
+"draft_cut": false,
+"runs": 6,
+"sim_records": 8,
+"cards": 3,
+"cards_reused": 1,
+"compared_lines": 0,
+"old_records": {
+"experiment": 1,
+"evidence": 1,
+"note": 1
+},
+"outcome_lines": 3,
+"older_kinds": {
+"observations": [
+0,
+2
+],
+"requests-only note": [
+0,
+1
+],
+"idea review": [
+3,
+0
+]
+},
+"cut": 37,
+"fresh_records": 0,
+"kept_sim_records": 4,
+"chars": {
+"stored_user": 128023,
+"user_c0": 91652,
+"user_c400": 92845,
+"system": 9959,
+"c0.legend": 555,
+"c0.card_row": 277,
+"c0.idea": 4367,
+"c0.outcome": 72,
+"c0.hyp": 1848,
+"c0.kept_sim": 18161,
+"c0.card_reused": 19,
+"c0.recent_note": 9175,
+"c0.recent_obs": 1311,
+"c0.recent_ground": 4425,
+"c0.drop": 264,
+"c0.recent_shown": 505,
+"c0.recent_other": 2279,
+"c0.recent_reading_other": 550
+},
+"flash": {
+"stored": 54435,
+"c0": 31240,
+"c400": 31705,
+"system": 2315,
+"stored_user": 52068,
+"user_c0": 28873,
+"user_c400": 29338,
+"tail": 218,
+"head_findings": 1091,
+"head_ideas": 1239,
+"head_rest": 10654,
+"head_brief_etc": 10522,
+"head_untested": 0,
+"head_not_run": 132,
+"head_compared": 0,
+"head_missing": 0,
+"c0.legend": 134,
+"c0.card_row": 194,
+"c0.idea": 1303,
+"c0.outcome": 29,
+"c0.hyp": 559,
+"c0.kept_sim": 7676,
+"c0.card_reused": 10,
+"c0.recent_note": 2783,
+"c0.recent_obs": 499,
+"c0.recent_ground": 1358,
+"c0.drop": 79,
+"c0.recent_shown": 131,
+"c0.recent_other": 714,
+"c0.recent_reading_other": 184,
+"c400.card_sent": 468
+},
+"qwen4": {
+"stored": 54410,
+"c0": 31215,
+"c400": 31680,
+"system": 2315,
+"stored_user": 52068,
+"user_c0": 28873,
+"user_c400": 29338,
+"tail": 218,
+"head_findings": 1091,
+"head_ideas": 1239,
+"head_rest": 10654,
+"head_brief_etc": 10522,
+"head_untested": 0,
+"head_not_run": 132,
+"head_compared": 0,
+"head_missing": 0,
+"c0.legend": 134,
+"c0.card_row": 194,
+"c0.idea": 1303,
+"c0.outcome": 29,
+"c0.hyp": 559,
+"c0.kept_sim": 7676,
+"c0.card_reused": 10,
+"c0.recent_note": 2783,
+"c0.recent_obs": 499,
+"c0.recent_ground": 1358,
+"c0.drop": 79,
+"c0.recent_shown": 131,
+"c0.recent_other": 714,
+"c0.recent_reading_other": 184,
+"c400.card_sent": 468
+},
+"qwen4_own_equals_compat": true
+},
+{
+"sid": "s215",
+"n": 25,
+"turn": 5,
+"round": 2,
+"mode": null,
+"prompt_tokens": 63065,
+"draft_cut": false,
+"runs": 6,
+"sim_records": 8,
+"cards": 3,
+"cards_reused": 1,
+"compared_lines": 0,
+"old_records": {
+"experiment": 1,
+"evidence": 1,
+"note": 1
+},
+"outcome_lines": 3,
+"older_kinds": {
+"observations": [
+0,
+2
+],
+"requests-only note": [
+0,
+1
+],
+"idea review": [
+3,
+0
+]
+},
+"cut": 37,
+"fresh_records": 0,
+"kept_sim_records": 4,
+"chars": {
+"stored_user": 142081,
+"user_c0": 105710,
+"user_c400": 106903,
+"system": 9959,
+"c0.legend": 555,
+"c0.card_row": 277,
+"c0.idea": 5380,
+"c0.outcome": 72,
+"c0.hyp": 1848,
+"c0.kept_sim": 25869,
+"c0.card_reused": 19,
+"c0.recent_note": 9846,
+"c0.recent_obs": 1873,
+"c0.recent_ground": 5772,
+"c0.drop": 264,
+"c0.recent_shown": 505,
+"c0.recent_other": 3144,
+"c0.recent_reading_other": 1257
+},
+"flash": {
+"stored": 63065,
+"c0": 39870,
+"c400": 40335,
+"system": 2315,
+"stored_user": 60698,
+"user_c0": 37503,
+"user_c400": 37968,
+"tail": 303,
+"head_findings": 1087,
+"head_ideas": 1528,
+"head_rest": 10654,
+"head_brief_etc": 10522,
+"head_untested": 0,
+"head_not_run": 132,
+"head_compared": 0,
+"head_missing": 0,
+"c0.legend": 134,
+"c0.card_row": 194,
+"c0.idea": 1631,
+"c0.outcome": 29,
+"c0.hyp": 559,
+"c0.kept_sim": 14323,
+"c0.card_reused": 10,
+"c0.recent_note": 2984,
+"c0.recent_obs": 697,
+"c0.recent_ground": 1780,
+"c0.drop": 79,
+"c0.recent_shown": 131,
+"c0.recent_other": 949,
+"c0.recent_reading_other": 413,
+"c400.card_sent": 468
+},
+"qwen4": {
+"stored": 63040,
+"c0": 39845,
+"c400": 40310,
+"system": 2315,
+"stored_user": 60698,
+"user_c0": 37503,
+"user_c400": 37968,
+"tail": 303,
+"head_findings": 1087,
+"head_ideas": 1528,
+"head_rest": 10654,
+"head_brief_etc": 10522,
+"head_untested": 0,
+"head_not_run": 132,
+"head_compared": 0,
+"head_missing": 0,
+"c0.legend": 134,
+"c0.card_row": 194,
+"c0.idea": 1631,
+"c0.outcome": 29,
+"c0.hyp": 559,
+"c0.kept_sim": 14323,
+"c0.card_reused": 10,
+"c0.recent_note": 2984,
+"c0.recent_obs": 697,
+"c0.recent_ground": 1780,
+"c0.drop": 79,
+"c0.recent_shown": 131,
+"c0.recent_other": 949,
+"c0.recent_reading_other": 413,
+"c400.card_sent": 468
+},
+"qwen4_own_equals_compat": true
+},
+{
+"sid": "s215",
+"n": 28,
+"turn": 6,
+"round": null,
+"mode": null,
+"prompt_tokens": 84673,
+"draft_cut": true,
+"runs": 7,
+"sim_records": 10,
+"cards": 4,
+"cards_reused": 2,
+"compared_lines": 0,
+"old_records": {
+"experiment": 2,
+"evidence": 2,
+"review": 6,
+"note": 2,
+"check": 3,
+"verdict": 3
+},
+"outcome_lines": 14,
+"older_kinds": {
+"observations": [
+0,
+4
+],
+"requests-only note": [
+0,
+1
+],
+"idea review": [
+8,
+0
+],
+"note: refused part": [
+3,
+0
+],
+"note: stays open": [
+1,
+0
+],
+"note: idea joined": [
+1,
+0
+],
+"idea review (not accepted)": [
+1,
+0
+],
+"reading-shows claim": [
+0,
+1
+]
+},
+"cut": 103,
+"fresh_records": 0,
+"kept_sim_records": 4,
+"chars": {
+"stored_user": 153115,
+"user_c0": 125068,
+"user_c400": 126656,
+"system": 9959,
+"c0.legend": 555,
+"c0.card_row": 334,
+"c0.kept_sim": 55290,
+"c0.idea": 5380,
+"c0.outcome": 386,
+"c0.hyp": 1857,
+"c0.card_reused": 33,
+"c0.drop": 520,
+"c0.recent_note": 4593,
+"c0.recent_other": 3144,
+"c0.recent_reading_other": 1257,
+"c0.recent_obs": 1288,
+"c0.recent_shown": 270,
+"c0.recent_ground": 1347
+},
+"flash": {
+"stored": 68616,
+"c0": 57752,
+"c400": 58377,
+"system": 2315,
+"stored_user": 66249,
+"user_c0": 55385,
+"user_c400": 56010,
+"tail": 227,
+"head_findings": 1117,
+"head_ideas": 1534,
+"head_rest": 10648,
+"head_brief_etc": 10522,
+"head_untested": 0,
+"head_not_run": 126,
+"head_compared": 0,
+"head_missing": 0,
+"c0.legend": 134,
+"c0.card_row": 240,
+"c0.kept_sim": 35316,
+"c0.idea": 1631,
+"c0.outcome": 151,
+"c0.hyp": 562,
+"c0.card_reused": 20,
+"c0.drop": 159,
+"c0.recent_note": 1305,
+"c0.recent_other": 949,
+"c0.recent_reading_other": 413,
+"c0.recent_obs": 473,
+"c0.recent_shown": 67,
+"c0.recent_ground": 421,
+"c400.card_sent": 629
+},
+"qwen4": {
+"stored": 68591,
+"c0": 57727,
+"c400": 58352,
+"system": 2315,
+"stored_user": 66249,
+"user_c0": 55385,
+"user_c400": 56010,
+"tail": 227,
+"head_findings": 1117,
+"head_ideas": 1534,
+"head_rest": 10648,
+"head_brief_etc": 10522,
+"head_untested": 0,
+"head_not_run": 126,
+"head_compared": 0,
+"head_missing": 0,
+"c0.legend": 134,
+"c0.card_row": 240,
+"c0.kept_sim": 35316,
+"c0.idea": 1631,
+"c0.outcome": 151,
+"c0.hyp": 562,
+"c0.card_reused": 20,
+"c0.drop": 159,
+"c0.recent_note": 1305,
+"c0.recent_other": 949,
+"c0.recent_reading_other": 413,
+"c0.recent_obs": 473,
+"c0.recent_shown": 67,
+"c0.recent_ground": 421,
+"c400.card_sent": 629
+},
+"qwen4_own_equals_compat": true
+},
+{
+"sid": "s215",
+"n": 37,
+"turn": 7,
+"round": null,
+"mode": null,
+"prompt_tokens": 76530,
+"draft_cut": false,
+"runs": 9,
+"sim_records": 13,
+"cards": 6,
+"cards_reused": 2,
+"compared_lines": 0,
+"old_records": {
+"experiment": 3,
+"evidence": 3,
+"review": 10,
+"note": 2,
+"check": 5,
+"verdict": 5
+},
+"outcome_lines": 27,
+"older_kinds": {
+"observations": [
+0,
+7
+],
+"requests-only note": [
+0,
+1
+],
+"idea review": [
+10,
+0
+],
+"note: refused part": [
+7,
+0
+],
+"note: stays open": [
+1,
+0
+],
+"note: idea joined": [
+2,
+0
+],
+"idea review (not accepted)": [
+1,
+0
+],
+"reading-shows claim": [
+0,
+1
+],
+"instrument": [
+0,
+2
+],
+"instrument review": [
+2,
+0
+],
+"instrument reading": [
+2,
+0
+],
+"reading-shows answer": [
+1,
+0
+],
+"park review": [
+1,
+0
+]
+},
+"cut": 181,
+"fresh_records": 0,
+"kept_sim_records": 5,
+"chars": {
+"stored_user": 176173,
+"user_c0": 126133,
+"user_c400": 128515,
+"system": 9959,
+"c0.legend": 555,
+"c0.card_row": 566,
+"c0.kept_sim": 55715,
+"c0.idea": 6146,
+"c0.outcome": 799,
+"c0.hyp": 2649,
+"c0.card_reused": 28,
+"c0.drop": 520,
+"c0.recent_note": 6713,
+"c0.recent_obs": 604,
+"c0.recent_shown": 693,
+"c0.recent_ground": 774,
+"c0.recent_other": 223
+},
+"flash": {
+"stored": 76530,
+"c0": 56081,
+"c400": 57021,
+"system": 2315,
+"stored_user": 74163,
+"user_c0": 53714,
+"user_c400": 54654,
+"tail": 136,
+"head_findings": 1277,
+"head_ideas": 1889,
+"head_rest": 10648,
+"head_brief_etc": 10522,
+"head_untested": 0,
+"head_not_run": 126,
+"head_compared": 0,
+"head_missing": 0,
+"c0.legend": 134,
+"c0.card_row": 397,
+"c0.kept_sim": 33538,
+"c0.idea": 1867,
+"c0.outcome": 317,
+"c0.hyp": 808,
+"c0.card_reused": 19,
+"c0.drop": 159,
+"c0.recent_note": 1778,
+"c0.recent_obs": 222,
+"c0.recent_shown": 207,
+"c0.recent_ground": 242,
+"c0.recent_other": 59,
+"c400.card_sent": 946
+},
+"qwen4": {
+"stored": 76505,
+"c0": 56056,
+"c400": 56996,
+"system": 2315,
+"stored_user": 74163,
+"user_c0": 53714,
+"user_c400": 54654,
+"tail": 136,
+"head_findings": 1277,
+"head_ideas": 1889,
+"head_rest": 10648,
+"head_brief_etc": 10522,
+"head_untested": 0,
+"head_not_run": 126,
+"head_compared": 0,
+"head_missing": 0,
+"c0.legend": 134,
+"c0.card_row": 397,
+"c0.kept_sim": 33538,
+"c0.idea": 1867,
+"c0.outcome": 317,
+"c0.hyp": 808,
+"c0.card_reused": 19,
+"c0.drop": 159,
+"c0.recent_note": 1778,
+"c0.recent_obs": 222,
+"c0.recent_shown": 207,
+"c0.recent_ground": 242,
+"c0.recent_other": 59,
+"c400.card_sent": 946
+},
+"qwen4_own_equals_compat": true
+},
+{
+"sid": "s215",
+"n": 40,
+"turn": 8,
+"round": null,
+"mode": null,
+"prompt_tokens": 70909,
+"draft_cut": false,
+"runs": 9,
+"sim_records": 13,
+"cards": 6,
+"cards_reused": 2,
+"compared_lines": 0,
+"old_records": {
+"experiment": 3,
+"evidence": 3,
+"review": 10,
+"note": 2,
+"check": 5,
+"verdict": 5
+},
+"outcome_lines": 27,
+"older_kinds": {
+"observations": [
+0,
+7
+],
+"requests-only note": [
+0,
+1
+],
+"idea review": [
+10,
+0
+],
+"note: refused part": [
+7,
+0
+],
+"note: stays open": [
+1,
+0
+],
+"note: idea joined": [
+2,
+0
+],
+"idea review (not accepted)": [
+1,
+0
+],
+"reading-shows claim": [
+0,
+1
+],
+"instrument": [
+0,
+2
+],
+"instrument review": [
+2,
+0
+],
+"instrument reading": [
+2,
+0
+],
+"reading-shows answer": [
+1,
+0
+],
+"park review": [
+1,
+0
+]
+},
+"cut": 181,
+"fresh_records": 0,
+"kept_sim_records": 5,
+"chars": {
+"stored_user": 177227,
+"user_c0": 124092,
+"user_c400": 126474,
+"system": 9959,
+"c0.legend": 555,
+"c0.card_row": 566,
+"c0.kept_sim": 50426,
+"c0.idea": 6645,
+"c0.outcome": 799,
+"c0.hyp": 2652,
+"c0.card_reused": 28,
+"c0.drop": 701,
+"c0.recent_note": 6713,
+"c0.recent_obs": 790,
+"c0.recent_shown": 693,
+"c0.recent_ground": 2001,
+"c0.recent_other": 465
+},
+"flash": {
+"stored": 70909,
+"c0": 50318,
+"c400": 51258,
+"system": 2315,
+"stored_user": 68542,
+"user_c0": 47951,
+"user_c400": 48891,
+"tail": 227,
+"head_findings": 1324,
+"head_ideas": 2026,
+"head_rest": 10648,
+"head_brief_etc": 10522,
+"head_untested": 0,
+"head_not_run": 126,
+"head_compared": 0,
+"head_missing": 0,
+"c0.legend": 134,
+"c0.card_row": 397,
+"c0.kept_sim": 26786,
+"c0.idea": 2023,
+"c0.outcome": 317,
+"c0.hyp": 809,
+"c0.card_reused": 19,
+"c0.drop": 218,
+"c0.recent_note": 1778,
+"c0.recent_obs": 280,
+"c0.recent_shown": 207,
+"c0.recent_ground": 620,
+"c0.recent_other": 121,
+"c400.card_sent": 946
+},
+"qwen4": {
+"stored": 70884,
+"c0": 50293,
+"c400": 51233,
+"system": 2315,
+"stored_user": 68542,
+"user_c0": 47951,
+"user_c400": 48891,
+"tail": 227,
+"head_findings": 1324,
+"head_ideas": 2026,
+"head_rest": 10648,
+"head_brief_etc": 10522,
+"head_untested": 0,
+"head_not_run": 126,
+"head_compared": 0,
+"head_missing": 0,
+"c0.legend": 134,
+"c0.card_row": 397,
+"c0.kept_sim": 26786,
+"c0.idea": 2023,
+"c0.outcome": 317,
+"c0.hyp": 809,
+"c0.card_reused": 19,
+"c0.drop": 218,
+"c0.recent_note": 1778,
+"c0.recent_obs": 280,
+"c0.recent_shown": 207,
+"c0.recent_ground": 620,
+"c0.recent_other": 121,
+"c400.card_sent": 946
+},
+"qwen4_own_equals_compat": true
+},
+{
+"sid": "s215",
+"n": 48,
+"turn": 9,
+"round": null,
+"mode": null,
+"prompt_tokens": 95039,
+"draft_cut": true,
+"runs": 12,
+"sim_records": 16,
+"cards": 9,
+"cards_reused": 4,
+"compared_lines": 0,
+"old_records": {
+"experiment": 6,
+"evidence": 6,
+"review": 18,
+"note": 4,
+"check": 8,
+"verdict": 8,
+"repair": 2
+},
+"outcome_lines": 46,
+"older_kinds": {
+"observations": [
+0,
+10
+],
+"requests-only note": [
+0,
+1
+],
+"idea review": [
+13,
+0
+],
+"note: refused part": [
+18,
+0
+],
+"note: stays open": [
+2,
+0
+],
+"note: idea joined": [
+2,
+0
+],
+"idea review (not accepted)": [
+2,
+0
+],
+"reading-shows claim": [
+0,
+2
+],
+"instrument": [
+0,
+2
+],
+"instrument review": [
+2,
+0
+],
+"instrument reading": [
+2,
+0
+],
+"reading-shows answer": [
+2,
+0
+],
+"park review": [
+3,
+0
+]
+},
+"cut": 284,
+"fresh_records": 0,
+"kept_sim_records": 3,
+"chars": {
+"stored_user": 199800,
+"user_c0": 81557,
+"user_c400": 85118,
+"system": 9959,
+"c0.legend": 555,
+"c0.card_row": 923,
+"c0.idea": 8296,
+"c0.outcome": 1464,
+"c0.hyp": 3307,
+"c0.card_reused": 56,
+"c0.drop": 701,
+"c0.kept_sim": 12726
+},
+"flash": {
+"stored": 78967,
+"c0": 27761,
+"c400": 29123,
+"system": 2315,
+"stored_user": 76600,
+"user_c0": 25394,
+"user_c400": 26756,
+"tail": 227,
+"head_findings": 1328,
+"head_ideas": 2337,
+"head_rest": 11061,
+"head_brief_etc": 10522,
+"head_untested": 0,
+"head_not_run": 126,
+"head_compared": 0,
+"head_missing": 413,
+"c0.legend": 134,
+"c0.card_row": 644,
+"c0.idea": 2580,
+"c0.outcome": 586,
+"c0.hyp": 1033,
+"c0.card_reused": 39,
+"c0.drop": 218,
+"c0.kept_sim": 5195,
+"c400.card_sent": 1371
+},
+"qwen4": {
+"stored": 78942,
+"c0": 27736,
+"c400": 29098,
+"system": 2315,
+"stored_user": 76600,
+"user_c0": 25394,
+"user_c400": 26756,
+"tail": 227,
+"head_findings": 1328,
+"head_ideas": 2337,
+"head_rest": 11061,
+"head_brief_etc": 10522,
+"head_untested": 0,
+"head_not_run": 126,
+"head_compared": 0,
+"head_missing": 413,
+"c0.legend": 134,
+"c0.card_row": 644,
+"c0.idea": 2580,
+"c0.outcome": 586,
+"c0.hyp": 1033,
+"c0.card_reused": 39,
+"c0.drop": 218,
+"c0.kept_sim": 5195,
+"c400.card_sent": 1371
+},
+"qwen4_own_equals_compat": true
+},
+{
+"sid": "s215",
+"n": 53,
+"turn": 10,
+"round": null,
+"mode": null,
+"prompt_tokens": 102441,
+"draft_cut": true,
+"runs": 14,
+"sim_records": 18,
+"cards": 11,
+"cards_reused": 4,
+"compared_lines": 0,
+"old_records": {
+"experiment": 6,
+"evidence": 6,
+"review": 18,
+"note": 4,
+"check": 8,
+"verdict": 8,
+"repair": 2
+},
+"outcome_lines": 46,
+"older_kinds": {
+"observations": [
+0,
+10
+],
+"requests-only note": [
+0,
+1
+],
+"idea review": [
+13,
+0
+],
+"note: refused part": [
+18,
+0
+],
+"note: stays open": [
+2,
+0
+],
+"note: idea joined": [
+2,
+0
+],
+"idea review (not accepted)": [
+2,
+0
+],
+"reading-shows claim": [
+0,
+2
+],
+"instrument": [
+0,
+2
+],
+"instrument review": [
+2,
+0
+],
+"instrument reading": [
+2,
+0
+],
+"reading-shows answer": [
+2,
+0
+],
+"park review": [
+3,
+0
+]
+},
+"cut": 286,
+"fresh_records": 0,
+"kept_sim_records": 3,
+"chars": {
+"stored_user": 217781,
+"user_c0": 94423,
+"user_c400": 98785,
+"system": 9959,
+"c0.legend": 555,
+"c0.card_row": 1169,
+"c0.idea": 8642,
+"c0.outcome": 1464,
+"c0.hyp": 3716,
+"c0.card_reused": 56,
+"c0.drop": 860,
+"c0.kept_sim": 16183,
+"c0.recent_obs": 437,
+"c0.recent_shown": 1045,
+"c0.recent_ground": 622,
+"c0.recent_note": 6119,
+"c0.recent_other": 189
+},
+"flash": {
+"stored": 86433,
+"c0": 31745,
+"c400": 33474,
+"system": 2315,
+"stored_user": 84066,
+"user_c0": 29378,
+"user_c400": 31107,
+"tail": 227,
+"head_findings": 1427,
+"head_ideas": 2611,
+"head_rest": 10648,
+"head_brief_etc": 10522,
+"head_untested": 0,
+"head_not_run": 126,
+"head_compared": 0,
+"head_missing": 0,
+"c0.legend": 134,
+"c0.card_row": 806,
+"c0.idea": 2694,
+"c0.outcome": 586,
+"c0.hyp": 1195,
+"c0.card_reused": 39,
+"c0.drop": 258,
+"c0.kept_sim": 6320,
+"c0.recent_obs": 193,
+"c0.recent_shown": 317,
+"c0.recent_ground": 187,
+"c0.recent_note": 1665,
+"c0.recent_other": 54,
+"c400.card_sent": 1740
+},
+"qwen4": {
+"stored": 86408,
+"c0": 31720,
+"c400": 33449,
+"system": 2315,
+"stored_user": 84066,
+"user_c0": 29378,
+"user_c400": 31107,
+"tail": 227,
+"head_findings": 1427,
+"head_ideas": 2611,
+"head_rest": 10648,
+"head_brief_etc": 10522,
+"head_untested": 0,
+"head_not_run": 126,
+"head_compared": 0,
+"head_missing": 0,
+"c0.legend": 134,
+"c0.card_row": 806,
+"c0.idea": 2694,
+"c0.outcome": 586,
+"c0.hyp": 1195,
+"c0.card_reused": 39,
+"c0.drop": 258,
+"c0.kept_sim": 6320,
+"c0.recent_obs": 193,
+"c0.recent_shown": 317,
+"c0.recent_ground": 187,
+"c0.recent_note": 1665,
+"c0.recent_other": 54,
+"c400.card_sent": 1740
+},
+"qwen4_own_equals_compat": true
+},
+{
+"sid": "s215",
+"n": 57,
+"turn": 11,
+"round": null,
+"mode": "free",
+"prompt_tokens": 95307,
+"draft_cut": false,
+"runs": 15,
+"sim_records": 19,
+"cards": 12,
+"cards_reused": 4,
+"compared_lines": 7,
+"old_records": {
+"experiment": 7,
+"evidence": 7,
+"review": 24,
+"note": 4,
+"check": 11,
+"verdict": 11,
+"repair": 2
+},
+"outcome_lines": 48,
+"older_kinds": {
+"observations": [
+0,
+11
+],
+"requests-only note": [
+0,
+1
+],
+"idea review": [
+14,
+0
+],
+"note: refused part": [
+18,
+0
+],
+"note: stays open": [
+2,
+0
+],
+"note: idea joined": [
+3,
+0
+],
+"idea review (not accepted)": [
+2,
+0
+],
+"reading-shows claim": [
+0,
+4
+],
+"instrument": [
+0,
+2
+],
+"instrument review": [
+2,
+0
+],
+"instrument reading": [
+2,
+0
+],
+"reading-shows answer": [
+2,
+0
+],
+"park review": [
+3,
+0
+]
+},
+"cut": 324,
+"fresh_records": 0,
+"kept_sim_records": 3,
+"chars": {
+"stored_user": 236652,
+"user_c0": 92764,
+"user_c400": 97524,
+"system": 9959,
+"c0.legend": 555,
+"c0.card_row": 1298,
+"c0.idea": 9371,
+"c0.outcome": 1516,
+"c0.hyp": 4087,
+"c0.card_reused": 56,
+"c0.drop": 860,
+"c0.kept_sim": 13091,
+"c0.recent_note": 4560,
+"c0.recent_shown": 544,
+"c0.recent_other": 189,
+"c0.recent_obs": 586,
+"c0.recent_ground": 887
+},
+"flash": {
+"stored": 95307,
+"c0": 31378,
+"c400": 33265,
+"system": 2315,
+"stored_user": 92940,
+"user_c0": 29011,
+"user_c400": 30898,
+"tail": 227,
+"head_findings": 1645,
+"head_ideas": 2732,
+"head_rest": 10989,
+"head_brief_etc": 10573,
+"head_untested": 0,
+"head_not_run": 0,
+"head_compared": 416,
+"head_missing": 0,
+"c0.legend": 134,
+"c0.card_row": 895,
+"c0.idea": 2929,
+"c0.outcome": 609,
+"c0.hyp": 1327,
+"c0.card_reused": 39,
+"c0.drop": 258,
+"c0.kept_sim": 5358,
+"c0.recent_note": 1171,
+"c0.recent_shown": 153,
+"c0.recent_other": 54,
+"c0.recent_obs": 214,
+"c0.recent_ground": 260,
+"c400.card_sent": 1899
+},
+"qwen4": {
+"stored": 95282,
+"c0": 31353,
+"c400": 33240,
+"system": 2315,
+"stored_user": 92940,
+"user_c0": 29011,
+"user_c400": 30898,
+"tail": 227,
+"head_findings": 1645,
+"head_ideas": 2732,
+"head_rest": 10989,
+"head_brief_etc": 10573,
+"head_untested": 0,
+"head_not_run": 0,
+"head_compared": 416,
+"head_missing": 0,
+"c0.legend": 134,
+"c0.card_row": 895,
+"c0.idea": 2929,
+"c0.outcome": 609,
+"c0.hyp": 1327,
+"c0.card_reused": 39,
+"c0.drop": 258,
+"c0.kept_sim": 5358,
+"c0.recent_note": 1171,
+"c0.recent_shown": 153,
+"c0.recent_other": 54,
+"c0.recent_obs": 214,
+"c0.recent_ground": 260,
+"c400.card_sent": 1899
+},
+"qwen4_own_equals_compat": true
+},
+{
+"sid": "s215",
+"n": 58,
+"turn": 11,
+"round": 2,
+"mode": "free",
+"prompt_tokens": 106179,
+"draft_cut": false,
+"runs": 15,
+"sim_records": 19,
+"cards": 12,
+"cards_reused": 4,
+"compared_lines": 7,
+"old_records": {
+"experiment": 7,
+"evidence": 7,
+"review": 24,
+"note": 4,
+"check": 11,
+"verdict": 11,
+"repair": 2
+},
+"outcome_lines": 48,
+"older_kinds": {
+"observations": [
+0,
+11
+],
+"requests-only note": [
+0,
+1
+],
+"idea review": [
+14,
+0
+],
+"note: refused part": [
+18,
+0
+],
+"note: stays open": [
+2,
+0
+],
+"note: idea joined": [
+3,
+0
+],
+"idea review (not accepted)": [
+2,
+0
+],
+"reading-shows claim": [
+0,
+4
+],
+"instrument": [
+0,
+2
+],
+"instrument review": [
+2,
+0
+],
+"instrument reading": [
+2,
+0
+],
+"reading-shows answer": [
+2,
+0
+],
+"park review": [
+3,
+0
+]
+},
+"cut": 324,
+"fresh_records": 0,
+"kept_sim_records": 3,
+"chars": {
+"stored_user": 251183,
+"user_c0": 106323,
+"user_c400": 111083,
+"system": 9959,
+"c0.legend": 555,
+"c0.card_row": 1298,
+"c0.idea": 9371,
+"c0.outcome": 1516,
+"c0.hyp": 4087,
+"c0.card_reused": 56,
+"c0.drop": 860,
+"c0.kept_sim": 25039,
+"c0.recent_note": 5794,
+"c0.recent_shown": 544,
+"c0.recent_other": 189,
+"c0.recent_obs": 951,
+"c0.recent_ground": 887
+},
+"flash": {
+"stored": 106179,
+"c0": 40341,
+"c400": 42228,
+"system": 2315,
+"stored_user": 103812,
+"user_c0": 37974,
+"user_c400": 39861,
+"tail": 307,
+"head_findings": 1572,
+"head_ideas": 2732,
+"head_rest": 10989,
+"head_brief_etc": 10573,
+"head_untested": 0,
+"head_not_run": 0,
+"head_compared": 416,
+"head_missing": 0,
+"c0.legend": 134,
+"c0.card_row": 895,
+"c0.idea": 2929,
+"c0.outcome": 609,
+"c0.hyp": 1327,
+"c0.card_reused": 39,
+"c0.drop": 258,
+"c0.kept_sim": 13718,
+"c0.recent_note": 1593,
+"c0.recent_shown": 153,
+"c0.recent_other": 54,
+"c0.recent_obs": 388,
+"c0.recent_ground": 260,
+"c400.card_sent": 1899
+},
+"qwen4": {
+"stored": 106154,
+"c0": 40316,
+"c400": 42203,
+"system": 2315,
+"stored_user": 103812,
+"user_c0": 37974,
+"user_c400": 39861,
+"tail": 307,
+"head_findings": 1572,
+"head_ideas": 2732,
+"head_rest": 10989,
+"head_brief_etc": 10573,
+"head_untested": 0,
+"head_not_run": 0,
+"head_compared": 416,
+"head_missing": 0,
+"c0.legend": 134,
+"c0.card_row": 895,
+"c0.idea": 2929,
+"c0.outcome": 609,
+"c0.hyp": 1327,
+"c0.card_reused": 39,
+"c0.drop": 258,
+"c0.kept_sim": 13718,
+"c0.recent_note": 1593,
+"c0.recent_shown": 153,
+"c0.recent_other": 54,
+"c0.recent_obs": 388,
+"c0.recent_ground": 260,
+"c400.card_sent": 1899
+},
+"qwen4_own_equals_compat": true
+},
+{
+"sid": "s215",
+"n": 68,
+"turn": 12,
+"round": null,
+"mode": "free",
+"prompt_tokens": 110711,
+"draft_cut": false,
+"runs": 15,
+"sim_records": 21,
+"cards": 12,
+"cards_reused": 4,
+"compared_lines": 7,
+"old_records": {
+"experiment": 7,
+"evidence": 7,
+"review": 24,
+"note": 4,
+"check": 11,
+"verdict": 11,
+"repair": 2
+},
+"outcome_lines": 48,
+"older_kinds": {
+"observations": [
+0,
+11
+],
+"requests-only note": [
+0,
+1
+],
+"idea review": [
+14,
+0
+],
+"note: refused part": [
+18,
+0
+],
+"note: stays open": [
+2,
+0
+],
+"note: idea joined": [
+3,
+0
+],
+"idea review (not accepted)": [
+2,
+0
+],
+"reading-shows claim": [
+0,
+4
+],
+"instrument": [
+0,
+2
+],
+"instrument review": [
+2,
+0
+],
+"instrument reading": [
+2,
+0
+],
+"reading-shows answer": [
+2,
+0
+],
+"park review": [
+3,
+0
+]
+},
+"cut": 324,
+"fresh_records": 0,
+"kept_sim_records": 5,
+"chars": {
+"stored_user": 264267,
+"user_c0": 128494,
+"user_c400": 133254,
+"system": 9959,
+"c0.legend": 555,
+"c0.card_row": 1298,
+"c0.idea": 10983,
+"c0.outcome": 1516,
+"c0.hyp": 4535,
+"c0.card_reused": 56,
+"c0.drop": 860,
+"c0.kept_sim": 38577,
+"c0.recent_note": 5977,
+"c0.recent_shown": 544,
+"c0.recent_other": 189,
+"c0.recent_obs": 1227,
+"c0.recent_ground": 3362,
+"c0.recent_review_unrun": 2031
+},
+"flash": {
+"stored": 110711,
+"c0": 49448,
+"c400": 51335,
+"system": 2315,
+"stored_user": 108344,
+"user_c0": 47081,
+"user_c400": 48968,
+"tail": 136,
+"head_findings": 2025,
+"head_ideas": 3055,
+"head_rest": 10985,
+"head_brief_etc": 10569,
+"head_untested": 0,
+"head_not_run": 0,
+"head_compared": 416,
+"head_missing": 0,
+"c0.legend": 134,
+"c0.card_row": 895,
+"c0.idea": 3492,
+"c0.outcome": 609,
+"c0.hyp": 1465,
+"c0.card_reused": 39,
+"c0.drop": 258,
+"c0.kept_sim": 19889,
+"c0.recent_note": 1648,
+"c0.recent_shown": 153,
+"c0.recent_other": 54,
+"c0.recent_obs": 493,
+"c0.recent_ground": 1087,
+"c0.recent_review_unrun": 646,
+"c400.card_sent": 1899
+},
+"qwen4": {
+"stored": 110686,
+"c0": 49423,
+"c400": 51310,
+"system": 2315,
+"stored_user": 108344,
+"user_c0": 47081,
+"user_c400": 48968,
+"tail": 136,
+"head_findings": 2025,
+"head_ideas": 3055,
+"head_rest": 10985,
+"head_brief_etc": 10569,
+"head_untested": 0,
+"head_not_run": 0,
+"head_compared": 416,
+"head_missing": 0,
+"c0.legend": 134,
+"c0.card_row": 895,
+"c0.idea": 3492,
+"c0.outcome": 609,
+"c0.hyp": 1465,
+"c0.card_reused": 39,
+"c0.drop": 258,
+"c0.kept_sim": 19889,
+"c0.recent_note": 1648,
+"c0.recent_shown": 153,
+"c0.recent_other": 54,
+"c0.recent_obs": 493,
+"c0.recent_ground": 1087,
+"c0.recent_review_unrun": 646,
+"c400.card_sent": 1899
+},
+"qwen4_own_equals_compat": true
+},
+{
+"sid": "s215",
+"n": 71,
+"turn": 13,
+"round": null,
+"mode": "budget",
+"prompt_tokens": 112049,
+"draft_cut": false,
+"runs": 15,
+"sim_records": 21,
+"cards": 12,
+"cards_reused": 4,
+"compared_lines": 7,
+"old_records": {
+"experiment": 7,
+"evidence": 7,
+"review": 24,
+"note": 4,
+"check": 11,
+"verdict": 11,
+"repair": 2
+},
+"outcome_lines": 48,
+"older_kinds": {
+"observations": [
+0,
+11
+],
+"requests-only note": [
+0,
+1
+],
+"idea review": [
+14,
+0
+],
+"note: refused part": [
+18,
+0
+],
+"note: stays open": [
+2,
+0
+],
+"note: idea joined": [
+3,
+0
+],
+"idea review (not accepted)": [
+2,
+0
+],
+"reading-shows claim": [
+0,
+4
+],
+"instrument": [
+0,
+2
+],
+"instrument review": [
+2,
+0
+],
+"instrument reading": [
+2,
+0
+],
+"reading-shows answer": [
+2,
+0
+],
+"park review": [
+3,
+0
+]
+},
+"cut": 324,
+"fresh_records": 0,
+"kept_sim_records": 5,
+"chars": {
+"stored_user": 272216,
+"user_c0": 134041,
+"user_c400": 138801,
+"system": 9959,
+"c0.legend": 555,
+"c0.card_row": 1298,
+"c0.idea": 12360,
+"c0.outcome": 1516,
+"c0.hyp": 4535,
+"c0.card_reused": 56,
+"c0.drop": 860,
+"c0.kept_sim": 36184,
+"c0.recent_note": 7931,
+"c0.recent_shown": 1607,
+"c0.recent_other": 189,
+"c0.recent_obs": 1485,
+"c0.recent_ground": 5224,
+"c0.recent_review_unrun": 2031
+},
+"flash": {
+"stored": 112049,
+"c0": 49320,
+"c400": 51207,
+"system": 2315,
+"stored_user": 109682,
+"user_c0": 46953,
+"user_c400": 48840,
+"tail": 160,
+"head_findings": 2002,
+"head_ideas": 3605,
+"head_rest": 10913,
+"head_brief_etc": 10497,
+"head_untested": 0,
+"head_not_run": 0,
+"head_compared": 416,
+"head_missing": 0,
+"c0.legend": 134,
+"c0.card_row": 895,
+"c0.idea": 3952,
+"c0.outcome": 609,
+"c0.hyp": 1465,
+"c0.card_reused": 39,
+"c0.drop": 258,
+"c0.kept_sim": 17288,
+"c0.recent_note": 2211,
+"c0.recent_shown": 446,
+"c0.recent_other": 54,
+"c0.recent_obs": 607,
+"c0.recent_ground": 1651,
+"c0.recent_review_unrun": 646,
+"c400.card_sent": 1899
+},
+"qwen4": {
+"stored": 112024,
+"c0": 49295,
+"c400": 51182,
+"system": 2315,
+"stored_user": 109682,
+"user_c0": 46953,
+"user_c400": 48840,
+"tail": 160,
+"head_findings": 2002,
+"head_ideas": 3605,
+"head_rest": 10913,
+"head_brief_etc": 10497,
+"head_untested": 0,
+"head_not_run": 0,
+"head_compared": 416,
+"head_missing": 0,
+"c0.legend": 134,
+"c0.card_row": 895,
+"c0.idea": 3952,
+"c0.outcome": 609,
+"c0.hyp": 1465,
+"c0.card_reused": 39,
+"c0.drop": 258,
+"c0.kept_sim": 17288,
+"c0.recent_note": 2211,
+"c0.recent_shown": 446,
+"c0.recent_other": 54,
+"c0.recent_obs": 607,
+"c0.recent_ground": 1651,
+"c0.recent_review_unrun": 646,
+"c400.card_sent": 1899
+},
+"qwen4_own_equals_compat": true
+}
+]

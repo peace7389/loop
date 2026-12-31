@@ -733,6 +733,23 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   input both ways, so it is not scored again and its first score stands in both columns (new sessions too); (b) new sessions go before
   the 52; one scorer at a time, nice 19, no GPU; (c) 13 of the 52 old scores (10 compare-3, 3 hold-out) have no scorer recorded: marked
   "not recorded" in the table (they may come from another scorer than today's). First real one: s220, then tmux bbscore (--watch).
+- **17:36 COMPACT RECORD, SECOND MEASUREMENT (choices 1 and 3 as the operator set them; the worker; all [m] unless marked): THE 28 IS MET,
+  AND I STOPPED BEFORE BUILDING (the 14:46 rule: a choice the operator did not make).** Worst session s217: 31 simulations fit with the
+  researcher's sentences (main fit), 30 on the conservative one (34 / 33 without sentences); all seven sessions at least 30 on both;
+  median 51 (first measurement: 21 / 31). Self-check 122 of 122; the first measurement re-renders byte for byte; scripts and counts
+  (numbers only) in checks/compact_record/ (compact_r2.py, analyze_r2.py, never_full_r2.py; count.py --suffix, compact.py's classify()
+  option, defaults unchanged); both analyses rerun from there with the same figures. Older records of the kinds neither rule names: 352
+  got a line (ids, part names and the supervisor's labels only, no model text), 127 nothing (observations, reading-shows claims, repairs,
+  instruments, requests-only notes).
+  OPEN, for the operator: C (blocking) readings of an older run asked for in this turn hang on that run, so under the rules as given they
+  go into its card at once and the researcher never sees them (TOOL RESULTS says they are "in the LEDGER above"): 267 of 505 readings
+  (53%; 79 of r001). Measured alternatives, the same worst session: (c1) a reading stands by its own place (in full while after the cut,
+  nothing after): 31 / median 45; (c2) every record shown in full once, in the first request after it is written: 31 / median 48; c2 also
+  covers A (the first run of an experiment with 4 or more new runs becomes a card at once, never read in full: twice, s214 and s219) and B
+  (records in the cut's turn before its first kept run get a line or nothing without having been shown: 3-7 idea reviews a session and a
+  few others). D which kinds have an outcome is the worker's reading (refusal notes counted as a ruling; without them s217 about 32).
+  E drops stay in full (0-17 tokens a run). F the window has no limit in turns: a stress test giving every session the largest window of
+  any request (38,944, s215 turn 6, mostly readings) leaves the worst session at 25 with sentences (not the agreed measure).
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
