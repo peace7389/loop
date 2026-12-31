@@ -30,3 +30,4 @@ as a trial, apart from the scored sessions."
 
 | id | brief | started | model | ended | note |
 |---|---|---|---|---|---|
+| trial-compact-1 | long-cable-multi-flow-30 (30 simulations) | 2026-12-31 21:18:07 | Qwen/Qwen4-35B-A3B-FP8, GPU 7, port 18001 (both agents) | (running) | the build as reported ~21:00 (268041df): the supervisor cannot call detail (the operator's open choice); the supervisor's own texts are not compacted |
