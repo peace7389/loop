@@ -1051,6 +1051,16 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   checks/compact_trial/trial_scores.md, every column labelled "trial". Check: its blind input equals build_blind.py's for s223, s221, s219
   (PASS), and s223 read with the trial tree's harness equals the live one. trial_report.py gets the both-agree line (11bf0b58; on s224 it
   gives what was recorded by hand). Armed: score_trial.py trial-compact-1 --pid 3352919 (waits for the trial's end + 60 s, scores once).
+- **00:05-00:25 a gap found and closed [m]:** if item 3 happens, round 7's sessions run the -30 briefs, and no scorer took them: score_mf.py
+  scores only long-cable-multi-flow, score_f2.py only long-cable-explore, score_bb.py only the briefs in its list (all three leave the -30
+  sessions alone, so nothing would be mixed in, but nothing would score them either). Built checks/compact_record/score_30.py (main
+  f96936b5; choice 5): multi-flow-30 as score_mf.py scores multi-flow, explore-30 both ways as explore; blind_30/ and blind_30_bb/ outside
+  the repo, table checks/compact_record/scores_30.md labelled "-30, compact record". Checks PASS (--check: inputs equal build_blind.py's
+  and the stored ones, prompts differ only in the folder; end to end with a stand-in scorer in scratch folders; --watch). A new file
+  nothing imports, in a folder the branch does not change in that file; the branch changes none of the files it uses. So at the merge the
+  check "main's commits since 8f1a5429 touch no code" reads: only sessions/, the plan, logs, and this new scorer.
+  At round 7's start (item 3 only), after the merge: tmux score30 = `cd ~/project/checks/compact_record && python3 -I score_30.py --watch`.
+  When the trial ends: also compare score_30's multi-flow input of the trial (tree = the trial worktree) with score_trial.py's stored one.
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
