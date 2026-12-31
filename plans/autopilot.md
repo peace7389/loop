@@ -1040,6 +1040,17 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   0 times. F shortened nothing. Calls 73 (researcher 24: 1 cut, put right by a retry in the same turn; supervisor 49: none faulty).
   Beside s221 (14 simulations, no compact record): its researcher's largest 127,389 stored / about 120,213 first sent; its supervisor's
   60,672 stored. Item 3's conditions now: (a) holds, (b) holds so far (checked again at the decision point), (c) holds.
+- **~23:45 GO (the operator), verbatim:** "GO. When the trial ends: score its report with the multi-flow scorer and key, stored apart and
+  labelled "trial". Report how many simulations it reached, whether both agents agreed to finish, the supervisor's largest request, and
+  whether detail was ever used."
+- **23:50-00:05 done for it [m]:** on the trial branch (compact-record-trial, never merged): checks/compact_trial/score_trial.py (40a470d3):
+  score_mf.py's pieces (filing.json's scorer and settings, scorer_prompt_mf.txt with only the input's folder changed, KEY_multi_flow.md
+  read where it is, the verdict's checks); the blind input as build_blind.py builds it for a multi-flow report (all six points count,
+  beyond_brief right after the recommendation), read from the trial worktree's session with its harness and briefs; stored in
+  ~/research/tools/autopilot/blind_trial/ (never blind/, blind_f2/, blind_mf/, counts.jsonl or mf_scores.md), table
+  checks/compact_trial/trial_scores.md, every column labelled "trial". Check: its blind input equals build_blind.py's for s223, s221, s219
+  (PASS), and s223 read with the trial tree's harness equals the live one. trial_report.py gets the both-agree line (11bf0b58; on s224 it
+  gives what was recorded by hand). Armed: score_trial.py trial-compact-1 --pid 3352919 (waits for the trial's end + 60 s, scores once).
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
