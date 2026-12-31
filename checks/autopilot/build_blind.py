@@ -40,6 +40,12 @@ for sid in sids:
             v = list(v or []) + list(rep.get("settled_by_another_test") or [])   # the researcher's own lines the harness moved
         if v not in (None, "", [], {}):
             mine[k] = v
+    if meta.get("brief") == "long-cable-multi-flow" and rep.get("beyond_brief") not in (None, []):
+        # 2026-12-31: the fixed settings the researcher recommends changing stand in the report beside the recommendation (the harness
+        # refuses them inside it), and the key's point 5 asks whether the recommended setting was run: shown right after it; this brief only
+        items = list(mine.items())
+        at = next((i + 1 for i, (k, _) in enumerate(items) if k == "recommendation"), len(items))
+        mine = dict(items[:at] + [("beyond_brief", rep["beyond_brief"])] + items[at:])
     ideas = [{"id": i["id"], "standing": i["standing"], "the result it explains": i.get("result"), "the guess": i.get("guess"),
               "standing in words": (i.get("says") or "")[:400]} for i in loop.idea_list(led, final=True)]
     if meta.get("brief") == "long-cable-length":   # the hold-out: its own checklist of 7

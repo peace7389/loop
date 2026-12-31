@@ -697,6 +697,20 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   the key changed; still 644); s217 and s219 stay partly; s215 stays as scored. (3) recorded above. (2) the build worker (its own
   context) measures again with choices 1 and 3 as given, every other choice as before; the 28 is checked on the worst session's fit with
   the researcher's sentences on the cards (the lower of the two figures; decided for the operator, to confirm).
+- **17:17 THE OPERATOR, verbatim:** "GO. Two confirmations.
+  1. s215 stays "no" on point 5. When a report recommends a setting it never ran, "no" applies, even if another of its runs was above 0.5.
+  2. Yes: judge the 28 on the worst session with the researcher's sentences on the cards."
+- **17:17 done:** (1) s215 stays no; the operator's sentence added word for word to KEY_multi_flow.md under point 5's grades (the scorer
+  reads only the key, so later sessions are scored by it; nothing else changed). (2) recorded; the 28 is judged so.
+  FOUND while checking s217 against the rule [m]: the blind input leaves out the report's "beyond_brief" (with change_fixed the fixed
+  settings the researcher recommends changing stand there, beside "recommendation"; the harness refuses them inside it). s217's
+  recommendation (ecmp, dctcp) + its beyond_brief (reorderPkts 8192) is exactly its 0.582 run (S18), so the rule does not touch it: partly
+  as decided; its scorer had not seen the beyond_brief ("although it leaves out reorderPkts"). FIXED for multi-flow only
+  (decided for the operator, to confirm): build_blind.py shows a multi-flow report's beyond_brief right after its recommendation;
+  scorer_prompt_mf.txt says what it is. Checked: rebuilt into scratch, s215, s219 and s220 (explore, with a beyond_brief) byte for byte
+  the same, s217 only gains its beyond_brief. NOT CHANGED, the operator's: the other briefs' blind inputs also leave it out: 40
+  compare-3 reports (s089-s210), 10 hold-out reports (s106-s205) and 2 explore reports (s214, s220) had a beyond_brief their scorers did
+  not see; whether that changed any of those scores is not checked.
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three

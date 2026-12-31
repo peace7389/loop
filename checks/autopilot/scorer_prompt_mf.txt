@@ -1,6 +1,6 @@
 You are scoring one research report against an answer key. Read exactly two files, each in full, and nothing else:
 - /home/chunguck.kim/research/tools/autopilot/blind/KEY_multi_flow.md : the answer key (six points, with what counts as yes, partly and no) and the scoring rules.
-- /home/chunguck.kim/research/tools/autopilot/blind_mf/R###.json : "report" = what the researcher wrote in the final report; "ideas (b)" = the researcher's ideas with their standing; "key points that count" = which points the session ran.
+- /home/chunguck.kim/research/tools/autopilot/blind_mf/R###.json : "report" = what the researcher wrote in the final report (its "beyond_brief", if there is one: the fixed settings the researcher recommends changing, beside "recommendation"); "ideas (b)" = the researcher's ideas with their standing; "key points that count" = which points the session ran.
 
 Do not open, list or search any other file or folder, and run no other command. You know nothing about who wrote the report or how; judge only what is written.
 
