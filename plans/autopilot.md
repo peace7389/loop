@@ -511,6 +511,15 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   ROUND 1 RUNNING: s215 long-cable-multi-flow (pid 1621749, started 01:12:52) and s216 long-cable-explore (pid 1621956, 01:13:00), both
   with flags.both_agree true, arm supervised, ideas on; committers snap-s215, snap-s216; waiters wait.sh per session. When BOTH have
   ended: C and D (checks/model_trial/look_c.sh: Muse, then Qwen4, each 45 min at most; then Flash-Next back) in the gap, then round 2.**
+- **04:47 s215 ENDED (round 1, multi-flow, all [m]): all 14 simulations used, report given in the last turn, 13 turns, 3 h 34 min. Both-agree:
+  "not agreed": the supervisor said no at the end with no simulation left, so the report was accepted without its agreement (ledger AG1;
+  in turn 9, with 3 of 14 left, it had listed 5 things still missing, SM1). 72 calls (researcher 24, supervisor 48), all Flash-Next; 71
+  ended normally, 1 cut at its writing limit (turn 4, researcher, 32,000 written, 419 s), its retry in the same turn ended normally
+  (18,218). Largest request 112,049 tokens (the 55: median 95,693, 75,911-116,145), none cut at the window. Beside the 55's medians
+  (checks/explore_counts/beside_55.py s215): turns 13 (11), simulations 14 (12), findings 19 (21), open at the end 15 (16), closed by an
+  idea 3 (1), ideas tested 8 (7), readings shown 6 (5), settings changed 9 (7), numeric settings at both ends 2 (1), probe series 7 (2),
+  instruments without an error 2 (0). Not scored: no key for multi-flow (decided item 6). Committed and pushed by snap-s215 (247552b4).
+  s216 still running (turn 12 at 04:44); C and D wait until it ends.**
 - **THE NIGHT'S SEQUENCE (my plan under the advance GO; where it stands is in the lines below it):**
   1. s214 ends (waiter wait.sh) -> A: `python3 -I checks/explore_counts/beside_55.py s214`, its score from f2score (checks/explore_sessions/f2_scores.md).
   2. B on Flash-Next: `python3 -I checks/model_trial/together.py 2 checks/model_trial/together/flash-next`, then `3 ...`, then `6 ... 2`.
