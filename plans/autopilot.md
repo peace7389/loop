@@ -670,6 +670,19 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   The worker's scripts and counts (numbers only, no request or answer text; the longest string in its JSON is 29 characters) copied to
   checks/compact_record/ (common.py finds harness/ beside itself: the live tree's, identical to the worktree's); analyze.py reruns there
   with the same figures. The worktree itself is left as it is (removing it is a deletion: the operator's).
+  Side finding [m]: three stored largest requests were already over 99,072 (s215 112,049; s217 112,538; s218 102,469); s217's call 101
+  was cut by the window (finish "length" at 18,534 = 131,072 - 112,538).
+  THE TEN CHOICES THE RULES LEAVE OPEN (the worker's, for the operator): (1) "the last 3 simulations" = the last 3 simulation records,
+  reused ones included (then 6 of 7 largest requests kept only 0-1 new runs in full), or the last 3 new runs; (2) checks, verdicts and
+  test looks went into the card with the simulations as "reviews"; (3) kept in full although neither a simulation nor rule 5 names them:
+  the supervisor's reviews of ideas, shown-by-reading claims and answers, design reviews of tests never run, harness notes not tied to a
+  simulation, the researcher's observations, instruments and readings, malformed answers, close/park reviews: they grow about as much as
+  the rule-5 parts and DECIDE WHETHER 25 FIT; (4) ideas appear twice (cut short in the head's IDEAS list, in full as records): both kept;
+  (5) readings keep today's forms (in full up to 40,000 characters in all): the last-3 block varies 6k-30k tokens, a cap is possible;
+  (6) cards carry no S/E/T/C ids (S and E ids: 3-5 tokens a card); (7) a card stands where its evidence record stood, one legend line at
+  the top; (8) card text: column 1 dropped, column 2 = run id + experiment id, compared with r001, a reused simulation "rNNN XN|reused";
+  (9) the 400-character allowance was measured on the researcher's own observation text (about 2.5 characters a token); (10) the head's
+  COMPARED list kept as it is.
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
