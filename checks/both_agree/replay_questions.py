@@ -5,7 +5,8 @@ states (a replay, no session)"). Two steps:
                         4 or fewer simulations left, and for (b) agree_to_end, at the stored final report, is kept (--requests) in
                         OUT/requests.jsonl, exactly as it would be sent. Printed: the sizes (characters measured; tokens estimated from the
                         same sessions' stored supervisor calls: their tokens read over their characters).
-  send OUT              each kept request sent to the model server (whatever model it serves) through the harness's own loop.ask(), one at a
+  send OUT              each kept request sent to the model server (whatever model it serves; REPLAY_API=URL for another server than
+                        port 18000) through the harness's own loop.ask(), one at a
                         time, with the instructions, request, answer form, draft, temperature and most tokens the loop gave it. Kept per
                         request in OUT/results.json: tokens read and written, the part before the answer's tokens (a count), how it ended,
                         seconds, whether the harness can use the answer (loop.missing_lines / loop.agree_of: the harness's own readers), its
@@ -17,7 +18,7 @@ the harness and none was cut at its limit.
     python3 -I replay_questions.py build OUT [SID,SID,...] [--tree TREE] | send OUT [--tree TREE] | table OUT
   --tree TREE   the tree whose harness builds and sends the requests (its harness/ and checks/after_s116/crash_replay.py); default: the tree
                 that holds this file. Build and send with the same tree."""
-import json, subprocess, sys, time
+import json, os, subprocess, sys, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -80,6 +81,8 @@ def build(out, sids):
 def send(out):
     sys.path.insert(0, str(TREE / "harness"))
     import loop, requests
+    # REPLAY_API: another model server than the harness's own (12-31 ~20:00: Muse on GPU 7, port 18001, beside the sessions' 18000)
+    loop.API = os.environ.get("REPLAY_API") or loop.API
     reqs = [json.loads(x) for x in (out / "requests.jsonl").read_text().splitlines() if x.strip()]
     served = requests.get(loop.API + "/models", timeout=20).json()["data"][0]["id"]
     loop.LOCAL["model"] = served

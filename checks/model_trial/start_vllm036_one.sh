@@ -17,7 +17,9 @@ esac
 # it transformers gives a generic tokenizer and vLLM 0.36.0's qwen4 mode refuses every chat request ("requires native chat encoding").
 EXTRA=()
 case "$MODEL" in
-  meta-models/Muse-Glimmer-1.5-30B) PARSER=muse_glimmer ;;
+  meta-models/Muse-Glimmer-1.5-30B) PARSER=muse_glimmer
+    # MUSE_PARSER=plugin (12-31 ~20:00, round 6): the repaired plugin parser in place of muse_glimmer, as start_muse_try.sh plugin
+    if [ "${MUSE_PARSER:-}" = plugin ]; then PARSER=muse_answer; EXTRA=(--reasoning-parser-plugin "$(cd "$(dirname "$0")" && pwd)/muse_answer_parser.py"); fi ;;
   Qwen/Qwen4-35B-A3B-FP8) PARSER=qwen4; EXTRA=(--trust-remote-code) ;;
   *) echo "only the two untested models" >&2; exit 1 ;;
 esac

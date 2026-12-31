@@ -882,6 +882,27 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 - **19:58 A STARTED:** a build worker in its own worktree, branch compact-record (from main), with the decisions of 14:46, 17:07, 17:17,
   17:36 and part A above; checks: switch off byte for byte on the stored sessions, tests for 1-4, C, D, F, the new supervisor question in
   a replay (at most 8 requests, one at a time, to Qwen4 on port 18000), and a proposed pre-merge check written, not run. No merge, no push.
+- **~20:00 THE OPERATOR (a bare paste), verbatim:** "GO. Round 6 is Muse's first pair. No harness change. Do not start round 6 until step 1
+  is done. 1. Now, on GPU 7 and port 18001: Muse with the repaired plugin; replay the both-agree questions as you did for Qwen4. At least 15
+  of 16 usable answers is enough. 2. When s224 has ended and is scored, and step 1 passed: serve Muse with the repaired plugin on port 18000
+  and start the same pair as rounds 4 and 5 (long-cable-multi-flow and long-cable-explore, both-agree on, nothing else changed). 3. If step 1
+  fails: give me the faulty answers and start round 6 on Qwen4 as before. 4. The compact-record worker's replay to Qwen4: run it before the
+  switch if it is ready, otherwise let it wait until Qwen4 serves again. Tell me which happened."
+- **20:04-20:06 done (all [m]):** (a) checks/two_sessions/STOP made 20:04 (lanes.py, --model Qwen4, would have started round 6 on Qwen4 60 s
+  after s224's end; with STOP it exits; s224 is left to end); a line says so in lanes.log. (b) tmux guard4 stopped 20:05 (my program): it
+  watches only Qwen4 sessions, and on a failed s224 its fallback would stop Qwen4, take GPU 7 from step 1 (after 25 min) and start Flash-Next,
+  against this GO; s224 is judged by hand when its waiter fires (decided for the operator, to confirm). (c) The worker told (message): its
+  replay goes to port 18000 only while /v1/models lists Qwen4; it stops at a hold file I make before the switch
+  (scratch compact_replay.hold) and keeps a state file (scratch compact_replay.state). (d) Step 1 started 20:06:26:
+  checks/model_trial/muse_both_agree.sh: start_muse_try.sh plugin (GPU 7, port 18001), Qwen4's 16 requests of 14:32 copied unchanged
+  (round4/replay_q/requests.jsonl -> /research/silbmark/chunguck.kim/tools/round6/replay_q_muse), replay_questions.py send with REPLAY_API
+  (new: the same one-line override as replay_calls.py; a check script, not the harness), one at a time, at most 90 min, then the table.
+  (e) For step 2, prepared not started: start_vllm036_one.sh takes MUSE_PARSER=plugin (the repaired plugin in place of muse_glimmer; the line
+  otherwise the look's; dry run shown). Step 2 = hold file, the worker's replay finished or held, Qwen4 stopped (tmux vllm), Muse
+  (MUSE_PARSER=plugin start_vllm036_one.sh meta-models/Muse-Glimmer-1.5-30B 6) in tmux vllm on GPU 6, port 18000, my STOP removed, lanes.py
+  long-cable-multi-flow long-cable-explore --mode both --first --model meta-models/Muse-Glimmer-1.5-30B --on both_agree in tmux lanes.
+  Estimate [e, not measured]: Qwen4's sessions wrote 0.76-1.09 M tokens each (s221-s223); Muse writes 26.4 tokens/s and wrote about half as
+  many tokens per answer in its replays, so a Muse session may take some 4-8 h.
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
