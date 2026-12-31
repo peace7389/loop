@@ -533,6 +533,12 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   both ends 3 (1). Committed and pushed by snap-s216 (279ed4bc). Score: f2score began 05:10:54. ROUND 1 OVER.**
 - **05:10 THE GAP: C and D running (checks/model_trial/look_c.sh, background; log checks/model_trial/look_c.log): Flash-Next stopped
   05:10:47, GPUs 6 and 7 empty 05:11:06, Muse-Glimmer loading on GPU 6; then Qwen4; then Flash-Next back. Then the table and round 2.**
+  Prepared (05:20, not run yet): `python3 -I checks/model_trial/look_table.py` (the table -> look_table.md, and round 2's model by the
+  GO's rule, with MODEL=...); `bash checks/model_trial/round2.sh start MODEL` (idle check, server stopped, MODEL on GPU 6 as in the look,
+  room by vLLM's "Maximum concurrency" (item 8), explore first, multi-flow beside it at 2.0 or more; not served -> Flash-Next back, exit 2),
+  `round2.sh second MODEL` (multi-flow after explore, one at a time), `round2.sh flashnext` (boot.sh's exact line). Then a wait.sh waiter
+  per session (sid and pid: the newest rows of checks/explore_sessions/started.jsonl). After round 2: flashnext, then in tmux
+  `python3 -I checks/two_sessions/lanes.py long-cable-multi-flow long-cable-explore --mode both --first --on both_agree`.
 - **THE NIGHT'S SEQUENCE (my plan under the advance GO; where it stands is in the lines below it):**
   1. s214 ends (waiter wait.sh) -> A: `python3 -I checks/explore_counts/beside_55.py s214`, its score from f2score (checks/explore_sessions/f2_scores.md).
   2. B on Flash-Next: `python3 -I checks/model_trial/together.py 2 checks/model_trial/together/flash-next`, then `3 ...`, then `6 ... 2`.
