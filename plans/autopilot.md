@@ -903,6 +903,27 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   long-cable-multi-flow long-cable-explore --mode both --first --model meta-models/Muse-Glimmer-1.5-30B --on both_agree in tmux lanes.
   Estimate [e, not measured]: Qwen4's sessions wrote 0.76-1.09 M tokens each (s221-s223); Muse writes 26.4 tokens/s and wrote about half as
   many tokens per answer in its replays, so a Muse session may take some 4-8 h.
+- **~20:30 THE OPERATOR (a bare paste), verbatim:** "GO. Report only, change nothing in the harness. 1. After the first two turns of each
+  Muse session, tell me the measured minutes per turn and your estimate of the session's length. 2. GPU 7 is idle while Muse's pair runs on
+  GPU 6. Tell me how the compact record's first trial session could run at the same time against Qwen4 on GPU 7 (port 18001), from its
+  branch and not from the live tree, and exactly what change that needs. The worker's replay may use that server too. Plan only; build
+  nothing for it until I say."
+- **~20:40 THE OPERATOR (a bare paste, in place of the one above), verbatim:** "GO. 1. After the first two turns of each Muse session, tell
+  me the measured minutes per turn and your estimate of the session's length. 2. GPU 7 is idle while Muse's pair runs on GPU 6. When the
+  compact-record build has passed its own checks, run its first trial session there, against Qwen4 on GPU 7 (port 18001), from its branch.
+  The worker's replay may use that server too. You may make the change this needs without asking me, if all of this holds: it is only in
+  the branch's copy, the live tree and Muse's sessions are untouched, and the trial is stored and labelled as a trial, apart from the scored
+  sessions. If any of that does not hold, change nothing and show me the plan first."
+- **20:34 s224 ENDED (judged by hand, guard4 being stopped):** all 14 simulations used, report given in the last turn, 14 turns, 171 min, no
+  Traceback in its log, report.json 69,601 bytes. 76 calls (researcher 28, supervisor 48); researcher faulty 2 (1 refused, 1 cut at the
+  window), both put right by a retry in the same turn; supervisor 0. Largest researcher request 103,755 (the 55: 95,693, 75,911-116,145).
+  Both-agree: still_missing at turn 8 (4 of 14 left), agreement at turn 14 "no", both usable. Beside the 55: findings 26, open 24, closed
+  by an idea 2; ideas tested 5, not tested 13, given up 12, shown by a reading 2; settings changed 7. **f2score 20:41: 3.0 of 5 (with b
+  3.0)**: partly, partly, yes, yes, no (the 55: 2.62, sd 0.70). Round 5 complete: s223 3.0 (with b 3.5), s224 3.0 (with b 3.0).
+- **20:45 for item 1:** checks/two_sessions/turn2_watch.py SID PID (reads only started.jsonl and record types and times of the ledger):
+  waits for turn 3's "turn" record, then prints set-up + baseline, turn 1 and turn 2 in minutes and an estimate = minutes to the end of
+  turn 2 / the share the first two turns took of s215-s224 (median 0.18, range 0.14-0.26). Tried on s223/s224 (inside their own reference
+  set): 1.8 h (1.3-2.5) against 2.1 h run; 3.3 h (2.3-4.4) against 2.9 h run.
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
