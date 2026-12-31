@@ -1,0 +1,8 @@
+{
+ "checked_by": "jsonschema Draft202012 (vLLM 0.36.0 venv), form_check_full.py",
+ "calls": {
+  "s171/80": "not JSON",
+  "s182/71": "not JSON",
+  "s182/72": "not JSON"
+ }
+}

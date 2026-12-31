@@ -17,6 +17,11 @@ TREE = ("surprise", "tree", "prediction", "lesson", "compared", "recommendation"
 #   each setting gave and its records, which the harness writes into it from the records (decision 3a); a report without it is as before
 HOLD = ("gradual loss", "steep fall and resends", "reordering past the buffer", "a rule for where resends begin", "the rule tested",
         "adaptive_short", "no unmeasured cause")
+# long-cable-multi-flow (2026-12-31, the operator's key KEY_multi_flow.md beside KEY.md: "six points, each graded yes, partly or no"): every
+# point counts (no point of that key depends on a setting having been run; its own grades say what a run must show); the key's headings
+MULTI_FLOW = ("The size of the difference", "The cause: packets are dropped because the headroom is too small for the long cable",
+              "More flows per server is what turns a moderate loss into a collapse", "The dial (how many servers take the cross-site flows)",
+              "The best settings at 1,000 km, with the switch memory as it is", "What still limits goodput at the best setting")
 scr, sids = sys.argv[1], sys.argv[2:]
 loop, tools, rdma = setup(scr)
 mp = json.loads((OUT / "map.json").read_text()) if (OUT / "map.json").is_file() else {}
@@ -40,6 +45,8 @@ for sid in sids:
     if meta.get("brief") == "long-cable-length":   # the hold-out: its own checklist of 7
         short = any((r["body"].get("params") or {}).get("routing") == "adaptive_short" for r in led if r.get("type") == "simulation")
         counts = {f"{i} {n}": (short if i == 6 else True) for i, n in enumerate(HOLD, 1)}
+    elif meta.get("brief") == "long-cable-multi-flow":   # its own key of 6, every point counts
+        counts = {f"{i} {n}": True for i, n in enumerate(MULTI_FLOW, 1)}
     else:
         cmp = json.loads(subprocess.run(["/home/chunguck.kim/miniforge3/bin/python3", "-I", "/home/chunguck.kim/project/checks/baseline/compare.py", sid],
                                         capture_output=True, text=True, env={"HOME": "/home/chunguck.kim"}).stdout.splitlines()[0])

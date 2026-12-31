@@ -626,6 +626,38 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   tries on GPU 7 (muse_tries.sh hf plugin inreason: a, d, b; c left out). The compact record: a build worker in its own worktree measures
   first (re-render s214-s220 with rules 1, 2, 5; tokens with the Flash-Next and Qwen4 tokenizers), builds nothing until the numbers are
   reported; at fewer than 25 simulations it stops.
+- **14:52-15:14 MUSE'S TRIES (B.2; muse_tries.sh, GPU 7, port 18001; rows in checks/model_trial/look_table.md; all [m]):** the first start
+  (14:52) failed at once three times: start_muse_try.sh had no execute bit (exec failed); fixed (chmod +x), run again 14:54.
+  Try 1 = a (--reasoning-parser hf): ready after 141 s; reasoning KEPT (2,173 / 1,758 / 1,598 tokens before the answer, as in r2), but all
+  three ANSWERS EMPTY (0 characters; 4,069 / 2,461 / 2,383 written; not JSON): the hf parser handed back no answer. 0 of 3 valid.
+  Try 2 = d (the plugin muse_answer_parser.py, only in the Muse server on GPU 7): ready after 91 s; reasoning KEPT (2,173 / 1,758 / 1,598
+  tokens, the same as r2 and try 1); ALL THREE VALID: JSON, no required field missing, the full check holds (answers 5,988 / 1,964 / 2,254
+  characters; 4,056 / 2,472 / 2,391 written; 243 / 179 / 149 s); reading 3,606 tokens/s, writing 17.2 (try 1: 26.4; r2: 25.7). Stopped
+  there (the first try with three valid answers); b (enable_in_reasoning) not run, c left out at the operator's word. B.3 not needed.
+- **~15:00 THE OPERATOR (a bare paste after the key's text), verbatim:** "GO. This is the answer key for long-cable-multi-flow, six points,
+  each graded yes, partly or no. Put it where no session's tools reach, as the other key is kept. Then score s215, s217 and s219 blind with
+  it, the same way s218 was scored, and report the points and the score of each. Use it for every later session on this brief. Do not
+  change its wording; if a point cannot be graded as written, tell me which and why. [paste the text of "multi-flow answer key draft.md"
+  here]" (the key's text: the paste just before it, "# Answer key for long-cable-multi-flow: draft 2 (complete)").
+- **16:00 the key stored and scoring set up (all [m] unless marked):** the key word for word in
+  /home/chunguck.kim/research/tools/autopilot/blind/KEY_multi_flow.md (beside KEY.md, outside the repo, mode 644 as KEY.md; 145 lines).
+  Scored the way s218 was (score_f2.py's pieces): checks/keys/multi-flow/score_mf.py (blind inputs and verdicts in
+  /home/chunguck.kim/research/tools/autopilot/blind_mf), checks/autopilot/scorer_prompt_mf.txt (scorer_prompt_main.txt with only the key's
+  file, the input's folder and "six" for "five"), build_blind.py: for long-cable-multi-flow every one of the six points counts (the key
+  ties no point to a setting having been run; its grades say what a run must show) [decided for the operator, to confirm]. The key's
+  figures checked against the two reports: its goodput figures are the reports' 100-300 ms columns; the drop counts are there too [m].
+  Gradeable as written [r]; one caution: sessions may set simTimeMs 100-1000, and a figure over another window can differ from the key's
+  100-300 ms figure by more than 0.05 for the same settings (go_back_n alone: 0.479 over 100-300 ms, 0.620 over 100-600 ms [m]); s215, s217
+  and s219 ran every simulation at 300 ms from 100 ms [m], so not for them. s215 scoring started 16:04.
+- **~15:10 THE COMPACT RECORD: MEASURED, AND STOPPED (the operator's rule: "If fewer than 25 fit, stop and tell me"):** the build worker
+  (worktree .claude/worktrees/agent-a976b6bdd53698036, branch worktree-agent-a976b6bdd53698036, scripts checks/compact_record/; nothing of
+  the harness changed, nothing committed there) re-rendered s214-s220 with rules 1, 2, 5. Today's code reproduces all 122 researcher
+  requests byte for byte [m]; Flash-Next token counts equal usage.prompt_tokens in all 79 calls without a cut-off thought [m]; Qwen4 counts
+  the same text identically (its template 25 tokens shorter) [m]. Fits in 99,072 tokens: lowest 22 (s217), median 34 with no sentences;
+  21 / 31 with 400-character sentences per card. A card: 62-77 tokens (with sentences 219-237). What decides it: the parts kept in full
+  grow 1,648-3,250 tokens a simulation; the rule-5 parts (findings, ideas, idea records, hypotheses) 760-1,512 of it, and parts the rules
+  do not name about as much (the supervisor's reviews of ideas 364-832, harness notes 185-534, observations 117-254, ...). If only the
+  rule-5 parts grew: lowest 31 (28), median 63 (53) [estimate]. Choices the rules do not settle: in the report; nothing built.
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three

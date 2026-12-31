@@ -1,0 +1,47 @@
+14:52:16 try 1 (hf): starting on GPU 7, port 18001
+14:52:26 try 1 (hf): DID NOT START (0 min; )
+14:52:27 GPU 7 empty
+14:52:27 try 2 (plugin): starting on GPU 7, port 18001
+14:52:37 try 2 (plugin): DID NOT START (0 min; )
+14:52:37 GPU 7 empty
+14:52:37 try 3 (inreason): starting on GPU 7, port 18001
+14:52:47 try 3 (inreason): DID NOT START (0 min; )
+14:52:47 GPU 7 empty
+14:52:47 === no try gave three valid answers
+14:54:14 (the three DID NOT START lines of 14:52: start_muse_try.sh had no execute bit, so exec failed at once; fixed, the tries run again)
+14:54:14 === Muse's tries: hf plugin inreason
+14:54:15 try 1 (hf): starting on GPU 7, port 18001
+14:56:36 try 1 (hf): ready after 141 s, serving: meta-models/Muse-Glimmer-1.5-30B 131072; the three calls, one at a time, at most 20 min
+the model server at http://127.0.0.1:18001/v1 serves meta-models/Muse-Glimmer-1.5-30B
+s171/80: 179.6 s, read 88248, written 4069, ended stop, JSON False, form not JSON
+s182/71: 119.8 s, read 94068, written 2461, ended stop, JSON False, form not JSON
+s182/72: 90.7 s, read 94068, written 2383, ended stop, JSON False, form not JSON
+call      agent      step    | today's model:    read written ended       s | replayed: read written ended s JSON form | why picked
+s171/80   researcher reply   |                 104661   26411 length  321.2 |   88248    4069 stop    179.6 False not JSON | ended at exactly 131,072
+s182/71   researcher reply   |                 115184   15888 length  199.5 |   94068    2461 stop    119.8 False not JSON | ended at exactly 131,072
+s182/72   researcher reply   |                 115184   15888 length  187.7 |   94068    2383 stop     90.7 False not JSON | ended at exactly 131,072
+15:03:06 try 1 (hf): replay exit 0 (ended)
+15:03:08 GPU 7 empty
+s171/80: not JSON
+s182/71: not JSON
+s182/72: not JSON
+valid 0 of 3
+15:03:08 try 1 (hf): valid (the full check holds) 0 3
+15:03:08 try 2 (plugin): starting on GPU 7, port 18001
+15:04:39 try 2 (plugin): ready after 91 s, serving: meta-models/Muse-Glimmer-1.5-30B 131072; the three calls, one at a time, at most 20 min
+the model server at http://127.0.0.1:18001/v1 serves meta-models/Muse-Glimmer-1.5-30B
+s171/80: 243.4 s, read 88248, written 4056, ended stop, JSON True, form no full check (jsonschema not installed)
+s182/71: 179.4 s, read 94068, written 2472, ended stop, JSON True, form no full check (jsonschema not installed)
+s182/72: 149.0 s, read 94068, written 2391, ended stop, JSON True, form no full check (jsonschema not installed)
+call      agent      step    | today's model:    read written ended       s | replayed: read written ended s JSON form | why picked
+s171/80   researcher reply   |                 104661   26411 length  321.2 |   88248    4056 stop    243.4 True  no full check (jsonschema no | ended at exactly 131,072
+s182/71   researcher reply   |                 115184   15888 length  199.5 |   94068    2472 stop    179.4 True  no full check (jsonschema no | ended at exactly 131,072
+s182/72   researcher reply   |                 115184   15888 length  187.7 |   94068    2391 stop    149.0 True  no full check (jsonschema no | ended at exactly 131,072
+15:14:12 try 2 (plugin): replay exit 0 (ended)
+15:14:13 GPU 7 empty
+s171/80: holds
+s182/71: holds
+s182/72: holds
+valid 3 of 3
+15:14:14 try 2 (plugin): valid (the full check holds) 3 3
+15:14:14 === three valid answers with try 2 (plugin): nothing more tried

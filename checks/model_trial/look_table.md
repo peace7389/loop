@@ -9,6 +9,8 @@
 | Qwen4-35B-A3B-FP8 (one GPU, vLLM 0.36.0) | yes, ready after 6 min 13 s | REFUSED by the server: The qwen4 tokenizer mode requires native chat encoding. (parameter=tokenizer_mode) | REFUSED by the server: The qwen4 tokenizer mode requires native chat encoding. (parameter=tokenizer_mode) | REFUSED by the server: The qwen4 tokenizer mode requires native chat encoding. (parameter=tokenizer_mode) | - | - | 9.99 (1,309,741 tokens) |
 | Muse-Glimmer-1.5-30B, again (12-31, r2: the same server line and calls; answers, missing fields and the size before the answer kept) (one GPU, vLLM 0.36.0) | yes, ready after 8 min 55 s | not valid (JSON True, fields False; stop, 4,129 written, 184 s; before the answer 7,970 characters, 2,173 tokens) | not valid (JSON True, fields False; stop, 2,409 written, 122 s; before the answer 6,668 characters, 1,758 tokens) | not valid (JSON True, fields False; stop, 2,349 written, 93 s; before the answer 6,344 characters, 1,598 tokens) | 3,624 | 25.7 | 8.78 (1,151,236 tokens) |
 | Qwen4-35B-A3B-FP8, again (12-31, r2: served with --trust-remote-code, the one change) (one GPU, vLLM 0.36.0) | yes, ready after 4 min 53 s | valid (7,899 written, 70 s; before the answer 12,028 characters, 4,295 tokens) | cut at 15,913 written (length, 122 s; before the answer 46,137 characters, 14,532 tokens) | valid (8,033 written, 56 s; before the answer 12,867 characters, 4,449 tokens) | 9,021 | 142.8 | 10.91 (1,430,054 tokens) |
+| Muse-Glimmer-1.5-30B, try 1 (12-31, B: --reasoning-parser hf in place of muse_glimmer; GPU 7) (one GPU, vLLM 0.36.0) | yes, ready after 2 min 21 s | not valid (empty; stop, 4,069 written, 180 s; before the answer 7,970 characters, 2,173 tokens); full check: not JSON; REASONING KEPT | not valid (empty; stop, 2,461 written, 120 s; before the answer 6,668 characters, 1,758 tokens); full check: not JSON; REASONING KEPT | not valid (empty; stop, 2,383 written, 91 s; before the answer 6,344 characters, 1,598 tokens); full check: not JSON; REASONING KEPT | 3,622 | 26.4 | 8.78 (1,151,236 tokens) |
+| Muse-Glimmer-1.5-30B, try 2 (12-31, B: --reasoning-parser-plugin muse_answer_parser.py --reasoning-parser muse_answer; GPU 7) (one GPU, vLLM 0.36.0) | yes, ready after 1 min 31 s | valid (4,056 written, 243 s; before the answer 7,970 characters, 2,173 tokens); full check: holds; REASONING KEPT | valid (2,472 written, 179 s; before the answer 6,668 characters, 1,758 tokens); full check: holds; REASONING KEPT | valid (2,391 written, 149 s; before the answer 6,344 characters, 1,598 tokens); full check: holds; REASONING KEPT | 3,606 | 17.2 | 8.78 (1,151,236 tokens) |
 
 All numbers measured [m] (from results.json, server.log, picks.json, results_2.json); "not split": no prefill and decode seconds were kept for those calls. The first look (05:10-05:45) kept no answers, so its missing fields cannot be listed; its "reasoning 0" is vLLM 0.36.0's count, which the muse_glimmer parser never makes (it returns 0 always); the r2 rows give the size of the part before the answer as the stream gave it.
 
@@ -19,6 +21,9 @@ Required fields missing in the r2 answers and in B's tries (top level, or list[i
 - Muse-Glimmer-1.5-30B, s182/72: shown_by_reading, instrument
 - Qwen4-35B-A3B-FP8, s171/80: none missing
 - Qwen4-35B-A3B-FP8, s182/72: none missing
+- Muse try 2 (plugin), s171/80: none missing
+- Muse try 2 (plugin), s182/71: none missing
+- Muse try 2 (plugin), s182/72: none missing
 
 The full check of the r2 answers and of B's tries against their answer form (form_check_full.json: jsonschema, where each fault is: the path, the rule broken; anyOf = matches none of its allowed shapes, type = the wrong type):
 
@@ -28,6 +33,12 @@ The full check of the r2 answers and of B's tries against their answer form (for
 - Qwen4-35B-A3B-FP8, s171/80: holds
 - Qwen4-35B-A3B-FP8, s182/71: not JSON
 - Qwen4-35B-A3B-FP8, s182/72: holds
+- Muse try 1 (hf), s171/80: not JSON
+- Muse try 1 (hf), s182/71: not JSON
+- Muse try 1 (hf), s182/72: not JSON
+- Muse try 2 (plugin), s171/80: holds
+- Muse try 2 (plugin), s182/71: holds
+- Muse try 2 (plugin), s182/72: holds
 
 Qwen4's s182/71 was cut AT THE WINDOW (115,159 read + 15,913 written = 131,072), as Flash-Next (stored) and Qwen3.8-27B were on the same call; its part before the answer was 14,532 tokens. Muse wrote exactly as many tokens in r2 as at 05:21 on each call (4,129, 2,409, 2,349); the server again reported 0 reasoning tokens for it, while the stream gave 2,173, 1,758 and 1,598 tokens before the answer.
 

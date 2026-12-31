@@ -30,7 +30,9 @@ TRIES = {"hf": "--reasoning-parser hf in place of muse_glimmer",
 def try_started(n, name):
     p = T / "muse_tries.log"
     st = "not tried"
-    for l in (p.read_text().splitlines() if p.is_file() else []):
+    lines = p.read_text().splitlines() if p.is_file() else []
+    heads = [k for k, l in enumerate(lines) if "=== Muse's tries" in l]
+    for l in lines[heads[-1]:] if heads else lines:   # the last run of muse_tries.sh only
         if f" try {n} ({name}): " not in l:
             continue
         m = re.search(r"ready after (\d+) s", l)
@@ -172,6 +174,8 @@ def main():
     for folder in sorted(T.glob("muse-glimmer-1.5-30b-t[0-9]-*")):
         n, name = folder.name.split("-t", 1)[1].split("-", 1)
         res, fcp = folder / "results.json", folder / "form_check_full.json"
+        if not res.is_file() and try_started(n, name) == "not tried":   # a folder of a run that never started it (14:52), not a try
+            continue
         kv, mc, at = room(folder.name)
         calls = by_call(json.loads(res.read_text())["calls"]) if res.is_file() else [None] * 3
         fc = json.loads(fcp.read_text())["calls"] if fcp.is_file() else {}

@@ -19,6 +19,7 @@ stop7() {
   for i in $(seq 180); do nvidia-smi --query-compute-apps=gpu_uuid --format=csv,noheader | grep -q "$G7" || { say "GPU 7 empty"; return 0; }; sleep 1; done
   say "GPU 7 still holds after 180 s"; return 1
 }
+say "=== Muse's tries: $*"
 n=0
 for try in "$@"; do
   n=$((n + 1)); out=$T/muse-glimmer-1.5-30b-t$n-$try
