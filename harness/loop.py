@@ -23,7 +23,8 @@ import requests
 import cards, decision_rules, instruments, network, picture, rdma, records, thinking_cut, tools
 
 ROOT = Path.home() / "project"
-H, OPERATOR, API = ROOT / "harness", ROOT / "checks/operator.jsonl", "http://127.0.0.1:18000/v1"
+# TRIAL ONLY (branch compact-record-trial, never merged): LOOP_API names another model server (the compact record's trial: Qwen4 on GPU 7)
+H, OPERATOR, API = ROOT / "harness", ROOT / "checks/operator.jsonl", os.environ.get("LOOP_API") or "http://127.0.0.1:18000/v1"
 LEDGER = SID = None  # the current session's ledger and id, set in main()
 CAP = 6000  # characters of any tool result or ledger body shown to the model
 TOLERANCE = 1.0  # per cent: two results closer than this count as equal. The brief's goal may state its own (goal.tolerance); main() puts that here.
