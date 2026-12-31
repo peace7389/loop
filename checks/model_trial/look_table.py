@@ -23,7 +23,7 @@ AGAIN = (("Muse-Glimmer-1.5-30B, again (12-31, r2: the same server line and call
 # B (the operator, 12-31 ~14:20): Muse made to keep the answer form, one server change per try (muse_tries.sh, GPU 7, port 18001)
 TRIES = {"hf": "--reasoning-parser hf in place of muse_glimmer",
          "inreason": "--structured-outputs-config '{\"enable_in_reasoning\": true}' added",
-         "noparser": "--reasoning-parser left out",
+         "noparser": "--reasoning-parser left out (not tried: the operator, 12-31 ~14:50, \"Leave c out\")",
          "plugin": "--reasoning-parser-plugin muse_answer_parser.py --reasoning-parser muse_answer"}
 
 
@@ -178,6 +178,7 @@ def main():
         rd, wr = speeds([c for c in calls if c and not c.get("error")]) if any(c and not c.get("error") for c in calls) else (None, None)
         label = f"Muse-Glimmer-1.5-30B, try {n} (12-31, B: {TRIES.get(name, name)}; GPU 7)"
         cells = [cell(c) + (f"; full check: {'holds' if fc.get(k) == 'holds' else fc[k].split(':')[0]}" if c and k in fc else "")
+                 + (("; REASONING KEPT" if (c.get("reasoning_chars") or 0) > 0 else "; NO REASONING") if c and not c.get("error") else "")
                  for k, c in zip(CALLS, calls)]
         rows.append((f"{label} (one GPU, vLLM 0.36.0)", try_started(n, name), cells, f"{rd:,.0f}" if rd else "-",
                      f"{wr:.1f}" if wr else "-", f"{mc:.2f} ({kv} tokens)" if mc is not None else "-"))

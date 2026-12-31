@@ -505,6 +505,9 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   findings 26 (21), open at the end 26 (16), closed by an idea 0 (1), ideas tested 8 (7), not tested 23 (10), given up 19 (6), readings shown 7
   (5), settings changed 8 (7), numeric at both ends 2 (1), probe series 3 (2), instruments without an error 0 (0). Not scored (no key for
   multi-flow). ROUND 2 OVER 10:26; the look again started 10:27 (Flash-Next stopped, Muse loading on GPU 6).**
+  CORRECTION (14:50, answer_faults.py s217, [m]): s217 also had turn 9 WITHOUT A USABLE ANSWER: two researcher answers refused by the
+  harness (the second after "YOUR ANSWER TO THIS TURN COULD NOT BE USED"; its experiment compared runs differing in more than one setting),
+  ledger record M1 (malformed). The 10:26 line counted only the 4 cut calls.
 - **10:27-11:05 THE LOOK AGAIN DONE (look_r2.log; checks/model_trial/look_table.md, new rows beside the old; all [m]):**
   Muse-Glimmer-1.5-30B (same server line and calls; ready after 535 s; 8.78 requests of 131,072): all three ended by themselves, JSON, NOT
   valid: each lacks shown_by_reading and instrument (no nested field missing); full check (jsonschema): 4, 3, 4 faults (the two missing, plus
