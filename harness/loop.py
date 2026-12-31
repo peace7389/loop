@@ -6514,9 +6514,10 @@ CARDS_ASK = ("\n\nCARDS: in cards, for each run whose results you read here for 
              "card: its result row and these sentences, as the supervisor checked them.")
 DETAIL_TOOL = ("detail(run_id): brings a run that stands as a card back in full in the LEDGER (its line, picture, readings and reviews) for one turn: "
                "the rest of this turn when the reply holds only requests, else the next turn. It costs no simulation.")
-READINGS_KEPT = (" A reading of a run stays in the ledger while the run stands in full, and leaves with it when the run becomes a card (detail(run_id) "
-                 "brings it back for one turn); another reading stays until it is older than the last {keep} new runs. One longer than {cap:,} characters is "
-                 "cut to that, and once the readings pass {room:,} characters in all the older long ones are shortened.")
+READINGS_KEPT = (" A reading of a run stays in the ledger while the run stands in full and leaves with it when the run becomes a card (a reading of a run "
+                 "that already stands as a card stays until you have answered with it in view); detail(run_id) brings a run back with its readings for one "
+                 "turn. Another reading stays until it is older than the last {keep} new runs. One longer than {cap:,} characters is cut to that, and once "
+                 "the readings pass {room:,} characters in all the older long ones are shortened.")
 CARD_ASK = ("A CARD TO CHECK, BEFORE ITS RUN LEAVES THE RESEARCHER'S WINDOW. The researcher's ledger keeps the last {keep} new runs in full; an older run "
             "is kept there only as a card: a result row the harness computes from the run's own files, and at most two sentences the researcher wrote when "
             "it read the run. Below are the card and the run in full, as the researcher's ledger has shown it. Check the card against the full results: is "
@@ -6615,7 +6616,13 @@ def compact_plan(P, turn, extra=()):
     new = [s for s in sims if not s["body"].get("same_as")]
     cut = min((pos[s["id"]] for s in new[-COMPACT_KEEP:]), default=0)
     newest = new[-1]["id"] if new else None
-    detail = {r["body"].get("run") for r in P if r["type"] == "result" and r["body"].get("tool") == "detail" and r["body"].get("for_turn") == turn and r["body"].get("run")}
+    views = [(i, r["turn"]) for i, r in enumerate(P) if r["type"] == "view"]
+    detail = set()   # rule 4 with C: a run brought back stays in full until an accepted answer has had it in view, and for the rest of that turn
+    for i, r in enumerate(P):
+        if r["type"] == "result" and r["body"].get("tool") == "detail" and r["body"].get("run"):
+            first = next((t for j, t in views if j > i), None)
+            if first is None or first == turn:
+                detail.add(r["body"]["run"])
     short, short_obs = set(), set()
     for r in P:
         c = (r.get("body") or {}).get("compact") if r["type"] == "note" and r.get("by") == "harness" else None
@@ -6963,7 +6970,7 @@ def compact_units(P, turn, extra=()):
 
 def sent_tokens(model, system, user, schema, draft, max_tokens):
     """F: a researcher request's tokens as it is sent (called(): its room line, one name), by the model server's tokenizer with the chat template;
-    a third of its characters when the model server cannot count."""
+    two fifths of its characters when the model server cannot count (s220's requests ran to 2.5-3.7 characters a token)."""
     s, u, _sent = named_call(system, user + room_text(model, system, draft, max_tokens), schema)
     body = {"model": LOCAL["model"], "messages": [{"role": "system", "content": s}, {"role": "user", "content": u}], "add_generation_prompt": True}
     if not draft:
@@ -6971,7 +6978,7 @@ def sent_tokens(model, system, user, schema, draft, max_tokens):
     try:
         return int(post(API.removesuffix("/v1") + "/tokenize", body, 300)["count"])
     except Exception:
-        return (len(s) + len(u)) // 3
+        return (len(s) + len(u)) * 2 // 5
 
 
 def compact_fit(model, brief, ledger, turn, user, text, count, log, ask_fn=None):
@@ -8355,12 +8362,11 @@ def main():
             if len(asked_for) > len(rq):   # what was not answered, and why (the coherence audit, 2026-11-22: they were dropped silently)
                 append(ledger, turn, "note", last, {"text": (f"requests are not answered in the last turns: {len(asked_for)} left unanswered" if mode not in (None, "free") else
                                                              f"only the first {len(rq)} requests of a reply are answered: {len(asked_for) - len(rq)} more were left unanswered ({', '.join(str(q.get('tool')) for q in asked_for[len(rq):])})")})
-            goes_on = COMPACT["on"] and mode in (None, "free") and stay < CONTINUES and not (ok["hypotheses"] or ok["drop"] or ok.get("shown") or ok["verdicts"] or ok["objections"] or ok["experiment"] is not None or ok["report"] is not None)
             for q in rq:  # each tool request and what came back are kept in the ledger (request: by the model; result: by the harness);
-                if COMPACT["on"] and q.get("tool") == "detail":   # --compact-record on: a run back in full for one turn (the rest of this one when the turn goes on, else the next)
+                if COMPACT["on"] and q.get("tool") == "detail":   # --compact-record on: a run back in full for one turn (compact_plan: the rest of this one when the turn goes on, else the next)
                     out, run = detail_answer(ledger, q)
                     qid = append(ledger, turn, "request", last, {"tool": "detail", "args": q.get("args") or {}})
-                    pending.append(append(ledger, turn, "result", qid, {"tool": "detail", "result": out, **({"run": run, "for_turn": turn if goes_on else turn + 1} if run else {})}))
+                    pending.append(append(ledger, turn, "result", qid, {"tool": "detail", "result": out, **({"run": run} if run else {})}))
                     continue
                 out = call(q)  # the result (a reading) stays in the ledger text of every later turn, and the supervisor is given it too
                 qid = append(ledger, turn, "request", last, {"tool": q.get("tool"), "args": q.get("args") or {}})
