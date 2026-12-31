@@ -1,0 +1,7 @@
+2026-12-31 16:05:36 s215: building the blind input, then one blind scorer (claude-opus-5-5, effort max)
+2026-12-31 16:09:13 s215: scored 2.5 of 6 (with b 2.5); 210.5 s; mf_scores.md rewritten
+2026-12-31 16:09:24 s217: building the blind input, then one blind scorer (claude-opus-5-5, effort max)
+2026-12-31 16:18:17 s217: scored 3.0 of 6 (with b 3.5); 528.7 s; mf_scores.md rewritten
+2026-12-31 16:18:17 s219: building the blind input, then one blind scorer (claude-opus-5-5, effort max)
+2026-12-31 16:21:53 s219: scored 3.0 of 6 (with b 3.0); 210.6 s; mf_scores.md rewritten
+2026-12-31 16:22:50 watching started.jsonl: each long-cable-multi-flow session is scored once, 60 s after its process ended

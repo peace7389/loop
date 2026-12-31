@@ -646,9 +646,18 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   file, the input's folder and "six" for "five"), build_blind.py: for long-cable-multi-flow every one of the six points counts (the key
   ties no point to a setting having been run; its grades say what a run must show) [decided for the operator, to confirm]. The key's
   figures checked against the two reports: its goodput figures are the reports' 100-300 ms columns; the drop counts are there too [m].
-  Gradeable as written [r]; one caution: sessions may set simTimeMs 100-1000, and a figure over another window can differ from the key's
-  100-300 ms figure by more than 0.05 for the same settings (go_back_n alone: 0.479 over 100-300 ms, 0.620 over 100-600 ms [m]); s215, s217
-  and s219 ran every simulation at 300 ms from 100 ms [m], so not for them. s215 scoring started 16:04.
+  (CORRECTED 16:25: I first wrote "gradeable as written"; the verdicts show one point that is not, see 16:22.) A caution for later
+  sessions: change_fixed lets a session set simTimeMs 100-1000 and measureFromMs, and a figure over another window can differ from the
+  key's figure for the same settings (go_back_n alone: 0.479 over 100-300 ms, 0.620 over 100-600 ms, report_brief.md [m]); s215, s217,
+  s219 and s221 (so far) ran every simulation at 300 ms from 100 ms [m]. headroom per_cable at 1,000 km is refused at the fixed bufferMb 6
+  (rdma.headroom_problems) [c]. s215 scoring started 16:04.
+- **16:22 THE THREE MULTI-FLOW REPORTS SCORED BLIND with KEY_multi_flow.md (claude-opus-5-5, effort max, 0 refused reads; verdicts in
+  blind_mf/scores, table checks/keys/multi-flow/mf_scores.md):** points 1-6, report only (with b where different):
+  s215 2.5 (2.5): partly, yes, no, partly, no, partly. s217 3.0 (3.5): partly (yes), yes, no, partly, partly, partly.
+  s219 3.0 (3.0): partly, yes, no, partly, partly, partly. Not graded as written: point 5 in s217 and s219: the key's three grades
+  leave open the case those two reports are in; both scorers chose partly (s219's says the key has no grade for it); told to the
+  operator, whose call it is. Cases of points 3, 4 and 6 that the grades also leave open did not occur in these three. tmux mfscore
+  (score_mf.py --watch) scores every later multi-flow session once, 60 s after it ends (s221 first).
 - **~15:10 THE COMPACT RECORD: MEASURED, AND STOPPED (the operator's rule: "If fewer than 25 fit, stop and tell me"):** the build worker
   (worktree .claude/worktrees/agent-a976b6bdd53698036, branch worktree-agent-a976b6bdd53698036, scripts checks/compact_record/; nothing of
   the harness changed, nothing committed there) re-rendered s214-s220 with rules 1, 2, 5. Today's code reproduces all 122 researcher
