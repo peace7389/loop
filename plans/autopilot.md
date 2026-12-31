@@ -658,6 +658,9 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   grow 1,648-3,250 tokens a simulation; the rule-5 parts (findings, ideas, idea records, hypotheses) 760-1,512 of it, and parts the rules
   do not name about as much (the supervisor's reviews of ideas 364-832, harness notes 185-534, observations 117-254, ...). If only the
   rule-5 parts grew: lowest 31 (28), median 63 (53) [estimate]. Choices the rules do not settle: in the report; nothing built.
+  The worker's scripts and counts (numbers only, no request or answer text; the longest string in its JSON is 29 characters) copied to
+  checks/compact_record/ (common.py finds harness/ beside itself: the live tree's, identical to the worktree's); analyze.py reruns there
+  with the same figures. The worktree itself is left as it is (removing it is a deletion: the operator's).
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
