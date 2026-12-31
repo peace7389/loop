@@ -457,7 +457,8 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
-- **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 night, under the advance GO of ~22:05; its rule for choices from the advance GO of ~00:00):**
+- **DECIDED FOR THE OPERATOR, CONFIRMED (12-31 night, under the advance GO of ~22:05; its rule for choices from the advance GO of ~00:00).**
+  The operator, 12-31 ~22:20, verbatim: "GO. The five choices at the top of Next: confirmed."
   1. start_two.py's brief list gets the two 30-simulation copies (in item 1's commit d03121d5, tested): item 3's round 7 starts them.
   2. guard4 stays stopped through round 7: its fallback takes GPU 7, where the trial runs to its end (item 5). Each end is judged by hand;
      the ~00:00 rule (a session that ends within 10 min or with a Traceback: that question once more with both-agree off) applied by hand.
