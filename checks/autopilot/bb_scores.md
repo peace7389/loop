@@ -6,9 +6,12 @@ The operator, 2026-12-31: "Show beyond_brief in the blind inputs of compare-3, h
 - The 55 (compare-3 s131-s212), with b: old mean 2.736 (55), new mean 2.736 (55: 0 of the 26 with a beyond_brief scored again, the rest still old).
 - Scored again: 1; the score (report only) changed in 1: +0.5: 1.
 - Scored again: 1; the score (with b) changed in 1: +0.5: 1.
+- Reports whose score changed: 1; the scorer's reason names the beyond_brief setting in 0, only the words it quotes do in 0, neither (scorer noise) in 1.
+- The 55, report only, new with the scorer-noise changes left out: 2.618 (55).
+- The 55, with b, new with the scorer-noise changes left out: 2.736 (55).
 - Points that changed (compare-3 and explore; the hold-out's are not shown): point 5 report only: 1 up; point 5 with b: 1 up.
 
-| session | brief | old score (with b) | new score (with b) | points that changed (report only / with b) | old scorer |
-|---|---|---|---|---|---|
-| s220 | explore | 3 (3.5) | 3.5 (4) | 5 report only partly→yes; 5 with b partly→yes | claude-opus-5-5 |
-| s222 | explore | 2.5 (2.5) | 2.5 (2.5) | no beyond_brief: the same input, not scored again | claude-opus-5-5 |
+| session | brief | old score (with b) | new score (with b) | points that changed (report only / with b) | does the scorer's reason name the beyond_brief setting? | old scorer |
+|---|---|---|---|---|---|---|
+| s220 | explore | 3 (3.5) | 3.5 (4) | 5 report only partly→yes; 5 with b partly→yes | no: scorer noise | claude-opus-5-5 |
+| s222 | explore | 2.5 (2.5) | 2.5 (2.5) | no beyond_brief: the same input, not scored again | (score unchanged) | claude-opus-5-5 |

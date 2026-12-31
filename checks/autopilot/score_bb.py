@@ -20,7 +20,7 @@ Each session is tried once (a claim in BLIND_BB/claims; delete it to try again).
     python3 -I score_bb.py SID ...   these sessions
     python3 -I score_bb.py --table   bb_scores.md again from what is stored
 """
-import json, os, shlex, shutil, statistics, subprocess, sys, tempfile, time
+import json, os, re, shlex, shutil, statistics, subprocess, sys, tempfile, time
 from collections import Counter
 from pathlib import Path
 
@@ -172,6 +172,56 @@ def one(sid):
         f"{call['seconds']} s")
 
 
+PLAIN = {"ecn", "seed", "window", "pfc", "headroom", "traffic", "routing"}   # plain words: they name the setting only with its value beside them
+UNITS = ("Mbps", "Pkts", "Kb", "Mb", "Ms", "Us", "Km")
+
+
+def bb_settings(sid):
+    try:
+        bb = json.loads((P / "sessions" / sid / "report.json").read_text()).get("beyond_brief") or []
+    except (OSError, ValueError):
+        bb = []
+    return [(str(x.get("setting") or ""), str(x.get("value"))) for x in bb if isinstance(x, dict) and x.get("setting")]
+
+
+def names_setting(text, settings):
+    """Whether a text names one of the report's beyond_brief settings (the operator, 12-31: "for every report whose score changes, say
+    whether the scorer's reason names the beyond_brief setting; if it does not, mark the change as scorer noise"): the word beyond_brief,
+    or a setting's name (case ignored, also without its unit and with its parts apart: kminKb, kmin, "min rate"), or for a plain-word
+    setting (ecn, seed, window, ...) its name with its value beside it."""
+    t = text or ""
+    if re.search(r"beyond[_ ]?(the[_ ])?brief", t, re.I):
+        return True
+    for name, value in settings:
+        if name.lower() in PLAIN:
+            if re.search(rf"\b{re.escape(name)}\W{{0,3}}{re.escape(value)}\b", t, re.I):
+                return True
+            continue
+        stems = {name} | {name[:-len(u)] for u in UNITS if name.endswith(u) and len(name) > len(u) + 2}
+        for s in stems:
+            parts = re.findall(r"[a-z]+|[A-Z][a-z]*", s) or [s]
+            if re.search(r"\b" + r"[\s_-]?".join(map(re.escape, parts)), t, re.I):
+                return True
+    return False
+
+
+def reason_check(x):
+    """For a report whose score changed: "why" (a changed point's reason names a beyond_brief setting), "quote" (only the words it quotes
+    as deciding do), or "noise" (neither: scorer noise). Read from the new verdict; nothing of it is printed."""
+    v = json.loads((BLIND_BB / "scores" / f"{x['blind_bb']}.json").read_text())
+    st, o, nw = bb_settings(x["session"]), x["old"].get("points") or {}, x["new"].get("points") or {}
+    changed = sorted({i for k in ("report_only", "with_b") for i, (a, b) in enumerate(zip(o.get(k) or [], nw.get(k) or [])) if a != b})
+    pts = [v["points"][i] for i in changed if i < len(v["points"])]
+    if any(names_setting(p.get("why"), st) for p in pts):
+        return "why"
+    if any(names_setting(p.get("quote_report"), st) or names_setting(p.get("quote_b"), st) for p in pts):
+        return "quote"
+    return "noise"
+
+
+REASON_SAYS = {"why": "yes, in its reason", "quote": "only in the words it quotes", "noise": "no: scorer noise"}
+
+
 def num(x):
     return f"{x:g}" if isinstance(x, (int, float)) else "?"
 
@@ -212,10 +262,19 @@ def table():
                 for i, (a, b) in enumerate(zip(o, nw)):
                     if a != b:
                         pts[(i + 1, k, "up" if fs.VALUE.get(b, 0) > fs.VALUE.get(a, 0) else "down")] += 1
+        moved = [x for x in again if x["new"]["score"] != x["old"]["score"] or x["new"]["score_with_b"] != x["old"].get("score_with_b")]
+        rc = Counter(reason_check(x) for x in moved)
+        L.append(f"- Reports whose score changed: {len(moved)}; the scorer's reason names the beyond_brief setting in {rc['why']}, only the "
+                 f"words it quotes do in {rc['quote']}, neither (scorer noise) in {rc['noise']}.")
+        if rows and len(rows) == 55:
+            keep = {x["session"] for x in moved if reason_check(x) == "noise"}
+            for k, what in (("score", "report only"), ("score_with_b", "with b")):
+                nn = statistics.mean((mine[s]["new"][k] if s in mine and not mine[s].get("same_input") and s not in keep else rows[s][k]) for s in rows)
+                L.append(f"- The 55, {what}, new with the scorer-noise changes left out: {nn:.3f} (55).")
         L.append("- Points that changed (compare-3 and explore; the hold-out's are not shown): " +
                  ("; ".join(f"point {i} {k.replace('_', ' ')}: {v} {ud}" for (i, k, ud), v in sorted(pts.items())) or "none") + ".")
-    L += ["", "| session | brief | old score (with b) | new score (with b) | points that changed (report only / with b) | old scorer |",
-          "|---|---|---|---|---|---|"]
+    L += ["", "| session | brief | old score (with b) | new score (with b) | points that changed (report only / with b) | does the scorer's reason "
+          "name the beyond_brief setting? | old scorer |", "|---|---|---|---|---|---|---|"]
     for sid in sorted(mine, key=lambda s: int(s[1:])):
         x = mine[sid]
         o, nw = x["old"], x["new"]
@@ -229,8 +288,10 @@ def table():
                 a, b = (o.get("points") or {}).get(k) or [], (nw.get("points") or {}).get(k) or []
                 parts += [f"{i + 1} {k.replace('_', ' ')} {p}→{q}" for i, (p, q) in enumerate(zip(a, b)) if p != q]
             ch = "; ".join(parts) or "none"
+        moved = not x.get("same_input") and (nw["score"] != o["score"] or nw["score_with_b"] != o.get("score_with_b"))
+        rs = REASON_SAYS[reason_check(x)] if moved else "(score unchanged)"
         L.append(f"| {sid} | {LABEL[x['brief']]} | {num(o['score'])} ({num(o['score_with_b'])}) | {num(nw['score'])} ({num(nw['score_with_b'])}) "
-                 f"| {ch} | {o.get('scorer_model') or 'not recorded'} |")
+                 f"| {ch} | {rs} | {o.get('scorer_model') or 'not recorded'} |")
     MD.write_text("\n".join(L) + "\n")
     return "\n".join(L)
 
