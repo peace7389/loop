@@ -1,0 +1,41 @@
+{
+ "model": "Qwen/Qwen4-35B-A3B-FP8",
+ "calls": [
+  {
+   "call": "s171/80",
+   "agent": "researcher",
+   "step": "reply",
+   "most_tokens": 32000,
+   "before_answer_limit": 16000,
+   "room_as_stored": true,
+   "temperature": 0.3,
+   "started": "2026-12-31T05:34:30",
+   "seconds": 0.0,
+   "error": "ModelServerError: {\"error\": {\"message\": \"The qwen4 tokenizer mode requires native chat encoding. (parameter=tokenizer_mode)\", \"type\": \"BadRequestError\", \"param\": \"tokenizer_mode\", \"code\": 400}}"
+  },
+  {
+   "call": "s182/71",
+   "agent": "researcher",
+   "step": "reply",
+   "most_tokens": 32000,
+   "before_answer_limit": 16000,
+   "room_as_stored": true,
+   "temperature": 0.3,
+   "started": "2026-12-31T05:34:30",
+   "seconds": 0.0,
+   "error": "ModelServerError: {\"error\": {\"message\": \"The qwen4 tokenizer mode requires native chat encoding. (parameter=tokenizer_mode)\", \"type\": \"BadRequestError\", \"param\": \"tokenizer_mode\", \"code\": 400}}"
+  },
+  {
+   "call": "s182/72",
+   "agent": "researcher",
+   "step": "reply",
+   "most_tokens": 32000,
+   "before_answer_limit": 16000,
+   "room_as_stored": true,
+   "temperature": 0.3,
+   "started": "2026-12-31T05:34:30",
+   "seconds": 0.0,
+   "error": "ModelServerError: {\"error\": {\"message\": \"The qwen4 tokenizer mode requires native chat encoding. (parameter=tokenizer_mode)\", \"type\": \"BadRequestError\", \"param\": \"tokenizer_mode\", \"code\": 400}}"
+  }
+ ]
+}

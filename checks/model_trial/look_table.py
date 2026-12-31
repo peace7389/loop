@@ -25,6 +25,9 @@ def valid(c):
 def cell(c):
     if c is None:
         return "not sent"
+    if c.get("error"):
+        m = re.search(r'"message": "([^"]*)"', str(c["error"]))
+        return "REFUSED by the server: " + (m.group(1) if m else " ".join(str(c["error"]).split())[:150]).replace("|", "/")
     w, s = c.get("written") or 0, c.get("seconds") or 0
     if c.get("json") is None and not c.get("cut"):
         return f"ended {c.get('ended')} ({w:,} written, {s:.0f} s)"
@@ -57,7 +60,7 @@ def by_call(calls):
 def look_block():
     p = T / "look_c.log"
     lines = p.read_text().splitlines() if p.is_file() else []
-    starts = [k for k, l in enumerate(lines) if "=== C and D" in l]
+    starts = [k for k, l in enumerate(lines) if l.endswith("=== C and D")]   # not "=== C and D DONE"
     return lines[starts[-1]:] if starts else []
 
 

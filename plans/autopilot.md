@@ -489,6 +489,10 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
      below 2.0, one at a time, explore first. (A session also sends 2 or 3 calls together at times: s215 10 of its 72 calls, s216 6 of 86 [m].)
   9. The gap runs C and D as one script (checks/model_trial/look_c.sh, as written in the plan at 01:12): D brings Flash-Next back even when
      a new model wins round 2 and then replaces it; that costs about 10 minutes of loading [e], for a known-good server between the two.
+  10. Qwen4 was not tried again with another serving setting: as served (start_vllm036_one.sh, vLLM 0.36.0 picks tokenizer_mode 'qwen4'
+     by itself) the server refused every chat request, its own warm-up too ("The qwen4 tokenizer mode requires native chat encoding");
+     a retry would change how it is served (item 2) and keep the GPUs idle, so its three calls count as not valid, and round 2 is round
+     1 again on Flash-Next by the GO's rule. Which setting would fix it is the operator's to choose.
 - **00:20 STATE: builds 1, 2, 3 READY: fan-in-traffic 1b2529eb, two-sessions 8a4d52a5, both-agree e9af17bd (both workers done). Trial merge
   merge3/wt 865b057d (base b85bcf31, tree 22717a24), CLEAN; every check of the three on it running (merge3/check_merged.sh ->
   merge3/results/summary.txt); the 16 replay requests built (merge3/replay_q, 8 of 8 offline replays PASS); send waits for the server.**
@@ -540,6 +544,18 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   `round2.sh second MODEL` (multi-flow after explore, one at a time), `round2.sh flashnext` (boot.sh's exact line). Then a wait.sh waiter
   per session (sid and pid: the newest rows of checks/explore_sessions/started.jsonl). After round 2: flashnext, then in tmux
   `python3 -I checks/two_sessions/lanes.py long-cable-multi-flow long-cable-explore --mode both --first --on both_agree`.
+- **05:45 C AND D DONE (checks/model_trial/look_table.md, look_c.log; all [m]). Three stored calls, one at a time, one GPU, 131,072:
+  Muse-Glimmer-1.5-30B started (ready after 10 min 25 s; KV 1,151,236 tokens, 8.78 requests of 131,072 at once); all three answers
+  ended by themselves and parse as JSON, but none has every required field of the answer form, so none is valid; no reasoning on any
+  (reasoning tokens 0; its parser muse_glimmer, the stored request has no reasoning_effort); written 4,129 / 2,409 / 2,349 tokens;
+  reading 3,622 tokens/s, writing 25.4 (the 27B: 2,460 and 24.9). Qwen4-35B-A3B-FP8 started (ready after 6 min 13 s; KV 1,309,741,
+  9.99 at once) but refused all three calls: HTTP 400 "The qwen4 tokenizer mode requires native chat encoding" (decided item 10).
+  Flash-Next back with boot.sh's exact line, ready 05:45:10 (634 s). By the GO's rule: neither new model had three valid answers ->
+  ROUND 2 = ROUND 1 AGAIN ON FLASH-NEXT. Room (item 8) does not apply: Flash-Next as in round 1.**
+- **05:46 ROUND 2 RUNNING (round 1 again on Flash-Next): s217 long-cable-multi-flow (pid 2044585, 05:46:22) and s218 long-cable-explore
+  (pid 2044854, 05:46:31), both with flags.both_agree true, arm supervised, ideas on, temperature 0.3; committers snap-s217, snap-s218;
+  waiters wait.sh s217 2044585 and wait.sh s218 2044854. Started with start_two.py as round 1. After both end: Flash-Next is already
+  there, so lanes.py (--mode both --first --on both_agree) in tmux keeps round 1's two questions going until the operator's stop.**
 - **THE NIGHT'S SEQUENCE (my plan under the advance GO; where it stands is in the lines below it):**
   1. s214 ends (waiter wait.sh) -> A: `python3 -I checks/explore_counts/beside_55.py s214`, its score from f2score (checks/explore_sessions/f2_scores.md).
   2. B on Flash-Next: `python3 -I checks/model_trial/together.py 2 checks/model_trial/together/flash-next`, then `3 ...`, then `6 ... 2`.
