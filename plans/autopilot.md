@@ -774,6 +774,13 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 - **17:42 ROUND 5 STARTED (lanes, Qwen4, both-agree on):** s223 long-cable-multi-flow (pid 3038941), s224 long-cable-explore (pid
   3039074); guard4 watches them; committers snap-s223, snap-s224 (started with the pair); waiters armed. The second-way watcher moved to
   the new code at 17:42:45, between two reports (s089 done 17:42:42: 1.5 both ways).
+- **17:50 s221 SCORED (mfscore, KEY_multi_flow.md with the operator's two changes, its beyond_brief shown; 450 s, $1.27, 0 refused):
+  4.0 of 6 (with b 4.0): partly, yes, no, yes, yes, partly** (the highest of the four multi-flow reports; s215 2.5, s217 3.0, s219 3.0).
+  FOR THE OPERATOR (point 5) [m]: its recommendation (ecmp, dctcp, dial 4) is r015 (0.577); its beyond_brief adds reorderPkts 8192 and
+  holdSender no, which r015 did not have (each ran only elsewhere: r014 0.429, r004 0.008), so recommendation + beyond_brief was never run
+  as one setting. The scorer gave yes ("the beyond_brief changes are listed separately and do not replace this recommendation"). If the
+  operator's rule ("When a report recommends a setting it never ran, "no" applies") counts the beyond_brief as part of the recommended
+  setting, point 5 is no and s221 scores 3.0. Left as scored until the operator says.
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
