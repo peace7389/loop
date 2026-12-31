@@ -1,1 +1,9 @@
 2026-12-30 21:53:27 watching started.jsonl: each F2 session is scored once, 60 s after its process ended
+2026-12-31 00:33:58 s214: building the blind input, then one blind scorer (claude-opus-5-5, effort max)
+2026-12-31 00:41:52 s214: scored 3.0 of 5 (with b 3.0); the 55: mean 2.62 (with b 2.74); 470.1 s; f2_scores.md rewritten
+2026-12-31 05:10:54 s216: building the blind input, then one blind scorer (claude-opus-5-5, effort max)
+2026-12-31 05:17:43 s216: scored 2.0 of 5 (with b 2.0); the 55: mean 2.62 (with b 2.74); 396.6 s; f2_scores.md rewritten
+2026-12-31 09:57:45 s218: building the blind input, then one blind scorer (claude-opus-5-5, effort max)
+2026-12-31 10:04:27 s218: scored 3.5 of 5 (with b 3.5); the 55: mean 2.62 (with b 2.74); 391.8 s; f2_scores.md rewritten
+2026-12-31 13:55:59 s220: building the blind input, then one blind scorer (claude-opus-5-5, effort max)
+2026-12-31 14:02:55 s220: scored 3.0 of 5 (with b 3.5); the 55: mean 2.62 (with b 2.74); 409.1 s; f2_scores.md rewritten

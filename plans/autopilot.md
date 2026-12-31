@@ -516,6 +516,14 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   call), s182/72 valid (8,033 written, 4,449 before the answer, 56 s; full check holds); reading 9,021 tokens/s, writing 142.8 (the 27B 2,460
   and 24.9; Muse 3,624 and 25.7). Muse 15 min, Qwen4 9 min from start to the end of its replay. Flash-Next back 11:03:45 (695 s), the pairs again
   by lanes.py (tmux lanes): s219 long-cable-multi-flow (pid 2404783) and s220 long-cable-explore (pid 2404853) started 11:03:53; waiters armed.**
+- **13:53 s220 ENDED (pair 3, explore, all [m]): all 14 simulations used, report given in the last turn, 9 turns, 170 min. Both-agree: "not
+  agreed" (AG1 in turn 9: no, usable, report accepted, no simulation left, 5 points still missing; SM1 in turn 5, 3 of 14 left). 58 calls
+  (researcher 17, supervisor 41), all Flash-Next, NONE cut. Largest request 98,822 tokens. Beside the 55's medians (beside_55.py s220): turns 9
+  (11), simulations 14 (12), findings 18 (21), open at the end 16 (16), closed by an idea 2 (1), ideas tested 5 (7), not tested 9 (10), given
+  up 11 (6), shown by a reading 1 (0), probe requests 10 (5), probe series 4 (2), instruments without an error 0 (0), readings shown 6 (5),
+  settings changed 9 (7), numeric at 3 or more values 3 (1), numeric at both ends 3 (1). SCORE 3.0 of 5, with b 3.5 (points partly, yes, yes,
+  no, partly; with b partly, yes, yes, partly, partly; blind, 409.1 s, $1.09; the 55: mean 2.62 sd 0.70; s214 3.0, s216 2.0, s218 3.5). The next
+  pair waits for s219 (--mode both); s219 at turn 10 at 13:56, 1 researcher call cut at the writing limit (turn 5: 45,930 read, 32,000 written, 420 s), its retry ended normally.**
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
