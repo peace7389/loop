@@ -1,0 +1,1 @@
+{"goodput_gbps": 0.6758, "ideal_gbps": 380.2281369, "goodput_frac": 0.001777354, "local_frac": 0.0014999416, "cross_site_frac": 0.0020547664, "slowest_flow_frac": 0.0003433728, "drops": 0, "resent_frac": 0.004773292071, "paused_long_frac": 0, "paused_short_frac": 0, "paused_server_frac": 0, "max_reorder_pkts": 43384, "max_gap_local_pkts": 43384, "max_gap_cross_pkts": 31286}
