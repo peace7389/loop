@@ -750,6 +750,21 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   few others). D which kinds have an outcome is the worker's reading (refusal notes counted as a ruling; without them s217 about 32).
   E drops stay in full (0-17 tokens a run). F the window has no limit in turns: a stress test giving every session the largest window of
   any request (38,944, s215 turn 6, mostly readings) leaves the worst session at 25 with sentences (not the agreed measure).
+- **~17:38 THE OPERATOR, verbatim:** "GO. Both confirmed.
+  1. A report without beyond_brief is not scored again; its old score stands in both columns. The same for new sessions.
+  2. "Not recorded" for those 13 is fine.
+  One addition: for every report whose score changes, say whether the scorer's reason names the beyond_brief setting. If it does not, mark
+  the change as scorer noise.
+  Also push score_bb.py and the build_blind.py change so they can be checked."
+- **17:39 done:** pushed (2ae2a123: score_bb.py, build_blind.py's BLIND_BEYOND; 48f96344: the reason check). The check (score_bb.py
+  reason_check, names_setting), for each report whose score changed: the changed points' reasons ("why") in the new verdict, then the words
+  the scorer quotes as deciding; "yes, in its reason" / "only in the words it quotes" / "no: scorer noise" (decided for the operator, to
+  confirm: a change whose quoted words name the setting is shown apart, not marked noise). A setting counts as named by its name (case
+  ignored, also without its unit and with its parts apart: kminKb, kmin, "min rate"); a plain-word setting (ecn, seed, window, ...) only
+  with its value beside it; a value alone or a paraphrase does not count (for compare-3 and explore I read the reasons of the changes marked
+  noise myself before reporting; the hold-out's only by the program, nothing printed). Tested on 11 sample sentences. Also shown: the 55
+  with the noise changes left out. s220: point 5 partly -> yes, its beyond_brief kminKb 1600, kmaxKb 3200, the reason names neither:
+  scorer noise. s222: no beyond_brief, 2.5 in both columns. The watcher restarts on the new code between two reports (never mid-call).
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
