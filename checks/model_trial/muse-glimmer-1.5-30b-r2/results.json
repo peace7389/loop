@@ -1,0 +1,122 @@
+{
+ "model": "meta-models/Muse-Glimmer-1.5-30B",
+ "calls": [
+  {
+   "call": "s171/80",
+   "agent": "researcher",
+   "step": "reply",
+   "most_tokens": 32000,
+   "before_answer_limit": 16000,
+   "room_as_stored": true,
+   "temperature": 0.3,
+   "started": "2026-12-31T10:36:22",
+   "seconds": 183.9,
+   "read": 88248,
+   "written": 4129,
+   "ended": "stop",
+   "before_answer": 0,
+   "gently_ended": false,
+   "answer_chars": 6406,
+   "empty": false,
+   "cut": false,
+   "json": true,
+   "required_fields": false,
+   "form_check": "no full check (jsonschema not installed)",
+   "server": {
+    "prompt_tokens_total": 88248.0,
+    "prompt_tokens_cached_total": 0.0,
+    "generation_tokens_total": 4129.0,
+    "time_to_first_token_seconds_sum": 25.757,
+    "e2e_request_latency_seconds_sum": 183.892,
+    "request_queue_time_seconds_sum": 0.076,
+    "request_prefill_time_seconds_sum": 24.058,
+    "request_decode_time_seconds_sum": 158.135
+   },
+   "missing_fields": [
+    "shown_by_reading",
+    "instrument"
+   ],
+   "reasoning_chars": 7970,
+   "reasoning_tokens_counted": 2173,
+   "answer_tokens_counted": 1946
+  },
+  {
+   "call": "s182/71",
+   "agent": "researcher",
+   "step": "reply",
+   "most_tokens": 32000,
+   "before_answer_limit": 16000,
+   "room_as_stored": true,
+   "temperature": 0.3,
+   "started": "2026-12-31T10:39:26",
+   "seconds": 121.5,
+   "read": 94068,
+   "written": 2409,
+   "ended": "stop",
+   "before_answer": 0,
+   "gently_ended": false,
+   "answer_chars": 1755,
+   "empty": false,
+   "cut": false,
+   "json": true,
+   "required_fields": false,
+   "form_check": "no full check (jsonschema not installed)",
+   "server": {
+    "prompt_tokens_total": 94068.0,
+    "prompt_tokens_cached_total": 0.0,
+    "generation_tokens_total": 2409.0,
+    "time_to_first_token_seconds_sum": 26.36,
+    "e2e_request_latency_seconds_sum": 121.522,
+    "request_queue_time_seconds_sum": 0.001,
+    "request_prefill_time_seconds_sum": 26.152,
+    "request_decode_time_seconds_sum": 95.162
+   },
+   "missing_fields": [
+    "shown_by_reading",
+    "instrument"
+   ],
+   "reasoning_chars": 6668,
+   "reasoning_tokens_counted": 1758,
+   "answer_tokens_counted": 641
+  },
+  {
+   "call": "s182/72",
+   "agent": "researcher",
+   "step": "reply",
+   "most_tokens": 32000,
+   "before_answer_limit": 16000,
+   "room_as_stored": true,
+   "temperature": 0.3,
+   "started": "2026-12-31T10:41:28",
+   "seconds": 93.4,
+   "read": 94068,
+   "written": 2349,
+   "ended": "stop",
+   "before_answer": 0,
+   "gently_ended": false,
+   "answer_chars": 2105,
+   "empty": false,
+   "cut": false,
+   "json": true,
+   "required_fields": false,
+   "form_check": "no full check (jsonschema not installed)",
+   "server": {
+    "prompt_tokens_total": 94068.0,
+    "prompt_tokens_cached_total": 94016.0,
+    "generation_tokens_total": 2349.0,
+    "time_to_first_token_seconds_sum": 0.338,
+    "e2e_request_latency_seconds_sum": 93.378,
+    "request_queue_time_seconds_sum": 0.001,
+    "request_prefill_time_seconds_sum": 0.112,
+    "request_decode_time_seconds_sum": 93.04
+   },
+   "missing_fields": [
+    "shown_by_reading",
+    "instrument"
+   ],
+   "reasoning_chars": 6344,
+   "reasoning_tokens_counted": 1598,
+   "answer_tokens_counted": 741
+  }
+ ]
+}

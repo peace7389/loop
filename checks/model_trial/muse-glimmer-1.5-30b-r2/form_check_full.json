@@ -1,0 +1,22 @@
+{
+ "checked_by": "jsonschema Draft202012 (vLLM 0.36.0 venv), 2026-12-31",
+ "calls": {
+  "s171/80": [
+   "top: required",
+   "top: required",
+   "observations: type",
+   "report: anyOf"
+  ],
+  "s182/71": [
+   "top: required",
+   "top: required",
+   "experiment: anyOf"
+  ],
+  "s182/72": [
+   "top: required",
+   "top: required",
+   "experiment: anyOf",
+   "observations: type"
+  ]
+ }
+}

@@ -1,0 +1,38 @@
+09:16:05 === the look again (r2), waiting for pids 2044585 2044854 to end
+10:26:06 both sessions' processes have ended
+10:27:06 Flash-Next stopped (tmux vllm)
+10:27:26 GPUs 6 and 7 empty
+10:27:26 meta-models/Muse-Glimmer-1.5-30B: starting on GPU 6 (vLLM 0.36.0, 131,072)
+    === 2026-12-31 10:27:52 starting vllm 0.36.0 serve meta-models/Muse-Glimmer-1.5-30B on GPU 6, port 18000 (model files: /raid/grp_silbmark/chunguck.kim/hf_cache) 
+    (EngineCore pid=2372647) INFO 12-31 10:36:02 [kv_cache_utils.py:1200] GPU KV cache size: 1,151,236 tokens, Maximum concurrency for 131,072 tokens per request: 8.78x
+10:36:21 meta-models/Muse-Glimmer-1.5-30B: ready after 535 s, serving: meta-models/Muse-Glimmer-1.5-30B 131072
+10:36:21 meta-models/Muse-Glimmer-1.5-30B: the three calls, one at a time, at most 1265 s left
+the model server at http://127.0.0.1:18000/v1 serves meta-models/Muse-Glimmer-1.5-30B
+s171/80: 183.9 s, read 88248, written 4129, ended stop, JSON True, form no full check (jsonschema not installed)
+s182/71: 121.5 s, read 94068, written 2409, ended stop, JSON True, form no full check (jsonschema not installed)
+s182/72: 93.4 s, read 94068, written 2349, ended stop, JSON True, form no full check (jsonschema not installed)
+call      agent      step    | today's model:    read written ended       s | replayed: read written ended s JSON form | why picked
+s171/80   researcher reply   |                 104661   26411 length  321.2 |   88248    4129 stop    183.9 True  no full check (jsonschema no | ended at exactly 131,072
+s182/71   researcher reply   |                 115184   15888 length  199.5 |   94068    2409 stop    121.5 True  no full check (jsonschema no | ended at exactly 131,072
+s182/72   researcher reply   |                 115184   15888 length  187.7 |   94068    2349 stop     93.4 True  no full check (jsonschema no | ended at exactly 131,072
+10:43:01 meta-models/Muse-Glimmer-1.5-30B: replay exit 0 (ended), 15 min from its start
+10:43:02 GPUs 6 and 7 empty
+10:43:02 Qwen/Qwen4-35B-A3B-FP8: starting on GPU 6 (vLLM 0.36.0, 131,072)
+    === 2026-12-31 10:43:14 starting vllm 0.36.0 serve Qwen/Qwen4-35B-A3B-FP8 on GPU 6, port 18000 (model files: /raid/grp_silbmark/chunguck.kim/hf_cache) --trust-remote-code
+    (EngineCore pid=2384501) INFO 12-31 10:47:47 [kv_cache_utils.py:1200] GPU KV cache size: 1,430,054 tokens, Maximum concurrency for 131,072 tokens per request: 10.91x
+10:47:55 Qwen/Qwen4-35B-A3B-FP8: ready after 293 s, serving: Qwen/Qwen4-35B-A3B-FP8 131072
+10:47:55 Qwen/Qwen4-35B-A3B-FP8: the three calls, one at a time, at most 1507 s left
+the model server at http://127.0.0.1:18000/v1 serves Qwen/Qwen4-35B-A3B-FP8
+s171/80: 70.1 s, read 104636, written 7899, ended stop, JSON True, form no full check (jsonschema not installed)
+s182/71: 121.8 s, read 115159, written 15913, ended length, JSON False, form not JSON
+s182/72: 56.5 s, read 115159, written 8033, ended stop, JSON True, form no full check (jsonschema not installed)
+call      agent      step    | today's model:    read written ended       s | replayed: read written ended s JSON form | why picked
+s171/80   researcher reply   |                 104661   26411 length  321.2 |  104636    7899 stop     70.1 True  no full check (jsonschema no | ended at exactly 131,072
+s182/71   researcher reply   |                 115184   15888 length  199.5 |  115159   15913 length  121.8 False not JSON | ended at exactly 131,072
+s182/72   researcher reply   |                 115184   15888 length  187.7 |  115159    8033 stop     56.5 True  no full check (jsonschema no | ended at exactly 131,072
+10:52:04 Qwen/Qwen4-35B-A3B-FP8: replay exit 0 (ended), 9 min from its start
+10:52:10 GPUs 6 and 7 empty
+10:52:10 Flash-Next back with boot.sh's exact line
+11:03:45 Flash-Next ready after 695 s
+11:05:15 the pairs again (tmux lanes): 2026-12-31 11:03:53 STARTED s219 (pid 2404783, long-cable-multi-flow) 2026-12-31 11:03:54 STARTED s220 (pid 2404853, long-cable-explore) 
+11:05:15 === the look again DONE

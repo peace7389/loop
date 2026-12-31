@@ -130,7 +130,7 @@ def main():
         rows.append((f"{name} (one GPU, vLLM 0.36.0)", st, [cell(c) for c in calls], f"{rd:,.0f}" if rd else "-",
                      f"{wr:.1f}" if wr else "-", f"{mc:.2f} ({kv} tokens)" if mc is not None else "-"))
     block2 = look_block("look_r2.log", "=== the look again (r2)")
-    missing = []
+    missing, full = [], []
     for name, model, folder in AGAIN:
         res = T / folder / "results.json"
         kv, mc, at = room(folder)
@@ -139,6 +139,10 @@ def main():
         rd, wr = speeds([c for c in calls if c and not c.get("error")]) if any(c and not c.get("error") for c in calls) else (None, None)
         rows.append((f"{name} (one GPU, vLLM 0.36.0)", st, [cell(c) for c in calls], f"{rd:,.0f}" if rd else "-",
                      f"{wr:.1f}" if wr else "-", f"{mc:.2f} ({kv} tokens)" if mc is not None else "-"))
+        fc = T / folder / "form_check_full.json"
+        if fc.is_file():
+            for k, v in json.loads(fc.read_text())["calls"].items():
+                full.append(f"- {name.split(',')[0]}, {k}: " + (v if isinstance(v, str) else f"{len(v)} faults: " + "; ".join(v)))
         for k, c in zip(CALLS, calls):
             if c and c.get("missing_fields"):
                 missing.append(f"- {name.split(',')[0]}, {k}: " + ", ".join(c["missing_fields"]))
@@ -164,6 +168,11 @@ def main():
             "its \"reasoning 0\" is vLLM 0.36.0's count, which the muse_glimmer parser never makes (it returns 0 always); the r2 rows give the "
             "size of the part before the answer as the stream gave it.", "",
             "Required fields missing in the r2 answers (top level, or list[item].field):", ""] + (missing or ["- (no r2 answers yet)"]) + [
+            "", "The full check of the r2 answers against their answer form (form_check_full.json: jsonschema, where each fault is: the path, the "
+            "rule broken; anyOf = matches none of its allowed shapes, type = the wrong type):", ""] + (full or ["- (not run yet)"]) + [
+            "", "Qwen4's s182/71 was cut AT THE WINDOW (115,159 read + 15,913 written = 131,072), as Flash-Next (stored) and Qwen3.8-27B were on the "
+            "same call; its part before the answer was 14,532 tokens. Muse wrote exactly as many tokens in r2 as at 05:21 on each call (4,129, "
+            "2,409, 2,349); the server again reported 0 reasoning tokens for it, while the stream gave 2,173, 1,758 and 1,598 tokens before the answer."] + [
             "", f"ROUND 2 (the advance GO's rule, applied at 05:45 to the first look only): {pick}. The look again (r2) picks no model: "
             "after it Flash-Next is back and the pairs go on (the operator, 12-31 ~09:00)."]
     if chosen:

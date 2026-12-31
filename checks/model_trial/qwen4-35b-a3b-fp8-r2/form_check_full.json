@@ -1,0 +1,8 @@
+{
+ "checked_by": "jsonschema Draft202012 (vLLM 0.36.0 venv), 2026-12-31",
+ "calls": {
+  "s171/80": "holds",
+  "s182/71": "not JSON",
+  "s182/72": "holds"
+ }
+}

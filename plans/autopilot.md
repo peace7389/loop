@@ -505,6 +505,17 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   findings 26 (21), open at the end 26 (16), closed by an idea 0 (1), ideas tested 8 (7), not tested 23 (10), given up 19 (6), readings shown 7
   (5), settings changed 8 (7), numeric at both ends 2 (1), probe series 3 (2), instruments without an error 0 (0). Not scored (no key for
   multi-flow). ROUND 2 OVER 10:26; the look again started 10:27 (Flash-Next stopped, Muse loading on GPU 6).**
+- **10:27-11:05 THE LOOK AGAIN DONE (look_r2.log; checks/model_trial/look_table.md, new rows beside the old; all [m]):**
+  Muse-Glimmer-1.5-30B (same server line and calls; ready after 535 s; 8.78 requests of 131,072): all three ended by themselves, JSON, NOT
+  valid: each lacks shown_by_reading and instrument (no nested field missing); full check (jsonschema): 4, 3, 4 faults (the two missing, plus
+  observations of the wrong type in s171/80 and s182/72, report (s171/80) or experiment (s182/71, s182/72) matching none of its allowed shapes).
+  Reasoning: the stream gave 2,173, 1,758, 1,598 tokens before the answer (7,970, 6,668, 6,344 characters; the server reported 0); written
+  4,129, 2,409, 2,349, exactly as at 05:21; reading 3,624 tokens/s, writing 25.7. Qwen4-35B-A3B-FP8 with --trust-remote-code: ready after 293 s
+  (10.91 requests of 131,072, 1,430,054 tokens), ALL THREE ACCEPTED: s171/80 valid (7,899 written, 4,295 before the answer, 70 s; full check
+  holds), s182/71 cut AT THE WINDOW (115,159 + 15,913 = 131,072; 14,532 before the answer; not JSON; as Flash-Next stored and the 27B on that
+  call), s182/72 valid (8,033 written, 4,449 before the answer, 56 s; full check holds); reading 9,021 tokens/s, writing 142.8 (the 27B 2,460
+  and 24.9; Muse 3,624 and 25.7). Muse 15 min, Qwen4 9 min from start to the end of its replay. Flash-Next back 11:03:45 (695 s), the pairs again
+  by lanes.py (tmux lanes): s219 long-cable-multi-flow (pid 2404783) and s220 long-cable-explore (pid 2404853) started 11:03:53; waiters armed.**
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
