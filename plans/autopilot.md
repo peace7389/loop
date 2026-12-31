@@ -965,6 +965,16 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   first commit 410ec3ad pushed). Checked: nothing in ~/project/sessions; the live page's running_now = s225, s226 only. Waiter: wait.sh
   with HOME of the trial (reads only). The trial runs the build as reported: the supervisor cannot call detail (the open choice) and its
   own texts are not compacted (the worker's warning: about 60,000 tokens at 14 simulations, so it may reach the window before 30).
+- **~21:30 THE OPERATOR (a bare paste), verbatim:** "GO. Two answers and one request. 1. The supervisor's detail: option 3, nothing for now.
+  We choose between 1 and 2 if the trial shows its requests need shortening. 2. The worker's 14 decisions: confirmed. 3. No merge yet.
+  Tell me when the trial passes 15 simulations, or stops before: the largest researcher request and supervisor request so far, how many
+  cards were written and checked, how often detail was used, and whether F had to shorten anything."
+- **21:35 done [m]:** 1 and 2 written into the branch's spec 8.14 (compact-record 1d310259, pushed; nothing else on the branch changed;
+  option 3 needs no code: the supervisor's detail was never built). 3: checks/compact_trial/trial_report.py on the trial branch (2a5886bd,
+  pushed): reads only record types and fields of the trial's ledger and the usage of its calls; armed in the background: trial_report.py
+  trial-compact-1 --wait 3352919 --past 15 (fires at the 16th simulation as the budget counts, or when the trial stops). At 21:33: 2
+  simulations, turn 3; researcher's largest request 44,280 as stored (about 28,266 as first sent), supervisor's 36,729 (about 16,690);
+  cards written 2 (r001, r002), checked 0 (no run has left the last 3 yet); detail 0; F nothing. No merge.
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
