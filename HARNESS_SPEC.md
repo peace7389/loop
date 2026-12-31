@@ -2244,7 +2244,10 @@ this happened." The measurement it rests on: checks/compact_record (compact_r2.p
   tools); it costs no simulation. The run stands in full again (line, picture, the records of its experiment, its readings) in the rest
   of the turn when the reply held only requests, else in the next turn, and in any case until an accepted answer has had it in view; then
   a card again. A run that is not the session's gets an error. The supervisor's detail is not built: its requests are not compacted
-  (they show every run's line and picture and every reading, as today), and how it would call detail is a choice the operator has not made.
+  (they show every run's line and picture and every reading, as today). The operator, 2026-12-31 ~21:30: "The supervisor's detail:
+  option 3, nothing for now. We choose between 1 and 2 if the trial shows its requests need shortening" (1: a detail field in every
+  supervisor answer, the question asked again with those runs in full; 2: detail only inside the card check). The same message confirmed
+  the fourteen choices the build made for the operator ("The worker's 14 decisions: confirmed"), as this section describes them.
 - **F, the size limit.** After the CARDS part, the request is counted as it will be sent (the room line and one name added as called()
   adds them) by the model server's /tokenize with the chat template (two fifths of its characters when the model server cannot count).
   Over 99,072 tokens (131,072 less 32,000 for the answer): the oldest units still in full that an accepted answer has had in view are
