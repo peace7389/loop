@@ -457,6 +457,48 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **01-01 ~21:58 THE OPERATOR, verbatim:** "One change to inkling_pair.sh, re-armed safely: where it now stops and waits for a person (Inkling
+  does not start, two requests do not fit, or the pair does not start within 30 minutes), it must fall back by itself: serve Qwen4 on GPU 6
+  again, restart its lanes, and say so in the log. GPU 6 must not stand idle tonight. Then push your notes, so I can see the state of the
+  shared-picture build, the Gemma test with thinking on, and whether my messages on the review's cost and on a server per agent reached you."
+- **01-01 (after ~21:50) THE OPERATOR, server per agent, verbatim:** "For the plan on the server address: I lean to option S3, a server per
+  agent, because I want to give the researcher and the supervisor different local models, one on each GPU. Add to the plan what S3 needs for
+  that, what changes for two sessions at once, and what a first mixed pair would be (Qwen4 and Inkling 2 Mini, each in both roles). Plan only.
+  Build nothing, and do not let it delay tonight's build."
+- **01-01 ~21:50 THE OPERATOR, the review's cost, verbatim:** "On the cost of the review. Two wishes for the build, if they do not delay it by
+  more than half an hour: (1) do not add a separate supervisor call where an existing one can carry the review: the look in which the
+  supervisor raises findings after new results becomes the look in which it proposes changes to the shared picture; (2) limit the review's
+  thinking to about 6,000 tokens. Tell me which of the two you built and the cost per turn you now expect. In the long trial, record the
+  seconds and tokens of every review, and the length of the researcher's replies beside last night's trial, so we can see the real cost."
+- **State 22:05.** Both messages above reached me.
+  - **The review's cost: BOTH wishes built.** (1) No separate call: the supervisor's look after new results is now its review of the shared
+    picture (in the same call it answers the researcher's open proposals and proposes its own changes); a look runs in a turn without new
+    results only when the researcher left proposals open. (2) The look's thinking is limited to 6,000 tokens (PICTURE_DRAFT; today's looks:
+    up to 20,000, median written ~18,000, 210 s). Expected per turn, on today's Qwen4 numbers: the look ~100 s at most instead of ~210 s; the
+    researcher's reply ~0.5-1.5k tokens longer (~10-20 s); net ~1.5-2 min less per turn than today, IF 6,000 is enough (not yet seen).
+    Recording in the long trial: calls.jsonl already has seconds and tokens of every call (step "look"); a small tabulator (per look: seconds,
+    read, written; per reply: written) beside trial-compact-1 is still to write.
+  - **Server per agent (S3):** the plan section (what S3 needs for two models, two sessions at once, the first mixed pair) is NOT written yet;
+    plan only, after the build's checks are running.
+  - **The shared-picture build:** branch shared-picture (b65a456a, 1ada4e80), pushed, NOT merged. In: findings grouped into themes, both own
+    it; either proposes (raise, drop, edit, move, merge, split, edit theme, rank, case, done), each with its reason and evidence; the harness
+    keeps a proposal only if every record it cites is in the ledger; a change takes effect only when the other agrees; the board = top five
+    themes; decisions owed only for board themes; the report is asked when both agree every board theme is done; the agreement question shows
+    the picture and the report; held reports: "a case still to try" needs a new simulation first, "the report itself" may be corrected twice
+    in a row without one; dropped findings listed at the report's end. Checks so far: (a) a replay of s225 with the switch on runs 17 turns,
+    no error escapes (stand-in answers, so the wiring only); (b) the off-check: with the switch off, 40 stored sessions (s214-s226, s199-s212,
+    s131-s069, two-hosts s050-s068) replay byte for byte as main 71685d64 (93 comparisons; the switch-on control differs). Its one FAIL is
+    not the change: s225 and s224 have 3 and 2 stored requests that main 71685d64 itself does not make in a replay (s225: turn 14's reply,
+    look and agreement; the replay ends at turn 13; most likely today's rule that keeps a report in the last try, merged after s225
+    started). Still to do: unit tests (fold, apply, evidence, guard), the existing tests, then into the trial branch and the long trial.
+  - **The Gemma test with thinking on (GPU 7, 21:40-21:57): 0 of 3 valid.** All three cut at the 131,072 window (ended "length"); thinking
+    16,030 (ended at its 16,000 limit) / 11,843 / 11,843 tokens; writing 115.7 tok/s; 364 / 195 / 157 s; no blank loops (thinking off: 1 of
+    3). Look table updated (checks/model_trial/look_table_2027-01-01.md). GPU 7 empty since 21:57:55, kept for the long trial.
+  - **inkling_pair.sh:** stopped 21:59:43, before it acted (s227 and s228 ended 21:59:07-08; GPU 6 still Qwen4), re-armed 22:00:17 with the
+    fallback: if Inkling does not start, serves the wrong model or window, two full requests do not fit, the pair does not start within 30
+    min, the page server keeps listing a session, or a session is not in started.jsonl: Qwen4 served on GPU 6 again (tried twice) and its
+    lanes restarted, said in lanes.log and inkling_pair.log; a started Inkling session is waited for first. Only Qwen4 failing twice still
+    says "a person is needed". 22:01:18 it stopped Qwen4 and is starting Inkling (weights loaded 22:03:16).
 - **01-01 ~21:36 THE OPERATOR (a bare paste), verbatim, the one that holds:** "Push your notes now. Then tell me in five lines what you will
   build and run: (1) who owns the picture of themes and findings, and how a change takes effect; (2) what a proposal must carry; (3) what the
   agreement question shows; (4) the guard for held-back reports; (5) what runs on GPU 6 and on GPU 7 tonight. If any of these differs from the
