@@ -1,3 +1,61 @@
 2026-12-31 17:36:14 s220 (explore): old 3.0 (with b 3.5), new 3.5 (with b 4); 466.4 s
 2026-12-31 17:36:36 watching: the 52 earlier reports with a beyond_brief, then each new compare-3, hold-out or explore session once it has its first score (new ones first); one scorer at a time
 2026-12-31 17:36:38 s222 (explore): no beyond_brief, the same input both ways: its score 2.5 stands in both columns
+2026-12-31 17:42:42 s089 (compare-3): old 1.5 (with b 1.5), new 1.5 (with b 1.5); 351.0 s
+2026-12-31 17:42:45 watching: the 52 earlier reports with a beyond_brief, then each new compare-3, hold-out or explore session once it has its first score (new ones first); one scorer at a time
+2026-12-31 17:48:39 s095 (compare-3): old 2.0 (with b 3.0), new 2 (with b 3); 350.8 s
+2026-12-31 17:53:03 s098 (compare-3): old 1.5 (with b 2.0), new 1.5 (with b 2); 250.8 s
+2026-12-31 18:01:18 s101 (compare-3): old 1.0 (with b 2.0), new 0.5 (with b 1.5); 479.4 s
+2026-12-31 18:06:35 s102 (compare-3): old 1.5 (with b 2.0), new 1.5 (with b 2.0); 301.0 s
+2026-12-31 18:11:17 s105 (compare-3): old 3.5 (with b 3.5), new 3.5 (with b 3.5); 265.7 s
+2026-12-31 18:17:22 s106 (hold-out): old 6.0 (with b 6.0), new 6.0 (with b 6.0); 350.1 s
+2026-12-31 18:24:30 s111 (compare-3): old 1.0 (with b 2.0), new 1.0 (with b 2.0); 409.0 s
+2026-12-31 18:29:13 s112 (hold-out): old 5.0 (with b 5.0), new 5 (with b 5); 263.3 s
+2026-12-31 18:35:26 s113 (compare-3): old 2.0 (with b 2.5), new 2.0 (with b 2.5); 356.7 s
+2026-12-31 18:42:49 s114 (compare-3): old 2.5 (with b 2.5), new 2.5 (with b 2.5); 422.7 s
+2026-12-31 18:50:20 s115 (hold-out): old 4.5 (with b 4.5), new 5.5 (with b 5.5); 434.6 s
+2026-12-31 18:57:39 s116 (compare-3): old 2.0 (with b 2.5), new 2.0 (with b 2.0); 422.7 s
+2026-12-31 19:04:12 s117 (compare-3): old 2.0 (with b 3.0), new 1.5 (with b 3); 377.7 s
+2026-12-31 19:07:04 s119 (compare-3): old 1.5 (with b 1.5), new 1.5 (with b 1.5); 156.6 s
+2026-12-31 19:11:28 s122 (compare-3): old 3 (with b 3.5), new 3 (with b 3.5); 247.7 s
+2026-12-31 19:17:42 s129 (compare-3): old 2.5 (with b 2.5), new 2.5 (with b 2.5); 357.7 s
+2026-12-31 19:22:31 s131 (compare-3): old 2.0 (with b 2.0), new 2 (with b 2); 274.1 s
+2026-12-31 19:30:32 s132 (compare-3): old 2.0 (with b 2.5), new 2.5 (with b 3.0); 466.1 s
+2026-12-31 19:37:17 s134 (compare-3): old 2.5 (with b 2.5), new 2.5 (with b 2.5); 390.2 s
+2026-12-31 19:44:22 s136 (hold-out): old 4.0 (with b 4.0), new 3.5 (with b 3.5); 409.2 s
+2026-12-31 19:48:16 s138 (compare-3): old 2.5 (with b 2.5), new 2.5 (with b 2.5); 217.1 s
+2026-12-31 19:55:19 s140 (compare-3): old 2.5 (with b 2.5), new 3.5 (with b 3.5); 407.2 s
+2026-12-31 19:59:50 s145 (hold-out): old 5.5 (with b 5.5), new 5.5 (with b 5.5); 256.6 s
+2026-12-31 20:04:56 s147 (compare-3): old 3.0 (with b 3.0), new 3.0 (with b 3.0); 293.1 s
+2026-12-31 20:09:41 s151 (hold-out): old 4.5 (with b 4.5), new 4.5 (with b 4.5); 271.4 s
+2026-12-31 20:13:54 s152 (compare-3): old 3.0 (with b 3.0), new 3.0 (with b 3.0); 239.0 s
+2026-12-31 20:18:04 s153 (compare-3): old 2.0 (with b 2.0), new 2.5 (with b 2.5); 236.7 s
+2026-12-31 20:26:38 s155 (compare-3): old 2.5 (with b 3), new 2.5 (with b 2.5); 499.3 s
+2026-12-31 20:30:29 s158 (compare-3): old 2 (with b 2), new 2.0 (with b 2.0); 217.4 s
+2026-12-31 20:34:37 s159 (compare-3): old 3.0 (with b 3.0), new 3.0 (with b 3.0); 234.3 s
+2026-12-31 20:38:42 s160 (hold-out): old 5.0 (with b 5.0), new 5.0 (with b 5.0); 230.4 s
+2026-12-31 20:45:44 s161 (compare-3): old 3.0 (with b 3.0), new 3.0 (with b 3.0); 406.9 s
+2026-12-31 20:50:55 s224 (explore): old 3.0 (with b 3.0), new 2.5 (with b 2.5); 299.9 s
+2026-12-31 20:55:20 s162 (compare-3): old 2.0 (with b 2.0), new 2 (with b 2); 249.1 s
+2026-12-31 21:00:02 s167 (compare-3): old 2.5 (with b 2.5), new 2.5 (with b 2.5); 267.9 s
+2026-12-31 21:02:46 s173 (compare-3): old 3.0 (with b 3.0), new 3.0 (with b 3.0); 148.6 s
+2026-12-31 21:06:59 s174 (compare-3): old 3.5 (with b 3.5), new 3.5 (with b 3.5); 236.6 s
+2026-12-31 21:11:39 s176 (compare-3): old 1.5 (with b 1.5), new 1.5 (with b 1.5); 258.8 s
+2026-12-31 21:20:02 s180 (compare-3): old 2.5 (with b 2.5), new 3.0 (with b 3.0); 488.9 s
+2026-12-31 21:25:52 s182 (compare-3): old 3.5 (with b 3.5), new 3.5 (with b 3.5); 335.1 s
+2026-12-31 21:30:43 s185 (compare-3): old 3.0 (with b 3.5), new 3.0 (with b 3.5); 275.3 s
+2026-12-31 21:35:45 s186 (compare-3): old 2.5 (with b 3), new 2.5 (with b 3.0); 288.0 s
+2026-12-31 21:39:35 s191 (compare-3): old 3.0 (with b 3.0), new 3.0 (with b 3.0); 214.5 s
+2026-12-31 21:43:08 s192 (compare-3): old 1.5 (with b 1.5), new 1.5 (with b 1.5); 198.3 s
+2026-12-31 21:52:13 s199 (hold-out): old 4.0 (with b 4.0), new 4.5 (with b 4.5); 530.6 s
+2026-12-31 21:58:21 s202 (hold-out): old 5.0 (with b 5.0), new 5.0 (with b 5.0); 351.2 s
+2026-12-31 22:04:28 s203 (compare-3): old 3.0 (with b 3.5), new 3.0 (with b 3.5); 349.6 s
+2026-12-31 22:09:10 s205 (hold-out): old 4.5 (with b 4.5), new 4.5 (with b 4.5); 266.9 s
+2026-12-31 22:14:58 s206 (compare-3): old 1.5 (with b 1.5), new 1.5 (with b 2.0); 331.1 s
+2026-12-31 22:20:03 s210 (compare-3): old 3.0 (with b 3.0), new 3.0 (with b 3.0); 290.3 s
+2026-12-31 22:26:18 s214 (explore): old 3.0 (with b 3.0), new 3.0 (with b 3.0); 364.2 s
+2026-12-31 22:26:28 nothing left to score; waiting for new sessions
+2027-01-01 03:17:39 s226 (explore): old 3.0 (with b 3.0), new 3.0 (with b 3.0); 203.8 s
+2027-01-01 03:17:49 nothing left to score; waiting for new sessions
+2027-01-01 21:53:09 s228 (explore): no beyond_brief, the same input both ways: its score 2.5 stands in both columns
+2027-01-01 21:53:19 nothing left to score; waiting for new sessions

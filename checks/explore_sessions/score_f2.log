@@ -7,3 +7,11 @@
 2026-12-31 10:04:27 s218: scored 3.5 of 5 (with b 3.5); the 55: mean 2.62 (with b 2.74); 391.8 s; f2_scores.md rewritten
 2026-12-31 13:55:59 s220: building the blind input, then one blind scorer (claude-opus-5-5, effort max)
 2026-12-31 14:02:55 s220: scored 3.0 of 5 (with b 3.5); the 55: mean 2.62 (with b 2.74); 409.1 s; f2_scores.md rewritten
+2026-12-31 17:28:28 s222: building the blind input, then one blind scorer (claude-opus-5-5, effort max)
+2026-12-31 17:33:24 s222: scored 2.5 of 5 (with b 2.5); the 55: mean 2.62 (with b 2.74); 292.8 s; f2_scores.md rewritten
+2026-12-31 20:35:52 s224: building the blind input, then one blind scorer (claude-opus-5-5, effort max)
+2026-12-31 20:41:51 s224: scored 3.0 of 5 (with b 3.0); the 55: mean 2.62 (with b 2.74); 354.4 s; f2_scores.md rewritten
+2027-01-01 03:10:53 s226: building the blind input, then one blind scorer (claude-opus-5-5, effort max)
+2027-01-01 03:13:49 s226: scored 3.0 of 5 (with b 3.0); the 55: mean 2.62 (with b 2.74); 170.0 s; f2_scores.md rewritten
+2027-01-01 21:47:30 s228: building the blind input, then one blind scorer (claude-opus-5-5, effort max)
+2027-01-01 21:53:06 s228: scored 2.5 of 5 (with b 2.5); the 55: mean 2.62 (with b 2.74); 333.0 s; f2_scores.md rewritten
