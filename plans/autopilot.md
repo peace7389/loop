@@ -504,6 +504,15 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   Tool: ~/research/tools/loopcheck/loopcheck.py (outside the harness; out/ keeps results, answers; never the part before the answer).
   "A report the harness would accept": each answer not cut and in JSON is put in n188's place in a scratch copy, and main's crash replay runs
   the trial again: accepted = report.json made, the replay ends in turn 28, no field filled in by the replay. Runs in tmux loop4.
+- **19:03-19:30 part 1 DONE [m]:** the table in ~/research/tools/disk/table.md (outside the repo: it names other people's folders);
+  measure.sh (du at nice 19, idle I/O), models.py (each model's files once). Nothing deleted. Mine: /raid 503.7 GB (all model files:
+  Flash-Next 185.5, Qwen3.5-35B-A3B 71.9, gpt-oss-120b 65.3, Qwen4 60.2, Muse 59.6, 27B 55.6, Muse drafter 5.6), /research 503.8 GB
+  (second copies of four models 378.4, tools worktrees 70.1, ollama 30.0, venvs 21.2, wheels 1.6), home 375.8 GB (third copies of
+  Flash-Next and 27B 241.2, ADRS runs 66.6, uv cache 23.8, agent worktrees 14.9, sessions 6.7, ...): 1,383 GB in all. The other members'
+  folders in the group folders are empty or nearly (largest 0.07 GB). /scratch does not exist here. Stored sessions by model [m]:
+  Flash-Next s049-s220 (169), Qwen4 6, Muse 2; none on Qwen3.5, gpt-oss or the 27B.
+- **Part 5 [m]:** this Claude session runs inside tmux (session cc, checked 19:00). The rule is in my notes: $TMUX checked first in every
+  session and said at once if not; no STOP on lanes while the next step depends on me alone without saying so first.
 
 - **DECIDED FOR THE OPERATOR, CONFIRMED (12-31 night, under the advance GO of ~22:05; its rule for choices from the advance GO of ~00:00).**
   The operator, 12-31 ~22:20, verbatim: "GO. The five choices at the top of Next: confirmed."
