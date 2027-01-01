@@ -1,0 +1,31 @@
+2026-12-31 11:03:49 armed, mode both, switches ['both_agree']: long-cable-multi-flow starts now; long-cable-explore starts now
+2026-12-31 11:03:53 STARTED s219 (pid 2404783, long-cable-multi-flow)
+2026-12-31 11:03:54 STARTED s220 (pid 2404853, long-cable-explore)
+2026-12-31 13:53:54 ENDED s220 (long-cable-explore; all simulations used, report given in the last turn; 170 min after its start)
+2026-12-31 14:17:08 ENDED s219 (long-cable-multi-flow; all simulations used, report given in the last turn; 193 min after its start)
+2026-12-31 14:17:49 STOP is there: nothing more starts (running sessions are left to end)
+2026-12-31 14:50:57 armed, mode both, model Qwen/Qwen4-35B-A3B-FP8, switches ['both_agree']: long-cable-multi-flow starts now; long-cable-explore starts now
+2026-12-31 14:50:58 STARTED s221 (pid 2634524, long-cable-multi-flow)
+2026-12-31 14:50:59 STARTED s222 (pid 2634656, long-cable-explore)
+2026-12-31 17:26:59 ENDED s222 (long-cable-explore; all simulations used, report given in the last turn; 156 min after its start)
+2026-12-31 17:41:49 ENDED s221 (long-cable-multi-flow; all simulations used, report given in the last turn; 171 min after its start)
+2026-12-31 17:42:51 STARTED s223 (pid 3038941, long-cable-multi-flow)
+2026-12-31 17:42:52 STARTED s224 (pid 3039074, long-cable-explore)
+2026-12-31 19:49:52 ENDED s223 (long-cable-multi-flow; all simulations used, report given in the last turn; 127 min after its start)
+2026-12-31 20:04:20 STOP made by Claude Code: round 6 (Muse's first pair) waits for step 1 (the operator's GO ~20:00)
+2026-12-31 20:04:29 STOP is there: nothing more starts (running sessions are left to end)
+2026-12-31 21:16:48 STOP removed by Claude Code: step 1 passed (16/16), s224 scored; Muse serves on 18000 with the repaired plugin; round 6 = Muse's first pair
+2026-12-31 21:16:48 armed, mode both, model meta-models/Muse-Glimmer-1.5-30B, switches ['both_agree']: long-cable-multi-flow starts now; long-cable-explore starts now
+2026-12-31 21:16:49 STARTED s225 (pid 3350803, long-cable-multi-flow)
+2026-12-31 21:16:50 STARTED s226 (pid 3350934, long-cable-explore)
+2026-12-31 22:06:00 STOP made by Claude Code: no Muse round 7 (the operator's advance GO of ~22:05: score s225/s226 when both have ended, then round 7 on Qwen4)
+2026-12-31 22:06:11 STOP is there: nothing more starts (running sessions are left to end)
+2027-01-01 19:01:44 STOP of 22:06 removed by Claude Code (the operator's GO of 01-01 ~19:00, part 3: the rounds 4-5 pair on Qwen4, lanes in tmux)
+2027-01-01 19:01:46 armed, mode both, model Qwen/Qwen4-35B-A3B-FP8, switches ['both_agree']: long-cable-multi-flow starts now; long-cable-explore starts now
+2027-01-01 19:01:47 STARTED s227 (pid 755327, long-cable-multi-flow)
+2027-01-01 19:01:48 STARTED s228 (pid 755769, long-cable-explore)
+2027-01-01 20:42:49 lanes (753081) and qwen4_guard (753071) stopped by Claude: the operator's GO of 01-01 ~20:45 (A: no further 14-simulation pair; C: the guard's fallback to Flash-Next off tonight); s227 and s228 left to end
+2027-01-01 20:47:04 armed, mode both, model Qwen/Qwen4-35B-A3B-FP8, switches ['both_agree']: long-cable-multi-flow waits for s227 (pid 755327); long-cable-explore waits for s228 (pid 755769)
+2027-01-01 20:47:08 lanes restarted by Claude (same command as 19:01): the operator's GO of 01-01 ~20:55, D: GPU 6 stays as it is, the 14-simulation pairs on Qwen4 continue by lanes; the guard stays off (the ~20:40 GO: its fallback to Flash-Next off tonight)
+2027-01-01 21:42:37 lanes.py (1785553) stopped by Claude: the operator, 01-01 ~21:35/21:36, "GPU 6: Inkling 2 Mini's first pair after s227 and s228, by lanes, in place of another Qwen4 pair"; inkling_pair.sh (tmux inkpair) now waits for s227 and s228, serves Inkling, starts its pair by lanes, then Qwen4 and the Qwen4 lanes again
+2027-01-01 21:42:37 inkling_pair.sh: === armed: Inkling-2-Mini's first pair on GPU 6 after s227 and s228 (the operator, 01-01 ~21:35), then Qwen4 and its lanes again
