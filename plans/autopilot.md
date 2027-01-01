@@ -457,6 +457,208 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **01-01 ~23:18 THE OPERATOR, GO (verbatim):** "GO for fix 1 with your three proposals, and one change to fix 3. This adds
+  to my GO with the six fixes. R2, R3 and the part 7 sentence stay as I
+  answered in the dialog. Nothing else in it changes.
+
+  FIX 1
+  1. Naming: yes. A later proposal names a theme that the same answer
+     creates by that theme's title, and the form says so. Compare titles
+     without regard to case and extra spaces, as you built it. A theme id
+     that is not in the picture is refused with a note that says: name a new
+     theme by its title.
+  2. Base refused: yes. The proposal that builds on it is closed unapplied,
+     with a note to both agents. The same when the base was agreed but could
+     not be applied.
+  3. Answer order: yes. Within one answer, the answer to the base is
+     processed first.
+  4. Each agent is shown, beside such a proposal, which proposal it builds
+     on and that it takes effect only if that one is agreed.
+  5. A yes to such a proposal while its base is still open is left out with
+     a note naming the base; the proposal stays open. A no is kept and
+     closes it.
+
+  FIX 3: the form, not only its wording
+  The stored answers of both turns hold 15 raises; 3 were kept, all from one
+  answer (ts30's supervisor). The researchers made 8 (mf30 1 + 3, ts30 2 + 2)
+  and none was kept. Both had been shown the refusal note before turn 2. So:
+  a. One form per kind (anyOf, as experiment and report already have), each
+     with only its own fields, all required. A raise has title, text, theme,
+     new_theme_title, new_theme_tie (the last two empty unless theme is new).
+     A raise has no field "finding" and no field "tie". In a raise, title and
+     text are never empty, and in a case its text, if the server accepts
+     that; if it does not, leave it to c. Show each kind's fields to both
+     agents. If the server cannot take the per-kind form at all, tell me and
+     fix the wording only.
+  b. One sentence for both agents: a theme is made only together with its
+     first finding; to make one, raise that finding with theme new. It goes
+     into the researcher's turn text, where proposals are asked for, and into
+     the supervisor's review text. Not into the instructions.
+  c. A note for a raise not kept names the field that was empty.
+  Keep the instructions within 10,500 characters.
+
+  FROM YOUR REVIEW
+  - A reopened theme shows "no case agreed yet"; its old case moves to the
+    cases agreed before.
+  - In the last turn's text, remove "the picture stands as it is".
+  - The dropped "still missing" question stays dropped: the review in every
+    turn replaces it.
+  - Not now: limiting what evidence may cite, and the empty appendix. In the
+    first sessions, count how often evidence cites a note or a proposal, and
+    tell me.
+
+  CHECKS: as in my GO, nothing added.
+
+  RESTART: as in my GO, as soon as the checks pass. GPU 7 is idle since
+  22:54. If the per-kind form takes more than 45 minutes from now, restart
+  without it (fix 1, fixes 2, 4, 5, 6, the sentence of 3b and the note of 3c)
+  and tell me.
+  After each session's first review and second reply, tell me per agent:
+  raises made, raises kept. Do not stop a session for it.
+
+  Push your notes now: this message and my last GO word for word, and the
+  stop at 22:54:41 with the GO it followed.
+
+  Do not choose for me. No harness or simulator change without my go (this
+  message is my go for fix 1, fix 3 and the two review fixes as written
+  here). long-cable-compare-3's brief, key and scores never change. Design
+  nothing from the hold-out key. New keys and reference runs go where no
+  session's tools reach. Ordinary sessions stay paused."
+  Received 23:18:44; the 45 minutes for the per-kind form run to 00:03:44. (Before it, ~23:15, the operator asked whether to send a
+  draft of it; my answer: yes, with five corrections, which this GO takes up.)
+- **01-01 ~23:10 THE OPERATOR'S ANSWERS IN THE DIALOG (my questions in short, the answers verbatim as chosen):** fix 1's three open rules
+  (name a new theme of the same answer by its new_theme_title; closed unapplied with a note to both agents when its base is refused; the
+  base's answer first) -> "Yes, as proposed (Recommended)". R2 (a reply whose only usable parts are picture fields counts as unusable and its
+  picture work is lost) -> "Yes, fix it (Recommended)". R3 (a report held by the new guards costs nothing and there is no turn limit) ->
+  "Count as unusable (Recommended)": a turn whose only usable part is a held report counts as an unusable turn; three in a row lead to the
+  last turn. Part 7 ("the final report, which ends the session") -> "Change it (Recommended)".
+- **01-01 ~23:00 THE OPERATOR, the last GO before it (verbatim):** "GO. Two faults in the running setup. Confirm my reading of each in one
+  sentence, then act. If you see a flaw in a fix, tell me before building.
+
+  FAULT 1: the picture does not fill. In the first reviews of
+  trial-picture-mf30-1 and trial-picture-ts30-1, 16 proposals were made and 3
+  kept. 7 were refused because they built on a theme the same answer was only
+  proposing; 5 because a raise had an empty title and text; 1 named no theme.
+  The supervisor is not shown that its proposals were not kept.
+
+  FAULT 2: no report can be accepted. With --shared-picture on, no record of
+  type "finding" is ever made, but tree_fault still requires report.surprise
+  to name one. So every report is refused for its form before the last turn.
+
+  On branch shared-picture, with the switch on only:
+  1. A proposal may build on an earlier proposal of the same answer: a
+     finding raised into a theme that answer creates, or a case for such a
+     theme. It is kept, and it takes effect only after the proposal it builds
+     on was agreed.
+  2. In its next review the supervisor is shown each of its proposals that
+     was not kept, with the reason, as the researcher is.
+  3. Look at the stored answers behind the five raises with an empty title
+     and text. Tell me the cause. Fix it only if the cause is in the harness
+     or in the wording of the form.
+  4. report.surprise may name a finding of the shared picture by its id (on
+     the board, set aside, or dropped).
+  5. While a report waits for a new simulation after a refusal that names a
+     case still to try, the turn asks for that simulation, not for the
+     report.
+  6. In part 1 of the instructions, "an unexplained result goes in findings
+     (below), once" becomes: it is proposed for the shared picture
+     (picture_proposals, raise). Stay within 10,500 characters.
+
+  Two checks, both from stored records:
+  a. Put tonight's stored first-review answers of both sessions through the
+     new code. Tell me how many of the 16 proposals are now kept.
+  b. Send a real stored final report through the harness with the switch on
+     and a picture that holds a finding. Show that it is accepted and reaches
+     the agreement question.
+  Then the unit tests. Run the off-check only if a changed line lies outside
+  the switch.
+
+  The sessions: leave both running while you build. When the checks pass,
+  stop both, keep their records as stopped trials, and restart both with the
+  same settings as at 22:33. Push the commit and the start times.
+  Also tell me: a snapshot of trial-picture-ts30-1 at 22:54 is labelled "at
+  the end". Has that session ended, and why?
+
+  Also: delete the loop-check scratch folder (out/scratch, about 8 GB) and
+  nothing else.
+
+  Do not choose for me. No harness or simulator change without my go (points
+  1 to 6 are my go for exactly those changes). long-cable-compare-3's brief,
+  key and scores never change. Design nothing from the hold-out key. New keys
+  and reference runs go where no session's tools reach. Ordinary sessions
+  stay paused."
+  It reached me after the stop below: both sessions were already stopped, so "leave both running while you build" could not be kept. The ts30
+  snapshot "at the end" (5a16f01a, 22:54:47) is the committer's last one after the process ended: it ended because I stopped it.
+- **THE STOP, 01-01 22:54:41 [m]:** both long sessions stopped (SIGTERM to each process group: loops 1906161 and 1906203, and ts30's two running
+  simulations), after the watcher trial30w was stopped at 22:54:25 so that it would not re-send their last requests. It followed this GO
+  (~22:50, verbatim): "GO. A fault in the running setup. Confirm my reading in one sentence, then
+  act.
+
+  My reading: with --shared-picture on, no record of type "finding" is ever
+  made, but tree_fault still requires report.surprise to name one. So every
+  report is refused for its form before the last turn, and no session can end
+  as both agreed while simulations are left.
+
+  If my reading is right:
+  1. Stop both long sessions. Keep their records as stopped trials.
+  2. On branch shared-picture, with the switch on only:
+     a. report.surprise may name a finding of the shared picture by its id
+        (on the board, set aside, or dropped).
+     b. While a report waits for a new simulation after a refusal that names
+        a case still to try, the turn asks for that simulation, not for the
+        report.
+     c. In part 1 of the instructions, "an unexplained result goes in
+        findings (below), once" becomes: it is proposed for the shared
+        picture (picture_proposals, raise). Stay within 10,500 characters.
+     d. A "done" for a theme that has an agreed case is kept only if its
+        evidence cites at least one record made after that case was agreed
+        (a reading or a simulation).
+  3. One check: send a real stored final report through the harness with the
+     switch on and a picture that holds a finding, and show that it is
+     accepted and reaches the agreement question. Then the unit tests.
+  4. Restart both long sessions with the same settings as at 22:33. Push the
+     commit and the start times.
+
+  If my reading is wrong: change nothing, leave the sessions running, and
+  show me where a finding record is made.
+
+  Also: delete the loop-check scratch folder (out/scratch, about 8 GB) and
+  nothing else. Push the scores of s227 and s228.
+
+  Do not choose for me. No harness or simulator change without my go (point
+  2 is my go for exactly those four changes). long-cable-compare-3's brief,
+  key and scores never change. Design nothing from the hold-out key. New keys
+  and reference runs go where no session's tools reach. Ordinary sessions
+  stay paused."
+  Then (verbatim): "What you need to do. In the message for the agent, delete line 2d and change "four changes" to "three changes". Fixes 1
+  to 3 stay." (2d was not built.)
+  Records kept as stopped trials on trial-missing: final snapshots 5a16f01a (ts30, 22:54:47) and 7d46c184 (mf30, 22:55:12). mf30 stopped in
+  turn 3 (2 of 30 simulations), ts30 in turn 2; neither has a report; the trial scorer logged "trial-picture-mf30-1: no report, so nothing
+  to score" (22:55:59); ts30's brief is never scored.
+- **01-01 ~22:47 THE OPERATOR (verbatim):** "GO. Two small things.
+
+  1. Delete the loop-check scratch folder (out/scratch, about 8 GB), and
+     nothing else. First confirm that its results table is committed.
+
+  2. Push the scores of s227 and s228 into the score tables.
+
+  The key for long-cable-two-sites-30 waits. Build and run nothing for it.
+
+  Do not choose for me. No harness or simulator change without my go.
+  long-cable-compare-3's brief, key and scores never change. Design nothing
+  from the hold-out key. New keys and reference runs go where no session's
+  tools reach. Ordinary sessions stay paused."
+  Done [m]: its results table (part 4: 19 of 40 looped, 5 accepted) committed in d1df8836 on main; ~/research/tools/loopcheck/out/scratch
+  deleted 22:48:28, nothing else (it held 17 GB, not ~8: my earlier figure was out of date; only my own shell was in it). Scores pushed
+  5bbfe24d: s227 (multi-flow, Qwen4) 2.5 of 6, with b 3.0; s228 (explore) 2.5 of 5, with b 2.5. That commit also carried, unseen by me when I
+  wrote its message, the second way's whole table (checks/autopilot/bb_scores.md, 54 sessions, written by tmux bbscore since 12-31 and
+  never committed): the 55, report only, 2.618 -> 2.664, with b 2.736 -> 2.782; 14 reports changed, 10 of them scorer noise. Its message
+  names only s224 and s226: wrong.
+- **THE INDEPENDENT REVIEW (agent, 23:05), besides the two faults:** R2, R3 (above); the researcher is never shown what its picture fields mean
+  (the supervisor sees its form through SUP_FIELDS, the researcher only the field names: the cause of its empty raises); contradictory ask
+  after a "case still to try" refusal (fix 5); leftover findings wording (fix 6, part 7); a crash only for an answer that breaks the form;
+  low points (still-missing question dropped, last-turn text, a reopened theme's old case, evidence may cite notes and proposals, the empty
+  appendix): the operator's decisions on them are in the ~23:18 GO.
 - **01-01 ~22:33 THE OPERATOR (a bare paste), verbatim:** "GO. Two things. 1. The two-sites brief: in its task text only, remove the words
   ", and every server also receives four". Add nothing. long-cable-multi-flow-30 stays as it is. 2. Start the two long sessions on GPU 7 now,
   side by side: long-cable-multi-flow-30 and long-cable-two-sites-30. All four parts on: 30 simulations, compact record, shared picture with
