@@ -457,6 +457,85 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **01-01 ~22:33 THE OPERATOR (a bare paste), verbatim:** "GO. Two things. 1. The two-sites brief: in its task text only, remove the words
+  ", and every server also receives four". Add nothing. long-cable-multi-flow-30 stays as it is. 2. Start the two long sessions on GPU 7 now,
+  side by side: long-cable-multi-flow-30 and long-cable-two-sites-30. All four parts on: 30 simulations, compact record, shared picture with
+  both-agree, the no-blanks server option; and keep-run-prediction for tonight. Qwen4-35B-A3B in both roles. Then push your notes: the commit
+  the sessions run on, their flags and start times. Do not choose for me. No harness or simulator change without my go. long-cable-compare-3's
+  brief, key and scores never change. Design nothing from the hold-out key. New keys and reference runs go where no session's tools reach.
+  Ordinary sessions stay paused."
+- **THE LONG TRIAL, STARTED 01-01 22:33:57 (state 22:37).**
+  - **Sessions:** trial-picture-mf30-1 (long-cable-multi-flow-30, as it is; pid 1906161, tmux trial30mf; scored apart by tmux trialscore,
+    blind_trial30) and trial-picture-ts30-1 (long-cable-two-sites-30; pid 1906203, tmux trial30ts; NOT scored until the operator's key), both
+    started 2027-01-01 22:33:57 (session.json), side by side on GPU 7.
+  - **Commit:** trial worktree /research/silbmark/chunguck.kim/tools/missing_trial/home/project, branch trial-missing (never merged) at
+    ecc70438; its harness = branch shared-picture ceb53c70 (3a and 3b in), merged as 14b7b5ac. Briefs: long-cable-multi-flow-30 unchanged;
+    long-cable-two-sites-30 = long-cable-multi-flow-30 with id, crossSiteReceivers starting at "4" (not "8"), and the words ", and every server
+    also receives four" removed from the task (nothing added). A neutral id because the researcher sees the brief's id.
+  - **Flags (both, identical but for session and brief):** --draft on --temperature 0.3 --policy share --baseline on --arm supervised
+    --supervisor-model local --no-rival on --change-fixed on --evidence-checks on --picture on --idle-note on --not-yet-run on --gap-limit on
+    --ideas on --look-for on --test-look on --keep-open on --close-part on --both-agree on --shown-by-reading on --shown-same-answer on
+    --run-start on --findings-all on --close-by-idea on --trim on --one-name on --report-tree on --number-context on --untested-label on
+    --report-lines on --records on --instruments on --run-labels on --ground-restated on --findings-first on --compact-record on
+    --shared-picture on --keep-run-prediction on. Budget 30 (the briefs' limits). Qwen/Qwen4-35B-A3B-FP8 in both roles, served on GPU 7 port
+    18001 (tmux trial7q, up 22:33:56) with --structured-outputs-config {"backend":"xgrammar","disable_any_whitespace":true} (the no-blanks
+    option); 10.91 requests of 131,072 at once.
+  - **A fault of mine, fixed:** the runner (~/research/tools/long30/trial30.sh) started both sessions, then its watch loop never ran: under
+    set -u, bash 5.2 takes an empty associative array for unset, so its test failed at once and it logged "its sessions have ended" at
+    22:33:58. The sessions were not touched (they run in their own tmux). Fixed with a counter; the watch-only mode (trial30.sh --watch, tmux
+    trial30w, since 22:35:02) now makes each session's cost table at its end (checks/compact_trial/costs/, trial_costs.py: numbers only, beside
+    trial-compact-1) and re-sends the last request once if a session ends without a report.
+  - **Expected cost of the review:** last night's look (trial-compact-1): median 90 s, 12,624 tokens written, 12,446 of them thinking; with the
+    6,000 cap about 45-50 s. The first three reviews' seconds and tokens follow when they are made.
+  - **GPU 6:** Inkling-2-Mini's pair s229 (long-cable-multi-flow) and s230 (long-cable-explore) started 22:04:30 by inkling_pair.sh, which
+    falls back to Qwen4 and its lanes by itself on any failure.
+- **01-01 ~22:30 THE OPERATOR, verbatim:** "GO. I have seen your work on my messages of ~22:12 and ~22:14 in the repo. Three things, then start.
+  1. The two-sites brief: in its task text only, remove the words ", and every server also receives four". Add nothing.
+  long-cable-multi-flow-30 stays as it is. 2. Two changes on branch shared-picture, then into the trial branch: a. While simulations are left
+  and it is not a last turn: a report given while a board theme is not done, or while the board is empty, is not sent to the supervisor. The
+  researcher gets a note naming the themes not done. b. A finding raised or moved into a theme that is done makes that theme not done again.
+  Checks: the unit tests only. Run the off-check again only if a changed line lies outside the switch. If this takes more than 20 minutes,
+  stop, start the sessions without it, and tell me. 3. Start the two long sessions on GPU 7, side by side: long-cable-multi-flow-30 and
+  long-cable-two-sites-30. All four parts on: 30 simulations, compact record, shared picture with both-agree, the no-blanks server option; and
+  keep-run-prediction for tonight. Qwen4-35B-A3B in both roles. 4. Then push your notes: my messages of ~22:12 and ~22:14 word for word, the
+  commit the sessions run on, their flags and start times. Do not choose for me. No harness or simulator change without my go (point 2 is my
+  go for exactly those two changes). long-cable-compare-3's brief, key and scores never change. Design nothing from the hold-out key. New keys
+  and reference runs go where no session's tools reach. Ordinary sessions stay paused."
+- **01-01 ~22:27 THE OPERATOR, verbatim:** "GO. This replaces my two earlier messages on the hint sentence and on the prediction rule, in case they
+  did not reach you. Say first which of them you had received. 1. No hint in the task text. Withdraw the sentence added in
+  briefs/long-cable-receivers-30.json ("Then compare crossSiteReceivers at 8, 4, 2 and 1 at 1,000 km ..."). No session runs on that brief. If
+  one has started, do not stop it and tell me; it is not scored. 2. Converging traffic goes into the scenario instead. The second long session
+  has the task text of long-cable-multi-flow-30, word for word, and starts with crossSiteReceivers at 4 (one leaf switch per site) instead of
+  8. If this needs more than a brief, stop and tell me. It is not scored until I give a key. 3. Two changes on branch shared-picture, before
+  any long session starts: a. While simulations are left and it is not a last turn: a report given while a board theme is not done, or while
+  the board is empty, is not sent to the supervisor. The researcher gets a note naming the themes not done. b. A finding raised or moved into a
+  theme that is done makes that theme not done again. Run the unit tests and the off-check again. Push. Do not merge. 4. Tonight only: a final
+  report that only the prediction rule refuses is kept. Plan the proper fix of the report form (settings outside the four main ones). Build
+  nothing for it. 5. Then start the two long sessions on GPU 7, side by side, with all four parts on: 30 simulations, compact record, shared
+  picture with both-agree, the no-blanks server option. One on long-cable-multi-flow-30, one on the scenario of point 2. Qwen4-35B-A3B in both
+  roles. Trial worktree, stored and scored apart. 6. If the long sessions have already started without point 3: do not stop them. Tell me the
+  commit they run on, and build point 3 on the branch only. 7. Push your notes when the sessions start: the commit, the flags, the start
+  times, and the seconds and tokens of the first three reviews. Do not choose for me. No harness or simulator change without my go (points 3
+  and 4 are my go for exactly those changes). long-cable-compare-3's brief, key and scores never change. Design nothing from the hold-out key.
+  New keys and reference runs go where no session's tools reach. Ordinary sessions stay paused."
+- **01-01 ~22:14 THE OPERATOR, verbatim:** "Two corrections. 1. Withdraw the sentence I asked you to add to the long brief's task (the comparison
+  of crossSiteReceivers at 8, 4, 2 and 1). It gives the AI the direction of the answer, and no hint goes into the task. The traffic itself
+  carries it instead: of tonight's two long sessions, one runs long-cable-multi-flow-30 as it is, the other a copy whose only difference is
+  that crossSiteReceivers starts at 4, with the task text unchanged. Name the copy so it cannot be confused. Score the copy only after I have a
+  key for it; keep its report. 2. The prediction rule. The trial's three final reports all predicted the four knobs at their defaults with
+  goodput_frac 0.55 to 0.63, a case run first and measured at 0.008, and recommended the same four defaults. Their real result is a fixed
+  setting, reorderPkts 6144, which the report's prediction and recommendation cannot name. For tonight: keep a report that only this rule
+  refuses, with the refusal noted, as you proposed. Plan only, for tomorrow's build: the prediction and the recommendation may name the fixed
+  settings the session changed, and "already run" compares those too."
+- **01-01 ~22:12 THE OPERATOR, verbatim:** "GO. The long trial's task must ask the professor's question. Two changes before the long sessions
+  start; neither touches the harness. 1. A new brief for the long multi-flow session: a copy of long-cable-multi-flow-30 whose task adds, after
+  the comparison of 1 km and 1,000 km: "Then compare crossSiteReceivers at 8, 4, 2 and 1 at 1,000 km: say how goodput_frac changes as the
+  cross-site flows meet at fewer servers, and explain why, with the measurements that show it." Nothing else in the brief changes. Name it so
+  it cannot be confused with the old one. 2. Both long sessions tonight run this brief, not one of them the old simple task. If two sessions of
+  one brief cannot run together without a harness change, say so and run this brief beside long-cable-explore-30. Score neither until I have
+  extended the key for the new sentence; keep the reports. The reason, measured from the stored sessions: the dial stayed at 8 in 168 of 190
+  simulation records, and two of eight multi-flow sessions never turned it. If this would delay the start of the long sessions by more than
+  30 minutes, tell me first."
 - **01-01 ~21:58 THE OPERATOR, verbatim:** "One change to inkling_pair.sh, re-armed safely: where it now stops and waits for a person (Inkling
   does not start, two requests do not fit, or the pair does not start within 30 minutes), it must fall back by itself: serve Qwen4 on GPU 6
   again, restart its lanes, and say so in the log. GPU 6 must not stand idle tonight. Then push your notes, so I can see the state of the
