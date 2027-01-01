@@ -1858,6 +1858,14 @@ def fields_text(schema, indent="  "):
         if isinstance(items, dict) and items.get("properties"):
             out.append(f"{indent}  each item of {k}:")
             out.append(fields_text(items, indent + "    "))
+        elif isinstance(items, dict) and items.get("anyOf"):   # one form per kind (the shared picture's proposals, 2027-01-01): each kind's own fields
+            forms = [o for o in items["anyOf"] if isinstance(o, dict) and o.get("properties")]
+            common = [f for f in forms[0]["properties"] if all(o["properties"].get(f) == forms[0]["properties"][f] for o in forms)] if forms else []
+            out.append(f"{indent}  each item of {k}, in the form of its kind (every field of that form given):")
+            out += [fields_text({"properties": {f: x for f, x in o["properties"].items() if f not in common}}, indent + "    ") for o in forms]
+            if common:
+                out.append(f"{indent}    and in every form:")
+                out.append(fields_text({"properties": {f: forms[0]["properties"][f] for f in common}}, indent + "      "))
     return "\n".join(out)
 
 
@@ -4300,6 +4308,9 @@ def tree_fault(rep, brief, ids, ledger, of_run=lambda x: x, skip_ran=False):
     if why:
         return why
     by = {r["id"]: r for r in ledger}
+    if SHARED_PICTURE["on"]:   # --shared-picture on (the operator, 2027-01-01 ~23:00, 4): no finding record is made; the surprise names a finding of the shared picture
+        pic = picture_state(ledger)   # (on the board, set aside, or dropped), which stands here as one (only "finding" records have ids F1, F2, ...)
+        by = {**by, **{f: {"type": "finding"} for f in [*pic["findings"], *(d["finding"] for d in pic["dropped"])] if f not in by}}
     if not text(rep.get("surprise")) or not [f for f in re.findall(r"\bF\d+\b", rep["surprise"]) if (by.get(f) or {}).get("type") == "finding"]:
         return "report.surprise must be two sentences that name its finding by its id (for example F2)"
     if not text(rep.get("lesson")):
@@ -5760,6 +5771,7 @@ SHARED_PICTURE = {"on": False}
 PICTURE_BOARD = 5            # the board: the top themes
 PICTURE_DRAFT = 6000         # the look's thinking, with the switch on (the operator, ~21:50: "about 6,000 tokens")
 PICTURE_PROPOSALS_MOST = 8   # proposals in one answer, either agent's
+PICTURE_NEW_THEME = "A theme is made only together with its first finding; to make one, raise that finding with theme new."   # (the operator, 2027-01-01 ~23:18, 3b) where proposals are asked for
 REPORT_FIX_MOST = 2          # corrected reports without a new simulation, in a row, after refusals for the report itself
 PICTURE_KINDS = ("raise", "drop", "edit_finding", "move", "merge", "split", "edit_theme", "rank", "case", "done")
 REFUSAL_KINDS = ("a case still to try", "the report itself")
@@ -5768,25 +5780,56 @@ EVIDENCE_ITEMS = {"type": "array", "items": {"type": "object", "additionalProper
     "record": {"type": "string", "description": "the id of a record of the ledger it rests on: a simulation (S4) or its run (r012), an evidence table (E3), a reading (T7), a check (C2), a ruling (V5)"},
     "numbers": {"type": "string", "description": "the numbers of that record that matter here, in one line"}}},
     "description": "the records it rests on, each with the numbers that matter (at least one)"}
-PROPOSAL_ITEM = {"type": "object", "additionalProperties": False, "required": ["kind", "reason", "evidence"], "properties": {
-    "kind": {"type": "string", "enum": list(PICTURE_KINDS), "description": "raise: a new finding (title, text, theme); drop: a finding (finding); edit_finding: a finding's title or text (finding, "
-             "title, text); move: a finding into another theme (finding, theme); merge: two themes or more into one (themes, title, tie); split: a theme into parts (theme, parts); "
-             "edit_theme: a theme's title or tie line (theme, title, tie); rank: the themes' order, the most important first (themes; those not named keep their order after them); "
-             "case: for a theme, the obvious case not yet tried (theme, text); done: a theme is done (theme)"},
-    "finding": {"type": "string", "description": "the finding it concerns (F3): drop, edit_finding, move"},
-    "theme": {"type": "string", "description": "the theme it concerns (TH2): raise, move, split, edit_theme, case, done; new for a new theme (raise, move: with new_theme_title and new_theme_tie)"},
-    "themes": {"type": "array", "items": {"type": "string"}, "description": "merge: the themes merged; rank: the themes in their new order from the top"},
-    "title": {"type": "string", "description": "raise: the finding's title, a few words; edit_finding, edit_theme: the new title, or empty; merge: the merged theme's title"},
-    "text": {"type": "string", "description": "raise: the finding, one sentence: what the results do not yet explain, with its numbers (what, never why); edit_finding: the new text, or empty; "
-             "case: the obvious case not yet tried, from a common-sense view (other values of the setting involved, its extremes, the obvious other cause)"},
-    "tie": {"type": "string", "description": "edit_theme: the new line on what ties its findings together, or empty; merge: the merged theme's line"},
-    "new_theme_title": {"type": "string", "description": "raise or move into a new theme: its title"},
-    "new_theme_tie": {"type": "string", "description": "raise or move into a new theme: the line on what ties its findings together"},
-    "parts": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["findings", "title", "tie"], "properties": {
+# (the operator, 2027-01-01 ~23:18, 3a) one form per kind (anyOf, as experiment and report have), each with only its own fields, all required; in a
+# raise its title and text, in a case its text, never empty (minLength)
+_P_FINDING = {"type": "string", "description": "the finding, by the id the picture shows (F3)"}
+_P_THEME = {"type": "string", "description": "the theme, by the id the picture shows (TH2)"}
+_P_NEW_TITLE = {"type": "string", "description": "with theme new: the new theme's title; else empty"}
+_P_NEW_TIE = {"type": "string", "description": "with theme new: the line on what ties its findings together; else empty"}
+_P_SAME = ("; or a new theme that an earlier proposal of this same answer makes, by that theme's title (this one then takes effect only if that proposal "
+           "is agreed). Never make up an id")
+PROPOSAL_KINDS = {   # kind: (what it proposes, its own fields)
+    "raise": ("a new finding: a measured result that nothing in the picture explains yet (what, never why)", {
+        "title": {"type": "string", "minLength": 1, "description": "the finding's title, a few words; never empty"},
+        "text": {"type": "string", "minLength": 1, "description": "the finding, one sentence: what the results do not yet explain, with its numbers (what, never why); never empty"},
+        "theme": {"type": "string", "description": "the theme it goes into: an id the picture shows (TH2); new, to make a new theme with it (then new_theme_title "
+                  "and new_theme_tie)" + _P_SAME},
+        "new_theme_title": _P_NEW_TITLE, "new_theme_tie": _P_NEW_TIE}),
+    "drop": ("a finding dropped (it stays on record and is listed at the end of the report)", {"finding": _P_FINDING}),
+    "edit_finding": ("a finding's title or text changed", {
+        "finding": _P_FINDING,
+        "title": {"type": "string", "description": "the new title, or empty to keep it"},
+        "text": {"type": "string", "description": "the new text (one sentence, with its numbers), or empty to keep it"}}),
+    "move": ("a finding moved into another theme", {
+        "finding": _P_FINDING,
+        "theme": {"type": "string", "description": "the theme it goes into: an id the picture shows (TH2), or new, to make a new theme with it (then new_theme_title "
+                  "and new_theme_tie). Never make up an id"},
+        "new_theme_title": _P_NEW_TITLE, "new_theme_tie": _P_NEW_TIE}),
+    "merge": ("two themes or more merged into one", {
+        "themes": {"type": "array", "items": {"type": "string"}, "description": "the themes merged, by their ids"},
+        "title": {"type": "string", "description": "the merged theme's title"},
+        "tie": {"type": "string", "description": "the merged theme's line on what ties its findings together"}}),
+    "split": ("a theme split into parts", {"theme": _P_THEME, "parts": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["findings", "title", "tie"], "properties": {
         "findings": {"type": "array", "items": {"type": "string"}}, "title": {"type": "string"}, "tie": {"type": "string"}}},
-        "description": "split: the parts, each with its findings (every finding of the theme in exactly one part), its title and its tie line"},
-    "reason": {"type": "string", "description": "why, in one or two sentences"},
-    "evidence": EVIDENCE_ITEMS}}
+        "description": "the parts, each with its findings (every finding of the theme in exactly one part), its title and its tie line"}}),
+    "edit_theme": ("a theme's title or tie line changed", {
+        "theme": _P_THEME,
+        "title": {"type": "string", "description": "the new title, or empty to keep it"},
+        "tie": {"type": "string", "description": "the new line on what ties its findings together, or empty to keep it"}}),
+    "rank": ("the themes' order, the most important first", {
+        "themes": {"type": "array", "items": {"type": "string"}, "description": "the themes in their new order from the top, by their ids (those not named keep "
+                   "their order after them)"}}),
+    "case": ("for a theme, the obvious case not yet tried", {
+        "theme": {"type": "string", "description": "the theme: an id the picture shows (TH2)" + _P_SAME},
+        "text": {"type": "string", "minLength": 1, "description": "the obvious case not yet tried, from a common-sense view (other values of the setting involved, its "
+                 "extremes, the obvious other cause); never empty"}}),
+    "done": ("a theme is done", {"theme": _P_THEME})}
+assert tuple(PROPOSAL_KINDS) == PICTURE_KINDS
+PROPOSAL_ITEM = {"anyOf": [{"type": "object", "additionalProperties": False, "required": ["kind", *f, "reason", "evidence"],
+                            "properties": {"kind": {"type": "string", "enum": [k], "description": says}, **f,
+                                           "reason": {"type": "string", "description": "why, in one or two sentences"}, "evidence": EVIDENCE_ITEMS}}
+                           for k, (says, f) in PROPOSAL_KINDS.items()]}
+PROPOSAL_FIELDS = list(dict.fromkeys(x for _, f in PROPOSAL_KINDS.values() for x in ("kind", *f)))   # every kind's fields: what a proposal's record keeps
 ANSWER_ITEM = {"type": "object", "additionalProperties": False, "required": ["proposal", "agree", "reason", "evidence"], "properties": {
     "proposal": {"type": "string", "description": "the proposal answered, by its id (PP4)"},
     "agree": {"type": "string", "enum": ["yes", "no"]},
@@ -5822,7 +5865,7 @@ PICTURE_LOOK_ASK = ("YOUR REVIEW OF THE SHARED PICTURE (in this look, in place o
                     "one, change a finding's title or text, move a finding into another theme, merge or split themes, change a theme's title or its tie line, change the "
                     "ranking, and for a theme its case not yet tried (case) or that it is done (done). Each with its reason and its evidence (the records it rests on, by their "
                     "ids, with the numbers that matter); one that cites a record not in the ledger is not kept. Propose only what changes the picture; leave proposals empty "
-                    "when it stands.")
+                    "when it stands. " + PICTURE_NEW_THEME)
 AGREE_SCHEMA_PICTURE = {"type": "object", "additionalProperties": False, "required": ["missing", "agree", "refusal"], "properties": {
     **AGREE_SCHEMA["properties"],
     "refusal": {"type": "string", "enum": [*REFUSAL_KINDS, "none"], "description": "no: \"a case still to try\" when something must still be run, or \"the report itself\" when every "
@@ -5849,7 +5892,7 @@ def _p_reopen(st, tid, turn, fid):
     x = st["themes"][tid]
     if not x["done"]:
         return False
-    x.update({"done": False, "done_turn": None, "reopened": {"turn": turn, "finding": fid}})
+    x.update({"done": False, "done_turn": None, "case": None, "case_turn": None, "reopened": {"turn": turn, "finding": fid}})   # its case: one agreed before
     return True
 
 
@@ -5867,13 +5910,15 @@ def picture_fault(st, c, kinds_of=None):
     k, T, F = c.get("kind"), st["themes"], st["findings"]
     g = lambda x: _flat(c.get(x))
     f, t = g("finding"), g("theme")
+    gone = lambda: f"theme {t} is not in the picture: name a new theme by its title" if re.fullmatch(r"TH\d+", t) else None   # fix 1 (1): a made-up id
     into = lambda: (None if g("new_theme_title") and g("new_theme_tie") else "a new theme needs new_theme_title and new_theme_tie") if t == "new" else \
-        (None if t in T else f"theme {t or '(none)'} is not in the picture (name one of its themes, or new)")
+        (None if t in T else gone() or f"theme {t or '(none)'} is not in the picture (name one of its themes, or new)")
     lst = lambda x: [_flat(y) for y in c.get(x) or [] if isinstance(y, str)] if isinstance(c.get(x), list) else []
     if k not in PICTURE_KINDS:
         return f"its kind {str(k)[:30]!r} is none of {', '.join(PICTURE_KINDS)}"
     if k == "raise":
-        why = None if g("title") and g("text") else "a new finding needs its title and its text"
+        empty = [x for x in ("title", "text") if not g(x)]   # 3c: the field that was empty, named
+        why = None if not empty else f"a new finding needs its title and its text: {' and '.join(empty)} {'was' if len(empty) == 1 else 'were'} empty"
         why = why or into()
     elif k in ("drop", "edit_finding", "move"):
         why = None if f in F else f"finding {f or '(none)'} is not in the picture"
@@ -5900,7 +5945,7 @@ def picture_fault(st, c, kinds_of=None):
         why = ("a ranking names the themes in their new order, each once" if not ths or len(set(ths)) != len(ths) else
                f"not in the picture: {', '.join(x for x in ths if x not in T)}" if any(x not in T for x in ths) else None)
     else:   # case, done
-        why = f"theme {t or '(none)'} is not in the picture" if t not in T else "a case needs the case not yet tried (text)" if k == "case" and not g("text") else None
+        why = (gone() or f"theme {t or '(none)'} is not in the picture") if t not in T else "a case needs the case not yet tried (text)" if k == "case" and not g("text") else None
     if why is None and kinds_of is not None:
         why = evidence_fault(c.get("evidence"), kinds_of)
     return why
@@ -5992,7 +6037,8 @@ def picture_state(ledger):
         if r["type"] == "proposal":
             props[r["id"]] = r
         elif r["type"] == "proposal_answer" and r["body"].get("applied") and r["body"].get("for") in props:
-            picture_apply(st, props[r["body"]["for"]]["body"]["change"], r["turn"], r["body"]["for"])
+            c = props[r["body"]["for"]]["body"]["change"]
+            picture_apply(st, {**c, "theme": r["body"]["resolved_theme"]} if r["body"].get("resolved_theme") else c, r["turn"], r["body"]["for"])   # fix 1: as it was applied
     return st
 
 
@@ -6060,7 +6106,7 @@ def picture_text(st):
                  f"the case not yet tried (agreed in turn {x['case_turn']}): {x['case']}" if x["case"] else "no case agreed yet")
         if x.get("reopened") and not x["done"]:   # 3b: done before, not done again since a finding came in
             state += f" (it was done; not done again since turn {x['reopened']['turn']}, when {x['reopened']['finding']} came in)"
-        before = [c["case"] for c in x["cases"]] if x["done"] else [c["case"] for c in x["cases"][:-1]]
+        before = [c["case"] for c in x["cases"]] if x["done"] or not x["case"] else [c["case"] for c in x["cases"][:-1]]
         return (f"  {i}. [{t}] {x['title']}: {x['tie']}\n" + "\n".join(f"     {y} {F[y]['title']}: {F[y]['text']}" for y in x["findings"])
                 + f"\n     {state}" + (f"\n     cases agreed before: {'; '.join(before)}" if before else ""))
     lines = ["BOARD (the top themes, at most five, by how much of the result each concerns):"] + ([theme(t, i) for i, t in enumerate(board, 1)] or ["  (empty: no finding agreed yet)"])
@@ -6089,14 +6135,26 @@ def shared_block(ledger, turn, mode):
     if mine:
         text += "YOUR PROPOSALS WAITING FOR THE SUPERVISOR'S ANSWER: " + ", ".join(r["id"] for r in mine) + "\n"
     owed = [t for t in picture_board(st) if not st["themes"][t]["done"]]
+    decide = ((f"Give one decision (board_decisions) for each theme on the board that is not done: {', '.join(owed)}. " if owed else "")
+              + "A result that is not explained and not in the picture: propose it (picture_proposals, kind raise). " + PICTURE_NEW_THEME)
+    sims = sum(1 for r in ledger if r["type"] == "simulation" and r["turn"] >= 1 and "same_as" not in r["body"])   # the loop's count (as for a continued session)
+    wait = [r for r in ledger if r["type"] == "agreement" and r["body"].get("outcome") == "refused" and r["body"].get("sims_at") == sims
+            and r["body"].get("refusal") == REFUSAL_KINDS[0]]   # report_waits' first rule
     if mode in ("budget", "report"):
-        ask = "THIS IS THE LAST TURN: only the final report is asked; the picture stands as it is."
+        ask = "THIS IS THE LAST TURN: only the final report is asked."
+    elif wait:   # (the operator, 2027-01-01 ~23:00, 5): the report waits for a new simulation, so the turn asks for that simulation, not for the report
+        m = wait[-1]["body"].get("missing") or []
+        ask = (f"YOUR REPORT WAITS FOR A NEW SIMULATION: the supervisor refused it ({wait[-1]['id']}) because a case is still to try"
+               + (": " + " ".join(f"{k}. {x}" for k, x in enumerate(m, 1)) if m else "")
+               + ". In this turn run that simulation (experiment), not the report; the report is asked for again once it has run."
+               + ("" if picture_all_done(st) else " " + decide))
     elif picture_all_done(st):
         ask = ("EVERY THEME ON THE BOARD IS DONE, as both of you agreed: give your final report (report) in this turn. The supervisor is then asked whether it agrees "
                "to end with it.")
     else:
-        ask = ((f"Give one decision (board_decisions) for each theme on the board that is not done: {', '.join(owed)}. " if owed else "")
-               + "A result that is not explained and not in the picture: propose it (picture_proposals, kind raise).")
+        ask = decide
+    if mode not in ("budget", "report"):   # (the operator, 2027-01-01 ~23:00, 3): what its picture fields hold, as the supervisor is shown its form (fields_text)
+        text += "YOUR PICTURE FIELDS, what each holds:\n" + fields_text({"properties": PICTURE_FIELDS}) + "\n"
     return text + ask + "\n\n"
 
 
@@ -6108,12 +6166,16 @@ def take_answers(ledger, turn, items, by):
     who = "the researcher" if by == "model" else "the supervisor"
     opn = {r["id"]: r for r in open_proposals(ledger) if r.get("by") == other}
     kinds_of, out = _ref_kinds(ledger), []
-    for a in items if isinstance(items, list) else []:
+    builds = lambda a: bool(isinstance(a, dict) and ((opn.get(_flat(a.get("proposal"))) or {}).get("body") or {}).get("builds_on"))
+    for a in sorted(items, key=builds) if isinstance(items, list) else []:   # fix 1 (c): within one answer, the proposals built on are answered first
         if not isinstance(a, dict):
             continue
         pid, agree = _flat(a.get("proposal")), _flat(a.get("agree")).lower()
+        base = opn[pid]["body"].get("builds_on") if pid in opn else None   # fix 1: the proposal it builds on, agreed and applied (else this one was closed with it)
+        bpa = next((r for r in ledger if r["type"] == "proposal_answer" and r["body"].get("for") == base), None) if base else None
         ev = [{"record": _flat(e.get("record")), "numbers": _flat(e.get("numbers"))} for e in a.get("evidence") or [] if isinstance(e, dict)] if isinstance(a.get("evidence"), list) else []
         why = (f"{pid or '(no id)'} is not an open proposal of the {'supervisor' if by == 'model' else 'researcher'}" if pid not in opn else
+               f"{pid} builds on {base}, which has no answer yet: a yes to {pid} waits until {base} is agreed" if base and bpa is None and agree == "yes" else
                "agree is neither yes nor no" if agree not in ("yes", "no") else
                "a no gives its reason" if agree == "no" and not _flat(a.get("reason")) else
                evidence_fault(ev, kinds_of) if agree == "no" else None)
@@ -6123,16 +6185,27 @@ def take_answers(ledger, turn, items, by):
         body = {"for": pid, "agree": agree, "reason": _flat(a.get("reason")), "evidence": ev}
         if agree == "yes":
             st = picture_state(ledger)
-            fault = picture_fault(st, opn[pid]["body"]["change"])
+            change = opn[pid]["body"]["change"]
+            if base:   # fix 1: into the new theme its base made, as that base's agreement recorded it (kept with this agreement, for picture_state)
+                change = {**change, "theme": ((bpa["body"].get("made") or {}).get("theme") or "")}
+                body["resolved_theme"] = change["theme"]
+            fault = picture_fault(st, change)
             if fault:
                 body.update({"applied": False, "not_applied": fault, "text": f"agreed, but it could not be applied any more: {fault}"})
             else:
-                made = picture_apply(st, opn[pid]["body"]["change"], turn, pid)
+                made = picture_apply(st, change, turn, pid)
                 body.update({"applied": True, "made": made, "text": "agreed" + (": " + ", ".join(f"{k} {v if isinstance(v, str) else ', '.join(v)}" for k, v in made.items()) if made else "")})
         else:
             body.update({"applied": False, "text": f"refused. Reason: {body['reason']} Evidence: {evidence_text(ev)}"})
         out.append(append(ledger, turn, "proposal_answer", pid, body, by=by))
         del opn[pid]
+        if not body["applied"]:   # fix 1 (b): a proposal built on this one can never take effect: closed unapplied, with a note to both agents
+            for dep in [r for r in open_proposals(ledger) if r["body"].get("builds_on") == pid]:
+                why_c = f"the proposal it builds on ({pid}) was {'refused' if agree == 'no' else 'agreed but could not be applied'}"
+                append(ledger, turn, "proposal_answer", dep["id"], {"for": dep["id"], "agree": "closed", "applied": False, "text": f"closed unapplied: {why_c}"}, by="harness")
+                append(ledger, turn, "note", dep["id"], {"text": f"a proposal of {'the researcher' if dep.get('by') == 'model' else 'the supervisor'} was closed unapplied "
+                                                                 f"({dep['id']}: {_cut(dep['body']['text'], 200)}): {why_c}"})
+                opn.pop(dep["id"], None)
     return out
 
 
@@ -6142,16 +6215,27 @@ def take_proposals(ledger, turn, items, by):
     who = "the researcher" if by == "model" else "the supervisor"
     items = [c for c in items if isinstance(c, dict)] if isinstance(items, list) else []
     st, kinds_of, out = picture_state(ledger), _ref_kinds(ledger), []
+    made = {}   # fix 1: the new themes this answer's kept proposals make, by their new_theme_title: (the proposal, its title, its tie line)
     if len(items) > PICTURE_PROPOSALS_MOST:
         append(ledger, turn, "note", None, {"text": f"{who} made {len(items)} proposals; the first {PICTURE_PROPOSALS_MOST} were taken"})
     for c in items[:PICTURE_PROPOSALS_MOST]:
-        why = picture_fault(st, c, kinds_of)
-        change = {k: c[k] for k in PROPOSAL_ITEM["properties"] if k not in ("reason", "evidence") and c.get(k) not in (None, "", [])}
+        base = made.get(_flat(c.get("theme")).casefold()) if c.get("kind") in ("raise", "case") and _flat(c.get("theme")) not in st["themes"] else None
+        if base:   # (the operator, 2027-01-01 ~23:10, fix 1): it builds on an earlier proposal of this answer, checked against the picture with that one's new theme in it
+            st2 = json.loads(json.dumps(st))
+            why = picture_fault(st2, {**c, "theme": _p_new_theme(st2, base[1], base[2])}, kinds_of)
+        else:
+            why = picture_fault(st, c, kinds_of)
+        change = {k: c[k] for k in PROPOSAL_FIELDS if c.get(k) not in (None, "", [])}
         if why:
             append(ledger, turn, "note", None, {"text": f"a proposal of {who} was not kept ({_cut(change_text(change), 200)}): {why}"})
             continue
         ev = [{"record": _flat(e.get("record")), "numbers": _flat(e.get("numbers"))} for e in c.get("evidence") if isinstance(e, dict)]
-        out.append(append(ledger, turn, "proposal", None, {"change": change, "reason": _flat(c.get("reason")), "evidence": ev, "text": change_text(change)}, by=by))
+        pid = append(ledger, turn, "proposal", None, {"change": change, "reason": _flat(c.get("reason")), "evidence": ev,
+                                                       "text": change_text(change) + (f" (it builds on {base[0]}, which makes this new theme: it takes effect only if {base[0]} is agreed)" if base else ""),
+                                                       **({"builds_on": base[0]} if base else {})}, by=by)
+        out.append(pid)
+        if c.get("kind") in ("raise", "move") and _flat(c.get("theme")) == "new" and _flat(c.get("new_theme_title")):
+            made.setdefault(_flat(c.get("new_theme_title")).casefold(), (pid, c.get("new_theme_title"), c.get("new_theme_tie")))
     return out
 
 
@@ -6191,6 +6275,11 @@ def picture_look(model, brief, then, xids, ledger, also=None, ask_fn=None):
     last = max((r["turn"] for r in ledger if r["type"] == "picture_look"), default=-1)
     props = {r["id"]: r for r in ledger if r["type"] == "proposal"}
     answered = [r for r in ledger if r["type"] == "proposal_answer" and r.get("by") == "model" and r["turn"] > last]
+    pls = [i for i, r in enumerate(ledger) if r["type"] == "picture_look"]   # (the operator, 2027-01-01 ~23:00, 2): the notes its last look left, as the researcher sees them
+    lo, hi = (pls[-2] if len(pls) > 1 else -1), (pls[-1] if pls else -1)
+    not_kept = [str(r["body"].get("text")) for i, r in enumerate(ledger) if lo < i and r["type"] == "note"
+                and str(r["body"].get("text") or "").startswith(("a proposal of the supervisor was not kept", "the supervisor made ", "a proposal of the supervisor was closed unapplied",
+                                                                 "a proposal of the researcher was closed unapplied"))]
     results = ((f"THE RESULTS YOU ARE ASKED ABOUT ({', '.join(xids)}); the researcher has seen them and has replied:\n" + "\n".join(_measured(then, x, pictures=True, seen=seen) for x in xids)
                 + f"\n\nWHAT ELSE HAD BEEN MEASURED:\n{_measured([r for r in then if not (r['type'] == 'evidence' and r['body']['experiment'] in xids)])}") if xids else
                f"WHAT HAS BEEN MEASURED (no new results since your last look):\n{_measured(then)}")
@@ -6203,6 +6292,8 @@ def picture_look(model, brief, then, xids, ledger, also=None, ask_fn=None):
             + ("YOUR PROPOSALS, AS THE RESEARCHER ANSWERED THEM since your last look:\n" + "\n".join(
                 f"  [{r['body']['for']}] {props[r['body']['for']]['body']['text'] if r['body']['for'] in props else ''}: {r['body']['text']}" for r in answered) + "\n\n" if answered else "")
             + ("YOUR PROPOSALS NOT ANSWERED YET: " + "; ".join(f"[{r['id']}] {r['body']['text']}" for r in mine) + "\n\n" if mine else "")
+            + ("PROPOSALS NOT KEPT IN YOUR LAST REVIEW (not in the picture; the researcher was not asked about them), AND PROPOSALS CLOSED SINCE, with the harness's reason for each:\n"
+               + "\n".join(f"  {t}" for t in not_kept) + "\n\n" if not_kept else "")
             + PICTURE_LOOK_ASK)
     schema = PICTURE_LOOK_SCHEMA
     if also is not None:   # --shown-by-reading or --run-start on: the claims (and the parks), in this same call, as sup_findings_of asks them
@@ -6292,6 +6383,14 @@ def picture_texts(system, schema):
     if system.count(head) != 1 or system.count(tail) != 1 or b < a:
         raise ValueError("--shared-picture on: the findings' section of the instructions is not found once")
     system = system[:a] + PICTURE_TEXT + system[b + len(tail):]
+    old1 = "an unexplained result goes in findings (below), once"   # (the operator, 2027-01-01 ~23:00, 6): part 1 of the instructions
+    if system.count(old1) != 1:
+        raise ValueError("--shared-picture on: part 1 of the instructions is not found once")
+    system = system.replace(old1, "an unexplained result is proposed for the shared picture (picture_proposals, raise)")
+    old7 = "then the final report, which ends the session"   # (the operator, 2027-01-01 ~23:10): part 7, as 3a and the agreement now have it
+    if system.count(old7) != 1:
+        raise ValueError("--shared-picture on: part 7 of the instructions is not found once")
+    system = system.replace(old7, old7 + " (while simulations are left, only once every board theme is done and the supervisor agrees)")
     out = {}
     for k, v in schema["properties"].items():
         if k in ("findings", "decisions"):
@@ -8723,15 +8822,19 @@ def main():
                                                                                          "lists": data, "text": said}, by="supervisor" if d is not None else "harness")
         sup_log(mid, "still_missing", user_m, d if d is not None else {"error": err})
 
+    held_by_guard = set()   # --shared-picture on (R3): the turns whose report the new guards held (the board not done; waiting for a new simulation)
+
     def agree_step(report, mode, parent):
         """--both-agree on (b): the supervisor asked whether it agrees to end with this report. Returns the report (accepted) or None (held back)."""
         left = max(0, budget - sims)
         held = sum(1 for r in ledger if r["type"] == "agreement" and r["body"].get("outcome") == "refused")
         if SHARED_PICTURE["on"] and left > 0 and mode is None and (why_not := board_not_done(ledger)):   # --shared-picture on (3a): not sent to the supervisor
             _note(ledger, turn, "report", why_not)
+            held_by_guard.add(turn)
             return None
         if SHARED_PICTURE["on"] and left > 0 and mode is None and (wait := report_waits(ledger, sims)):   # --shared-picture on: the held reports' guard
             _note(ledger, turn, "report", wait)
+            held_by_guard.add(turn)
             return None
         user_a, d, said, lines, err, kind = None, None, None, [], None, None
         try:
@@ -8965,7 +9068,7 @@ def main():
                 if PRED_SOURCE["on"] and any(r.startswith(MATCH_SAID) for _, r in no):   # B1: the matching question is asked once in a session
                     PRED_SOURCE["sent"] = True
                 ins = parsed.get("instrument") if INSTRUMENTS["on"] and mode in (None, "free") and isinstance(parsed.get("instrument"), dict) else None   # --instruments on: one per answer
-                if (any(ok.values()) or rq or ins or ((parsed.get("findings") or parsed.get("decisions")) and mode not in ("budget", "report"))) and not report_asked_again(ok, no, mode, _attempt):   # in the last turns only the report is a usable reply (the coherence audit, 2026-11-22)  # something in the answer can be used: it is accepted, without the refused parts
+                if (any(ok.values()) or rq or ins or ((parsed.get("findings") or parsed.get("decisions") or (SHARED_PICTURE["on"] and got_picture and any(got_picture.values()))) and mode not in ("budget", "report"))) and not report_asked_again(ok, no, mode, _attempt):   # in the last turns only the report is a usable reply (the coherence audit, 2026-11-22)  # something in the answer can be used: it is accepted, without the refused parts
                     err = None
                     break
                 again = ("\n\nYOUR ANSWER TO THIS TURN COULD NOT BE USED, AND YOU ARE ASKED ONCE MORE. What the harness refused, and why: " + " | ".join(f"{part}: {why}" for part, why in no)) if no else ""
@@ -8987,6 +9090,8 @@ def main():
                         giving_up = True
                         append(ledger, turn, "note", ledger[-1]["id"], {"text": f"{UNUSABLE} turns in a row gave no usable answer: the harness ends the session after one last turn, in which only the final report is accepted"})
                 continue
+            if SHARED_PICTURE["on"]:   # (R3) the count before this usable answer, for a turn whose only usable part is a held report
+                unusable_was = unusable
             unusable = 0
             with (tools.SESSION / "answers.jsonl").open("a") as f:  # the accepted answer as it was received, before any part was refused or cut: what was asked, to compare with what was run. No tool reads it
                 f.write(json.dumps({"turn": turn, "answer": received}) + "\n")
@@ -9168,6 +9273,12 @@ def main():
                 report = None
             if report is not None and BOTH_AGREE["on"]:   # --both-agree on (b): a report the harness would accept, and the supervisor's agreement to end
                 report = agree_step(report, mode, last)
+                if SHARED_PICTURE["on"] and report is None and turn in held_by_guard and not (any(v for k, v in ok.items() if k != "report") or rq or ins or (got_picture and any(got_picture.values()))):
+                    unusable = unusable_was + 1   # (R3): nothing else in this answer was usable
+                    _note(ledger, turn, "report", f"this turn counts as one without a usable answer ({unusable} of {UNUSABLE} in a row): its only usable part was a report held back", refused=False)
+                    if unusable >= UNUSABLE:
+                        giving_up = True
+                        append(ledger, turn, "note", ledger[-1]["id"], {"text": f"{UNUSABLE} turns in a row gave no usable answer: the harness ends the session after one last turn, in which only the final report is accepted"})
             if report is not None and FIXED["on"]:   # the mode: each claim whose evidence rests on a simulation beyond the brief is marked, by the harness
                 report = fixed_marks(report, ledger)
             if report is not None:   # every finding not closed stands in open_questions by its id
