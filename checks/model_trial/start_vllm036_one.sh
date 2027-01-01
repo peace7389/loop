@@ -21,7 +21,10 @@ case "$MODEL" in
     # MUSE_PARSER=plugin (12-31 ~20:00, round 6): the repaired plugin parser in place of muse_glimmer, as start_muse_try.sh plugin
     if [ "${MUSE_PARSER:-}" = plugin ]; then PARSER=muse_answer; EXTRA=(--reasoning-parser-plugin "$(cd "$(dirname "$0")" && pwd)/muse_answer_parser.py"); fi ;;
   Qwen/Qwen4-35B-A3B-FP8) PARSER=qwen4; EXTRA=(--trust-remote-code) ;;
-  *) echo "only the two untested models" >&2; exit 1 ;;
+  # Inkling-2-Mini (2027-01-01 ~21:35, the operator: "Inkling's first pair runs on GPU 6 after s227 and s228, by lanes, in place of another
+  # Qwen4 pair"): served as for its look test of 01-01 (~/research/tools/looktest/start_look7.sh: its own parser, no --trust-remote-code)
+  thinkingmachines/Inkling-2-Mini) PARSER=inkling ;;
+  *) echo "only the untested models named here" >&2; exit 1 ;;
 esac
 export CUDA_DEVICE_ORDER=PCI_BUS_ID
 export CUDA_VISIBLE_DEVICES=$UUID
