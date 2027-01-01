@@ -110,6 +110,60 @@ Seed 1 against the stored runs with the same settings (1): reproduced exactly by
 | highest | 0.9556 | 0.9865 | 0.9614 | 0.6920 | | |
 | SD | 0.0053 | 0.0204 | 0.0205 | 0.0263 | | |
 
+## 7. long-cable-multi-flow-30, crossSiteKm 1000, simTimeMs 600, measureFromMs 300
+
+Seed 1 against the stored runs: no stored run of this configuration.
+
+| seed | goodput_frac | local_frac | cross_site_frac | slowest_flow_frac | drops | seconds |
+|---|---|---|---|---|---|---|
+| 1 | 0.0193 | 0.0363 | 0.0023 | 4.04e-04 | 2056 | 210 |
+| 2 | 0.2224 | 0.3417 | 0.1031 | 4.26e-04 | 0 | 331 |
+| 3 | 0.1340 | 0.2126 | 0.0554 | 4.71e-04 | 0 | 270 |
+| 4 | 0.2384 | 0.1652 | 0.3116 | 3.95e-04 | 0 | 331 |
+| 5 | 0.0012 | 0.0014 | 9.48e-04 | 3.41e-04 | 0 | 240 |
+| 6 | 0.2133 | 0.1942 | 0.2325 | 4.08e-04 | 0 | 301 |
+| 7 | 0.0982 | 0.1694 | 0.0270 | 4.35e-04 | 0 | 240 |
+| 8 | 0.0074 | 0.0041 | 0.0108 | 4.17e-04 | 0 | 210 |
+| lowest | 0.0012 | 0.0014 | 9.48e-04 | 3.41e-04 | | |
+| highest | 0.2384 | 0.3417 | 0.3116 | 4.71e-04 | | |
+| SD | 0.1005 | 0.1188 | 0.1174 | 3.72e-05 | | |
+
+## 8. long-cable-multi-flow-30, crossSiteKm 1000, routing ecmp, ccMode dctcp, simTimeMs 600, measureFromMs 300
+
+Seed 1 against the stored runs: no stored run of this configuration.
+
+| seed | goodput_frac | local_frac | cross_site_frac | slowest_flow_frac | drops | seconds |
+|---|---|---|---|---|---|---|
+| 1 | 0.5537 | 0.5821 | 0.5253 | 2.56e-04 | 14845 | 391 |
+| 2 | 0.6302 | 0.7256 | 0.5348 | 3.10e-04 | 0 | 481 |
+| 3 | 0.5867 | 0.7987 | 0.3747 | 3.32e-04 | 11521 | 451 |
+| 4 | 0.6589 | 0.8103 | 0.5076 | 5.16e-04 | 5120 | 481 |
+| 5 | 0.5315 | 0.6022 | 0.4607 | 2.02e-04 | 1672 | 391 |
+| 6 | 0.6312 | 0.9668 | 0.2957 | 3.68e-04 | 0 | 421 |
+| 7 | 0.6454 | 0.9058 | 0.3849 | 3.23e-04 | 11992 | 481 |
+| 8 | 0.5660 | 0.7163 | 0.4156 | 1.84e-04 | 5852 | 391 |
+| lowest | 0.5315 | 0.5821 | 0.2957 | 1.84e-04 | | |
+| highest | 0.6589 | 0.9668 | 0.5348 | 5.16e-04 | | |
+| SD | 0.0472 | 0.1350 | 0.0845 | 1.05e-04 | | |
+
+## 9. long-cable-two-sites-30, crossSiteKm 1000, simTimeMs 600, measureFromMs 300
+
+Seed 1 against the stored runs: no stored run of this configuration.
+
+| seed | goodput_frac | local_frac | cross_site_frac | slowest_flow_frac | drops | seconds |
+|---|---|---|---|---|---|---|
+| 1 | 0.0041 | 0.0057 | 0.0016 | 5.62e-04 | 0 | 210 |
+| 2 | 0.0014 | 0.0011 | 0.0019 | 4.04e-04 | 0 | 210 |
+| 3 | 0.0021 | 0.0024 | 0.0017 | 3.43e-04 | 28719 | 240 |
+| 4 | 0.0302 | 0.0496 | 0.0011 | 3.47e-04 | 147456 | 210 |
+| 5 | 0.0065 | 0.0101 | 0.0011 | 3.64e-04 | 403994 | 180 |
+| 6 | 0.0061 | 0.0096 | 9.47e-04 | 3.50e-04 | 537074 | 210 |
+| 7 | 0.0011 | 0.0011 | 0.0011 | 3.60e-04 | 9034 | 210 |
+| 8 | 0.0180 | 0.0290 | 0.0016 | 2.79e-04 | 201101 | 210 |
+| lowest | 0.0011 | 0.0011 | 9.47e-04 | 2.79e-04 | | |
+| highest | 0.0302 | 0.0496 | 0.0019 | 5.62e-04 | | |
+| SD | 0.0103 | 0.0172 | 3.55e-04 | 8.26e-05 | | |
+
 ## Paired differences per seed
 
 ### 1 minus 2: multi-flow-30: 1,000 km minus 1 km
@@ -162,4 +216,17 @@ Seed 1 against the stored runs with the same settings (1): reproduced exactly by
 | lowest | 0.4904 | 0.5706 | 0.1149 | -2.29e-04 |
 | highest | 0.6013 | 0.8959 | 0.4368 | 2.02e-05 |
 | SD | 0.0362 | 0.1188 | 0.0984 | 7.71e-05 |
+
+## The measuring window: 100-300 ms beside 300-600 ms (simTimeMs 600, measureFromMs 300)
+
+The same seeds; per measure the sample standard deviation over the seeds run (n - 1) and the lowest-highest range.
+
+| configuration | window | goodput_frac SD | goodput_frac range | local_frac SD | local_frac range | cross_site_frac SD | cross_site_frac range | slowest_flow_frac SD | slowest_flow_frac range |
+|---|---|---|---|---|---|---|---|---|---|
+| 1. long-cable-multi-flow-30, crossSiteKm 1000 | 100-300 ms | 0.0386 | 0.0066 - 0.1128 (n 8) | 0.0394 | 0.0060 - 0.1243 (n 8) | 0.0606 | 0.0043 - 0.1787 (n 8) | 6.33e-05 | 2.90e-04 - 4.71e-04 (n 8) |
+| 1. long-cable-multi-flow-30, crossSiteKm 1000 | 300-600 ms | 0.1005 | 0.0012 - 0.2384 (n 8) | 0.1188 | 0.0014 - 0.3417 (n 8) | 0.1174 | 9.48e-04 - 0.3116 (n 8) | 3.72e-05 | 3.41e-04 - 4.71e-04 (n 8) |
+| 4. long-cable-multi-flow-30, crossSiteKm 1000, routing ecmp, ccMode dctcp | 100-300 ms | 0.0435 | 0.5111 - 0.6348 (n 8) | 0.1218 | 0.5828 - 0.9281 (n 8) | 0.0806 | 0.1996 - 0.4411 (n 8) | 8.51e-05 | 1.62e-04 - 3.91e-04 (n 8) |
+| 4. long-cable-multi-flow-30, crossSiteKm 1000, routing ecmp, ccMode dctcp | 300-600 ms | 0.0472 | 0.5315 - 0.6589 (n 8) | 0.1350 | 0.5821 - 0.9668 (n 8) | 0.0845 | 0.2957 - 0.5348 (n 8) | 1.05e-04 | 1.84e-04 - 5.16e-04 (n 8) |
+| 5. long-cable-two-sites-30, crossSiteKm 1000 | 100-300 ms | 0.0123 | 0.0022 - 0.0370 (n 8) | 0.0202 | 0.0027 - 0.0611 (n 8) | 0.0012 | 8.22e-04 - 0.0044 (n 8) | 4.72e-05 | 3.13e-04 - 4.44e-04 (n 8) |
+| 5. long-cable-two-sites-30, crossSiteKm 1000 | 300-600 ms | 0.0103 | 0.0011 - 0.0302 (n 8) | 0.0172 | 0.0011 - 0.0496 (n 8) | 3.55e-04 | 9.47e-04 - 0.0019 (n 8) | 8.26e-05 | 2.79e-04 - 5.62e-04 (n 8) |
 

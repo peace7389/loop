@@ -545,6 +545,17 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **01-02 01:05 [m], the 600 ms runs (the GO of ~00:27, arrived 00:25:27) are done:** all 24 ended 01:04:07, none stopped. The table,
+  with the window section that puts 100-300 ms beside 300-600 ms for configurations 1, 4 and 5, is pushed in
+  plans/2027-01-02-seed-spread.md. **Five lines told to the operator:**
+  1. All 24 ran, none stopped. No stored run has these settings, so seed 1 had nothing to reproduce.
+  2. The later, longer window does not make the results vary less. With the defaults at 1,000 km the spread grows: goodput SD 0.039 ->
+     0.100, range 0.007-0.113 -> 0.001-0.238.
+  3. The reason: in 300-600 ms four seeds reach 0.13-0.24 and one 0.10, while seeds 1, 5 and 8 stay below 0.02. Those three were also
+     the lowest in 100-300 ms (0.007-0.008).
+  4. ecmp+dctcp varies about as much (SD 0.044 -> 0.047) and is a little higher on every seed (mean 0.57 -> 0.60). two-sites-30 at
+     1,000 km stays near zero with about the same spread (SD 0.012 -> 0.010).
+  5. ecmp+dctcp minus the defaults stays positive on every seed in the later window too (+0.41 to +0.56, was +0.49 to +0.60).
 - **01-02 00:47 [m]:**
   - **The watchdog is live.** cron `*/15`, checks/autopilot/watchdog.py, status on branch `status` (STATUS.md), CHANGES.md C303. It
     wakes tmux cc only as rule 5 with (a) says. Wakes are logged in ~/research/tools/watchdog/wakes.log.
