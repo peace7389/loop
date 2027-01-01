@@ -12,7 +12,8 @@ FLAG_SWITCH = {"ideas": "IDEAS", "look_for": "LOOK_FOR", "test_look": "TEST_LOOK
                "run_start": "RUN_START", "findings_all": "FINDINGS_ALL", "trim": "TRIM", "report_tree": "REPORT_TREE", "instruments": "INSTRUMENTS",
                "records": "RECORDS", "change_fixed": "FIXED", "ground_restated": "GROUND_RESTATED", "findings_first": "FINDINGS_FIRST",
                "report_lines": "REPORT_LINES", "not_yet_run": "NOT_RUN", "gap_limit": "GAP_LIMIT", "evidence_checks": "EVIDENCE_CHECKS",
-               "run_labels": "RUN_LABELS", "close_part": "CLOSE_PART", "keep_open": "KEEP_OPEN", "shown_same_answer": "SHOWN_SAME"}   # the bundle's (12-18)
+               "run_labels": "RUN_LABELS", "close_part": "CLOSE_PART", "keep_open": "KEEP_OPEN", "shown_same_answer": "SHOWN_SAME",
+               "shared_picture": "SHARED_PICTURE"}   # the bundle's (12-18); shared_picture (2027-01-01)
 
 
 def say(ok, text):
