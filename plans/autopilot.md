@@ -1061,6 +1061,26 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   check "main's commits since 8f1a5429 touch no code" reads: only sessions/, the plan, logs, and this new scorer.
   At round 7's start (item 3 only), after the merge: tmux score30 = `cd ~/project/checks/compact_record && python3 -I score_30.py --watch`.
   When the trial ends: also compare score_30's multi-flow input of the trial (tree = the trial worktree) with score_trial.py's stored one.
+- **02:40 s226 ENDED [m]** (judged by hand): all 14 simulations used, report given in the last turn, 10 turns, 21:16-02:40, no Traceback.
+  56 calls (researcher 19, supervisor 37), none faulty. Both-agree: still missing asked at turn 6 (2 of 14 left, 5 lines), agreement at
+  turn 10 "no" (accepted: none left), ended not agreed. Largest requests: researcher 68,873, supervisor 61,553 stored. f2score picked it
+  up only at 03:10:53 (the page server listed it as running until then; nothing else wrong: the watcher was running the same code).
+- **03:07 THE TRIAL ENDED WITHOUT A USABLE REPORT [m]:** trial-compact-1: "all simulations used, no usable report, 30 simulations, 28
+  turns", 21:18-03:07, no Traceback. Cause, from sizes and forms only (no text read): in the last turn (28) the researcher's three replies
+  each ran to the 32,000-token limit, each an answer that began as JSON and then repeated itself (68%, 88%, 86% of its 200-character
+  pieces repeated); turn 27's second repair did the same (80%, cut at 12,000). The same looping is in the rounds 4-5 Qwen4 sessions without
+  the compact record: s221 turns 4 and 7, s222 turn 7, s224 turn 14 (its last turn: 99% repeated), each put right by a retry in the same
+  turn; Flash-Next's s219 turn 5 too. In the trial all three tries of the last turn looped. [r] A Qwen4 fault that the compact record
+  does not show to cause; it can cost any Qwen4 session its report, the -30 sessions and round 4/5's alike.
+  Figures at the end: 30 simulations (of 30), 28 turns. Both agents did NOT agree to finish: the supervisor was asked what is still missing
+  at turn 21, and never asked to agree (no report the harness would accept was given); session.json: not agreed. Supervisor's largest
+  request 71,541 (turn 27, a review; the harness did not end its pre-answer part in that call, so as first sent the same). Researcher's
+  largest 82,300 stored, about 78,936 as first sent (turn 28): under 99,072. Detail never used. F shortened nothing. Cards 31 written, 28
+  checked (6 both yes, 22 corrected). Not scored: score_trial.py found no report (03:08:35; its claim stays). Final records committed on
+  the trial branch (a71ba16f). 03:11 Qwen4 on GPU 7 (tmux qwen7, mine) stopped: GPU 7 free.
+  Item 3's conditions as the operator wrote them still hold (passed 15 without a Traceback; no request as first sent over 99,072; the
+  pre-merge check passed); the report's loss is not among them and is not shown to come from the compact record. So item 3 goes ahead at
+  the decision point, with this told to the operator at once.
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
