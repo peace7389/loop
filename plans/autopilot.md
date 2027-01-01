@@ -1083,6 +1083,14 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   the decision point, with this told to the operator at once.
 - **03:13-03:17 s226 SCORED [m]:** the first way (f2score) 3.0 of 5, with b 3.0 (points: no, partly, yes, partly, yes); beside the 55: mean
   2.62 (with b 2.74); Qwen4's explore sessions s222 2.5, s224 3.0. The second way (bbscore, beyond_brief shown) 3.0, with b 3.0.
+- **04:01 s225 ENDED, 04:06 SCORED [m]** (Muse, multi-flow): all 14 simulations used, report given in the last turn, 14 turns, 21:16-04:01.
+  61 calls (researcher 22, supervisor 39); 2 researcher calls cut, each put right by a retry in the same turn; no malformed turn. Both-agree:
+  still missing asked once, agreement once, both usable. Largest researcher request 76,436. Beside the 55's medians: findings 21 (21), open at
+  the end 18 (16), ideas tested 12 (7), given up 1 (6), readings shown 1 (5), settings changed 7 (7). SCORE (score_mf) 2.5 of 6, with b 2.5
+  (multi-flow so far: s215 2.5, s217 3.0, s219 3.0 Flash-Next; s221 4.0, s223 3.0 Qwen4; s225 2.5 Muse). ROUND 6 OVER 04:06.
+  04:03 Muse stopped, Qwen4 serving on GPU 6/18000 (tmux vllm). The decision point was reached at 04:06.
+- **04:07-18:50 NOTHING RAN [m]:** my session stopped after s225's score; item 3 (merge, deploy, round 7) was not done, no round started,
+  GPU 6 held Qwen4 idle and GPU 7 stayed empty for ~14.7 h. Main unchanged (compact-record not merged). Found 01-01 18:50; told the operator.
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
