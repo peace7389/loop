@@ -11,6 +11,33 @@ Numbering: C1 to C299 and F1 to F99 are held for the entries filled in from plan
 
 ## Written with the change (from 2027-01-02 ~00:27)
 
+### C303 · 2027-01-02 00:50 · new: the watchdog (cron every 15 min; status on branch `status`; at most one wake per 30 min)
+- **what:** before: nothing watched while the operator is away. After: `checks/autopilot/watchdog.py`, run by cron every 15 min
+  (`*/15 * * * * .../python3 -I /home/chunguck.kim/project/checks/autopilot/watchdog.py >> ~/research/tools/watchdog/cron.log 2>&1`).
+  - Each run writes a status line: what runs on GPUs 6 and 7 and since when, the minutes since each running session's ledger grew, the
+    minutes since Claude's last finished reply, and the open questions (the numbered ones in WAITING FOR THE OPERATOR).
+  - The line goes into STATUS.md (newest first, the last 100 kept) on branch `status`. That branch holds only this file, is
+    force-pushed, and gets one orphan commit each time, so there are no commits to main.
+  - It types one fixed line into tmux cc when all of these hold: Claude's transcript ends with a finished reply (only the entries'
+    kinds and times are read); that reply is 30 min or more old; a milestone line appeared in a watched log after it, or a session
+    running at the last run has ended; tmux cc runs claude; and no wake came in the last 30 min. Every wake is logged in
+    ~/research/tools/watchdog/wakes.log.
+- **why:** the operator's away rules of 2027-01-01 ~23:45, items 4 and 5, with the changes (a), (b) and (c) approved 2027-01-02 ~00:05.
+- **touches:** nothing of the sessions, the servers or main. It writes only ~/research/tools/watchdog/ and branch `status`, plus the
+  typed line.
+- **assumes:**
+  - the newest .jsonl in ~/.claude/projects/-home-chunguck-kim is this Claude session's transcript;
+  - the watched logs start their lines with a local time;
+  - the SSH key pushes without an agent (checked).
+- **checked by:**
+  - a dry run: the status line was right on both GPUs and for four sessions [measured]. A first version read the session's tree one
+    folder too high ("None min"); fixed before use.
+  - a run under `env -i`, as cron runs it: pushed 602afc9b to branch `status` (exit 0) [measured].
+  - the typed line sent to a scratch tmux pane arrived intact [measured].
+  - Not checked: a real wake into tmux cc (it would type into this session while it works).
+- **where:** main, this commit. To undo: remove the crontab line (`crontab -e`) and delete branch `status`.
+- **live from:** 00:45 (its first push). Cron from the next quarter hour.
+
 ### C302 · 2027-01-02 00:40 · script outside the repo: start_A.sh and S3_READY (A's start, and its rule for "hold")
 - **what:** before: after_pair.sh's DECISION A had no script to run, so it would have chosen B. After:
   - `~/research/tools/long30/start_A.sh` starts A's three long-cable-multi-flow-30 sessions:

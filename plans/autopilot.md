@@ -526,6 +526,46 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **01-02 00:52 [m]:**
+  - **The watchdog is live.** cron `*/15`, checks/autopilot/watchdog.py, status on branch `status` (STATUS.md), CHANGES.md C303. It
+    wakes tmux cc only as rule 5 with (a) says. Wakes are logged in ~/research/tools/watchdog/wakes.log.
+  - **The 48 seed runs are done** (00:43:47, none stopped). Table: plans/2027-01-02-seed-spread.md. The 600 ms runs (configurations 7
+    to 9) started 00:44 in tmux seeds2; their waiter is a Claude Code background task.
+  - **Five lines told to the operator:**
+    1. Seed 1 reproduced every stored run with the same settings exactly (configuration 1: 18, 2: 17, 4: 4, 5: 5, 6: 1; 3: none stored).
+    2. At 1 km chance barely matters (multi-flow-30 goodput 0.913-0.940, SD 0.008; two-sites-30 0.939-0.956, SD 0.005).
+    3. At 1,000 km goodput is near zero on every seed, but one seed can be 17 times another (multi-flow-30 0.007-0.113, SD 0.039;
+       two-sites-30 0.002-0.037). 300 km varies most (0.24-0.74, SD 0.15), and one of its seeds' cross_site_frac is 1.10, above 1.
+    4. The paired differences are stable on every seed: 1,000 minus 1 km is -0.83 to -0.93 (multi-flow-30) and -0.91 to -0.95
+       (two-sites-30); ecmp+dctcp minus the defaults at 1,000 km is +0.49 to +0.60, and its sign never changes.
+    5. One seed separates 1 from 1,000 km, and ecmp+dctcp from the defaults, but cannot rank nearby values at 1,000 or 300 km. The
+       slowest flow at 1,000 km gets 0.0003-0.0005 on every seed.
+- **01-02 ~00:47 THE OPERATOR (verbatim), for review only:** "Would you read it? Just for review" with, pasted: "GO for analysis of
+  stored records only. Continue tonight's existing plan without interruption. My priority is to establish whether the shared picture
+  produces thorough exploration, including when both agents agree to finish. When each long session ends, examine the following. 1. Ending:
+  Did both agents agree? Was picture.all_done true? What actually triggered the ending? How many simulations were used and how much time
+  elapsed? 2. Exploration: For each main finding, list: - What was claimed. - What simulations supported it. - What further cases the
+  agents proposed. - Which were actually tried. - Which sensible cases were overlooked. - Why the theme was considered done. Make your own
+  assessment after the session. Keep it separate from anything the research agents can see. 3. Traffic: Did either agent consider
+  changing flows per server? Did it propose, attempt or successfully run such a change? Distinguish omission, refusal and successful
+  execution. 4. Reliability: For each model and role, count empty answers, invalid answers, repeated thinking after the thinking limit,
+  unusable turns, and time per kind of call. Specifically distinguish Inkling 2 Mini's serving problem from the quality of its research.
+  Report whether the no-blanks option addresses the repeated-thinking problem. 5. Shared picture: Check whether findings cite actual
+  measurements, whether proposed cases were followed through, and whether the agents agreed to close themes despite unresolved
+  questions. 6. Give me your three most important remaining problems, ranked by their effect on the professor's instructions. For each,
+  give the evidence, likely cause and smallest proposed remedy. Plan only. Use stored records first. No additional research sessions for
+  this analysis. Do not delay the approved overnight plan. If an analysis takes longer than 30 minutes per session, save the partial
+  results, record what remains and continue the plan. [standing rules]"
+  [m] Reviewed, not started. My seven points, as told:
+  1. "Each long session" is the -30 trial sessions. s229 and s230 only for item 4.
+  2. No-blanks cannot fix the repeated thinking by how it works. Compare the share of second requests that thought again, not totals.
+     The look test's calls are first requests.
+  3. "Considered" and "why done" come only from answers, proposals and the picture, never from the agents' thinking.
+  4. Fix the definitions of invalid and unusable before counting.
+  5. Store my assessment where the keys are (--instruments on runs model-written code), and read no key for "overlooked".
+  6. picture.all_done is computed (picture_all_done), not stored, so recompute it with the session's own code. The end trigger comes
+     from the ledger and the log.
+  7. Items 2 and 5 may exceed 30 min per session, so partial results then.
 - **01-02 00:45 [m], done since ~00:20.**
   - **The Inkling check (~00:22):** neither way works. The table and the options are in WAITING, question 1.
   - **S3 (GO ~00:00, parts 1 to 4):**
