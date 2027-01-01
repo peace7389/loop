@@ -1124,7 +1124,7 @@ def post_stream(url, body, timeout, headers=None, draft_limit=0, before=""):
 
 def count_tokens(model, text):
     """Tokens of a text, counted by the model server's own tokenizer."""
-    return post(API.removesuffix("/v1") + "/tokenize", {"model": model, "prompt": text}, 300)["count"]
+    return post(api_of(model).removesuffix("/v1") + "/tokenize", {"model": model, "prompt": text}, 300)["count"]
 
 THINK = {"limit": True}   # False once the model server has said that it cannot limit the draft
 
@@ -1196,6 +1196,19 @@ REMOTE = {}   # model id -> the API it is asked at, for a model that is not on t
 SUP = {"model": None, "server": "local", "providers": "any", "served_by": {}, "takes_temperature": True}   # this session's supervisor: its model, where, and which providers answered (OpenRouter)
 RES = {"model": None, "server": "local", "providers": "any", "served_by": {}, "takes_temperature": True}   # this session's researcher (and judge): its model, where, which providers answered
 LOCAL = {"model": None}   # the model server's model (its tokenizer counts a draft on OpenRouter, and the ledger); None when it does not answer and no agent is on it
+# ---- a model server per agent (S3; the operator, 2027-01-02 ~00:00: "GO for a server per agent (S3), parts 1 to 4 of your plan, on the trial
+# branch only ... Without the options everything stays as today"). --researcher-server and --supervisor-server name a local agent's own model
+# server, one of SERVER_URLS (GPU 6, GPU 7); the researcher's is this session's model server (API: its model counts the ledger). SERVED maps
+# each such agent's model to its server: its requests and the counts by its tokenizer go there. Without the options SERVED stays empty and
+# every request goes to API, as before.
+SERVER_URLS = ("http://127.0.0.1:18000/v1", "http://127.0.0.1:18001/v1")
+SERVED = {}
+WINDOW = 131_072   # the window every agent's own server must hold (S3's start check; COMPACT_LIMIT counts on it)
+
+
+def api_of(model):
+    """The model server that serves this model: its agent's own (S3), else the model server (API)."""
+    return SERVED.get(model, API)
 PROVIDERS_RE = r"any|fp8|[a-z0-9-]+(/[a-z0-9.-]+)*(,[a-z0-9-]+(/[a-z0-9.-]+)*)*"
 SUP_LOCK = threading.Lock()   # requests sent together count their providers one at a time
 DRAFT_ENDED = "Your thinking has reached its limit of {limit:,} tokens. Write the answer now, in the answer format."   # end_gently; until 2026-12-08 "The draft has reached its length limit. Write ..." (OpenRouter only)
@@ -1375,7 +1388,7 @@ def ask(model, system, user, schema, draft, temperature, max_tokens):
     if not draft:
         body["chat_template_kwargs"] = {"enable_thinking": False}
     # the thinking's limit is kept by the harness (end_gently, 2026-12-08), no longer by the model server's thinking_token_budget
-    content, reasoning, finish, usage, _rs = end_gently(lambda b, lim, before: post_stream(API + "/chat/completions", b, 1800, None, lim, before), body, limit,
+    content, reasoning, finish, usage, _rs = end_gently(lambda b, lim, before: post_stream(api_of(model) + "/chat/completions", b, 1800, None, lim, before), body, limit,
                                                         {"chat_template_kwargs": {"enable_thinking": False}})
     return content, reasoning, finish, {**usage, "max_tokens_sent": most, "draft_limit": limit} if draft else usage
 
@@ -7670,11 +7683,12 @@ def sent_tokens(model, system, user, schema, draft, max_tokens):
     """F: a researcher request's tokens as it is sent (called(): its room line, one name), by the model server's tokenizer with the chat template;
     two fifths of its characters when the model server cannot count (s220's requests ran to 2.5-3.7 characters a token)."""
     s, u, _sent = named_call(system, user + room_text(model, system, draft, max_tokens), schema)
-    body = {"model": LOCAL["model"], "messages": [{"role": "system", "content": s}, {"role": "user", "content": u}], "add_generation_prompt": True}
+    m = model if model in SERVED else LOCAL["model"]   # S3: the researcher's own server and tokenizer; else the model server's, as before
+    body = {"model": m, "messages": [{"role": "system", "content": s}, {"role": "user", "content": u}], "add_generation_prompt": True}
     if not draft:
         body["chat_template_kwargs"] = {"enable_thinking": False}
     try:
-        return int(post(API.removesuffix("/v1") + "/tokenize", body, 300)["count"])
+        return int(post(api_of(m).removesuffix("/v1") + "/tokenize", body, 300)["count"])
     except Exception:
         return (len(s) + len(u)) * 2 // 5
 
@@ -7820,7 +7834,61 @@ def needs_local(a):
     return a.researcher_model == "local" or (a.arm == "supervised" and a.supervisor_model == "local")
 
 
+def s3_servers(a, ap):
+    """S3: each local agent's own model server: a new session's --researcher-server and --supervisor-server, a continued session's own
+    (session.json flags.<agent>.server_url; a different option is refused); {} without them, as before."""
+    p = tools.SESSIONS / a.session / "session.json" if a.session else None
+    if p is not None and p.is_file():
+        f = json.loads(p.read_text()).get("flags", {})
+        own = {w: f[w]["server_url"] for w in ("researcher", "supervisor") if isinstance(f.get(w), dict) and f[w].get("server_url")}
+        for w, given in (("researcher", a.researcher_server), ("supervisor", a.supervisor_server)):
+            if given and given != own.get(w):
+                ap.error(f"session {a.session} keeps its own {w}'s model server ({own.get(w) or 'the model server, as before'}), not --{w}-server {given}")
+        return own
+    return {w: u for w, u in (("researcher", a.researcher_server), ("supervisor", a.supervisor_server)) if u}
+
+
+def s3_check(s3, ap):
+    """S3, part 4 (the start check): every server named for an agent answers with a model and the 131,072 window, or the session does not start
+    (before its folder is made). Returns {agent: the model its server serves}."""
+    got = {}
+    for who, url in s3.items():
+        try:
+            d = requests.get(url + "/models", timeout=30).json()["data"][0]
+        except Exception as e:
+            ap.error(f"the {who}'s model server ({url}) does not answer ({type(e).__name__}): the session does not start")
+        if d.get("max_model_len") != WINDOW:
+            ap.error(f"the {who}'s model server ({url}) serves {d.get('id')} with a window of {d.get('max_model_len')}, not {WINDOW:,}: the session does not start")
+        got[who] = d["id"]
+    return got
+
+
+def s3_record(s3, refuse):
+    """S3: an agent with a server of its own is on it (not on OpenRouter) and its model is the one that server serves (a continued session: the
+    model named for it); each agent's model then has its server in SERVED. One model on two servers in one session: refused."""
+    if not s3:
+        return
+    for who, D in (("researcher", RES), ("supervisor", SUP)):
+        if D["model"] is None:   # no supervisor in this arm
+            continue
+        if who in s3 and D["server"] != "local":
+            refuse(f"--{who}-server names a model server, and the {who}'s model {D['model']} is on OpenRouter: give --{who}-model local")
+        if D["server"] != "local":
+            continue
+        url = s3.get(who) or API
+        try:
+            served = requests.get(url + "/models", timeout=30).json()["data"][0]["id"]
+        except Exception as e:
+            refuse(f"the {who}'s model server ({url}) does not answer ({type(e).__name__}): the session does not start")
+        if served != D["model"]:
+            refuse(f"the {who}'s model server ({url}) serves {served}, not the {who}'s model {D['model']}: the session does not start")
+        if SERVED.get(D["model"], url) != url:
+            refuse(f"{D['model']} would be asked at two model servers ({SERVED[D['model']]}, {url}) in one session: give both agents the same server")
+        SERVED[D["model"]] = url
+
+
 def main():
+    global API   # S3: the researcher's own server becomes this session's model server
     ap = argparse.ArgumentParser()
     ap.add_argument("--session", help="session id: its folder is sessions/<id>/ (ledger.jsonl and runs/). Default: a new id sNNN. An existing id continues that session")
     ap.add_argument("--brief", help=f"brief id (briefs/<id>.json) of a new session; default {tools.DEFAULT_BRIEF}. An existing session keeps its own")
@@ -7838,6 +7906,11 @@ def main():
     ap.add_argument("--researcher-providers", help="the providers on OpenRouter that may answer the researcher, as --supervisor-providers")
     ap.add_argument("--supervisor-model", default=SUP_MODEL, help=f"the arm supervised: the supervisor's model on OpenRouter (default {SUP_MODEL}; the key from the environment variable OPENROUTER_API_KEY); "
                     "local: the model server's own model on this machine. A session that is continued keeps the supervisor it started with")
+    ap.add_argument("--researcher-server", choices=SERVER_URLS, help="S3, the trial branch (the operator, 2027-01-02): the researcher's own model server "
+                    "(GPU 6: port 18000, GPU 7: port 18001), with --researcher-model local: its model is the researcher's (and the judge's), and it is this "
+                    "session's model server. Default: the model server (LOOP_API, else port 18000), as before. A session that is continued keeps its own")
+    ap.add_argument("--supervisor-server", choices=SERVER_URLS, help="S3, the trial branch: the supervisor's own model server, with --supervisor-model "
+                    "local: its model is the supervisor's. Default: the session's model server, as before. A session that is continued keeps its own")
     ap.add_argument("--supervisor-providers", help=f"the providers on OpenRouter that may answer the supervisor: any (OpenRouter's choice), fp8 (any provider that runs the model at fp8 or finer), or provider tags "
                     f"in order, comma-separated, no others. Default: {SUP_PROVIDERS} for {SUP_MODEL}; for another model fp8, or any where none of its providers says its precision (a model only its maker serves)")
     ap.add_argument("--baseline", choices=["on", "off"], default="on", help="on an empty ledger, first run the harness's own default experiment X0")
@@ -7961,6 +8034,10 @@ def main():
     global LEDGER, SID, TOLERANCE
     tools.POLICY = a.policy
     schema, system = json.loads((H / "schema.json").read_text()), (H / "prompt.txt").read_text()
+    s3 = s3_servers(a, ap)   # S3: each agent's own model server ({} without the options, as before)
+    if s3.get("researcher"):
+        API = s3["researcher"]
+    s3_model = s3_check(s3, ap)   # S3, part 4: before the session's folder is made
     try:   # the model server's own model: an agent's model where it is chosen, and the tokenizer that counts drafts and the ledger
         model = requests.get(API + "/models", timeout=30).json()["data"][0]["id"]
     except Exception as e:   # needed only when an agent is on it (2026-12-01: both agents may be on OpenRouter)
@@ -8465,9 +8542,9 @@ def main():
     for who, D, chosen, spec, most in [("researcher", RES, a.researcher_model, a.researcher_providers, a.max_tokens)] + ([("supervisor", SUP, a.supervisor_model, a.supervisor_providers, remote_room(9000)[0])] if arm == "supervised" else []):
         kept = was_flags.get(who) if isinstance(was_flags.get(who), dict) else None
         if kept:
-            D.update(model=kept.get("model") or model, server=kept.get("server_id", "local"), providers=kept.get("providers", "any"), takes_temperature=kept.get("takes_temperature", True))
+            D.update(model=kept.get("model") or s3_model.get(who, model), server=kept.get("server_id", "local"), providers=kept.get("providers", "any"), takes_temperature=kept.get("takes_temperature", True))
         elif meta.exists() or chosen == "local":
-            D.update(model=model, server="local")
+            D.update(model=s3_model.get(who, model), server="local")
         else:
             D.update(model=chosen, server="openrouter", providers=spec or default_providers(chosen))
         if not re.fullmatch(PROVIDERS_RE, D["providers"]):
@@ -8487,6 +8564,7 @@ def main():
         short_of = credit_problem(remote)
         if short_of:
             refuse(short_of)
+    s3_record(s3, refuse)   # S3: each agent's model at its own server, checked
     model = RES["model"]   # the researcher's (and the judge's) model from here on; the supervisor's is SUP["model"]
     if not meta.exists():  # the session's own record of what it was given; the scheduling policy is not in it
         res_rec = {"model": RES["model"], "server": SERVERS[RES["server"]], **({"providers": RES["providers"]} if RES["server"] == "openrouter" else {}), **({"temperature": "its own: none of its providers takes a temperature"} if not RES["takes_temperature"] else {})}
@@ -8496,6 +8574,15 @@ def main():
                                     "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"shown_same_answer": True} if SHOWN_SAME["on"] else {}), **({"keep_open": True} if KEEP_OPEN["on"] else {}), **({"evidence_checks": True} if EVIDENCE_CHECKS["on"] else {}), **({"run_labels": True} if RUN_LABELS["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"close_part": True} if CLOSE_PART["on"] else {}), **({"both_agree": True} if BOTH_AGREE["on"] else {}), **({"compact_record": True} if COMPACT["on"] else {}), **({"shared_picture": True} if SHARED_PICTURE["on"] else {}), **({"keep_run_prediction": True} if KEEP_RAN["on"] else {}), **({"flows_per_server": True} if FLOWS["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"prediction_source": True} if PRED_SOURCE["on"] else {}), **({"number_context": True} if NUMBER_CONTEXT["on"] else {}), **({"untested_label": True} if UNTESTED_LABEL["on"] else {}), **({"report_lines": True} if REPORT_LINES["on"] else {}), **({"untested_list": True} if UNTESTED_LIST["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"instrument_example": True} if example_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}), **({"idle_note": True} if IDLE_NOTE["on"] else {}), **({"not_yet_run": True} if NOT_RUN["on"] else {}), **({"gap_limit": True} if GAP_LIMIT["on"] else {}),
                                               "researcher": {"model": RES["model"], "server_id": RES["server"], **({"providers": RES["providers"], "draft_rule": "on OpenRouter the harness ends the draft at draft_tokens, as the model server does"} if RES["server"] == "openrouter" else {}), **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature: the flag temperature is not sent"} if not RES["takes_temperature"] else {})},
                                               **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0 if SUP["takes_temperature"] else None, **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {}), **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": ("follows, honest, consistent" if no_rival else "follows, honest, consistent, correct") if competitors else "rival and defect", **({"rulings": "none: the harness rules from the checks (the no-rival mode)"} if no_rival else {}), "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
+    if s3 and not was_flags:   # S3: a new session records each agent's own server (a continued one keeps its record)
+        m = json.loads(meta.read_text())
+        for who, D in (("researcher", RES), ("supervisor", SUP), ("judge", RES)):
+            if D["model"] is not None and D["server"] == "local":
+                if isinstance(m.get("flags", {}).get(who), dict):
+                    m["flags"][who]["server_url"] = api_of(D["model"])
+                if isinstance(m.get("models", {}).get(who), dict):
+                    m["models"][who]["server"] = f"the model server on this machine ({api_of(D['model'])})"
+        meta.write_text(json.dumps(m))
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)
     ledger = load_ledger()
     fresh = not ledger   # a new ledger: the baseline runs now (inside the guard below, after the stop handlers: the coherence audit, 2026-11-22)
