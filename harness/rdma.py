@@ -157,7 +157,7 @@ MARKS = {"resource": ("▤", "a resource: how much memory the hardware has",
                          "the AI may change the measurement: its answer may come from measuring otherwise, or from one lucky seed")}
 MARK_OF = {**{k: "resource" for k in ("bufferMb", "reorderPkts", "headroom", "headroomCapKb", "headroomFixedKb")},
            **{k: "physics" for k in ("sameSiteKm", "crossSiteKm", "cableKm", "hostCableM", "hostGbps", "fabricGbps", "fiberUsPerKm")},
-           **{k: "question" for k in ("hostsPerLeaf", "traffic", "trafficScope", "avoidSameLeaf", "flowSizeMb", "startSpreadUs")},
+           **{k: "question" for k in ("hostsPerLeaf", "traffic", "trafficScope", "avoidSameLeaf", "flowSizeMb", "startSpreadUs", "flowsInSite", "flowsCrossSite")},
            **{k: "measurement" for k in ("simTimeMs", "measureFromMs", "seed", "trafficSeed")}}
 # the fixed settings a session with --change-fixed on may change, each with a reason (2026-12-11, plans/2026-12-11-change-fixed-settings-plan.md,
 # section 8, the operator: the 28 whose safe range has no question mark, reorderPkts and simTimeMs; trafficScope and the network's shape stay closed).
@@ -171,6 +171,10 @@ SAFE = {"traffic": None, "avoidSameLeaf": None, "startSpreadUs": (0, "measureFro
 SAFE_BOUND = {"measureFromMs x 1000": lambda v: v["measureFromMs"] * 1000, "kmaxKb": lambda v: v["kmaxKb"], "kminKb": lambda v: v["kminKb"],
               "bufferMb x 1024": lambda v: v["bufferMb"] * 1024, "min(hostGbps, fabricGbps) x 1000": lambda v: min(v["hostGbps"], v["fabricGbps"]) * 1000,
               "simTimeMs - 100": lambda v: v["simTimeMs"] - 100}
+# flows per server (the operator, 2027-01-01 ~23:35, and ~23:38: "Range 1 to 8"): with loop.py --flows-per-server on, in a task whose traffic is
+# multi_flow, they join SAFE at the session's start (loop.py main); off (the default), SAFE is as before. Never 0: the program writes 0 for the
+# fraction of a kind of flow that has none (longcable.cc frac()), which reads as a collapse (flow_kinds, finding c of 2026-12-03)
+FLOWS_SAFE = {"flowsInSite": (1, 8), "flowsCrossSite": (1, 8)}
 WHY_MOST = 300   # characters of the reason of one change
 
 
