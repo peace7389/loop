@@ -24,8 +24,17 @@ case "$MODEL" in
   # Inkling-2-Mini (2027-01-01 ~21:35, the operator: "Inkling's first pair runs on GPU 6 after s227 and s228, by lanes, in place of another
   # Qwen4 pair"): served as for its look test of 01-01 (~/research/tools/looktest/start_look7.sh: its own parser, no --trust-remote-code)
   thinkingmachines/Inkling-2-Mini) PARSER=inkling ;;
+  # Gemma 4 26B (2027-01-02 ~00:00, the operator: "a fair test of Gemma 4 26B on GPU 6 ... thinking on, the no-blanks option on"): its own
+  # parser, as in its look tests on GPU 7 (~/research/tools/looktest/start_look7.sh)
+  google/gemma-4-26B-A4B-it) PARSER=gemma4 ;;
   *) echo "only the untested models named here" >&2; exit 1 ;;
 esac
+# Two server options, each only when asked for (2027-01-02 ~00:00, the operator's GOs for the Gemma test and Inkling's no-blanks test);
+# without them every model is served as before:
+#   NO_BLANKS=1  the no-blanks option: the answer form's grammar leaves no room for blanks between its parts (as Qwen4 on GPU 7 since 01-01)
+#   THINK=1      the chat template's enable_thinking true by default (as start_look7.sh THINK=1; a request's own value still wins)
+[ "${NO_BLANKS:-}" = 1 ] && EXTRA+=(--structured-outputs-config '{"backend":"xgrammar","disable_any_whitespace":true}')
+[ "${THINK:-}" = 1 ] && EXTRA+=(--default-chat-template-kwargs '{"enable_thinking": true}')
 export CUDA_DEVICE_ORDER=PCI_BUS_ID
 export CUDA_VISIBLE_DEVICES=$UUID
 export HF_HOME=/raid/grp_silbmark/chunguck.kim/hf_cache

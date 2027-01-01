@@ -6,20 +6,14 @@ below were agreed the same night ("go", after two reviews).
 
 ## WAITING FOR THE OPERATOR (the operator's rule of 2027-01-01 ~23:45: while away, questions go here, never in a dialog)
 
-1. **The watchdog (items 4-5 of ~23:45): three flaws, told before building; not built.** (a) Typing the wake line into tmux cc while a
-   dialog or a long tool call is open would answer it (Enter takes the marked option). Recommended: type only when my transcript's last
-   entry is a finished reply (it reads only times and entry kinds, never text). (b) "What runs on each GPU" goes to a public repo, and
-   GPUs 0-5 are not ours. Recommended: GPUs 6 and 7 only. (c) A commit and push to main every 15 min (~96 a day) races with my own
-   commits on main. Recommended: its own branch `status`, one file, force-pushed. Options: build with (a)-(c) (recommended); build as
-   written; other. Blocks: the watchdog only.
-2. **Inkling's server options for the long sessions of A or B.** GPU 6's Inkling 2 Mini runs without the no-blanks option
-   (`--structured-outputs-config {"backend":"xgrammar","disable_any_whitespace":true}`) that GPU 7's Qwen4 has and that the 22:33 GO
-   counts among the long sessions' four parts. Options: restart Inkling with it once s229 and s230 have ended, before A or B
-   (recommended: the long sessions' own setup); keep it as it is. If unanswered when s229 and s230 end: it stays as it is (no change is
-   made without your word), and the sessions of A or B start on it.
-3. **If the start of A, B or C fails** (a server or a session does not start): your GOs give no fallback for it. Only ~21:58's exists
-   for GPU 6 ("GPU 6 must not stand idle tonight": Qwen4 served again and its lanes). Options: that fallback (recommended: your own rule
-   for GPU 6); leave GPU 6 as it is and wait for you. If unanswered: that fallback, said in the log.
+No question is open. The three of 01-01 ~23:50 were answered 01-02 ~00:05 (verbatim in Next): 1. the watchdog: build it with (a), (b)
+and (c); 2. Inkling: restarted with the no-blanks option once s229 and s230 have ended, tested on its look test's three calls, used for A
+or B if all three are valid, else served as it is now; 3. a failed start of A, B or C: ~21:58's fallback, said in the log.
+
+My readings of the GOs (nothing waits on them; tell me if one is wrong):
+- C ("a second Inkling 2 Mini pair like s229 and s230") gets Inkling served as for s229 and s230, without the option: answer 2 names the
+  restart with the option "before A or B", answer 3 names "A, B or C".
+- Gemma's "30 minutes at most" counts from the start of its test, its server's loading included.
 
 ## The operator's decisions of 2026-12-18 (verbatim) and the work they set: READ THIS FIRST
 
@@ -395,13 +389,19 @@ everything is pushed.
 
 ## If I have just (re)started
 
-- **Tonight (01-01/02): running and armed, re-arm after a restart.** The long sessions on GPU 7 (tmux trial7q, Qwen4, port 18001, no-blanks):
-  trial-picture-mf30-2 (pid 2021389, tmux trial30mf2) and trial-picture-ts30-2 (pid 2021519, tmux trial30ts2), started 23:46:02/03 from
-  the trial worktree (/research/silbmark/chunguck.kim/tools/missing_trial/home/project, branch trial-missing at 121b7082); their committers
-  snap-trial-picture-*; trial30.sh (tmux trial30) waits and then writes the cost tables and re-sends once; tmux trialscore scores mf30-2.
-  GPU 6: the Inkling pair s229/s230 (~/project, Inkling 2 Mini on port 18000, tmux vllm). Waiters (Claude Code background tasks, lost with
-  the conversation): the raise counts (`~/research/tools/long30/raises.py SESSION_DIR --ready`, then without --ready: per agent, raises
-  made and kept); the end of s229 and s230 (A, B or C of ~23:49, run from tmux, see Next).
+- **Tonight (01-02): running and armed, re-arm after a restart.** GPU 7 (tmux trial7q): Qwen/Qwen4-35B-A3B-FP8 on port 18001, vLLM 0.36.0,
+  `--max-model-len 131072 --gpu-memory-utilization 0.90 --enable-prefix-caching --language-model-only --reasoning-parser qwen4
+  --trust-remote-code --structured-outputs-config {"backend":"xgrammar","disable_any_whitespace":true}` (the no-blanks option). Its
+  sessions: trial-picture-mf30-2 (pid 2021389, tmux trial30mf2) and trial-picture-ts30-2 (pid 2021519, tmux trial30ts2), started
+  23:46:02/03 from the trial worktree (/research/silbmark/chunguck.kim/tools/missing_trial/home/project, branch trial-missing at 121b7082);
+  their committers snap-trial-picture-*; trial30.sh (tmux trial30) waits, then writes the cost tables and re-sends once; tmux trialscore
+  scores mf30-2. GPU 6 (tmux vllm): thinkingmachines/Inkling-2-Mini on port 18000, vLLM 0.36.0, the same first four options,
+  `--reasoning-parser inkling`, no structured-outputs option; its sessions: the Inkling pair s229/s230 (pids 1872143/1872263, ~/project).
+  **tmux afterpair** (`checks/two_sessions/after_pair.sh`, armed 00:07:46, log `checks/two_sessions/after_pair.log`; it replaced
+  inkling_pair.sh, whose tmux inkpair I closed at 23:54:47, the sessions untouched): once s229 and s230 have ended, Gemma 4 26B's test (30
+  min at most), then A or B on Inkling (with the no-blanks option if it is valid 3 of 3 on its look test's calls, else as now; A if
+  `~/research/tools/long30/S3_READY` and `start_A.sh` exist, else B), or C if no agreed finding; a failed start: ~21:58's fallback. Waiter
+  (a Claude Code background task, lost with the conversation): after_pair.log's first milestone (Gemma done, a decision, a failure).
 
 1. `curl -s http://127.0.0.1:8600/api/status`: is a session running? Its id and pid.
 2. If one runs: `tmux ls` must show `snap` (the 15-minute committer, `checks/autopilot/snap.sh SID PID`); start it if missing:
@@ -482,6 +482,80 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **01-02 ~00:05 THE OPERATOR (verbatim), the answers to the three waiting questions:** "GO. My answers to the three waiting questions. Then I am away.
+
+  1. The watchdog: build it with your three changes (a), (b) and (c).
+  2. Inkling 2 Mini's server: restart it with the no-blanks option once s229
+     and s230 have ended, before A or B. First send it the same three stored
+     calls as in its look test. If all three answers are valid, start A or B
+     on it. If not, serve it as it is now, start A or B on that, and tell me.
+  3. If the start of A, B or C fails: the fallback of ~21:58 (Qwen4 on GPU 6
+     again and its lanes), said in the log.
+
+  away
+
+  Do not choose for me. No harness or simulator change without my go.
+  long-cable-compare-3's brief, key and scores never change. Design nothing
+  from the hold-out key. New keys and reference runs go where no session's
+  tools reach. Ordinary sessions stay paused."
+- **01-02 ~00:00 THE OPERATOR (verbatim):** "This replaces any earlier message of mine about GPU 6 after s229 and s230.
+  Do not stop them.
+
+  1. GO for a server per agent (S3), parts 1 to 4 of your plan, on the trial
+     branch only. Without the options everything stays as today. Not part 5.
+     Checks: the start check and the unit tests only.
+
+  2. When s229 and s230 have both ended, first a fair test of Gemma 4 26B on
+     GPU 6, 30 minutes at most: thinking on, the no-blanks option on, three
+     stored requests of trial-picture-mf30-2 (its two largest researcher
+     requests and its latest review). Tell me per request: tokens read,
+     thinking tokens, valid or not. If its server does not come up, skip it
+     and tell me.
+
+  3. Then, with Inkling 2 Mini on GPU 6:
+     A. If a long session on GPU 7 has an agreed finding in its shared
+        picture and S3 is ready: three long sessions on
+        long-cable-multi-flow-30, same code and switches as the GPU 7
+        sessions, stored and scored apart: researcher Qwen4-35B-A3B with
+        supervisor Inkling 2 Mini; researcher Inkling 2 Mini with supervisor
+        Qwen4-35B-A3B; Inkling 2 Mini in both roles. If the two servers
+        cannot hold all three beside the GPU 7 sessions, leave out the third
+        and tell me.
+     B. If there is an agreed finding but S3 is not ready: two long sessions
+        with Inkling 2 Mini in both roles (long-cable-multi-flow-30 and
+        long-cable-two-sites-30). No mixed sessions tonight.
+     C. If there is no agreed finding: a second Inkling 2 Mini pair like
+        s229 and s230, and tell me.
+
+  Push your notes on the restart: the commit, the switches, and each
+  server's options. GPU 6 must not stand idle tonight.
+
+  Do not choose for me. No harness or simulator change without my go (this
+  message is my go for S3 parts 1 to 4 on the trial branch). long-cable-compare-3's
+  brief, key and scores never change. Design nothing from the hold-out key.
+  New keys and reference runs go where no session's tools reach. Ordinary
+  sessions stay paused." Then: "away"
+- **01-02 00:10 [m], the raises after each session's first review and second reply** (raises.py; at 00:08 a later turn is counted too):
+  trial-picture-mf30-2 (up to turn 2, two looks): researcher 8 made, 8 kept; supervisor 3 made, 3 kept; no title or text without a letter
+  or digit; 4 proposals agreed and applied, 3 findings made (F1-F3, one theme). trial-picture-ts30-2 (up to turn 3, one look): researcher
+  1 made, 1 kept; supervisor 1 made, 1 kept; 2 agreed and applied, 1 finding (F1). Evidence items in proposals and answers: 33 and 9;
+  citing a note or a proposal: 0 and 0. Before the form fix (the stopped trials): 15 raises, 3 kept, all from one answer.
+- **01-02 00:10 [m], after_pair.sh** (armed 00:07:46, tmux afterpair). Its decision helper `~/research/tools/long30/agreed_finding.py`
+  had a fault that I found at 00:09: it read the session ids from sys.argv after common.setup(), which replaces sys.argv, so it found
+  no session and would have chosen C. Fixed and checked: mf30-2 F1-F3, ts30-2 F1; the stopped trials none. The script runs it only at the
+  decision, so the armed script uses the fixed file. The Gemma test's tool `~/research/tools/long30/send_calls.py` (pick, forms, send)
+  checked without the server: picks mf30-2's calls 7 (researcher, turn 2, 23,066 tokens read), 5 (researcher, turn 1, 20,636) and 9
+  (the look of turn 2, 13,462), forms found 3 of 3 by the trial's crash replay (a running session's copy gets its last turn as its turn
+  count, else the replay takes every turn for one past the stored ones); each is sent with the most tokens and thinking limit it was
+  sent with (32,000/16,000; the look 12,500/6,000). `start_vllm036_one.sh` gained two options, each only when asked: NO_BLANKS=1 and
+  THINK=1 (enable_thinking true by default, as the Gemma look test); without them every model is served as before.
+- **Each server's options at the restart (asked ~00:00):** GPU 7, port 18001, tmux trial7q: Qwen/Qwen4-35B-A3B-FP8, vLLM 0.36.0,
+  `--max-model-len 131072 --gpu-memory-utilization 0.90 --enable-prefix-caching --language-model-only --reasoning-parser qwen4
+  --trust-remote-code --structured-outputs-config {"backend":"xgrammar","disable_any_whitespace":true}`. GPU 6, port 18000, tmux vllm:
+  thinkingmachines/Inkling-2-Mini, vLLM 0.36.0, the same first four options and `--reasoning-parser inkling`, no structured-outputs
+  option. The restart itself: 23:46:02/03, trial-missing 121b7082 (the form fix 4bb6e581 and flows-per-server 7acd15bf merged), switches
+  budget 30, change_fixed, shared_picture, both_agree, keep_run_prediction, flows_per_server, compact_record (session.json: 30 fixed
+  settings opened); see THE RESTART below.
 - **01-01 ~23:49 THE OPERATOR (verbatim):** "Finish the repair and the restart on GPU 7 first. Then:
 
   GO for a server per agent (S3), parts 1 to 4 of your plan, on the trial
