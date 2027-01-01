@@ -11,7 +11,26 @@ Numbering: C1 to C299 and F1 to F99 are held for the entries filled in from plan
 
 ## Written with the change (from 2027-01-02 ~00:27)
 
+### C304 · 2027-01-02 00:50 · fix (of this record): the times of C300, C301 and C303
+- **what:** the times, before -> after:
+  - C300: "~00:50" -> 00:37. The S3 commit d8ec0aed is at 00:36:24 and the merge 79b8ca1d at 00:37:03 [measured: the commits].
+  - C301: "00:35" -> 00:38. The file trial30s3.sh was written 00:38:33 [measured: the file].
+  - C303: "00:50" -> 00:45. The first push 602afc9b was at 00:45:42 and the commit 3ed17efa at 00:47:06 [measured: the log and the
+    commit].
+- **why:** F101.
+- **touches:** only this record. **assumes:** nothing. **checked by:** `git log` and `ls` of each. **where:** main, this commit.
+  **live from:** now.
+
+### F101 · 2027-01-02 00:48 · CHANGES.md: three entries' times were wrong
+- **seen:** 00:48, when the commit times were read against C300, C301 and C303.
+- **root cause:** I wrote each time from my estimate before the push, instead of reading it from the commit or the file afterwards.
+  Confirmed (the commits' and the file's times).
+- **cost:** none beyond the three times, which C304 states.
+- **fixed by:** C304.
+- **lesson:** read a time from the commit or the file, never estimate it.
+
 ### C303 · 2027-01-02 00:50 · new: the watchdog (cron every 15 min; status on branch `status`; at most one wake per 30 min)
+- corrected by C304 (its time)
 - **what:** before: nothing watched while the operator is away. After: `checks/autopilot/watchdog.py`, run by cron every 15 min
   (`*/15 * * * * .../python3 -I /home/chunguck.kim/project/checks/autopilot/watchdog.py >> ~/research/tools/watchdog/cron.log 2>&1`).
   - Each run writes a status line: what runs on GPUs 6 and 7 and since when, the minutes since each running session's ledger grew, the
@@ -67,6 +86,7 @@ Numbering: C1 to C299 and F1 to F99 are held for the entries filled in from plan
 - **live from:** A's first session, if DECISION A comes.
 
 ### C301 · 2027-01-02 00:35 · script outside the repo: trial30s3.sh (trial30.sh with storing and scoring settable)
+- corrected by C304 (its time)
 - **what:** before: trial30.sh writes every session's row to checks/compact_trial/started.jsonl and scores it in tmux trialscore
   (blind_trial30). After: a copy, trial30s3.sh, where six settings pick where a session is stored and scored. They are TRIAL_STARTED,
   TRIAL_SCORER, TRIAL_BLIND, TRIAL_OUT, TRIAL_LABEL and TRIAL_ROW. A session with `--researcher-server` gets "s3" among its switches.
@@ -80,6 +100,7 @@ Numbering: C1 to C299 and F1 to F99 are held for the entries filled in from plan
 - **live from:** A's first session.
 
 ### C300 · 2027-01-02 ~00:50 · new: a model server per agent (S3), trial branch only
+- corrected by C304 (its time)
 - **what:** before: both agents' requests and token counts go to one model server, LOOP_API (else port 18000). After: two options,
   `--researcher-server` and `--supervisor-server`. Each takes one of `http://127.0.0.1:18000/v1` (GPU 6) or `http://127.0.0.1:18001/v1` (GPU 7).
   With them, each local agent's requests go to its own server with its own model. That covers both requests of an ended thinking, the

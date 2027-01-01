@@ -6,7 +6,7 @@ below were agreed the same night ("go", after two reviews).
 
 ## WAITING FOR THE OPERATOR (the operator's rule of 2027-01-01 ~23:45: while away, questions go here, never in a dialog)
 
-Two questions are open (01-02 00:45). Neither stops tonight's work; nothing is built for either until you answer.
+Two questions are open (01-02 00:41). Neither stops tonight's work; nothing is built for either until you answer.
 
 **1. Inkling 2 Mini's thinking switch (F100 in CHANGES.md; your check of ~00:22).** Neither way works. I rebuilt three stored second
 requests of s229 that came back empty from calls.jsonl and sent each to GPU 6's server one at a time, 00:25-00:39. Results are in
@@ -446,7 +446,7 @@ everything is pushed.
   min at most), then A or B on Inkling (with the no-blanks option if it is valid 3 of 3 on its look test's calls, else as now; A if
   `~/research/tools/long30/S3_READY` and `start_A.sh` exist, else B), or C if no agreed finding; a failed start: ~21:58's fallback. Waiter
   (a Claude Code background task, lost with the conversation): after_pair.log's first milestone (Gemma done, a decision, a failure).
-- **Added 01-02 00:55.**
+- **Added 01-02 00:47.**
   - **S3 is merged** into trial-missing (79b8ca1d; C300).
   - **S3_READY exists**, so DECISION A runs `start_A.sh`:
     - 2 of 3 sessions by its rule (C302), in tmux ts3-1 and ts3-2, then trial30s3-1 and trial30s3-2 for the sessions;
@@ -545,7 +545,7 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
-- **01-02 00:52 [m]:**
+- **01-02 00:47 [m]:**
   - **The watchdog is live.** cron `*/15`, checks/autopilot/watchdog.py, status on branch `status` (STATUS.md), CHANGES.md C303. It
     wakes tmux cc only as rule 5 with (a) says. Wakes are logged in ~/research/tools/watchdog/wakes.log.
   - **The 48 seed runs are done** (00:43:47, none stopped). Table: plans/2027-01-02-seed-spread.md. The 600 ms runs (configurations 7
@@ -559,7 +559,7 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
        (two-sites-30); ecmp+dctcp minus the defaults at 1,000 km is +0.49 to +0.60, and its sign never changes.
     5. One seed separates 1 from 1,000 km, and ecmp+dctcp from the defaults, but cannot rank nearby values at 1,000 or 300 km. The
        slowest flow at 1,000 km gets 0.0003-0.0005 on every seed.
-- **01-02 ~00:47 THE OPERATOR (verbatim), for review only:** "Would you read it? Just for review" with, pasted: "GO for analysis of
+- **01-02 ~00:44 THE OPERATOR (verbatim), for review only:** "Would you read it? Just for review" with, pasted: "GO for analysis of
   stored records only. Continue tonight's existing plan without interruption. My priority is to establish whether the shared picture
   produces thorough exploration, including when both agents agree to finish. When each long session ends, examine the following. 1. Ending:
   Did both agents agree? Was picture.all_done true? What actually triggered the ending? How many simulations were used and how much time
@@ -585,7 +585,7 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   6. picture.all_done is computed (picture_all_done), not stored, so recompute it with the session's own code. The end trigger comes
      from the ledger and the log.
   7. Items 2 and 5 may exceed 30 min per session, so partial results then.
-- **01-02 00:45 [m], done since ~00:20.**
+- **01-02 00:41 [m], done since ~00:20.**
   - **The Inkling check (~00:22):** neither way works. The table and the options are in WAITING, question 1.
   - **S3 (GO ~00:00, parts 1 to 4):**
     - Built on branch s3-servers (d8ec0aed) and merged into trial-missing (79b8ca1d), pushed. CHANGES.md C300.
