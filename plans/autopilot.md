@@ -490,6 +490,20 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   Scorers already in tmux: f2score, mfscore, bbscore (--watch). Runner PAUSE stays (ordinary sessions paused).
   Guard and GPU 7: on a fallback the guard waits 25 min for GPU 7, then stops only tmux muse7; part 4's tool therefore stops its own
   server (tmux loop7) at once when checks/two_sessions/FALLBACK appears, so Flash-Next can start.
+- **19:05-19:10 part 4 [m]:** YOUR COUNTS CHECKED: all four match (~/research/tools/loopcheck/count_loops.py; reads agent, finish_reason,
+  usage and the answer field only, never the part before the answer): Flash-Next 5 of 171 (s215 t4; s217 t1, t3; s218 t9; s219 t5), Qwen4 4
+  of 107 (s221 t4, t7; s222 t7; s224 t14), Muse 2 of 41 (s225 t14 twice), trial 10 of 64 (t8, then nine from t18 on). Rates 2.9%, 3.7%,
+  4.9%, 15.6% (the trial 4.2 times Qwen4's). Same result whether a piece counts as repeated when it occurs twice anywhere or only after its
+  first copy. Cut answers NOT looped: Flash-Next 2 (s217 t16, t17: the window, 43%/40% repeated), Qwen4 1 (s221 t14: 0%).
+  The request: trial-compact-1 n188 (turn 28, first reply; n189/n190 the same request: 78,936 tokens read, 32,000 most, draft limit 16,000).
+  Its answer form from main's crash replay of a scratch copy of the trial (plain mode, PASS; instructions and request equal n188's).
+  Server: tmux loop7, PORT=18001 with the trial worktree's start_vllm036_one.sh Qwen4 7 (as for the trial), started 19:04:31.
+  SETTINGS NAMED BEFORE RUNNING (~/research/tools/loopcheck/settings.json), 10 sends each, 10 at once: as_sent (temperature 0.3; top_p 0.95 and
+  top_k 20 from the model's generation_config, as in the trial); temp_1.0 (the model card's thinking-mode temperature); presence_1.5
+  (temperature 0.3 + presence_penalty 1.5: the card says 0-2 reduces endless repetition); temp_1.0_presence_1.5 (both).
+  Tool: ~/research/tools/loopcheck/loopcheck.py (outside the harness; out/ keeps results, answers; never the part before the answer).
+  "A report the harness would accept": each answer not cut and in JSON is put in n188's place in a scratch copy, and main's crash replay runs
+  the trial again: accepted = report.json made, the replay ends in turn 28, no field filled in by the replay. Runs in tmux loop4.
 
 - **DECIDED FOR THE OPERATOR, CONFIRMED (12-31 night, under the advance GO of ~22:05; its rule for choices from the advance GO of ~00:00).**
   The operator, 12-31 ~22:20, verbatim: "GO. The five choices at the top of Next: confirmed."
