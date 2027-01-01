@@ -1148,7 +1148,7 @@ def room(model, system, draft, max_tokens):
     REMOTE_DRAFT (remote_room), every other call up to draft_tokens."""
     if not draft:
         return max_tokens, 0
-    if SUP_ROOM["draft"] and is_sup(system):   # --shared-picture on: the look's own thinking limit (PICTURE_DRAFT), set around that request only
+    if SUP_ROOM["draft"] and is_sup(system) and max_tokens > AGAIN_TOKENS:   # --shared-picture on: the look's own thinking limit (PICTURE_DRAFT), set around that request only
         return remote_room(max_tokens, SUP_ROOM["draft"])
     if model in REMOTE and is_sup(system):
         return remote_room(max_tokens)
