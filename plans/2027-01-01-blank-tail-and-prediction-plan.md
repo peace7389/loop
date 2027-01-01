@@ -73,6 +73,27 @@ The researcher is told: "report.prediction: this case was already run (S#): choo
 
 **Check.** Replay turn 28 with the 42 answers, and the 10 sessions that met the rule. For O1 to O3, also n188 ×10 on GPU 7.
 
+**Tonight (the operator, 01-01 ~22:14 and ~22:27, built):** `--keep-run-prediction on`: a final report whose only fault is this rule is
+kept, the refusal noted in the ledger (branch shared-picture 78cbf790; tests K1-K3: on s227, its turn-13 report, refused by this rule alone,
+is kept with the note). Only this rule: the report is checked again without it; any other fault still refuses it.
+
+**Decided for tomorrow's build (the operator, ~22:14: "the prediction and the recommendation may name the fixed settings the session
+changed, and 'already run' compares those too"; ~22:27: "Plan the proper fix of the report form (settings outside the four main ones).
+Build nothing for it").** Why (the operator's reading of the trial): its three final reports all predicted the four knobs at their defaults
+with goodput_frac 0.55 to 0.63, a case run first and measured at 0.008, and recommended the same four defaults; their real result was a
+fixed setting, reorderPkts 6144, which the report's prediction and recommendation cannot name. What the build would change:
+1. **The form.** report.prediction.params and report.recommendation get, beside the knobs, `fixed`: the fixed settings the session changed
+   (those of its simulations with fixed_changed, under --change-fixed on), each with a value in its allowed range. A fixed setting no
+   simulation of the session changed is refused, so the report cannot name one it never tried.
+2. **"Already run".** A simulation is the predicted case when its knobs and the fixed settings the prediction names are equal, and every
+   fixed setting it does not name is at the brief's value. Today a simulation with fixed_changed is never the same case (loop.py tree_fault).
+3. **The texts.** Item 7 of the instructions and the form's text for prediction.params say the same (O1 above): "a case no simulation has
+   run yet", and that fixed settings the session changed may be named. Within 10,500 characters.
+4. **Around it.** run_prediction.py (the practical answer's check) runs the predicted case with its fixed settings; the report's page shows
+   them. The blind scorers' input: whether it shows the recommendation's fixed settings is a scoring question, the operator's (LIMITS).
+5. **Checks.** With it off, stored sessions byte for byte (off-check). On: the trial's three final reports; s227's; a report naming a fixed
+   setting the session never changed is refused; one naming reorderPkts 6144 when the session ran it is checked against that run.
+
 ## (c) The model server's address as a proper switch (two servers at once)
 
 **Today.** The address is fixed: loop.py line 26 (127.0.0.1:18000) and control.py line 638. These also assume 18000: start_two.py (which
@@ -90,3 +111,33 @@ REPLAY_API). The trial branch (never merged) reads LOOP_API from the environment
 
 **Checks.** With the option absent, stored sessions replay with requests byte for byte as today. An address not on the list is refused at the
 start. Two scripted sessions on two ports run at once (the harness checks).
+
+### S3, a server per agent (the operator, 01-01 ~21:55: "I lean to option S3 ... because I want to give the researcher and the supervisor
+### different local models, one on each GPU"). Plan only; nothing built.
+
+**What S3 needs for two local models.**
+1. **Start options:** `--researcher-server URL` and `--supervisor-server URL`, each from the fixed list (18000 on GPU 6, 18001 on GPU 7), kept
+   in session.json beside each agent's model; a continued session keeps its own. Without them: 18000 for both, as today (byte for byte).
+2. **The call path:** loop.py's one API (line 26) becomes one per agent; `called()` picks it by agent, as it already picks OpenRouter for a
+   REMOTE supervisor. "--supervisor-model local" then means the supervisor's own server.
+3. **Per server, per model:** the thinking limits (LOCAL_DRAFT, the room lines), the token counts (draft_count asks the server's tokenizer),
+   the window (131,072 for both), and whether the server ends thinking (thinking_cut) are read from that agent's server.
+4. **At the start:** both servers must answer with the model named for their agent and the 131,072 window, or the session does not start.
+5. **Around the harness:** the page's New session form (a local model per agent maps to its server), its status and live view (two
+   servers), the one-session-at-a-time rule (per server), start_two.py and lanes.py (a pair of servers), the guard (qwen4_guard.py, per
+   server), resend.py (to the agent's own server), boot.sh (both servers after a reboot), the replay tools (the agent's server).
+
+**What changes for two sessions at once.** With one model per GPU, every session uses both GPUs: each server carries one agent's calls of
+both sessions. Today each GPU serves both agents of its own sessions. Last night's trial (trial-compact-1, 28 turns, 190 calls) spent
+6,719 s in researcher calls and 12,013 s in supervisor calls, so the supervisor's server carries about two thirds of the busy time. The
+shared picture's capped look lowers that (19 looks at a median of 90 s), but card, review, ground and test_look remain. Requests at once:
+the supervisor's calls of one turn can go together (supervise_ahead), so a server may see several at once from each session; Qwen4 holds
+10.91 requests of 131,072 at once on one GPU, Inkling 2 Mini 6.40. Each server's prefix cache then holds one agent's long requests only.
+
+**A first mixed pair (Qwen4 and Inkling 2 Mini, each in both roles).** Two sessions at once, crossed:
+- M1: researcher Qwen4 (GPU 6, 18000), supervisor Inkling 2 Mini (GPU 7, 18001);
+- M2: researcher Inkling 2 Mini (GPU 7), supervisor Qwen4 (GPU 6).
+Each GPU then carries one researcher and one supervisor stream, so the load is even. The brief is the operator's choice: both sessions on one
+brief (the swap of roles is then the only difference), or the pair's two briefs (long-cable-multi-flow and long-cable-explore), crossed and
+then mirrored (four sessions). Compared with: Qwen4 in both roles (s215-s228) and Inkling in both roles (tonight's pair on GPU 6). It needs
+GPU 7 free of the long trial, S3 built and checked, and the page's choices for a local model per agent.
