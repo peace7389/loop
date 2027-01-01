@@ -457,6 +457,47 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **01-01 ~20:40 THE OPERATOR (a bare paste), four parts A-D:** A: if the no-blanks option passes (10 sends, no loop, all in form), let s227/s228
+  finish and be scored, no further 14-simulation pair, Qwen4 on GPU 6 with the option, long-cable-multi-flow-30 + long-cable-explore-30
+  (compact record on, both-agree on) scored with score_30.py, the pair again until stop, re-send the last request of a session without a
+  usable report; B: the look tests; C: the first passing new model gets a 14-simulation pair on GPU 7 in its own worktree, the guard's
+  fallback to Flash-Next off tonight; D: plan (both-agree asked earlier; the server address as a switch). DONE FOR IT, then replaced ~20:55:
+  lanes (753081) and qwen4_guard (753071) stopped 20:42:49 (lines in lanes.log and guard4.log; s227/s228 untouched: children of the page
+  server 725926), ~/research/tools/long30/handover.sh armed (tmux handover30) and score_30.py --watch (tmux score30). Both stopped 20:46,
+  before acting (handover.log: only its first line).
+- **01-01 ~20:55 THE OPERATOR (a bare paste), verbatim:** "GO. Tonight: the check for what is missing gets built, and the long sessions run
+  only with it. A. Build now, on a branch, behind a switch that is off by default. With it on, the supervisor is asked what is still missing
+  earlier and more than once: first when half of the allowance is used, then after every 4 further simulations. Each time it is shown its
+  previous list, so it can say what is now settled, and the researcher reads the new list. When the supervisor answers that nothing is
+  missing, the researcher is asked for its final report in that turn and the agreement question follows as now, so a session can end as both
+  agreed before its allowance is used. Nothing else changes. If you see a flaw in this design, tell me before building. Checks: with the
+  switch off, stored sessions replay exactly as before; the tests pass. Do not merge. B. Look tests on GPU 7, after the no-blanks test:
+  Inkling 2 Mini (thinkingmachines/Inkling-2-Mini) and the instruction-tuned Gemma 4 26B (google/gemma-4-26B-A4B-it; confirm the name on its
+  page). Download one copy each to /raid. One at a time, with the 131,072 window and the same three stored calls as for Qwen4 and Muse.
+  Report in one table beside Qwen4's and Muse's rows: valid answers of 3, tokens per second, time per answer, whether thinking stops at its
+  limit, and any blank-line loop. Start no session on either. C. When A is built and checked and B is done: a trial on GPU 7, run as last
+  night's trial (its own worktree, never merged, stored and scored apart, labelled trial). Qwen4, long-cable-multi-flow-30 and
+  long-cable-explore-30, with the new switch on, compact record on, both-agree on, and the no-blanks server option if it passed your test.
+  From tmux, not depending on your session. If a session ends without a usable report, keep its records and re-send its last request; do
+  not rerun it. D. GPU 6 stays as it is: the 14-simulation pairs on Qwen4 continue by lanes. No long session on main tonight. E. Plan only,
+  one page, for the same build: the repair of answers cut in blanks, the prediction rule in long sessions, and the server address as a
+  proper switch. Build none of these." (+ the standing rules, unchanged.)
+  - D DONE 20:47:04: lanes re-armed (the command of 19:01; it follows s227 and s228, then the 14-simulation pairs go on). The guard stays
+    off (the ~20:40 GO: "The guard's fallback to Flash-Next is off tonight"; tonight's trial holds GPU 7). GPU 6's server untouched.
+  - A: FLAWS TOLD BEFORE BUILDING (~20:50), nothing built, waits for the operator. Measured [m]: in 14 of 14 both-agree sessions (s215-s228)
+    the one "what is missing" question (2-4 left) returned the most, 5 lines; in 12 of 12 ended ones the agreement was "no" with 5 things
+    missing; the supervisor's lists held 7-28 open findings, 3-15 untested ideas and 13-14 numeric settings "not at both ends" (seed,
+    simTimeMs, ewmaGain ...), which no session closes. Flaw 1: asked earlier with the same lists, it will most likely never say "nothing is
+    missing", so the early end would not fire (options: build as is / show only lists a session can close / ask what is missing for the
+    task). Flaw 2: a report held back twice (AGREE_REFUSALS 2) is accepted "not agreed" on the third; asked for early, a third report could
+    end a session with simulations left and no agreement (options: keep / holds of asked-for reports not counted / never accept without
+    agreement while simulations are left). Readings stated: the new schedule replaces the one question at 4 left; half = the first turn that
+    begins with at least half used (7 of 14, 15 of 30), then +4, at least one left; the report asked for in an ordinary turn; the answer gets
+    a second list, settled.
+  - E DONE: plans/2027-01-01-blank-tail-and-prediction-plan.md rewritten for the build: (a) repair, (b) prediction rule, (c) server address
+    (S1 environment variable, S2 start option kept in session.json, S3 per agent, S4 router), options and risks, nothing chosen.
+  - B running (gpu7_chain.sh): Inkling-2-Mini ready 20:43:05 (272 s), KV 839,437 tokens, 6.40 requests of 131,072 at once.
+
 - **01-01 ~20:28 THE OPERATOR (a bare paste), verbatim:** "GO. Look tests of two more models on GPU 7: Inkling 2 Mini (Thinking
   Machines) and Gemma 4 26B (Google). Do not touch the sessions on GPU 6. If the blank-line test I asked for is not done yet, that one goes
   first on GPU 7. 1. Download thinkingmachines/Inkling-2-Mini and the instruction-tuned Gemma 4 26B (google/gemma-4-26B-A4B-it; confirm the
