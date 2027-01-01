@@ -1081,6 +1081,8 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   Item 3's conditions as the operator wrote them still hold (passed 15 without a Traceback; no request as first sent over 99,072; the
   pre-merge check passed); the report's loss is not among them and is not shown to come from the compact record. So item 3 goes ahead at
   the decision point, with this told to the operator at once.
+- **03:13-03:17 s226 SCORED [m]:** the first way (f2score) 3.0 of 5, with b 3.0 (points: no, partly, yes, partly, yes); beside the 55: mean
+  2.62 (with b 2.74); Qwen4's explore sessions s222 2.5, s224 3.0. The second way (bbscore, beyond_brief shown) 3.0, with b 3.0.
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
