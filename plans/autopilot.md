@@ -4,6 +4,23 @@ The operator, 2026-12-15: run research sessions back to back, learn from each, a
 my memory: read it first on every start, restart or loss of context. The operator's plan is quoted in full at the end; the amendments
 below were agreed the same night ("go", after two reviews).
 
+## WAITING FOR THE OPERATOR (the operator's rule of 2027-01-01 ~23:45: while away, questions go here, never in a dialog)
+
+1. **The watchdog (items 4-5 of ~23:45): three flaws, told before building; not built.** (a) Typing the wake line into tmux cc while a
+   dialog or a long tool call is open would answer it (Enter takes the marked option). Recommended: type only when my transcript's last
+   entry is a finished reply (it reads only times and entry kinds, never text). (b) "What runs on each GPU" goes to a public repo, and
+   GPUs 0-5 are not ours. Recommended: GPUs 6 and 7 only. (c) A commit and push to main every 15 min (~96 a day) races with my own
+   commits on main. Recommended: its own branch `status`, one file, force-pushed. Options: build with (a)-(c) (recommended); build as
+   written; other. Blocks: the watchdog only.
+2. **Inkling's server options for the long sessions of A or B.** GPU 6's Inkling 2 Mini runs without the no-blanks option
+   (`--structured-outputs-config {"backend":"xgrammar","disable_any_whitespace":true}`) that GPU 7's Qwen4 has and that the 22:33 GO
+   counts among the long sessions' four parts. Options: restart Inkling with it once s229 and s230 have ended, before A or B
+   (recommended: the long sessions' own setup); keep it as it is. If unanswered when s229 and s230 end: it stays as it is (no change is
+   made without your word), and the sessions of A or B start on it.
+3. **If the start of A, B or C fails** (a server or a session does not start): your GOs give no fallback for it. Only ~21:58's exists
+   for GPU 6 ("GPU 6 must not stand idle tonight": Qwen4 served again and its lanes). Options: that fallback (recommended: your own rule
+   for GPU 6); leave GPU 6 as it is and wait for you. If unanswered: that fallback, said in the log.
+
 ## The operator's decisions of 2026-12-18 (verbatim) and the work they set: READ THIS FIRST
 
 The operator, 12-18 ~19:05, after the review of s101-s116 (plans/2026-12-18-review-s101-s116.md):
@@ -378,6 +395,14 @@ everything is pushed.
 
 ## If I have just (re)started
 
+- **Tonight (01-01/02): running and armed, re-arm after a restart.** The long sessions on GPU 7 (tmux trial7q, Qwen4, port 18001, no-blanks):
+  trial-picture-mf30-2 (pid 2021389, tmux trial30mf2) and trial-picture-ts30-2 (pid 2021519, tmux trial30ts2), started 23:46:02/03 from
+  the trial worktree (/research/silbmark/chunguck.kim/tools/missing_trial/home/project, branch trial-missing at 121b7082); their committers
+  snap-trial-picture-*; trial30.sh (tmux trial30) waits and then writes the cost tables and re-sends once; tmux trialscore scores mf30-2.
+  GPU 6: the Inkling pair s229/s230 (~/project, Inkling 2 Mini on port 18000, tmux vllm). Waiters (Claude Code background tasks, lost with
+  the conversation): the raise counts (`~/research/tools/long30/raises.py SESSION_DIR --ready`, then without --ready: per agent, raises
+  made and kept); the end of s229 and s230 (A, B or C of ~23:49, run from tmux, see Next).
+
 1. `curl -s http://127.0.0.1:8600/api/status`: is a session running? Its id and pid.
 2. If one runs: `tmux ls` must show `snap` (the 15-minute committer, `checks/autopilot/snap.sh SID PID`); start it if missing:
    `tmux new-session -d -s snap ~/project/checks/autopilot/snap.sh SID PID`. Then re-arm the waiter as a Claude Code background task:
@@ -457,6 +482,138 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **01-01 ~23:49 THE OPERATOR (verbatim):** "Finish the repair and the restart on GPU 7 first. Then:
+
+  GO for a server per agent (S3), parts 1 to 4 of your plan, on the trial
+  branch only: a server address per agent, the limits and token counts read
+  from that agent's server, and the start check. Without the options,
+  everything stays as today. Not part 5. Checks: the start check and the
+  unit tests only.
+
+  When s229 and s230 have both ended (do not stop them):
+  A. If a long session on GPU 7 has an agreed finding in its shared picture
+     and S3 is ready: start three long sessions on long-cable-multi-flow-30,
+     same code and switches as the GPU 7 sessions, stored and scored apart:
+     researcher Qwen4-35B-A3B with supervisor Inkling 2 Mini; researcher
+     Inkling 2 Mini with supervisor Qwen4-35B-A3B; Inkling 2 Mini in both
+     roles. If the two servers cannot hold all three beside the GPU 7
+     sessions, leave out the third and tell me.
+  B. If there is an agreed finding but S3 is not ready: start two long
+     sessions with Inkling 2 Mini in both roles (long-cable-multi-flow-30 and
+     long-cable-two-sites-30). Do not start mixed sessions tonight.
+  C. If there is no agreed finding: a second Inkling 2 Mini pair like s229
+     and s230, and tell me.
+
+  Tell me which server options each of the two servers runs with. GPU 6 must
+  not stand idle tonight.
+
+  Do not choose for me. No harness or simulator change without my go (this
+  message is my go for S3 parts 1 to 4 on the trial branch). long-cable-compare-3's
+  brief, key and scores never change. Design nothing from the hold-out key.
+  New keys and reference runs go where no session's tools reach. Ordinary
+  sessions stay paused."
+  The servers [m] (vLLM 0.36.0 both; --max-model-len 131072 --gpu-memory-utilization 0.90 --enable-prefix-caching --language-model-only):
+  GPU 6, port 18000, thinkingmachines/Inkling-2-Mini, --reasoning-parser inkling, no structured-outputs option; GPU 7, port 18001,
+  Qwen/Qwen4-35B-A3B-FP8, --reasoning-parser qwen4 --trust-remote-code --structured-outputs-config
+  {"backend":"xgrammar","disable_any_whitespace":true}. inkling_pair.sh (tmux inkpair) would serve Qwen4 again on GPU 6 and restart its
+  lanes when s229 and s230 end: that step conflicts with A, B and C and is being replaced by a tmux script of A/B/C (in progress).
+  s229 at 23:50: turn 7, 8 of 14 simulations; s230: turn 6, 4 of 14.
+- **01-01 ~23:45 THE OPERATOR (verbatim):** "GO. Two parts.
+
+  NOW, no build: how you work while I am away. I will write "away" and
+  "back".
+  1. While I am away, open no dialog and ask no question that waits. Write
+     each question at the top of your notes under WAITING FOR THE OPERATOR,
+     with its options, your recommendation and what it blocks, and push.
+  2. Where my GO gives a fallback, take it when its time is up. Where it
+     gives none and the question blocks a step: do not build that step and
+     do not choose; go on with everything that does not depend on it.
+  3. Before every reply ends: every running thing has its waiter, and every
+     step I have already decided (starts, watchers, cost tables, scoring)
+     runs from tmux, not from your session.
+
+  AFTER THE RESTART, on the server, not in the harness:
+  4. A watchdog from cron, every 15 minutes, outside your session. It writes
+     one status line to a file in the repo and pushes it: what runs on each
+     GPU and since when, the minutes since each running session's ledger
+     grew, the minutes since your last reply, and the open questions.
+  5. If your session has been silent for 30 minutes while a waiter has fired
+     or a decided step is waiting, the watchdog types one fixed line into
+     your terminal (tmux cc) that tells you to read "If I have just
+     (re)started" in plans/autopilot.md. At most once in 30 minutes. It logs
+     every wake.
+  6. Tell me in five lines what of this exists already (the waiters,
+     snap.sh, boot.sh, the runner, the trial watcher) and what you add. If
+     you see a flaw, tell me before building.
+
+  Do not choose for me. No harness or simulator change without my go.
+  long-cable-compare-3's brief, key and scores never change. Design nothing
+  from the hold-out key. New keys and reference runs go where no session's
+  tools reach. Ordinary sessions stay paused."
+  The flaws of 4-5 are in WAITING FOR THE OPERATOR (top of this file); the watchdog is not built.
+- **01-01 ~23:33 THE OPERATOR (verbatim):** "GO. One more change. This adds to my GOs; nothing in them changes.
+
+  WHAT
+  In tasks with multi_flow traffic, the researcher may change the number of
+  flows per server: flowsInSite and flowsCrossSite join the settings that
+  --change-fixed opens, each from 0 to 8, at least one of them above 0. They
+  are changeable fixed settings, not knobs: the task, its text and its
+  recommendation stay about the task's own four flows. No word of the task
+  text changes.
+
+  HOW
+  - Behind a switch that is off by default, so stored sessions replay as
+    before. Every other task's texts stay byte for byte.
+  - If you see a flaw, tell me before building.
+
+  CHECKS
+  a. Two reference simulations through the harness's own path, stored where
+     no session's tools reach, at 1,000 km with the task's defaults:
+     flowsInSite 1 and flowsCrossSite 1; and 8 and 8 with crossSiteReceivers
+     1. Tell me goodput_frac, drops and the seconds each took. If one fails
+     or takes more than 15 minutes, lower the top of the range and tell me.
+  b. The off-check with the switch off.
+  c. Tell me, and change nothing: may a test compare two runs that differ in
+     both settings (2 + 2 against 1 + 1), or only in one?
+
+  TIMING
+  After the form fix, before the restart. Both long sessions then start with
+  this switch on. If it is not built and checked within 20 minutes of work,
+  restart without it, as my GO says, and finish it afterwards on the branch.
+
+  Do not choose for me. No harness or simulator change without my go (this
+  message is my go for this change only). long-cable-compare-3's brief, key
+  and scores never change. Design nothing from the hold-out key. New keys and
+  reference runs go where no session's tools reach. Ordinary sessions stay
+  paused."
+  The flaw, told first in a dialog (~23:37): with 0 flows of a kind the program writes that kind's fraction as 0.0 (longcable.cc frac()),
+  which reads as a collapse. The operator's answers: **"Range 1 to 8"**; beyond_brief: **"Refuse them (Recommended)"**. Built: branch
+  flows-per-server 7acd15bf (on 4bb6e581): `--flows-per-server on|off` (default off; kept in session.json only when on; a continued session
+  keeps its own; needs --change-fixed on and a task whose traffic is multi_flow); rdma.FLOWS_SAFE {flowsInSite, flowsCrossSite: 1 to 8}
+  joins rdma.SAFE at the start only with it on; the task text is written without them (no word changes; the multi-flow-30 brief's task is
+  its own anyway); beyond_brief refuses them ("...the report stays about the task's own flows (2 + 2 a server)"); one sentence in the
+  researcher's fixed part, with the switch only (FLOWS_RULE); MARK_OF marks them "question" on the page. (a) [m], stored in
+  /research/silbmark/chunguck.kim/tools/refruns/flows_2027-01-01/ (results.json), long-cable-multi-flow-30's defaults at crossSiteKm 1000,
+  simTimeMs 300, the harness's command and probe: 1 + 1: goodput_frac 0.2377, drops 0, 144 s; 8 + 8 with crossSiteReceivers 1: goodput_frac
+  0.00558, drops 1,538,738 (the measured part; the program's log line counts the whole run: 2,501,133), 89 s. Both far within 15 minutes:
+  the range stays 1 to 8. (b) the off-check with the switch off: PASS (93 comparisons of 40 sessions, 40,722 records, 812 of 812 stored
+  requests byte for byte). (c) Only in one: a test's need names the one setting that varies and its simulations must differ in it alone
+  (needs_problem; with --change-fixed each changed fixed setting counts as one), so 2 + 2 against 1 + 1 is refused; an explore experiment
+  (no rule) may run both. Nothing changed.
+- **THE RESTART, 01-01 23:46 [m]:** the form fix (shared-picture 4bb6e581: the six fixes of ~23:00, fix 1 and fix 3 of ~23:18, R2, R3, part 7,
+  the two review fixes) and flows-per-server (7acd15bf) merged into trial-missing (121b7082, pushed). trial-picture-mf30-2
+  (long-cable-multi-flow-30) 23:46:02, pid 2021389, tmux trial30mf2; trial-picture-ts30-2 (long-cable-two-sites-30) 23:46:03, pid 2021519,
+  tmux trial30ts2. The 22:33 settings (s227's flags, --compact-record on, --shared-picture on, --keep-run-prediction on, budget 30, both
+  agree, Qwen4 in both roles, the no-blanks server on GPU 7, reused) plus --flows-per-server on (session.json: 30 fixed settings opened,
+  flowsInSite and flowsCrossSite "1 to 8, a whole number"). Started by trial30.sh in tmux trial30 (TRIAL_MORE="--flows-per-server on",
+  my change of the start script only). Checks of the form fix [m]: (a) the 16 stored first-review proposals through the new code: 6 kept
+  (was 3): ts30's three cases now kept as built on their raises; the other 10 stored answers carry no title or text, a made-up theme id
+  (now "name a new theme by its title") or no theme; the per-kind form cannot act on stored answers. (b) s223's stored last-turn report,
+  replayed with the switch on and a picture holding F1 (raised in turn 1, agreed by the look, TH1 agreed done in turn 2): accepted (its
+  surprise names F1; no record of type finding exists in the replay), R1 carries the picture, and the agreement question was asked (turn 11,
+  with the board: TH1, F1). The unit tests: P1-P6 (51 parts) and K1-K3 PASS. The off-check (R2 touched a shared line): PASS. The per-kind
+  form: the server takes it (anyOf, 10 forms); minLength is enforced [m: without it the model wrote "" on request, with it ","]: where the
+  model would leave title or text empty it now writes filler, which 3c cannot name; raises.py counts such raises.
 - **01-01 ~23:18 THE OPERATOR, GO (verbatim):** "GO for fix 1 with your three proposals, and one change to fix 3. This adds
   to my GO with the six fixes. R2, R3 and the part 7 sentence stay as I
   answered in the dialog. Nothing else in it changes.
