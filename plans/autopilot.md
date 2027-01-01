@@ -457,6 +457,40 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **01-01 ~20:28 THE OPERATOR (a bare paste), verbatim:** "GO. Look tests of two more models on GPU 7: Inkling 2 Mini (Thinking
+  Machines) and Gemma 4 26B (Google). Do not touch the sessions on GPU 6. If the blank-line test I asked for is not done yet, that one goes
+  first on GPU 7. 1. Download thinkingmachines/Inkling-2-Mini and the instruction-tuned Gemma 4 26B (google/gemma-4-26B-A4B-it; confirm the
+  name on its page) to /raid, one copy each. 2. One model at a time: serve it on GPU 7 with the 131,072 window, as you served Qwen4 and Muse
+  for their look tests. Tell me first if two full requests at once do not fit one GPU. 3. Run the same three stored calls as for Qwen4 and
+  Muse. Report in one table, with Qwen4's and Muse's rows beside them: valid answers of 3, tokens per second, time per answer, whether
+  thinking stops at its limit, and any blank-line loop. 4. Stop each server when its test is done. Start no session on either. I decide
+  after the table. 5. Plan only, three lines: how a model that passes would get its first pair (long-cable-multi-flow and long-cable-explore,
+  14 simulations, both-agree on) without waiting behind the Qwen4 pairs, and what that needs." (+ the standing rules, unchanged.)
+  - Names confirmed on their pages (HF API): thinkingmachines/Inkling-2-Mini (20.2 GB, Inkling2LoopForConditionalGeneration, NVFP4,
+    not gated) and google/gemma-4-26B-A4B-it (51.6 GB, Gemma4ForConditionalGeneration, not gated; the lower-case name redirects to it).
+    Downloaded 20:26-20:29 to /raid/grp_silbmark/chunguck.kim/hf_cache (the servers' HF_HOME), one copy each: 20.19 GB in 88 s, 51.64 GB
+    in 147 s. vLLM 0.36.0 has both architectures and their own reasoning parsers (inkling, gemma4); NVFP4 needs capability 7.5 (A100: 8.0).
+  - Templates, as sent by the harness (nothing changed): Gemma 4 thinks only when asked (enable_thinking | default(false)); the harness
+    never asks, so as sent it does not think. Inkling thinks by default (reasoning_effort 0.9) and does not read enable_thinking.
+  - GPU 7 runs by itself: ~/research/tools/looktest/gpu7_chain.sh (tmux gpu7, log gpu7_chain.log): part 3 first, then each model by
+    start_look7.sh (the look tests' line: vLLM 0.36.0, one GPU, 131,072, 0.90, prefix caching, own parser, --language-model-only, no
+    --trust-remote-code), vLLM's "requests of 131,072 at once" read (under 2 = not sent, the operator told first), the three calls by
+    replay_calls.py send (unchanged, REPLAY_API = 18001) into checks/model_trial/inkling-2-mini and gemma-4-26b-a4b-it, server stopped.
+    FALLBACK stops GPU 7's servers at once. Table: ~/research/tools/looktest/table.py.
+- **Part 2 (looping GO) DONE 20:22-20:29 [m] (recover.py; scratch copies; the replay's own filling off for the answer; scores nothing):**
+  all 22 repaired answers (the trial's three at turn 28 + my 19:12 test's 19 looped) read as JSON. ACCEPTED 3 (temp_1.0 #3, presence_1.5
+  #1, both #9); REFUSED 19, all with the harness's words "report.prediction: this case was already run (S#): choose one no simulation has run
+  yet" (S0 15, S5 2, S1 1, S8 1; S0 = the brief's defaults, run by the harness before turn 1). The trial's three: refused (S0). Each lacks only
+  its last required key, instrument (the harness reads it by .get()).
+- **Part 3 DONE 20:25-20:38 [m] (part3.py; n188 x10 each, 10 at once):** no_blanks (server option disable_any_whitespace): 0 looped, 10 of
+  10 ended by themselves, 10 JSON, 10 in form, 0 blank tails, 125-230 s. stop_4nl (stop ["\n\n\n\n"], server as for the trial): 4 looped
+  (32,000 written, 88,643-113,593 blanks; not one has four line breaks in a row: the longest run is 2, spaces between), 6 ended by
+  themselves, all 6 JSON in form. Thinking ended at its limit in none of the 20. Accepted reports: running (tmux recover3, CPU only).
+- **Part 4 written [m]:** plans/2027-01-01-blank-tail-and-prediction-plan.md (plan only). New fact: report.prediction.params is a copy of the
+  recommendation's schema (loop.py 4247) and carries its text "the settings you recommend"; of 42 answers that reached the rule, 24 gave
+  their own recommendation as the prediction and all 24 were refused; all 8 accepted predicted another case. s131-s226: 10 sessions met
+  the refusal (last turn), all 10 then reported.
+
 - **01-01 ~20:10 THE OPERATOR (a bare paste), verbatim:** "GO. The looping is endless blanks, not repeated text. Four parts. 1. Check my
   finding on the 21 looping answers: in 20, the repeated part is only spaces and line breaks, outside any quoted text (s221 turn 4 is the one
   real repetition). In 17, removing the blank tail and adding one closing bracket gives valid JSON. The trial's three turn-28 answers each
