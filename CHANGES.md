@@ -11,7 +11,15 @@ Numbering: C1 to C299 and F1 to F99 are held for the entries filled in from plan
 
 ## Written with the change (from 2027-01-02 ~00:27)
 
+### C305 · 2027-01-02 00:48 · fix (of this record): the time of C304
+- **what:** C304's time, "00:50" -> 00:48. Its commit 523a5005 is at 00:48:06 [measured: the commit].
+- **why:** F101 again: C304 itself was written with an estimated time. From this entry on, an entry's time is filled in from the clock by
+  the command that commits it, the moment before the commit.
+- **touches:** only this record. **assumes:** nothing. **checked by:** `git log` of 523a5005. **where:** main, this commit.
+  **live from:** now.
+
 ### C304 · 2027-01-02 00:50 · fix (of this record): the times of C300, C301 and C303
+- corrected by C305 (its time)
 - **what:** the times, before -> after:
   - C300: "~00:50" -> 00:37. The S3 commit d8ec0aed is at 00:36:24 and the merge 79b8ca1d at 00:37:03 [measured: the commits].
   - C301: "00:35" -> 00:38. The file trial30s3.sh was written 00:38:33 [measured: the file].
