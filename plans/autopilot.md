@@ -482,6 +482,55 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **01-02 ~00:12 THE OPERATOR (verbatim):** "Review this and if you think it will work well with the rest of the system and our plan,
+  then add it into our plan" with, pasted: "GO. Reference runs only. No harness, simulator or task change. It must not
+  slow the running sessions: lowest priority, at most 8 at once, and stop if
+  a session's simulations slow down.
+
+  WHAT
+  How much the multi-flow results vary by chance. Each configuration is run
+  with seed = trafficSeed = 1 to 8, everything else as stated. Through the
+  harness's own path, stored where no session's tools reach.
+
+  Configurations (task defaults unless named):
+  1. long-cable-multi-flow-30 at 1,000 km
+  2. the same at 1 km
+  3. the same at 300 km
+  4. the same at 1,000 km with routing ecmp and ccMode dctcp
+  5. long-cable-two-sites-30 at 1,000 km (crossSiteReceivers 4)
+  6. the same at 1 km
+
+  RULE, fixed before the runs
+  Seed 1 must reproduce the stored run of that configuration exactly where
+  one exists; say so for each. Report per configuration: goodput_frac,
+  local_frac, cross_site_frac and slowest_flow_frac for each seed, their
+  lowest and highest value and their spread (standard deviation over the 8).
+  Report the paired differences per seed: 1,000 km minus 1 km for both tasks,
+  and configuration 4 minus configuration 1.
+
+  Adopt nothing. No tolerance is changed and no key is written from this.
+  Push the table and tell me in five lines what it shows.
+
+  Do not choose for me. No harness or simulator change without my go.
+  long-cable-compare-3's brief, key and scores never change. Design nothing
+  from the hold-out key. New keys and reference runs go where no session's
+  tools reach. Ordinary sessions stay paused."
+- **01-02 00:20 [m], my review of the seed spread: it works with the system and tonight's plan; added, and run now.** CPU only (no GPU, no
+  session, no key, no harness file); 48 runs of ~1.5-4 min, at most 8 at once at nice 19 and the idle I/O class, ~25 min; the load was 10
+  of 256 threads. Checked in the code: both seeds exist (`seed`, RngSeedManager; `trafficSeed`, who sends to whom), both 1 by default, so
+  seed 1 is the task as stored; every configuration's values are allowed (routing adaptive|ecmp, ccMode dcqcn|dctcp|hpcc|timely,
+  crossSiteKm 0.001-20000, two-sites-30's crossSiteReceivers default 4); the reference command's params.json equals the stored baseline's
+  (trial-picture-mf30-2 r001) setting for setting. Stored runs with the same settings as seed 1 (runs/index.json of every session in
+  ~/project and the trial worktree; no key is read): configuration 1: 17 (s217-s229 r001 and others), 2: 17 (r002 of the same), 3: none,
+  4: 4 (s225 r015, s227 r014, each also in the trial worktree's copy), 5: 5 (s221 r010, s229 r008, trial-picture-ts30-1 and -2 r001), 6: 1
+  (trial-picture-ts30-2 r002). **Rules fixed before the runs** (also at the head of the runner): the harness's own command (rdma.command of
+  the trial worktree's harness, as tools.command gives it for a session's simulation: the same simulator, environment and folder), the
+  plain run, whose files are a session run's result (the listening twin only adds the probe's records); seed 1 against every stored run
+  with the same settings: the four measures and drops equal or not, each stored run named; the spread: lowest, highest and the sample
+  standard deviation over the 8 (n - 1); the stop: a session's simulation (the simulator's processes not started by the runner) given
+  less than 90% of a core in two 30-second windows in a row while runs go on -> all of them stopped, nothing more started, why logged (and
+  none started while one already gets less than 90%). Stored in /research/silbmark/chunguck.kim/tools/refruns/seeds_2027-01-02 (seeds.py,
+  seeds.log, results.json, table.md); the table is pushed as plans/2027-01-02-seed-spread.md. tmux seeds.
 - **01-02 ~00:05 THE OPERATOR (verbatim), the answers to the three waiting questions:** "GO. My answers to the three waiting questions. Then I am away.
 
   1. The watchdog: build it with your three changes (a), (b) and (c).
