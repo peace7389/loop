@@ -513,6 +513,39 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   Flash-Next s049-s220 (169), Qwen4 6, Muse 2; none on Qwen3.5, gpt-oss or the 27B.
 - **Part 5 [m]:** this Claude session runs inside tmux (session cc, checked 19:00). The rule is in my notes: $TMUX checked first in every
   session and said at once if not; no STOP on lanes while the next step depends on me alone without saying so first.
+- **19:12-20:03 part 4 DONE [m]** (~/research/tools/loopcheck: results.jsonl, answers.jsonl = the answers only, accept.jsonl, why.jsonl):
+  the trial's n188 sent again 40 times (10 per named setting, 10 at once), no simulation, nothing scored. Looped = cut at 32,000 with >50%
+  of its 200-character pieces repeated; every other answer ended by itself, in JSON and in its form. Accepted = in a scratch copy of the
+  trial with the answer in n188's place, main's crash replay makes a report in turn 28 with nothing filled in.
+  | setting | looped | ended by itself | report accepted | refused (the harness's own words) |
+  | as_sent (temperature 0.3) | 5 | 5 | 1 | 4: report.prediction names a case already run |
+  | temp_1.0 | 3 | 7 | 1 | 5: prediction already run; 1: beyond_brief evidence refused |
+  | presence_1.5 (0.3 + presence_penalty 1.5) | 7 | 3 | 1 | 2: prediction already run |
+  | temp_1.0_presence_1.5 | 4 | 6 | 2 | 4: prediction already run |
+  In all: 19 of 40 looped, 5 of 40 accepted. [r] At 10 sends no two settings differ beyond chance (Fisher two-sided: 5 vs 3 p 0.65, 7 vs 3
+  p 0.18). The trial's 3 of 3 looped fits a per-try rate near one half (0.5^3 = 12.5%). Even without looping, 15 of the 21 reports that
+  ended by themselves were refused for one harness rule: the report's prediction must be a case no simulation has run. So the trial's lost
+  report had two causes, the looping and that rule. Harness changes: plan only, on the operator's go. GPU 7's server (tmux loop7) stopped
+  19:49 when the sends were done (an idle server there would block the guard's fallback). The check's scratch copies of the trial
+  (out/scratch, ~8 GB) are left: not deleted without the operator's word.
+- **~19:45 THE OPERATOR (a bare paste), verbatim: "GO. Disk clean-up, from your table. Delete only what I list, and nothing a running server
+  or session reads.** 1. First show which copy of each model the running servers and the planned sessions read from. Keep that copy. 2. Delete
+  the second and third copies of model files (the 378.4 GB under /research and the 241.2 GB in my home), after checking that each file exists
+  with the same size and checksum in the copy that is kept. 3. Delete the models no session used or will use: Qwen3.5-35B-A3B, gpt-oss-120b and
+  the Muse drafter. 4. Do not delete: sessions, records, keys, reference runs, tools, environments, or the kept copy of Qwen3.8-Flash-Next,
+  Qwen4-35B-A3B, Muse-Glimmer-1.5-30B and Qwen3.8-27B. 5. Tell me what ollama (30.0 GB) and the ADRS runs (66.6 GB) are and whether anything
+  uses them. Delete neither. 6. Report my total before and after."
+- **19:45-20:02 clean-up DONE [m]** (~/research/tools/disk/cleanup.py; lists and logs in ~/research/tools/disk/cleanup/): (1) both running
+  servers have HF_HOME=/raid/.../hf_cache (their environments); every planned start reads /raid first (boot.sh's and the guard's
+  start_vllm.sh, start_vllm_one.sh, start_vllm036_one.sh); the harness loads no model files; no process had a file of the list open.
+  (2) 352 of 352 files of Flash-Next and the 27B in /research and home: same size and sha256 as in /raid (723.4 GB read in 425 s).
+  (3) plan checks: every file to delete inside its own cache, none a file (path or inode) a kept model points at: 0 problems. Deleted 20:00:
+  484 files, 762.2 GB, 9 model folders (the caches' tags, locks and one small unreferenced file left). Kept models whole after (same file
+  counts and sizes). Totals (Lustre's count of my files on /research + home, plus /raid): before 1,391.8 GB (19:59), after 629.6 GB (20:02).
+  (5) Ollama: the program (~/.local, 2.3 GB; its archive 1.4 GB in ~/research) and one model, qwen3.8:27b-q8_0 (30.0 GB), for the ADRS
+  project's early runs; last request 10-21 14:20; not running; nothing in ~/project, crontab or boot.sh uses it. ADRS runs: the Oct-Nov
+  OpenEvolve runs (10-15 to 11-11) on heilbronn, circle_packing, strip_packing, cant_be_late, eplb, lights, agentloop (largest: lights
+  n47_skeleton, 31 GB, 26 of them checkpoints); no process uses them; the ADRS viewer reads them only when started. Neither deleted.
 
 - **DECIDED FOR THE OPERATOR, CONFIRMED (12-31 night, under the advance GO of ~22:05; its rule for choices from the advance GO of ~00:00).**
   The operator, 12-31 ~22:20, verbatim: "GO. The five choices at the top of Next: confirmed."
