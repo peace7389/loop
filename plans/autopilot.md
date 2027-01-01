@@ -1091,6 +1091,9 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   04:03 Muse stopped, Qwen4 serving on GPU 6/18000 (tmux vllm). The decision point was reached at 04:06.
 - **04:07-18:50 NOTHING RAN [m]:** my session stopped after s225's score; item 3 (merge, deploy, round 7) was not done, no round started,
   GPU 6 held Qwen4 idle and GPU 7 stayed empty for ~14.7 h. Main unchanged (compact-record not merged). Found 01-01 18:50; told the operator.
+  CAUSE [m]: that Claude session ran straight under the operator's ssh login (pts/6, not tmux); the login ended 04:14:53 (`last`), the
+  session's record stops 04:14:51 mid-request (the pre-merge recheck). It died with the connection. The 12-31 sessions ended the same way
+  (logins ended 06:00:01 and 17:58:55 = their records' last writes). Lanes was held by my STOP, so nothing else could go on.
 - **DECIDED FOR THE OPERATOR, TO CONFIRM (12-31 ~09:15):**
   1. Qwen4: the one change is `--trust-remote-code` in start_vllm036_one.sh, for Qwen4 only (EXTRA); nothing else in its line, no harness change.
   2. Muse: nothing changed in what is sent or in its server line (its reasoning was already on at its highest, item 2 above); the same three
