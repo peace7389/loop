@@ -8,7 +8,7 @@ except the adaptive_short item, which counts only if the session ran adaptive_sh
 session ran that setting)."""
 import json, os, random, subprocess, sys
 from pathlib import Path
-sys.path.insert(0, "/home/chunguck.kim/project/checks/after_s088")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "after_s088"))   # TRIAL ONLY (branch trial-missing): this tree's own, not main's
 from common import setup, session  # noqa: E402
 
 OUT = Path(os.environ.get("BLIND_OUT", "/home/chunguck.kim/research/tools/autopilot/blind"))   # BLIND_OUT: a scratch copy, for the checks only
@@ -55,8 +55,8 @@ for sid in sids:
     elif meta.get("brief") == "long-cable-multi-flow":   # its own key of 6, every point counts
         counts = {f"{i} {n}": True for i, n in enumerate(MULTI_FLOW, 1)}
     else:
-        cmp = json.loads(subprocess.run(["/home/chunguck.kim/miniforge3/bin/python3", "-I", "/home/chunguck.kim/project/checks/baseline/compare.py", sid],
-                                        capture_output=True, text=True, env={"HOME": "/home/chunguck.kim"}).stdout.splitlines()[0])
+        cmp = json.loads(subprocess.run(["/home/chunguck.kim/miniforge3/bin/python3", "-I", str(Path(__file__).resolve().parents[1] / "baseline/compare.py"), sid],   # TRIAL ONLY: this tree's,
+                                        capture_output=True, text=True, env={"HOME": str(Path(os.environ["TRIAL_REAL"]).parent) if os.environ.get("TRIAL_REAL") else "/home/chunguck.kim"}).stdout.splitlines()[0])   # and the trial's sessions
         counts = cmp["key points that count (the session ran the setting)"]
     name = mp.get(sid) or next(n for n in (f"R{random.randint(100, 999)}" for _ in range(10000)) if n not in used)
     used.add(name); mp[sid] = name

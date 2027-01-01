@@ -21,7 +21,7 @@ import json, os, random, shlex, shutil, statistics, subprocess, sys, tempfile, t
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-P = Path("/home/chunguck.kim/project")
+P = Path(os.environ.get("TRIAL_REAL") or "/home/chunguck.kim/project")   # TRIAL ONLY (branch trial-missing): TRIAL_REAL, the trial worktree
 A = P / "checks/autopilot"
 sys.path.insert(0, str(A))
 sys.path.insert(0, str(P / "checks/explore_sessions"))
@@ -31,7 +31,7 @@ import score_bb as bb  # noqa: E402       (its clause on beyond_brief, word for 
 import score_f2 as f2  # noqa: E402       (the 55, as its table counts them; importing it scores nothing)
 from common import FLAG_SWITCH  # noqa: E402
 
-LABEL = "-30, compact record"
+LABEL = os.environ.get("SCORE30_LABEL") or "-30, compact record"   # TRIAL ONLY: the trial's label
 MF30, EX30 = "long-cable-multi-flow-30", "long-cable-explore-30"
 MF, EX = "long-cable-multi-flow", "long-cable-explore"
 # for the checks only: SCORE30_BLIND, SCORE30_BLIND_BB, SCORE30_OUT (log, table), SCORE30_STARTED, SCORE30_ALSO (briefs scored as if they
@@ -89,7 +89,7 @@ def mf_input(sid, tree=P, sessions=None, scratch=None):
         (h / "project/checks/sessions").mkdir(parents=True)
         shutil.copytree(tree / "harness", h / "project/harness", ignore=shutil.ignore_patterns("__pycache__", "loop.log"))
         shutil.copytree(tree / "briefs", h / "project/briefs")
-        os.symlink(P / "ns-3.49", h / "project/ns-3.49")
+        os.symlink(Path("/home/chunguck.kim/project/ns-3.49"), h / "project/ns-3.49")   # TRIAL ONLY: the simulator stays main's (only read)
         code = r'''
 import json, os, sys
 from pathlib import Path

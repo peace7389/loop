@@ -4,7 +4,8 @@
 # shares), but in this worktree, on its own branch compact-record-trial, pushed to that branch only: never main, never ~/project's files.
 #   checks/compact_trial/snap_trial.sh TRIAL_ID PID
 SID=$1; PID=$2; T=$(cd "$(dirname "$0")/../.." && pwd); cd "$T" || exit 1
-[ "$(git rev-parse --abbrev-ref HEAD)" = compact-record-trial ] || { echo "not on branch compact-record-trial" >&2; exit 1; }
+B=$(git rev-parse --abbrev-ref HEAD)   # a trial branch only (compact-record-trial, 12-31; trial-missing, 01-01): never main
+case "$B" in compact-record-trial|trial-missing) ;; *) echo "not on a trial branch ($B)" >&2; exit 1 ;; esac
 LOCKF=$(git rev-parse --git-common-dir)/snap_two.lock
 LOG=$T/checks/compact_trial/snap_trial.log
 say() { echo "$(date '+%m-%d %H:%M:%S') $SID $*" | tee -a "$LOG"; }
@@ -16,7 +17,7 @@ once() {
     git add -- $ps $(find "sessions/$SID" -type f -size +50M -printf ':!%p ' 2>/dev/null) || exit 1
     git diff --cached --quiet -- $ps && exit 0
     git commit -q -m "TRIAL $SID $1 (compact record, not scored)" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" -- $ps || exit 1
-    git push -q origin compact-record-trial 2>&1 | grep -v '^remote:' | tail -1
+    git push -q origin "$B" 2>&1 | grep -v '^remote:' | tail -1
   ) 9>"$LOCKF"
 }
 say "watching pid $PID"

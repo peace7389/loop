@@ -11,7 +11,8 @@
 #   checks/compact_trial/run_trial.sh TRIAL_ID BRIEF      (in its own tmux; LOOP_API: default the Qwen4 server on GPU 7)
 set -euo pipefail
 T=$(cd "$(dirname "$0")/../.." && pwd)
-SID=${1:?usage: run_trial.sh TRIAL_ID BRIEF}; BRIEF=${2:?usage: run_trial.sh TRIAL_ID BRIEF}
+SID=${1:?usage: run_trial.sh TRIAL_ID BRIEF [FLAG VALUE ...]}; BRIEF=${2:?usage: run_trial.sh TRIAL_ID BRIEF [FLAG VALUE ...]}; shift 2
+# 01-01 (branch trial-missing): FLAG VALUE ... after the brief are added after --compact-record on (the new switch of the night)
 case "$SID" in trial-*) ;; *) echo "a trial's id begins with trial- (so it is never taken for a scored session)" >&2; exit 1 ;; esac
 [ "$(basename "$T")" = project ] || { echo "this worktree must lie at <home>/project, not $T" >&2; exit 1; }
 [ "$T" != /home/chunguck.kim/project ] || { echo "never from the live tree" >&2; exit 1; }
@@ -26,7 +27,7 @@ FLAGS=(--draft on --temperature 0.3 --policy share --baseline on --arm supervise
   --close-part on --both-agree on --shown-by-reading on --shown-same-answer on --run-start on --findings-all on --close-by-idea on --trim on
   --one-name on --report-tree on --number-context on --untested-label on --report-lines on --records on --instruments on --run-labels on
   --ground-restated on --findings-first on)
-CMD=(/home/chunguck.kim/miniforge3/bin/python3 "$T/harness/loop.py" --session "$SID" --brief "$BRIEF" "${FLAGS[@]}" --compact-record on)
+CMD=(/home/chunguck.kim/miniforge3/bin/python3 "$T/harness/loop.py" --session "$SID" --brief "$BRIEF" "${FLAGS[@]}" --compact-record on "$@")
 LOG=$T/checks/sessions/$SID.log
 echo "# TRIAL (compact record; not scored), HOME=$HOME LOOP_API=$LOOP_API, $(date '+%F %T')" >> "$LOG"
 echo "${CMD[*]}" >> "$LOG"

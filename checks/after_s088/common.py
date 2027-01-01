@@ -5,7 +5,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TREE = HERE.parent.parent
-REAL = Path("/home/chunguck.kim/project")
+REAL = Path(os.environ.get("TRIAL_REAL") or "/home/chunguck.kim/project")   # TRIAL ONLY (branch trial-missing): TRIAL_REAL, the trial worktree
 FAILED = []
 # the switches a session's flags name, as loop.py holds them
 FLAG_SWITCH = {"ideas": "IDEAS", "look_for": "LOOK_FOR", "test_look": "TEST_LOOK", "shown_by_reading": "SHOWN", "close_by_idea": "CLOSE_BY_IDEA",
