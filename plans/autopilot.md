@@ -457,7 +457,7 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
-- **01-01 ~22:10 THE OPERATOR (a bare paste), verbatim, the one that holds:** "Push your notes now. Then tell me in five lines what you will
+- **01-01 ~21:36 THE OPERATOR (a bare paste), verbatim, the one that holds:** "Push your notes now. Then tell me in five lines what you will
   build and run: (1) who owns the picture of themes and findings, and how a change takes effect; (2) what a proposal must carry; (3) what the
   agreement question shows; (4) the guard for held-back reports; (5) what runs on GPU 6 and on GPU 7 tonight. If any of these differs from the
   following, the following holds. Both agents own the picture, and a change takes effect only when both agree. Every proposal and every refusal
@@ -465,7 +465,7 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   the report, not the four lists. Held-back reports: a new simulation before the next report, except that a report refused only for its own
   content may be corrected twice in a row without one. GPU 7: the Gemma 4 look test with thinking on, then kept for the long trial. GPU 6:
   Inkling 2 Mini's first pair after s227 and s228, by lanes, in place of another Qwen4 pair. Do not wait for my answer. Build as this says."
-- **01-01 ~22:00 THE OPERATOR's answers to flaws A and B (dialog), verbatim.** A: "Your option 1: with the switch on, the agreement question shows
+- **01-01 ~21:35 THE OPERATOR's answers to flaws A and B (dialog), verbatim.** A: "Your option 1: with the switch on, the agreement question shows
   the shared picture (themes, the cases tried, done marks) and the report, not the four lists. Also build this version of the design, which
   replaces any earlier one: the picture is owned by both agents, not sorted by the supervisor alone. (1) A theme is a group of findings that both
   agents believe are the same underlying thing. Every finding belongs to one theme. No fixed rule decides the grouping. (2) Changes need both
@@ -486,12 +486,12 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   run. If its refusal is only about the report itself (every board theme is done, but the report claims something the records do not support),
   the researcher may give a corrected report without a new simulation, at most twice in a row; after that the next report needs a new
   simulation. The supervisor's answer says which kind of refusal it is. So the holds stay bounded by the simulations left."
-- **01-01 ~21:45 THE OPERATOR's first answer (dialog): a board sorted by the supervisor alone** (themes, top five, a case or done, the
+- **01-01 ~21:25 THE OPERATOR's first answer (dialog): a board sorted by the supervisor alone** (themes, top five, a case or done, the
   researcher's decisions only for board themes; "This replaces the single late question and the schedule of half the allowance and every 4
-  simulations"; flaw 2: "While simulations are left, no report is accepted without the supervisor's agreement"). REPLACED by the ~22:00 answers.
-  Told at ~21:50: the extra call per turn costs about one still_missing call (s215-s226 on Qwen4: read ~20,000 tokens, wrote ~20,000, 216 s
+  simulations"; flaw 2: "While simulations are left, no report is accepted without the supervisor's agreement"). REPLACED by the ~21:35 answers.
+  Told at ~21:29: the extra call per turn costs about one still_missing call (s215-s226 on Qwen4: read ~20,000 tokens, wrote ~20,000, 216 s
   median, 479 s max), so +~47 min per 14-simulation session (+~24%) and +~1.7 h per 30-simulation one (+~29%).
-- State 22:10: A (the shared picture) NOT BUILT yet, building now on a branch from main, switch off by default; look tests of 21:11 as below;
+- State 21:38 (the times above corrected at 21:41; they had been written 30 min ahead): A (the shared picture) NOT BUILT yet, building now on a branch from main, switch off by default; look tests of 21:11 as below;
   GPU 7 free, the Gemma test with thinking on next; GPU 6 unchanged (s227 turn 10, s228 turn 11 at 21:38; lanes waits for them).
 - **01-01 ~21:00 THE OPERATOR (a bare paste): as ~20:55**, A-D verbatim (A: the missing check on a branch behind a switch off by default; B: long
   sessions on GPU 7 as last night's trial once A is built and checked and the look tests are done; C: GPU 6 as it is; D: plan only, the server
