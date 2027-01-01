@@ -218,3 +218,9 @@
 {"id": "A20", "turn": 7, "type": "decision", "by": "model", "parent": "F7", "body": {"for": "F7", "action": "same_as", "refs": ["F3"], "reason": ""}, "ts": "2027-01-02T00:29:52"}
 {"id": "A21", "turn": 7, "type": "decision", "by": "model", "parent": "F1", "body": {"for": "F1", "action": "work", "refs": ["Y5"], "reason": ""}, "ts": "2027-01-02T00:29:52"}
 {"id": "A22", "turn": 7, "type": "decision", "by": "model", "parent": "F3", "body": {"for": "F3", "action": "work", "refs": ["Y7"], "reason": ""}, "ts": "2027-01-02T00:29:52"}
+{"id": "N42", "turn": 7, "type": "note", "by": "harness", "parent": "X3", "body": {"text": "the supervisor's look at X3 could not be read (JSONDecodeError): no finding of its own"}, "ts": "2027-01-02T00:36:23"}
+{"id": "U8", "turn": 8, "type": "turn", "by": "harness", "parent": "N42", "body": {"simulations_left": 8, "open_hypotheses": 0, "added": ["D13", "Q28", "T28", "Q29", "T29", "Q30", "T30", "L2", "Y7", "G22", "A20", "A21", "A22", "N42"], "last_turn": null}, "ts": "2027-01-02T00:36:23"}
+{"id": "D14", "turn": 8, "type": "draft", "by": "model", "parent": "U8", "body": {"chars": 52720, "tokens": 32000, "model": "thinkingmachines/Inkling-2-Mini", "finish_reason": "length"}, "ts": "2027-01-02T00:43:35"}
+{"id": "D15", "turn": 8, "type": "draft", "by": "model", "parent": "D14", "body": {"chars": 53623, "tokens": 32000, "model": "thinkingmachines/Inkling-2-Mini", "finish_reason": "length"}, "ts": "2027-01-02T00:49:45"}
+{"id": "M1", "turn": 8, "type": "malformed", "by": "harness", "parent": "D15", "body": {"error": "empty content or finish_reason=length", "refused": [{"part": "whole answer", "reason": "empty content or finish_reason=length"}], "content": ""}, "ts": "2027-01-02T00:49:45"}
+{"id": "U9", "turn": 9, "type": "turn", "by": "harness", "parent": "M1", "body": {"simulations_left": 8, "open_hypotheses": 0, "added": ["D14", "D15", "M1"], "last_turn": null}, "ts": "2027-01-02T00:49:45"}
