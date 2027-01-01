@@ -6,9 +6,53 @@ below were agreed the same night ("go", after two reviews).
 
 ## WAITING FOR THE OPERATOR (the operator's rule of 2027-01-01 ~23:45: while away, questions go here, never in a dialog)
 
-No question is open. The three of 01-01 ~23:50 were answered 01-02 ~00:05 (verbatim in Next): 1. the watchdog: build it with (a), (b)
-and (c); 2. Inkling: restarted with the no-blanks option once s229 and s230 have ended, tested on its look test's three calls, used for A
-or B if all three are valid, else served as it is now; 3. a failed start of A, B or C: ~21:58's fallback, said in the log.
+Two questions are open (01-02 00:45). Neither stops tonight's work; nothing is built for either until you answer.
+
+**1. Inkling 2 Mini's thinking switch (F100 in CHANGES.md; your check of ~00:22).** Neither way works. I rebuilt three stored second
+requests of s229 that came back empty from calls.jsonl and sent each to GPU 6's server one at a time, 00:25-00:39. Results are in
+~/research/tools/looktest/inkling-off-s229-0102/results.json.
+
+| request (tokens left for the answer) | a. `reasoning_effort "none"` | b. `thinking_token_budget 0` |
+|---|---|---|
+| s229/3, researcher reply (15,959) | thought 15,957, empty, 235 s | thought 0, wrote 15,959, empty, 274 s |
+| s229/8, supervisor look (6,465) | thought 6,463, empty, 94 s | thought 0, wrote 6,465, empty, 96 s |
+| s229/17, researcher repair (5,976) | thought 5,974, empty, 92 s | thought 0, wrote 5,976, empty, 87 s |
+
+So there is no working way to base the harness plan on.
+
+My reading of b (not confirmed): the budget closes every thinking block at once. But the answer format Inkling's parser builds (a
+structural tag, vllm/parser/inkling.py, read) lets any number of thinking blocks come before the answer, so the model keeps opening empty
+ones until its tokens run out.
+
+Options. None is a harness change; each is a few minutes on GPU 6's Inkling server, beside its sessions:
+- (i) For one request of b, with special tokens kept in the output, count the thinking blocks it opened. Numbers only, about 90 s. It
+  confirms or refutes my reading.
+- (ii) Send the same three requests with an answer format that leaves no room for thinking blocks: a structural tag that starts with the
+  answer. First I would read whether the Inkling parser keeps a tag the request gives. About 10 min of reading and 5 min of requests.
+- (iii) Send Inkling no second request: when its thinking reaches the limit, something else happens. That is a design change and yours
+  to decide, not a check.
+
+My recommendation: (i), then (ii). It blocks only F100's fix. Tonight's Inkling sessions (A or B) run with the fault, as s229 and s230 do.
+
+**2. What each session ran on (your ~00:27 message). Build nothing until you choose.**
+
+The smallest way is the harness. One function runs at every start, new or continued, and appends one line to
+sessions/<SID>/ran_on.jsonl. The line holds:
+- the time;
+- the tree's branch and commit, and whether it had uncommitted changes (read with git);
+- for each model server an agent uses: its address, its model, its vLLM version, its full start line and its GPU. The version comes from
+  the server's own GET /version; both servers answer `{"version":"0.36.0"}`. The start line and the GPU come from /proc of the process
+  listening on its port (its cmdline and CUDA_VISIBLE_DEVICES), or "not found" if that process is not on this machine.
+
+That is about 30 lines (my estimate). No request changes, byte for byte. It covers every start path at once: the page, the runner,
+lanes.py, run_trial.sh and a continued session.
+
+The other way is the start scripts. Each script that starts a session writes the same line: run_trial.sh, lanes.py, the runner, and the
+page's start in control.py, so four places. A script learns the session's folder only after the harness has made it, and a session
+continued by hand would miss the line.
+
+My recommendation: the harness, on main and on the trial branch. It blocks nothing. Until you choose, I write each server's start line
+into the restart notes: start_A.sh pushes checks/two_sessions/restart_2027-01-02.md.
 
 My readings of the GOs (nothing waits on them; tell me if one is wrong):
 - C ("a second Inkling 2 Mini pair like s229 and s230") gets Inkling served as for s229 and s230, without the option: answer 2 names the
@@ -482,6 +526,127 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **01-02 00:45 [m], done since ~00:20.**
+  - **The Inkling check (~00:22):** neither way works. The table and the options are in WAITING, question 1.
+  - **S3 (GO ~00:00, parts 1 to 4):**
+    - Built on branch s3-servers (d8ec0aed) and merged into trial-missing (79b8ca1d), pushed. CHANGES.md C300.
+    - The merge needed one staged file unstaged: sessions/trial-picture-mf30-2/live_call.json, left staged by a snapshot commit. Its
+      file was untouched, and the next snapshot commits it.
+    - Checks: the start check checks/s3/test_s3.py, 28 PASS, with read-only GETs of the real /models on ports 18000 and 18001. The
+      unit tests: test_shared_picture.py 51 PASS and test_keep_ran.py 10 PASS, on the S3 tree.
+    - Without the options every request is as before (S1).
+    - The GPU 7 sessions loaded the harness at their start, so they are untouched.
+  - **A is ready:**
+    - ~/research/tools/long30/start_A.sh, with S3_READY beside it (written 00:40).
+    - It uses trial30s3.sh, a copy of trial30.sh with where sessions are stored and scored made settable. It is a copy because trial30.sh
+      is running (tmux trial30) and bash reads a running script as it goes.
+    - A's sessions: trial-s3-q4-ink-mf30-1 (researcher Qwen4 on 18001, supervisor Inkling on 18000), trial-s3-ink-q4-mf30-1 (the
+      reverse) and trial-s3-ink-ink-mf30-1 (Inkling in both roles, 18000).
+    - Their switches are the GPU 7 sessions' (`--compact-record on --shared-picture on --keep-run-prediction on --flows-per-server on`)
+      plus each agent's server.
+    - Stored apart (checks/compact_trial/started_s3.jsonl) and scored apart (tmux trialscore_s3, blind_trial30_s3, table in
+      checks/compact_trial/s3).
+  - **"Hold", the rule fixed before the start:** a server holds A's sessions if the requests they may put on it at once are at most
+    vLLM's "Maximum concurrency for 131,072 tokens per request".
+    - Requests at once, measured on the four long trial sessions' calls (numbers only): researcher 2, supervisor 3, a whole session 3.
+      The GPU 7 sessions already running count their own peaks: 3 and 2.
+    - `start_A.sh --dry` at 00:38: three sessions would put 8 requests on GPU 6, which holds 6.4, and 10 on GPU 7, which holds 10.91.
+      Two would put 5 on GPU 6 and 10 on GPU 7.
+    - So **the third (Inkling in both roles) would be left out**, unless the numbers change by the start. start_A.sh says so in the
+      log, as your GO asks.
+    - The restart notes (commit, switches, each server's full start line, vLLM version) are pushed by start_A.sh to
+      checks/two_sessions/restart_2027-01-02.md.
+  - **CHANGES.md** is on main (4f75401c): C300 (S3) and F100 (Inkling's second request), in the same push as S3. C1 to C299 and F1 to
+    F99 are held for the fill-in from 2026-12-20, which a helper is drafting from the notes and the commits. It is written and pushed
+    when complete, and delays nothing.
+  - **The seed runs:** 24 of 48 ended at 00:31, none stopped. The second part (configurations 7 to 9, the 600 ms runs) is chained
+    in tmux seeds2.
+  - **Not yet built:** the watchdog (next).
+- **01-02 ~00:27 THE OPERATOR (verbatim), the seed spread's addition:** "GO. An addition to the seed spread runs of ~00:12; nothing in
+  them changes.
+
+  WHY
+  The tasks measure from 100 to 300 ms. At 1,000 km the network may still be
+  recovering from the start in that window, so part of the spread between
+  seeds may come from measuring too early. I want to see whether a later,
+  longer window varies less.
+
+  WHAT
+  When the 48 runs are done: configurations 1, 4 and 5 again on the same 8
+  seeds, with simTimeMs 600 and measureFromMs 300. The same rules and limits
+  (lowest priority, at most 8 at once, the same stop). Report their spread
+  beside the 300 ms runs of the same configurations, in the same table.
+
+  Adopt nothing. No task, tolerance or key is changed from this. Tell me in
+  five lines what it shows.
+
+  Do not choose for me. No harness or simulator change without my go.
+  long-cable-compare-3's brief, key and scores never change. Design nothing
+  from the hold-out key. New keys and reference runs go where no session's
+  tools reach. Ordinary sessions stay paused."
+  [m] This is what I chained at ~00:25 from the same request (configurations 7 to 9 in seeds.py, tmux seeds2). The 600 ms runs' spread
+  goes beside the 300 ms runs in the same table.
+- **01-02 ~00:27 THE OPERATOR (verbatim), a record of changes and faults:** "A RECORD OF CHANGES AND FAULTS, from now on. A new file CHANGES.md at the
+  top of the repo, on main. Entries are numbered, newest first, and never
+  rewritten: a wrong entry gets a line "corrected by <number>".
+
+  A CHANGE entry (C-number), written in the same push as the change:
+  - when; kind (new, fix, removed, setting, scenario, key or scoring, model,
+    server, script outside the repo, withdrawn)
+  - what: before -> after, with the exact switch, value or text
+  - why: the fault number or the feedback it answers; whose decision, with
+    the date and time of my message in plans/autopilot.md
+  - touches: which requests, records, checks or scores it can change, and
+    which other switches it needs
+  - assumes: what must hold for it to work
+  - checked by, and what was not checked
+  - where: branch and commit, merged or not; outside the repo, the path.
+    To undo: the switch or the commit
+  - live from: the first session that ran with it
+
+  A FAULT entry (F-number), written when a fault is found, before its fix:
+  - seen: when, in which session and record, in the message's own words
+  - root cause and its evidence; "confirmed" or "not confirmed"
+  - cost: what was stopped, lost or left unscored
+  - fixed by: the change number, or "open"
+  - lesson: one line
+
+  WHAT EACH SESSION RAN ON: session.json does not hold the commit or the
+  server's options. Tell me the smallest way to record, at every start, the
+  branch and commit and each server's full start line and vLLM version:
+  by the start scripts beside the session, or by the harness. Build nothing
+  for this until I choose.
+
+  Then fill in entries from 2026-12-20 to today from plans/autopilot.md and
+  the commits. This must not delay any build or session. Where something is
+  not on record, write "not recorded"; do not guess. Mark each number as
+  measured, read from code, or your reading."
+  [m] My reading of "newest first" and the fill-in: CHANGES.md runs newest first. The entries written with their change start at C300
+  and F100, and C1 to C299 and F1 to F99 are held for the fill-in, in date order. That way every number stays as first written.
+- **01-02 ~00:25 THE OPERATOR (verbatim):** "are you sure turning my macbook off wouldnt interrupt this session and our planned work?"
+  [m] Answered: yes, it is safe. This session runs on the server in tmux cc (claude, then bash, then the tmux server), and every job runs
+  in its own tmux. What would stop it: a server reboot, which boot.sh does not bring back for this session or the trial sessions; a
+  permission prompt, which waits for them; and the watchdog not yet being built.
+- **01-02 ~00:25 THE OPERATOR (verbatim):** "Also run configurations 1, 4 and 5 a second time with simTimeMs 600 and measureFromMs 300,
+  on the same 8 seeds. Report their spread beside the 300 ms runs, so I can see whether a later and longer measuring window makes the
+  results vary less."
+- **01-02 ~00:22 THE OPERATOR (verbatim):** "PLAN ONLY, no harness change. In s229 and s230 every empty answer (21) came from the second
+  request after the thinking limit: Inkling 2 Mini thought again there (43 of 43), because it does not read enable_thinking. Check two
+  ways on three stored second requests of s229 that came back empty, rebuilt from calls.jsonl and sent to the GPU 6 server: a. the same
+  request with chat_template_kwargs {"reasoning_effort": "none"}; b. the same request with thinking_token_budget 0, if vLLM 0.36.0's
+  inkling parser keeps it (read its code first). For each: thinking tokens, whether the answer is in form, seconds. Then the plan for the
+  harness change, for the way that works: - the switch is chosen by the model's name; Qwen4-35B-A3B's requests stay byte for byte; - under
+  S3 each agent uses its own model's switch; - every place the harness switches thinking off (I count three in loop.py), not only the
+  second request."
+  [m] What I read in the code first:
+  - b is kept. The Inkling parser names the thinking start and end, so vLLM's thinking budget runs. At the budget it forces the end
+    token, and the count runs per thinking block.
+  - a is read. Inkling's renderer takes reasoning_effort from chat_template_kwargs only and maps "none" to 0.0.
+  - Inkling's chat template never reads enable_thinking.
+  - The three places where loop.py switches thinking off: ask()'s request when not drafting, end_gently's second request, and
+    sent_tokens' tokenize body.
+
+  The tool: ~/research/tools/looktest/inkling_off.py. No reply text was printed.
 - **01-02 ~00:12 THE OPERATOR (verbatim):** "Review this and if you think it will work well with the rest of the system and our plan,
   then add it into our plan" with, pasted: "GO. Reference runs only. No harness, simulator or task change. It must not
   slow the running sessions: lowest priority, at most 8 at once, and stop if

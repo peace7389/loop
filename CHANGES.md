@@ -11,6 +11,47 @@ Numbering: C1 to C299 and F1 to F99 are held for the entries filled in from plan
 
 ## Written with the change (from 2027-01-02 ~00:27)
 
+### C302 · 2027-01-02 00:40 · script outside the repo: start_A.sh and S3_READY (A's start, and its rule for "hold")
+- **what:** before: after_pair.sh's DECISION A had no script to run, so it would have chosen B. After:
+  - `~/research/tools/long30/start_A.sh` starts A's three long-cable-multi-flow-30 sessions:
+    - trial-s3-q4-ink-mf30-1: researcher Qwen4 on port 18001, supervisor Inkling 2 Mini on 18000;
+    - trial-s3-ink-q4-mf30-1: the reverse;
+    - trial-s3-ink-ink-mf30-1: Inkling in both roles, on 18000.
+  - Each session runs through trial30s3.sh (C301), in its own tmux (ts3-1 to ts3-3), with
+    `--flows-per-server on --researcher-server URL --supervisor-server URL` after the GPU 7 sessions' switches.
+  - It pushes the restart's notes to checks/two_sessions/restart_2027-01-02.md: the commit, the switches, and each server's full start
+    line, GPU and vLLM version.
+  - `S3_READY` beside it is the sign after_pair.sh waits for before choosing A.
+- **why:** the operator's GO of 2027-01-02 ~00:00, 3A: "If the two servers cannot hold all three beside the GPU 7 sessions, leave out
+  the third and tell me."
+- **the rule for "hold", fixed before the start:** a server holds the sessions if the requests they may put on it at once are at most
+  vLLM's "Maximum concurrency for 131,072 tokens per request" in its log.
+  - Requests at once are measured on the long trial sessions' calls: researcher 2, supervisor 3, a whole session 3 [measured].
+  - An agent alone on a server counts its own peak, and both agents of a session on one server count the session's peak.
+  - A GPU 7 session already running counts its own peak: 3 and 2 [measured].
+- **touches:** only A's sessions. trial30.sh, B and C are unchanged.
+- **assumes:** the peaks measured on the Qwen4 trial sessions hold for Inkling's agents too, because the harness sets how many calls go
+  at once [reading]. It also assumes the servers' logs hold the current server's line last.
+- **checked by:** `bash -n`, and `start_A.sh --dry` at 00:38. Three sessions would put GPU 6 at 8 requests at once, where it holds
+  6.4 [measured], and GPU 7 at 10, where it holds 10.91 [measured]. So it would start two [measured]. Not checked: a real start, which
+  comes at DECISION A.
+- **where:** ~/research/tools/long30/start_A.sh and S3_READY, outside the repo. To undo: delete S3_READY before DECISION A, and
+  after_pair.sh chooses B.
+- **live from:** A's first session, if DECISION A comes.
+
+### C301 · 2027-01-02 00:35 · script outside the repo: trial30s3.sh (trial30.sh with storing and scoring settable)
+- **what:** before: trial30.sh writes every session's row to checks/compact_trial/started.jsonl and scores it in tmux trialscore
+  (blind_trial30). After: a copy, trial30s3.sh, where six settings pick where a session is stored and scored. They are TRIAL_STARTED,
+  TRIAL_SCORER, TRIAL_BLIND, TRIAL_OUT, TRIAL_LABEL and TRIAL_ROW. A session with `--researcher-server` gets "s3" among its switches.
+  Without the settings it behaves exactly like trial30.sh.
+- **why:** A's sessions are "stored and scored apart" (the operator, 2027-01-02 ~00:00, 3A). It is a copy because trial30.sh is running
+  (tmux trial30) and bash reads a running script as it goes.
+- **touches:** only the sessions started through it, which means A's. trial30.sh is unchanged.
+- **assumes:** score_30.py takes its folders and its list of started sessions from SCORE30_* [code].
+- **checked by:** `bash -n`, and the diff against trial30.sh (only the settings). Not checked: a real start.
+- **where:** ~/research/tools/long30/trial30s3.sh, outside the repo. To undo: delete it. start_A.sh needs it.
+- **live from:** A's first session.
+
 ### C300 · 2027-01-02 ~00:50 · new: a model server per agent (S3), trial branch only
 - **what:** before: both agents' requests and token counts go to one model server, LOOP_API (else port 18000). After: two options,
   `--researcher-server` and `--supervisor-server`. Each takes one of `http://127.0.0.1:18000/v1` (GPU 6) or `http://127.0.0.1:18001/v1` (GPU 7).
