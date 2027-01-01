@@ -26,6 +26,9 @@ MODEL_SERVER = os.environ.get("TWO_MODEL_SERVER", "http://127.0.0.1:18000/v1")
 MODEL = "Qwen/Qwen3.8-Flash-Next-FP8"   # the default
 MODELS = (MODEL, "meta-models/Muse-Glimmer-1.5-30B", "Qwen/Qwen4-35B-A3B-FP8")   # round 2 (the operator, ~00:00): one of the two new models
 BRIEFS = ("long-cable-explore", "long-cable-multi-flow")   # the operator, 2026-12-30 ~23:15: "two sessions side by side ... long-cable-multi-flow and long-cable-explore"
+# their copies with 30 simulations (the compact record, 2026-12-31): the operator, ~22:05: "start round 7: long-cable-multi-flow-30 and
+# long-cable-explore-30 on Qwen4, compact record on, both-agree on"
+BRIEFS += ("long-cable-explore-30", "long-cable-multi-flow-30")
 MOST = 2   # sessions running at the same time
 STARTED = Path(os.environ.get("TWO_STARTED") or P / "checks/explore_sessions/started.jsonl")
 SNAP = os.environ.get("TWO_SNAP", "tmux new-session -d -s snap-{sid} {here}/snap_two.sh {sid} {pid}")

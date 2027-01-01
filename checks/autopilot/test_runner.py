@@ -229,4 +229,7 @@ for f in ("body_s092.json", "body_s089.json", "body_holdout.json"):
 say("R14b keep_open (queue item 2, 12-16): true or false, on either brief; anything else refused", runner.check_body({**GOOD, "keep_open": True}) is None
     and runner.check_body({**GOOD, "keep_open": True, "brief": "long-cable-length"}) is None and runner.check_body({**GOOD, "keep_open": False}) is None
     and "keep_open" in str(runner.check_body({**GOOD, "keep_open": "on"})))
+say("R14c compact_record (the operator, 12-31 ~22:05): true or false, on either brief; anything else refused", runner.check_body({**GOOD, "compact_record": True}) is None
+    and runner.check_body({**GOOD, "compact_record": True, "brief": "long-cable-length"}) is None and runner.check_body({**GOOD, "compact_record": False}) is None
+    and "compact_record" in str(runner.check_body({**GOOD, "compact_record": "on"})) and "compact_recrd" in str(runner.check_body({**GOOD, "compact_recrd": True})))
 print(f"{len(FAILS)} failed" if FAILS else "all passed"); srv.shutdown()

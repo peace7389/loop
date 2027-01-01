@@ -1,0 +1,111 @@
+tree /home/chunguck.kim/project/.claude/worktrees/agent-a2b29d48cd3352962 (harness/ and checks/after_s116/crash_replay.py) against base 86339850 (/tmp/claude-406613322/s/869549139236/scratchpad/offcheck3/base_tree/harness)
+harness/loop.py: changed ['BY', 'HIDDEN', 'PREFIX', 'built_texts', 'main']; added ['CARDS_ASK', 'CARD_ASK', 'CARD_CHARS', 'CARD_COLUMNS', 'CARD_LEGEND', 'CARD_ROWS', 'CARD_SCHEMA', 'CARD_TOKENS', 'COMPACT', 'COMPACT_C3', 'COMPACT_KEEP', 'COMPACT_LIMIT', 'DETAIL_TOOL', 'READINGS_KEPT', 'base_line', 'card_answer', 'card_request', 'card_row', 'card_says', 'card_text', 'cards_due', 'cards_format', 'cards_leaving', 'check_cards', 'compact_base', 'compact_classify', 'compact_fit', 'compact_format', 'compact_plan', 'compact_render', 'compact_seen', 'compact_states', 'compact_units', 'detail_answer', 'obs_shown', 'outcome_line', 'reading_run', 'run_full', 'sent_tokens', 'take_cards']; removed nothing
+harness/control.py: changed ['start_session']; added nothing; removed nothing
+harness/tools.py: changed nothing; added nothing; removed nothing
+harness/rdma.py: changed nothing; added nothing; removed nothing
+harness/prompt.txt: the same
+harness/schema.json: the same
+harness/records.py: changed nothing; added nothing; removed nothing
+harness/instruments.py: changed nothing; added nothing; removed nothing
+harness/picture.py: changed nothing; added nothing; removed nothing
+session  replay    against   byte for byte  requests records  replays
+s220     new       base      yes                  58     450  PASS / PASS
+s220     off       base      yes                  58     450  PASS / PASS
+s220     new_body  base_body yes                  56     448  PASS / PASS
+s223     new       base      yes                  65     516  PASS / PASS
+s223     off       base      yes                  65     516  PASS / PASS
+s223     new_body  base_body yes                  63     514  PASS / PASS
+s222     new       base      yes                  69     505  PASS / PASS
+s222     off       base      yes                  69     505  PASS / PASS
+s222     new_body  base_body yes                  67     503  PASS / PASS
+s221     new       base      yes                  85     719  PASS / PASS
+s221     off       base      yes                  85     719  PASS / PASS
+s221     new_body  base_body yes                  83     717  PASS / PASS
+s219     new       base      yes                  71     443  PASS / PASS
+s219     off       base      yes                  71     443  PASS / PASS
+s219     new_body  base_body yes                  69     441  PASS / PASS
+s218     new       base      yes                  76     624  PASS / PASS
+s218     off       base      yes                  76     624  PASS / PASS
+s218     new_body  base_body yes                  74     622  PASS / PASS
+s217     new       base      yes                 103     726  PASS / PASS
+s217     off       base      yes                 103     726  PASS / PASS
+s217     new_body  base_body yes                 101     724  PASS / PASS
+s216     new       base      yes                  86     594  PASS / PASS
+s216     off       base      yes                  86     594  PASS / PASS
+s216     new_body  base_body yes                  84     592  PASS / PASS
+s215     new       base      yes                  72     505  PASS / PASS
+s215     off       base      yes                  72     505  PASS / PASS
+s215     new_body  base_body yes                  70     503  PASS / PASS
+s214     new       base      yes                  71     522  PASS / PASS
+s214     off       base      yes                  71     522  PASS / PASS
+s214     new_body  base_body yes                  71     522  PASS / PASS
+s212     new       base      yes                  69     463  PASS / PASS
+s212     off       base      yes                  69     463  PASS / PASS
+s211     new       base      yes                  54     398  PASS / PASS
+s211     off       base      yes                  54     398  PASS / PASS
+s210     new       base      yes                  54     586  PASS / PASS
+s210     off       base      yes                  54     586  PASS / PASS
+s209     new       base      yes                  71     436  PASS / PASS
+s209     off       base      yes                  71     436  PASS / PASS
+s208     new       base      yes                  47     294  PASS / PASS
+s208     off       base      yes                  47     294  PASS / PASS
+s207     new       base      yes                  62     509  PASS / PASS
+s207     off       base      yes                  62     509  PASS / PASS
+s206     new       base      yes                  66     493  PASS / PASS
+s206     off       base      yes                  66     493  PASS / PASS
+s205     new       base      yes                  37     267  PASS / PASS
+s205     off       base      yes                  37     267  PASS / PASS
+s199     new       base      yes                  46     338  PASS / PASS
+s199     off       base      yes                  46     338  PASS / PASS
+s131     new       base      yes                  89     597  PASS / PASS
+s131     off       base      yes                  89     597  PASS / PASS
+s116     new       base      yes                  76     511  PASS / PASS
+s116     off       base      yes                  76     511  PASS / PASS
+s101     new       base      yes                  41     286  PASS / PASS
+s101     off       base      yes                  41     286  PASS / PASS
+s088     new       base      yes                  67     550  PASS / PASS
+s088     off       base      yes                  67     550  PASS / PASS
+s076     new       base      yes                  48     230  PASS / PASS
+s076     off       base      yes                  48     230  PASS / PASS
+s075     new       base      yes                  56     328  PASS / PASS
+s075     off       base      yes                  56     328  PASS / PASS
+s074     new       base      yes                  62     284  PASS / PASS
+s074     off       base      yes                  62     284  PASS / PASS
+s069     new       base      yes                  66     311  PASS / PASS
+s069     off       base      yes                  66     311  PASS / PASS
+s050     new       base      yes                   8      20  PASS / PASS
+s050     off       base      yes                   8      20  PASS / PASS
+s055     new       base      yes                  90     403  PASS / PASS
+s055     off       base      yes                  90     403  PASS / PASS
+s056     new       base      yes                 111     528  PASS / PASS
+s056     off       base      yes                 111     528  PASS / PASS
+s059     new       base      yes                  84     355  PASS / PASS
+s059     off       base      yes                  84     355  PASS / PASS
+s061     new       base      yes                  39     167  PASS / PASS
+s061     off       base      yes                  39     167  PASS / PASS
+s062     new       base      yes                  67     454  PASS / PASS
+s062     off       base      yes                  67     454  PASS / PASS
+s063     new       base      yes                  76     300  PASS / PASS
+s063     off       base      yes                  76     300  PASS / PASS
+s065     new       base      yes                  72     246  PASS / PASS
+s065     off       base      yes                  72     246  PASS / PASS
+s067     new       base      yes                  57     223  PASS / PASS
+s067     off       base      yes                  57     223  PASS / PASS
+s068     new       base      yes                  68     229  PASS / PASS
+s068     off       base      yes                  68     229  PASS / PASS
+s220     on        base      differs in calls.jsonl, forms, ledger.jsonl, supervisor.jsonl, answers.jsonl, session.json  (the control: the switch on shows)
+s220     new       stored    58 of 58 requests byte for byte (58 in the replay)
+s223     new       stored    65 of 65 requests byte for byte (65 in the replay)
+s222     new       stored    69 of 69 requests byte for byte (69 in the replay)
+s221     new       stored    85 of 85 requests byte for byte (85 in the replay)
+s219     new       stored    71 of 71 requests byte for byte (71 in the replay)
+s218     new       stored    76 of 76 requests byte for byte (76 in the replay)
+s217     new       stored    103 of 103 requests byte for byte (103 in the replay)
+s216     new       stored    86 of 86 requests byte for byte (86 in the replay)
+s215     new       stored    72 of 72 requests byte for byte (72 in the replay)
+s214     new       stored    71 of 71 requests byte for byte (71 in the replay)
+against the stored sessions: 756 of 756 requests byte for byte
+
+84 comparisons of 37 sessions, 5,616 requests to the agents compared with their answer forms, 36,406 records
+RESULT PASS
+EXIT 0

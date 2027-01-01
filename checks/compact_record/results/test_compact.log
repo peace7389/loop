@@ -1,0 +1,59 @@
+P1 the program's row (harness/cards.py against checks/rounds_plan/rows.py)
+  ok   150 of 150 runs of s214-s223: the same row
+P2 nothing compacted: the stored LEDGER parts
+  ok   122 of 122 stored researcher reply requests (s214-s220): compact_render with nothing seen gives their LEDGER part byte for byte
+R1 rule 1: the last 3 new runs in full, older seen runs as cards
+  ok   105 of 105 turns of s214-s223 with more than 3 new runs: exactly the simulations from the last 3 new runs on in full, every older new run a card, the legend on top
+C nothing shortened before an accepted answer has had it in view
+  ok   104 of 104 turns: every record after the last accepted answer's view stands in full (no card, no outcome line), however old its run
+  ok   a lost answer (s221 turn 13): the next request shows every record and run the failed one showed in full (133 records, 4 runs), the run brought back by detail included
+R2 rule 2: the cards, the runs due, the answer form
+  ok   s220 last turn: 12 of 12 cards are the run id, its experiment, the program's row and the sentences, as written
+  ok   6 repeats of a run before the cut: "rNNN XN|reused"
+  ok   runs due: the 3 new runs after the last view, none in a last turn
+  ok   the form: cards required, one text (at most 400 characters) for each run due, after observations; no runs due: the form unchanged
+  ok   the CARDS part names the runs due and asks at most two sentences each
+  ok   take_cards: a card record per run due, its text with spaces made single and cut at 400 characters, empty when none was written
+R3 rule 3: the supervisor's check before a card stands
+  ok   cards_leaving: the 12 new runs that stand as cards, none checked yet
+  ok   one check per card (12), by the supervisor (logged with the gate card); the unreadable one by the harness, marked unread
+  ok   the request: the supervisor's part of the brief, the card as the researcher's ledger shows it, the run in full (line and picture), the base run's line
+  ok   the cards after the check: as written (yes, yes); the correction in place of the sentences (a no with one); the reason beside (a no without one); marked (unreadable)
+  ok   checked once: nothing is left unchecked afterwards
+  ok   card_answer: a correction is kept only with a no; an answer with neither yes nor no cannot be used
+  ok   11 repeats of a run: not checked
+R4 rule 4: detail(run_id)
+  ok   a run of the session: brought back; another: an error
+  ok   a card, back in full in the rest of the turn and in the next one until an accepted answer has had it in view, then for the rest of that turn only, then a card again
+  ok   the form: detail among the tools a request names (only with the switch on)
+D older records neither rule names: one line with the outcome, or nothing; rule 5
+  ok   1716 of 1716 older records of s214-s223 at their end: loop.outcome_line is compact_r2.outcome (517 keep a line, 147 of them refusal notes; the rest leave); 0 readings over several runs (not an instrument's) leave where compact_r2 gave them an instrument's line
+  ok   ideas, hypotheses and drops: every one in full at each session's end (0 not)
+F the size limit
+  ok   under the limit: the request unchanged, no note
+  ok   over the limit (39,938 by the count, limit 33,938): the whole request counted, shortened to 33,785; head and tail kept
+  ok   20 units shortened, the oldest first (3 runs, 17 other records or observations), all seen, never the newest run
+  ok   each shortened new run's card checked by the supervisor before the note (2 of 2; 2 checks asked; 1 repeats of a run, not checked)
+  ok   1 note(s) by the harness, in the request itself; the shortened runs stand as cards
+  ok   a later request keeps them shortened; ideas, hypotheses and drops stay in full
+  ok   a request that cannot fit: 1 round(s) until nothing is left to shorten, then sent as it is (17,915 by the count); the newest run still in full
+L the loop on stored answers (crash_replay.py --compact-record on)
+  ok   s216: RESULT PASS; 16 researcher requests (1 retries, each the failed request again), 15 views for 15 accepted answers, 94 cards shown, all as rule 1 and C say (0 not), each checked before (0 not), cards asked for exactly the runs due (0 not); 15 card records, 12 checks; the largest request 66,084 tokens by two fifths of its characters (the count without the model server)
+  ok   s217: RESULT PASS; 28 researcher requests (5 retries, each the failed request again), 22 views for 22 accepted answers, 144 cards shown, all as rule 1 and C say (0 not), each checked before (0 not), cards asked for exactly the runs due (0 not); 15 card records, 12 checks; the largest request 77,637 tokens by two fifths of its characters (the count without the model server)
+  ok   s220: RESULT PASS; 12 researcher requests (0 retries, each the failed request again), 12 views for 12 accepted answers, 84 cards shown, all as rule 1 and C say (0 not), each checked before (0 not), cards asked for exactly the runs due (0 not); 15 card records, 12 checks; the largest request 55,173 tokens by two fifths of its characters (the count without the model server)
+  ok   s223: RESULT PASS; 12 researcher requests (0 retries, each the failed request again), 12 views for 12 accepted answers, 86 cards shown, all as rule 1 and C say (0 not), each checked before (0 not), cards asked for exactly the runs due (0 not); 15 card records, 12 checks; the largest request 61,579 tokens by two fifths of its characters (the count without the model server)
+  ok   s221: RESULT PASS; 18 researcher requests (3 retries, each the failed request again), 15 views for 15 accepted answers, 97 cards shown, all as rule 1 and C say (0 not), each checked before (0 not), cards asked for exactly the runs due (0 not); 15 card records, 12 checks; the largest request 75,078 tokens by two fifths of its characters (the count without the model server)
+  ok   s221_F: RESULT PASS; 18 researcher requests (3 retries, each the failed request again), 15 views for 15 accepted answers, 102 cards shown, all as rule 1 and C say (0 not), each checked before (0 not), cards asked for exactly the runs due (0 not); 15 card records, 14 checks; the largest request 59,901 tokens by two fifths of its characters (the count without the model server); F at 60,062: 5 notes, 0 requests still over (nothing left to shorten in all but 0), the newest run shortened 0 times
+  ok   s216 and s217 replayed with their stored failed answers: 6 retries, each checked above
+S start
+  ok   loop.py: on in another arm: refused, no folder left
+  ok   loop.py: on in a session without --picture on: refused, no folder left
+  ok   loop.py: on in a brief of two hosts: refused, no folder left (by the picture's own check first: a picture is for an RDMA brief only)
+  ok   control.py: compact_record true: --compact-record on
+  ok   control.py: false or left out: nothing passed, the same command
+  ok   control.py: without picture refused by its own check
+  ok   control.py: a brief copy with 30 simulations starts with the switch
+  ok   briefs/long-cable-multi-flow-30.json: the brief with 30 simulations, all else the same
+  ok   briefs/long-cable-explore-30.json: the brief with 30 simulations, all else the same
+
+RESULT: PASS
