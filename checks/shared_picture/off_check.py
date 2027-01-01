@@ -71,7 +71,7 @@ def run(kind, sid):
     if kind.endswith("body"):
         args += ["--body", str(BODY)]
     if kind == "off":
-        args += ["--shared-picture", "off"]
+        args += ["--shared-picture", "off", "--keep-run-prediction", "off"]
     if kind == "on":   # the control: the switch on must show in the comparison
         args += ["--shared-picture", "on"]
     p = subprocess.run(["nice", "-n", "19"] + args, capture_output=True, text=True, timeout=1800, cwd=TREE / "checks/after_s116")

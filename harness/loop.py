@@ -5844,6 +5844,15 @@ def _p_new_theme(st, title, tie, at=None):
     return tid
 
 
+def _p_reopen(st, tid, turn, fid):
+    """(the operator, 2027-01-01 ~22:27, 3b) a finding raised or moved into a theme that is done makes that theme not done again. Whether it did."""
+    x = st["themes"][tid]
+    if not x["done"]:
+        return False
+    x.update({"done": False, "done_turn": None, "reopened": {"turn": turn, "finding": fid}})
+    return True
+
+
 def _p_gone_if_empty(st, tid):
     if tid in st["themes"] and not st["themes"][tid]["findings"]:
         del st["themes"][tid]
@@ -5922,7 +5931,7 @@ def picture_apply(st, c, turn, pid):
         fid = f"F{st['nf']}"
         F[fid] = {"title": g("title"), "text": g("text"), "theme": tid, "turn": turn, "proposal": pid}
         T[tid]["findings"].append(fid)
-        return {"finding": fid, "theme": tid}
+        return {"finding": fid, "theme": tid, **({"reopened": tid} if _p_reopen(st, tid, turn, fid) else {})}
     if k == "drop":
         old = F.pop(f)
         T[old["theme"]]["findings"].remove(f)
@@ -5939,7 +5948,7 @@ def picture_apply(st, c, turn, pid):
         T[tid]["findings"].append(f)
         F[f]["theme"] = tid
         _p_gone_if_empty(st, old)
-        return {"theme": tid}
+        return {"theme": tid, **({"reopened": tid} if _p_reopen(st, tid, turn, f) else {})}
     if k == "merge":
         order = sorted(dict.fromkeys(_flat(x) for x in c["themes"]), key=st["ranking"].index)
         tid = _p_new_theme(st, c.get("title"), c.get("tie"), st["ranking"].index(order[0]))
@@ -6049,6 +6058,8 @@ def picture_text(st):
         x = T[t]
         state = (f"DONE (agreed in turn {x['done_turn']})" if x["done"] else
                  f"the case not yet tried (agreed in turn {x['case_turn']}): {x['case']}" if x["case"] else "no case agreed yet")
+        if x.get("reopened") and not x["done"]:   # 3b: done before, not done again since a finding came in
+            state += f" (it was done; not done again since turn {x['reopened']['turn']}, when {x['reopened']['finding']} came in)"
         before = [c["case"] for c in x["cases"]] if x["done"] else [c["case"] for c in x["cases"][:-1]]
         return (f"  {i}. [{t}] {x['title']}: {x['tie']}\n" + "\n".join(f"     {y} {F[y]['title']}: {F[y]['text']}" for y in x["findings"])
                 + f"\n     {state}" + (f"\n     cases agreed before: {'; '.join(before)}" if before else ""))
@@ -6224,6 +6235,21 @@ def picture_in_report(ledger):
                        "done": T[t]["done"], "case": T[t]["case"], "cases_agreed": [c["case"] for c in T[t]["cases"]]}
     return {"picture": {"board": [theme(t) for t in board], "set_aside": [theme(t) for t in st["ranking"] if t in T and t not in board], "all_done": picture_all_done(st)},
             "dropped_findings": [{k: d[k] for k in ("finding", "title", "text", "turn")} for d in st["dropped"]]}
+
+
+def board_not_done(ledger):
+    """--shared-picture on (the operator, 2027-01-01 ~22:27, 3a): while simulations are left and it is not a last turn, why a report given now is not
+    sent to the supervisor, or None: the board is empty, or themes on it are not done (named)."""
+    st = picture_state(ledger)
+    board = picture_board(st)
+    rule = "while simulations are left, a report goes to the supervisor only when every theme on the board is done, as both of you agreed"
+    if not board:
+        return f"the report is not sent to the supervisor: the board is empty (no finding agreed yet), and {rule}"
+    left = [t for t in board if not st["themes"][t]["done"]]
+    if left:
+        return (f"the report is not sent to the supervisor: not done on the board: " + "; ".join(f"{t} {st['themes'][t]['title']}" for t in left)
+                + f". {rule[0].upper() + rule[1:]}")
+    return None
 
 
 def report_waits(ledger, sims):
@@ -8701,6 +8727,9 @@ def main():
         """--both-agree on (b): the supervisor asked whether it agrees to end with this report. Returns the report (accepted) or None (held back)."""
         left = max(0, budget - sims)
         held = sum(1 for r in ledger if r["type"] == "agreement" and r["body"].get("outcome") == "refused")
+        if SHARED_PICTURE["on"] and left > 0 and mode is None and (why_not := board_not_done(ledger)):   # --shared-picture on (3a): not sent to the supervisor
+            _note(ledger, turn, "report", why_not)
+            return None
         if SHARED_PICTURE["on"] and left > 0 and mode is None and (wait := report_waits(ledger, sims)):   # --shared-picture on: the held reports' guard
             _note(ledger, turn, "report", wait)
             return None

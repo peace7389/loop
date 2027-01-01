@@ -10,7 +10,10 @@ P3  the held reports' guard (report_waits) and the kind of a no (refusal_of), as
 P4  the texts: with the trial's switches (s227's flags, --compact-record on, --both-agree on) and --shared-picture on, the instructions hold the
     picture's section once and the findings' section not at all, within 10,500 characters; the answer format has the picture's fields and
     neither findings nor decisions; the look's request and its thinking limit (6,000); the agreement question shows the picture, not the lists
-P5  the report: picture_in_report lists the board, the themes set aside and, at its end, the dropped findings"""
+P5  the report: picture_in_report lists the board, the themes set aside and, at its end, the dropped findings
+P6  the operator's 3a and 3b (~22:27): a finding raised or moved into a done theme makes it not done again; while a board theme is not done, or
+    the board is empty, a report is not sent to the supervisor (board_not_done names the themes); in a replay of s225 with the switch on (stand-in
+    picture answers, so the board stays empty) no agreement question is asked before the last turn, and the reports given before it get the note"""
 import json, sys
 from pathlib import Path
 
@@ -156,4 +159,39 @@ rp = loop.picture_in_report(L)
 say([t["theme"] for t in rp["picture"]["board"]] == ["TH5"] and rp["picture"]["all_done"] and [d["finding"] for d in rp["dropped_findings"]] == ["F2", "F1"],
     "the report: the board (TH5, done), the dropped findings (F2, then F1) at its end")
 say(list(rp) == ["picture", "dropped_findings"], "the dropped findings come last")
+print("P6 the operator's 3a and 3b")
+import subprocess
+from common import TREE, PY
+say(loop.picture_all_done(loop.picture_state(L)) and loop.board_not_done(L) is None, "every board theme done: a report goes to the supervisor")
+T += 1
+p6 = loop.take_proposals(L, T, [{"kind": "raise", "title": "late", "text": "a late result 0.42", "theme": "TH5", "reason": "r", "evidence": ev(S2, "0.42")}], "supervisor")
+loop.take_answers(L, T, [{"proposal": p6[0], "agree": "yes", "reason": "", "evidence": []}], "model")
+x = loop.picture_state(L)["themes"]["TH5"]
+newf = [r for r in L if r["type"] == "proposal_answer"][-1]["body"]["made"]["finding"]
+say(not x["done"] and x.get("reopened", {}).get("finding") == newf, f"3b: a finding raised into the done TH5 ({newf}) makes it not done again")
+why = loop.board_not_done(L) or ""
+say("not sent to the supervisor" in why and "TH5" in why, f"3a: a report now is not sent to the supervisor; the note names TH5 ({why[:70]!r})")
+blk = loop.shared_block(L, T + 1, None)
+say("not done again since turn" in blk and "EVERY THEME ON THE BOARD IS DONE" not in blk, "the picture shows it not done again; the report is no longer asked")
+for c in ({"kind": "done", "theme": "TH5"}, {"kind": "raise", "title": "other", "text": "another result 0.3", "theme": "new", "new_theme_title": "other", "new_theme_tie": "t"}):
+    q = loop.take_proposals(L, T, [{**c, "reason": "r", "evidence": ev(S2, "0.3")}], "model")
+    loop.take_answers(L, T, [{"proposal": q[0], "agree": "yes", "reason": "", "evidence": []}], "supervisor")
+st = loop.picture_state(L)
+moved = [f for f, v in st["findings"].items() if v["theme"] != "TH5"][0]
+other = st["findings"][moved]["theme"]
+say(st["themes"]["TH5"]["done"] and other != "TH5", f"TH5 done again; {moved} in its own theme {other}")
+q = loop.take_proposals(L, T, [{"kind": "move", "finding": moved, "theme": "TH5", "reason": "r", "evidence": ev(S2, "0.3")}], "supervisor")
+loop.take_answers(L, T, [{"proposal": q[0], "agree": "yes", "reason": "", "evidence": []}], "model")
+st = loop.picture_state(L)
+say(not st["themes"]["TH5"]["done"] and st["themes"]["TH5"]["reopened"]["finding"] == moved and other not in st["themes"], f"3b: {moved} moved into the done TH5: not done again; {other}, emptied, is gone")
+E = [r for r in L if r["type"] not in ("proposal", "proposal_answer")]
+say("the board is empty" in (loop.board_not_done(E) or ""), "3a: an empty board: not sent, with the note")
+out = subprocess.run([PY, "-I", str(TREE / "checks/after_s116/crash_replay.py"), str(SCR / "r6"), "s225", "--shared-picture", "on"],
+                     capture_output=True, text=True, timeout=900, cwd=TREE / "checks/after_s116").stdout
+res = next((x for x in out.splitlines() if x.startswith("RESULT")), "RESULT none")
+LL = [json.loads(x) for x in open(SCR / "r6/home/project/sessions/s225/ledger.jsonl") if x.strip()]
+last = max(r["turn"] for r in LL)
+ag = [r["turn"] for r in LL if r["type"] == "agreement"]
+nn = [r["turn"] for r in LL if r["type"] == "note" and "not sent to the supervisor" in r["body"].get("text", "")]
+say(res.startswith("RESULT PASS") and all(t == last for t in ag), f"the replay ({res[:40]}): agreement questions only in the last turn ({ag}, last {last}); reports held with the note in turns {nn}")
 end()
