@@ -19,7 +19,8 @@ case "$SID" in trial-*) ;; *) echo "a trial's id begins with trial- (so it is ne
 export HOME=$(dirname "$T")
 export LOOP_API=${LOOP_API:-http://127.0.0.1:18001/v1}
 served=$(curl -s --max-time 10 "$LOOP_API/models" | python3 -c "import json,sys; print(json.load(sys.stdin)['data'][0]['id'])" 2>/dev/null || true)
-[ "$served" = Qwen/Qwen4-35B-A3B-FP8 ] || { echo "$LOOP_API serves '${served:-nothing}', not Qwen/Qwen4-35B-A3B-FP8" >&2; exit 1; }
+M=${LOOP_MODEL:-Qwen/Qwen4-35B-A3B-FP8}   # LOOP_MODEL (01-01 ~23:55): the model LOOP_API must serve (the harness takes the served one)
+[ "$served" = "$M" ] || { echo "$LOOP_API serves '${served:-nothing}', not $M" >&2; exit 1; }
 [ ! -e "$T/sessions/$SID" ] || { echo "sessions/$SID exists already" >&2; exit 1; }
 mkdir -p "$T/checks/sessions"
 FLAGS=(--draft on --temperature 0.3 --policy share --baseline on --arm supervised --supervisor-model local --no-rival on --change-fixed on
