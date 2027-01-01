@@ -56,6 +56,9 @@ The researcher is told: "report.prediction: this case was already run (S#): choo
 - 24 of the 42 predicted their own recommendation, and all 24 were refused.
 - The refusals name S0 in 15 of the 19 repaired ones.
 - In sessions s131-s226, 10 sessions met the refusal, each in its last turn, and all 10 then gave an accepted report.
+- In a last turn, the refusal costs one attempt, not the report. LAST_TRY keeps the report of the second or third attempt, with a note.
+  Checked: the trial's repaired n190 answer, placed at the last attempt (n190), gives report R1 ("report given in the last turn"). The same
+  answer at the first attempt is refused on S0 (part 2). There the trial's later attempts were blank loops, so no report came.
 
 **Options (none chosen; each is a harness change).**
 

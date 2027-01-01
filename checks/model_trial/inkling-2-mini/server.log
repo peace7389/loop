@@ -1,0 +1,817 @@
+=== 2027-01-01 20:38:33 starting vllm 0.36.0 serve thinkingmachines/Inkling-2-Mini on GPU 7, port 18001 (look test), reasoning parser inkling
+FlashInfer kernels are disabled: flashinfer-cubin is not installed and nvcc (CUDA_HOME, CUDA_PATH, PATH or /usr/local/cuda) or ninja (PATH) is missing. Set CUDA_HOME to a CUDA toolkit and put ninja on PATH, or run `vllm download-kernels`.
+(MainProcess pid=1774565) INFO 01-01 20:38:48 [frontend_selection.py:266] Frontend selection: frontend=python mode=forced
+(APIServer pid=1774565) INFO 01-01 20:38:48 [startup.py:38] 
+(APIServer pid=1774565) INFO 01-01 20:38:48 [startup.py:38]        █     █     █▄   ▄█
+(APIServer pid=1774565) INFO 01-01 20:38:48 [startup.py:38]  ▄▄ ▄█ █     █     █ ▀▄▀ █  version 0.36.0
+(APIServer pid=1774565) INFO 01-01 20:38:48 [startup.py:38]   █▄█▀ █     █     █     █  model   thinkingmachines/Inkling-2-Mini
+(APIServer pid=1774565) INFO 01-01 20:38:48 [startup.py:38]    ▀▀  ▀▀▀▀▀ ▀▀▀▀▀ ▀     ▀
+(APIServer pid=1774565) INFO 01-01 20:38:48 [startup.py:38] 
+(APIServer pid=1774565) INFO 01-01 20:38:48 [startup.py:96] non-default args: {'model_tag': 'thinkingmachines/Inkling-2-Mini', 'host': '127.0.0.1', 'port': 18001, 'model': 'thinkingmachines/Inkling-2-Mini', 'max_model_len': 131072, 'reasoning_parser': 'inkling', 'gpu_memory_utilization': 0.9, 'enable_prefix_caching': True, 'language_model_only': True}
+(APIServer pid=1774565) INFO 01-01 20:38:48 [arg_utils.py:968] HF_HUB_OFFLINE is True, replace model_id [thinkingmachines/Inkling-2-Mini] to model_path [/raid/grp_silbmark/chunguck.kim/hf_cache/hub/models--thinkingmachines--Inkling-2-Mini/snapshots/5703cc202c340ac1bfcaa761345d5fd4cfc1d21c]
+(APIServer pid=1774565) INFO 01-01 20:39:21 [model.py:800] Resolved architecture: Inkling2LoopForConditionalGeneration
+(APIServer pid=1774565) INFO 01-01 20:39:21 [model.py:859] Defaulting to tokenizer_mode='inkling' for Inkling2LoopForConditionalGeneration
+(APIServer pid=1774565) INFO 01-01 20:39:21 [model.py:2479] Using max model len 131072
+(APIServer pid=1774565) INFO 01-01 20:39:24 [model.py:1060] All limits of multimodal modalities supported by the model are set to 0, running in text-only mode.
+(APIServer pid=1774565) INFO 01-01 20:39:24 [model.py:1117] Disabled mm_prefix attention mode because multimodal inputs are configuration-disabled. Attention backends without mm_prefix support may now be selected.
+(APIServer pid=1774565) INFO 01-01 20:39:25 [vllm.py:982] Auto-enabling VLLM_USE_BREAKABLE_CUDAGRAPH=1. Set VLLM_USE_BREAKABLE_CUDAGRAPH=0 to opt out.
+(APIServer pid=1774565) INFO 01-01 20:39:25 [kernel.py:707] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'], rotary_embedding=['vllm_c', 'native'], rotary_embedding_query_only=['vllm_c', 'native'])
+(APIServer pid=1774565) INFO 01-01 20:39:25 [compilation.py:427] Enabled custom fusions: norm_quant, act_quant
+(APIServer pid=1774565) INFO 01-01 20:39:32 [numa_utils.py:140] Auto-detected NUMA nodes for GPUs: [5]
+(APIServer pid=1774565) INFO 01-01 20:39:32 [numa_utils.py:620] Launching EngineCore subprocess (local_rank=0, dp_local_rank=0) with numactl --cpunodebind=5 --preferred=5
+FlashInfer kernels are disabled: flashinfer-cubin is not installed and nvcc (CUDA_HOME, CUDA_PATH, PATH or /usr/local/cuda) or ninja (PATH) is missing. Set CUDA_HOME to a CUDA toolkit and put ninja on PATH, or run `vllm download-kernels`.
+(EngineCore pid=1776363) INFO 01-01 20:39:44 [core.py:162] Initializing a V1 LLM engine (v0.36.0) with config: model='/raid/grp_silbmark/chunguck.kim/hf_cache/hub/models--thinkingmachines--Inkling-2-Mini/snapshots/5703cc202c340ac1bfcaa761345d5fd4cfc1d21c', speculative_config=None, tokenizer='/raid/grp_silbmark/chunguck.kim/hf_cache/hub/models--thinkingmachines--Inkling-2-Mini/snapshots/5703cc202c340ac1bfcaa761345d5fd4cfc1d21c', skip_tokenizer_init=False, tokenizer_mode=inkling, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=131072, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=inkling2, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, compact_layers=False, max_bytes=None, object_key_prefix=None, object_store='mooncake', object_store_extra_config={}), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='inkling', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=/raid/grp_silbmark/chunguck.kim/hf_cache/hub/models--thinkingmachines--Inkling-2-Mini/snapshots/5703cc202c340ac1bfcaa761345d5fd4cfc1d21c, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_token_budget': 5120, 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [2048], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'use_breakable_cudagraph': True, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'prefill_cudagraph_capture_token_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'max_prefill_cudagraph_capture_tokens': 512, 'decode_cudagraph_capture_request_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256], 'max_decode_cudagraph_capture_requests': 256, 'max_decode_cudagraph_capture_tokens': None, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_mla_dual_rms_norm': None, 'fuse_rope_kvcache': None, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'], rotary_embedding=['vllm_c', 'native'], rotary_embedding_query_only=['vllm_c', 'native']), enable_flashinfer_autotune=True, enable_flashinfer_mm_encoder_autotune=False, enable_rocm_segmented_attn_autotune=False, enable_rocm_aiter_gemm_warmup=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, deepep_v2_do_expand=False, deepep_v2_do_cpu_sync=False, monokernel=False, amd_kernels=AmdKernelsConfig(enabled=True, serving_transient_gib=None, disabled_routes=[], indexer_max_ctx=0, prefill_warmup=True), moe_backend='auto', step5_attention_backend='native', sparse_indexer_topk_backend='auto', flashinfer_sparse_mla_kernel='auto', linear_backend='auto', linear_backend_per_quant=None, rdna_hybrid_w4a16_prefill_dequant='disable', b12x_moe_uncompressed_scales=False)
+(EngineCore pid=1776363) INFO 01-01 20:39:47 [parallel_state.py:2022] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_3dee28c505b74680856033142121e740 backend=nccl
+(EngineCore pid=1776363) INFO 01-01 20:39:47 [parallel_state.py:2510] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank 0, EPLB rank N/A
+(EngineCore pid=1776363) INFO 01-01 20:39:47 [cuda.py:240] NVIDIA Confidential Computing not detected via NVML
+(EngineCore pid=1776363) INFO 01-01 20:39:47 [model_runner.py:432] Loading model from scratch...
+(EngineCore pid=1776363) INFO 01-01 20:39:48 [base_loader.py:150] Initializing model took 0.293203 seconds
+(EngineCore pid=1776363) INFO 01-01 20:39:48 [weight_utils.py:1136] Filesystem type for checkpoints: EXT4. Checkpoint size: 18.19 GiB. Available RAM: 1913.36 GiB.
+(EngineCore pid=1776363) INFO 01-01 20:39:48 [weight_utils.py:1159] Auto-prefetch is disabled because the filesystem (EXT4) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:03<00:00,  3.36s/it]
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:03<00:00,  3.36s/it]
+
+(EngineCore pid=1776363) INFO 01-01 20:39:52 [default_loader.py:581] Loading weights took 4.36 seconds
+(EngineCore pid=1776363) INFO 01-01 20:40:17 [utils.py:486] Backends selected for Inkling2LoopForConditionalGeneration (/raid/grp_silbmark/chunguck.kim/hf_cache/hub/models--thinkingmachines--Inkling-2-Mini/snapshots/5703cc202c340ac1bfcaa761345d5fd4cfc1d21c):
+(EngineCore pid=1776363) INFO 01-01 20:40:17 [utils.py:486]   layer     | count | backend                  | modules
+(EngineCore pid=1776363) INFO 01-01 20:40:17 [utils.py:486]   attention |    24 | INKLING_SCONV_SWA        | model.layers.[0-23].conv_state
+(EngineCore pid=1776363) INFO 01-01 20:40:17 [utils.py:486]   attention |    48 | FLASH_ATTN               | model.layers.[0-23].attn, model.layers.[6-17].attn.pass_caches.[0-1]
+(EngineCore pid=1776363) INFO 01-01 20:40:17 [utils.py:486]   linear    |    50 | unquantized [w=bfloat16] | model.embed_tokens, model.layers.[0-23].attn.{qkvr,wo_ud}, lm_head
+(EngineCore pid=1776363) INFO 01-01 20:40:17 [model_runner.py:472] Model loading took 17.64 GiB memory and 29.618833 seconds
+(EngineCore pid=1776363) WARNING 01-01 20:40:18 [topk_topp_sampler.py:139] FlashInfer top-p/top-k sampling unavailable: FlashInfer kernels are disabled; falling back. Set VLLM_USE_FLASHINFER_SAMPLER=0 to silence.
+(EngineCore pid=1776363) INFO 01-01 20:40:18 [torch_utils.py:302] Reducing Torch threads from 128 to 1 for serving. Set OMP_NUM_THREADS in the external environment to override.
+(EngineCore pid=1776363) INFO 01-01 20:40:18 [utils.py:496] Using LBNHC KV cache layout.
+(EngineCore pid=1776363) INFO 01-01 20:41:20 [gpu_worker.py:905] Available KV cache memory: 52.79 GiB
+(EngineCore pid=1776363) INFO 01-01 20:41:20 [kv_cache_utils.py:907] kv cache group sizes (16, 16, 16, 16, 16, 16, 64, 64, 64, 64, 64, 64)
+(EngineCore pid=1776363) INFO 01-01 20:41:20 [kv_cache_utils.py:908] kv lcm block sizes 64
+(EngineCore pid=1776363) INFO 01-01 20:41:20 [kernel_warmup.py:298] JIT kernel warmup starting.
+JIT kernel warmup (2 compile keys):   0%|          | 0/2 [00:00<?, ?kernel/s]JIT kernel warmup (2 compile keys): 100%|██████████| 2/2 [00:00<00:00, 5447.15kernel/s, _DecoratedTritonJitKernel (1 keys)]
+(EngineCore pid=1776363) INFO 01-01 20:41:20 [kernel_warmup.py:308] JIT kernel warmup finished in 0.00s.
+(EngineCore pid=1776363) INFO 01-01 20:42:21 [breakable_cudagraph.py:302] Breakable CUDA graph enabled
+Capturing CUDA graphs (PIECEWISE):   0%|          | 0/51 [00:00<?, ?it/s]Capturing CUDA graphs (PIECEWISE):   2%|▏         | 1/51 [00:00<00:08,  5.59it/s]Capturing CUDA graphs (PIECEWISE):   4%|▍         | 2/51 [00:00<00:13,  3.51it/s]Capturing CUDA graphs (PIECEWISE):   6%|▌         | 3/51 [00:00<00:15,  3.17it/s]Capturing CUDA graphs (PIECEWISE):   8%|▊         | 4/51 [00:02<00:32,  1.43it/s]Capturing CUDA graphs (PIECEWISE):  10%|▉         | 5/51 [00:02<00:24,  1.90it/s]Capturing CUDA graphs (PIECEWISE):  12%|█▏        | 6/51 [00:02<00:18,  2.46it/s]Capturing CUDA graphs (PIECEWISE):  14%|█▎        | 7/51 [00:02<00:14,  3.03it/s]Capturing CUDA graphs (PIECEWISE):  16%|█▌        | 8/51 [00:02<00:12,  3.57it/s]Capturing CUDA graphs (PIECEWISE):  18%|█▊        | 9/51 [00:03<00:10,  4.06it/s]Capturing CUDA graphs (PIECEWISE):  20%|█▉        | 10/51 [00:03<00:09,  4.48it/s]Capturing CUDA graphs (PIECEWISE):  22%|██▏       | 11/51 [00:03<00:08,  4.83it/s]Capturing CUDA graphs (PIECEWISE):  24%|██▎       | 12/51 [00:03<00:07,  5.07it/s]Capturing CUDA graphs (PIECEWISE):  25%|██▌       | 13/51 [00:03<00:07,  5.28it/s]Capturing CUDA graphs (PIECEWISE):  27%|██▋       | 14/51 [00:03<00:06,  5.46it/s]Capturing CUDA graphs (PIECEWISE):  29%|██▉       | 15/51 [00:04<00:06,  5.57it/s]Capturing CUDA graphs (PIECEWISE):  31%|███▏      | 16/51 [00:04<00:06,  5.63it/s]Capturing CUDA graphs (PIECEWISE):  33%|███▎      | 17/51 [00:04<00:05,  5.69it/s]Capturing CUDA graphs (PIECEWISE):  35%|███▌      | 18/51 [00:12<01:21,  2.46s/it]Capturing CUDA graphs (PIECEWISE):  37%|███▋      | 19/51 [00:12<00:56,  1.77s/it]Capturing CUDA graphs (PIECEWISE):  39%|███▉      | 20/51 [00:12<00:40,  1.29s/it]Capturing CUDA graphs (PIECEWISE):  41%|████      | 21/51 [00:12<00:29,  1.03it/s]Capturing CUDA graphs (PIECEWISE):  43%|████▎     | 22/51 [00:12<00:21,  1.37it/s]Capturing CUDA graphs (PIECEWISE):  45%|████▌     | 23/51 [00:13<00:15,  1.78it/s]Capturing CUDA graphs (PIECEWISE):  47%|████▋     | 24/51 [00:13<00:12,  2.24it/s]Capturing CUDA graphs (PIECEWISE):  49%|████▉     | 25/51 [00:13<00:09,  2.72it/s]Capturing CUDA graphs (PIECEWISE):  51%|█████     | 26/51 [00:13<00:07,  3.24it/s]Capturing CUDA graphs (PIECEWISE):  53%|█████▎    | 27/51 [00:13<00:06,  3.75it/s]Capturing CUDA graphs (PIECEWISE):  55%|█████▍    | 28/51 [00:14<00:05,  4.21it/s]Capturing CUDA graphs (PIECEWISE):  57%|█████▋    | 29/51 [00:14<00:04,  4.61it/s]Capturing CUDA graphs (PIECEWISE):  59%|█████▉    | 30/51 [00:14<00:04,  4.93it/s]Capturing CUDA graphs (PIECEWISE):  61%|██████    | 31/51 [00:14<00:03,  5.16it/s]Capturing CUDA graphs (PIECEWISE):  63%|██████▎   | 32/51 [00:14<00:03,  5.35it/s]Capturing CUDA graphs (PIECEWISE):  65%|██████▍   | 33/51 [00:16<00:12,  1.48it/s]Capturing CUDA graphs (PIECEWISE):  67%|██████▋   | 34/51 [00:17<00:10,  1.56it/s]Capturing CUDA graphs (PIECEWISE):  69%|██████▊   | 35/51 [00:17<00:08,  1.94it/s]Capturing CUDA graphs (PIECEWISE):  71%|███████   | 36/51 [00:17<00:06,  2.43it/s]Capturing CUDA graphs (PIECEWISE):  73%|███████▎  | 37/51 [00:17<00:04,  2.95it/s]Capturing CUDA graphs (PIECEWISE):  75%|███████▍  | 38/51 [00:17<00:03,  3.47it/s]Capturing CUDA graphs (PIECEWISE):  76%|███████▋  | 39/51 [00:17<00:03,  3.95it/s]Capturing CUDA graphs (PIECEWISE):  78%|███████▊  | 40/51 [00:18<00:02,  4.39it/s]Capturing CUDA graphs (PIECEWISE):  80%|████████  | 41/51 [00:18<00:02,  4.77it/s]Capturing CUDA graphs (PIECEWISE):  82%|████████▏ | 42/51 [00:18<00:01,  5.08it/s]Capturing CUDA graphs (PIECEWISE):  84%|████████▍ | 43/51 [00:18<00:01,  5.33it/s]Capturing CUDA graphs (PIECEWISE):  86%|████████▋ | 44/51 [00:19<00:02,  2.66it/s]Capturing CUDA graphs (PIECEWISE):  88%|████████▊ | 45/51 [00:19<00:01,  3.18it/s]Capturing CUDA graphs (PIECEWISE):  90%|█████████ | 46/51 [00:20<00:01,  2.91it/s]Capturing CUDA graphs (PIECEWISE):  92%|█████████▏| 47/51 [00:20<00:01,  2.51it/s]Capturing CUDA graphs (PIECEWISE):  94%|█████████▍| 48/51 [00:21<00:01,  2.18it/s]Capturing CUDA graphs (PIECEWISE):  96%|█████████▌| 49/51 [00:21<00:00,  2.36it/s]Capturing CUDA graphs (PIECEWISE):  98%|█████████▊| 50/51 [00:21<00:00,  2.86it/s]Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:21<00:00,  3.36it/s]Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:21<00:00,  2.33it/s]
+Capturing CUDA graphs (FULL):   0%|          | 0/35 [00:00<?, ?it/s]Capturing CUDA graphs (FULL):   3%|▎         | 1/35 [00:00<00:06,  5.47it/s]Capturing CUDA graphs (FULL):   6%|▌         | 2/35 [00:00<00:05,  5.72it/s]Capturing CUDA graphs (FULL):   9%|▊         | 3/35 [00:00<00:05,  5.88it/s]Capturing CUDA graphs (FULL):  11%|█▏        | 4/35 [00:00<00:05,  5.96it/s]Capturing CUDA graphs (FULL):  14%|█▍        | 5/35 [00:00<00:05,  5.99it/s]Capturing CUDA graphs (FULL):  17%|█▋        | 6/35 [00:01<00:04,  6.00it/s]Capturing CUDA graphs (FULL):  20%|██        | 7/35 [00:01<00:04,  6.02it/s]Capturing CUDA graphs (FULL):  23%|██▎       | 8/35 [00:01<00:04,  6.03it/s]Capturing CUDA graphs (FULL):  26%|██▌       | 9/35 [00:01<00:04,  6.00it/s]Capturing CUDA graphs (FULL):  29%|██▊       | 10/35 [00:01<00:04,  6.02it/s]Capturing CUDA graphs (FULL):  31%|███▏      | 11/35 [00:01<00:03,  6.03it/s]Capturing CUDA graphs (FULL):  34%|███▍      | 12/35 [00:02<00:03,  6.02it/s]Capturing CUDA graphs (FULL):  37%|███▋      | 13/35 [00:02<00:03,  6.03it/s]Capturing CUDA graphs (FULL):  40%|████      | 14/35 [00:02<00:03,  6.04it/s]Capturing CUDA graphs (FULL):  43%|████▎     | 15/35 [00:02<00:03,  6.06it/s]Capturing CUDA graphs (FULL):  46%|████▌     | 16/35 [00:02<00:03,  6.05it/s]Capturing CUDA graphs (FULL):  49%|████▊     | 17/35 [00:02<00:02,  6.02it/s]Capturing CUDA graphs (FULL):  51%|█████▏    | 18/35 [00:03<00:02,  6.04it/s]Capturing CUDA graphs (FULL):  54%|█████▍    | 19/35 [00:03<00:02,  6.03it/s]Capturing CUDA graphs (FULL):  57%|█████▋    | 20/35 [00:03<00:02,  6.02it/s]Capturing CUDA graphs (FULL):  60%|██████    | 21/35 [00:03<00:02,  6.04it/s]Capturing CUDA graphs (FULL):  63%|██████▎   | 22/35 [00:03<00:02,  6.05it/s]Capturing CUDA graphs (FULL):  66%|██████▌   | 23/35 [00:03<00:01,  6.05it/s]Capturing CUDA graphs (FULL):  69%|██████▊   | 24/35 [00:03<00:01,  6.01it/s]Capturing CUDA graphs (FULL):  71%|███████▏  | 25/35 [00:04<00:01,  6.05it/s]Capturing CUDA graphs (FULL):  74%|███████▍  | 26/35 [00:04<00:01,  6.09it/s]Capturing CUDA graphs (FULL):  77%|███████▋  | 27/35 [00:04<00:01,  6.13it/s]Capturing CUDA graphs (FULL):  80%|████████  | 28/35 [00:04<00:01,  6.16it/s]Capturing CUDA graphs (FULL):  83%|████████▎ | 29/35 [00:04<00:00,  6.16it/s]Capturing CUDA graphs (FULL):  86%|████████▌ | 30/35 [00:04<00:00,  6.16it/s]Capturing CUDA graphs (FULL):  89%|████████▊ | 31/35 [00:05<00:00,  6.12it/s]Capturing CUDA graphs (FULL):  91%|█████████▏| 32/35 [00:05<00:00,  6.10it/s]Capturing CUDA graphs (FULL):  94%|█████████▍| 33/35 [00:05<00:00,  6.09it/s]Capturing CUDA graphs (FULL):  97%|█████████▋| 34/35 [00:05<00:00,  6.08it/s]Capturing CUDA graphs (FULL): 100%|██████████| 35/35 [00:05<00:00,  6.09it/s]Capturing CUDA graphs (FULL): 100%|██████████| 35/35 [00:05<00:00,  6.04it/s]
+(EngineCore pid=1776363) INFO 01-01 20:42:49 [model_runner.py:1295] Graph capturing finished in 28 secs, took 1.08 GiB
+(EngineCore pid=1776363) INFO 01-01 20:42:49 [gpu_worker.py:1277] Free memory on device (78.71/79.25 GiB) on startup. Desired GPU memory utilization is (0.9, 71.33 GiB). Actual usage is 17.94 GiB for consumed memory (weights + non-torch), 0.59 GiB for peak activation, and 1.08 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=55373971866` (51.57 GiB) to fit into requested memory, or `--kv-cache-memory=63301625856` (58.95 GiB) to fully utilize gpu memory. Current kv cache memory in use is 52.79 GiB.
+(EngineCore pid=1776363) INFO 01-01 20:42:52 [jit_monitor.py:87] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(EngineCore pid=1776363) WARNING 01-01 20:42:52 [extensible_kv_cache.py:703] gpu_memory_utilization=0.9 caps this instance at 71.33 GiB, keeping 6.22 GiB of free device memory out of the KV cache. The extensible KV cache is sized from the memory measured after warmup and CUDA graph capture, so vLLM's own use needs no headroom below 1.0. Leave gpu_memory_utilization unset unless it leaves room for memory vLLM does not measure: other processes sharing the GPU (including ones that allocate on it later), the CPU on a unified-memory device, weight transfer buffers for weight updates, or a KV connector's own device buffers.
+(EngineCore pid=1776363) INFO 01-01 20:42:52 [extensible_kv_cache.py:734] Memory after warmup: 59.55 GiB free, 0.02 GiB committed to the KV cache, 2.13 GiB kept for transient activations (1.55 GiB allocated at peak, 2.13 GiB of torch reservation growth); 25624 KV cache blocks (50.05 GiB) fit within the requested 71.33 GiB. Torch may reserve up to 27.26 GiB.
+(EngineCore pid=1776363) INFO 01-01 20:42:52 [kv_cache_utils.py:1200] GPU KV cache size: 839,437 tokens, Maximum concurrency for 131,072 tokens per request: 6.40x
+(EngineCore pid=1776363) INFO 01-01 20:42:52 [extensible_kv_cache.py:577] Extended KV cache to 25624 blocks (50.05 GiB).
+(EngineCore pid=1776363) INFO 01-01 20:42:52 [core.py:440] init engine (profile, create kv cache, warmup model) took 154.14 s
+(EngineCore pid=1776363) INFO 01-01 20:42:55 [vllm.py:982] Auto-enabling VLLM_USE_BREAKABLE_CUDAGRAPH=1. Set VLLM_USE_BREAKABLE_CUDAGRAPH=0 to opt out.
+(EngineCore pid=1776363) INFO 01-01 20:42:55 [kernel.py:707] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'], rotary_embedding=['vllm_c', 'native'], rotary_embedding_query_only=['vllm_c', 'native'])
+(EngineCore pid=1776363) INFO 01-01 20:42:55 [compilation.py:427] Enabled custom fusions: norm_quant, act_quant
+(APIServer pid=1774565) INFO 01-01 20:42:55 [entry.py:135] Supported tasks: ['generate']
+(APIServer pid=1774565) INFO 01-01 20:42:55 [factories.py:109] Scale-out endpoints are disabled. Restart vllm serve with --enable-scale-out to enable them.
+(APIServer pid=1774565) WARNING 01-01 20:42:55 [model.py:2202] Default vLLM sampling parameters have been overridden by the model's `generation_config.json`: `{'temperature': 1.0}`. If this is not intended, please relaunch vLLM instance with `--generation-config vllm`.
+(APIServer pid=1774565) INFO 01-01 20:42:55 [entry.py:139] Starting vLLM server on http://127.0.0.1:18001
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:210] Available routes are:
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /openapi.json, Methods: HEAD, GET
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /docs, Methods: HEAD, GET
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /docs/oauth2-redirect, Methods: HEAD, GET
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /redoc, Methods: HEAD, GET
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /load, Methods: GET
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /version, Methods: GET
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /kv_event_sources, Methods: GET
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /health, Methods: GET
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /health_generate, Methods: GET
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /metrics, Methods: GET
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /tokenize, Methods: POST
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /detokenize, Methods: POST
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /v1/models, Methods: GET
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /v1/systemone, Methods: POST
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /v1/decisions, Methods: POST
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /ping, Methods: GET
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /ping, Methods: POST
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /invocations, Methods: POST
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /v1/chat/completions, Methods: POST
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /v1/chat/completions/batch, Methods: POST
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /v1/responses, Methods: POST
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /v1/responses/{response_id}, Methods: GET
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /v1/responses/{response_id}/cancel, Methods: POST
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /v1/completions, Methods: POST
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /v1/messages, Methods: POST
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /v1/messages/count_tokens, Methods: POST
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /generative_scoring, Methods: POST
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /scale_elastic_ep, Methods: POST
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /is_scaling_elastic_ep, Methods: POST
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /inference/v1/render_fingerprint, Methods: GET (disabled)
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /v1/chat/completions/render, Methods: POST (disabled)
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /v1/messages/render, Methods: POST (disabled)
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /v1/completions/render, Methods: POST (disabled)
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /v1/responses/render, Methods: POST (disabled)
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /v1/chat/completions/derender, Methods: POST (disabled)
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /v1/completions/derender, Methods: POST (disabled)
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /inference/v1/generate, Methods: POST (disabled)
+(APIServer pid=1774565) INFO 01-01 20:42:55 [launcher.py:220] Route: /inference/v1/abort_requests, Methods: POST (disabled)
+INFO:     Started server process [1774565]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:60926 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60934 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60950 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60958 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(EngineCore pid=1776363) WARNING 01-01 20:43:07 [jit_monitor.py:143] Triton kernel JIT compilation during inference: _seq_metadata_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(EngineCore pid=1776363) WARNING 01-01 20:43:23 [jit_monitor.py:143] Triton kernel JIT compilation during inference: _sconv_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(EngineCore pid=1776363) WARNING 01-01 20:43:23 [jit_monitor.py:143] Triton kernel JIT compilation during inference: _k_group_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(EngineCore pid=1776363) WARNING 01-01 20:43:24 [jit_monitor.py:143] Triton kernel JIT compilation during inference: _select_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(EngineCore pid=1776363) WARNING 01-01 20:43:24 [jit_monitor.py:143] Triton kernel JIT compilation during inference: _combine_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(EngineCore pid=1776363) WARNING 01-01 20:43:25 [jit_monitor.py:143] Triton kernel JIT compilation during inference: _attn_res_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+INFO:     127.0.0.1:40702 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40714 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40726 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40730 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40736 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40746 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40760 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40764 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:43:36 [loggers.py:347] Engine 000: Avg prompt throughput: 9907.7 tokens/s, Avg generation throughput: 70.3 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 6.5%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:40768 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40784 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40790 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54038 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54050 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54058 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54072 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54084 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54092 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54094 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54096 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:43:46 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 95.4 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 6.5%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:54098 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54106 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54122 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57936 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57944 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57946 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57962 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57966 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57974 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57978 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57986 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57992 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58002 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58014 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:43:56 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 95.3 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 6.6%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:58028 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58034 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58048 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35120 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35136 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35146 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35158 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35160 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35168 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35172 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35184 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35190 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35198 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:44:06 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 95.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 6.6%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:35214 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35228 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35244 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47986 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47998 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48010 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48018 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48020 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48026 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48028 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48030 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48032 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48044 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:44:16 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 95.0 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 6.7%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:48056 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48070 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48076 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57590 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57598 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57612 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57616 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57632 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57638 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57648 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57662 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57668 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57676 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:44:26 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 94.8 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 6.7%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:57692 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57704 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57712 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47124 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47134 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47138 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47150 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47166 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47182 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47192 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47208 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47212 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47228 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:44:36 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 94.7 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 6.8%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:47232 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47234 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47240 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47254 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40078 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40080 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40086 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40090 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40094 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40100 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40106 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40122 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40126 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40132 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:44:46 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 94.5 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 6.8%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:40148 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40162 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58966 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58972 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58982 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58990 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58998 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59008 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59016 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59024 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59026 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:44:56 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 94.4 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 6.9%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:59034 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59050 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59054 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38020 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38032 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38048 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38052 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38068 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38070 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38074 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38086 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38096 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38100 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38102 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38116 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:45:06 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 94.2 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.0%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:38130 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38144 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38158 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38650 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38666 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38680 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38682 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38694 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38704 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38710 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38718 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38728 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38744 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:45:16 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 94.0 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.0%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:38752 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38764 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38778 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35142 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35148 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35158 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35166 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35180 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35188 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35198 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35206 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35222 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:45:26 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 94.0 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.1%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:35238 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35248 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35254 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49766 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49776 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49788 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49796 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49806 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49808 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49822 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49836 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49850 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49852 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49868 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49874 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:45:36 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 93.7 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.1%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:49876 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49892 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49894 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45426 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45430 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45434 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45442 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45450 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45452 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45460 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45470 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45484 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45494 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:45:46 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 93.7 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.2%, Prefix cache hit rate: 0.0%
+(APIServer pid=1774565) INFO 01-01 20:45:56 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 93.4 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.2%, Prefix cache hit rate: 0.0%
+(APIServer pid=1774565) INFO 01-01 20:46:06 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 93.3 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.3%, Prefix cache hit rate: 0.0%
+(APIServer pid=1774565) INFO 01-01 20:46:16 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 93.2 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.4%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:40826 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40830 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40844 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40858 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40872 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:46:26 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 66.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 1 reqs, GPU KV cache usage: 9.1%, Prefix cache hit rate: 0.0%
+(APIServer pid=1774565) INFO 01-01 20:46:36 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 12.8%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:41804 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41806 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41818 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41828 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41832 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41846 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:46:46 [loggers.py:347] Engine 000: Avg prompt throughput: 10482.7 tokens/s, Avg generation throughput: 55.5 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 6.8%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:41852 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41858 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41870 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41884 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33972 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33988 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34004 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34014 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34026 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34034 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34042 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34056 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34064 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34080 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34084 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:46:56 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 94.6 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 6.9%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:34088 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34100 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34104 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46524 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46538 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46550 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46566 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46568 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46572 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46582 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46586 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46598 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:47:06 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 94.4 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 6.9%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:46612 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46626 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46630 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46634 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34878 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34888 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34904 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34908 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34922 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34936 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34950 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34964 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34980 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34982 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34984 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34994 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:47:16 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 94.3 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.0%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:35002 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35004 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35012 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49854 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49856 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49870 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49872 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49888 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49902 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49906 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49920 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49922 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49924 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49934 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49938 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:47:26 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 94.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.0%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:49954 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49962 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49976 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49982 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33988 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33994 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33998 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34002 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34014 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34028 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34032 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34048 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34050 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34054 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34058 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:47:36 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 94.0 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.1%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:34070 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34076 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34080 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39582 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39598 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39614 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39630 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39642 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39652 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39658 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39670 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39678 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39694 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39696 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:47:46 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 93.8 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.1%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:39702 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39710 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39722 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38546 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38562 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38572 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38574 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38588 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38592 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38608 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38612 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38618 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38632 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:47:56 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 93.6 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.2%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:38640 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38652 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38656 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39000 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39004 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39014 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39020 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39028 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39040 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39048 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39054 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39062 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39074 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:48:06 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 93.5 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.3%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:39076 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39084 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39098 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47436 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47452 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47460 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47464 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47466 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47476 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47482 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47498 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47512 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47524 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47536 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:48:16 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 93.4 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.3%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:47544 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47560 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47566 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36652 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36664 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36678 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36684 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36694 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36708 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36720 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36730 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36742 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36754 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:48:26 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 93.3 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.4%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:36762 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36764 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36774 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42898 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42900 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42904 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42916 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42926 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42938 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42954 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42964 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42976 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42980 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:48:36 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 93.0 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.4%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:42988 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42992 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42998 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49644 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49654 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49670 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49676 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49682 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49684 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49688 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49702 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49716 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49722 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:48:46 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 93.0 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.5%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:49728 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49738 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49740 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45372 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45382 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45390 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45398 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45410 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45414 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45430 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45434 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45442 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45450 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:48:56 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 92.7 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.5%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:45458 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45464 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45474 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45484 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60576 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60590 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60600 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60616 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60624 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60632 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60642 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60656 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60658 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60666 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:49:06 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 92.7 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.6%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:60676 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60680 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60696 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48646 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48662 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48678 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48688 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48690 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48700 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48712 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48726 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48738 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48748 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:49:16 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 92.5 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.6%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:48764 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48780 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48786 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59802 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59808 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59812 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59822 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59838 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59850 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59862 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59876 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59890 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59900 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:49:26 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 92.3 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.7%, Prefix cache hit rate: 0.0%
+INFO:     127.0.0.1:59914 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59916 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59922 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36578 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36588 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36590 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36594 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36596 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36606 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:49:36 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 54.5 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 14.8%, Prefix cache hit rate: 32.3%
+(APIServer pid=1774565) INFO 01-01 20:49:46 [loggers.py:347] Engine 000: Avg prompt throughput: 1613.1 tokens/s, Avg generation throughput: 84.2 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.8%, Prefix cache hit rate: 32.3%
+(APIServer pid=1774565) INFO 01-01 20:49:56 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 92.0 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.8%, Prefix cache hit rate: 32.3%
+(APIServer pid=1774565) INFO 01-01 20:50:06 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 91.8 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.9%, Prefix cache hit rate: 32.3%
+(APIServer pid=1774565) INFO 01-01 20:50:16 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 91.7 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 8.0%, Prefix cache hit rate: 32.3%
+(APIServer pid=1774565) INFO 01-01 20:50:26 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 89.2 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 8.0%, Prefix cache hit rate: 32.3%
+INFO:     127.0.0.1:37788 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37802 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37818 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37824 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37830 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:50:36 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 87.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, Finished: 1 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 32.3%
+INFO:     127.0.0.1:37846 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37854 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53730 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53746 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53752 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53758 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53774 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53780 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53782 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53784 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53786 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53796 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53800 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:50:46 [loggers.py:347] Engine 000: Avg prompt throughput: 5.4 tokens/s, Avg generation throughput: 90.7 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 6.8%, Prefix cache hit rate: 48.8%
+INFO:     127.0.0.1:53802 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53812 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53816 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53676 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53688 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53690 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53702 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53718 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53734 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53738 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53748 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53758 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53760 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:50:56 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 94.5 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 6.9%, Prefix cache hit rate: 48.8%
+INFO:     127.0.0.1:53770 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53782 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53788 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33232 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33234 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33250 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33264 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33274 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33288 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33300 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33310 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33320 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33332 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:51:06 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 94.4 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 6.9%, Prefix cache hit rate: 48.8%
+INFO:     127.0.0.1:33336 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33346 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33356 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36584 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36600 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36612 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36618 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36622 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36636 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36652 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36662 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36666 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36682 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:51:16 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 94.2 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.0%, Prefix cache hit rate: 48.8%
+INFO:     127.0.0.1:36694 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36696 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36712 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42300 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42306 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42318 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42322 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42324 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42336 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42352 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42354 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42370 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42386 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:51:26 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 94.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.0%, Prefix cache hit rate: 48.8%
+INFO:     127.0.0.1:42398 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42400 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42406 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41838 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41850 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41862 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41866 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41870 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41872 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41880 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41894 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41898 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41914 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:51:36 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 93.9 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.1%, Prefix cache hit rate: 48.8%
+INFO:     127.0.0.1:41930 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41936 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41948 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42522 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42526 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42534 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42544 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42546 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42562 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42570 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42586 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42596 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42600 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:51:46 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 93.8 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.2%, Prefix cache hit rate: 48.8%
+INFO:     127.0.0.1:42616 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42630 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42636 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45508 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45510 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45518 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45524 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45534 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45542 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45546 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45562 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45572 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45586 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:51:56 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 93.6 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.2%, Prefix cache hit rate: 48.8%
+INFO:     127.0.0.1:45598 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45612 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38876 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38886 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38892 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38904 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38920 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38928 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38942 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38952 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38960 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38966 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:52:06 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 93.5 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.3%, Prefix cache hit rate: 48.8%
+INFO:     127.0.0.1:38978 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38992 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38996 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39002 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45370 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45378 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45394 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45402 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45414 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45426 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45430 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45440 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45442 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45452 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45456 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:52:16 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 93.3 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.3%, Prefix cache hit rate: 48.8%
+INFO:     127.0.0.1:45468 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45480 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45486 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53776 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53788 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53798 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53810 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53826 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53836 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53844 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53852 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53864 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53868 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53872 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53876 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:52:26 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 86.8 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.4%, Prefix cache hit rate: 48.8%
+INFO:     127.0.0.1:53880 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53886 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53888 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54972 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54982 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54984 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54996 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55000 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55010 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55026 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55038 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55044 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:52:36 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 93.0 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.4%, Prefix cache hit rate: 48.8%
+INFO:     127.0.0.1:55060 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55074 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55086 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44264 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44278 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44282 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44298 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44314 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44316 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44320 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44332 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44338 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44354 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44368 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:52:46 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 92.9 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.5%, Prefix cache hit rate: 48.8%
+INFO:     127.0.0.1:44374 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44386 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44390 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59234 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59236 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59250 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59266 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59268 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59282 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59284 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59294 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59306 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59312 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59316 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59324 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59338 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:52:56 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 92.7 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.5%, Prefix cache hit rate: 48.8%
+INFO:     127.0.0.1:59350 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59364 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59376 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59992 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60002 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60004 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60018 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60020 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60024 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60036 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60040 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60054 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60060 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:53:06 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 90.9 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.6%, Prefix cache hit rate: 48.8%
+INFO:     127.0.0.1:60064 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60080 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40754 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40756 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40770 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40772 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40784 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40796 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=1774565) INFO 01-01 20:53:16 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 92.4 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.7%, Prefix cache hit rate: 48.8%
+(APIServer pid=1774565) INFO 01-01 20:53:26 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 92.3 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.7%, Prefix cache hit rate: 48.8%
+(APIServer pid=1774565) INFO 01-01 20:53:36 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 92.3 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.8%, Prefix cache hit rate: 48.8%
+(APIServer pid=1774565) INFO 01-01 20:53:46 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 92.0 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.8%, Prefix cache hit rate: 48.8%
+(APIServer pid=1774565) INFO 01-01 20:53:56 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 91.9 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 0 reqs, GPU KV cache usage: 7.9%, Prefix cache hit rate: 48.8%
+INFO:     127.0.0.1:53890 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53896 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53910 - "POST /tokenize HTTP/1.1" 200 OK

@@ -457,6 +457,18 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **01-01 ~21:00 THE OPERATOR (a bare paste): as ~20:55**, A-D verbatim (A: the missing check on a branch behind a switch off by default; B: long
+  sessions on GPU 7 as last night's trial once A is built and checked and the look tests are done; C: GPU 6 as it is; D: plan only, the server
+  address as a switch). State 21:20: A NOT BUILT, waits for the operator's answer on the two flaws (told ~20:50). Look tests DONE (GPU 7 empty
+  21:11:35): Inkling-2-Mini 3 of 3 valid, 129.7 tok/s, 197-252 s per answer, thinking ended at its limit in 1 of 3 (then a valid answer), no
+  blank loop, 6.40 requests at once; gemma-4-26B-A4B-it 1 of 3 (s171/80: repeated text in findings, one object 54 times, cut by the window;
+  s182/71: 10,603 blanks at its end, cut by the window; s182/72 valid, 998 tokens), 76.4 tok/s, no thinking as the harness asks (its template's
+  default is off), 6.30 at once. Table: checks/model_trial/look_table_2027-01-01.md. Part 3's acceptance: no_blanks 10 of 10 in form, all 10
+  refused at a first attempt only by the prediction rule; stop_4nl 4 cut (no report), 6 refused by the same rule. B PREPARED, NOT STARTED:
+  branch trial-missing (worktree /research/silbmark/chunguck.kim/tools/missing_trial/home/project, never merged) = main + the trial-only
+  commits + 22abc420 (score_30.py scores the trial apart with TRIAL_REAL; its --check PASS on a separate tree); ~/research/tools/long30/trial30.sh
+  (Qwen4 with the no-blanks option on GPU 7, the two -30 trial sessions with the new switch, committers, scorer, one re-send per session without
+  a report); resend.py checked dry on trial-compact-1 (n190 as the last attempt: report R1 accepted).
 - **01-01 ~20:40 THE OPERATOR (a bare paste), four parts A-D:** A: if the no-blanks option passes (10 sends, no loop, all in form), let s227/s228
   finish and be scored, no further 14-simulation pair, Qwen4 on GPU 6 with the option, long-cable-multi-flow-30 + long-cable-explore-30
   (compact record on, both-agree on) scored with score_30.py, the pair again until stop, re-send the last request of a session without a
