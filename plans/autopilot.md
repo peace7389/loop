@@ -457,6 +457,35 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **01-01 ~20:10 THE OPERATOR (a bare paste), verbatim:** "GO. The looping is endless blanks, not repeated text. Four parts. 1. Check my
+  finding on the 21 looping answers: in 20, the repeated part is only spaces and line breaks, outside any quoted text (s221 turn 4 is the one
+  real repetition). In 17, removing the blank tail and adding one closing bracket gives valid JSON. The trial's three turn-28 answers each
+  then hold a complete report. 2. Recover, in scratch copies only: repair those three answers that way and change nothing else. Put each in
+  n188's place and run the crash replay. Report accepted, or the harness's words of refusal. Do the same for the 19 looped answers of your
+  test. Score nothing. 3. Prevention without a harness change, on GPU 7: find in your server version's documentation the option that forbids
+  free blanks in structured output, and name it. Send n188 10 times with it, and 10 times with a stop sequence of several line breaks.
+  Report loops, whether each answer keeps its form, and accepted reports. 4. Plan only, one page: (a) the harness repairs an answer that is
+  cut and ends in blanks; (b) the rule that a report's prediction must be a case not yet run: what the researcher is told about it and when,
+  and your options for long sessions." (+ the standing rules, unchanged.)
+- **01-01 ~20:13 THE OPERATOR (a bare paste):** "GO. Delete the old Ollama model, and only that." (check not running / no open files;
+  delete qwen3.8:27b-q8_0; keep the program and its archive; touch nothing else; total before and after.) DONE 20:14 [m]: no Ollama
+  process (any user), port 11434 free, no open file; the manifest's 6 blobs + 2 metadata files + the manifest (29.98 GB) deleted (log
+  ~/research/tools/disk/cleanup/ollama_deleted.tsv); program and archive kept. Total 629.6 GB -> 599.6 GB (Lustre's count + /raid).
+- **20:15 part 1 [m] (~/research/tools/loopcheck/blanks.py, answers only):** the finding HOLDS: 20 of 21 repeat only blanks, after the
+  last non-blank character and outside any quoted string; s221 t4 is the one real repetition. The blanks are spaces and line breaks (in
+  Flash-Next's and Muse's also carriage returns, as "\r\n"). 17 of the 20 give valid JSON after removing the blank tail and adding one "}";
+  the other 3 stop after a comma (s217 t3) or after a key's colon inside 4 open brackets (trial t23 n158 and t27 n186, both repairs with
+  12,000 most tokens). The three turn-28 answers: each then holds a report with all 7 required report fields (8 fields); the whole answer
+  lacks its last required key, instrument (the blanks began just before it); the harness reads it by .get(), so absent = no instrument.
+- **20:20 part 3 named before running [m]:** the option, from vLLM 0.36.0's own documentation (vllm/config/structured_outputs.py,
+  StructuredOutputsConfig): disable_any_whitespace, "If True, json output will always be compact without any whitespace. If False, the
+  model may generate whitespace between JSON fields ... only supported for xgrammar and guidance backends"; a server option
+  (--structured-outputs-config '{"backend":"xgrammar","disable_any_whitespace":true}'; the request's own field is not read by the backends
+  in this version); auto picks xgrammar for this form (none of the features xgrammar lacks), so the backend stays the same. Settings
+  (part3_settings.json): no_blanks = that server option, request as sent; stop_4nl = server as for the trial, request as sent + "stop":
+  ["\n\n\n\n"] (four line breaks in a row). Measured first: in 33 of the 39 looped answers (20 sessions' + 19 test) the line breaks
+  are separated by spaces (longest run 1-3), so four in a row occurs in 6 of 39. Server: tmux loop7, start_q4_gpu7.sh (the trial's line).
+
 - **01-01 ~19:00 THE OPERATOR (a bare paste), verbatim. READ THIS FIRST. Replaces item 3 of the ~22:05 GO:**
   > GO. This replaces item 3 of my go of 22:05. Five parts. Parts 1 and 4 run beside the others and must not delay part 3.
   > 1. Disk, for the professor. He asked the group today what can be deleted (the group holds 1.6 TB). Measure only; delete nothing. One
