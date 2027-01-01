@@ -446,6 +446,25 @@ everything is pushed.
   min at most), then A or B on Inkling (with the no-blanks option if it is valid 3 of 3 on its look test's calls, else as now; A if
   `~/research/tools/long30/S3_READY` and `start_A.sh` exist, else B), or C if no agreed finding; a failed start: ~21:58's fallback. Waiter
   (a Claude Code background task, lost with the conversation): after_pair.log's first milestone (Gemma done, a decision, a failure).
+- **Added 01-02 00:55.**
+  - **S3 is merged** into trial-missing (79b8ca1d; C300).
+  - **S3_READY exists**, so DECISION A runs `start_A.sh`:
+    - 2 of 3 sessions by its rule (C302), in tmux ts3-1 and ts3-2, then trial30s3-1 and trial30s3-2 for the sessions;
+    - a scorer apart in tmux trialscore_s3;
+    - the restart notes pushed to checks/two_sessions/restart_2027-01-02.md;
+    - log ~/research/tools/long30/start_A.log, and "start_A.sh:" lines in checks/two_sessions/lanes.log.
+  - **The watchdog** runs from cron every 15 min (C303). Its status is on branch `status`; its logs are in ~/research/tools/watchdog/
+    (watchdog.log, wakes.log). If it typed the WATCHDOG line into tmux cc, read this block, then the logs named here.
+  - **Seed runs:** the first part is done (plans/2027-01-02-seed-spread.md). The 600 ms part runs in tmux seeds2, with
+    /research/silbmark/chunguck.kim/tools/refruns/seeds_2027-01-02/seeds.log and table.md. When it ends: copy table.md over
+    plans/2027-01-02-seed-spread.md, push, and tell the operator five lines on whether the later window varies less (the same
+    configurations' SD side by side).
+  - **Waiters** (Claude Code background tasks, lost with the conversation; re-arm after a restart):
+    - after_pair.log's first milestone;
+    - seeds.log's second "=== done", or STOPPED.
+  - **The fill-in of CHANGES.md** (2026-12-20 to 2027-01-02 00:27) is being drafted by a helper into
+    /research/silbmark/chunguck.kim/tools/changes_draft/CHANGES_backfill.md. If the helper is lost, the draft may be partial: finish it
+    from the notes and commits, number it C1 up and F1 up by date, and push it in one commit.
 
 1. `curl -s http://127.0.0.1:8600/api/status`: is a session running? Its id and pid.
 2. If one runs: `tmux ls` must show `snap` (the 15-minute committer, `checks/autopilot/snap.sh SID PID`); start it if missing:
