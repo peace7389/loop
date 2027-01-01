@@ -6894,6 +6894,9 @@ def notebook_renewed(user, text, was, now):
 # researcher's instructions are the same with the mode on: its rule and the table of the opened settings go in each request to the researcher, as
 # one part after the brief (FIXED SETTINGS YOU MAY CHANGE, WITH A REASON), and in the repair. Off (the default): no part, no field, no line, and
 # every text is as before, byte for byte.
+FLOWS = {"on": False}   # --flows-per-server on (the operator, 2027-01-01 ~23:35): flowsInSite and flowsCrossSite among the opened fixed settings (rdma.FLOWS_SAFE)
+FLOWS_RULE = ("flowsInSite and flowsCrossSite change the workload only in a simulation: the task, its recommendation and beyond_brief stay about "
+              "the task's own flows, so beyond_brief never names them.\n")
 FIXED = {"on": False, "open": {}}   # whether the session at hand has the mode, and the settings it opens {name: their allowed values in words} (set in main, as NOTEBOOK)
 FIXED_HEAD = "FIXED SETTINGS YOU MAY CHANGE, WITH A REASON:\n"
 FIXED_RULE = ("In this session a simulation may also change the fixed settings listed below, each with a reason. A design lists such changes in fixed: "
@@ -6951,7 +6954,7 @@ def fixed_part(brief):
     if not FIXED["on"]:
         return ""
     lines = "".join(f"{k} ({rdma.SETTINGS[k][2]}; the brief: {brief['system'].get(k)}): {rdma.says(k, brief)}. Allowed: {t}\n" for k, t in FIXED["open"].items())
-    return FIXED_HEAD + FIXED_RULE + lines + "\n"
+    return FIXED_HEAD + FIXED_RULE + (FLOWS_RULE if FLOWS["on"] else "") + lines + "\n"
 
 
 def fixed_checked(r, brief=None):
@@ -7063,6 +7066,9 @@ def beyond_problem(items, rec, brief, ledger):
     for x in items:
         if not isinstance(x, dict) or not isinstance(x.get("evidence"), list) or not x["evidence"]:
             return "each item states setting, value, why and evidence: the ids of the simulations that show it"
+        if FLOWS["on"] and x.get("setting") in rdma.FLOWS_SAFE:   # --flows-per-server on (the operator, ~23:38: "Refuse them")
+            return (f"{x['setting']} is not for beyond_brief: the flows a server sends change only in a simulation; the report stays about the task's own "
+                    f"flows ({rdma.values(brief).get('flowsInSite')} + {rdma.values(brief).get('flowsCrossSite')} a server)")
         acc, bad = rdma.fixed_ok([{k: x.get(k) for k in ("setting", "value", "why")}], base, FIXED["open"], brief)
         if bad:
             return bad[0]
@@ -7906,6 +7912,9 @@ def main():
     ap.add_argument("--prediction-source", choices=["on", "off"], help="a new session with --report-tree on (B1 of s088's review, the operator, 2026-12-14): on: "
                     "the prediction also gives from (the idea in the tree) and how (one sentence from named records); a number within 0.01 of a stored simulation "
                     "one setting away is sent back once, then labeled for the reader. Default off. A session that is continued keeps its own")
+    ap.add_argument("--flows-per-server", choices=["on", "off"], help="a new session with --change-fixed on, of a task whose traffic is multi_flow (the operator, "
+                    "2027-01-01 ~23:35): on: flowsInSite and flowsCrossSite join the fixed settings it opens, each 1 to 8; the task's text stays as it is, and "
+                    "beyond_brief never names them. Default off. A session that is continued keeps its own")
     ap.add_argument("--keep-run-prediction", choices=["on", "off"], help="a new session with --report-tree on (the operator, 2027-01-01 ~22:12): on: a "
                     "final report whose only fault is that its prediction names a case already run is accepted, with the refusal noted in the ledger. "
                     "Default off. A session that is continued keeps its own")
@@ -7995,13 +8004,25 @@ def main():
             tools.SESSION.rmdir()
         ap.error("--idle-note on is for a brief of an RDMA network only (it reads each flow's finish time)")
     IDLE_NOTE["on"] = idle_on
+    # --flows-per-server (the operator, 2027-01-01 ~23:35): a new session takes it; a continued one keeps its own
+    flows_on = bool(cf_flags.get("flows_per_server")) if cf_flags is not None else a.flows_per_server == "on"
+    if cf_flags is not None and a.flows_per_server and (a.flows_per_server == "on") != flows_on:
+        ap.error(f"session {SID} works with --flows-per-server {'on' if flows_on else 'off'}, not {a.flows_per_server}")
+    if flows_on and not (change_fixed and tools.is_rdma(brief) and (brief.get("system") or {}).get("traffic") == "multi_flow"):
+        if cf_flags is None:   # a new session that cannot start leaves no empty folder behind
+            (tools.SESSION / "runs").rmdir()
+            tools.SESSION.rmdir()
+        ap.error("--flows-per-server on needs --change-fixed on and a task whose traffic is multi_flow")
+    FLOWS["on"] = flows_on
+    if flows_on:
+        rdma.SAFE.update(rdma.FLOWS_SAFE)   # before fixed_open: they join the opened settings
     if change_fixed:
         FIXED.update(on=True, open=dict(cf_flags["fixed_open"]) if cf_flags is not None and isinstance(cf_flags.get("fixed_open"), dict) else fixed_open(brief))
         tools.OPEN = tuple(FIXED["open"])
         if cf_flags is None:   # a new session: its measures over every value an opened setting can take (pfc), and its task's clause where the harness writes the task
             brief["outputs"] = rdma.outputs(brief, tools.OPEN)
             if brief.get("task") == tools.task_text(brief):
-                brief["task"] = tools.task_text(brief, FIXED["open"])
+                brief["task"] = tools.task_text(brief, [k for k in FIXED["open"] if k not in rdma.FLOWS_SAFE])   # --flows-per-server: no word of the task changes
     # 3d of 2026-12-18 (after s106): a new session with --change-fixed on takes --evidence-checks; a continued one keeps its own
     ec_on = bool(cf_flags.get("evidence_checks")) if cf_flags is not None else a.evidence_checks == "on"
     if cf_flags is not None and a.evidence_checks and (a.evidence_checks == "on") != ec_on:
@@ -8471,7 +8492,7 @@ def main():
         meta.write_text(json.dumps({"id": SID, "brief": brief["id"], "model": model, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                     "models": {"researcher": res_rec, **({"judge": dict(res_rec)} if arm == "hypotheses" and a.judge == "on" else {}),
                                                **({"supervisor": {"model": SUP["model"], "server": SERVERS[SUP["server"]], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), **({"temperature": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {})}} if arm == "supervised" else {})},
-                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"shown_same_answer": True} if SHOWN_SAME["on"] else {}), **({"keep_open": True} if KEEP_OPEN["on"] else {}), **({"evidence_checks": True} if EVIDENCE_CHECKS["on"] else {}), **({"run_labels": True} if RUN_LABELS["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"close_part": True} if CLOSE_PART["on"] else {}), **({"both_agree": True} if BOTH_AGREE["on"] else {}), **({"compact_record": True} if COMPACT["on"] else {}), **({"shared_picture": True} if SHARED_PICTURE["on"] else {}), **({"keep_run_prediction": True} if KEEP_RAN["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"prediction_source": True} if PRED_SOURCE["on"] else {}), **({"number_context": True} if NUMBER_CONTEXT["on"] else {}), **({"untested_label": True} if UNTESTED_LABEL["on"] else {}), **({"report_lines": True} if REPORT_LINES["on"] else {}), **({"untested_list": True} if UNTESTED_LIST["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"instrument_example": True} if example_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}), **({"idle_note": True} if IDLE_NOTE["on"] else {}), **({"not_yet_run": True} if NOT_RUN["on"] else {}), **({"gap_limit": True} if GAP_LIMIT["on"] else {}),
+                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"shown_same_answer": True} if SHOWN_SAME["on"] else {}), **({"keep_open": True} if KEEP_OPEN["on"] else {}), **({"evidence_checks": True} if EVIDENCE_CHECKS["on"] else {}), **({"run_labels": True} if RUN_LABELS["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"close_part": True} if CLOSE_PART["on"] else {}), **({"both_agree": True} if BOTH_AGREE["on"] else {}), **({"compact_record": True} if COMPACT["on"] else {}), **({"shared_picture": True} if SHARED_PICTURE["on"] else {}), **({"keep_run_prediction": True} if KEEP_RAN["on"] else {}), **({"flows_per_server": True} if FLOWS["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"prediction_source": True} if PRED_SOURCE["on"] else {}), **({"number_context": True} if NUMBER_CONTEXT["on"] else {}), **({"untested_label": True} if UNTESTED_LABEL["on"] else {}), **({"report_lines": True} if REPORT_LINES["on"] else {}), **({"untested_list": True} if UNTESTED_LIST["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"instrument_example": True} if example_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}), **({"idle_note": True} if IDLE_NOTE["on"] else {}), **({"not_yet_run": True} if NOT_RUN["on"] else {}), **({"gap_limit": True} if GAP_LIMIT["on"] else {}),
                                               "researcher": {"model": RES["model"], "server_id": RES["server"], **({"providers": RES["providers"], "draft_rule": "on OpenRouter the harness ends the draft at draft_tokens, as the model server does"} if RES["server"] == "openrouter" else {}), **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature: the flag temperature is not sent"} if not RES["takes_temperature"] else {})},
                                               **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0 if SUP["takes_temperature"] else None, **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {}), **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": ("follows, honest, consistent" if no_rival else "follows, honest, consistent, correct") if competitors else "rival and defect", **({"rulings": "none: the harness rules from the checks (the no-rival mode)"} if no_rival else {}), "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)
