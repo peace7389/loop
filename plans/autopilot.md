@@ -457,6 +457,40 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **01-01 ~19:00 THE OPERATOR (a bare paste), verbatim. READ THIS FIRST. Replaces item 3 of the ~22:05 GO:**
+  > GO. This replaces item 3 of my go of 22:05. Five parts. Parts 1 and 4 run beside the others and must not delay part 3.
+  > 1. Disk, for the professor. He asked the group today what can be deleted (the group holds 1.6 TB). Measure only; delete nothing. One
+  > table: every folder of mine over 1 GB under /raid/grp_silbmark/chunguck.kim, /research/silbmark/chunguck.kim, my home and /scratch: its
+  > size, what it is, whether any session so far or planned uses it, and whether it can be downloaded or rebuilt again. Then my total, and
+  > each person's total in the group folders if you can read them. Do not choose for me.
+  > 2. Merge: yes. Merge compact-record into main (never the trial branch), deploy, restart the page server. The switch stays off. If any
+  > check fails, merge nothing, go to part 3 on main as it is, and report.
+  > 3. Sessions, now: not the two 30-simulation sessions yet. On Qwen4 on GPU 6, start the same pair as rounds 4 and 5 (long-cable-multi-flow
+  > and long-cable-explore, 14 simulations, both-agree on, compact record off) with lanes in tmux, so that each pair is followed by the next
+  > without you until I say stop. The scorers' watchers in tmux too. Nothing in this part may depend on your session being awake.
+  > 4. The looping, on GPU 7. I counted researcher answers cut at the limit with more than half of their 200-character pieces repeated:
+  > Flash-Next 5 in 171 answers (s215, s217 twice, s218, s219); Qwen4 4 in 107 (s221 twice, s222, s224); Muse 2 in 41 (both in s225's last
+  > turn); the trial 10 in 64, nine of them from turn 18 on. So it is not only Qwen4, and the trial had about four times the rate. Check my
+  > counts. Then serve Qwen4 on GPU 7 as for the trial and send the stored request of the trial's last turn again, with no new simulation: 10
+  > times as it was sent, then 10 times for each other setting you name before running (a higher temperature, for one). Report how many of
+  > each looped and how many gave a report the harness would accept. Keep the answers; score nothing. This is a check tool outside the
+  > harness. Any harness change that follows: plan only, on my go.
+  > 5. You now run inside tmux. From now on, first thing in every session, check that you are inside tmux and tell me at once if you are
+  > not. Never again hold lanes with STOP while the next step depends on you alone: if you must, say so to me first.
+  > Standing rules unchanged: Do not choose for me. No harness or simulator change without my go. long-cable-compare-3's brief, key and
+  > scores never change. Design nothing from the hold-out key. New keys and reference runs go where no session's tools reach. Ordinary
+  > sessions stay paused.
+- **19:00-19:03 done [m]:** (2) merge compact-record d03121d5 into main = 2dd387c5 (pushed), umask 022 (changed files 644). Checks: the
+  merged tree equals the checked merge a631e851 (pre-merge check items 1-7 PASS, page checks 13/13) except checks/compact_record/score_30.py
+  (standalone, nothing imports it) and two session logs (git diff a631e851 against the merge, outside sessions/ and plans/): so none run
+  again. Live page server restarted 19:00:41 (tmux control, boot.sh's line), /api/status answers. Switch compact_record off (not passed).
+  (3) my STOP of 22:06 removed 19:01:44; tmux guard4 (qwen4_guard.py, as in rounds 4-5; s221-s224 judged fine again); tmux lanes: lanes.py
+  long-cable-multi-flow long-cable-explore --mode both --first --model Qwen/Qwen4-35B-A3B-FP8 --on both_agree. ROUND 7 STARTED: s227
+  multi-flow (pid 755327) and s228 explore (pid 755769), 19:01:47, both_agree on, compact_record not set; committers snap-s227/snap-s228.
+  Scorers already in tmux: f2score, mfscore, bbscore (--watch). Runner PAUSE stays (ordinary sessions paused).
+  Guard and GPU 7: on a fallback the guard waits 25 min for GPU 7, then stops only tmux muse7; part 4's tool therefore stops its own
+  server (tmux loop7) at once when checks/two_sessions/FALLBACK appears, so Flash-Next can start.
+
 - **DECIDED FOR THE OPERATOR, CONFIRMED (12-31 night, under the advance GO of ~22:05; its rule for choices from the advance GO of ~00:00).**
   The operator, 12-31 ~22:20, verbatim: "GO. The five choices at the top of Next: confirmed."
   1. start_two.py's brief list gets the two 30-simulation copies (in item 1's commit d03121d5, tested): item 3's round 7 starts them.
