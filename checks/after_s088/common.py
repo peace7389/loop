@@ -13,7 +13,7 @@ FLAG_SWITCH = {"ideas": "IDEAS", "look_for": "LOOK_FOR", "test_look": "TEST_LOOK
                "records": "RECORDS", "change_fixed": "FIXED", "ground_restated": "GROUND_RESTATED", "findings_first": "FINDINGS_FIRST",
                "report_lines": "REPORT_LINES", "not_yet_run": "NOT_RUN", "gap_limit": "GAP_LIMIT", "evidence_checks": "EVIDENCE_CHECKS",
                "run_labels": "RUN_LABELS", "close_part": "CLOSE_PART", "keep_open": "KEEP_OPEN", "shown_same_answer": "SHOWN_SAME",
-               "shared_picture": "SHARED_PICTURE"}   # the bundle's (12-18); shared_picture (2027-01-01)
+               "shared_picture": "SHARED_PICTURE", "keep_run_prediction": "KEEP_RAN"}   # the bundle's (12-18); shared_picture, keep_run_prediction (2027-01-01)
 
 
 def say(ok, text):

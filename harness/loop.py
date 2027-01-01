@@ -3838,9 +3838,12 @@ def sort_out(t, brief, ledger, left, mode=None, insist=True, judge=None, supervi
     else:
         waiting = sorted((h for h in checked if st.get(h) == "open"), key=lambda h: int(h[1:]))  # tested, and not judged even by this answer
         if REPORT_TREE["on"] and supervised:   # the new final report (2026-12-13): its own check, and A3's three parts are gone
-            why, lacks = tree_problem(report, brief, set(kinds), ledger), []
+            ran_kept = []   # --keep-run-prediction on: the prediction rule's refusal, when it was the only fault
+            why, lacks = tree_problem(report, brief, set(kinds), ledger, kept=ran_kept), []
             if why and second and mode in ("budget", "report"):   # LAST_TRY: a last turn's second attempt keeps its report, with a note
                 ok["report_note"], why = why, None
+            if ran_kept and not why:   # --keep-run-prediction on: kept, the refusal noted (below, where the report is accepted)
+                ok["ran_note"] = ran_kept[0]
         else:
             why = check_report(report, brief, set(kinds), ledger, lean=supervised)  # the ledger's ids, and those of the verdicts accepted from this same answer
             lacks = report_lacks(report) if supervised and not why else []   # A3 (2026-12-08)
@@ -4042,6 +4045,12 @@ TREE_REASONS = (2, 4)
 # session, at the first attempt, with the reason; after that it is accepted, and if it still matches, the report carries a label for the reader that
 # quotes the researcher's how (at most HOW_QUOTED characters). The case stays unrun: only the operator runs it (checks/report_tree/run_prediction.py).
 PRED_SOURCE = {"on": False, "sent": False}   # sent: the matching question was asked in this session (as WAIT, once)
+# --keep-run-prediction (the operator, 2027-01-01 ~22:12: "For tonight: keep a report that only this rule refuses, with the refusal noted"): a
+# report of the new form whose only fault is that its prediction names a case already run (tree_fault's RAN_WORDS) is accepted, and a note
+# in the ledger says what the rule said. Only this rule: the report is checked again without it (tree_fault(skip_ran=True)), and its lines
+# (--report-lines) as before; a report with any other fault is refused with that fault. Off (the default): as before.
+KEEP_RAN = {"on": False}
+RAN_WORDS = "report.prediction: this case was already run"
 MATCH_NEAR, HOW_QUOTED = 0.01, 300
 MATCH_SAID = "report.prediction: your number "   # the start of the matching refusal (the loop marks it asked)
 TREE_ITEM_SOURCE_OLD = "value (the number you expect)), lesson"
@@ -4263,10 +4272,16 @@ def tree_format(rp, outputs):
     return rp
 
 
-def tree_problem(rep, brief, ids, ledger, of_run=lambda x: x):
+def tree_problem(rep, brief, ids, ledger, of_run=lambda x: x, kept=None):
     """None if a report of the new form can be accepted; otherwise what is wrong with it (tree_fault; with --report-lines on, a fault of its compared
-    lines too, said in the same reason, so that one more attempt can mend both)."""
+    lines too, said in the same reason, so that one more attempt can mend both). kept (a list), with --keep-run-prediction on: the prediction
+    rule's refusal is put there instead of refusing, when it is the report's only fault in tree_fault."""
     why = tree_fault(rep, brief, ids, ledger, of_run)
+    if why and KEEP_RAN["on"] and kept is not None and why.startswith(RAN_WORDS):   # --keep-run-prediction on: this rule alone does not refuse the report
+        rest = tree_fault(rep, brief, ids, ledger, of_run, skip_ran=True)
+        if rest is None:
+            kept.append(why)
+        why = rest
     if REPORT_LINES["on"]:
         try:
             lw = lines_problem(rep, ledger, brief)
@@ -4277,7 +4292,7 @@ def tree_problem(rep, brief, ids, ledger, of_run=lambda x: x):
     return why
 
 
-def tree_fault(rep, brief, ids, ledger, of_run=lambda x: x):
+def tree_fault(rep, brief, ids, ledger, of_run=lambda x: x, skip_ran=False):
     """None if a report of the new form can be accepted; otherwise what is wrong with it. The recommendation, structure, open questions and changes of
     fixed settings are checked as in every report (check_report)."""
     text = lambda v: isinstance(v, str) and bool(v.strip())
@@ -4319,8 +4334,8 @@ def tree_fault(rep, brief, ids, ledger, of_run=lambda x: x):
     # the knobs alone took one for it (B6 of s088's review, the operator, 2026-12-14; the same as compare.py's in 56ef123 and the practical answer's in 7fea150)
     ran = next((r["id"] for r in ledger if r["type"] == "simulation" and not r["body"].get("fixed_changed")
                 and all(same_value(v, (r["body"].get("params") or {}).get(k)) for k, v in p["params"].items())), None)
-    if ran:
-        return f"report.prediction: this case was already run ({ran}): choose one no simulation has run yet"
+    if ran and not skip_ran:   # skip_ran: the rest of the checks, for --keep-run-prediction on (tree_problem)
+        return f"{RAN_WORDS} ({ran}): choose one no simulation has run yet"
     if PRED_SOURCE["on"]:   # B1 (--prediction-source on): where the number comes from
         named = {b.get("idea") for _, b in branches}
         if p.get("from") not in named:
@@ -7766,6 +7781,9 @@ def main():
     ap.add_argument("--prediction-source", choices=["on", "off"], help="a new session with --report-tree on (B1 of s088's review, the operator, 2026-12-14): on: "
                     "the prediction also gives from (the idea in the tree) and how (one sentence from named records); a number within 0.01 of a stored simulation "
                     "one setting away is sent back once, then labeled for the reader. Default off. A session that is continued keeps its own")
+    ap.add_argument("--keep-run-prediction", choices=["on", "off"], help="a new session with --report-tree on (the operator, 2027-01-01 ~22:12): on: a "
+                    "final report whose only fault is that its prediction names a case already run is accepted, with the refusal noted in the ledger. "
+                    "Default off. A session that is continued keeps its own")
     ap.add_argument("--number-context", choices=["on", "off"], help="a new session with --report-tree on (B2 of s088's review, the operator, 2026-12-14): on: "
                     "the harness adds to each record of the report's tree its runs' congestion control and time window, and traces the surprise's numbers "
                     "to the records that hold them. Default off. A session that is continued keeps its own")
@@ -8043,6 +8061,15 @@ def main():
         tools.SESSION.rmdir()
         ap.error("--prediction-source on needs --report-tree on (it is a part of the new final report's prediction)")
     PRED_SOURCE["on"] = ps_on
+    # --keep-run-prediction (2027-01-01): a new session takes it; a continued one keeps its own
+    kept_kr = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("keep_run_prediction", False)) if was else None
+    if was and a.keep_run_prediction and (a.keep_run_prediction == "on") != kept_kr:
+        ap.error(f"session {SID} works with --keep-run-prediction {'on' if kept_kr else 'off'}, not {a.keep_run_prediction}")
+    KEEP_RAN["on"] = kept_kr if was else a.keep_run_prediction == "on"
+    if KEEP_RAN["on"] and not was and not tree_on:   # a new session: no empty folder is left behind
+        (tools.SESSION / "runs").rmdir()
+        tools.SESSION.rmdir()
+        ap.error("--keep-run-prediction on needs --report-tree on (the rule it eases is the new final report's)")
     # B2 of s088's review (2026-12-14): a new session takes --number-context; a continued one keeps its own
     kept_nc = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("number_context", False)) if was else None
     if was and a.number_context and (a.number_context == "on") != kept_nc:
@@ -8319,7 +8346,7 @@ def main():
         meta.write_text(json.dumps({"id": SID, "brief": brief["id"], "model": model, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                     "models": {"researcher": res_rec, **({"judge": dict(res_rec)} if arm == "hypotheses" and a.judge == "on" else {}),
                                                **({"supervisor": {"model": SUP["model"], "server": SERVERS[SUP["server"]], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), **({"temperature": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {})}} if arm == "supervised" else {})},
-                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"shown_same_answer": True} if SHOWN_SAME["on"] else {}), **({"keep_open": True} if KEEP_OPEN["on"] else {}), **({"evidence_checks": True} if EVIDENCE_CHECKS["on"] else {}), **({"run_labels": True} if RUN_LABELS["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"close_part": True} if CLOSE_PART["on"] else {}), **({"both_agree": True} if BOTH_AGREE["on"] else {}), **({"compact_record": True} if COMPACT["on"] else {}), **({"shared_picture": True} if SHARED_PICTURE["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"prediction_source": True} if PRED_SOURCE["on"] else {}), **({"number_context": True} if NUMBER_CONTEXT["on"] else {}), **({"untested_label": True} if UNTESTED_LABEL["on"] else {}), **({"report_lines": True} if REPORT_LINES["on"] else {}), **({"untested_list": True} if UNTESTED_LIST["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"instrument_example": True} if example_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}), **({"idle_note": True} if IDLE_NOTE["on"] else {}), **({"not_yet_run": True} if NOT_RUN["on"] else {}), **({"gap_limit": True} if GAP_LIMIT["on"] else {}),
+                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"shown_same_answer": True} if SHOWN_SAME["on"] else {}), **({"keep_open": True} if KEEP_OPEN["on"] else {}), **({"evidence_checks": True} if EVIDENCE_CHECKS["on"] else {}), **({"run_labels": True} if RUN_LABELS["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"close_part": True} if CLOSE_PART["on"] else {}), **({"both_agree": True} if BOTH_AGREE["on"] else {}), **({"compact_record": True} if COMPACT["on"] else {}), **({"shared_picture": True} if SHARED_PICTURE["on"] else {}), **({"keep_run_prediction": True} if KEEP_RAN["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"prediction_source": True} if PRED_SOURCE["on"] else {}), **({"number_context": True} if NUMBER_CONTEXT["on"] else {}), **({"untested_label": True} if UNTESTED_LABEL["on"] else {}), **({"report_lines": True} if REPORT_LINES["on"] else {}), **({"untested_list": True} if UNTESTED_LIST["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"instrument_example": True} if example_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}), **({"idle_note": True} if IDLE_NOTE["on"] else {}), **({"not_yet_run": True} if NOT_RUN["on"] else {}), **({"gap_limit": True} if GAP_LIMIT["on"] else {}),
                                               "researcher": {"model": RES["model"], "server_id": RES["server"], **({"providers": RES["providers"], "draft_rule": "on OpenRouter the harness ends the draft at draft_tokens, as the model server does"} if RES["server"] == "openrouter" else {}), **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature: the flag temperature is not sent"} if not RES["takes_temperature"] else {})},
                                               **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0 if SUP["takes_temperature"] else None, **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {}), **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": ("follows, honest, consistent" if no_rival else "follows, honest, consistent, correct") if competitors else "rival and defect", **({"rulings": "none: the harness rules from the checks (the no-rival mode)"} if no_rival else {}), "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)
@@ -9146,13 +9173,15 @@ def main():
                     try:
                         report = tree_in_report(report, ledger, brief)
                     except Exception as e:   # LAST_TRY: a report kept although its check refused it may lack what the additions read; it is kept without them
-                        if not ok.get("report_note"):
+                        if not (ok.get("report_note") or ok.get("ran_note")):
                             raise
                         report = {**report, "added": {"not_added": f"{type(e).__name__}: {' '.join(str(e).split())[:200]}"}}
                 if ok.get("report_lacks"):   # A3 (2026-12-08): a last turn's report without them, accepted all the same
                     _note(ledger, turn, "report", f"accepted without {' and '.join(ok['report_lacks'])}: this is the last turn, and a report refused here would leave the session without one", refused=False)
                 if ok.get("report_note"):   # LAST_TRY: the new form's report of a last turn's second attempt, accepted although its check refused it
                     _note(ledger, turn, "report", f"accepted although {ok['report_note']}: this is the last turn's second attempt, and a report refused here would leave the session without one", refused=False)
+                if ok.get("ran_note"):   # --keep-run-prediction on: the report this rule alone refused, kept, its refusal noted
+                    _note(ledger, turn, "report", f"accepted although {ok['ran_note']}: a report that only this rule refuses is kept, with the refusal noted", refused=False)
             if report is None and seen and seen[0]:   # an answer none of whose parts made a record (each was refused): its observations are kept all the same
                 append(ledger, turn, "note", last, {"observations": seen.pop()}, by="model")
             if report is not None and BOTH_AGREE["on"]:   # --both-agree on (c): whether both agreed to end, in the report
