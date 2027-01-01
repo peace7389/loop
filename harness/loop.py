@@ -41,15 +41,15 @@ UNUSABLE = 3  # the loop stops after this many turns in a row without a usable a
 PREFIX = {"why": "Y", "rethink": "K", "judge": "J", "hypothesis": "H", "drop": "W", "experiment": "X", "simulation": "S", "evidence": "E", "check": "C", "verdict": "V", "report": "R",
           "malformed": "M", "note": "N", "draft": "D", "request": "Q", "result": "T", "turn": "U", "review": "G", "objection": "O",
           "finding": "F", "decision": "A", "findings_end": "Z", "repair": "P", "notebook": "B", "shown_by_reading": "L", "instrument": "I",
-          "still_missing": "SM", "agreement": "AG", "view": "VW", "card": "CD", "card_check": "CK"}   # findings (2026-11-22): a thing the results do not explain, the researcher's decision on one, the end tally; --both-agree on (2026-12-30): the supervisor's list at 4 simulations left, its answer on ending
+          "still_missing": "SM", "agreement": "AG", "view": "VW", "card": "CD", "card_check": "CK", "proposal": "PP", "proposal_answer": "PA", "picture_look": "PL", "theme_decision": "TD"}   # findings (2026-11-22): a thing the results do not explain, the researcher's decision on one, the end tally; --both-agree on (2026-12-30): the supervisor's list at 4 simulations left, its answer on ending
 # who produced the content of a record, written into it as "by": the model (what it wrote), the simulator (what was
 # measured), the harness (what it computed, found or decided itself), the operator (the person; no record type is theirs yet)
 SOURCES = ("model", "harness", "simulator", "operator", "supervisor")   # supervisor: the second agent of the arm "supervised" (its reviews, and there the verdicts)
 BY = {"draft": "model", "why": "model", "rethink": "model", "judge": "harness", "hypothesis": "model", "drop": "model", "experiment": "model", "verdict": "model", "report": "model",
       "simulation": "simulator", "evidence": "harness", "check": "harness", "malformed": "harness", "note": "harness", "request": "model", "result": "harness", "turn": "harness", "review": "supervisor", "objection": "model",
       "finding": "model", "decision": "model", "findings_end": "harness", "repair": "model", "notebook": "model", "shown_by_reading": "model", "instrument": "model",
-      "still_missing": "supervisor", "agreement": "supervisor", "view": "harness", "card": "model", "card_check": "supervisor"}   # --compact-record on (2026-12-31)
-HIDDEN = ("draft", "scratch", "simulation", "request", "result", "turn", "judge", "finding", "decision", "findings_end", "still_missing", "agreement", "view", "card", "card_check")  # kept on disk, not replayed: what the model wrote before its answer, and the
+      "still_missing": "supervisor", "agreement": "supervisor", "view": "harness", "card": "model", "card_check": "supervisor", "proposal": "model", "proposal_answer": "model", "picture_look": "supervisor", "theme_decision": "model"}   # --compact-record on (2026-12-31)
+HIDDEN = ("draft", "scratch", "simulation", "request", "result", "turn", "judge", "finding", "decision", "findings_end", "still_missing", "agreement", "view", "card", "card_check", "proposal", "proposal_answer", "picture_look", "theme_decision")  # kept on disk, not replayed: what the model wrote before its answer, and the
                                              # simulation records (the evidence record has one line for each of them)
 # ---- a brief with a network whose structure the model may change (TOPOLOGY.md, stage 5): a simulation may carry "structure", a list of changes
 # against the brief's network (network.apply); it is then run on the changed network, which has measures of its own
@@ -1148,6 +1148,8 @@ def room(model, system, draft, max_tokens):
     REMOTE_DRAFT (remote_room), every other call up to draft_tokens."""
     if not draft:
         return max_tokens, 0
+    if SUP_ROOM["draft"] and is_sup(system):   # --shared-picture on: the look's own thinking limit (PICTURE_DRAFT), set around that request only
+        return remote_room(max_tokens, SUP_ROOM["draft"])
     if model in REMOTE and is_sup(system):
         return remote_room(max_tokens)
     if LOCAL_DRAFT and is_sup(system) and max_tokens > AGAIN_TOKENS:   # the supervisor on the model server, with a room of its own (2026-12-11); its follow-up question keeps its 1,000 (the operator, 2026-11-22)
@@ -5641,11 +5643,11 @@ def missing_request(ledger, brief, left, budget):
 
 def agree_request(ledger, brief, report, left, budget):
     """--both-agree on (b): (the request, the lists' data). report: the final report as the researcher wrote it (before the harness's additions)."""
-    ctx, data = _agree_context(ledger, brief)
+    ctx, data = (picture_context(ledger, brief), {"picture": True}) if SHARED_PICTURE["on"] else _agree_context(ledger, brief)   # --shared-picture on: the picture, not the four lists
     rep = json.dumps(report, ensure_ascii=False)
     rep = rep if len(rep) <= AGREE_REPORT_CHARS else rep[:AGREE_REPORT_CHARS] + " ... (cut here: the report goes on)"
     said = f"{left} of its {budget} simulations are left" if left else f"no simulation is left (all {budget} have run)"
-    return ctx + f"\n\nTHE RESEARCHER'S FINAL REPORT, as it wrote it:\n{rep}\n\n" + AGREE_ASK.format(left=said), data
+    return ctx + f"\n\nTHE RESEARCHER'S FINAL REPORT, as it wrote it:\n{rep}\n\n" + (AGREE_ASK_PICTURE if SHARED_PICTURE["on"] else AGREE_ASK).format(left=said), data
 
 
 def missing_lines(d):
@@ -5716,6 +5718,552 @@ def agreement_in_report(ledger):
     return {"ended": ended, "says": f"The session ended without the supervisor's agreement: {why}." + (" What it said was still missing: " + " ".join(f"{k}. {x}" for k, x in enumerate(lines, 1)) if lines else ""),
             "missing": lines, "held_back_before": held, "record": rid}
 
+# ---- --shared-picture (the operator, 2027-01-01 ~21:35 and ~21:36, and ~21:50: "the look in which the supervisor raises findings after new
+# results becomes the look in which it proposes changes to the shared picture"; "limit the review's thinking to about 6,000 tokens"). With it on
+# (a new session with --both-agree on), the findings are no longer a list on each of which the researcher owes a decision: both agents keep one
+# picture of what the results do not yet explain, findings grouped into themes, and a change of it takes effect only when both agree.
+#   1. A theme is a group of findings that both agents believe are the same underlying thing; every finding belongs to one theme; no fixed rule
+#      decides the grouping. Themes are ranked by how much of the result each concerns; the top ones, at most PICTURE_BOARD (5), are the board.
+#   2. Either agent may propose a change (PICTURE_KINDS): raise a new finding, drop one, change a finding's title or description, move a finding to
+#      another theme, merge or split themes, change a theme's title or its tie line, change the ranking, and for a theme the obvious case not yet
+#      tried (case) or that it is done (done). Every proposal and every refusal carries its reason and its evidence: the records it rests on, with
+#      the numbers that matter; the harness keeps one only if every record it cites is in the ledger and one of its lines holds a number. A change
+#      takes effect when the other agent agrees (a proposal_answer applies it); one not agreed leaves things as they were and may be proposed
+#      again. Every proposal and answer is a record (hidden from the ledger text: the picture's block shows them).
+#   3. The supervisor's look after new results (LOOK_AFTER_REPLY) is its review of the whole picture: it answers the researcher's proposals and
+#      proposes its own, in place of raw findings; a look runs also after a reply that leaves proposals and brings no new results. Its thinking
+#      runs to PICTURE_DRAFT (6,000) tokens. The researcher reads the picture at the start of each turn (shared_block, in the findings' place),
+#      answers each of the supervisor's proposals in its reply, may propose its own and owes decisions only for the board's themes not done.
+#   4. When both agree that every theme on the board is done, the researcher is asked for its final report; the agreement question (--both-agree,
+#      b) follows, showing the shared picture and the report, not the four lists; the single question of (a) is not asked.
+#   5. While simulations are left, no report is accepted without the supervisor's agreement. Its no says which kind it is: "a case still to try"
+#      (the next report waits for a new simulation) or "the report itself" (a corrected report may be given without one, at most REPORT_FIX_MOST
+#      (2) times in a row; then the next one waits for a new simulation). An answer of the supervisor that cannot be used counts as the latter.
+#   6. The final report gets "picture" (the board, the themes set aside) and, at its end, "dropped_findings".
+# Off (the default): nothing of this; every text and record as before.
+SHARED_PICTURE = {"on": False}
+PICTURE_BOARD = 5            # the board: the top themes
+PICTURE_DRAFT = 6000         # the look's thinking, with the switch on (the operator, ~21:50: "about 6,000 tokens")
+PICTURE_PROPOSALS_MOST = 8   # proposals in one answer, either agent's
+REPORT_FIX_MOST = 2          # corrected reports without a new simulation, in a row, after refusals for the report itself
+PICTURE_KINDS = ("raise", "drop", "edit_finding", "move", "merge", "split", "edit_theme", "rank", "case", "done")
+REFUSAL_KINDS = ("a case still to try", "the report itself")
+SUP_ROOM = {"draft": None}   # the thinking limit of one supervisor request, set around that request only (room()); None: as before
+EVIDENCE_ITEMS = {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["record", "numbers"], "properties": {
+    "record": {"type": "string", "description": "the id of a record of the ledger it rests on: a simulation (S4) or its run (r012), an evidence table (E3), a reading (T7), a check (C2), a ruling (V5)"},
+    "numbers": {"type": "string", "description": "the numbers of that record that matter here, in one line"}}},
+    "description": "the records it rests on, each with the numbers that matter (at least one)"}
+PROPOSAL_ITEM = {"type": "object", "additionalProperties": False, "required": ["kind", "reason", "evidence"], "properties": {
+    "kind": {"type": "string", "enum": list(PICTURE_KINDS), "description": "raise: a new finding (title, text, theme); drop: a finding (finding); edit_finding: a finding's title or text (finding, "
+             "title, text); move: a finding into another theme (finding, theme); merge: two themes or more into one (themes, title, tie); split: a theme into parts (theme, parts); "
+             "edit_theme: a theme's title or tie line (theme, title, tie); rank: the themes' order, the most important first (themes; those not named keep their order after them); "
+             "case: for a theme, the obvious case not yet tried (theme, text); done: a theme is done (theme)"},
+    "finding": {"type": "string", "description": "the finding it concerns (F3): drop, edit_finding, move"},
+    "theme": {"type": "string", "description": "the theme it concerns (TH2): raise, move, split, edit_theme, case, done; new for a new theme (raise, move: with new_theme_title and new_theme_tie)"},
+    "themes": {"type": "array", "items": {"type": "string"}, "description": "merge: the themes merged; rank: the themes in their new order from the top"},
+    "title": {"type": "string", "description": "raise: the finding's title, a few words; edit_finding, edit_theme: the new title, or empty; merge: the merged theme's title"},
+    "text": {"type": "string", "description": "raise: the finding, one sentence: what the results do not yet explain, with its numbers (what, never why); edit_finding: the new text, or empty; "
+             "case: the obvious case not yet tried, from a common-sense view (other values of the setting involved, its extremes, the obvious other cause)"},
+    "tie": {"type": "string", "description": "edit_theme: the new line on what ties its findings together, or empty; merge: the merged theme's line"},
+    "new_theme_title": {"type": "string", "description": "raise or move into a new theme: its title"},
+    "new_theme_tie": {"type": "string", "description": "raise or move into a new theme: the line on what ties its findings together"},
+    "parts": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["findings", "title", "tie"], "properties": {
+        "findings": {"type": "array", "items": {"type": "string"}}, "title": {"type": "string"}, "tie": {"type": "string"}}},
+        "description": "split: the parts, each with its findings (every finding of the theme in exactly one part), its title and its tie line"},
+    "reason": {"type": "string", "description": "why, in one or two sentences"},
+    "evidence": EVIDENCE_ITEMS}}
+ANSWER_ITEM = {"type": "object", "additionalProperties": False, "required": ["proposal", "agree", "reason", "evidence"], "properties": {
+    "proposal": {"type": "string", "description": "the proposal answered, by its id (PP4)"},
+    "agree": {"type": "string", "enum": ["yes", "no"]},
+    "reason": {"type": "string", "description": "no: why not, in one or two sentences; yes: may be empty"},
+    "evidence": {**EVIDENCE_ITEMS, "description": "no: the records it rests on, each with the numbers that matter (at least one); yes: may be empty"}}}
+THEME_DECISION_ITEM = {"type": "object", "additionalProperties": False, "required": ["theme", "action", "reason"], "properties": {
+    "theme": {"type": "string", "description": "a theme on the board that is not done (TH2)"},
+    "action": {"type": "string", "enum": ["now", "later"], "description": "now: this reply's experiment tries its agreed case (with none agreed yet: what you propose for it); later: not in this reply"},
+    "reason": {"type": "string", "description": "later: why not now; now: may be empty"}}}
+PICTURE_FIELDS = {
+    "picture_answers": {"type": "array", "items": ANSWER_ITEM, "description": "one answer for each of the supervisor's proposals that the picture lists for you to answer; empty when none"},
+    "picture_proposals": {"type": "array", "maxItems": PICTURE_PROPOSALS_MOST, "items": PROPOSAL_ITEM, "description": "the changes to the shared picture you propose, at most 8; empty when none"},
+    "board_decisions": {"type": "array", "items": THEME_DECISION_ITEM, "description": "one decision for each theme on the board that is not done; empty when none"}}
+PICTURE_LOOK_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["answers", "proposals"], "properties": {
+    "answers": {"type": "array", "items": ANSWER_ITEM, "description": "one answer for each of the researcher's proposals listed for you to answer; empty when none"},
+    "proposals": {"type": "array", "maxItems": PICTURE_PROPOSALS_MOST, "items": PROPOSAL_ITEM, "description": "the changes you propose to the shared picture, at most 8; empty when it stands"}}}
+PICTURE_TEXT = """
+
+THE SHARED PICTURE. You and the supervisor keep one picture of what the results do not yet explain, together: findings, grouped into themes. A finding is one thing the results do not yet explain. A theme is a group of findings that both of you believe are the same underlying thing; every finding belongs to one theme; no fixed rule decides the grouping. Themes are ranked by how much of the result each concerns; the top ones, at most five, are the board; the others are set aside by name and may come onto the board later. For each theme on the board the two of you agree on the obvious case not yet tried, from a common-sense view (other values of the setting involved, its extremes, the obvious other cause), or agree that it is done. The picture stands at the top of every turn.
+- A change takes effect only when both of you agree. Either of you may propose one (picture_proposals): raise a new finding, drop one, change a finding's title or text, move a finding into another theme, merge or split themes, change a theme's title or its tie line, change the ranking, and for a theme its case not yet tried (case) or that it is done (done). Every proposal carries its reason and its evidence: the records it rests on, by their ids, with the numbers that matter. A proposal that cites a record not in the ledger is not kept. A proposal not agreed leaves things as they were; it may be proposed again with more evidence.
+- The supervisor reviews the whole picture in its look after new results: it answers your proposals and makes its own. Answer each of its proposals in your reply (picture_answers: agree yes or no; a no with its reason and its evidence).
+- You owe decisions only for the themes on the board that are not done (board_decisions): now (this reply's experiment tries the theme's agreed case) or later (with the reason).
+- When both of you agree that every theme on the board is done, you are asked for your final report, and the supervisor is then asked whether it agrees to end. While simulations are left, no report is accepted without its agreement: after a refusal that names a case still to try, a report is given again only after at least one new simulation; after a refusal about the report itself, a corrected report may be given without one, at most twice in a row.
+- Dropped findings stay on record and are listed at the end of the report.
+"""
+PICTURE_LOOK_ASK = ("YOUR REVIEW OF THE SHARED PICTURE (in this look, in place of findings). The picture belongs to you and the researcher together: a theme is a group of "
+                    "findings that both of you believe are the same underlying thing; every finding belongs to one theme; no fixed rule decides the grouping. Themes are ranked "
+                    "by how much of the result each concerns; the top ones, at most five, are the board. For each theme on the board the two of you agree on the obvious case "
+                    "not yet tried, from a common-sense view (other values of the setting involved, its extremes, the obvious other cause), or agree that it is done. A change "
+                    "takes effect only when the other agrees. 1. answers: one for each of the researcher's proposals listed above, by its id: agree yes or no; a no gives its "
+                    "reason and its evidence (the records it rests on, by their ids, with the numbers that matter). 2. proposals: the changes you propose now, from what is known "
+                    "(the results you are asked about included), at most 8: raise a new finding (a measured result that nothing on record explains yet: what, never why), drop "
+                    "one, change a finding's title or text, move a finding into another theme, merge or split themes, change a theme's title or its tie line, change the "
+                    "ranking, and for a theme its case not yet tried (case) or that it is done (done). Each with its reason and its evidence (the records it rests on, by their "
+                    "ids, with the numbers that matter); one that cites a record not in the ledger is not kept. Propose only what changes the picture; leave proposals empty "
+                    "when it stands.")
+AGREE_SCHEMA_PICTURE = {"type": "object", "additionalProperties": False, "required": ["missing", "agree", "refusal"], "properties": {
+    **AGREE_SCHEMA["properties"],
+    "refusal": {"type": "string", "enum": [*REFUSAL_KINDS, "none"], "description": "no: \"a case still to try\" when something must still be run, or \"the report itself\" when every "
+                "theme on the board is done but the report claims something the records do not support; yes: none"}}}
+AGREE_ASK_PICTURE = ("ONE QUESTION: the researcher has given its final report (above), and the session would end with it; {left}. Do you agree that the session ends now "
+                     "(agree: yes or no)? If no, name what is still missing (missing): at most five things, the most important first, each in one plain sentence with the record "
+                     "ids or settings it concerns; and say which kind of no it is (refusal): \"a case still to try\" if something must still be run, or \"the report itself\" if "
+                     "every theme on the board is done but the report claims something the records do not support. If yes, leave missing empty and refusal none.")
+
+
+def _p_new_theme(st, title, tie, at=None):
+    st["nt"] += 1
+    tid = f"TH{st['nt']}"
+    st["themes"][tid] = {"title": _flat(title), "tie": _flat(tie), "findings": [], "case": None, "case_turn": None, "done": False, "done_turn": None, "cases": []}
+    if at is None:
+        st["ranking"].append(tid)
+    else:
+        st["ranking"].insert(at, tid)
+    return tid
+
+
+def _p_gone_if_empty(st, tid):
+    if tid in st["themes"] and not st["themes"][tid]["findings"]:
+        del st["themes"][tid]
+        st["ranking"].remove(tid)
+
+
+def picture_fault(st, c, kinds_of=None):
+    """--shared-picture on: why change c cannot be applied to the picture st, or None. kinds_of (_ref_kinds of the ledger): its evidence is
+    checked too (every record it cites in the ledger, at least one, and a number in one of its lines)."""
+    if not isinstance(c, dict):
+        return "it is not an object"
+    k, T, F = c.get("kind"), st["themes"], st["findings"]
+    g = lambda x: _flat(c.get(x))
+    f, t = g("finding"), g("theme")
+    into = lambda: (None if g("new_theme_title") and g("new_theme_tie") else "a new theme needs new_theme_title and new_theme_tie") if t == "new" else \
+        (None if t in T else f"theme {t or '(none)'} is not in the picture (name one of its themes, or new)")
+    lst = lambda x: [_flat(y) for y in c.get(x) or [] if isinstance(y, str)] if isinstance(c.get(x), list) else []
+    if k not in PICTURE_KINDS:
+        return f"its kind {str(k)[:30]!r} is none of {', '.join(PICTURE_KINDS)}"
+    if k == "raise":
+        why = None if g("title") and g("text") else "a new finding needs its title and its text"
+        why = why or into()
+    elif k in ("drop", "edit_finding", "move"):
+        why = None if f in F else f"finding {f or '(none)'} is not in the picture"
+        if why is None and k == "edit_finding" and not (g("title") or g("text")):
+            why = "it changes nothing (no new title, no new text)"
+        if why is None and k == "move":
+            why = into() or (f"{f} is in {t} already" if F[f]["theme"] == t else None)
+    elif k == "merge":
+        ths = list(dict.fromkeys(lst("themes")))
+        why = ("a merge needs two themes or more" if len(ths) < 2 else
+               f"not in the picture: {', '.join(x for x in ths if x not in T)}" if any(x not in T for x in ths) else
+               None if g("title") and g("tie") else "the merged theme needs its title and its tie line")
+    elif k == "split":
+        parts = [p for p in c.get("parts") or [] if isinstance(p, dict)] if isinstance(c.get("parts"), list) else []
+        got = [_flat(x) for p in parts for x in (p.get("findings") or []) if isinstance(x, str)]
+        why = (f"theme {t or '(none)'} is not in the picture" if t not in T else
+               "a split needs two parts or more" if len(parts) < 2 else
+               f"its parts must hold each finding of {t} exactly once ({', '.join(T[t]['findings'])})" if sorted(got) != sorted(T[t]["findings"]) else
+               None if all(_flat(p.get("title")) and _flat(p.get("tie")) and p.get("findings") for p in parts) else "each part needs its findings, its title and its tie line")
+    elif k == "edit_theme":
+        why = f"theme {t or '(none)'} is not in the picture" if t not in T else None if g("title") or g("tie") else "it changes nothing (no new title, no new tie line)"
+    elif k == "rank":
+        ths = lst("themes")
+        why = ("a ranking names the themes in their new order, each once" if not ths or len(set(ths)) != len(ths) else
+               f"not in the picture: {', '.join(x for x in ths if x not in T)}" if any(x not in T for x in ths) else None)
+    else:   # case, done
+        why = f"theme {t or '(none)'} is not in the picture" if t not in T else "a case needs the case not yet tried (text)" if k == "case" and not g("text") else None
+    if why is None and kinds_of is not None:
+        why = evidence_fault(c.get("evidence"), kinds_of)
+    return why
+
+
+def evidence_fault(ev, kinds_of):
+    """Why evidence (a list of {record, numbers}) is not kept, or None: at least one record, each in the ledger, a number in one of its lines."""
+    kinds, of_run = kinds_of
+    ev = [e for e in ev if isinstance(e, dict)] if isinstance(ev, list) else []
+    recs = [of_run(_flat(e.get("record"))) for e in ev]
+    if not recs:
+        return "it cites no record (evidence: the records it rests on, with the numbers that matter)"
+    if bad := [x or "(empty)" for x in recs if x not in kinds]:
+        return f"it cites records that are not in the ledger: {', '.join(bad)}"
+    if not any(re.search(r"\d", _flat(e.get("numbers"))) for e in ev):
+        return "its evidence states no number"
+    return None
+
+
+def picture_apply(st, c, turn, pid):
+    """--shared-picture on: the agreed change c (proposal pid, agreed in turn) applied to st, which picture_fault has passed: the ids it made."""
+    k, T, F = c["kind"], st["themes"], st["findings"]
+    g = lambda x: _flat(c.get(x))
+    f, t = g("finding"), g("theme")
+    if k == "raise":
+        tid = _p_new_theme(st, c.get("new_theme_title"), c.get("new_theme_tie")) if t == "new" else t
+        st["nf"] += 1
+        fid = f"F{st['nf']}"
+        F[fid] = {"title": g("title"), "text": g("text"), "theme": tid, "turn": turn, "proposal": pid}
+        T[tid]["findings"].append(fid)
+        return {"finding": fid, "theme": tid}
+    if k == "drop":
+        old = F.pop(f)
+        T[old["theme"]]["findings"].remove(f)
+        st["dropped"].append({"finding": f, "title": old["title"], "text": old["text"], "theme": old["theme"], "turn": turn, "proposal": pid})
+        _p_gone_if_empty(st, old["theme"])
+        return {}
+    if k == "edit_finding":
+        F[f].update({x: g(x) for x in ("title", "text") if g(x)})
+        return {}
+    if k == "move":
+        old = F[f]["theme"]
+        tid = _p_new_theme(st, c.get("new_theme_title"), c.get("new_theme_tie")) if t == "new" else t
+        T[old]["findings"].remove(f)
+        T[tid]["findings"].append(f)
+        F[f]["theme"] = tid
+        _p_gone_if_empty(st, old)
+        return {"theme": tid}
+    if k == "merge":
+        order = sorted(dict.fromkeys(_flat(x) for x in c["themes"]), key=st["ranking"].index)
+        tid = _p_new_theme(st, c.get("title"), c.get("tie"), st["ranking"].index(order[0]))
+        for x in order:
+            for y in T[x]["findings"]:
+                F[y]["theme"] = tid
+            T[tid]["findings"] += T[x]["findings"]
+            del T[x]
+            st["ranking"].remove(x)
+        return {"theme": tid}
+    if k == "split":
+        at, made = st["ranking"].index(t), []
+        for i, p in enumerate(c["parts"]):
+            made.append(_p_new_theme(st, p.get("title"), p.get("tie"), at + 1 + i))
+            for y in [_flat(x) for x in p["findings"]]:
+                F[y]["theme"] = made[-1]
+                T[made[-1]]["findings"].append(y)
+        del T[t]
+        st["ranking"].remove(t)
+        return {"themes": made}
+    if k == "edit_theme":
+        T[t].update({x: g(x) for x in ("title", "tie") if g(x)})
+        return {}
+    if k == "rank":
+        first = list(dict.fromkeys(_flat(x) for x in c["themes"]))
+        st["ranking"] = first + [x for x in st["ranking"] if x not in first]
+        return {}
+    if k == "case":
+        T[t].update({"case": g("text"), "case_turn": turn, "done": False, "done_turn": None})
+        T[t]["cases"].append({"case": g("text"), "turn": turn})
+        return {}
+    T[t].update({"done": True, "done_turn": turn})   # done
+    return {}
+
+
+def picture_state(ledger):
+    """--shared-picture on: the picture as both agents have agreed it: each agreed proposal applied, in the order of the answers that agreed."""
+    st = {"findings": {}, "themes": {}, "ranking": [], "dropped": [], "nf": 0, "nt": 0}
+    props = {}
+    for r in ledger:
+        if r["type"] == "proposal":
+            props[r["id"]] = r
+        elif r["type"] == "proposal_answer" and r["body"].get("applied") and r["body"].get("for") in props:
+            picture_apply(st, props[r["body"]["for"]]["body"]["change"], r["turn"], r["body"]["for"])
+    return st
+
+
+def open_proposals(ledger):
+    """--shared-picture on: the proposals no answer has been kept for yet, in their order."""
+    answered = {r["body"].get("for") for r in ledger if r["type"] == "proposal_answer"}
+    return [r for r in ledger if r["type"] == "proposal" and r["id"] not in answered]
+
+
+def picture_board(st):
+    return [t for t in st["ranking"] if t in st["themes"]][:PICTURE_BOARD]
+
+
+def picture_all_done(st):
+    """Every theme on the board done, as both agreed (an empty board is not: it ends nothing)."""
+    board = picture_board(st)
+    return bool(board) and all(st["themes"][t]["done"] for t in board)
+
+
+def change_text(c):
+    """A change in words, for both agents' texts and the records."""
+    g = lambda x: _flat(c.get(x))
+    names = lambda x: ", ".join(_flat(y) for y in c.get(x) or [] if isinstance(y, str)) if isinstance(c.get(x), list) else ""
+    into = lambda: f"a new theme \"{g('new_theme_title')}\" ({g('new_theme_tie')})" if g("theme") == "new" else g("theme")
+    k = c.get("kind")
+    if k == "raise":
+        return f"raise a finding \"{g('title')}\": {g('text')}; into {into()}"
+    if k == "drop":
+        return f"drop {g('finding')}"
+    if k in ("edit_finding", "edit_theme"):
+        what = g("finding") if k == "edit_finding" else g("theme")
+        parts = [f"title \"{g('title')}\""] if g("title") else []
+        parts += [f"text: {g('text')}"] if k == "edit_finding" and g("text") else [f"tie: {g('tie')}"] if k == "edit_theme" and g("tie") else []
+        return f"change {what}: " + "; ".join(parts)
+    if k == "move":
+        return f"move {g('finding')} into {into()}"
+    if k == "merge":
+        return f"merge {names('themes')} into \"{g('title')}\" ({g('tie')})"
+    if k == "split":
+        ps = [p for p in c.get("parts") or [] if isinstance(p, dict)] if isinstance(c.get("parts"), list) else []
+        return f"split {g('theme')} into " + "; ".join(f"\"{_flat(p.get('title'))}\" ({', '.join(_flat(x) for x in p.get('findings') or [] if isinstance(x, str))})" for p in ps)
+    if k == "rank":
+        return f"rank the themes: {names('themes')} first, in that order"
+    if k == "case":
+        return f"for {g('theme')}, the case not yet tried: {g('text')}"
+    if k == "done":
+        return f"{g('theme')} is done"
+    return str(k)
+
+
+def evidence_text(ev):
+    return "; ".join(f"{_flat(e.get('record'))}: {_flat(e.get('numbers'))}" for e in ev or [] if isinstance(e, dict)) or "none"
+
+
+def picture_text(st):
+    """The shared picture in words: the board (each theme with its findings, its agreed case or done mark, the cases agreed before), the themes set
+    aside, the dropped findings."""
+    T, F = st["themes"], st["findings"]
+    board = picture_board(st)
+    rest = [t for t in st["ranking"] if t in T and t not in board]
+
+    def theme(t, i):
+        x = T[t]
+        state = (f"DONE (agreed in turn {x['done_turn']})" if x["done"] else
+                 f"the case not yet tried (agreed in turn {x['case_turn']}): {x['case']}" if x["case"] else "no case agreed yet")
+        before = [c["case"] for c in x["cases"]] if x["done"] else [c["case"] for c in x["cases"][:-1]]
+        return (f"  {i}. [{t}] {x['title']}: {x['tie']}\n" + "\n".join(f"     {y} {F[y]['title']}: {F[y]['text']}" for y in x["findings"])
+                + f"\n     {state}" + (f"\n     cases agreed before: {'; '.join(before)}" if before else ""))
+    lines = ["BOARD (the top themes, at most five, by how much of the result each concerns):"] + ([theme(t, i) for i, t in enumerate(board, 1)] or ["  (empty: no finding agreed yet)"])
+    if rest:
+        lines += ["SET ASIDE (by rank; each may come onto the board later):"] + [f"  [{t}] {T[t]['title']}: " + ", ".join(y + " " + F[y]["title"] for y in T[t]["findings"]) for t in rest]
+    if st["dropped"]:
+        lines += ["DROPPED FINDINGS (on record; listed at the end of the report):"] + [f"  {d['finding']} {d['title']} (dropped in turn {d['turn']})" for d in st["dropped"]]
+    return "\n".join(lines)
+
+
+def shared_block(ledger, turn, mode):
+    """--shared-picture on: what stands at the top of each turn's text in the findings' place: the picture, the supervisor's proposals to answer,
+    its answers to the researcher's proposals from its last look, the researcher's proposals it has not answered yet, and what is asked."""
+    st = picture_state(ledger)
+    opn = open_proposals(ledger)
+    theirs, mine = [r for r in opn if r.get("by") == "supervisor"], [r for r in opn if r.get("by") == "model"]
+    last = max((r["turn"] for r in ledger if r["type"] == "picture_look"), default=None)
+    got = [r for r in ledger if r["type"] == "proposal_answer" and r.get("by") == "supervisor" and r["turn"] == last] if last is not None else []
+    text = ("THE SHARED PICTURE (yours and the supervisor's: what the results do not yet explain, findings grouped into themes; a change takes effect only when both "
+            "of you agree):\n" + picture_text(st) + "\n")
+    if theirs:
+        text += ("THE SUPERVISOR'S PROPOSALS, FOR YOU TO ANSWER (picture_answers: one for each, by its id; agree yes or no, a no with its reason and its evidence):\n"
+                 + "\n".join(f"  [{r['id']}] {r['body']['text']}. Reason: {r['body']['reason']} Evidence: {evidence_text(r['body']['evidence'])}" for r in theirs) + "\n")
+    if got:
+        text += "THE SUPERVISOR'S ANSWERS TO YOUR PROPOSALS, in its last look:\n" + "\n".join(f"  [{r['body']['for']}] {r['body']['text']}" for r in got) + "\n"
+    if mine:
+        text += "YOUR PROPOSALS WAITING FOR THE SUPERVISOR'S ANSWER: " + ", ".join(r["id"] for r in mine) + "\n"
+    owed = [t for t in picture_board(st) if not st["themes"][t]["done"]]
+    if mode in ("budget", "report"):
+        ask = "THIS IS THE LAST TURN: only the final report is asked; the picture stands as it is."
+    elif picture_all_done(st):
+        ask = ("EVERY THEME ON THE BOARD IS DONE, as both of you agreed: give your final report (report) in this turn. The supervisor is then asked whether it agrees "
+               "to end with it.")
+    else:
+        ask = ((f"Give one decision (board_decisions) for each theme on the board that is not done: {', '.join(owed)}. " if owed else "")
+               + "A result that is not explained and not in the picture: propose it (picture_proposals, kind raise).")
+    return text + ask + "\n\n"
+
+
+def take_answers(ledger, turn, items, by):
+    """--shared-picture on: answers (by: model, the researcher's; supervisor) to the other agent's open proposals. A yes applies the change (when it
+    still can be applied); a no is kept with its reason and its evidence. An answer to no open proposal of the other agent, or a no without its
+    reason or evidence in the ledger, is left out with a note (the proposal stays open). The ids of the records made."""
+    other = "supervisor" if by == "model" else "model"
+    who = "the researcher" if by == "model" else "the supervisor"
+    opn = {r["id"]: r for r in open_proposals(ledger) if r.get("by") == other}
+    kinds_of, out = _ref_kinds(ledger), []
+    for a in items if isinstance(items, list) else []:
+        if not isinstance(a, dict):
+            continue
+        pid, agree = _flat(a.get("proposal")), _flat(a.get("agree")).lower()
+        ev = [{"record": _flat(e.get("record")), "numbers": _flat(e.get("numbers"))} for e in a.get("evidence") or [] if isinstance(e, dict)] if isinstance(a.get("evidence"), list) else []
+        why = (f"{pid or '(no id)'} is not an open proposal of the {'supervisor' if by == 'model' else 'researcher'}" if pid not in opn else
+               "agree is neither yes nor no" if agree not in ("yes", "no") else
+               "a no gives its reason" if agree == "no" and not _flat(a.get("reason")) else
+               evidence_fault(ev, kinds_of) if agree == "no" else None)
+        if why:
+            append(ledger, turn, "note", pid if pid in opn else None, {"text": f"an answer of {who} to a proposal was left out: {why}" + (" (the proposal stays open)" if pid in opn else "")})
+            continue
+        body = {"for": pid, "agree": agree, "reason": _flat(a.get("reason")), "evidence": ev}
+        if agree == "yes":
+            st = picture_state(ledger)
+            fault = picture_fault(st, opn[pid]["body"]["change"])
+            if fault:
+                body.update({"applied": False, "not_applied": fault, "text": f"agreed, but it could not be applied any more: {fault}"})
+            else:
+                made = picture_apply(st, opn[pid]["body"]["change"], turn, pid)
+                body.update({"applied": True, "made": made, "text": "agreed" + (": " + ", ".join(f"{k} {v if isinstance(v, str) else ', '.join(v)}" for k, v in made.items()) if made else "")})
+        else:
+            body.update({"applied": False, "text": f"refused. Reason: {body['reason']} Evidence: {evidence_text(ev)}"})
+        out.append(append(ledger, turn, "proposal_answer", pid, body, by=by))
+        del opn[pid]
+    return out
+
+
+def take_proposals(ledger, turn, items, by):
+    """--shared-picture on: proposals (by: model, supervisor) kept when they can be applied to the picture as it stands and their evidence holds;
+    each other one is left out with a note. The ids of the records made."""
+    who = "the researcher" if by == "model" else "the supervisor"
+    items = [c for c in items if isinstance(c, dict)] if isinstance(items, list) else []
+    st, kinds_of, out = picture_state(ledger), _ref_kinds(ledger), []
+    if len(items) > PICTURE_PROPOSALS_MOST:
+        append(ledger, turn, "note", None, {"text": f"{who} made {len(items)} proposals; the first {PICTURE_PROPOSALS_MOST} were taken"})
+    for c in items[:PICTURE_PROPOSALS_MOST]:
+        why = picture_fault(st, c, kinds_of)
+        change = {k: c[k] for k in PROPOSAL_ITEM["properties"] if k not in ("reason", "evidence") and c.get(k) not in (None, "", [])}
+        if why:
+            append(ledger, turn, "note", None, {"text": f"a proposal of {who} was not kept ({_cut(change_text(change), 200)}): {why}"})
+            continue
+        ev = [{"record": _flat(e.get("record")), "numbers": _flat(e.get("numbers"))} for e in c.get("evidence") if isinstance(e, dict)]
+        out.append(append(ledger, turn, "proposal", None, {"change": change, "reason": _flat(c.get("reason")), "evidence": ev, "text": change_text(change)}, by=by))
+    return out
+
+
+def settle_picture(got, ledger, turn, goes_on=False):
+    """--shared-picture on: the researcher's part of the picture in one reply: its answers to the supervisor's proposals (a yes applies the change), its
+    own proposals (the supervisor answers them in its next look) and its decisions for the board's themes not done (as the board stood when the turn
+    began); one owed and not given is asked for again in the next turn, with a note."""
+    if not (SHARED_PICTURE["on"] and isinstance(got, dict)):
+        return
+    st0 = picture_state([r for r in ledger if r["turn"] < turn or r["type"] not in ("proposal_answer", "proposal")])
+    owed = [t for t in picture_board(st0) if not st0["themes"][t]["done"]]
+    take_answers(ledger, turn, got.get("picture_answers"), "model")
+    take_proposals(ledger, turn, got.get("picture_proposals"), "model")
+    done = {r["body"]["theme"] for r in ledger if r["type"] == "theme_decision" and r["turn"] == turn}
+    for d in got.get("board_decisions") or [] if isinstance(got.get("board_decisions"), list) else []:
+        if not isinstance(d, dict):
+            continue
+        t, act = _flat(d.get("theme")), _flat(d.get("action")).lower()
+        why = (f"{t or '(no id)'} is not a theme on the board that is not done ({', '.join(owed) or 'none'})" if t not in owed else f"{t} has its decision in this turn already" if t in done else
+               "its action is neither now nor later" if act not in ("now", "later") else "later needs its reason" if act == "later" and not _flat(d.get("reason")) else None)
+        if why:
+            _note(ledger, turn, "board_decisions", why)
+            continue
+        done.add(t)
+        append(ledger, turn, "theme_decision", None, {"theme": t, "action": act, "reason": _flat(d.get("reason"))})
+    if not goes_on and (left := [t for t in owed if t not in done]):   # goes_on: the same turn goes on, and its next reply may still give them
+        _note(ledger, turn, "board_decisions", f"no decision for {', '.join(left)}, on the board and not done: asked for again in the next turn", refused=False)
+
+
+def picture_look(model, brief, then, xids, ledger, also=None, ask_fn=None):
+    """--shared-picture on: the supervisor's look after new results (xids: the experiments it is asked about; none: a look after a reply that left
+    proposals and brought no new results), as its review of the shared picture, its thinking to PICTURE_DRAFT tokens: (its answer, what it was shown).
+    then: the ledger as the look shows it (sup_findings_of's); ledger: the whole one, for the picture's records."""
+    seen = set()
+    st, opn = picture_state(ledger), open_proposals(ledger)
+    theirs, mine = [r for r in opn if r.get("by") == "model"], [r for r in opn if r.get("by") == "supervisor"]
+    last = max((r["turn"] for r in ledger if r["type"] == "picture_look"), default=-1)
+    props = {r["id"]: r for r in ledger if r["type"] == "proposal"}
+    answered = [r for r in ledger if r["type"] == "proposal_answer" and r.get("by") == "model" and r["turn"] > last]
+    results = ((f"THE RESULTS YOU ARE ASKED ABOUT ({', '.join(xids)}); the researcher has seen them and has replied:\n" + "\n".join(_measured(then, x, pictures=True, seen=seen) for x in xids)
+                + f"\n\nWHAT ELSE HAD BEEN MEASURED:\n{_measured([r for r in then if not (r['type'] == 'evidence' and r['body']['experiment'] in xids)])}") if xids else
+               f"WHAT HAS BEEN MEASURED (no new results since your last look):\n{_measured(then)}")
+    user = (_system_for_supervisor(brief) + "\n" + results + f"\n\nEVERY READING OF THE SESSION:\n{_looked(then)}\n\n"
+            + guesses_text(then).replace(" (a competing cause may already be one of them)", "")
+            + "THE SHARED PICTURE, as you and the researcher have agreed it so far:\n" + picture_text(st) + "\n\n"
+            + ("THE RESEARCHER'S PROPOSALS, FOR YOU TO ANSWER (answers: one for each, by its id):\n" + "\n".join(
+                f"  [{r['id']}] {r['body']['text']}. Reason: {r['body']['reason']} Evidence: {evidence_text(r['body']['evidence'])}" for r in theirs) + "\n\n" if theirs else
+               "THE RESEARCHER'S PROPOSALS: none to answer.\n\n")
+            + ("YOUR PROPOSALS, AS THE RESEARCHER ANSWERED THEM since your last look:\n" + "\n".join(
+                f"  [{r['body']['for']}] {props[r['body']['for']]['body']['text'] if r['body']['for'] in props else ''}: {r['body']['text']}" for r in answered) + "\n\n" if answered else "")
+            + ("YOUR PROPOSALS NOT ANSWERED YET: " + "; ".join(f"[{r['id']}] {r['body']['text']}" for r in mine) + "\n\n" if mine else "")
+            + PICTURE_LOOK_ASK)
+    schema = PICTURE_LOOK_SCHEMA
+    if also is not None:   # --shown-by-reading or --run-start on: the claims (and the parks), in this same call, as sup_findings_of asks them
+        text, extra = also
+        user += "\n\n" + text
+        schema = {**schema, "required": [*schema["required"], *extra], "properties": {**schema["properties"], **extra}}
+    SUP_ROOM["draft"] = PICTURE_DRAFT
+    try:
+        d = (ask_fn or supervise)(model, user, schema)
+    finally:
+        SUP_ROOM["draft"] = None
+    return d, user
+
+
+def take_picture_look(ledger, turn, d, parent):
+    """--shared-picture on: the look's answers and proposals taken; a record of the look (picture_look) with what it made. Its id."""
+    a = take_answers(ledger, turn, d.get("answers") if isinstance(d, dict) else None, "supervisor")
+    p = take_proposals(ledger, turn, d.get("proposals") if isinstance(d, dict) else None, "supervisor")
+    left = [r["id"] for r in open_proposals(ledger) if r.get("by") == "model"]
+    return append(ledger, turn, "picture_look", parent, {"answers": a, "proposals": p, "unanswered": left}, by="supervisor")
+
+
+def picture_in_report(ledger):
+    """--shared-picture on: what the final report gets: the picture (the board, the themes set aside, whether every board theme was agreed done) and,
+    at its end, the dropped findings."""
+    st = picture_state(ledger)
+    T, F = st["themes"], st["findings"]
+    board = picture_board(st)
+    theme = lambda t: {"theme": t, "title": T[t]["title"], "tie": T[t]["tie"], "findings": [{"finding": y, "title": F[y]["title"], "text": F[y]["text"]} for y in T[t]["findings"]],
+                       "done": T[t]["done"], "case": T[t]["case"], "cases_agreed": [c["case"] for c in T[t]["cases"]]}
+    return {"picture": {"board": [theme(t) for t in board], "set_aside": [theme(t) for t in st["ranking"] if t in T and t not in board], "all_done": picture_all_done(st)},
+            "dropped_findings": [{k: d[k] for k in ("finding", "title", "text", "turn")} for d in st["dropped"]]}
+
+
+def report_waits(ledger, sims):
+    """--shared-picture on, while simulations are left: why the next report must wait for a new simulation, or None. After a refusal that names a
+    case still to try: until one has run. After refusals for the report itself only: REPORT_FIX_MOST corrected reports without one, in a row."""
+    since = [r for r in ledger if r["type"] == "agreement" and r["body"].get("outcome") == "refused" and r["body"].get("sims_at") == sims]
+    case = [r["id"] for r in since if r["body"].get("refusal") == REFUSAL_KINDS[0]]
+    if case:
+        return (f"the report is held back: the supervisor's refusal ({case[-1]}) names a case still to try, and no simulation has run since. Run at least one new "
+                "simulation before giving the report again")
+    if len(since) > REPORT_FIX_MOST:
+        return (f"the report is held back: it was refused {len(since)} times in a row for the report itself, with no new simulation between. Run at least one new "
+                "simulation before giving it again")
+    return None
+
+
+def refusal_of(d, said):
+    """--shared-picture on: the kind of a no (REFUSAL_KINDS); ValueError for a no that names none; None for a yes."""
+    if said != "no":
+        return None
+    k = _flat(d.get("refusal") if isinstance(d, dict) else "").lower()
+    if k not in REFUSAL_KINDS:
+        raise ValueError(f"a no whose refusal is {k[:40]!r}, neither {REFUSAL_KINDS[0]!r} nor {REFUSAL_KINDS[1]!r}")
+    return k
+
+
+def picture_context(ledger, brief):
+    """--shared-picture on: what the agreement question shows the supervisor in place of the four lists: the system, what has been measured, the
+    ideas with their standing, and the shared picture (its themes, the cases agreed, the done marks)."""
+    return (_system_for_supervisor(brief) + f"\nWHAT HAS BEEN MEASURED:\n{_measured(ledger)}\n\nTHE IDEAS SO FAR, with their standing:\n"
+            + ("\n".join(f"  [{i['id']}] {_cut(i['says'], 300)}" for i in idea_list(ledger)) or "  none")
+            + "\n\nTHE SHARED PICTURE, as you and the researcher agreed it:\n" + picture_text(picture_state(ledger)))
+
+
+def picture_texts(system, schema):
+    """--shared-picture on: the instructions with the picture's section in place of the findings' one, and the answer format with the picture's fields
+    in place of findings and decisions (before the report). Last, on the assembled texts; a session does not start when the section is not found once."""
+    head, tail = "\n\nFINDINGS. A finding is one thing the results do not yet explain.", "with its id (F3: ...).\n"
+    a, b = system.find(head), system.find(tail)
+    if system.count(head) != 1 or system.count(tail) != 1 or b < a:
+        raise ValueError("--shared-picture on: the findings' section of the instructions is not found once")
+    system = system[:a] + PICTURE_TEXT + system[b + len(tail):]
+    out = {}
+    for k, v in schema["properties"].items():
+        if k in ("findings", "decisions"):
+            continue
+        if k == "report":
+            out.update(PICTURE_FIELDS)
+        out[k] = v
+    for k, v in PICTURE_FIELDS.items():
+        out.setdefault(k, v)
+    req = [k for k in schema.get("required") or [] if k not in ("findings", "decisions")]
+    return system, {**schema, "properties": out, "required": req + [k for k in PICTURE_FIELDS if k not in req]}
+
+
 # The supervisor's findings (the arm "supervised"): when it rules on a test, and after the baseline and each explore experiment, where results come in
 # without a ruling. What is unexplained, never why. One is kept only if every id it cites is in the ledger and its text holds a measured number.
 SUP_FINDINGS_ASK = ("FINDINGS (findings, at most 2, or none): a measured result in what you are shown that nothing on record explains yet. State WHAT is "
@@ -5774,6 +6322,8 @@ def sup_findings_of(model, brief, ledger, xid, ask_fn=None, also=None):
 
 def take_sup_findings(ledger, turn, items, parent):
     """The supervisor's findings that cite records of the ledger and state a measured number; each other one is dropped with a note. Their ids."""
+    if SHARED_PICTURE["on"]:   # --shared-picture on: a finding comes into the picture only as a proposal both agree to
+        return []
     kinds, of_run = _ref_kinds(ledger)
     out = []
     for f in list(items or [])[:sup_findings_now()[2]]:   # --findings-all on: none is cut (a ruling's own format, in a session with rivals, still caps them)
@@ -7108,6 +7658,8 @@ def built_texts(schema, system, brief, arm, competitors, short, rival=True):
         system = TREE_ITEM_AT.sub(lambda _m: item, system)
     if TRIM["on"] and arm == "supervised" and not rival:   # --trim on (2026-12-13): last, on the assembled instructions
         system = trimmed(system)
+    if SHARED_PICTURE["on"] and arm == "supervised":   # --shared-picture on: the picture's section and fields in place of the findings' ones
+        system, schema = picture_texts(system, schema)
     return schema, system
 
 
@@ -7197,6 +7749,11 @@ def main():
                     "it, checked by the supervisor), another older record as one line with its outcome or nothing; findings, ideas, hypotheses and drops stay in full; "
                     "nothing is shortened before the researcher has answered with it in view; a request over 99,072 tokens has its oldest records shortened, with a "
                     "note; detail(run_id) brings a run back in full for one turn. Default off. A session that is continued keeps its own")
+    ap.add_argument("--shared-picture", choices=["on", "off"], help="a new session with --both-agree on (the operator, 2027-01-01): on: both agents keep one picture "
+                    "of what the results do not yet explain, findings grouped into themes, the top five the board; either may propose a change, with its reason and "
+                    "its evidence, and it takes effect only when the other agrees; the supervisor's look after new results is its review of the picture (thinking "
+                    "to 6,000 tokens); the researcher owes decisions only for the board's themes; when both agree every board theme is done it is asked for its "
+                    "report; while simulations are left no report is accepted without the supervisor's agreement. Default off. A session that is continued keeps its own")
     ap.add_argument("--findings-all", choices=["on", "off"], help="a new session (the operator, 2026-12-13): on: the supervisor's looks raise as many findings as it "
                     "sees, the most important first (the one that concerns the largest part of the result on top), and the researcher is shown them in that order; "
                     "off: at most 2 a look, as before. Default off. A session that is continued keeps its own")
@@ -7415,6 +7972,15 @@ def main():
         (tools.SESSION / "runs").rmdir()
         tools.SESSION.rmdir()
         ap.error("--both-agree on is for the arm supervised with --ideas on and an RDMA brief (its lists read the ideas, the probe's readings and the settings' ranges)")
+    # --shared-picture (2027-01-01): a new session takes it; a continued one keeps its own
+    kept_sp = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("shared_picture", False)) if was else None
+    if was and a.shared_picture and (a.shared_picture == "on") != kept_sp:
+        ap.error(f"session {SID} works with --shared-picture {'on' if kept_sp else 'off'}, not {a.shared_picture}")
+    SHARED_PICTURE["on"] = kept_sp if was else a.shared_picture == "on"
+    if SHARED_PICTURE["on"] and not was and not BOTH_AGREE["on"]:   # a new session: no empty folder is left behind
+        (tools.SESSION / "runs").rmdir()
+        tools.SESSION.rmdir()
+        ap.error("--shared-picture on needs --both-agree on (its end is both-agree's question)")
     # the compact record (2026-12-31): a new session takes --compact-record; a continued one keeps its own
     kept_cr = bool(json.loads((tools.SESSION / "session.json").read_text()).get("flags", {}).get("compact_record", False)) if was else None
     if was and a.compact_record and (a.compact_record == "on") != kept_cr:
@@ -7753,7 +8319,7 @@ def main():
         meta.write_text(json.dumps({"id": SID, "brief": brief["id"], "model": model, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                     "models": {"researcher": res_rec, **({"judge": dict(res_rec)} if arm == "hypotheses" and a.judge == "on" else {}),
                                                **({"supervisor": {"model": SUP["model"], "server": SERVERS[SUP["server"]], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), **({"temperature": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {})}} if arm == "supervised" else {})},
-                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"shown_same_answer": True} if SHOWN_SAME["on"] else {}), **({"keep_open": True} if KEEP_OPEN["on"] else {}), **({"evidence_checks": True} if EVIDENCE_CHECKS["on"] else {}), **({"run_labels": True} if RUN_LABELS["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"close_part": True} if CLOSE_PART["on"] else {}), **({"both_agree": True} if BOTH_AGREE["on"] else {}), **({"compact_record": True} if COMPACT["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"prediction_source": True} if PRED_SOURCE["on"] else {}), **({"number_context": True} if NUMBER_CONTEXT["on"] else {}), **({"untested_label": True} if UNTESTED_LABEL["on"] else {}), **({"report_lines": True} if REPORT_LINES["on"] else {}), **({"untested_list": True} if UNTESTED_LIST["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"instrument_example": True} if example_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}), **({"idle_note": True} if IDLE_NOTE["on"] else {}), **({"not_yet_run": True} if NOT_RUN["on"] else {}), **({"gap_limit": True} if GAP_LIMIT["on"] else {}),
+                                    "flags": {"budget": a.budget, "draft": a.draft, "max_tokens": a.max_tokens, **({"draft_tokens": draft_tokens(a.max_tokens)} if a.draft == "on" else {}), "room": "told in every request; the harness ends a thinking at its limit and asks for the answer (2026-12-08)", "temperature": a.temperature, "baseline": a.baseline, "judge": a.judge if arm == "hypotheses" else "off", **({"arm": arm} if arm != "hypotheses" else {"format": "short"} if short else {}), **({"competitors": True} if competitors else {}), **({"notebook": "on"} if notebook else {}), **({"no_rival": True} if no_rival else {}), **({"ideas": True} if ideas else {}), **({"look_for": True} if look_for else {}), **({"test_look": True} if test_look_on else {}), **({"shown_by_reading": True} if shown_on else {}), **({"run_start": True} if RUN_START["on"] else {}), **({"findings_all": True} if FINDINGS_ALL["on"] else {}), **({"ground_restated": True} if GROUND_RESTATED["on"] else {}), **({"findings_first": True} if FINDINGS_FIRST["on"] else {}), **({"shown_same_answer": True} if SHOWN_SAME["on"] else {}), **({"keep_open": True} if KEEP_OPEN["on"] else {}), **({"evidence_checks": True} if EVIDENCE_CHECKS["on"] else {}), **({"run_labels": True} if RUN_LABELS["on"] else {}), **({"close_by_idea": True} if CLOSE_BY_IDEA["on"] else {}), **({"close_part": True} if CLOSE_PART["on"] else {}), **({"both_agree": True} if BOTH_AGREE["on"] else {}), **({"compact_record": True} if COMPACT["on"] else {}), **({"shared_picture": True} if SHARED_PICTURE["on"] else {}), **({"trim": True} if TRIM["on"] else {}), **({"one_name": True} if ONE_NAME["on"] else {}), **({"report_tree": True} if REPORT_TREE["on"] else {}), **({"prediction_source": True} if PRED_SOURCE["on"] else {}), **({"number_context": True} if NUMBER_CONTEXT["on"] else {}), **({"untested_label": True} if UNTESTED_LABEL["on"] else {}), **({"report_lines": True} if REPORT_LINES["on"] else {}), **({"untested_list": True} if UNTESTED_LIST["on"] else {}), **({"records": True} if records_on else {}), **({"instruments": True} if instruments_on else {}), **({"instrument_example": True} if example_on else {}), **({"change_fixed": True, "fixed_open": FIXED["open"]} if change_fixed else {}), **({"picture": True} if pictures else {}), **({"idle_note": True} if IDLE_NOTE["on"] else {}), **({"not_yet_run": True} if NOT_RUN["on"] else {}), **({"gap_limit": True} if GAP_LIMIT["on"] else {}),
                                               "researcher": {"model": RES["model"], "server_id": RES["server"], **({"providers": RES["providers"], "draft_rule": "on OpenRouter the harness ends the draft at draft_tokens, as the model server does"} if RES["server"] == "openrouter" else {}), **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature: the flag temperature is not sent"} if not RES["takes_temperature"] else {})},
                                               **({"supervisor": {"model": SUP["model"], "server_id": SUP["server"], **({"providers": SUP["providers"]} if SUP["server"] == "openrouter" else {}), "temperature": 0 if SUP["takes_temperature"] else None, **({"takes_temperature": False, "temperature_rule": "its own: none of its providers takes a temperature"} if not SUP["takes_temperature"] else {}), **({"max_tokens": remote_room(9000)[0], "draft_tokens": REMOTE_DRAFT, "follow_up_tokens": remote_room(AGAIN_TOKENS)[0], "draft_rule": f"on OpenRouter the draft may run to {REMOTE_DRAFT} tokens; the answer keeps the room it has on the model server"} if SUP["server"] == "openrouter" else {"max_tokens": 9000, "draft_tokens": draft_tokens(9000, True), "follow_up_tokens": AGAIN_TOKENS}), "questions": ("follows, honest, consistent" if no_rival else "follows, honest, consistent, correct") if competitors else "rival and defect", **({"rulings": "none: the harness rules from the checks (the no-rival mode)"} if no_rival else {}), "first_review": "one request for the new guesses and tests of a reply" if BATCH_FIRST else "one request each", "sees": "the brief's description, the guess, the hypothesis, the decision rules, the planned simulations, the measured numbers; not the researcher's observations or reasons"}} if arm == "supervised" else {})}, "given": brief, "prompt": system}, indent=1) + "\n")
     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)
@@ -8108,32 +8674,49 @@ def main():
         """--both-agree on (b): the supervisor asked whether it agrees to end with this report. Returns the report (accepted) or None (held back)."""
         left = max(0, budget - sims)
         held = sum(1 for r in ledger if r["type"] == "agreement" and r["body"].get("outcome") == "refused")
-        user_a, d, said, lines, err = None, None, None, [], None
+        if SHARED_PICTURE["on"] and left > 0 and mode is None and (wait := report_waits(ledger, sims)):   # --shared-picture on: the held reports' guard
+            _note(ledger, turn, "report", wait)
+            return None
+        user_a, d, said, lines, err, kind = None, None, None, [], None, None
         try:
             user_a, _data = agree_request(ledger, brief, report, left, budget)
             stage("agree_to_end")
-            d = supervise(model, user_a, AGREE_SCHEMA, AGREE_TOKENS)
+            d = supervise(model, user_a, AGREE_SCHEMA_PICTURE if SHARED_PICTURE["on"] else AGREE_SCHEMA, AGREE_TOKENS)
             said, lines = agree_of(d)
+            kind = refusal_of(d, said) if SHARED_PICTURE["on"] else None   # --shared-picture on: a no says which kind it is
         except Exception as e:   # an answer that cannot be used holds nothing back: the report is accepted, not agreed
             err = f"{type(e).__name__}: {_cut(str(e), 300)}"
             if isinstance(d, dict):   # an answer that could not be used (a no that names nothing, an agree that is neither): what it said is kept
                 said = _flat(d.get("agree")).lower() if _flat(d.get("agree")).lower() in ("yes", "no") else None
                 lines = [x for x in (_flat(x) for x in d.get("missing") or [] if isinstance(x, str)) if x][:AGREE_LINES] if isinstance(d.get("missing"), list) else []
         hold = err is None and said == "no" and left > 0 and mode is None and held < AGREE_REFUSALS
+        if SHARED_PICTURE["on"]:   # while simulations are left, no report without the supervisor's agreement; an answer that cannot be used counts as a no for the report itself
+            hold, kind = left > 0 and mode is None and (err is not None or said == "no"), kind if err is None else REFUSAL_KINDS[1]
         why = (f"its answer could not be used ({err})" if err else
                "" if said == "yes" or hold else
                "it said no, and no simulation was left" if left == 0 else
                "it said no in a last turn, which takes only the final report" if mode is not None else
                f"it said no after the report had been held back {held} times, the most a session allows")
-        text = (f"the supervisor does not agree to end with this report ({left} of {budget} simulations left): it is held back ({held + 1} of at most {AGREE_REFUSALS})" if hold else
+        text = ((f"the supervisor does not agree to end with this report ({left} of {budget} simulations left): it is held back ({kind})" if err is None else
+                 f"the supervisor's answer could not be used ({err}): the report is held back ({kind})") if hold and SHARED_PICTURE["on"] else
+                f"the supervisor does not agree to end with this report ({left} of {budget} simulations left): it is held back ({held + 1} of at most {AGREE_REFUSALS})" if hold else
                 "the supervisor agrees to end with this report" if said == "yes" and err is None else f"the report is accepted without the supervisor's agreement: {why}")
         gid = append(ledger, turn, "agreement", parent, {"agree": said, "usable": err is None, "missing": lines, "left": left, "of": budget, "outcome": "refused" if hold else "accepted",
                                                          **({"held_back": held + 1} if hold else {}), **({"why": why} if why else {}), **({"error": err} if err else {}),
+                                                         **({"refusal": kind, "sims_at": sims} if SHARED_PICTURE["on"] else {}),
                                                          "text": text + ("; what it says is still missing: " + " ".join(f"{k}. {x}" for k, x in enumerate(lines, 1)) if lines else "")},
                      by="supervisor" if d is not None else "harness")
         sup_log(gid, "agree_to_end", user_a, d if d is not None else {"error": err})
         if not hold:
             return report
+        if SHARED_PICTURE["on"]:   # what the researcher is told, with the rule for its next report
+            _note(ledger, turn, "report", ("the report is held back: the supervisor does not agree to end yet" if err is None else
+                                           f"the report is held back: the supervisor's answer could not be used ({err}), and while simulations are left no report is accepted without its agreement")
+                  + (". What it says is still missing, the most important first: " + " ".join(f"{k}. {x}" for k, x in enumerate(lines, 1)) if lines else "")
+                  + f". {left} simulation{'s are' if left != 1 else ' is'} left. "
+                  + ("Run at least one new simulation on what it names before giving the report again" if kind == REFUSAL_KINDS[0] else
+                     f"You may give a corrected report without a new simulation, at most {REPORT_FIX_MOST} times in a row; after that the next report waits for a new simulation"))
+            return None
         _note(ledger, turn, "report", "the report is held back: the supervisor does not agree to end yet. What it says is still missing, the most important first: "
               + " ".join(f"{k}. {x}" for k, x in enumerate(lines, 1)) + f" {left} simulation{'s are' if left != 1 else ' is'} left. Work on what is missing, then give the report again")
         return None
@@ -8206,7 +8789,7 @@ def main():
                 rule_missing()   # a checked hypothesis whose ruling could not be read: asked for once more, before the researcher's reply (s053, 2026-11-22)
                 if len(ledger) > n_was:   # what it added is in this turn's ledger text (the coherence audit, 2026-11-22: the text was rendered before it)
                     text = render(ledger, readings=True, rethinks=False, supervised=True) if not COMPACT["on"] else compact_render(ledger, turn)
-            if BOTH_AGREE["on"] and not staying and mode is None and 0 < budget - sims <= AGREE_LEFT and not any(r["type"] == "still_missing" for r in ledger):
+            if BOTH_AGREE["on"] and not SHARED_PICTURE["on"] and not staying and mode is None and 0 < budget - sims <= AGREE_LEFT and not any(r["type"] == "still_missing" for r in ledger):
                 still_missing_step()   # --both-agree on (a): asked once; the answer stands in this turn's message (missing_part), not in the ledger text
             # the last turn names the hypotheses that still need a verdict: "give your verdicts on the checked hypotheses" was read as "judge every one again"
             # (s030: seventeen second verdicts, each refused)
@@ -8223,7 +8806,7 @@ def main():
             if COMPACT["on"]:   # --compact-record on (rule 3): the supervisor checks each card that leaves the window with this request; then the LEDGER part
                 check_cards(model, brief, ledger, turn, cards_leaving(ledger, turn), sup_log)
                 text, view_n = compact_render(ledger, turn), len(ledger)   # view_n (C): the records this request shows
-            user = findings_block(ledger, turn, mode) + (ideas_block(ledger) if IDEAS["on"] else "") + (f"BRIEF:\n{json.dumps(shown, indent=1)}\n\n{settings_part(brief)}{fixed_part(brief)}{untested_part(ledger, mode)}{not_run_part(ledger, brief, mode)}{lines_part(ledger, brief, mode)}{missing_part(ledger, turn)}SIMULATION BUDGET: " + (f"used up. THIS IS THE LAST TURN: no experiment is accepted{' and budget_request is no longer possible' if asks_budget else ''}. "
+            user = (shared_block(ledger, turn, mode) if SHARED_PICTURE["on"] else findings_block(ledger, turn, mode)) + (ideas_block(ledger) if IDEAS["on"] else "") + (f"BRIEF:\n{json.dumps(shown, indent=1)}\n\n{settings_part(brief)}{fixed_part(brief)}{untested_part(ledger, mode)}{not_run_part(ledger, brief, mode)}{lines_part(ledger, brief, mode)}{missing_part(ledger, turn)}SIMULATION BUDGET: " + (f"used up. THIS IS THE LAST TURN: no experiment is accepted{' and budget_request is no longer possible' if asks_budget else ''}. "
                     + last_ask if mode == "budget" else
                     f"closed. THIS IS THE LAST TURN: the last {UNUSABLE} turns gave no usable answer, so the session ends now. Only the final report (report) is accepted in this turn; "
                     "write it from what the ledger holds." if mode == "report" else
@@ -8265,6 +8848,7 @@ def main():
                 user, text, _n = compact_fit(model, brief, ledger, turn, user, text, lambda u: sent_tokens(model, system, u, turn_schema, a.draft == "on", a.max_tokens), sup_log)
                 view_n = len(ledger)
             got_cards = None   # the answer's cards, taken out before it is sorted out
+            got_picture = None   # --shared-picture on: the answer's picture fields, taken out before it is sorted out
             last, parsed, err, content, refused = (ledger[-1]["id"] if ledger else None), None, None, "", []
             ins = None   # --instruments on: the answer's instrument (set when an attempt's answer is read)
             again = ""   # the second attempt of a turn is told why the first could not be used (it was asked the very same thing before: a refused answer cost a whole reply and taught nothing)
@@ -8296,6 +8880,8 @@ def main():
                     continue
                 if COMPACT["on"] and isinstance(parsed, dict):   # --compact-record on: the cards are the harness's to keep (take_cards), not a step
                     got_cards = parsed.pop("cards", None)
+                if SHARED_PICTURE["on"] and isinstance(parsed, dict):   # --shared-picture on: its fields are the picture's (settle_picture), not a step
+                    got_picture = {k: parsed.pop(k) for k in list(PICTURE_FIELDS) if k in parsed}
                 nb_got = keep_notebook(parsed, ledger, turn, last) if NOTEBOOK["on"] else None   # the notebook (--notebook on): out of the answer and kept, never checked
                 if arm == "supervised" and isinstance(parsed, dict):
                     parsed = lean_fill(parsed, brief)
@@ -8304,8 +8890,12 @@ def main():
                 received = json.loads(json.dumps(parsed))   # answers.jsonl keeps the answer as before findings (what findings_fill and findings_in_whys add is the harness's)
                 if got_cards is not None:   # and the cards as they came (--compact-record on)
                     received["cards"] = got_cards
+                if got_picture:   # and the picture's fields as they came (--shared-picture on)
+                    received.update(got_picture)
                 if nb_got is not None:   # and the notebook as it came
                     received["notebook"] = nb_got
+                if SHARED_PICTURE["on"] and isinstance(parsed, dict):   # --shared-picture on: a finding comes into the picture only as a proposal both agree to
+                    parsed["findings"], parsed["decisions"] = [], []
                 if isinstance(parsed, dict):   # findings (2026-11-22): none given is none; a why about a finding is about the records it rests on
                     if FINDINGS_FIRST["on"] and arm == "supervised" and mode in (None, "free"):   # --findings-first on: the answer's findings first, so its ideas can name them
                         parsed = findings_first(findings_fill(parsed), ledger, turn)
@@ -8383,6 +8973,7 @@ def main():
                 append(ledger, turn, "note", last, {"observations": parsed.get("observations"), "requests": rq}, by="model")
                 stay_next = mode in (None, "free") and stay < CONTINUES   # no step yet: the researcher is asked again in this turn, with what it asked for answered
                 settle_findings(remap_refs(parsed), ledger, turn, due_before, [r["id"] for r in ledger if r["turn"] == turn and r["type"] == "result"], [], goes_on=stay_next)
+                settle_picture(got_picture, ledger, turn, goes_on=stay_next)   # --shared-picture on: its answers, proposals and decisions
                 if mode == "report":   # a last turn without the report ends the session, as an unusable one does (the coherence audit, 2026-11-22: the last turn came again without end)
                     how = f"{UNUSABLE} turns in a row without a usable answer"
                 elif mode == "budget" and not need_now:
@@ -8476,6 +9067,7 @@ def main():
             made = [r["id"] for r in ledger if r["turn"] == turn and (r["type"] == "result" or (r["type"] == "experiment" and r.get("by") == "model"))]
             whys_made = [(rid, w.get("_findings") or []) for rid, w in zip(made_whys, ok["whys"])]
             settle_findings(remap_refs(parsed), ledger, turn, due_before, made, [x for x in whys_made if x[1]], goes_on=stay_next)
+            settle_picture(got_picture, ledger, turn, goes_on=stay_next)   # --shared-picture on: its answers, proposals and decisions
             for vid, gid, d in parts_named:   # --close-part on: a held test whose look decides a part closes the finding it names (after the answer's own decisions)
                 part_close(ledger, turn, vid, gid, d)
             parts_named.clear()
@@ -8483,21 +9075,25 @@ def main():
                 # the supervisor's look (2026-11-27): the experiments of earlier turns, whose results this turn's reply has now answered. It is shown the ledger as
                 # it stood for that reply and what the reply stated (its guesses, findings and decisions), not what this turn's own experiment measured
                 due = [r["id"] for r in ledger if r["type"] == "experiment" and r["turn"] < turn and r["id"] not in looked and any(e["type"] == "evidence" and e["body"]["experiment"] == r["id"] for e in ledger)]
-                if due:
+                if due or (SHARED_PICTURE["on"] and any(r.get("by") == "model" for r in open_proposals(ledger))):   # --shared-picture on: also to answer the researcher's proposals
                     looked.update(due)
                     then = [r for r in ledger if r["turn"] < turn or r["type"] in ("why", "hypothesis", "finding", "decision", "drop")]
                     claims = shown_pending(ledger) if SHOWN["on"] else []   # --shown-by-reading on: the claims not answered yet, asked in this same look
                     parks = parks_pending(ledger) if RUN_START["on"] else []   # --run-start on: the parks not judged yet, asked in this same look
                     closes = closes_pending(ledger) if CLOSE_BY_IDEA["on"] else []   # --close-by-idea on: the closes not confirmed yet, asked in this same look
                     try:
-                        stage("look", due[-1])
-                        if claims or parks or closes:
-                            items, saw, got = sup_findings_of(model, brief, then, due, also=look_extra(ledger, claims, parks, closes))
+                        stage("look", due[-1] if due else "picture")
+                        if SHARED_PICTURE["on"]:   # --shared-picture on: the look is the supervisor's review of the shared picture (its answers and proposals)
+                            got, saw = picture_look(model, brief, then, due, ledger, also=look_extra(ledger, claims, parks, closes) if claims or parks or closes else None)
+                            sup_log(take_picture_look(ledger, turn, got, due[-1] if due else None), "picture_look", saw, got)
                         else:
-                            items, saw = sup_findings_of(model, brief, then, due)
-                        take_sup_findings(ledger, turn, items, due[-1])
-                        sup_log(due[-1], "findings", saw, {"findings": items, "about": due, **({"readings": list(got.get("readings") or [])} if claims else {}),
-                                                           **({"parks": list(got.get("parks") or [])} if parks else {}), **({"closes": list(got.get("closes") or [])} if closes else {})})
+                            if claims or parks or closes:
+                                items, saw, got = sup_findings_of(model, brief, then, due, also=look_extra(ledger, claims, parks, closes))
+                            else:
+                                items, saw = sup_findings_of(model, brief, then, due)
+                            take_sup_findings(ledger, turn, items, due[-1])
+                            sup_log(due[-1], "findings", saw, {"findings": items, "about": due, **({"readings": list(got.get("readings") or [])} if claims else {}),
+                                                               **({"parks": list(got.get("parks") or [])} if parks else {}), **({"closes": list(got.get("closes") or [])} if closes else {})})
                         if claims:
                             take_shown(ledger, turn, claims, got.get("readings"), saw, sup_log)
                         if parks:
@@ -8505,7 +9101,7 @@ def main():
                         if closes:
                             take_closes(ledger, turn, closes, got.get("closes"), saw, sup_log)
                     except Exception as e:   # its look is not needed to go on: a note, and the session goes on (also at a model server error, as the look at the baseline was)
-                        append(ledger, turn, "note", due[-1], {"text": f"the supervisor's look at {', '.join(due)} could not be read ({type(e).__name__}): no finding of its own"})
+                        append(ledger, turn, "note", due[-1] if due else None, {"text": f"the supervisor's look at {', '.join(due) or 'the shared picture'} could not be read ({type(e).__name__}): no finding of its own"})
             if report is not None and (ran_now := [r["id"] for r in ledger if r["turn"] == turn and r["type"] == "experiment" and r.get("by") != "harness"]):   # the coherence audit, 2026-11-22: a report with an experiment was taken before its results
                 _note(ledger, turn, "report", f"the report is held back: this answer's experiment ({', '.join(ran_now)}) ran in this turn, and its results and checks come to you in the next turn. Give the report after you have read them")
                 report = None
@@ -8561,6 +9157,8 @@ def main():
                 append(ledger, turn, "note", last, {"observations": seen.pop()}, by="model")
             if report is not None and BOTH_AGREE["on"]:   # --both-agree on (c): whether both agreed to end, in the report
                 report = {**report, "agreement": agreement_in_report(ledger)}
+            if report is not None and SHARED_PICTURE["on"]:   # --shared-picture on: the picture and, at the report's end, the dropped findings
+                report = {**report, **picture_in_report(ledger)}
             if report is not None:  # accepted (sort_out): the ledger, report.json, and the session is over
                 append(ledger, turn, "report", last, report | obs())
                 (tools.SESSION / "report.json").write_text(json.dumps(report, indent=1) + "\n")
