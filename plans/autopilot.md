@@ -559,7 +559,7 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
        (two-sites-30); ecmp+dctcp minus the defaults at 1,000 km is +0.49 to +0.60, and its sign never changes.
     5. One seed separates 1 from 1,000 km, and ecmp+dctcp from the defaults, but cannot rank nearby values at 1,000 or 300 km. The
        slowest flow at 1,000 km gets 0.0003-0.0005 on every seed.
-- **01-02 ~00:44 THE OPERATOR (verbatim), for review only:** "Would you read it? Just for review" with, pasted: "GO for analysis of
+- **01-02 ~00:44 THE OPERATOR (verbatim), for review only [arrived 00:42:13, read from the transcript; the label is its name in these notes]:** "Would you read it? Just for review" with, pasted: "GO for analysis of
   stored records only. Continue tonight's existing plan without interruption. My priority is to establish whether the shared picture
   produces thorough exploration, including when both agents agree to finish. When each long session ends, examine the following. 1. Ending:
   Did both agents agree? Was picture.all_done true? What actually triggered the ending? How many simulations were used and how much time
@@ -621,7 +621,7 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   - **The seed runs:** 24 of 48 ended at 00:31, none stopped. The second part (configurations 7 to 9, the 600 ms runs) is chained
     in tmux seeds2.
   - **Not yet built:** the watchdog (next).
-- **01-02 ~00:27 THE OPERATOR (verbatim), the seed spread's addition:** "GO. An addition to the seed spread runs of ~00:12; nothing in
+- **01-02 ~00:27 THE OPERATOR (verbatim), the seed spread's addition [arrived 00:25:27, read from the transcript; the label is its name in these notes]:** "GO. An addition to the seed spread runs of ~00:12; nothing in
   them changes.
 
   WHY
@@ -645,7 +645,7 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   tools reach. Ordinary sessions stay paused."
   [m] This is what I chained at ~00:25 from the same request (configurations 7 to 9 in seeds.py, tmux seeds2). The 600 ms runs' spread
   goes beside the 300 ms runs in the same table.
-- **01-02 ~00:27 THE OPERATOR (verbatim), a record of changes and faults:** "A RECORD OF CHANGES AND FAULTS, from now on. A new file CHANGES.md at the
+- **01-02 ~00:27 THE OPERATOR (verbatim), a record of changes and faults [arrived 00:25:14, read from the transcript; the label is its name in these notes]:** "A RECORD OF CHANGES AND FAULTS, from now on. A new file CHANGES.md at the
   top of the repo, on main. Entries are numbered, newest first, and never
   rewritten: a wrong entry gets a line "corrected by <number>".
 
@@ -682,14 +682,14 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   measured, read from code, or your reading."
   [m] My reading of "newest first" and the fill-in: CHANGES.md runs newest first. The entries written with their change start at C300
   and F100, and C1 to C299 and F1 to F99 are held for the fill-in, in date order. That way every number stays as first written.
-- **01-02 ~00:25 THE OPERATOR (verbatim):** "are you sure turning my macbook off wouldnt interrupt this session and our planned work?"
+- **01-02 ~00:25 THE OPERATOR (verbatim) [arrived 00:24:49, read from the transcript; the label is its name in these notes]:** "are you sure turning my macbook off wouldnt interrupt this session and our planned work?"
   [m] Answered: yes, it is safe. This session runs on the server in tmux cc (claude, then bash, then the tmux server), and every job runs
   in its own tmux. What would stop it: a server reboot, which boot.sh does not bring back for this session or the trial sessions; a
   permission prompt, which waits for them; and the watchdog not yet being built.
-- **01-02 ~00:25 THE OPERATOR (verbatim):** "Also run configurations 1, 4 and 5 a second time with simTimeMs 600 and measureFromMs 300,
+- **01-02 ~00:25 THE OPERATOR (verbatim) [arrived 00:21:50, read from the transcript; the label is its name in these notes]:** "Also run configurations 1, 4 and 5 a second time with simTimeMs 600 and measureFromMs 300,
   on the same 8 seeds. Report their spread beside the 300 ms runs, so I can see whether a later and longer measuring window makes the
   results vary less."
-- **01-02 ~00:22 THE OPERATOR (verbatim):** "PLAN ONLY, no harness change. In s229 and s230 every empty answer (21) came from the second
+- **01-02 ~00:22 THE OPERATOR (verbatim) [arrived 00:19:46, read from the transcript; the label is its name in these notes]:** "PLAN ONLY, no harness change. In s229 and s230 every empty answer (21) came from the second
   request after the thinking limit: Inkling 2 Mini thought again there (43 of 43), because it does not read enable_thinking. Check two
   ways on three stored second requests of s229 that came back empty, rebuilt from calls.jsonl and sent to the GPU 6 server: a. the same
   request with chat_template_kwargs {"reasoning_effort": "none"}; b. the same request with thinking_token_budget 0, if vLLM 0.36.0's
@@ -706,7 +706,7 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
     sent_tokens' tokenize body.
 
   The tool: ~/research/tools/looktest/inkling_off.py. No reply text was printed.
-- **01-02 ~00:12 THE OPERATOR (verbatim):** "Review this and if you think it will work well with the rest of the system and our plan,
+- **01-02 ~00:12 THE OPERATOR (verbatim) [arrived 00:12:52, read from the transcript; the label is its name in these notes]:** "Review this and if you think it will work well with the rest of the system and our plan,
   then add it into our plan" with, pasted: "GO. Reference runs only. No harness, simulator or task change. It must not
   slow the running sessions: lowest priority, at most 8 at once, and stop if
   a session's simulations slow down.
@@ -755,7 +755,7 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   less than 90% of a core in two 30-second windows in a row while runs go on -> all of them stopped, nothing more started, why logged (and
   none started while one already gets less than 90%). Stored in /research/silbmark/chunguck.kim/tools/refruns/seeds_2027-01-02 (seeds.py,
   seeds.log, results.json, table.md); the table is pushed as plans/2027-01-02-seed-spread.md. tmux seeds.
-- **01-02 ~00:05 THE OPERATOR (verbatim), the answers to the three waiting questions:** "GO. My answers to the three waiting questions. Then I am away.
+- **01-02 ~00:05 THE OPERATOR (verbatim), the answers to the three waiting questions [arrived 01-01 23:57:43, read from the transcript; the label is its name in these notes]:** "GO. My answers to the three waiting questions. Then I am away.
 
   1. The watchdog: build it with your three changes (a), (b) and (c).
   2. Inkling 2 Mini's server: restart it with the no-blanks option once s229
@@ -771,7 +771,7 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   long-cable-compare-3's brief, key and scores never change. Design nothing
   from the hold-out key. New keys and reference runs go where no session's
   tools reach. Ordinary sessions stay paused."
-- **01-02 ~00:00 THE OPERATOR (verbatim):** "This replaces any earlier message of mine about GPU 6 after s229 and s230.
+- **01-02 ~00:00 THE OPERATOR (verbatim) [arrived 01-01 23:54:14, read from the transcript; the label is its name in these notes]:** "This replaces any earlier message of mine about GPU 6 after s229 and s230.
   Do not stop them.
 
   1. GO for a server per agent (S3), parts 1 to 4 of your plan, on the trial

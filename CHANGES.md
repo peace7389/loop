@@ -11,6 +11,19 @@ Numbering: C1 to C299 and F1 to F99 are held for the entries filled in from plan
 
 ## Written with the change (from 2027-01-02 ~00:27)
 
+### C306 · 2027-01-02 00:50 · fix (of this record): the operator's messages that entries cite, with their real arrival times
+- **what:** the entries cite the operator's messages by their labels in plans/autopilot.md. Those labels were my estimates. The real
+  arrival times, read from the session's transcript [measured], are:
+  - "~00:00" (the GO for S3 and A/B/C; cited by C300, C301, C302): 2027-01-01 23:54:14.
+  - "~00:05" (the answers to the three questions; cited by C303): 2027-01-01 23:57:43.
+  - "~00:22" (the Inkling check; cited by F100): 2027-01-02 00:19:46.
+  - "~00:27" (the record rule; cited by the header): 2027-01-02 00:25:14.
+
+  The notes keep the labels as the messages' names, with the arrival time now beside each.
+- **why:** the same fault as F101: times written from estimates.
+- **touches:** only this record and the notes' labels. **checked by:** the transcript's queue times of each message. **where:** main,
+  this commit. **live from:** now.
+
 ### C305 · 2027-01-02 00:48 · fix (of this record): the time of C304
 - **what:** C304's time, "00:50" -> 00:48. Its commit 523a5005 is at 00:48:06 [measured: the commit].
 - **why:** F101 again: C304 itself was written with an estimated time. From this entry on, an entry's time is filled in from the clock by
@@ -38,6 +51,7 @@ Numbering: C1 to C299 and F1 to F99 are held for the entries filled in from plan
 - **lesson:** read a time from the commit or the file, never estimate it.
 
 ### C303 · 2027-01-02 00:50 · new: the watchdog (cron every 15 min; status on branch `status`; at most one wake per 30 min)
+- corrected by C306 (the time of the operator's message it cites)
 - corrected by C304 (its time)
 - **what:** before: nothing watched while the operator is away. After: `checks/autopilot/watchdog.py`, run by cron every 15 min
   (`*/15 * * * * .../python3 -I /home/chunguck.kim/project/checks/autopilot/watchdog.py >> ~/research/tools/watchdog/cron.log 2>&1`).
@@ -66,6 +80,7 @@ Numbering: C1 to C299 and F1 to F99 are held for the entries filled in from plan
 - **live from:** 00:45 (its first push). Cron from the next quarter hour.
 
 ### C302 · 2027-01-02 00:40 · script outside the repo: start_A.sh and S3_READY (A's start, and its rule for "hold")
+- corrected by C306 (the time of the operator's message it cites)
 - **what:** before: after_pair.sh's DECISION A had no script to run, so it would have chosen B. After:
   - `~/research/tools/long30/start_A.sh` starts A's three long-cable-multi-flow-30 sessions:
     - trial-s3-q4-ink-mf30-1: researcher Qwen4 on port 18001, supervisor Inkling 2 Mini on 18000;
@@ -94,6 +109,7 @@ Numbering: C1 to C299 and F1 to F99 are held for the entries filled in from plan
 - **live from:** A's first session, if DECISION A comes.
 
 ### C301 · 2027-01-02 00:35 · script outside the repo: trial30s3.sh (trial30.sh with storing and scoring settable)
+- corrected by C306 (the time of the operator's message it cites)
 - corrected by C304 (its time)
 - **what:** before: trial30.sh writes every session's row to checks/compact_trial/started.jsonl and scores it in tmux trialscore
   (blind_trial30). After: a copy, trial30s3.sh, where six settings pick where a session is stored and scored. They are TRIAL_STARTED,
@@ -108,6 +124,7 @@ Numbering: C1 to C299 and F1 to F99 are held for the entries filled in from plan
 - **live from:** A's first session.
 
 ### C300 · 2027-01-02 ~00:50 · new: a model server per agent (S3), trial branch only
+- corrected by C306 (the time of the operator's message it cites)
 - corrected by C304 (its time)
 - **what:** before: both agents' requests and token counts go to one model server, LOOP_API (else port 18000). After: two options,
   `--researcher-server` and `--supervisor-server`. Each takes one of `http://127.0.0.1:18000/v1` (GPU 6) or `http://127.0.0.1:18001/v1` (GPU 7).
@@ -136,6 +153,7 @@ Numbering: C1 to C299 and F1 to F99 are held for the entries filled in from plan
 - **live from:** not yet. It goes live with the first session started with the options.
 
 ### F100 · 2027-01-02 00:22 · Inkling 2 Mini thinks again in the request that should only answer
+- corrected by C306 (the time of the operator's message it cites)
 - **seen:** s229 and s230, calls.jsonl (usage: draft_ended_at, answer_usage). In the operator's words at ~00:22: "In s229 and s230 every
   empty answer (21) came from the second request after the thinking limit: Inkling 2 Mini thought again there (43 of 43), because it does
   not read enable_thinking." My count at 00:25:
