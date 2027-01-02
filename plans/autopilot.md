@@ -517,8 +517,8 @@ everything is pushed.
     snap-s239/snap-s240, scored by the mfscore/f2score watchers. Its earlier pairs: s231/s232; s233/s234 (both lost their reports:
     F104, F105); s235/s236 (F107, F106); s237/s238 (s237 gave its report on the third try, F109; s238 lost its report, F108).
     after_pair.sh has ended (exit 0). Restart notes: checks/two_sessions/restart_2027-01-02.md.
-  - GPU 7 (tmux trial7q): its server stays up, with no session since 05:12:17. Waiters: s239/s240's end; s237's score (Claude Code
-    background tasks).
+  - GPU 7 (tmux trial7q): its server stays up, with no session since 05:12:17. Waiter: s239/s240's end (a Claude Code background
+    task).
   - The rest of this entry is the state before 03:47, kept as it was.
 - **Tonight (01-02, before 03:47): running and armed.** GPU 7 (tmux trial7q): Qwen/Qwen4-35B-A3B-FP8 on port 18001, vLLM 0.36.0,
   `--max-model-len 131072 --gpu-memory-utilization 0.90 --enable-prefix-caching --language-model-only --reasoning-parser qwen4
@@ -635,7 +635,9 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 - **01-02 16:00 [m], s237 (GPU 6, lanes; Qwen4, long-cable-multi-flow) ended 15:57:31** (lanes.log 15:57:47: "all simulations used,
   report given in the last turn") after 3 h 0 min: 16 turns, all 14 simulations, 33 findings, report given. The supervisor said no
   ("it said no, and no simulation was left"). Its two free last turns were cut at the window, and the report came on the third try of
-  the budget turn with 1,251 tokens to spare (F109). The multi-flow scorer took it at 15:59:00 (waiter). lanes.py started s239
+  the budget turn with 1,251 tokens to spare (F109). **Score (16:04:45, score_mf.py, 343 s): 3.0 of 6 (with b 3.5)**, points partly,
+  yes, no, partly, partly, partly (with b: partly, yes, no, partly, partly, yes). Qwen4 on this key: s221 4.0, s223 3.0, s227 2.5, s231
+  3.5, s237 3.0: mean 3.2 of 5 scored, and 2 lost (s233, s235: F104, F107). lanes.py started s239
   (long-cable-multi-flow, pid 3116225) and s240 (long-cable-explore, pid 3116371) at 15:58:56/57, committers snap-s239/snap-s240.
   Waiter: s239/s240 (wait.sh).
 - **01-02 15:50 [m], s238 (GPU 6, lanes; Qwen4, long-cable-explore) ended 15:46:23 with no report** (lanes.log 15:46:41: "all
