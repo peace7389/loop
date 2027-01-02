@@ -12,6 +12,25 @@ change start at C300 and F100.
 
 ## Written with the change (from 2027-01-02 ~00:27)
 
+### F108 · 2027-01-02 15:48 · s238 ended with no report: its last two turns were cut at the window, two replies in blank runs (F104's and F1's causes)
+- **seen:** 15:46:41, lanes.log: "ENDED s238 (long-cable-explore; all simulations used, no usable report; 170 min after its start)".
+  Turns 14 (the last free turn) and 15 (the budget turn) end in M1 and M2, each "empty content or finish_reason=length". The session
+  had 15 turns, 14 of 14 simulations, 29 findings and no report [measured].
+- **root cause:** F104's and F1's together. Evidence from calls.jsonl, numbers only [measured]:
+  - Each of the five calls of turns 14 and 15 (n64 to n68) read 115,982 or 115,839 tokens and ended at the window: 131,072 each, with
+    15,090 or 15,233 written.
+  - n64's answer was 60,315 characters, 98% blank, with one run of 58,998 blank characters. n67's was 18,809 characters, with one run of
+    8,326. These are F1's blank runs: GPU 6's server runs without the no-blanks option (C71 put it on the trial server only).
+  - n65 and n68 spent nearly all their room before the answer (15,090 of 15,090 and 15,082 of 15,233 tokens). n66 had begun an answer
+    with no blank run (10,011 characters) when the window ended.
+  - Confirmed from the sizes. A program counted the blank characters and printed only counts.
+- **cost:**
+  - s238's report: 2 h 50 min of GPU 6 for 29 findings and no report. A session with no report is not scored.
+  - Of lanes' last five sessions, four have no score (s233, s234, s235, s238), and one ran three simulations short (s236).
+- **fixed by:** open (question 4 in WAITING, plans/autopilot.md). The blank runs would end with C71's option on GPU 6's server, a server
+  change.
+- **lesson:** near the window the two faults add up. A blank run takes the last room a reply had.
+
 ### F107 · 2027-01-02 12:57 · s235 ended with no report: the ledger limit again (F105's cause)
 - **seen:** 12:55:57, lanes.log: "ENDED s235 (long-cable-multi-flow; ledger too large; 190 min after its start)". Its note N79
   (12:55:43) says "loop stopped by the harness: the rendered ledger is 102287 tokens, over the limit of 100000". The session had 16

@@ -54,6 +54,13 @@ setup, as its command says.
 - One more option for you: (iv) a STOP file, so lanes.py starts nothing after s237/s238 until a fix is chosen. GPU 6 would then stand
   idle. I do not set it myself.
 
+(15:50) s238 ended with no report too (F108). Its last two turns were cut at the window (requests of about 116k tokens). Two of the
+five replies were also blank runs: F1's fault, 58,998 and 8,326 blank characters. Of lanes' last five sessions, four have no score, and
+the fifth (s236) ran three simulations short. s237 is still running.
+- One more option, (v): GPU 6's server with the no-blanks option, between two pairs (C71's option; GPU 7 has run with it since
+  2027-01-01 22:33). It is a server change. It ends the blank runs (F1), but not the window or the ledger limit (F104, F105).
+- My recommendation is now (iii) and (v) together: (iii) for the room, (v) for the blanks. Until you answer, nothing changes.
+
 **3. A did not start (0 of 3), so GPU 6 went to your fallback at 03:47 (start_A.sh's rule; F103 in CHANGES.md).**
 - The rule fixed before the start ("hold": the requests A's sessions may put on a server at once are at most vLLM's maximum concurrency
   for 131,072 tokens per request) now lets none of the three start. Since the dry run at 00:38, trial-picture-ts30-2's supervisor made
@@ -500,15 +507,14 @@ everything is pushed.
 
 ## If I have just (re)started
 
-- **Now (01-02 13:00): running and armed, re-arm after a restart.**
+- **Now (01-02 15:50): running and armed, re-arm after a restart.**
   - GPU 6 (tmux vllm): Qwen/Qwen4-35B-A3B-FP8 on port 18000 again, as before s229/s230 (no no-blanks option), up 03:53:31: the
     fallback, because A started none (F103, WAITING 3). tmux lanes: lanes.py, the command of 20:47 (pid 2294571); its sessions now s237
-    (long-cable-multi-flow, pid 2933336) and s238 (long-cable-explore, pid 2933460), started 12:57:00/01, committers
-    snap-s237/snap-s238, scored by the mfscore/f2score watchers. Its earlier pairs: s231/s232; s233/s234 (both lost their reports:
-    F104, F105); s235/s236 (s235 lost its report, F107; s236 ran three simulations short, F106). after_pair.sh has ended (exit 0).
-    Restart notes: checks/two_sessions/restart_2027-01-02.md.
-  - GPU 7 (tmux trial7q): its server stays up, with no session since 05:12:17. Waiter: s237/s238's end (a Claude Code background
-    task).
+    (long-cable-multi-flow, pid 2933336, running) and s238 (long-cable-explore, ended 15:46:23 with no report, F108), started
+    12:57:00/01, committers snap-s237/snap-s238, scored by the mfscore/f2score watchers. lanes.py starts the next pair when s237 has
+    ended too. Its earlier pairs: s231/s232; s233/s234 (both lost their reports: F104, F105); s235/s236 (s235 lost its report, F107;
+    s236 ran three simulations short, F106). after_pair.sh has ended (exit 0). Restart notes: checks/two_sessions/restart_2027-01-02.md.
+  - GPU 7 (tmux trial7q): its server stays up, with no session since 05:12:17. Waiter: s237's end (a Claude Code background task).
   - The rest of this entry is the state before 03:47, kept as it was.
 - **Tonight (01-02, before 03:47): running and armed.** GPU 7 (tmux trial7q): Qwen/Qwen4-35B-A3B-FP8 on port 18001, vLLM 0.36.0,
   `--max-model-len 131072 --gpu-memory-utilization 0.90 --enable-prefix-caching --language-model-only --reasoning-parser qwen4
@@ -622,6 +628,10 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **01-02 15:50 [m], s238 (GPU 6, lanes; Qwen4, long-cable-explore) ended 15:46:23 with no report** (lanes.log 15:46:41: "all
+  simulations used, no usable report") after 2 h 50 min: 15 turns, all 14 simulations, 29 findings. Its last two turns were cut at the
+  window, two of the replies in blank runs (F108). The supervisor was not asked for its agreement, because there was no report. Not
+  scored. s237 runs on; lanes.py starts the next pair when it ends. Waiter: s237 (wait.sh).
 - **01-02 13:00 [m], s235 (GPU 6, lanes; Qwen4, long-cable-multi-flow) ended 12:55:43 with no report** (lanes.log 12:55:57: "ledger
   too large") after 3 h 10 min: 16 turns, 13 of 14 simulations, 24 findings. The ledger limit stopped it (102,287 tokens, F107). Not
   scored (score_mf.log 12:56:59). lanes.py started s237 (long-cable-multi-flow, pid 2933336) and s238 (long-cable-explore, pid
