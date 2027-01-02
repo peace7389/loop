@@ -6,7 +6,28 @@ below were agreed the same night ("go", after two reviews).
 
 ## WAITING FOR THE OPERATOR (the operator's rule of 2027-01-01 ~23:45: while away, questions go here, never in a dialog)
 
-Two questions are open (01-02 00:41). Neither stops tonight's work; nothing is built for either until you answer.
+Three questions are open (01-02 03:45). None stops tonight's work; nothing is built for any until you answer.
+
+**3. A does not start (0 of 3), so GPU 6 goes to your fallback (start_A.sh's rule; F103 in CHANGES.md).**
+- The rule fixed before the start ("hold": the requests A's sessions may put on a server at once are at most vLLM's maximum concurrency
+  for 131,072 tokens per request) now lets none of the three start. Since the dry run at 00:38, trial-picture-ts30-2's supervisor made
+  four calls at once (turn 16, four cards together), so the two GPU 7 sessions alone count 3 + 4 = 7 of GPU 7's 10.91.
+- The numbers, corrected by F103 (calls a second apart were counted as made at once): researcher 1, supervisor 4, a session 4.
+  - Two sessions: GPU 6 4 + 1 = 5 (holds 6.40), GPU 7 7 + 1 + 4 = 12 (holds 10.91): no. As start_A.sh counts them: GPU 6 7, GPU 7 15.
+  - One session alone would fit: trial-s3-q4-ink-mf30-1 (GPU 6 4, GPU 7 8) or trial-s3-ink-ink-mf30-1 (GPU 6 4, GPU 7 7); not
+    trial-s3-ink-q4-mf30-1 (GPU 7 11). Your GO names only leaving out the third, so I do not start one alone.
+  - Once both GPU 7 sessions have ended: two fit (GPU 6 5, GPU 7 5); three do not (GPU 6 9).
+- So when Inkling's look test ends (its server with the no-blanks option came up 03:36:19), after_pair.sh takes the fallback of your
+  answer 3 (~00:05): Qwen4 on GPU 6 again and its lanes.
+
+Options:
+- (i) Leave it: the fallback runs on (Qwen4 and its lanes on GPU 6), no A.
+- (ii) A's first two once both GPU 7 sessions have ended, with the count corrected first (F103's fix, a C entry). GPU 6 needs Inkling
+  again, so lanes.py would start no new pair, and Inkling would come back when the pair it is running has ended.
+- (iii) A different "hold" (a new rule, yours): for example the tokens the requests actually read (at most about 71k so far, not the full
+  131,072 each). More would fit, and sooner.
+
+My recommendation: (ii). It blocks A.
 
 **1. Inkling 2 Mini's thinking switch (F100 in CHANGES.md; your check of ~00:22).** Neither way works. I rebuilt three stored second
 requests of s229 that came back empty from calls.jsonl and sent each to GPU 6's server one at a time, 00:25-00:39. Results are in

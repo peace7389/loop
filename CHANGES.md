@@ -12,6 +12,24 @@ change start at C300 and F100.
 
 ## Written with the change (from 2027-01-02 ~00:27)
 
+### F103 · 2027-01-02 03:41 · start_A.sh counts calls a second apart as made at once, so its "requests at once" are too high
+- **seen:** 03:38, `start_A.sh --dry` (read-only, before after_pair.sh runs it): "requests at once, measured: researcher 2, supervisor 5,
+  a session 5". The supervisor's 5 comes from trial-picture-ts30-2.
+- **root cause:** calls.jsonl's "at" is a call's end written to the whole second (`time.strftime("%Y-%m-%dT%H:%M:%S")` in loop.py's
+  ask and called_together), while "seconds" has tenths [code]. start_A.sh takes a call's start as at minus seconds, so a call sent just
+  after another ended can seem to start up to a second before that one ended. Evidence [measured]: ts30-2's peak of 5 is n94 (a look,
+  alone, ended "02:48:13") with n95 to n98 (four cards made together, computed starts 02:48:12.5 to 02:48:12.8). Counting only overlaps
+  longer than a second: researcher 1 (not 2), supervisor 4 (not 5), a session 4 (not 5); in trial-picture-ts30-1 the supervisor 1 (not
+  2). The calls' own "together" field gives the same: researcher 1, supervisor 4. Confirmed.
+- **cost:** the numbers told at 00:41 (researcher 2, supervisor 3, a session 3) had the researcher's 2 wrong: it is 1 [measured].
+  Tonight's decision is not changed [measured: the corrected numbers]: two of A's sessions would put 12 requests on GPU 7 (the running
+  sessions 3 and 4, then A's 1 and 4), which holds 10.91; as start_A.sh counts, 15. So A starts none either way, and after_pair.sh takes
+  the operator's fallback for a failed start (answer 3 of ~00:05). Question 3 in WAITING.
+- **fixed by:** open. start_A.sh stays as it is: after_pair.sh runs it within minutes. The fix (count only overlaps longer than a second,
+  or the "together" field) waits for A's next start, if the operator wants one.
+- **lesson:** a time written to the whole second cannot order two events less than a second apart: count only overlaps longer than the
+  rounding, or use the record's own count.
+
 ### F102 · 2027-01-02 01:31 · a snapshot commit left a file staged in the trial worktree, so git refused the S3 merge
 - **written late:** the fault was found at 00:36, after the rule (00:25:14), and this entry comes after its workaround, against the rule.
 - **seen:** 00:36, merging s3-servers into trial-missing: "error: Your local changes to the following files would be overwritten by
