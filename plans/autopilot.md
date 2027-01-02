@@ -545,6 +545,18 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **01-02 03:37 [m], after s229 and s230 (after_pair.sh, tmux afterpair; log checks/two_sessions/after_pair.log):**
+  - s230 ended 01:26:12 (turn 11, 8 of 14 simulations left; its last turn came, the supervisor said no), s229 ended 03:20:48 (turn 20,
+    no simulation left, the supervisor said no). Findings 13 and 7. Scores: s229 3.5 (with b 3.5), s230 0.5 (0.5) (score_mf.py and
+    score_f2.py watchers). My report at 01:31 said s230 was still running: wrong, it had ended at 01:26.
+  - **Gemma 4 26B's fair test (GO ~00:00 part 2):** served in 484 s, test 12 min, in
+    ~/research/tools/looktest/gemma-4-26b-a4b-it-mf30-2-0102. Per request (tokens read / thinking tokens / valid), Gemma's own counts:
+    mf30-2/122 researcher's largest 56,192 / 5,868 / VALID; mf30-2/117 second largest 53,683 / 7,419 / VALID; mf30-2/121 supervisor's
+    latest review 41,777 / 6,026 / VALID (its thinking reached the supervisor's 6,000 limit and was ended gently). All ended "stop",
+    75.6-94.5 s each. Qwen4 had counted 70,658, 68,275 and 40,260 for the same requests. Told to the operator 03:36.
+  - agreed_finding.py: agreed findings in both GPU 7 sessions (29 applied raises in mf30-2, 30 in ts30-2, recounted from the ledgers):
+    A or B; S3_READY is there, so A. Inkling 2 Mini with the no-blanks option loading on GPU 6 since 03:34:38, then its look test, then
+    start_A.sh. Waiter: a Claude Code background task on after_pair.log.
 - **01-02 01:05 [m], the 600 ms runs (the GO of ~00:27, arrived 00:25:27) are done:** all 24 ended 01:04:07, none stopped. The table,
   with the window section that puts 100-300 ms beside 300-600 ms for configurations 1, 4 and 5, is pushed in
   plans/2027-01-02-seed-spread.md. **Five lines told to the operator:**
