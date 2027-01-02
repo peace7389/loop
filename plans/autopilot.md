@@ -526,10 +526,10 @@ everything is pushed.
     (long-cable-multi-flow, pid 3360568) and s242 (long-cable-explore, pid 3360799), started 19:26:16/18, committers
     snap-s241/snap-s242, scored by the mfscore/f2score watchers. Its earlier pairs: s231/s232; s233/s234 (both lost their reports:
     F104, F105); s235/s236 (F107, F106); s237/s238 (s237 gave its report on the third try, F109; s238 lost its report, F108);
-    s239/s240 (reports on the third and the second try: F110, F111; s239 scored 3.0 of 6, with b 4.0). after_pair.sh has ended
-    (exit 0). Restart notes: checks/two_sessions/restart_2027-01-02.md.
-  - GPU 7 (tmux trial7q): its server stays up, with no session since 05:12:17. Waiters (Claude Code background tasks): s241/s242's
-    end (wait.sh) and s240's score (score_f2.log).
+    s239/s240 (reports on the third and the second try: F110, F111; s239 scored 3.0 of 6, with b 4.0; s240 2.5 of 5, with b 3.0).
+    after_pair.sh has ended (exit 0). Restart notes: checks/two_sessions/restart_2027-01-02.md.
+  - GPU 7 (tmux trial7q): its server stays up, with no session since 05:12:17. Waiter (a Claude Code background task): s241/s242's
+    end (wait.sh).
   - The rest of this entry is the state before 03:47, kept as it was.
 - **Tonight (01-02, before 03:47): running and armed.** GPU 7 (tmux trial7q): Qwen/Qwen4-35B-A3B-FP8 on port 18001, vLLM 0.36.0,
   `--max-model-len 131072 --gpu-memory-utilization 0.90 --enable-prefix-caching --language-model-only --reasoning-parser qwen4
@@ -646,9 +646,11 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 - **01-02 19:27 [m], s240 (GPU 6, lanes; Qwen4, long-cable-explore) ended 19:25:02** (lanes.log 19:25:09: "all simulations used,
   report given in the last turn") after 3 h 26 min: 17 turns, all 14 simulations, 34 findings, report given. The supervisor said no
   ("it said no, and no simulation was left"). Both free last turns (15 and 16) were cut at the window, and the report came on the
-  second try of the budget turn with 1,791 tokens to spare (F111). The scorer (score_f2.py) has it. lanes.py started s241
+  second try of the budget turn with 1,791 tokens to spare (F111). **Score (19:30:24, score_f2.py, 231 s): 2.5 of 5 (with b 3.0)**,
+  points no, partly, yes, partly, partly (with b: partly, partly, yes, partly, partly). Qwen4 on this key: s222 2.5, s224 3.0, s228
+  2.5, s232 2.5, s236 3.0, s240 2.5: mean 2.7 of 6 scored (with b 2.8), and 2 lost (s234, s238: F105, F108). lanes.py started s241
   (long-cable-multi-flow, pid 3360568) and s242 (long-cable-explore, pid 3360799) at 19:26:16/18, committers snap-s241/snap-s242.
-  Waiters: s241/s242 (wait.sh), s240's score.
+  Waiter: s241/s242 (wait.sh).
 - **01-02 19:11 [m], s239 (GPU 6, lanes; Qwen4, long-cable-multi-flow) ended 19:05:52** (lanes.log 19:05:57: "all simulations used,
   report given in the last turn") after 3 h 7 min: 18 turns, all 14 simulations, 45 findings, report given. The supervisor said no
   ("it said no, and no simulation was left"). It lost turn 6 to blank runs and turn 17 (the second free last turn) at the window. The
