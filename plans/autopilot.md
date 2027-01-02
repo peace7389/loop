@@ -27,7 +27,7 @@ Options:
 - (iii) A different "hold" (a new rule, yours): for example the tokens the requests actually read (at most about 71k so far, not the full
   131,072 each). More would fit, and sooner.
 
-My recommendation: (ii). It blocks A.
+My recommendation: (ii). It blocks A. (05:16: both GPU 7 sessions have ended; GPU 7 serves no session now.)
 
 **1. Inkling 2 Mini's thinking switch (F100 in CHANGES.md; your check of ~00:22).** Neither way works. I rebuilt three stored second
 requests of s229 that came back empty from calls.jsonl and sent each to GPU 6's server one at a time, 00:25-00:39. Results are in
@@ -573,6 +573,13 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **01-02 05:16 [m], trial-picture-mf30-2 (GPU 7) ended 05:12:17** after 5 h 26 min: 25 turns, all 30 simulations used, report given
+  ("done by the model", its log). The supervisor did not agree: "it said no, and no simulation was left", refusal "the report itself".
+  The shared picture (recomputed): 36 findings, all in one theme (TH1), all_done False. Both GPU 7 sessions put every finding in one
+  theme. Costs (trial30.sh's tables, checks/compact_trial/costs/ in the trial tree): mf30-2 182 calls, 17,711 s of calls, 0 ended at
+  length; ts30-2 164 calls, 16,645 s, 0 at length; last night's trial-compact-1 (no no-blanks option) 190 calls, 18,732 s, 10 at length
+  (8 replies, 2 repairs). Scoring: the trial's scorer started 05:13:31 (mf30-2 only; ts30-2 has no scorer). GPU 7 now serves no
+  session (its server stays up, tmux trial7q); WAITING 3 (ii) named this moment.
 - **01-02 04:58 [m], trial-picture-ts30-2 (GPU 7) ended 04:56:14** after 5 h 10 min: 26 turns, all 30 simulations used, report given in
   the last turn (its log's stop line). The supervisor did not agree: "it said no, and no simulation was left", refusal "a case still to
   try". The shared picture (recomputed with the trial's picture_state and picture_all_done): 42 findings, all in one theme (TH1), the
