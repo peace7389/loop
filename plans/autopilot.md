@@ -573,6 +573,10 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **01-02 06:37 [m], s231 (GPU 6, the fallback's lanes; Qwen4 in both roles, long-cable-multi-flow) ended 06:29:04** after 2 h 36 min:
+  10 turns, all 14 simulations used, the supervisor said no ("no simulation was left"), 29 findings. **Score 3.5 (with b 3.5)**, points
+  partly, yes, no, yes, partly, partly (score_mf.py, 06:35). lanes.py (mode both) starts the next pair when s232 has ended too. Waiter:
+  s232 (wait.sh), then lanes' next starts.
 - **01-02 05:16 [m], trial-picture-mf30-2 (GPU 7) ended 05:12:17** after 5 h 26 min: 25 turns, all 30 simulations used, report given
   ("done by the model", its log). The supervisor did not agree: "it said no, and no simulation was left", refusal "the report itself".
   The shared picture (recomputed): 36 findings, all in one theme (TH1), all_done False. Both GPU 7 sessions put every finding in one
