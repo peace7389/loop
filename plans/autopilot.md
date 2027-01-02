@@ -64,7 +64,7 @@ the fifth (s236) ran three simulations short. s237 is still running.
 (16:00) s237 gave its report, but only on the third try of its budget turn, with 1,251 tokens of the window to spare; its two free last
 turns were cut at the window (F109). lanes.py started s239 and s240 at 15:58 with the same setup.
 
-(19:12) s239 gave its report, again only on the third try, with 2,223 tokens to spare (F110). A harness check refused the first try's
+(19:11) s239 gave its report, again only on the third try, with 2,223 tokens to spare (F110). A harness check refused the first try's
 report (its prediction was a case already run), and the window cut the second. s239 also lost turn 6 to blank runs and its second free
 last turn at the window.
 - s240 is at turn 14 with 1 simulation left. Its turn-14 reply, n85, was sent at 112,217 tokens. The thinking ran to the 16,000 limit,
@@ -516,7 +516,7 @@ everything is pushed.
 
 ## If I have just (re)started
 
-- **Now (01-02 19:12): running and armed, re-arm after a restart.**
+- **Now (01-02 19:11): running and armed, re-arm after a restart.**
   - GPU 6 (tmux vllm): Qwen/Qwen4-35B-A3B-FP8 on port 18000 again, as before s229/s230 (no no-blanks option), up 03:53:31: the
     fallback, because A started none (F103, WAITING 3). tmux lanes: lanes.py, the command of 20:47 (pid 2294571); its sessions now s239
     (long-cable-multi-flow; ended 19:05:52, report on the third try, F110; mfscore scoring it since 19:07:47) and s240
@@ -639,7 +639,7 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
-- **01-02 19:12 [m], s239 (GPU 6, lanes; Qwen4, long-cable-multi-flow) ended 19:05:52** (lanes.log 19:05:57: "all simulations used,
+- **01-02 19:11 [m], s239 (GPU 6, lanes; Qwen4, long-cable-multi-flow) ended 19:05:52** (lanes.log 19:05:57: "all simulations used,
   report given in the last turn") after 3 h 7 min: 18 turns, all 14 simulations, 45 findings, report given. The supervisor said no
   ("it said no, and no simulation was left"). It lost turn 6 to blank runs and turn 17 (the second free last turn) at the window. The
   report came on the third try of the budget turn with 2,223 tokens to spare: a harness check refused the first try's report (a

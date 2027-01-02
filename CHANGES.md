@@ -12,6 +12,13 @@ change start at C300 and F100.
 
 ## Written with the change (from 2027-01-02 ~00:27)
 
+### C307 · 2027-01-02 19:12 · fix (of this record): the time of F110
+- **what:** F110's time, "19:12" -> 19:11. Its commit 75b1b0d8 is at 19:11:06 [measured: the commit].
+- **why:** F101's fault again. I wrote F110's time ahead of its commit, by estimate, against C305's rule: an entry's time comes from the
+  clock, by the command that commits it.
+- **touches:** only this record, and in the same push the notes' three "19:12" labels (plans/autopilot.md, not part of this record).
+  **assumes:** nothing. **checked by:** `git log` of 75b1b0d8. **where:** main, this commit. **live from:** now.
+
 ### F110 · 2027-01-02 19:12 · s239 lost turn 6 to blank runs and its second free last turn at the window; its report came on the third try with 2,223 tokens to spare
 - **seen:** 19:05:57, lanes.log: "ENDED s239 (long-cable-multi-flow; all simulations used, report given in the last turn; 187 min after
   its start)". Turns 6 and 17 end in M1 and M2, each "empty content or finish_reason=length". The session had 18 turns, 14 of 14
@@ -38,6 +45,7 @@ change start at C300 and F100.
 - **fixed by:** open (question 4 in WAITING, plans/autopilot.md; its option (v) would end the blank runs).
 - **lesson:** a report that a check refuses uses one of the three tries. Near the window the next try is cut, so the last try decides
   [reading].
+- corrected by C307 (its time)
 
 ### F109 · 2027-01-02 15:59 · s237 lost both free last turns at the window; its report came on the third try with 1,251 tokens to spare
 - **seen:** 15:57:47, lanes.log: "ENDED s237 (long-cable-multi-flow; all simulations used, report given in the last turn; 181 min after
