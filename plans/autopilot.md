@@ -573,6 +573,11 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **01-02 04:58 [m], trial-picture-ts30-2 (GPU 7) ended 04:56:14** after 5 h 10 min: 26 turns, all 30 simulations used, report given in
+  the last turn (its log's stop line). The supervisor did not agree: "it said no, and no simulation was left", refusal "a case still to
+  try". The shared picture (recomputed with the trial's picture_state and picture_all_done): 42 findings, all in one theme (TH1), the
+  board TH1 only, all_done False. Not scored: the trial's scorer takes only multi-flow-30 and explore-30 sessions (its own line).
+  trial-picture-mf30-2 runs on (turn 24 at 04:58); trial30.sh writes both cost tables when it ends. Waiter: its pid.
 - **01-02 03:56 [m], A did not start; the fallback runs (told to the operator 03:41 and 03:48):**
   - Inkling 2 Mini with the no-blanks option (up 03:36:19, 100 s): valid 3 of 3 on its look test's three calls (s171/80, s182/71,
     s182/72; 192-251 s each; ~/research/tools/looktest/inkling-2-mini-noblanks-0102). Without the option it was 3 of 3 too (01-01 21:11).
