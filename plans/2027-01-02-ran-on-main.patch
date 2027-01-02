@@ -1,0 +1,182 @@
+From 72d3eedca47eff05d152947cb9e2293bcbe9f393 Mon Sep 17 00:00:00 2001
+From: scratch <scratch@localhost>
+Date: Sat, 2 Jan 2027 21:22:18 +0200
+Subject: [PATCH] ran_on (keep-list)
+
+---
+ harness/loop.py   |   4 +-
+ harness/ran_on.py | 140 ++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 143 insertions(+), 1 deletion(-)
+ create mode 100644 harness/ran_on.py
+
+diff --git a/harness/loop.py b/harness/loop.py
+index 110a04a..7e94764 100644
+--- a/harness/loop.py
++++ b/harness/loop.py
+@@ -20,7 +20,7 @@ import argparse, json, os, re, signal, sys, threading, time
+ from concurrent.futures import ThreadPoolExecutor
+ from pathlib import Path
+ import requests
+-import cards, decision_rules, instruments, network, picture, rdma, records, thinking_cut, tools
++import cards, decision_rules, instruments, network, picture, ran_on, rdma, records, thinking_cut, tools
+ 
+ ROOT = Path.home() / "project"
+ H, OPERATOR, API = ROOT / "harness", ROOT / "checks/operator.jsonl", "http://127.0.0.1:18000/v1"
+@@ -7759,6 +7759,8 @@ def main():
+     print(f"session {SID} (brief {brief['id']}): {tools.SESSION}", flush=True)
+     ledger = load_ledger()
+     fresh = not ledger   # a new ledger: the baseline runs now (inside the guard below, after the stop handlers: the coherence audit, 2026-11-22)
++    ran_on.record(tools.SESSION, {w: {"model": D["model"], "where": D["server"], "url": API} for w, D in [("researcher", RES)] + ([("supervisor", SUP)] if arm == "supervised" else [])},
++                  Path(__file__).resolve().parent.parent, "new" if fresh else "continued")   # what it ran on (the operator, 2027-01-02): ran_on.py, a keep-list only
+     turn, sims, tool_only, pending, budget = max([r["turn"] for r in ledger], default=0), 0, 0, [], a.budget
+     stay, stay_next = 0, False   # the calls of the researcher after the first in this turn; whether the next call stays in this turn (CONTINUES)
+     asked = False  # whether the model was already asked for the verdicts that were missing when it sent its report
+diff --git a/harness/ran_on.py b/harness/ran_on.py
+new file mode 100644
+index 0000000..2093335
+--- /dev/null
++++ b/harness/ran_on.py
+@@ -0,0 +1,140 @@
++"""What a session ran on (the operator, 2027-01-02 21:11: "Configuration records: keep-list. Include only explicitly approved
++non-sensitive settings."). At every start of a session, new or continued, record() appends one line to sessions/<SID>/ran_on.jsonl:
++  at, start         the time, and "new" or "continued"
++  tree              the harness tree's branch and commit, and how many tracked files had changes (git)
++  agents.<agent>    its model and where it is served; for a model server on this machine: its port, its vLLM version (the server's own
++                    GET /version), the start options in KEEP (with their values) and the number of arguments left out, and its GPU's index
++Nothing else is kept. A model server's other start arguments are left out and only counted. Of its environment only CUDA_VISIBLE_DEVICES
++is read, because the environment holds keys; a GPU named by its UUID is written as its index (nvidia-smi). A model named by a local path
++is not written. Nothing here may stop a session: whatever cannot be read becomes "not found" or "no answer" in the line."""
++import json, os, re, subprocess, time, urllib.request
++from pathlib import Path
++
++# The approved keep-list: the vLLM start options written with their value, and those written when present (they take no value).
++KEEP_VALUE = ("--port", "--tensor-parallel-size", "--max-model-len", "--gpu-memory-utilization", "--reasoning-parser",
++              "--structured-outputs-config")
++KEEP_FLAG = ("--enable-prefix-caching", "--language-model-only", "--trust-remote-code")
++HUB_NAME = re.compile(r"[A-Za-z0-9][\w.-]*/[\w.-]+")   # a model named as on the Hugging Face hub (org/name); anything else is not written
++LOCAL_URL = re.compile(r"https?://(?:127\.0\.0\.1|localhost):(\d+)(?:/|$)")
++
++
++def _run(cmd):
++    try:
++        return subprocess.run(cmd, capture_output=True, text=True, timeout=10).stdout.strip()
++    except Exception:
++        return ""
++
++
++def tree(root):
++    """The harness tree's branch, commit and the number of tracked files with changes."""
++    changed = _run(["git", "-C", str(root), "status", "--porcelain", "--untracked-files=no"])
++    return {"branch": _run(["git", "-C", str(root), "rev-parse", "--abbrev-ref", "HEAD"]) or "not found",
++            "commit": _run(["git", "-C", str(root), "rev-parse", "HEAD"]) or "not found",
++            "changed_files": len(changed.splitlines()) if changed else 0}
++
++
++def version(port):
++    """The vLLM version the server on this port gives (GET /version), or "no answer"."""
++    try:
++        with urllib.request.urlopen(f"http://127.0.0.1:{port}/version", timeout=5) as r:
++            return str(json.loads(r.read().decode()).get("version") or "no answer")
++    except Exception:
++        return "no answer"
++
++
++def listening_pid(port):
++    """The process on this machine, as this user sees it, that listens on TCP port `port`; None if none is found."""
++    inodes = set()
++    for name in ("/proc/net/tcp", "/proc/net/tcp6"):
++        try:
++            for line in Path(name).read_text().splitlines()[1:]:
++                f = line.split()
++                if f[3] == "0A" and int(f[1].rsplit(":", 1)[1], 16) == port:   # 0A: listening
++                    inodes.add(f[9])
++        except (OSError, IndexError, ValueError):
++            continue
++    for p in (Path("/proc").iterdir() if inodes else ()):
++        if p.name.isdigit():
++            try:
++                if any(os.readlink(fd)[8:-1] in inodes for fd in (p / "fd").iterdir() if os.readlink(fd).startswith("socket:[")):
++                    return int(p.name)
++            except OSError:
++                continue
++    return None
++
++
++def kept_options(argv):
++    """A `vllm serve` command line's model (a hub name only) and its options in KEEP_VALUE and KEEP_FLAG; every other argument is left
++    out and counted. Returns (kept, left_out)."""
++    if "serve" not in argv:
++        return {}, len(argv)
++    args, kept, left_out, i = argv[argv.index("serve") + 1:], {}, argv.index("serve") + 1, 0
++    if args and not args[0].startswith("-"):
++        kept["model"] = args[0] if HUB_NAME.fullmatch(args[0]) else "a local path (not written)"
++        i = 1
++    while i < len(args):
++        name, eq, val = args[i].partition("=")
++        if name in KEEP_FLAG and not eq:
++            kept[name] = True
++        elif name in KEEP_VALUE:
++            if not eq:
++                i, val = i + 1, (args[i + 1] if i + 1 < len(args) else "")
++            kept[name] = val
++        else:
++            left_out += 1
++        i += 1
++    return kept, left_out
++
++
++def gpu(pid):
++    """The index of the GPU a process was given (CUDA_VISIBLE_DEVICES, the only variable of its environment read), or "not found"."""
++    try:
++        env = Path(f"/proc/{pid}/environ").read_bytes().split(b"\0")
++        val = next((e[len(b"CUDA_VISIBLE_DEVICES="):].decode() for e in env if e.startswith(b"CUDA_VISIBLE_DEVICES=")), None)
++        del env
++    except OSError:
++        return "not found"
++    if val is None:
++        return "not found"
++    if re.fullmatch(r"[\d,]+", val):
++        return val
++    index = {u: i for i, u in (line.split(", ", 1) for line in _run(["nvidia-smi", "--query-gpu=index,uuid", "--format=csv,noheader"]).splitlines()
++                                if ", " in line)}
++    return ",".join(index.get(u.strip(), "not found") for u in val.split(","))
++
++
++def served(agent):
++    """One agent's model and where it is served, as the keep-list allows."""
++    out = {"model": agent.get("model"), "where": agent.get("where")}
++    if agent.get("where") != "local":
++        return out   # OpenRouter: session.json holds the model and its providers
++    m = LOCAL_URL.match(agent.get("url") or "")
++    if not m:
++        return {**out, "server": "not on this machine"}
++    port = int(m.group(1))
++    out.update(port=port, vllm=version(port))
++    pid = listening_pid(port)
++    if pid is None:
++        return {**out, "started_with": "not found"}
++    try:
++        argv = [x.decode(errors="replace") for x in Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0") if x]
++    except OSError:
++        return {**out, "started_with": "not found"}
++    out["started_with"], out["left_out"] = kept_options(argv)
++    out["gpu"] = gpu(pid)
++    return out
++
++
++def record(folder, agents, root, start):
++    """Appends the line to folder/ran_on.jsonl. agents: {agent: {"model", "where": "local" or "openrouter", "url": a local server's URL}};
++    root: the harness tree; start: "new" or "continued". Never raises."""
++    line = {"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "start": start}
++    try:
++        line.update(tree=tree(root), agents={name: served(a) for name, a in agents.items()})
++    except Exception as e:
++        line["error"] = type(e).__name__
++    try:
++        with (Path(folder) / "ran_on.jsonl").open("a") as f:
++            f.write(json.dumps(line) + "\n")
++    except OSError:
++        pass
+-- 
+2.43.0
+

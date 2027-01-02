@@ -16,6 +16,25 @@ below were agreed the same night ("go", after two reviews).
 The same GO starts the investigation of the long sessions (plans/2027-01-02-analysis-go-review.md, with the GO's additions): two
 hours at most, three helper agents, a document in plans/.
 
+**5. The configuration-record patches wait for your review (your GO of 21:11:31, item 2; nothing is applied).**
+- plans/2027-01-02-ran-on-main.patch (for main at fef12cdd) and plans/2027-01-02-ran-on-trial.patch (for trial-missing at 47acecce): a new
+  harness/ran_on.py and two lines in loop.py, where a session starts or continues. Each session folder would get ran_on.jsonl, one line
+  per start.
+- The keep-list, for your approval, is all that a line would hold:
+  - the time, and whether the session is new or continued;
+  - the harness tree's branch, commit and number of changed tracked files;
+  - per agent: its model and where it is served; for a server on this machine, its port, its vLLM version (the server's GET /version),
+    its GPU index, and these start options with their values: --port, --tensor-parallel-size, --max-model-len, --gpu-memory-utilization,
+    --reasoning-parser, --structured-outputs-config; and these when present: --enable-prefix-caching, --language-model-only,
+    --trust-remote-code. The model is written only as a hub name (org/name).
+  - Left out: every other start argument (only counted), the program's path, --host, and the whole environment except
+    CUDA_VISIBLE_DEVICES. The model servers' environments hold keys (OPENROUTER_API_KEY and two more), so nothing else is read from
+    them. A GPU given by UUID is written as its index (nvidia-smi).
+- Checked (21:22): each patch applies to a fresh copy of its tree's HEAD, and both files compile (py_compile), in scratch copies
+  outside the repo. No function was run, and neither actual tree was touched.
+- Options: (i) approve the keep-list and the patches as they are; (ii) change the keep-list; (iii) leave it. Applying them to main and
+  the trial branch needs your go, a C entry and the harness checks. My recommendation: (i). It blocks nothing.
+
 ## ANSWERED in the GO of 01-02 21:11:31 (the questions as they stood, kept as they were)
 
 Four questions were open (01-02 09:45). None stopped tonight's work; nothing was built for any until the answer.
