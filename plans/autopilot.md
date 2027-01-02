@@ -70,6 +70,10 @@ last turn at the window.
 - s240 is at turn 14 with 1 simulation left. Its turn-14 reply, n85, was sent at 112,217 tokens. The thinking ran to the 16,000 limit,
   so the answer request left 2,803 tokens, and the window cut it. That is the case (iii)(a) is for. The retry, n86, ended normally.
 
+(19:27) s240 gave its report too, on the second try of its budget turn, with 1,791 tokens to spare; both its free last turns were cut
+at the window (F111). The ledger limit did not stop it. Of lanes' eight sessions since s233, four have no report, and three of the other
+four gave it with under 2% of the window to spare. lanes.py started s241 and s242 at 19:26 with the same setup.
+
 **3. A did not start (0 of 3), so GPU 6 went to your fallback at 03:47 (start_A.sh's rule; F103 in CHANGES.md).**
 - The rule fixed before the start ("hold": the requests A's sessions may put on a server at once are at most vLLM's maximum concurrency
   for 131,072 tokens per request) now lets none of the three start. Since the dry run at 00:38, trial-picture-ts30-2's supervisor made
@@ -516,16 +520,16 @@ everything is pushed.
 
 ## If I have just (re)started
 
-- **Now (01-02 19:11): running and armed, re-arm after a restart.**
+- **Now (01-02 19:27): running and armed, re-arm after a restart.**
   - GPU 6 (tmux vllm): Qwen/Qwen4-35B-A3B-FP8 on port 18000 again, as before s229/s230 (no no-blanks option), up 03:53:31: the
-    fallback, because A started none (F103, WAITING 3). tmux lanes: lanes.py, the command of 20:47 (pid 2294571); its sessions now s239
-    (long-cable-multi-flow; ended 19:05:52, report on the third try, F110; scored 3.0 of 6, with b 4.0) and s240
-    (long-cable-explore, pid 3116371, running), started 15:58:56/57, committers snap-s239/snap-s240, scored by the mfscore/f2score
-    watchers. Its earlier pairs: s231/s232; s233/s234 (both lost their reports: F104, F105); s235/s236 (F107, F106); s237/s238 (s237
-    gave its report on the third try, F109; s238 lost its report, F108). after_pair.sh has ended (exit 0). Restart notes:
-    checks/two_sessions/restart_2027-01-02.md.
-  - GPU 7 (tmux trial7q): its server stays up, with no session since 05:12:17. Waiter (a Claude Code background task): s240's end
-    (wait.sh).
+    fallback, because A started none (F103, WAITING 3). tmux lanes: lanes.py, the command of 20:47 (pid 2294571); its sessions now s241
+    (long-cable-multi-flow, pid 3360568) and s242 (long-cable-explore, pid 3360799), started 19:26:16/18, committers
+    snap-s241/snap-s242, scored by the mfscore/f2score watchers. Its earlier pairs: s231/s232; s233/s234 (both lost their reports:
+    F104, F105); s235/s236 (F107, F106); s237/s238 (s237 gave its report on the third try, F109; s238 lost its report, F108);
+    s239/s240 (reports on the third and the second try: F110, F111; s239 scored 3.0 of 6, with b 4.0). after_pair.sh has ended
+    (exit 0). Restart notes: checks/two_sessions/restart_2027-01-02.md.
+  - GPU 7 (tmux trial7q): its server stays up, with no session since 05:12:17. Waiters (Claude Code background tasks): s241/s242's
+    end (wait.sh) and s240's score (score_f2.log).
   - The rest of this entry is the state before 03:47, kept as it was.
 - **Tonight (01-02, before 03:47): running and armed.** GPU 7 (tmux trial7q): Qwen/Qwen4-35B-A3B-FP8 on port 18001, vLLM 0.36.0,
   `--max-model-len 131072 --gpu-memory-utilization 0.90 --enable-prefix-caching --language-model-only --reasoning-parser qwen4
@@ -639,6 +643,12 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **01-02 19:27 [m], s240 (GPU 6, lanes; Qwen4, long-cable-explore) ended 19:25:02** (lanes.log 19:25:09: "all simulations used,
+  report given in the last turn") after 3 h 26 min: 17 turns, all 14 simulations, 34 findings, report given. The supervisor said no
+  ("it said no, and no simulation was left"). Both free last turns (15 and 16) were cut at the window, and the report came on the
+  second try of the budget turn with 1,791 tokens to spare (F111). The scorer (score_f2.py) has it. lanes.py started s241
+  (long-cable-multi-flow, pid 3360568) and s242 (long-cable-explore, pid 3360799) at 19:26:16/18, committers snap-s241/snap-s242.
+  Waiters: s241/s242 (wait.sh), s240's score.
 - **01-02 19:11 [m], s239 (GPU 6, lanes; Qwen4, long-cable-multi-flow) ended 19:05:52** (lanes.log 19:05:57: "all simulations used,
   report given in the last turn") after 3 h 7 min: 18 turns, all 14 simulations, 45 findings, report given. The supervisor said no
   ("it said no, and no simulation was left"). It lost turn 6 to blank runs and turn 17 (the second free last turn) at the window. The

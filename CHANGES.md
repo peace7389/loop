@@ -12,6 +12,27 @@ change start at C300 and F100.
 
 ## Written with the change (from 2027-01-02 ~00:27)
 
+### F111 · 2027-01-02 19:27 · s240 lost both free last turns at the window; its report came on the second try of its budget turn with 1,791 tokens to spare
+- **seen:** 19:25:09, lanes.log: "ENDED s240 (long-cable-explore; all simulations used, report given in the last turn; 206 min after
+  its start)". Turns 15 and 16, its two free last turns, end in M1 and M2, each "empty content or finish_reason=length". The session
+  had 17 turns, 14 of 14 simulations, 34 findings and its report (R1, 19:25:02) [measured].
+- **root cause:** F104's. Evidence from calls.jsonl, numbers only [measured]:
+  - Turn 14 (1 simulation left): n85 was sent at 112,217 tokens. It spent 16,052 tokens before the answer, the most allowed, so the
+    harness asked for the answer in a request of 128,269 tokens, which left 2,803. The window cut it. Its retry, n86, ended normally
+    at 129,072.
+  - Turn 15: n92 and n93 each read 117,822 tokens and were cut at 131,072 (13,250 written each).
+  - Turn 16: n94 and n95 each read 118,018 tokens and were cut at 131,072 (13,054 written each). n94 spent all 13,054 before any
+    answer.
+  - Turn 17, the budget turn: n96 read 117,728 tokens and was cut at the window (13,344 written). The second try, n97, read 117,728,
+    wrote 11,553 (7,424 before the answer) and ended normally at 129,281 tokens, with the report (11,324 characters).
+  - No blank run: the longest run of blank characters in any of s240's answers is 137 (a count). Confirmed from the sizes.
+- **cost:**
+  - Two free last turns, and six cut calls, 680 s of GPU 6 [measured].
+  - The report came with 1,791 tokens (1.4% of the window) to spare.
+- **fixed by:** open (question 4 in WAITING, plans/autopilot.md).
+- **lesson:** F104's. Every session lanes started since s233 lost turns at the window or its report. Of the eight, four have no report,
+  and three of the other four (s237, s239, s240) gave it with under 2% of the window to spare [measured: F104 to F111].
+
 ### C307 · 2027-01-02 19:12 · fix (of this record): the time of F110
 - **what:** F110's time, "19:12" -> 19:11. Its commit 75b1b0d8 is at 19:11:06 [measured: the commit].
 - **why:** F101's fault again. I wrote F110's time ahead of its commit, by estimate, against C305's rule: an entry's time comes from the
