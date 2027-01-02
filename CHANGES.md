@@ -12,6 +12,23 @@ change start at C300 and F100.
 
 ## Written with the change (from 2027-01-02 ~00:27)
 
+### C308 · 2027-01-02 21:14 · setting: lanes.py's STOP (WAITING 4, option (iv)), at the operator's GO of 21:11:31
+- **what:** checks/two_sessions/STOP, absent -> present (written 21:12:59, one line that names the GO). lanes.py (pid 2294571) saw it at
+  21:13:18, logged "STOP is there: nothing more starts (running sessions are left to end)" and ended [measured: lanes.log, ps].
+  s241 (pid 3360568) and s242 (pid 3360799) run on: their parent is the page server (control.py, pid 725926), not lanes.py [measured].
+- **why:** the operator's GO of 21:11:31, item 1: "Set STOP first. Let currently running sessions finish normally. Confirm that no
+  further automatic pair will start." Its base (plans/2027-01-02-analysis-go-review.md) answers WAITING 4 with "option iv for now" and
+  replaces the instruction to keep GPU 6 occupied.
+- **touches:** lanes.py only. The file is untracked (as chain.py's STOP). GPU 6's server stays up and stands idle once s241 and s242
+  end; GPU 7's server stays up too.
+- **assumes:** nothing else starts a session [code and measured]: the runner is held by checks/autopilot/PAUSE (since 2026-12-30
+  19:33); chain.py by checks/explore_sessions/STOP; after_pair.sh, trial30*.sh and start_A.sh do not run (process list, 21:13); cron
+  holds only boot.sh at reboot (the model server, the live server and the runner; no lanes) and the watchdog. lanes.py, started again,
+  refuses while STOP exists (its main()).
+- **checked by:** lanes.log 21:13:18 and the process list at 21:13:24. **Not checked:** a reboot itself (only boot.sh was read).
+- **where:** this machine, checks/two_sessions/STOP. **live from:** 21:13:18. **undo:** delete STOP (the operator's word only), then
+  start lanes.py with its command of 2027-01-01 20:47.
+
 ### F111 · 2027-01-02 19:27 · s240 lost both free last turns at the window; its report came on the second try of its budget turn with 1,791 tokens to spare
 - **seen:** 19:25:09, lanes.log: "ENDED s240 (long-cable-explore; all simulations used, report given in the last turn; 206 min after
   its start)". Turns 15 and 16, its two free last turns, end in M1 and M2, each "empty content or finish_reason=length". The session

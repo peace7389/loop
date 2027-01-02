@@ -6,7 +6,19 @@ below were agreed the same night ("go", after two reviews).
 
 ## WAITING FOR THE OPERATOR (the operator's rule of 2027-01-01 ~23:45: while away, questions go here, never in a dialog)
 
-Four questions are open (01-02 09:45). None stops tonight's work; nothing is built for any until you answer.
+(21:14) No question is open. The operator answered all four in the GO of 21:11:31 (below, under ANSWERED):
+- 4 (lost reports): option (iv) for now. STOP set 21:12:59; lanes.py ended 21:13:18; s241 and s242 run to their end (C308).
+- 3 (A, mixed sessions): postponed.
+- 1 (Inkling's thinking switch): options (i) and (ii) wait until its server is next up for another approved reason; no restart for it.
+- 2 (what each session ran on): the harness way, with a keep-list of approved non-sensitive settings. Patches for main and the trial
+  branch are prepared for review in scratch copies only; nothing is applied to either tree.
+
+The same GO starts the investigation of the long sessions (plans/2027-01-02-analysis-go-review.md, with the GO's additions): two
+hours at most, three helper agents, a document in plans/.
+
+## ANSWERED in the GO of 01-02 21:11:31 (the questions as they stood, kept as they were)
+
+Four questions were open (01-02 09:45). None stopped tonight's work; nothing was built for any until the answer.
 
 **4. Both sessions of lanes' last pair lost their reports to the size of their record (F104 and F105 in CHANGES.md).**
 - s233 (lanes, Qwen4, long-cable-multi-flow) ended 09:39:10 with all 14 simulations used and no report.
@@ -520,14 +532,18 @@ everything is pushed.
 
 ## If I have just (re)started
 
-- **Now (01-02 19:27): running and armed, re-arm after a restart.**
-  - GPU 6 (tmux vllm): Qwen/Qwen4-35B-A3B-FP8 on port 18000 again, as before s229/s230 (no no-blanks option), up 03:53:31: the
-    fallback, because A started none (F103, WAITING 3). tmux lanes: lanes.py, the command of 20:47 (pid 2294571); its sessions now s241
-    (long-cable-multi-flow, pid 3360568) and s242 (long-cable-explore, pid 3360799), started 19:26:16/18, committers
-    snap-s241/snap-s242, scored by the mfscore/f2score watchers. Its earlier pairs: s231/s232; s233/s234 (both lost their reports:
-    F104, F105); s235/s236 (F107, F106); s237/s238 (s237 gave its report on the third try, F109; s238 lost its report, F108);
+- **Now (01-02 21:14): lanes.py stopped by STOP (the operator's GO of 21:11:31); s241 and s242 run to their end. Re-arm after a restart.**
+  - GPU 6 (tmux vllm): Qwen/Qwen4-35B-A3B-FP8 on port 18000 (no no-blanks option), up 03:53:31. Its last sessions, s241
+    (long-cable-multi-flow, pid 3360568) and s242 (long-cable-explore, pid 3360799), started 19:26:16/18 by lanes.py, committers
+    snap-s241/snap-s242, scored by the mfscore/f2score watchers when they end. checks/two_sessions/STOP written 21:12:59; lanes.py
+    logged "STOP is there: nothing more starts (running sessions are left to end)" at 21:13:18 and ended (C308). GPU 6 stands idle
+    after s241 and s242: the operator accepts idle GPU time while the investigation runs. To start lanes again: delete STOP (the
+    operator's word only) and run its command of 20:47 (in this block's history and lanes.log).
+  - Nothing else starts a session: the runner is held by checks/autopilot/PAUSE, chain.py by checks/explore_sessions/STOP;
+    after_pair.sh, trial30*.sh and start_A.sh do not run; cron holds only boot.sh at reboot (no lanes) and the watchdog.
+  - Earlier pairs: s231/s232; s233/s234 (both lost their reports: F104, F105); s235/s236 (F107, F106); s237/s238 (F109, F108);
     s239/s240 (reports on the third and the second try: F110, F111; s239 scored 3.0 of 6, with b 4.0; s240 2.5 of 5, with b 3.0).
-    after_pair.sh has ended (exit 0). Restart notes: checks/two_sessions/restart_2027-01-02.md.
+    Restart notes: checks/two_sessions/restart_2027-01-02.md.
   - GPU 7 (tmux trial7q): its server stays up, with no session since 05:12:17. Waiter (a Claude Code background task): s241/s242's
     end (wait.sh).
   - The rest of this entry is the state before 03:47, kept as it was.
@@ -643,6 +659,11 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **01-02 21:14 [m], the operator's GO of 21:11:31 (verbatim in the transcript; its base: plans/2027-01-02-analysis-go-review.md)**:
+  STOP set first (21:12:59), lanes.py ended 21:13:18, no further automatic pair (C308). Then the investigation of the two long sessions
+  (trial-picture-mf30-2, trial-picture-ts30-2) with three helper agents, two hours at most (until about 23:13), the keep-list patches
+  for the configuration records (scratch copies only), the reliability counts per model and role restored, and a document in plans/.
+  s241 and s242 run to their end; their ends and scores are reported in one line each.
 - **01-02 19:27 [m], s240 (GPU 6, lanes; Qwen4, long-cable-explore) ended 19:25:02** (lanes.log 19:25:09: "all simulations used,
   report given in the last turn") after 3 h 26 min: 17 turns, all 14 simulations, 34 findings, report given. The supervisor said no
   ("it said no, and no simulation was left"). Both free last turns (15 and 16) were cut at the window, and the report came on the
