@@ -20,3 +20,5 @@
 2027-01-02 06:48:23 s232: building the blind input, then one blind scorer (claude-opus-5-5, effort max)
 2027-01-02 06:53:58 s232: scored 2.5 of 5 (with b 3); the 55: mean 2.62 (with b 2.74); 331.2 s; f2_scores.md rewritten
 2027-01-02 09:45:29 s234: no report, so nothing to score (as in filing)
+2027-01-02 12:41:31 s236: building the blind input, then one blind scorer (claude-opus-5-5, effort max)
+2027-01-02 12:47:27 s236: scored 3.0 of 5 (with b 3.0); the 55: mean 2.62 (with b 2.74); 345.8 s; f2_scores.md rewritten

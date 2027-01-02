@@ -616,8 +616,9 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 - **01-02 12:45 [m], s236 (GPU 6, lanes; Qwen4, long-cable-explore) ended 12:39:41** (lanes.log 12:39:48: "3 turns in a row without a
   usable answer, report given in the last turn") after 2 h 54 min: 17 turns, 11 of 14 simulations, 31 findings, report given. The
   supervisor said no ("it said no in a last turn, which takes only the final report"). Turns 14 to 16 were each cut at the window
-  (F106). The explore scorer takes it next (waiter). s235 runs on (turn 16, 2 simulations left); lanes.py starts the next pair when it
-  ends. Waiter: s235 (wait.sh).
+  (F106). s235 runs on (turn 16, 2 simulations left); lanes.py starts the next pair when it ends. Waiter: s235 (wait.sh).
+  **Score (12:47:27, score_f2.py, 346 s): 3.0 of 5 (with b 3.0)**, points partly, yes, yes, no, partly (the same with b), with 11 of 14
+  simulations. Qwen4 on this key: s222 2.5, s224 3.0, s228 2.5, s232 2.5, s236 3.0: mean 2.7 of 5 scored, and 1 lost (s234, F105).
 - **01-02 09:55 [m], both sessions of lanes' pair ended with no report (F104, F105; WAITING 4).**
   - s233 (GPU 6, lanes; Qwen4, long-cable-multi-flow) ended 09:39:10 (lanes.log 09:39:30: "all simulations used, no usable report")
     after 2 h 51 min: 16 turns, all 14 simulations used, 23 findings. The supervisor was not asked for its agreement, because there was
