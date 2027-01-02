@@ -580,6 +580,9 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   length; ts30-2 164 calls, 16,645 s, 0 at length; last night's trial-compact-1 (no no-blanks option) 190 calls, 18,732 s, 10 at length
   (8 replies, 2 repairs). Scoring: the trial's scorer started 05:13:31 (mf30-2 only; ts30-2 has no scorer). GPU 7 now serves no
   session (its server stays up, tmux trial7q); WAITING 3 (ii) named this moment.
+  **Score (05:18:07, the trial's blind scorer, 264 s): 2.5 of 6 (with b 3.0)**; points report only partly, partly, no, partly, partly,
+  partly; with b partly, yes, no, partly, partly, partly. Beside it on the same key: s227 (Qwen4, the 14-simulation pair) 2.5 (3.0),
+  s229 (Inkling 2 Mini) 3.5 (3.5). Told to the operator 05:19.
 - **01-02 04:58 [m], trial-picture-ts30-2 (GPU 7) ended 04:56:14** after 5 h 10 min: 26 turns, all 30 simulations used, report given in
   the last turn (its log's stop line). The supervisor did not agree: "it said no, and no simulation was left", refusal "a case still to
   try". The shared picture (recomputed with the trial's picture_state and picture_all_done): 42 findings, all in one theme (TH1), the
