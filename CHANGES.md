@@ -12,6 +12,33 @@ change start at C300 and F100.
 
 ## Written with the change (from 2027-01-02 ~00:27)
 
+### F110 · 2027-01-02 19:12 · s239 lost turn 6 to blank runs and its second free last turn at the window; its report came on the third try with 2,223 tokens to spare
+- **seen:** 19:05:57, lanes.log: "ENDED s239 (long-cable-multi-flow; all simulations used, report given in the last turn; 187 min after
+  its start)". Turns 6 and 17 end in M1 and M2, each "empty content or finish_reason=length". The session had 18 turns, 14 of 14
+  simulations, 45 findings and its report (R1, 19:05:52) [measured].
+- **root cause:** F1's in turn 6, F104's in turns 15, 17 and 18. Evidence from calls.jsonl, numbers only [measured]:
+  - Turn 6 (9 simulations left): n30 and n31 each read 57,617 tokens and wrote 32,000, the most a reply may write (max_tokens). Their
+    answers were 80,323 and 84,454 characters, 95% blank, with one run of 75,703 and 79,387 blank characters. These are F1's blank
+    runs: GPU 6's server runs without the no-blanks option.
+  - Turn 15: n74 read 120,544 tokens and was cut at 131,072 (10,528 written). Its retry, n75, ended normally at 127,447.
+  - Turn 17, the second free last turn: n88 and n89 each read 120,955 tokens and were cut at 131,072 (10,117 written each). n89 spent
+    all 10,117 before any answer.
+  - Turn 18, the budget turn:
+    - n90 ended normally (120,682 read, 8,792 written), but the harness refused its report. Its note in the next request: "report.
+      prediction: this case was already run (S9): choose one no simulation has run yet".
+    - n91 read 120,735 tokens and was cut at the window (10,337 written).
+    - The third try (C2), n92, read 120,735 tokens and wrote 8,114, of which 4,293 came before the answer. It ended normally at
+      128,849 tokens, with the report (11,087 characters).
+  - No call of turns 15 to 18 had a blank run (a count). Confirmed from the sizes. A program counted the blank characters and printed
+    only counts.
+- **cost:**
+  - Two turns: turn 6 and turn 17 (one of the two free last turns). No simulation was lost: turn 7 began with the same 9 left.
+  - Six cut calls: 535 s for the two blank ones, 359 s for the four at the window, 15 min of GPU 6 in all [measured].
+  - The report came on the last try the harness gives, with 2,223 tokens (1.7% of the window) to spare.
+- **fixed by:** open (question 4 in WAITING, plans/autopilot.md; its option (v) would end the blank runs).
+- **lesson:** a report that a check refuses uses one of the three tries. Near the window the next try is cut, so the last try decides
+  [reading].
+
 ### F109 · 2027-01-02 15:59 · s237 lost both free last turns at the window; its report came on the third try with 1,251 tokens to spare
 - **seen:** 15:57:47, lanes.log: "ENDED s237 (long-cable-multi-flow; all simulations used, report given in the last turn; 181 min after
   its start)". Turns 14 and 15, its two free last turns, end in M1 and M2, each "empty content or finish_reason=length" [measured].
