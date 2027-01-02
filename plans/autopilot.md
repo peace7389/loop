@@ -519,13 +519,13 @@ everything is pushed.
 - **Now (01-02 19:11): running and armed, re-arm after a restart.**
   - GPU 6 (tmux vllm): Qwen/Qwen4-35B-A3B-FP8 on port 18000 again, as before s229/s230 (no no-blanks option), up 03:53:31: the
     fallback, because A started none (F103, WAITING 3). tmux lanes: lanes.py, the command of 20:47 (pid 2294571); its sessions now s239
-    (long-cable-multi-flow; ended 19:05:52, report on the third try, F110; mfscore scoring it since 19:07:47) and s240
+    (long-cable-multi-flow; ended 19:05:52, report on the third try, F110; scored 3.0 of 6, with b 4.0) and s240
     (long-cable-explore, pid 3116371, running), started 15:58:56/57, committers snap-s239/snap-s240, scored by the mfscore/f2score
     watchers. Its earlier pairs: s231/s232; s233/s234 (both lost their reports: F104, F105); s235/s236 (F107, F106); s237/s238 (s237
     gave its report on the third try, F109; s238 lost its report, F108). after_pair.sh has ended (exit 0). Restart notes:
     checks/two_sessions/restart_2027-01-02.md.
-  - GPU 7 (tmux trial7q): its server stays up, with no session since 05:12:17. Waiters (Claude Code background tasks): s240's end
-    (wait.sh) and s239's score (score_mf.log).
+  - GPU 7 (tmux trial7q): its server stays up, with no session since 05:12:17. Waiter (a Claude Code background task): s240's end
+    (wait.sh).
   - The rest of this entry is the state before 03:47, kept as it was.
 - **Tonight (01-02, before 03:47): running and armed.** GPU 7 (tmux trial7q): Qwen/Qwen4-35B-A3B-FP8 on port 18001, vLLM 0.36.0,
   `--max-model-len 131072 --gpu-memory-utilization 0.90 --enable-prefix-caching --language-model-only --reasoning-parser qwen4
@@ -643,8 +643,10 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
   report given in the last turn") after 3 h 7 min: 18 turns, all 14 simulations, 45 findings, report given. The supervisor said no
   ("it said no, and no simulation was left"). It lost turn 6 to blank runs and turn 17 (the second free last turn) at the window. The
   report came on the third try of the budget turn with 2,223 tokens to spare: a harness check refused the first try's report (a
-  prediction already run), and the window cut the second (F110). The scorer began at 19:07:47. s240 runs on (turn 14, 1 simulation
-  left at 18:56); lanes.py starts the next pair when it ends. Waiters: s240 (wait.sh), s239's score.
+  prediction already run), and the window cut the second (F110). **Score (19:17:48, score_mf.py, 591 s): 3.0 of 6 (with b 4.0)**,
+  points partly, yes, no, partly, partly, partly (with b: yes, yes, partly, partly, partly, partly). Qwen4 on this key: s221 4.0, s223
+  3.0, s227 2.5, s231 3.5, s237 3.0, s239 3.0: mean 3.2 of 6 scored (with b 3.6), and 2 lost (s233, s235: F104, F107). s240 runs on
+  (turn 14, 1 simulation left at 18:56); lanes.py starts the next pair when it ends. Waiter: s240 (wait.sh).
 - **01-02 16:00 [m], s237 (GPU 6, lanes; Qwen4, long-cable-multi-flow) ended 15:57:31** (lanes.log 15:57:47: "all simulations used,
   report given in the last turn") after 3 h 0 min: 16 turns, all 14 simulations, 33 findings, report given. The supervisor said no
   ("it said no, and no simulation was left"). Its two free last turns were cut at the window, and the report came on the third try of
