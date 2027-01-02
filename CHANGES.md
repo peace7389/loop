@@ -12,6 +12,48 @@ change start at C300 and F100.
 
 ## Written with the change (from 2027-01-02 ~00:27)
 
+### F105 · 2027-01-02 09:52 · s234 ended with no report: the harness's ledger limit stopped it before its last simulation
+- **seen:** 09:44:33, lanes.log: "ENDED s234 (long-cable-explore; ledger too large; 176 min after its start)". The ledger's note N75
+  (09:44:14) says "loop stopped by the harness: the rendered ledger is 100808 tokens, over the limit of 100000". The session had 12
+  turns, 13 of 14 simulations, 28 findings and no report [measured].
+- **root cause:** F17's growth, met here by the harness's own limit.
+  - `LEDGER_TOKENS = 100_000` (loop.py line 36) is checked before each turn. When the ledger is over it, the loop ends with "ledger too
+    large" and asks for no report [code: loop.py near line 8190; HARNESS_SPEC.md lines 1255 and 1774].
+  - The limit dates from the first snapshot (e10e6912, 2026-11-11). s234 is the first session of s002 to s234 that it stopped
+    [measured: every ledger]. Confirmed.
+  - The limit counts the ledger alone. s233's requests read 116k to 120k tokens in turns 15 and 16, yet the limit did not stop it before
+    turn 16. So the rest of such a request is about 19k tokens or more [reading, from the sizes in F104].
+- **cost:** s234's report. The explore scorer skips it (score_f2.log 09:45:29, "s234: no report, so nothing to score"): 2 h 56 min of GPU
+  6 for 28 findings and no report. With s233 (F104), both sessions of the pair are lost.
+- **fixed by:** open, the operator's choice (question 4 in WAITING, plans/autopilot.md).
+- **lesson:** neither limit, the window or LEDGER_TOKENS, leaves room for the report, so each ends a long session with none. A limit
+  that ends a session should leave it its report, and should count the whole request, not the ledger alone.
+
+### F104 · 2027-01-02 09:43 · s233 ended with no report: its last two turns were cut at the 131,072 window (F17's cause, now a lost report)
+- **seen:** 09:39:30, lanes.log: "ENDED s233 (long-cable-multi-flow; all simulations used, no usable report; 171 min after its start)".
+  The ledger's last two turns end in the harness records M1 (turn 15) and M2 (turn 16), each "empty content or finish_reason=length".
+  There is no report and no agreement record [measured].
+- **root cause:** F17's. The researcher's requests grow with the record and leave too little room to write. Evidence from calls.jsonl,
+  numbers only [measured]:
+  - Turn 15, the last free turn. n76 read 116,324 tokens and wrote 14,748, all thinking: 131,072 in all. Its retry n77 ended normally
+    (11,684 written). In round 2, n78 and n79 each read 119,644 and wrote 11,428, all thinking: 131,072 each.
+  - Turn 16, the budget turn, asked three times (THIRD_TRY, C2). n80, n81 and n82 each read 119,365 and wrote 11,707: 131,072 each.
+    n80 and n81 had begun the answer (5,473 and 12,800 characters).
+  - The thinking limit is 16,000 tokens (draft_limit in each call's usage), and the harness's "write the answer now" comes only at that
+    limit. After reading, 11,428 to 14,748 tokens were left, so the window ended first and no answer was finished.
+  - A retry sends the same request, so the third try cannot make room. Confirmed from the sizes.
+- **cost:**
+  - s233's report. The multi-flow scorer skips it (score_mf.log 09:40:27, "s233: no report, so nothing to score"), so s233 is a lost run:
+    2 h 51 min of GPU 6 for 23 findings and no report.
+  - It is the first of s200 to s233 to lose its report this way [measured: each session's stop line in checks/sessions/].
+    Other researcher calls cut at the window: s217 2, s221 1, s224 1, s228 1; each of those sessions gave its report.
+  - s234 (long-cable-explore) came close to the same. At turn 12, with 2 simulations left, its n68 thought 16,006 tokens, and the answer
+    request then read 128,852 with 2,220 tokens left, so it was cut. Its retry n69 read 112,807 and ended normally [measured]. s234 then
+    ended at 09:44:14 with no report, by another limit (F105).
+- **fixed by:** open, the operator's choice (question 4 in WAITING, plans/autopilot.md). C46 (--compact-record, merged, off by default)
+  keeps requests under 99,072 tokens as first sent. lanes.py's sessions run with it off.
+- **lesson:** a request must leave room for the thinking limit and the answer together. A retry of the same request cannot make that room.
+
 ### F103 · 2027-01-02 03:41 · start_A.sh counts calls a second apart as made at once, so its "requests at once" are too high
 - **seen:** 03:38, `start_A.sh --dry` (read-only, before after_pair.sh runs it): "requests at once, measured: researcher 2, supervisor 5,
   a session 5". The supervisor's 5 comes from trial-picture-ts30-2.

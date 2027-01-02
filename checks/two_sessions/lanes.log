@@ -38,3 +38,25 @@
 2027-01-01 22:04:30 inkling_pair.sh: lanes.py started for Inkling's pair (pid 1872060)
 2027-01-01 22:04:30 inkling_pair.sh: Inkling's pair started: s229:1872143 s230:1872263 (lanes.py stopped after both starts, so no second Inkling pair)
 2027-01-02 00:07:46 after_pair.sh: === armed: after s229 and s230 (the operator, 01-02 ~00:00 and ~00:05): Gemma 4 26B's test, then A, B or C with Inkling 2 Mini on GPU 6
+2027-01-02 03:22:19 after_pair.sh: Gemma 4 26B's fair test on GPU 6 (30 minutes at most; thinking on, the no-blanks option on): the three requests of trial-picture-mf30-2 into /home/chunguck.kim/research/tools/looktest/gemma-4-26b-a4b-it-mf30-2-0102
+GEMMA trial-picture-mf30-2/122 (the researcher's largest request): tokens read 56192, thinking tokens 5868 (counted 5866), written 6243, ended stop, VALID
+GEMMA trial-picture-mf30-2/117 (the researcher's second largest request): tokens read 53683, thinking tokens 7419 (counted 7417), written 8375, ended stop, VALID
+GEMMA trial-picture-mf30-2/121 (the supervisor's latest review (its look at the picture)): tokens read 41777, thinking tokens 6026 (counted 6026), written 7209, ended stop, VALID
+2027-01-02 03:34:36 after_pair.sh: Gemma 4 26B's test done after 12 min; GPU 6 empty
+2027-01-02 03:34:37 after_pair.sh: an agreed finding in a long session on GPU 7: trial-picture-mf30-2:F1,F2,F3,F4,F5,F6,F7,F8,F9,F10,F11,F12,F13,F14,F15,F16,F17,F18,F19,F20,F21,F22,F23,F24,F25,F26,F27,F28,F29 trial-picture-ts30-2:F1,F2,F3,F4,F5,F6,F7,F8,F9,F10,F11,F12,F13,F14,F15,F16,F17,F18,F19,F20,F21,F22,F23,F24,F25,F26,F27,F28,F29 : A or B, on Inkling 2 Mini with the no-blanks option if it passes its test
+2027-01-02 03:47:15 after_pair.sh: Inkling 2 Mini with the no-blanks option: valid 3 of 3 on its look test's three calls (/home/chunguck.kim/research/tools/looktest/inkling-2-mini-noblanks-0102): A or B on it
+2027-01-02 03:47:16 after_pair.sh: DECISION A: S3 is ready (S3_READY, start_A.sh); Inkling's options: --reasoning-parser inkling --structured-outputs-config {"backend":"xgrammar","disable_any_whitespace":true} 
+2027-01-02 03:47:16 start_A.sh: A: the servers cannot hold even two of A's sessions (requests at once, measured: researcher 2, supervisor 5, a session 5; GPU 7 already runs trial-picture-mf30-2, trial-picture-ts30-2; three sessions would put GPU 6 12 (holds 6.4), GPU 7 15 (holds 10.91); two: GPU 6 7, GPU 7 15): nothing started
+2027-01-02 03:47:16 after_pair.sh: FAILED: A did not start (start_A.sh; see this log). The fallback of ~21:58 (the operator's answer 3, 01-02 ~00:05): Qwen4 on GPU 6 again and its lanes
+2027-01-02 03:53:31 armed, mode both, model Qwen/Qwen4-35B-A3B-FP8, switches ['both_agree']: long-cable-multi-flow starts now; long-cable-explore starts now
+2027-01-02 03:53:33 STARTED s231 (pid 2294578, long-cable-multi-flow)
+2027-01-02 03:53:34 STARTED s232 (pid 2294713, long-cable-explore)
+2027-01-02 03:53:37 after_pair.sh: lanes.py started again with Qwen4, the command of 20:47 (pid 2294571)
+2027-01-02 06:29:14 ENDED s231 (long-cable-multi-flow; all simulations used, report given in the last turn; 156 min after its start)
+2027-01-02 06:47:06 ENDED s232 (long-cable-explore; all simulations used, report given in the last turn; 174 min after its start)
+2027-01-02 06:48:09 STARTED s233 (pid 2484505, long-cable-multi-flow)
+2027-01-02 06:48:10 STARTED s234 (pid 2484708, long-cable-explore)
+2027-01-02 09:39:30 ENDED s233 (long-cable-multi-flow; all simulations used, no usable report; 171 min after its start)
+2027-01-02 09:44:33 ENDED s234 (long-cable-explore; ledger too large; 176 min after its start)
+2027-01-02 09:45:47 STARTED s235 (pid 2698540, long-cable-multi-flow)
+2027-01-02 09:45:48 STARTED s236 (pid 2698937, long-cable-explore)

@@ -6,7 +6,40 @@ below were agreed the same night ("go", after two reviews).
 
 ## WAITING FOR THE OPERATOR (the operator's rule of 2027-01-01 ~23:45: while away, questions go here, never in a dialog)
 
-Three questions are open (01-02 03:45). None stops tonight's work; nothing is built for any until you answer.
+Four questions are open (01-02 09:45). None stops tonight's work; nothing is built for any until you answer.
+
+**4. Both sessions of lanes' last pair lost their reports to the size of their record (F104 and F105 in CHANGES.md).**
+- s233 (lanes, Qwen4, long-cable-multi-flow) ended 09:39:10 with all 14 simulations used and no report.
+  - In its last two turns the researcher's requests read 116k to 120k tokens, which left 11k to 15k of the 131,072 window for the reply.
+  - Its thinking may run to 16,000 tokens before the harness asks for the answer, so the window ended first. All five calls of those two
+    turns were cut this way, the third try included.
+- s234 (lanes, Qwen4, long-cable-explore) ended 09:44:14 with 13 of 14 simulations used and no report.
+  - The harness's own limit stopped it: the rendered ledger was 100,808 tokens, over LEDGER_TOKENS 100,000. That limit ends the loop
+    and asks for no report.
+  - The limit has been in the harness since its first snapshot (2026-11-11); s234 is the first session it ever stopped.
+- Both scorers skip a session with no report. Before tonight, none of s200 to s232 lost its report this way. Each of the four with a
+  call cut at the window (s217, s221, s224, s228) still gave its report.
+- lanes.py went on, as its command says: s235 (multi-flow) and s236 (explore) started 09:45:47/48 with the same setup. Either can end
+  the same way.
+- For scale, a report's answer took 3,480 to 4,569 tokens in s221 to s232's last replies (one short report, s223, took 211). s233's n81
+  had written 4,843 tokens of its answer when the window ended.
+
+Options:
+- (i) Leave it. lanes goes on as now; a lost report is left out and counted, as your rule (a) of 12-20 says for the runner.
+- (ii) `--compact-record on` (C46, merged, off by default) from lanes' pair after s235/s236. It keeps requests under 99,072 tokens as
+  first sent, and the ledger limit then counts the compact text. It changes what both agents see, so those sessions are a new setup,
+  not like s219 to s236. It needs lanes.py restarted with the flag once s235 and s236 have ended (a C entry).
+- (iii) A harness fix on main in two parts, with a build, its checks and a C entry:
+  - (a) When a request leaves less room than the thinking limit plus about 6,000 tokens for the answer (the sizes above), that
+    request's thinking limit is lowered to fit. The harness then asks for the answer before the window ends.
+  - (b) When the ledger passes LEDGER_TOKENS, the session gets one report turn, as the budget turn gives, before it ends.
+  - What the agents see does not change; only the thinking in the largest requests gets shorter, and a report comes where none came.
+  - Its flaws: in s233's budget turn, (a) leaves about 5,700 tokens of thinking instead of up to 16,000. (b)'s report request is
+    itself about 120k tokens, so it fits only with (a), and then barely.
+- Any change reaches only sessions started after it (a session loads the harness once), so s235 and s236 run as they are.
+
+My recommendation: (iii). It changes only what would otherwise be cut or lost, and it keeps the series comparable with s219 to s232.
+This question blocks nothing that runs. Until you answer, (i) is what happens, because nothing is built.
 
 **3. A did not start (0 of 3), so GPU 6 went to your fallback at 03:47 (start_A.sh's rule; F103 in CHANGES.md).**
 - The rule fixed before the start ("hold": the requests A's sessions may put on a server at once are at most vLLM's maximum concurrency
@@ -454,12 +487,13 @@ everything is pushed.
 
 ## If I have just (re)started
 
-- **Now (01-02 03:55): running and armed, re-arm after a restart.**
+- **Now (01-02 09:55): running and armed, re-arm after a restart.**
   - GPU 6 (tmux vllm): Qwen/Qwen4-35B-A3B-FP8 on port 18000 again, as before s229/s230 (no no-blanks option), up 03:53:31: the
-    fallback, because A started none (F103, WAITING 3). tmux lanes: lanes.py, the command of 20:47 (pid 2294571); its sessions s231
-    (long-cable-multi-flow, pid 2294578) and s232 (long-cable-explore, pid 2294713), committers snap-s231/snap-s232, scored by the
-    mfscore/f2score watchers. after_pair.sh has ended (exit 0). Restart notes: checks/two_sessions/restart_2027-01-02.md.
-  - GPU 7 unchanged (below). Waiters: the GPU 7 sessions' end; s231/s232's end (Claude Code background tasks).
+    fallback, because A started none (F103, WAITING 3). tmux lanes: lanes.py, the command of 20:47 (pid 2294571); its sessions now s235
+    (long-cable-multi-flow, pid 2698540) and s236 (long-cable-explore, pid 2698937), started 09:45:47/48, committers
+    snap-s235/snap-s236, scored by the mfscore/f2score watchers. Its earlier pairs: s231/s232, then s233/s234 (both lost their reports:
+    F104, F105). after_pair.sh has ended (exit 0). Restart notes: checks/two_sessions/restart_2027-01-02.md.
+  - GPU 7 (tmux trial7q): its server stays up, with no session since 05:12:17. Waiter: s235/s236's end (a Claude Code background task).
   - The rest of this entry is the state before 03:47, kept as it was.
 - **Tonight (01-02, before 03:47): running and armed.** GPU 7 (tmux trial7q): Qwen/Qwen4-35B-A3B-FP8 on port 18001, vLLM 0.36.0,
   `--max-model-len 131072 --gpu-memory-utilization 0.90 --enable-prefix-caching --language-model-only --reasoning-parser qwen4
@@ -573,6 +607,15 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **01-02 09:55 [m], both sessions of lanes' pair ended with no report (F104, F105; WAITING 4).**
+  - s233 (GPU 6, lanes; Qwen4, long-cable-multi-flow) ended 09:39:10 (lanes.log 09:39:30: "all simulations used, no usable report")
+    after 2 h 51 min: 16 turns, all 14 simulations used, 23 findings. The supervisor was not asked for its agreement, because there was
+    no report. Cause: requests at the window in turns 15 and 16 (F104). Not scored (score_mf.log 09:40:27).
+  - s234 (GPU 6, lanes; Qwen4, long-cable-explore) ended 09:44:14 (lanes.log 09:44:33: "ledger too large") after 2 h 56 min: 12 turns,
+    13 of 14 simulations, 28 findings, no report. The harness's ledger limit stopped it (100,808 tokens, over 100,000), the first
+    session it ever stopped (F105). Not scored (score_f2.log 09:45:29).
+  - lanes.py started s235 (long-cable-multi-flow, pid 2698540) and s236 (long-cable-explore, pid 2698937) at 09:45:47/48, with the same
+    command and setup; committers snap-s235/snap-s236. Waiter: s235/s236 (wait.sh).
 - **01-02 06:55 [m], s232 (GPU 6, lanes; Qwen4, long-cable-explore) ended 06:46:48** after 2 h 53 min: 13 turns, all 14 simulations
   used, the supervisor said no, 28 findings. **Score 2.5 of 5 (with b 3.0)**, points no, partly, yes, partly, partly (with b: partly,
   partly, yes, partly, partly; score_f2.py, 06:53). Same key: s228 (Qwen4) 2.5 (2.5), s230 (Inkling) 0.5 (0.5). lanes.py started s233
