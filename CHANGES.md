@@ -12,6 +12,21 @@ change start at C300 and F100.
 
 ## Written with the change (from 2027-01-02 ~00:27)
 
+### F109 · 2027-01-02 15:59 · s237 lost both free last turns at the window; its report came on the third try with 1,251 tokens to spare
+- **seen:** 15:57:47, lanes.log: "ENDED s237 (long-cable-multi-flow; all simulations used, report given in the last turn; 181 min after
+  its start)". Turns 14 and 15, its two free last turns, end in M1 and M2, each "empty content or finish_reason=length" [measured].
+- **root cause:** F104's. Evidence from calls.jsonl, numbers only [measured]:
+  - n87 to n90 (turns 14 and 15) each read 122,540 or 122,541 tokens and wrote 8,531 or 8,532: 131,072 each.
+  - In turn 16, the budget turn, n91 and n92 read 122,227 and were cut the same way.
+  - The third try (C2), n93, read 122,227 tokens and wrote 7,594, of which 3,895 came before the answer. It ended normally at 129,821
+    tokens, with the report (10,629 characters).
+  - No blank run in these calls (a count). Confirmed from the sizes.
+- **cost:**
+  - Two free last turns (the turns after the simulations, before the budget turn), and six cut calls, 399 s of GPU 6 [measured].
+  - The report came by 1,251 tokens, on the last try the harness gives.
+- **fixed by:** open (question 4 in WAITING, plans/autopilot.md).
+- **lesson:** F104's. A report that comes on the last try, with 1% of the window to spare, was close to lost.
+
 ### F108 · 2027-01-02 15:48 · s238 ended with no report: its last two turns were cut at the window, two replies in blank runs (F104's and F1's causes)
 - **seen:** 15:46:41, lanes.log: "ENDED s238 (long-cable-explore; all simulations used, no usable report; 170 min after its start)".
   Turns 14 (the last free turn) and 15 (the budget turn) end in M1 and M2, each "empty content or finish_reason=length". The session

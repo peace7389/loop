@@ -61,6 +61,9 @@ the fifth (s236) ran three simulations short. s237 is still running.
   2027-01-01 22:33). It is a server change. It ends the blank runs (F1), but not the window or the ledger limit (F104, F105).
 - My recommendation is now (iii) and (v) together: (iii) for the room, (v) for the blanks. Until you answer, nothing changes.
 
+(16:00) s237 gave its report, but only on the third try of its budget turn, with 1,251 tokens of the window to spare; its two free last
+turns were cut at the window (F109). lanes.py started s239 and s240 at 15:58 with the same setup.
+
 **3. A did not start (0 of 3), so GPU 6 went to your fallback at 03:47 (start_A.sh's rule; F103 in CHANGES.md).**
 - The rule fixed before the start ("hold": the requests A's sessions may put on a server at once are at most vLLM's maximum concurrency
   for 131,072 tokens per request) now lets none of the three start. Since the dry run at 00:38, trial-picture-ts30-2's supervisor made
@@ -507,14 +510,15 @@ everything is pushed.
 
 ## If I have just (re)started
 
-- **Now (01-02 15:50): running and armed, re-arm after a restart.**
+- **Now (01-02 16:00): running and armed, re-arm after a restart.**
   - GPU 6 (tmux vllm): Qwen/Qwen4-35B-A3B-FP8 on port 18000 again, as before s229/s230 (no no-blanks option), up 03:53:31: the
-    fallback, because A started none (F103, WAITING 3). tmux lanes: lanes.py, the command of 20:47 (pid 2294571); its sessions now s237
-    (long-cable-multi-flow, pid 2933336, running) and s238 (long-cable-explore, ended 15:46:23 with no report, F108), started
-    12:57:00/01, committers snap-s237/snap-s238, scored by the mfscore/f2score watchers. lanes.py starts the next pair when s237 has
-    ended too. Its earlier pairs: s231/s232; s233/s234 (both lost their reports: F104, F105); s235/s236 (s235 lost its report, F107;
-    s236 ran three simulations short, F106). after_pair.sh has ended (exit 0). Restart notes: checks/two_sessions/restart_2027-01-02.md.
-  - GPU 7 (tmux trial7q): its server stays up, with no session since 05:12:17. Waiter: s237's end (a Claude Code background task).
+    fallback, because A started none (F103, WAITING 3). tmux lanes: lanes.py, the command of 20:47 (pid 2294571); its sessions now s239
+    (long-cable-multi-flow, pid 3116225) and s240 (long-cable-explore, pid 3116371), started 15:58:56/57, committers
+    snap-s239/snap-s240, scored by the mfscore/f2score watchers. Its earlier pairs: s231/s232; s233/s234 (both lost their reports:
+    F104, F105); s235/s236 (F107, F106); s237/s238 (s237 gave its report on the third try, F109; s238 lost its report, F108).
+    after_pair.sh has ended (exit 0). Restart notes: checks/two_sessions/restart_2027-01-02.md.
+  - GPU 7 (tmux trial7q): its server stays up, with no session since 05:12:17. Waiters: s239/s240's end; s237's score (Claude Code
+    background tasks).
   - The rest of this entry is the state before 03:47, kept as it was.
 - **Tonight (01-02, before 03:47): running and armed.** GPU 7 (tmux trial7q): Qwen/Qwen4-35B-A3B-FP8 on port 18001, vLLM 0.36.0,
   `--max-model-len 131072 --gpu-memory-utilization 0.90 --enable-prefix-caching --language-model-only --reasoning-parser qwen4
@@ -628,6 +632,12 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **01-02 16:00 [m], s237 (GPU 6, lanes; Qwen4, long-cable-multi-flow) ended 15:57:31** (lanes.log 15:57:47: "all simulations used,
+  report given in the last turn") after 3 h 0 min: 16 turns, all 14 simulations, 33 findings, report given. The supervisor said no
+  ("it said no, and no simulation was left"). Its two free last turns were cut at the window, and the report came on the third try of
+  the budget turn with 1,251 tokens to spare (F109). The multi-flow scorer took it at 15:59:00 (waiter). lanes.py started s239
+  (long-cable-multi-flow, pid 3116225) and s240 (long-cable-explore, pid 3116371) at 15:58:56/57, committers snap-s239/snap-s240.
+  Waiter: s239/s240 (wait.sh).
 - **01-02 15:50 [m], s238 (GPU 6, lanes; Qwen4, long-cable-explore) ended 15:46:23 with no report** (lanes.log 15:46:41: "all
   simulations used, no usable report") after 2 h 50 min: 15 turns, all 14 simulations, 29 findings. Its last two turns were cut at the
   window, two of the replies in blank runs (F108). The supervisor was not asked for its agreement, because there was no report. Not
