@@ -8,7 +8,7 @@ below were agreed the same night ("go", after two reviews).
 
 Three questions are open (01-02 03:45). None stops tonight's work; nothing is built for any until you answer.
 
-**3. A does not start (0 of 3), so GPU 6 goes to your fallback (start_A.sh's rule; F103 in CHANGES.md).**
+**3. A did not start (0 of 3), so GPU 6 went to your fallback at 03:47 (start_A.sh's rule; F103 in CHANGES.md).**
 - The rule fixed before the start ("hold": the requests A's sessions may put on a server at once are at most vLLM's maximum concurrency
   for 131,072 tokens per request) now lets none of the three start. Since the dry run at 00:38, trial-picture-ts30-2's supervisor made
   four calls at once (turn 16, four cards together), so the two GPU 7 sessions alone count 3 + 4 = 7 of GPU 7's 10.91.
@@ -17,8 +17,8 @@ Three questions are open (01-02 03:45). None stops tonight's work; nothing is bu
   - One session alone would fit: trial-s3-q4-ink-mf30-1 (GPU 6 4, GPU 7 8) or trial-s3-ink-ink-mf30-1 (GPU 6 4, GPU 7 7); not
     trial-s3-ink-q4-mf30-1 (GPU 7 11). Your GO names only leaving out the third, so I do not start one alone.
   - Once both GPU 7 sessions have ended: two fit (GPU 6 5, GPU 7 5); three do not (GPU 6 9).
-- So when Inkling's look test ends (its server with the no-blanks option came up 03:36:19), after_pair.sh takes the fallback of your
-  answer 3 (~00:05): Qwen4 on GPU 6 again and its lanes.
+- So after Inkling's look test (with the no-blanks option: valid 3 of 3), after_pair.sh took the fallback of your answer 3 (~00:05) at
+  03:47:16: Qwen4 on GPU 6 again (up 03:53:31) and its lanes (s231 and s232 started 03:53:33/34).
 
 Options:
 - (i) Leave it: the fallback runs on (Qwen4 and its lanes on GPU 6), no A.
@@ -454,7 +454,14 @@ everything is pushed.
 
 ## If I have just (re)started
 
-- **Tonight (01-02): running and armed, re-arm after a restart.** GPU 7 (tmux trial7q): Qwen/Qwen4-35B-A3B-FP8 on port 18001, vLLM 0.36.0,
+- **Now (01-02 03:55): running and armed, re-arm after a restart.**
+  - GPU 6 (tmux vllm): Qwen/Qwen4-35B-A3B-FP8 on port 18000 again, as before s229/s230 (no no-blanks option), up 03:53:31: the
+    fallback, because A started none (F103, WAITING 3). tmux lanes: lanes.py, the command of 20:47 (pid 2294571); its sessions s231
+    (long-cable-multi-flow, pid 2294578) and s232 (long-cable-explore, pid 2294713), committers snap-s231/snap-s232, scored by the
+    mfscore/f2score watchers. after_pair.sh has ended (exit 0). Restart notes: checks/two_sessions/restart_2027-01-02.md.
+  - GPU 7 unchanged (below). Waiters: the GPU 7 sessions' end; s231/s232's end (Claude Code background tasks).
+  - The rest of this entry is the state before 03:47, kept as it was.
+- **Tonight (01-02, before 03:47): running and armed.** GPU 7 (tmux trial7q): Qwen/Qwen4-35B-A3B-FP8 on port 18001, vLLM 0.36.0,
   `--max-model-len 131072 --gpu-memory-utilization 0.90 --enable-prefix-caching --language-model-only --reasoning-parser qwen4
   --trust-remote-code --structured-outputs-config {"backend":"xgrammar","disable_any_whitespace":true}` (the no-blanks option). Its
   sessions: trial-picture-mf30-2 (pid 2021389, tmux trial30mf2) and trial-picture-ts30-2 (pid 2021519, tmux trial30ts2), started
@@ -566,6 +573,14 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **01-02 03:56 [m], A did not start; the fallback runs (told to the operator 03:41 and 03:48):**
+  - Inkling 2 Mini with the no-blanks option (up 03:36:19, 100 s): valid 3 of 3 on its look test's three calls (s171/80, s182/71,
+    s182/72; 192-251 s each; ~/research/tools/looktest/inkling-2-mini-noblanks-0102). Without the option it was 3 of 3 too (01-01 21:11).
+  - 03:47:16 DECISION A; start_A.sh: "the servers cannot hold even two of A's sessions ... nothing started" (its counts too high, F103;
+    the corrected counts give the same). after_pair.sh: "FAILED: A did not start", the fallback: Qwen4 on GPU 6 (up 03:53:31, 373 s,
+    as before s229/s230: no option) and lanes.py with the command of 20:47: s231 (multi-flow) and s232 (explore) started 03:53:33/34.
+  - Restart notes pushed: checks/two_sessions/restart_2027-01-02.md (the commit, the switches, both servers' start lines and versions).
+  - WAITING 3 holds the options for A (my recommendation (ii): A's first two once both GPU 7 sessions have ended).
 - **01-02 03:37 [m], after s229 and s230 (after_pair.sh, tmux afterpair; log checks/two_sessions/after_pair.log):**
   - s230 ended 01:26:12 (turn 11, 8 of 14 simulations left; its last turn came, the supervisor said no), s229 ended 03:20:48 (turn 20,
     no simulation left, the supervisor said no). Findings 13 and 7. Scores: s229 3.5 (with b 3.5), s230 0.5 (0.5) (score_mf.py and
