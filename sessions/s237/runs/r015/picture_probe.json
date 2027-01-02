@@ -1,0 +1,36 @@
+{
+  "step_s": 0.001,
+  "from_s": 0.1,
+  "to_s": 0.3,
+  "ports": {
+    "to_server": {"ports": 16, "qmax_kb": 2260.15625, "qmean_kb": 6.671447195, "data_pkts": 5098236, "marked_pkts": 52315, "marked": 0.01026139237},
+    "up_short": {"ports": 8, "qmax_kb": 1339.65625, "qmean_kb": 94.92525416, "data_pkts": 2827335, "marked_pkts": 333678, "marked": 0.1180185581, "paused": 0.01279875875},
+    "up_long": {"ports": 8, "qmax_kb": 1026.316406, "qmean_kb": 27.41627905, "data_pkts": 2301962, "marked_pkts": 81979, "marked": 0.03561266433, "paused": 0.02803847313},
+    "down_short": {"ports": 8, "qmax_kb": 1873.875, "qmean_kb": 10.19224266, "data_pkts": 2422092, "marked_pkts": 17647, "marked": 0.007285850414, "paused": 0.00498408},
+    "down_long": {"ports": 8, "qmax_kb": 1528.6875, "qmean_kb": 56.40602268, "data_pkts": 2685158, "marked_pkts": 253073, "marked": 0.09424883005, "paused": 0.01136507}
+  },
+  "leaves": {
+    "leaf0": {"up_short_gbps": 27.07612352, "up_long_gbps": 30.55066912, "up_short_share": 0.4698530367, "in_short_gbps": 20.54606496, "in_long_gbps": 31.04834928, "up_spine0_gbps": 9.28562528, "up_spine1_gbps": 17.79049824, "up_spine2_gbps": 16.32611424, "up_spine3_gbps": 14.22455488},
+    "leaf1": {"up_short_gbps": 35.27255008, "up_long_gbps": 30.50711632, "up_short_share": 0.5362226963, "in_short_gbps": 23.78668784, "in_long_gbps": 28.91468288, "up_spine0_gbps": 21.58018096, "up_spine1_gbps": 13.69236912, "up_spine2_gbps": 18.71377552, "up_spine3_gbps": 11.7933408},
+    "leaf2": {"up_short_gbps": 21.53444, "up_long_gbps": 13.93167808, "up_short_share": 0.6071834519, "in_short_gbps": 30.93856256, "in_long_gbps": 29.92607568, "up_spine0_gbps": 7.97988288, "up_spine1_gbps": 5.9517952, "up_spine2_gbps": 9.4065632, "up_spine3_gbps": 12.1278768},
+    "leaf3": {"up_short_gbps": 35.00837184, "up_long_gbps": 21.84684192, "up_short_share": 0.6157460244, "in_short_gbps": 26.6494744, "in_long_gbps": 22.68873648, "up_spine0_gbps": 13.88930352, "up_spine1_gbps": 7.9575384, "up_spine2_gbps": 16.12354112, "up_spine3_gbps": 18.88483072}
+  },
+  "servers": {
+    "server0": {"marked": 32246, "notices": 27557, "in_gbps": 19.13676368},
+    "server1": {"marked": 42671, "notices": 32315, "in_gbps": 9.30876928},
+    "server2": {"marked": 46633, "notices": 14990, "in_gbps": 11.22416672},
+    "server3": {"marked": 1229, "notices": 4268, "in_gbps": 11.92471456},
+    "server4": {"marked": 37845, "notices": 1810, "in_gbps": 16.67386336},
+    "server5": {"marked": 9147, "notices": 12496, "in_gbps": 6.9171104},
+    "server6": {"marked": 676, "notices": 269, "in_gbps": 14.89686704},
+    "server7": {"marked": 26279, "notices": 29503, "in_gbps": 14.21352992},
+    "server8": {"marked": 81704, "notices": 66600, "in_gbps": 14.34574528},
+    "server9": {"marked": 80993, "notices": 33434, "in_gbps": 12.80300832},
+    "server10": {"marked": 67686, "notices": 46183, "in_gbps": 17.9538528},
+    "server11": {"marked": 73546, "notices": 48554, "in_gbps": 15.76203184},
+    "server12": {"marked": 59459, "notices": 2925, "in_gbps": 10.0447064},
+    "server13": {"marked": 4726, "notices": 2392, "in_gbps": 11.44710656},
+    "server14": {"marked": 22042, "notices": 1482, "in_gbps": 16.74796624},
+    "server15": {"marked": 49106, "notices": 21545, "in_gbps": 11.09843168}
+  }
+}
