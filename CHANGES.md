@@ -12,6 +12,25 @@ change start at C300 and F100.
 
 ## Written with the change (from 2027-01-02 ~00:27)
 
+### F106 · 2027-01-02 12:41 · s236 lost three turns in a row at the window (F104's cause), then gave its report in the report turn
+- **seen:** 12:39:48, lanes.log: "ENDED s236 (long-cable-explore; 3 turns in a row without a usable answer, report given in the last
+  turn; 174 min after its start)". Turns 14, 15 and 16 each end in a harness record "empty content or finish_reason=length" (M1 to
+  M3). Turn 17, in report mode, gave the report [measured].
+- **root cause:** F104's. Evidence [measured]:
+  - Each of the six calls of turns 14 to 16 (n72 to n77) read 118,207 to 118,239 tokens and wrote 12,833 to 12,865 before the window
+    ended: 131,072 each. n76 had begun the answer (871 characters).
+  - The report turn's call n78 read 118,374 tokens, wrote 7,077 and ended normally.
+
+  Confirmed from the sizes.
+- **cost:**
+  - Three turns and three simulations: s236 used 11 of its 14 simulations, and its last turn could give only the report.
+  - The supervisor said no ("it said no in a last turn, which takes only the final report").
+  - The six cut calls took 636 s of GPU 6 [measured].
+  - Its score, when it comes, is for a session cut short by three simulations.
+- **fixed by:** open (question 4 in WAITING, plans/autopilot.md).
+- **lesson:** the same cause costs turns before it costs the report. A turn cut twice is lost whole, though the next request is no
+  smaller.
+
 ### F105 · 2027-01-02 09:52 · s234 ended with no report: the harness's ledger limit stopped it before its last simulation
 - **seen:** 09:44:33, lanes.log: "ENDED s234 (long-cable-explore; ledger too large; 176 min after its start)". The ledger's note N75
   (09:44:14) says "loop stopped by the harness: the rendered ledger is 100808 tokens, over the limit of 100000". The session had 12

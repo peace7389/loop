@@ -41,6 +41,10 @@ Options:
 My recommendation: (iii). It changes only what would otherwise be cut or lost, and it keeps the series comparable with s219 to s232.
 This question blocks nothing that runs. Until you answer, (i) is what happens, because nothing is built.
 
+(12:45) The same cause hit s236 too (F106): turns 14 to 16 were each cut at the window (requests of about 118k tokens), so it used
+only 11 of its 14 simulations. Its report came in the report turn that followed. s235 is at turn 16 with 2 simulations left; its turn-15
+request read 113,342 tokens.
+
 **3. A did not start (0 of 3), so GPU 6 went to your fallback at 03:47 (start_A.sh's rule; F103 in CHANGES.md).**
 - The rule fixed before the start ("hold": the requests A's sessions may put on a server at once are at most vLLM's maximum concurrency
   for 131,072 tokens per request) now lets none of the three start. Since the dry run at 00:38, trial-picture-ts30-2's supervisor made
@@ -487,13 +491,15 @@ everything is pushed.
 
 ## If I have just (re)started
 
-- **Now (01-02 09:55): running and armed, re-arm after a restart.**
+- **Now (01-02 12:45): running and armed, re-arm after a restart.**
   - GPU 6 (tmux vllm): Qwen/Qwen4-35B-A3B-FP8 on port 18000 again, as before s229/s230 (no no-blanks option), up 03:53:31: the
     fallback, because A started none (F103, WAITING 3). tmux lanes: lanes.py, the command of 20:47 (pid 2294571); its sessions now s235
-    (long-cable-multi-flow, pid 2698540) and s236 (long-cable-explore, pid 2698937), started 09:45:47/48, committers
-    snap-s235/snap-s236, scored by the mfscore/f2score watchers. Its earlier pairs: s231/s232, then s233/s234 (both lost their reports:
-    F104, F105). after_pair.sh has ended (exit 0). Restart notes: checks/two_sessions/restart_2027-01-02.md.
-  - GPU 7 (tmux trial7q): its server stays up, with no session since 05:12:17. Waiter: s235/s236's end (a Claude Code background task).
+    (long-cable-multi-flow, pid 2698540, running) and s236 (long-cable-explore, ended 12:39:41), started 09:45:47/48, committers
+    snap-s235/snap-s236, scored by the mfscore/f2score watchers. lanes.py starts the next pair when s235 has ended too. Its earlier
+    pairs: s231/s232, then s233/s234 (both lost their reports: F104, F105). after_pair.sh has ended (exit 0). Restart notes:
+    checks/two_sessions/restart_2027-01-02.md.
+  - GPU 7 (tmux trial7q): its server stays up, with no session since 05:12:17. Waiters: s235's end; s236's score (Claude Code
+    background tasks).
   - The rest of this entry is the state before 03:47, kept as it was.
 - **Tonight (01-02, before 03:47): running and armed.** GPU 7 (tmux trial7q): Qwen/Qwen4-35B-A3B-FP8 on port 18001, vLLM 0.36.0,
   `--max-model-len 131072 --gpu-memory-utilization 0.90 --enable-prefix-caching --language-model-only --reasoning-parser qwen4
@@ -607,6 +613,11 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **01-02 12:45 [m], s236 (GPU 6, lanes; Qwen4, long-cable-explore) ended 12:39:41** (lanes.log 12:39:48: "3 turns in a row without a
+  usable answer, report given in the last turn") after 2 h 54 min: 17 turns, 11 of 14 simulations, 31 findings, report given. The
+  supervisor said no ("it said no in a last turn, which takes only the final report"). Turns 14 to 16 were each cut at the window
+  (F106). The explore scorer takes it next (waiter). s235 runs on (turn 16, 2 simulations left); lanes.py starts the next pair when it
+  ends. Waiter: s235 (wait.sh).
 - **01-02 09:55 [m], both sessions of lanes' pair ended with no report (F104, F105; WAITING 4).**
   - s233 (GPU 6, lanes; Qwen4, long-cable-multi-flow) ended 09:39:10 (lanes.log 09:39:30: "all simulations used, no usable report")
     after 2 h 51 min: 16 turns, all 14 simulations used, 23 findings. The supervisor was not asked for its agreement, because there was
