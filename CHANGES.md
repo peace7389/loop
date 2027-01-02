@@ -12,6 +12,20 @@ change start at C300 and F100.
 
 ## Written with the change (from 2027-01-02 ~00:27)
 
+### F107 · 2027-01-02 12:57 · s235 ended with no report: the ledger limit again (F105's cause)
+- **seen:** 12:55:57, lanes.log: "ENDED s235 (long-cable-multi-flow; ledger too large; 190 min after its start)". Its note N79
+  (12:55:43) says "loop stopped by the harness: the rendered ledger is 102287 tokens, over the limit of 100000". The session had 16
+  turns, 13 of 14 simulations, 24 findings and no report [measured].
+- **root cause:** F105's. Its last researcher call (n92, turn 16) read 120,059 tokens and ended normally. Four of its 95 calls ended at
+  length (n67, n76, n86, n91) [measured]. Confirmed.
+- **cost:**
+  - s235's report. The multi-flow scorer skips it (score_mf.log 12:56:59): 3 h 10 min of GPU 6 for 24 findings and no report.
+  - Of lanes' last four sessions, three have no score (s233, s234, s235). The fourth ran three simulations short (s236, F106).
+  - lanes.py started s237 and s238 at 12:57:00/01 with the same setup [measured].
+- **fixed by:** open (question 4 in WAITING, plans/autopilot.md).
+- **lesson:** before s233 neither limit had cost a report; now three of four sessions in a row lost one. The record's size at the end
+  varies within one setup, and these four all came near the limits.
+
 ### F106 · 2027-01-02 12:41 · s236 lost three turns in a row at the window (F104's cause), then gave its report in the report turn
 - **seen:** 12:39:48, lanes.log: "ENDED s236 (long-cable-explore; 3 turns in a row without a usable answer, report given in the last
   turn; 174 min after its start)". Turns 14, 15 and 16 each end in a harness record "empty content or finish_reason=length" (M1 to

@@ -61,3 +61,6 @@ GEMMA trial-picture-mf30-2/121 (the supervisor's latest review (its look at the 
 2027-01-02 09:45:47 STARTED s235 (pid 2698540, long-cable-multi-flow)
 2027-01-02 09:45:48 STARTED s236 (pid 2698937, long-cable-explore)
 2027-01-02 12:39:48 ENDED s236 (long-cable-explore; 3 turns in a row without a usable answer, report given in the last turn; 174 min after its start)
+2027-01-02 12:55:57 ENDED s235 (long-cable-multi-flow; ledger too large; 190 min after its start)
+2027-01-02 12:57:00 STARTED s237 (pid 2933336, long-cable-multi-flow)
+2027-01-02 12:57:01 STARTED s238 (pid 2933460, long-cable-explore)
