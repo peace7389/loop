@@ -573,6 +573,11 @@ nothing ran until about 08:36. A session ending comes first (file it, start the 
 
 ## Next
 
+- **01-02 06:55 [m], s232 (GPU 6, lanes; Qwen4, long-cable-explore) ended 06:46:48** after 2 h 53 min: 13 turns, all 14 simulations
+  used, the supervisor said no, 28 findings. **Score 2.5 of 5 (with b 3.0)**, points no, partly, yes, partly, partly (with b: partly,
+  partly, yes, partly, partly; score_f2.py, 06:53). Same key: s228 (Qwen4) 2.5 (2.5), s230 (Inkling) 0.5 (0.5). lanes.py started s233
+  (long-cable-multi-flow, pid 2484505) and s234 (long-cable-explore, pid 2484708) at 06:48:09/10, committers snap-s233/snap-s234.
+  Waiter: s233/s234 (wait.sh).
 - **01-02 06:37 [m], s231 (GPU 6, the fallback's lanes; Qwen4 in both roles, long-cable-multi-flow) ended 06:29:04** after 2 h 36 min:
   10 turns, all 14 simulations used, the supervisor said no ("no simulation was left"), 29 findings. **Score 3.5 (with b 3.5)**, points
   partly, yes, no, yes, partly, partly (score_mf.py, 06:35). lanes.py (mode both) starts the next pair when s232 has ended too. Waiter:
